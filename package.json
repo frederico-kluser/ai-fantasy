@@ -24,6 +24,7 @@
     "mutation": "npm run mutation --workspaces --if-present",
     "mutation:changed": "node scripts/mutation-changed.ts",
     "bench": "node packages/engine/bench/run.ts",
+    "smoke:live": "node apps/server/smoke/live.ts",
     "build": "npm run build --workspace @ai-fantasy/web",
     "start": "npm run build && node apps/server/src/main.ts",
     "dev": "node scripts/dev.ts",

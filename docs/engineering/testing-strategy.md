@@ -114,7 +114,9 @@ propriedades com fast-check (seed fixa no CI para reproduzir falhas):
 
 ## 10. E2E (Playwright)
 
-O servidor roda em modo de teste com as portas falsas. Fluxos mínimos:
+O servidor roda em modo de teste com as portas falsas (`AI_MODE=fake`;
+[arquitetura](<../architecture/overview.md>), seção 5.5): a fala que termina em `?` sai com
+leitura duvidosa (aparece a etiqueta) e as outras, com leitura confiante. Fluxos mínimos:
 
 1. Criar playground por premissa → revisar a ficha → começar.
 2. Criar playground à mão.

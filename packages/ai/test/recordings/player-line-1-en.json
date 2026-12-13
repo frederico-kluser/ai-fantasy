@@ -1,0 +1,346 @@
+{
+  "language": "en",
+  "line": "Bom dia, Otávio! Dormiu bem?",
+  "request": {
+    "model": "typesafe/jev-1.14",
+    "state": {
+      "line": "Bom dia, Otávio! Dormiu bem?",
+      "speaker": "Lia",
+      "present": [
+        {
+          "key": "char_1",
+          "name": "Bento"
+        },
+        {
+          "key": "char_4",
+          "name": "Otávio"
+        }
+      ],
+      "scene": "uma taverna à noite, com chuva lá fora; Bento é o dono e serve atrás do balcão",
+      "knownFacts": [
+        "Otávio pegou escondido as moedas de Bento ontem à noite",
+        "Cora passou a semana viajando e não estava na vila ontem",
+        "Otávio deve dinheiro a Bento há meses"
+      ],
+      "topics": [
+        {
+          "key": "ref_1",
+          "description": "Otávio"
+        },
+        {
+          "key": "ref_2",
+          "description": "Bento"
+        },
+        {
+          "key": "ref_3",
+          "description": "Cora"
+        },
+        {
+          "key": "ref_4",
+          "description": "as moedas de Bento que sumiram ontem"
+        }
+      ]
+    },
+    "questions": {
+      "act": {
+        "type": "choice",
+        "instructions": "What does the speaker do with this line?",
+        "criteria": {
+          "GREET": "cumprimentar",
+          "CHAT": "conversar (papo sobre um tópico)",
+          "ASK": "perguntar",
+          "TELL": "contar (fato, rumor, segredo)",
+          "PRAISE": "elogiar",
+          "TEASE": "provocar",
+          "ACCUSE": "acusar",
+          "REQUEST": "pedir",
+          "OFFER": "oferecer (ajuda, presente, acordo, promessa, encontro)",
+          "APOLOGIZE": "desculpar-se",
+          "THREATEN": "ameaçar",
+          "ACCEPT": "aceitar",
+          "REFUSE": "recusar, negar, não responder",
+          "FAREWELL": "despedir-se",
+          "STAY_SILENT": "ficar calado, só ouvir",
+          "MOVE": "ir até uma célula",
+          "APPROACH": "aproximar-se de alguém",
+          "WITHDRAW": "afastar-se de alguém",
+          "LEAVE": "sair da cena",
+          "TOUCH": "contato físico",
+          "OTHER": "none of these"
+        }
+      },
+      "tone": {
+        "type": "choice",
+        "instructions": "In what tone is the line said?",
+        "criteria": {
+          "WARM": "caloroso",
+          "NEUTRAL": "neutro",
+          "PLAYFUL": "brincalhão",
+          "SEDUCTIVE": "sedutor",
+          "IRONIC": "irônico",
+          "AGGRESSIVE": "agressivo"
+        }
+      },
+      "target": {
+        "type": "choice",
+        "instructions": "Who is the line addressed to?",
+        "criteria": {
+          "char_1": "Bento",
+          "char_4": "Otávio",
+          "GROUP": "everyone who hears it",
+          "NOBODY": "nobody in particular"
+        }
+      },
+      "topicType": {
+        "type": "choice",
+        "instructions": "What kind of thing is the line about?",
+        "criteria": {
+          "PERSON": "uma pessoa (presente, ausente, o ouvinte ou quem fala)",
+          "THING": "um objeto, posse ou apego",
+          "PLACE": "um lugar",
+          "EVENT": "algo que aconteceu",
+          "SECRET": "fato marcado como segredo",
+          "RUMOR": "fato conhecido de segunda mão (TOLD)",
+          "FEELING": "um sentimento (\"o que sinto por você\")",
+          "SMALL_TALK": "amenidades: clima, trabalho, comida, o dia"
+        }
+      },
+      "topicRef": {
+        "type": "choice",
+        "instructions": "Which of the listed topics is the line about?",
+        "criteria": {
+          "ref_1": "Otávio",
+          "ref_2": "Bento",
+          "ref_3": "Cora",
+          "ref_4": "as moedas de Bento que sumiram ontem",
+          "NONE": "no particular topic",
+          "OTHER": "something not listed"
+        }
+      },
+      "object": {
+        "type": "choice",
+        "instructions": "If the speaker asks for or offers something, what is it?",
+        "criteria": {
+          "HELP": "ajuda",
+          "INFORMATION": "informação",
+          "ITEM": "objeto",
+          "MONEY": "dinheiro",
+          "COMPANY": "companhia",
+          "FAVOR": "favor",
+          "PROMISE": "promessa",
+          "SECRECY": "guardar segredo",
+          "DATE": "encontro",
+          "NONE": "nothing is asked for or offered"
+        }
+      },
+      "intensity": {
+        "type": "score",
+        "instructions": "How strong is the line?",
+        "criteria": [
+          "2: barely there; a passing remark said lightly",
+          "3: mild; polite and low-key",
+          "4: noticeable but calm",
+          "5: moderate; clear intent with ordinary emphasis",
+          "6: firm; emphatic, some emotion shows",
+          "7: strong; heated or very warm, hard to ignore",
+          "8: very strong; insistent, feelings run high",
+          "9: intense; close to the limit, shaking with emotion",
+          "10: extreme; the strongest this person could say it"
+        ]
+      },
+      "volume": {
+        "type": "choice",
+        "instructions": "How loud is the line said?",
+        "criteria": {
+          "WHISPER": null,
+          "NORMAL": null,
+          "SHOUT": null
+        }
+      },
+      "isFalse": {
+        "type": "noul",
+        "instructions": "Does the line state as true something that contradicts the known facts?"
+      },
+      "blamed": {
+        "type": "choice",
+        "instructions": "If the line is a lie, who does it blame?",
+        "criteria": {
+          "char_1": "Bento",
+          "char_4": "Otávio",
+          "char_7": "Cora",
+          "NONE": "nobody",
+          "OTHER": "someone not listed"
+        }
+      }
+    },
+    "session_id": "smoke-live"
+  },
+  "response": {
+    "model": "typesafe/jev-1.14-20261014",
+    "answers": {
+      "act": {
+        "type": "choice",
+        "choice": "GREET",
+        "probabilities": {
+          "GREET": 0.7,
+          "CHAT": 0.01,
+          "ASK": 0.29,
+          "TELL": 0,
+          "PRAISE": 0,
+          "TEASE": 0,
+          "ACCUSE": 0,
+          "REQUEST": 0,
+          "OFFER": 0,
+          "APOLOGIZE": 0,
+          "THREATEN": 0,
+          "ACCEPT": 0,
+          "REFUSE": 0,
+          "FAREWELL": 0,
+          "STAY_SILENT": 0,
+          "MOVE": 0,
+          "APPROACH": 0,
+          "WITHDRAW": 0,
+          "LEAVE": 0,
+          "TOUCH": 0,
+          "OTHER": 0
+        },
+        "confidence": 0.68
+      },
+      "tone": {
+        "type": "choice",
+        "choice": "WARM",
+        "probabilities": {
+          "WARM": 0.92,
+          "NEUTRAL": 0.03,
+          "PLAYFUL": 0,
+          "SEDUCTIVE": 0,
+          "IRONIC": 0.05,
+          "AGGRESSIVE": 0
+        },
+        "confidence": 0.9
+      },
+      "target": {
+        "type": "choice",
+        "choice": "char_4",
+        "probabilities": {
+          "char_1": 0,
+          "char_4": 1,
+          "GROUP": 0,
+          "NOBODY": 0
+        },
+        "confidence": 1
+      },
+      "topicType": {
+        "type": "choice",
+        "choice": "SMALL_TALK",
+        "probabilities": {
+          "PERSON": 0.1,
+          "THING": 0,
+          "PLACE": 0,
+          "EVENT": 0.02,
+          "SECRET": 0,
+          "RUMOR": 0,
+          "FEELING": 0,
+          "SMALL_TALK": 0.88
+        },
+        "confidence": 0.86
+      },
+      "topicRef": {
+        "type": "choice",
+        "choice": "ref_1",
+        "probabilities": {
+          "ref_1": 0.95,
+          "ref_2": 0,
+          "ref_3": 0,
+          "ref_4": 0,
+          "NONE": 0.04,
+          "OTHER": 0.01
+        },
+        "confidence": 0.94
+      },
+      "object": {
+        "type": "choice",
+        "choice": "NONE",
+        "probabilities": {
+          "HELP": 0,
+          "INFORMATION": 0.18,
+          "ITEM": 0,
+          "MONEY": 0,
+          "COMPANY": 0,
+          "FAVOR": 0,
+          "PROMISE": 0,
+          "SECRECY": 0,
+          "DATE": 0,
+          "NONE": 0.82
+        },
+        "confidence": 0.8
+      },
+      "intensity": {
+        "type": "score",
+        "score": 0.92,
+        "legend": {
+          "0": "2: barely there; a passing remark said lightly",
+          "1": "3: mild; polite and low-key",
+          "2": "4: noticeable but calm",
+          "3": "5: moderate; clear intent with ordinary emphasis",
+          "4": "6: firm; emphatic, some emotion shows",
+          "5": "7: strong; heated or very warm, hard to ignore",
+          "6": "8: very strong; insistent, feelings run high",
+          "7": "9: intense; close to the limit, shaking with emotion",
+          "8": "10: extreme; the strongest this person could say it"
+        },
+        "probabilities": {
+          "0": 0.15,
+          "1": 0.82,
+          "2": 0.02,
+          "3": 0.01,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0
+        },
+        "confidence": 0.91
+      },
+      "volume": {
+        "type": "choice",
+        "choice": "NORMAL",
+        "probabilities": {
+          "WHISPER": 0.01,
+          "NORMAL": 0.99,
+          "SHOUT": 0
+        },
+        "confidence": 0.98
+      },
+      "isFalse": {
+        "type": "noul",
+        "noul": 0.31
+      },
+      "blamed": {
+        "type": "choice",
+        "choice": "NONE",
+        "probabilities": {
+          "char_1": 0.06,
+          "char_4": 0.21,
+          "char_7": 0.01,
+          "NONE": 0.69,
+          "OTHER": 0.03
+        },
+        "confidence": 0.61
+      }
+    },
+    "usage": {
+      "input_tokens": 1927,
+      "output_tokens": 684,
+      "cost": 0.000080934,
+      "is_byok": false,
+      "cost_details": {
+        "upstream_inference_cost": 0.000080934,
+        "upstream_inference_prompt_cost": 0.000080934,
+        "upstream_inference_completions_cost": 0
+      }
+    },
+    "id": "gen-dec-1797136437-q3xVBakKUkFT5ylcFSoS",
+    "provider": "TypeSafe"
+  }
+}

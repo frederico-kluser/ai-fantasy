@@ -160,8 +160,8 @@ Contratos em [integração de IA](<ai-integration.md>).
 
 Escuta só em `127.0.0.1` (constante, não configurável) e só atende o próprio site (seção 10). Em
 desenvolvimento, o Vite (`127.0.0.1:5173`) encaminha `/api` para o servidor; em uso normal, o
-servidor entrega o site já compilado (`apps/web/dist`). As rotas `/api/som/*` e `/api/text/*`
-chegam com a AI-02 e a AI-03.
+servidor entrega o site já compilado (`apps/web/dist`). `POST /api/som/player-line` existe desde
+a AI-02 (seção 5.6); as outras rotas de IA chegam com as suas tarefas.
 
 ### 5.1 Sessões
 
@@ -188,7 +188,7 @@ e a mensagem em português para pessoas. A mensagem nunca repete o conteúdo do 
 | Status | `code` | Quando |
 | --- | --- | --- |
 | 400 | `INVALID_ID` | `campaignId` ou `sliceId` fora do padrão da seção 8 |
-| 400 | `INVALID_BODY` | campanha ou fatia inválida; JSON malformado ou vazio |
+| 400 | `INVALID_BODY` | campanha, fatia ou fala do jogador inválida; JSON malformado ou vazio |
 | 4xx | `REQUEST_REJECTED` | outro pedido recusado antes da rota (URL malformada, parâmetro longo demais…) |
 | 400 | `MALFORMED_REQUEST` | o parser HTTP não entendeu o pedido (linha ou cabeçalho malformado) |
 | 403 | `FORBIDDEN_HOST`, `FORBIDDEN_ORIGIN` | pedido de fora do site local (seção 10) |
@@ -199,6 +199,7 @@ e a mensagem em português para pessoas. A mensagem nunca repete o conteúdo do 
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | tipo de conteúdo que a rota não aceita |
 | 431 | `HEADERS_TOO_LARGE` | cabeçalhos acima do tamanho máximo do Node (16 KiB) |
 | 500 | `INTERNAL_ERROR` | falha interna; a pilha vai para o log, nunca para a resposta |
+| 503 | `AI_KEY_MISSING` | rota de IA sem `OPENROUTER_API_KEY`, fora do modo de teste; nada é chamado |
 
 Os erros do parser HTTP (400, 408 e 431) são escritos direto na conexão, que é fechada em seguida;
 uma conexão que o cliente derrubou fica como está. Duas respostas saem do próprio Node, antes do
@@ -240,6 +241,44 @@ revela. Nos testes, sem destino de log, o servidor fica em silêncio.
 Fastify registrados depois das rotas centrais, com `{ config }` nas opções: as rotas de IA (AI-02 e
 AI-03), o modo de teste com portas falsas e as rotas de avaliação (EVAL-01) entram por aí, e a
 proteção da seção 10, os limites e os erros em JSON valem para elas.
+
+`main.ts` registra `aiRoutes()` (`apps/server/src/ai.ts`). A fonte das respostas sai da
+configuração: com `AI_MODE=fake` (modo de teste), o adaptador de decisões roda sobre o transporte
+falso de `test-mode.ts`, sem chave e sem rede; sem chave, as rotas de IA recusam com
+`503 AI_KEY_MISSING`; com a chave, chamam o OpenRouter. Os testes passam `fetch`, timers e
+relógio falsos a `aiRoutes`.
+
+### 5.6 Leitura da fala do jogador
+
+`POST /api/som/player-line` lê a fala com as 10 perguntas numa chamada
+([integração de IA](<ai-integration.md>), seção 4). O corpo é `application/json` (outro tipo de
+conteúdo: `415`), um objeto sem campos a mais:
+
+| Campo | Aceita |
+| --- | --- |
+| `line` | texto de 1 a 1000 caracteres, não só espaços; vai ao modelo como foi digitado |
+| `speaker` | nome de quem fala |
+| `listeners`, `people` | listas de `{ id, name }` (id de personagem do motor), até 253 cada |
+| `scene` | a cena em palavras |
+| `knownFacts` | textos dos fatos que quem fala conhece (o modelo recebe os 12 primeiros) |
+| `entities` | até 253 `{ description, topic }`, com `topic` no formato `Topic` do motor |
+| `sessionId` | opcional, de 1 a 256 caracteres |
+
+| Resposta | Quando |
+| --- | --- |
+| `200 { "outcome": "READ", "reading", "record" }` | a leitura passou na validação: `reading` tem `act`, `candidate` (o ato candidato; `null` com `OTHER`), `confidence` (bp), `needsConfirmation`, `gaps` (`TOPIC`, `DESTINATION`) e `answers` |
+| `200 { "outcome": "MENU", "failure", "message", "record" }` | o SOM falhou, recusou, demorou ou respondeu fora das perguntas: nenhum ato; `message` diz o porquê em português e termina com "Escolha o ato no menu." |
+| `400 INVALID_BODY` | corpo inválido; nada é chamado |
+| `503 AI_KEY_MISSING` | sem a chave; nada é chamado |
+
+- `MOVE` com um alvo já vem como `APPROACH`; sem alvo, vem com a lacuna `DESTINATION`, e a
+  interface pede a célula no mapa.
+- `record` é o registro da chamada ([integração de IA](<ai-integration.md>), seção 6), sem a
+  chave.
+- Uma leitura que falhou é `200` com `MENU`, não um erro HTTP: o servidor funcionou, e a falha do
+  modelo é um resultado previsto, com caminho alternativo.
+- O log leva só o resultado (`READ` ou `MENU`) e o tipo da falha: nunca a fala, as respostas ou a
+  chave.
 
 ## 6. Site (`apps/web`)
 
