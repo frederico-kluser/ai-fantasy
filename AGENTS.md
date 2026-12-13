@@ -13,12 +13,14 @@
 - **Estado:** **F2 concluída, F3 em andamento.** 14 de 23 tarefas integradas (FND-01,
   CORE-01..05, SOC-01..04, SRV-01, WEB-01, AI-01). O plano antigo (região em Rust, 46 tarefas em
   ondas) foi descartado (D-09) e não deve ser retomado.
-- **Retomada:** a **segunda rodada de construção** (D-30, pedida em 2026-12-13) segue sozinha até
-  a EVAL-03: até 2 tarefas em paralelo, merge com o CI verde e testes enxutos (D-32,
+- **Retomada:** a **segunda rodada de construção** (D-30, 2026-12-13) foi **pausada pelo
+  maintainer** no mesmo dia, com a SOC-05 (PR #46) e a parte 1 da AI-02 (PR #45) prontas e sem
+  merge. Os testes seguem enxutos (D-32,
   [ADR 0022](docs/architecture/adr/0022-lean-tests-in-the-second-round.md)). Leia o
-  [diário da construção](docs/planning/build-log.md) (o que está aberto, como retomar, armadilhas
-  do Windows) e siga o [ROADMAP](ROADMAP.md) e o [guia dos agentes](docs/planning/prompts/README.md).
-  Fora de uma rodada pedida, escrever código exige pedido explícito do maintainer para a tarefa.
+  [diário da construção](docs/planning/build-log.md) (§7: o que está aberto, como retomar,
+  armadilhas do Windows) e siga o [ROADMAP](ROADMAP.md) e o
+  [guia dos agentes](docs/planning/prompts/README.md). Escrever código exige pedido explícito do
+  maintainer para a tarefa.
 - **Decisões:** [`docs/planning/decisions.md`](docs/planning/decisions.md) (D-09 em diante) e
   [ADRs](docs/architecture/adr/README.md) 0013–0022.
 - **Licença:** código MIT; pesos de modelos não são distribuídos (ADR 0019).
