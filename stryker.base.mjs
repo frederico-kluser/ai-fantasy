@@ -24,5 +24,6 @@ export const strykerBase = {
   jsonReporter: { fileName: "reports/mutation/mutation.json" },
   tempDirName: ".stryker-tmp",
   cleanTempDir: "always",
-  thresholds: { high: 90, low: 80, break: 80 },
+  // Lean-test round (D-32, ADR 0022): the score is a report, never a gate.
+  thresholds: { high: 80, low: 60, break: null },
 };

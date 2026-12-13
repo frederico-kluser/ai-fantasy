@@ -5,6 +5,8 @@
 > paralelo, sem perguntar e tomando todas as decisões"). A rodada foi pausada pelo maintainer
 > com 13 das 23 tarefas integradas. Este documento diz o que foi feito, o que ficou aberto, que
 > decisões foram tomadas em nome do maintainer e como continuar.
+>
+> **Atualização de 2026-12-13:** a segunda rodada está em andamento; veja a seção 7.
 
 ## 1. O que está na `main`
 
@@ -119,3 +121,29 @@ O maintainer delegou todas as decisões. Estas merecem um olhar dele:
   questions, session_id? }`; `score` volta como índice do nível (0..8 na régua de 2 a 10), então
   `nota = 2 + score`; nunca enviar `temperature`/`max_tokens`; 429/5xx com até 2 novas
   tentativas; resposta com `usage.cost` em dólares.
+
+## 7. Segunda rodada (desde 2026-12-13)
+
+Pedida pelo maintainer num plano de continuação revisado no Plannotator (D-30 a D-32): seguir sem
+perguntar até o fim, escrever menos testes e acumular os cenários pendentes num Markdown, e rodar
+tudo nesta máquina Windows.
+
+| Regra | Como |
+| --- | --- |
+| Autonomia | até a EVAL-03, sem perguntar; lacunas pela opção mais simples que respeita as regras, registradas no PR e na seção 7.2 |
+| Paralelismo | até 2 tarefas ao mesmo tempo, cada uma num subagente e numa worktree `../ai-fantasy-<id>` |
+| Merge | CI verde → squash merge; o orquestrador atualiza o ROADMAP e este diário na hora do merge |
+| Testes | enxutos ([ADR 0022](<../architecture/adr/0022-lean-tests-in-the-second-round.md>)); cenários pendentes no [backlog de cenários](<../engineering/test-backlog.md>) |
+| IA ao vivo | a chave do ambiente do maintainer; a AI-03 compara 3 modelos de texto |
+
+### 7.1 Armadilhas do Windows nesta rodada
+
+- `fnm exec --using 24 npm …` não acha o `npm` (no Windows ele é um `.cmd`). No Git Bash, comece
+  cada comando com `eval "$(fnm env --shell bash)" && fnm use 24`.
+- A chave do OpenRouter está numa variável de ambiente do usuário, que vence o `.env`.
+
+### 7.2 Decisões tomadas pelo caminho
+
+| Tarefa | Decisão | Onde |
+| --- | --- | --- |
+| rodada 0 | cobertura 80/70 (motor 85/75), linhas novas ≥ 60%, mutação sem `break` | ADR 0022 |

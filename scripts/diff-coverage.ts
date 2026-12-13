@@ -1,5 +1,5 @@
 /**
- * Coverage of the lines a change adds (ADR 0018: at least 95%).
+ * Coverage of the lines a change adds (ADR 0022: at least `NEW_LINES_COVERAGE_MIN`).
  *
  * Added lines come from `git diff -U0 <merge-base>` (committed and uncommitted
  * changes) plus the files git does not track yet; instrumented lines come from
