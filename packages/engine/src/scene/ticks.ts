@@ -9,7 +9,7 @@
  */
 import { finalizeDeltas, applyDeltas } from "../acts/deltas.ts";
 import { ignoringDeltas } from "../acts/appraisal-actor.ts";
-import { expireObligations } from "../acts/obligations.ts";
+import { expireObligations, type Obligation } from "../acts/obligations.ts";
 import type { CharacterState } from "../character/state.ts";
 import { statusTick, type TickPace } from "../character/tick.ts";
 import type { CharacterId } from "../domain/ids.ts";
@@ -19,7 +19,7 @@ import { signalsTick } from "../signals/tick.ts";
 import { moveTick, type Occupant } from "../space/movement.ts";
 import { noteReachedGoals } from "../turns/state.ts";
 import { statusChanges, type EngineEvent } from "./events.ts";
-import type { SceneState, Walker } from "./state.ts";
+import { withObligations, type SceneState, type Walker } from "./state.ts";
 import { drawerAt, gridOf, presentIds } from "./view.ts";
 
 /** How the ticks of an act or of a silence go. */
@@ -101,28 +101,39 @@ function signal(drawer: Drawer, state: SceneState, tick: number, plan: TickPlan)
 }
 
 /**
- * Sub-step 6.6: the obligations that completed 12 ticks end ignored; the
- * creditor of each takes the effects of being ignored (simulation-model §10),
- * one obligation at a time, in the order they were pending.
+ * The creditor of each obligation in `ended` takes the effects of being ignored
+ * (simulation-model §10), one obligation at a time, in the order they were
+ * pending; a creditor no longer present takes nothing.
  */
+function ignore(state: SceneState, tick: number, ended: readonly Obligation[]): TickOutcome {
+  const events: EngineEvent[] = [];
+  const characters = ended.reduce<readonly CharacterState[]>((current, obligation) => {
+    const deltas = finalizeDeltas(ignoringDeltas(current, [obligation]));
+    events.push(...statusChanges({ tick, fact: obligation.fact, cause: "IGNORED" }, deltas));
+    return applyDeltas(current, deltas);
+  }, state.characters);
+  return { state: { ...state, characters }, events };
+}
+
+/** Sub-step 6.6: the obligations that completed 12 ticks end ignored (invariant 12). */
 function expire(state: SceneState, tick: number): TickOutcome {
   const { pending, ended } = expireObligations(state.obligations, tick);
   if (ended.length === 0) {
     return { state, events: [] };
   }
-  const events: EngineEvent[] = [];
-  const characters = ended.reduce<readonly CharacterState[]>((current, { obligation }) => {
-    const deltas = finalizeDeltas(ignoringDeltas(current, [obligation]));
-    events.push(...statusChanges({ tick, fact: obligation.fact, cause: "IGNORED" }, deltas));
-    return applyDeltas(current, deltas);
-  }, state.characters);
-  const bands = state.bands.filter((band) =>
-    pending.some((owed) => owed.fact === band.fact && owed.debtor === band.debtor),
+  const ignored = ignore(
+    state,
+    tick,
+    ended.map(({ obligation }) => obligation),
   );
-  return { state: { ...state, characters, obligations: pending, bands }, events };
+  return { state: withObligations(ignored.state, pending), events: ignored.events };
 }
 
-/** Sub-step 6.7: whoever is leaving and stands on an exit leaves the slice, by id. */
+/**
+ * Sub-step 6.7: whoever is leaving and stands on an exit leaves the slice, by
+ * id. It takes its obligations along: those it owed end ignored (its creditors
+ * take the effects), those owed to it end with no effect.
+ */
 function leave(state: SceneState, tick: number): TickOutcome {
   const grid = gridOf(state);
   const gone = state.characters.filter(
@@ -132,19 +143,25 @@ function leave(state: SceneState, tick: number): TickOutcome {
     return { state, events: [] };
   }
   const left = (id: CharacterId) => gone.some((character) => character.id === id);
-  const events = gone.map((character): EngineEvent => ({
-    kind: "CharacterLeft",
-    tick,
-    character: character.id,
-    cell: character.cell,
-  }));
-  const next: SceneState = {
+  const involved = (owed: Obligation) => left(owed.debtor) || left(owed.creditor);
+  const remaining: SceneState = {
     ...state,
     characters: state.characters.filter((character) => !left(character.id)),
     walkers: state.walkers.filter((walker) => !left(walker.id)),
     turns: { ...state.turns, leaving: state.turns.leaving.filter((id) => !left(id)) },
   };
-  return { state: next, events };
+  const ignored = ignore(remaining, tick, state.obligations.filter(involved));
+  const pending = state.obligations.filter((owed) => !involved(owed));
+  const departures = gone.map((character): EngineEvent => ({
+    kind: "CharacterLeft",
+    tick,
+    character: character.id,
+    cell: character.cell,
+  }));
+  return {
+    state: withObligations(ignored.state, pending),
+    events: [...departures, ...ignored.events],
+  };
 }
 
 /** One tick of the world (simulation-model §16 step 6), on the drawer of `tick`. */

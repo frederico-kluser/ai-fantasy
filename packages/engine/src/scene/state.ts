@@ -82,6 +82,17 @@ export interface SceneState {
   readonly ended: SliceEnd | null;
 }
 
+/**
+ * The state with `pending` as its obligations; a band drawn for a request is
+ * kept while its obligation is pending (dialogue-acts §8.2).
+ */
+export function withObligations(state: SceneState, pending: readonly Obligation[]): SceneState {
+  const bands = state.bands.filter((band) =>
+    pending.some((owed) => owed.fact === band.fact && owed.debtor === band.debtor),
+  );
+  return { ...state, obligations: pending, bands };
+}
+
 /** The dynamic state: everything but the world. */
 export type SceneDynamic = Omit<SceneState, "world">;
 

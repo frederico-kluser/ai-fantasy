@@ -32,7 +32,7 @@ import type { Drawer } from "../rng/drawer.ts";
 import { cellDistance } from "../space/grid.ts";
 import { afterAct, noteReachedGoals, startLeaving, type TurnState } from "../turns/state.ts";
 import { knownFactsOf, statusChanges, type ActListener, type EngineEvent } from "./events.ts";
-import type { SceneState, Walker } from "./state.ts";
+import { withObligations, type SceneState, type Walker } from "./state.ts";
 import { updateTendencies } from "./tendencies.ts";
 import type { TickPlan } from "./ticks.ts";
 import { characterOf, gridOf, nowAt, presentIds, rulesOf } from "./view.ts";
@@ -204,17 +204,14 @@ function applyOutcome(state: SceneState, act: SceneAct, outcome: Outcome): Scene
     others: othersOf(state, act.author),
   });
   const moved = moveAuthor(state, act.author, movement);
-  return {
+  const next: SceneState = {
     ...state,
     characters: recorded.characters,
     facts: recorded.facts,
-    obligations,
-    bands: state.bands.filter((band) =>
-      obligations.some((owed) => owed.fact === band.fact && owed.debtor === band.debtor),
-    ),
     walkers: moved.walkers,
     turns: turnsAfter(state, moved.turns, recorded.characters),
   };
+  return withObligations(next, obligations);
 }
 
 /**
