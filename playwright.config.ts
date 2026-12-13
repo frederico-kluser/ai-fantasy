@@ -1,7 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/** Port of the server started for the E2E run (the dev server uses 4318). */
-const E2E_PORT = 4319;
+/**
+ * Port of the server started for the E2E run (the dev server uses 4318). `E2E_PORT`
+ * overrides it, so agents running in parallel worktrees never reuse each other's server.
+ */
+const E2E_PORT = Number(process.env["E2E_PORT"] ?? "4319");
 const E2E_ORIGIN = `http://127.0.0.1:${String(E2E_PORT)}`;
 const isCi = process.env["CI"] !== undefined;
 
