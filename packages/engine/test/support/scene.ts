@@ -14,7 +14,9 @@ import { aBondSpec, aCastInput, defaultPresets, valueOf } from "./cast.ts";
 export const PRESETS: Presets = defaultPresets();
 
 /** A tavern scene of three: an old pair of friends and a merchant stranger, at 20:00. */
-export function aSceneSetup(fields: Readonly<Record<string, unknown>> = {}): Record<string, unknown> {
+export function aSceneSetup(
+  fields: Readonly<Record<string, unknown>> = {},
+): Record<string, unknown> {
   return {
     seeds: { castSeed: 11, sceneSeed: 23 },
     cast: aCastInput(

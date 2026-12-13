@@ -1,6 +1,6 @@
 # Modelo de simulação — Hermeneutic Core
 
-> **Especificação v1.11 — 2026-11-23.** As **regras** deste documento são contrato do motor. Os
+> **Especificação v1.12 — 2026-12-13.** As **regras** deste documento são contrato do motor. Os
 > **números** (taxas, limiares, pesos) são valores iniciais e calibráveis: mudar um número exige
 > teste atualizado e nota no PR, não decisão nova. Mudar uma regra exige ADR. Produto em
 > [`docs/product.md`](<../product.md>); atos, tabelas de efeito e vieses em
@@ -19,7 +19,8 @@
 > quem pode notar, a ordem dos pesos da interpretação e o que conta como atualização da percepção
 > (SOC-02); a v1.9 fixou o contador de tentativa da stream `generation` (CORE-05); a v1.10 fixou
 > a composição das consequências e o que a avaliação passa à gravação (SOC-03); a v1.11 fixou os
-detalhes da decisão e dos turnos (SOC-04).
+> detalhes da decisão e dos turnos (SOC-04); a v1.12 fixou os detalhes do passo, as obrigações de
+> quem sai, o hash por passo e o registro, o replay e a ramificação da sessão (SOC-05).
 
 ## 1. Princípios
 
@@ -1119,8 +1120,9 @@ uma a uma, em inteiros:
   - forçar e `MOST_LIKELY` consomem a stream exatamente como o sorteio natural, e o valor natural
     fica no registro: só aquele resultado muda, e os sorteios seguintes continuam alinhados com a
     sessão sem força (invariante 8).
-- **Hash do estado:** FNV-1a de 64 bits (com `BigInt`) sobre os bytes UTF-8 da serialização
-  canônica do estado, em 16 dígitos hexadecimais minúsculos. A serialização canônica é JSON sem
+- **Hash do estado:** FNV-1a de 64 bits (calculado em quatro blocos de 16 bits, sem `BigInt`)
+  sobre os bytes UTF-8 da serialização canônica do estado, em 16 dígitos hexadecimais minúsculos.
+  A serialização canônica é JSON sem
   espaços: chaves dos objetos ordenadas por unidades de código UTF-16 (o `sort()` padrão), arrays
   na ordem dada, inteiros seguros em decimal (`-0` é escrito `0`), booleanos, `null` e strings
   entre aspas com os escapes do JSON e só eles: `"` vira `\"` e `\` vira `\\`; U+0008, U+0009,
@@ -1133,6 +1135,18 @@ uma a uma, em inteiros:
 - **Replay exato:** seed + versões (motor e presets) + cena + entradas (atos do jogador, respostas
   do SOM, correções, sorteios forçados, trocas de modo de controle) + falas do modelo de texto
   gravadas reproduzem a sessão. O hash do estado é conferido a cada passo.
+- **Hash por passo e registro** (SOC-05; `packages/engine/src/session/`): o hash de um passo é o
+  do **estado dinâmico**, isto é, tudo menos o mundo (presets, cena, privacidade, jogador e início
+  da fatia), que não muda na fatia e tem hash próprio no cabeçalho do registro. O registro da
+  sessão (formato na [visão geral](<overview.md>), seção 8) guarda o cabeçalho, cada entrada com o
+  hash depois do passo, os sorteios, os eventos e as chamadas de IA. O replay recusa um registro de
+  outra versão do motor (`ENGINE_VERSION`) ou dos presets, cria a cena de novo pelo `setup`
+  (conferindo o hash do mundo e o do tick 0) e dá as entradas em ordem, conferindo o hash depois de
+  cada passo; a primeira diferença volta com o número do passo. Uma mudança de regra que altere
+  uma transcrição de ouro ou uma sessão gravada sobe o `ENGINE_VERSION`.
+- **Ramificar (fork):** ramificar no passo `k` (0 é logo depois da criação) é o replay do registro
+  até `k`, com as linhas até ali (chamadas de IA incluídas), seguido das entradas novas. Não há
+  fotografia do estado; o registro original não muda.
 
 ## 16. O passo do motor (ordem de execução)
 
@@ -1176,6 +1190,50 @@ resolve **um ponto de decisão**:
 8. **Eventos e hash:** emitir `ActResolved`, `SignalPerceived`, `StatusChanged`, `Silence`,
    `CharacterLeft`, `SceneEnded` e `RenderRequested` (um por ato de fala, com os dados simbólicos
    para o pacote de encenação), e atualizar o hash.
+
+**Detalhes do passo** (fixados na SOC-05; `packages/engine/src/scene/`):
+
+- **Chamada:** `step(state, input?)` devolve o passo (estado, eventos, sorteios, `awaiting`, fim e
+  hash) ou o motivo da recusa, e o estado dado fica como estava: fatia já encerrada;
+  `PLAYER_ACT` sem o motor esperar o jogador; `TAKE_TURN` ou `SET_CONTROL` de quem não é o
+  personagem do jogador presente; ato do jogador inválido aqui (atos de conversa, seção 1). Um ato
+  inválido escolhido pelo próprio motor é erro de programação.
+- **Esperando o jogador** (passo 4): o ponto de decisão fecha o drawer do tick (os sorteios de
+  saída e de vez ficam no registro), guarda quem é esperado e não avança o tick. Enquanto espera,
+  `PLAYER_ACT` vai ao passo 5; `SET_CONTROL` para `AUTO` faz o motor escolher o ato do personagem
+  agora (seção 10, com a faixa de pedido antes); qualquer outra entrada, ou nenhuma, só muda o
+  estado e a espera continua, sem tick e sem evento. `TAKE_TURN` durante a espera não muda nada.
+- **Ticks e drawers:** o ponto de decisão do tick `t` sorteia no drawer de `t`; o ato de custo `c`
+  ocupa os ticks `t` a `t + c − 1`, o primeiro no mesmo drawer do ponto de decisão e cada seguinte
+  no seu; o próximo ponto de decisão é `t + c`. O silêncio ocupa 1 tick.
+- **Ato do motor:** quem está em `AUTO` (NPC ou jogador) sorteia antes as faixas dos pedidos que
+  deve e escolhe o ato (seção 10); a faixa do pedido que o ato responde vai com ele para as
+  consequências. O ato de quem decidiu sair (passo 2) é o rótulo dado pela regra de saída.
+- **Quem o ato interessa** (tédio, 5.2): o autor e cada ouvinte `DIRECT` a quem o ato se dirige (um
+  alvo, ou qualquer ouvinte `DIRECT` de um ato em `GROUP`) ou cujo tópico o interessa.
+- **Destino** (sub-passo 5.6): um destino novo substitui o anterior e mantém o esforço já gasto na
+  célula; o destino de saída (o do `LEAVE` e o do `FAREWELL` de quem já está saindo) faz o autor
+  passar a **estar saindo** (assim um `LEAVE` do jogador também tira o personagem da cena); um
+  `MOVE` até uma célula de saída não. Uma saída cancelada (nenhuma saída ao alcance) faz o autor
+  deixar de estar saindo.
+- **Mentira nos ticks:** quem fez um ato com `isFalse` está mentindo durante os ticks dele, para os
+  sinais (seção 7).
+- **Obrigações vencidas** (sub-passo 6.6): o credor de cada uma recebe os efeitos de ser ignorado
+  (seção 10), uma obrigação por vez, na ordem em que estavam pendentes.
+- **Quem sai** (sub-passo 6.7): sai em ordem de id e leva as suas obrigações: as que devia terminam
+  como ignoradas (o credor presente recebe os efeitos), e as que cobrava terminam sem efeito. A
+  faixa sorteada de um pedido some quando a obrigação dele termina.
+- **Tendências** (sub-passo 5.5): a função é chamada depois de cada ato e, até a SOC-06, não muda
+  nada.
+- **Ordem dos eventos:** num ato, `ActResolved`, um `StatusChanged` por personagem com deltas (em
+  ordem de id, causa `ACT`) e, se for ato de fala, `RenderRequested`; num silêncio, `Silence`;
+  depois, tick a tick, `SignalPerceived`, `StatusChanged` (causa `IGNORED`) e `CharacterLeft`; no
+  fim, `SceneEnded`.
+- **`RenderRequested`:** só dados simbólicos, nunca texto livre: o fato do ato, quem fala, o rótulo
+  (ato, tom, tópico, intensidade, volume, mentira, objeto), a faixa, os ouvintes com a perspectiva
+  de cada um e os fatos que o falante conhece: das cópias dele de fatos anteriores ao ato, as 12
+  de maior importância (empate: o fato mais recente), em ordem de fato, com a perspectiva, a
+  fidelidade e os ofensores em que ele acredita.
 
 ## 17. Constantes iniciais
 

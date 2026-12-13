@@ -78,21 +78,33 @@ importar algo proibido.
 | `memory` | fatos, cópias, perspectiva, fidelidade, memórias marcantes | simulação §12 |
 | `personality` | tendências e cristalização | simulação §13 |
 | `generation` | elenco e laços a partir de presets | [presets](<presets.md>) |
-| `scene` | o passo do motor e os eventos | simulação §16 |
-| `session` | registro, hash, replay | simulação §15 |
+| `scene` | criação da cena, o passo do motor, entradas e eventos | simulação §16 |
+| `session` | hash, registro JSONL, replay e ramificação | simulação §15 |
 | `continuity` | regras entre uma fatia e outra | simulação §14 |
 
 ### 3.2 API pública (esboço)
 
+As funções marcadas com `// SOC-06` ainda são esboço; as outras existem (SOC-05). Tudo o que vem
+de fora (setup, entradas, registro) passa por esquema, e os erros esperados voltam como valor
+(`Result`), nunca como exceção.
+
 ```ts
 // primeira fatia: elenco gerado (seed do elenco) e cena (seed da cena)
-createScene(setup: SceneSetup, seeds: { castSeed: number; sceneSeed: number }): SceneState; // RngSeeds
+createScene(presets: Presets, setup: unknown): Result<SceneCreation, SceneError>; // estado do tick 0, sorteios e hash
 // fatias seguintes: os mesmos personagens, com a história levada adiante
-createSlice(campaign: CampaignState, setup: SliceSetup, sceneSeed: number): SceneState;
-step(state: SceneState, input?: EngineInput): StepResult;
-endSlice(state: SceneState, gap: TimeGap): CampaignState;
-replay(log: SessionLog): ReplayResult;
-hashState(state: SceneState): string;
+createSlice(campaign: CampaignState, setup: SliceSetup, sceneSeed: number): SceneState; // SOC-06
+step(state: SceneState, input?: EngineInput | null): Result<StepResult, StepError>;
+endSlice(state: SceneState, gap: TimeGap): CampaignState; // SOC-06
+sceneHash(state: SceneState): string; // hash do estado dinâmico (tudo menos o mundo)
+
+// sessão: o registro JSONL da seção 8
+startSession(presets: Presets, setup: unknown): Result<Session, SceneError>;
+advanceSession(session: Session, input?: EngineInput | null): Result<SessionStep, StepError>;
+recordAiCall(session: Session, role: "systemOne" | "textModel", call: object): Session;
+serializeSessionLog(log: SessionLog): string;
+parseSessionLog(text: string): Result<SessionLog, LogError>; // linha malformada: volta o número dela
+replay(presets: Presets, log: SessionLog): Result<Session, ReplayError>; // hash conferido a cada passo
+fork(presets: Presets, log: SessionLog, at: number): Result<Session, ReplayError>; // replay até o passo `at`
 
 type TimeGap = { hours: number; together: CharacterId[][] }; // horas inteiras; quem passou junto
 
@@ -106,8 +118,41 @@ type EngineInput =
 interface StepResult {
   state: SceneState;
   events: EngineEvent[];   // ActResolved, SignalPerceived, StatusChanged, Silence, CharacterLeft, SceneEnded, RenderRequested
-  awaiting?: { kind: "PLAYER_ACT"; characterId: CharacterId };
+  draws: DrawRecord[];     // os sorteios do passo, em ordem (simulação §15)
+  awaiting: { kind: "PLAYER_ACT"; characterId: CharacterId } | null;
   ended: boolean;
+  hash: string;            // sceneHash do estado depois do passo
+}
+
+type StepError =
+  | { code: "SCENE_ENDED" }
+  | { code: "NOT_AWAITING" }                              // PLAYER_ACT sem o motor esperar o jogador
+  | { code: "NOT_THE_PLAYER"; characterId: CharacterId } // TAKE_TURN ou SET_CONTROL de outro personagem
+  | { code: "INVALID_ACT"; error: ActError };            // o ato do jogador não vale aqui
+```
+
+Os eventos levam só dados simbólicos (simulação §16, "Detalhes do passo"):
+
+```ts
+interface ActResolved {
+  kind: "ActResolved"; tick: number; fact: FactId; author: CharacterId; label: ActLabel;
+  band: OutcomeBand | null;  // a faixa de um pedido respondido
+  ticks: number;             // o custo do ato
+  interruption: boolean;
+  listeners: { id: CharacterId; perspective: ActPerspective; tone: ToneId | null }[]; // o tom lido, só DIRECT
+}
+interface StatusChanged {    // um por personagem com deltas, em ordem de id
+  kind: "StatusChanged"; tick: number; character: CharacterId; fact: FactId;
+  cause: "ACT" | "IGNORED"; deltas: StateDelta[];
+}
+interface Silence { kind: "Silence"; tick: number; silentTicks: number }
+interface CharacterLeft { kind: "CharacterLeft"; tick: number; character: CharacterId; cell: number }
+interface SceneEnded { kind: "SceneEnded"; tick: number; reason: "ALONE" | "SILENCE" }
+interface RenderRequested {  // um por ato de fala: o que o pacote de encenação (IA §5.1) precisa do motor
+  kind: "RenderRequested"; tick: number; fact: FactId; speaker: CharacterId; label: ActLabel;
+  band: OutcomeBand | null;
+  listeners: { id: CharacterId; perspective: ActPerspective }[];
+  knownFacts: { fact: FactId; perspective: Perspective; fidelity: Bp; offenders: CharacterId[] }[]; // até 12
 }
 ```
 
@@ -128,7 +173,8 @@ interface SignalPerceived {
 
 `step` resolve um ponto de decisão por chamada, na ordem da simulação §16. Se o personagem do
 jogador em `MANUAL` precisar agir, devolve `awaiting` e não avança mais até receber `PLAYER_ACT`
-(o mundo espera). `SliceSetup` escolhe lugar, horário, clima, quem participa (entre os personagens
+ou até o jogador passar o personagem para `AUTO` (o mundo espera): enquanto espera, as outras
+entradas só mudam o estado. `SliceSetup` escolhe lugar, horário, clima, quem participa (entre os personagens
 da campanha), posições e estados do dia.
 
 ## 4. Pacote de IA (`packages/ai`)
@@ -349,6 +395,20 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
   ferramentas não abrem esses arquivos, com ou sem extensão (`nul.jsonl`).
 - **Fatia em JSONL:** texto UTF-8 que termina com `\n`, um objeto JSON por linha. O servidor grava
   e devolve os bytes recebidos, sem reescrever nada (`\r\n` e espaços incluídos).
+- **Linhas da fatia** (motor, `packages/engine/src/session/`, SOC-05), cada uma com `kind`:
+  - `header`, a primeira: `formatVersion` (1), `engineVersion`, `presetsVersion`, o `setup` da cena
+    (seeds incluídas), `worldHash` (o hash do mundo: presets, cena, privacidade, jogador e início
+    da fatia) e `hash` (o do estado do tick 0);
+  - `draw` com `step` 0: os sorteios da criação da cena, logo depois do cabeçalho;
+  - `step`: o passo `n` (1, 2, 3…), a entrada dele (ou `null`) e o hash do estado depois dele;
+    seguem os `draw` e os `event` desse passo, na ordem em que aconteceram;
+  - `ai`: uma chamada a um modelo (`role`: `systemOne` ou `textModel`), gravada depois dos `step`
+    passos já dados, com o pedido sem a chave, a resposta crua, a leitura, a validação, o tempo e
+    o custo, como o servidor os montou. O replay nunca a lê: a resposta já virou entrada.
+
+  A leitura confere cada linha por esquema e a ordem (passos seguidos; os `draw`, `event` e `ai`
+  de um passo vêm depois da linha dele); a primeira linha que não confere é recusada com o seu
+  número.
 - **Campanha:** o servidor regrava o objeto recebido como JSON com 2 espaços de indentação e `\n`
   no fim; os campos ficam como vieram.
 - **Escrita atômica:** primeiro um arquivo temporário na mesma pasta (`.<nome>.<uuid>.tmp`, criado
@@ -370,7 +430,12 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 - O estado autoritativo vive só no motor e só muda por `step`.
 - Saídas de IA são **entradas** registradas, nunca estado direto.
 - Texto livre (premissa, falas, nomes) fica no registro de apresentação, fora do hash.
-- O replay reconstrói o estado a partir do registro e confere o hash a cada passo.
+- O replay reconstrói o estado a partir do registro e confere o hash a cada passo: recusa um
+  registro de outra versão do motor ou dos presets, cria a cena de novo pelo `setup` (conferindo
+  o `worldHash` e o hash do tick 0) e dá cada entrada em ordem; a primeira diferença volta com o
+  número do passo.
+- Ramificar (fork) num passo `k` é o replay do registro até `k`, seguido de entradas novas; não
+  há fotografia do estado, e o registro original não muda.
 
 ## 10. Segurança
 
@@ -395,5 +460,6 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 ## 11. Desempenho
 
 Orçamento: um passo do motor com 8 personagens em até **16 ms** numa máquina de desenvolvimento
-comum. Um benchmark do motor roda a cada PR que toca `packages/engine`. Se o orçamento estourar de
+comum. Um benchmark do motor roda a cada PR que toca `packages/engine` (`npm run bench`;
+[estratégia de testes](<../engineering/testing-strategy.md>), seção 11). Se o orçamento estourar de
 forma consistente, a tarefa condicional de WebAssembly (PERF-01) entra no roadmap (D-18).
