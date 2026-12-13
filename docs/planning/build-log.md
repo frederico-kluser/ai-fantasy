@@ -6,7 +6,8 @@
 > com 13 das 23 tarefas integradas. Este documento diz o que foi feito, o que ficou aberto, que
 > decisões foram tomadas em nome do maintainer e como continuar.
 >
-> **Atualização de 2026-12-13:** a segunda rodada está em andamento; veja a seção 7.
+> **Atualização de 2026-12-13:** houve uma segunda rodada, pausada pelo maintainer no mesmo dia.
+> As seções 1 a 6 descrevem a primeira rodada; o estado atual e como retomar estão na seção 7.
 
 ## 1. O que está na `main`
 
@@ -126,7 +127,8 @@ O maintainer delegou todas as decisões. Estas merecem um olhar dele:
 
 Pedida pelo maintainer num plano de continuação revisado no Plannotator (D-30 a D-32): seguir sem
 perguntar até o fim, escrever menos testes e acumular os cenários pendentes num Markdown, e rodar
-tudo nesta máquina Windows.
+tudo nesta máquina Windows. **Pausada pelo maintainer no mesmo dia**, depois da rodada 0 e com a
+SOC-05 e a parte 1 da AI-02 prontas em PR (§7.3).
 
 | Regra | Como |
 | --- | --- |
@@ -141,9 +143,47 @@ tudo nesta máquina Windows.
 - `fnm exec --using 24 npm …` não acha o `npm` (no Windows ele é um `.cmd`). No Git Bash, comece
   cada comando com `eval "$(fnm env --shell bash)" && fnm use 24`.
 - A chave do OpenRouter está numa variável de ambiente do usuário, que vence o `.env`.
+- Com agentes em paralelo, cada um roda o E2E na sua porta: `E2E_PORT=<porta> npm run e2e`.
+- Depois da atualização do Playwright (#40), rode `npx playwright install chromium` se o E2E disser
+  `Executable doesn't exist`.
+- Um `oss-gate.sh push` bloqueado não impede um `git push` na mesma linha: encadeie com `&&`. O
+  gate local acusa os commits do `dependabot[bot]`, que o CI isenta desde o #39.
 
 ### 7.2 Decisões tomadas pelo caminho
 
 | Tarefa | Decisão | Onde |
 | --- | --- | --- |
 | rodada 0 | cobertura 80/70 (motor 85/75), linhas novas ≥ 60%, mutação sem `break` | ADR 0022 |
+| rodada 0 | `E2E_PORT` escolhe a porta do servidor do E2E, para agentes em paralelo | `playwright.config.ts` (#38) |
+| rodada 0 | as quatro atualizações do Dependabot num PR só, por merge das branches do bot; #32 e #33 fechados e as versões maiores de `typescript` e `@types/node` ignoradas | #39, #40 |
+| AI-02 | dividida em parte 1 (servidor, #45) e parte 2 (entrada livre no site, depois da WEB-02); a AI-04 só precisa da parte 1 | ROADMAP |
+| AI-02 | leitura que falhou volta `200 MENU`; sem chave, `503 AI_KEY_MISSING` sem chamada; `AI_MODE=fake` roda o adaptador real sobre um transporte falso; as instruções do SOM seguem em inglês (mesmos atos nas 5 falas, confiança maior) | #45, `ai-integration.md` §4.1 e §8.1 |
+| AI-02 | decisão 9 de 23/11 confirmada: as 90 distribuições reais vieram completas e a escolha foi sempre a mais provável | #45 |
+| SOC-05 | o `step` devolve `Result`; esperar o jogador não avança o tick; um drawer por tick; o hash do passo cobre só o estado dinâmico (o mundo tem hash no cabeçalho); FNV-1a sem `BigInt` | #46, `simulation-model.md` v1.12 |
+| SOC-05 | quem sai da cena encerra as próprias obrigações (bug achado numa sessão de 400 passos, com teste de regressão) | #46 |
+
+### 7.3 O que foi feito e o que ficou aberto
+
+| PR | Estado | O que |
+| --- | --- | --- |
+| #28 | integrado | SOC-04 (decisão e turnos) |
+| #38 | integrado | rodada 0: D-30 a D-32, ADR 0022, backlog de cenários, `E2E_PORT`, teste de foco instável do site consertado |
+| #39 | integrado | o CI isenta commits do Dependabot; `dependabot.yml` com prefixos novos e versões maiores ignoradas |
+| #40 | integrado | atualizações do Dependabot #30, #35, #36 e #37 |
+| #46 | aberto, CI verde, sem merge | SOC-05 completa; 30 cenários no backlog; benchmark com média de 8,5 a 10,4 ms e p95 de 13,3 a 16,6 ms |
+| #45 | aberto, CI verde, sem merge | AI-02 parte 1; teste ao vivo feito; 29 cenários no backlog (8 deles da parte 2) |
+
+As worktrees `../ai-fantasy-soc-05` e `../ai-fantasy-ai-02` continuam na máquina, limpas e
+enviadas; podem ser apagadas depois do merge. As notas de memória dos dois agentes foram copiadas
+para a memória CoALA do projeto.
+
+### 7.4 Como retomar
+
+1. Integrar o #46 e o #45: `gh pr update-branch <n>`, esperar o CI verde, fazer o squash merge e
+   marcar as duas linhas da tabela do ROADMAP (§6) como ✅.
+2. Seguir pelas dependências: SOC-06 ∥ WEB-02 → WEB-03 ∥ AI-02 parte 2 ∥ AI-03 → EVAL-01 →
+   EVAL-02 → EVAL-03. A AI-04 pode começar logo depois do #45.
+3. Além do prompt e do guia, os agentes desta rodada recebiam estas regras: não perguntar nada;
+   testes enxutos com o backlog; Node 24 pelo `fnm env`; arquivos em LF; no máximo 4 workers;
+   uma `E2E_PORT` própria; commits e push frequentes; não editar o ROADMAP nem este diário; não
+   fazer merge.
