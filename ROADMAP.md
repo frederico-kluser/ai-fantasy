@@ -19,8 +19,11 @@
   AI-01 integradas.
 - **Rodada de construção por agentes (2026-11-23), pausada pelo maintainer** com 13 de 23
   tarefas integradas. O que foi feito, as decisões tomadas em nome do maintainer e **como
-  retomar** estão no [diário da construção](<docs/planning/build-log.md>). A próxima ação é
-  revisar e integrar o PR #28 (SOC-04) e terminar a SOC-05.
+  retomar** estão no [diário da construção](<docs/planning/build-log.md>).
+- **Segunda rodada (desde 2026-12-13, D-30):** agentes autônomos até a EVAL-03, até 2 tarefas em
+  paralelo, merge com o CI verde e testes enxutos (D-32,
+  [ADR 0022](<docs/architecture/adr/0022-lean-tests-in-the-second-round.md>)); os cenários sem
+  teste ficam no [backlog de cenários](<docs/engineering/test-backlog.md>).
 - O plano anterior (região procedural em Rust, 46 tarefas em ondas com juiz) está no histórico do
   git até o commit `05dea65` e não vale mais.
 
@@ -148,7 +151,8 @@ uma tarefa atualiza esta tabela no próprio PR.
 1. Pegue uma tarefa com todas as dependências ✅.
 2. Siga o [guia dos agentes](<docs/planning/prompts/README.md>) e o prompt da tarefa.
 3. Uma branch e um PR por tarefa; TDD; gates verdes; especificações e esta tabela atualizadas.
-4. Revisão pelo maintainer ou por um agente revisor; squash merge.
+4. Na segunda rodada (D-30), o merge exige só o CI verde; fora dela, revisão pelo maintainer ou
+   por um agente revisor. Depois, squash merge.
 
 A Definition of Done está nas [regras de desenvolvimento](<docs/engineering/development-rules.md>),
 seção 10.

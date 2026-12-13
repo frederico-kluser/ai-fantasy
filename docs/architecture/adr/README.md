@@ -12,10 +12,11 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0015](<0015-ai-via-openrouter-without-local-models.md>) | IA via OpenRouter, sem modelos locais por agora | Aceito |
 | [0016](<0016-engine-decides-models-translate.md>) | O motor decide; os modelos só traduzem | Aceito |
 | [0017](<0017-determinism-replay-and-forced-paths.md>) | Determinismo, replay exato e forçar caminho | Aceito |
-| [0018](<0018-tdd-and-gates-in-typescript.md>) | TDD e gates completos em TypeScript | Aceito |
+| [0018](<0018-tdd-and-gates-in-typescript.md>) | TDD e gates completos em TypeScript | Aceito; limiares alterados pela 0022 |
 | [0019](<0019-licenses-in-the-typescript-project.md>) | Licenças do código, das dependências e dos modelos no projeto TypeScript | Aceito |
 | [0020](<0020-base-tools-and-libraries.md>) | Ferramentas de base do monorepo TypeScript | Aceito |
 | [0021](<0021-zod-for-schema-validation.md>) | Zod 4 é a biblioteca única de validação de esquema | Aceito |
+| [0022](<0022-lean-tests-in-the-second-round.md>) | Testes enxutos na segunda rodada de construção | Aceito |
 
 ## Substituídos (histórico)
 

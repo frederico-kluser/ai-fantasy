@@ -85,8 +85,8 @@ npm run check                    # os gates do CI, na mesma ordem (ver abaixo)
 | `npm run lint` | ESLint sem avisos e Prettier (`npm run format` corrige o formato) |
 | `npm run typecheck` | tipos de todos os pacotes e dos scripts |
 | `npm test` | testes de unidade, integração e componentes (Vitest) |
-| `npm run coverage` | testes com cobertura e limiares: 90/85 no repositório, 95/90 no motor |
-| `npm run coverage:diff` | cobertura das linhas novas contra `origin/main` (mínimo 95%) |
+| `npm run coverage` | testes com cobertura e limiares: 80/70 no repositório, 85/75 no motor |
+| `npm run coverage:diff` | cobertura das linhas novas contra `origin/main` (mínimo 60%) |
 | `npm run licenses` | licenças das dependências conforme o ADR 0019 |
 | `npm run e2e` | Playwright (Chromium) contra o site compilado em `127.0.0.1:4319` |
 | `npm run mutation` | mutação completa (Stryker) de todos os pacotes |

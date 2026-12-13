@@ -8,7 +8,8 @@
 1. **O motor decide; os modelos só traduzem** (ADR 0016). Nenhuma saída de IA muda estado sem
    virar ato ou preset validado.
 2. **Determinismo no motor** (ADR 0017): mesma seed e mesmas entradas ⇒ mesmo hash.
-3. **Teste primeiro** (ADR 0018): nenhum código de produção sem teste que falhou antes.
+3. **Teste primeiro, enxuto** (ADR 0018 e ADR 0022): o comportamento principal e as invariantes
+   têm teste que falhou antes; o resto vai para o [backlog de cenários](<test-backlog.md>).
 4. **A chave do OpenRouter nunca sai do servidor local** e nunca entra no git (ADR 0015).
 5. **Só o que está no produto** ([`product.md`](<../product.md>)). Algo da lista "fora do
    produto" exige decisão nova.
@@ -104,8 +105,8 @@ Como medir e impor: [qualidade de código](<code-quality.md>).
 
 ## 10. Definition of Done
 
-- [ ] Teste primeiro, com casos de erro e limite.
-- [ ] Lint, tipos, testes, cobertura e mutação verdes nos limiares.
+- [ ] Testes do comportamento principal e das invariantes; o resto no backlog de cenários.
+- [ ] Lint, tipos, testes e cobertura verdes nos limiares (a mutação só publica o relatório).
 - [ ] Complexidade dentro dos limites.
 - [ ] Determinismo preservado (testes de replay verdes quando o motor mudou).
 - [ ] Nenhuma saída de IA aplicada ao estado sem validação.

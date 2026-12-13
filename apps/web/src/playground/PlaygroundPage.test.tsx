@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { inProcessEngine, SEEDS } from "../../test/support.ts";
@@ -420,10 +420,12 @@ describe("manual playground: review sheet", () => {
     addCast(["Ana", "caretaker"]);
 
     click("Revisar ficha");
+    const heading = await screen.findByRole("heading", { name: "Ficha da cena" });
 
-    expect(await screen.findByRole("heading", { name: "Ficha da cena" })).toBe(
-      document.activeElement,
-    );
+    // The focus moves in an effect after the render: wait for it instead of racing it.
+    await waitFor(() => {
+      expect(document.activeElement).toBe(heading);
+    });
   });
 
   it("given the review sheet when going back then the focus moves to the form heading", async () => {
@@ -434,7 +436,10 @@ describe("manual playground: review sheet", () => {
 
     click("Voltar e editar");
 
-    expect(screen.getByRole("heading", { name: "Playground manual" })).toBe(document.activeElement);
+    const heading = screen.getByRole("heading", { name: "Playground manual" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(heading);
+    });
   });
 
   it("given a second review when going back again then the focus returns to the form heading", async () => {
@@ -450,7 +455,10 @@ describe("manual playground: review sheet", () => {
 
     click("Voltar e editar");
 
-    expect(screen.getByRole("heading", { name: "Playground manual" })).toBe(document.activeElement);
+    const heading = screen.getByRole("heading", { name: "Playground manual" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(heading);
+    });
   });
 
   it("given a new playground when rendering then the focus stays where it was", () => {

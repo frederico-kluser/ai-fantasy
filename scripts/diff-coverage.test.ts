@@ -59,6 +59,9 @@ DA:3,1
 end_of_record
 `;
 
+/** `LCOV` with only the two lines of `b.ts` covered: 2 of 5 new lines (40%). */
+const LCOV_LOW = LCOV.replace("DA:4,1", "DA:4,0").replace("DA:12,3", "DA:12,0");
+
 function lcovMap(
   entries: Record<string, Record<number, number>>,
 ): Map<string, Map<number, number>> {
@@ -215,7 +218,7 @@ describe("coverage of the new lines", () => {
 });
 
 describe("command line", () => {
-  it("given exactly 95% of the new lines covered when running then it passes", () => {
+  it("given exactly 60% of the new lines covered when running then it passes", () => {
     const run = runMain({
       git: {
         ...GIT_OK,
@@ -224,16 +227,16 @@ describe("command line", () => {
           output: bigDiff(20_000),
         },
       },
-      lcov: bigLcov(19_000, 1_000),
+      lcov: bigLcov(12_000, 8_000),
     });
 
     expect({ code: run.code, last: run.lines.at(-1) }).toEqual({
       code: 0,
-      last: "Cobertura das linhas novas: 95.00% (19000 de 20000; mínimo 95%).",
+      last: "Cobertura das linhas novas: 60.00% (12000 de 20000; mínimo 60%).",
     });
   });
 
-  it("given new lines covered just below 95% when running then it fails and never shows 95%", () => {
+  it("given new lines covered just below 60% when running then it fails and never shows 60%", () => {
     const run = runMain({
       git: {
         ...GIT_OK,
@@ -242,36 +245,36 @@ describe("command line", () => {
           output: bigDiff(20_000),
         },
       },
-      lcov: bigLcov(18_999, 1_001),
+      lcov: bigLcov(11_999, 8_001),
     });
 
     expect({ code: run.code, last: run.lines.at(-1) }).toEqual({
       code: 1,
-      last: "Erro: só 94.99% das linhas novas estão cobertas (mínimo 95%) — Solução: escreva testes para as linhas listadas acima.",
+      last: "Erro: só 59.99% das linhas novas estão cobertas (mínimo 60%) — Solução: escreva testes para as linhas listadas acima.",
     });
   });
 
-  it("given a change whose new lines are below 95% coverage when running the diff coverage step then it fails", () => {
-    const run = runMain({ git: GIT_OK, lcov: LCOV });
+  it("given a change whose new lines are below 60% coverage when running the diff coverage step then it fails", () => {
+    const run = runMain({ git: GIT_OK, lcov: LCOV_LOW });
 
     expect({ code: run.code, last: run.lines.at(-1) }).toEqual({
       code: 1,
-      last: "Erro: só 80.00% das linhas novas estão cobertas (mínimo 95%) — Solução: escreva testes para as linhas listadas acima.",
+      last: "Erro: só 40.00% das linhas novas estão cobertas (mínimo 60%) — Solução: escreva testes para as linhas listadas acima.",
     });
   });
 
   it("given a change below the minimum when running then the summary lists the uncovered lines", () => {
-    const run = runMain({ git: GIT_OK, lcov: LCOV });
+    const run = runMain({ git: GIT_OK, lcov: LCOV_LOW });
 
     expect(run.summaries).toEqual([
       [
         "### Cobertura das linhas novas",
         "",
-        "**80.00%** das linhas novas instrumentadas estão cobertas (4 de 5; mínimo 95%; base `origin/main`).",
+        "**40.00%** das linhas novas instrumentadas estão cobertas (2 de 5; mínimo 60%; base `origin/main`).",
         "",
         "| Arquivo | Cobertas | Linhas sem cobertura |",
         "| --- | --- | --- |",
-        "| `apps/server/src/a.ts` | 2/3 | 5 |",
+        "| `apps/server/src/a.ts` | 0/3 | 4-5, 12 |",
         "| `apps/server/src/b.ts` | 2/2 | — |",
         "",
       ].join("\n"),
@@ -285,7 +288,7 @@ describe("command line", () => {
 
     expect({ code: run.code, last: run.lines.at(-1) }).toEqual({
       code: 0,
-      last: "Cobertura das linhas novas: 100.00% (5 de 5; mínimo 95%).",
+      last: "Cobertura das linhas novas: 100.00% (5 de 5; mínimo 60%).",
     });
   });
 
@@ -300,8 +303,8 @@ describe("command line", () => {
     });
 
     expect({ code: run.code, last: run.lines.at(-1) }).toEqual({
-      code: 1,
-      last: "Erro: só 66.66% das linhas novas estão cobertas (mínimo 95%) — Solução: escreva testes para as linhas listadas acima.",
+      code: 0,
+      last: "Cobertura das linhas novas: 66.66% (2 de 3; mínimo 60%).",
     });
   });
 
