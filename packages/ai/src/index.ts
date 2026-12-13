@@ -73,6 +73,7 @@ export {
   type ReadingGap,
 } from "./reading.ts";
 export { readPlayerLine, type PlayerLineFailure, type PlayerLineResult } from "./system-one.ts";
+export type { ModelCallRecord } from "./record.ts";
 export {
   CAPITALIZED_EXCEPTIONS,
   MAX_FALA_LENGTH,
