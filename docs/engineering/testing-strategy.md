@@ -140,9 +140,13 @@ desenvolvimento.
 
 | Escopo | Linhas | Ramos | Mutação |
 | --- | --- | --- | --- |
-| Repositório | ≥ 90% | ≥ 85% | ≥ 80% |
-| `packages/engine` | ≥ 95% | ≥ 90% | ≥ 90% |
-| Linhas novas do PR | ≥ 95% | — | — |
+| Repositório | ≥ 80% | ≥ 70% | relatório, não bloqueia |
+| `packages/engine` | ≥ 85% | ≥ 75% | relatório, não bloqueia |
+| Linhas novas do PR | ≥ 60% | — | — |
+
+Números da rodada de testes enxutos ([ADR 0022](<../architecture/adr/0022-lean-tests-in-the-second-round.md>),
+D-32), que valem até a EVAL-03. O que a lista de testes de uma tarefa pede e não virou teste fica
+no [backlog de cenários](<test-backlog.md>).
 
 Stryker roda de forma incremental nos PRs (só arquivos mudados) e completo à noite. Ele muta
 todo código de `src/` dos pacotes, menos os testes (barris `index.ts` incluídos).

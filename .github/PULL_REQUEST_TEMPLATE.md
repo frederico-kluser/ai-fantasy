@@ -61,8 +61,8 @@ Closes #
 ## Qualidade
 
 - [ ] `npm run lint` e `npm run typecheck`
-- [ ] `npm run coverage` (linhas ≥ 90%, ramos ≥ 85%; motor 95/90)
-- [ ] `npm run mutation` (≥ 80%; motor ≥ 90%), quando aplicável
+- [ ] `npm run coverage` (linhas ≥ 80%, ramos ≥ 70%; motor 85/75)
+- [ ] Cenários sem teste anotados em `docs/engineering/test-backlog.md` (ADR 0022)
 - [ ] `npm run e2e`
 - [ ] Complexidade dentro dos limites (ciclomática/cognitiva ≤ 10, função ≤ 40 linhas)
 - [ ] TSDoc e especificações em `docs/` atualizados; ADR se a decisão for estrutural

@@ -32,10 +32,11 @@ docs/
 │   ├── dialogue-acts.md          ← atos, tons, tópicos, consequências, pedidos
 │   ├── presets.md                ← catálogos e premissa → presets
 │   ├── ai-integration.md         ← SOM e modelo de texto via OpenRouter
-│   └── adr/                      ← decisões estruturais (vigentes: 0013–0021)
+│   └── adr/                      ← decisões estruturais (vigentes: 0013–0022)
 ├── engineering/
 │   ├── development-rules.md      ← contrato do dia a dia
 │   ├── testing-strategy.md       ← TDD, suítes, gates
+│   ├── test-backlog.md           ← cenários a testar depois (ADR 0022)
 │   ├── code-quality.md           ← complexidade, padrões, documentação
 │   └── evaluation.md             ← métricas e rodada de validação
 ├── planning/

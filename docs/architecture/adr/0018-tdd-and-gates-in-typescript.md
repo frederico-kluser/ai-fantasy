@@ -1,6 +1,7 @@
 # ADR 0018 — TDD e gates completos em TypeScript
 
-- **Status:** Aceito
+- **Status:** Aceito; limiares e rigor de TDD alterados pela
+  [ADR 0022](<0022-lean-tests-in-the-second-round.md>) na segunda rodada de construção
 - **Data:** 2026-11-09
 - **Decisores:** @frederico-kluser
 - **Relacionado:** D-25; substitui o ADR 0006
