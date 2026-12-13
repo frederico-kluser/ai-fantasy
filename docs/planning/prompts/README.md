@@ -38,6 +38,10 @@ Trabalhe só no escopo da tarefa, em TDD, e termine com um PR revisável.
 ## 3. Durante a tarefa
 
 - **TDD:** vermelho → verde → refatorar; um comportamento por teste.
+- **Testes enxutos (D-32, ADR 0022):** da lista de testes do prompt, escreva os do comportamento
+  principal e das invariantes (determinismo e hash, validação de saída de modelo, chave fora do
+  navegador, fluxo E2E principal). Os demais cenários vão para a seção da tarefa no
+  [backlog de cenários](<../../engineering/test-backlog.md>), no mesmo PR.
 - **A especificação é contrato.** Números são calibração: se mudar um, atualize a tabela de
   constantes e os testes. Regras não mudam sem ADR.
 - **Ambiguidade:** procure primeiro a regra no [modelo de simulação](<../../architecture/simulation-model.md>),
@@ -58,7 +62,8 @@ Trabalhe só no escopo da tarefa, em TDD, e termine com um PR revisável.
 2. Mude o estado da tarefa no ROADMAP para ✅ concluída, com o número do PR, **no mesmo PR**.
 3. `oss-gate.sh push --scan-only`, push da branch e PR com o título do prompt e o modelo de PR
    (o que, por que, como, lista de testes, evidência).
-4. `gh pr checks --watch`; depois, revisão (seção 5) pelo maintainer ou por um agente revisor.
+4. `gh pr checks --watch`. Na segunda rodada (D-30) o merge exige só o CI verde; fora dela,
+   revisão (seção 5) pelo maintainer ou por um agente revisor.
 5. Com checks verdes e revisão aprovada: `gh pr merge --squash --delete-branch`. Se o maintainer
    pediu para revisar antes, espere.
 6. Registre na memória CoALA só o que for durável e não estiver no código nem nos documentos

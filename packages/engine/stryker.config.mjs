@@ -1,9 +1,9 @@
 // @ts-check
 import { strykerBase } from "../../stryker.base.mjs";
 
-/** Mutation testing of the engine: score at least 90% (ADR 0018). */
+/** Mutation testing of the engine: a report with stricter colours, never a gate (D-32, ADR 0022). */
 /** @type {import("@stryker-mutator/api/core").PartialStrykerOptions} */
 export default {
   ...strykerBase,
-  thresholds: { high: 95, low: 90, break: 90 },
+  thresholds: { high: 90, low: 70, break: null },
 };

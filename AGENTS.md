@@ -10,16 +10,17 @@
 - **Projeto:** AI Fantasy (`frederico-kluser/ai-fantasy`).
 - **Produto:** simulador web de conversas com NPCs que simulam pessoas. **O motor é o
   produto** e se chama **Hermeneutic Core**. Definição canônica: [`docs/product.md`](docs/product.md).
-- **Estado:** **F2 concluída, F3 em andamento.** 13 de 23 tarefas integradas (FND-01,
-  CORE-01..05, SOC-01..03, SRV-01, WEB-01, AI-01). O plano antigo (região em Rust, 46 tarefas em
+- **Estado:** **F2 concluída, F3 em andamento.** 14 de 23 tarefas integradas (FND-01,
+  CORE-01..05, SOC-01..04, SRV-01, WEB-01, AI-01). O plano antigo (região em Rust, 46 tarefas em
   ondas) foi descartado (D-09) e não deve ser retomado.
-- **Retomada:** leia o [diário da construção](docs/planning/build-log.md): ele diz o que está
-  aberto (PR #28 da SOC-04 e a SOC-05 começada), como a rodada trabalhou (agente por tarefa,
-  revisor separado, empilhamento sem rebase) e as decisões a revisitar. Siga o
-  [ROADMAP](ROADMAP.md) e o [guia dos agentes](docs/planning/prompts/README.md). Escrever código
-  exige pedido explícito do maintainer para a tarefa.
+- **Retomada:** a **segunda rodada de construção** (D-30, pedida em 2026-12-13) segue sozinha até
+  a EVAL-03: até 2 tarefas em paralelo, merge com o CI verde e testes enxutos (D-32,
+  [ADR 0022](docs/architecture/adr/0022-lean-tests-in-the-second-round.md)). Leia o
+  [diário da construção](docs/planning/build-log.md) (o que está aberto, como retomar, armadilhas
+  do Windows) e siga o [ROADMAP](ROADMAP.md) e o [guia dos agentes](docs/planning/prompts/README.md).
+  Fora de uma rodada pedida, escrever código exige pedido explícito do maintainer para a tarefa.
 - **Decisões:** [`docs/planning/decisions.md`](docs/planning/decisions.md) (D-09 em diante) e
-  [ADRs](docs/architecture/adr/README.md) 0013–0021.
+  [ADRs](docs/architecture/adr/README.md) 0013–0022.
 - **Licença:** código MIT; pesos de modelos não são distribuídos (ADR 0019).
 
 ## 2. Regra zero: o motor decide, os modelos só traduzem
@@ -51,7 +52,9 @@
 6. **Actions fixadas por SHA**, `permissions` mínimos, `timeout-minutes` em todos os jobs.
 7. **Nunca contornar um gate**: sem `--no-verify`, sem force-push, sem rebase, sem reescrever
    histórico.
-8. **Teste primeiro**: nenhum código de produção sem teste que falhou antes.
+8. **Teste primeiro, enxuto** (D-32, ADR 0022): o comportamento principal e as invariantes do
+   produto têm teste que falhou antes; o resto vai para o
+   [backlog de cenários](docs/engineering/test-backlog.md).
 9. **Complexidade:** ciclomática ≤ 10, cognitiva ≤ 10, função ≤ 40 linhas, ≤ 5 parâmetros,
    aninhamento ≤ 3.
 10. **Documentação no mesmo PR**: TSDoc, especificações em `docs/`, ADR quando a decisão é
@@ -94,8 +97,8 @@ apps/web (React + Vite) ──► packages/engine (Web Worker, puro e determiní
 - Ciclo **vermelho → verde → refatorar**, com a lista de testes antes do primeiro teste.
 - Um comportamento por teste; nome `given … when … then …`; sem lógica no teste.
 - Bug corrigido = teste de regressão que falhava antes.
-- Gates: linhas ≥ 90%, ramos ≥ 85%, `packages/engine` 95/90, linhas novas ≥ 95%, mutação ≥ 80%
-  (motor ≥ 90%).
+- Gates (D-32, ADR 0022): linhas ≥ 80%, ramos ≥ 70%, `packages/engine` 85/75, linhas novas
+  ≥ 60%; a mutação roda e publica o relatório, sem bloquear.
 - Nenhum teste de PR depende de rede, chave, relógio real ou modelo de verdade; a IA entra por
   falsos e gravações. O teste ao vivo é manual (`npm run smoke:live`).
 - Naturalidade não é teste: é medida pela [avaliação](docs/engineering/evaluation.md).
@@ -110,8 +113,8 @@ npm ci
 npm run lint              # ESLint sem avisos + Prettier
 npm run typecheck
 npm run test
-npm run coverage          # limiares 90/85; motor 95/90
-npm run coverage:diff     # linhas novas ≥ 95% contra origin/main
+npm run coverage          # limiares 80/70; motor 85/75
+npm run coverage:diff     # linhas novas ≥ 60% contra origin/main
 npm run licenses
 npm run e2e               # antes, uma vez: npx playwright install chromium
 npm run mutation          # completa; mutation:changed só nos arquivos mudados
@@ -147,7 +150,8 @@ instalação.
 
 ## 9. Definition of Done
 
-- [ ] Teste primeiro, com casos de erro e limite; gates de cobertura e mutação.
+- [ ] Testes do comportamento principal e das invariantes; o resto no backlog de cenários;
+  gates de cobertura.
 - [ ] Lint, tipos, testes e E2E verdes.
 - [ ] Complexidade dentro dos limites.
 - [ ] Motor determinístico; nenhuma saída de modelo aplicada ao estado sem validação.

@@ -29,12 +29,12 @@ async function importStrykerConfig(packageDir: string): Promise<unknown> {
   return module;
 }
 
-describe("coverage thresholds (ADR 0018)", () => {
-  it("given the root Vitest config when reading the thresholds then they are 90/85 and 95/90 for the engine", () => {
+describe("coverage thresholds (ADR 0022)", () => {
+  it("given the root Vitest config when reading the thresholds then they are 80/70 and 85/75 for the engine", () => {
     expect(rootConfig.test?.coverage?.thresholds).toEqual({
-      lines: 90,
-      branches: 85,
-      "packages/engine/src/**": { lines: 95, branches: 90 },
+      lines: 80,
+      branches: 70,
+      "packages/engine/src/**": { lines: 85, branches: 75 },
     });
   });
 
@@ -42,8 +42,8 @@ describe("coverage thresholds (ADR 0018)", () => {
     expect(rootConfig.test?.coverage?.reporter).toEqual(["text-summary", "lcov", "json-summary"]);
   });
 
-  it("given the quality gates when reading the new lines minimum then it is 95", () => {
-    expect(NEW_LINES_COVERAGE_MIN).toBe(95);
+  it("given the quality gates when reading the new lines minimum then it is 60", () => {
+    expect(NEW_LINES_COVERAGE_MIN).toBe(60);
   });
 
   it("given coverage below the threshold when running coverage then the command fails", () => {
@@ -67,18 +67,12 @@ describe("coverage thresholds (ADR 0018)", () => {
   });
 });
 
-describe("mutation thresholds (ADR 0018)", () => {
-  it("given the engine Stryker config when reading the break threshold then it is 90", async () => {
-    expect(await importStrykerConfig("packages/engine")).toMatchObject({
-      default: { thresholds: { break: 90 } },
-    });
-  });
-
-  it.each(["packages/ai", "apps/server", "apps/web"])(
-    "given the %s Stryker config when reading the break threshold then it is 80",
+describe("mutation thresholds (ADR 0022)", () => {
+  it.each(["packages/engine", "packages/ai", "apps/server", "apps/web"])(
+    "given the %s Stryker config when reading the break threshold then the score never fails the run",
     async (packageDir) => {
       expect(await importStrykerConfig(packageDir)).toMatchObject({
-        default: { thresholds: { break: 80 } },
+        default: { thresholds: { break: null } },
       });
     },
   );
