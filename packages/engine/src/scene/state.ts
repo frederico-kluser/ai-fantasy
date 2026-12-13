@@ -87,8 +87,21 @@ export type SceneDynamic = Omit<SceneState, "world">;
 
 /** The dynamic part of a scene state, the part the step hash covers. */
 export function dynamicOf(state: SceneState): SceneDynamic {
-  const { world: _world, ...dynamic } = state;
-  return dynamic;
+  return {
+    tick: state.tick,
+    characters: state.characters,
+    facts: state.facts,
+    obligations: state.obligations,
+    bands: state.bands,
+    turns: state.turns,
+    control: state.control,
+    walkers: state.walkers,
+    awaiting: state.awaiting,
+    rng: state.rng,
+    drawMode: state.drawMode,
+    forced: state.forced,
+    ended: state.ended,
+  };
 }
 
 /**

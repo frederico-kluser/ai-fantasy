@@ -130,7 +130,8 @@ describe("createScene (overview §3.2, presets §10.1)", () => {
   });
 
   it("given a natural tag when creating then the place tags include it once, in catalog order", () => {
-    const { place } = aCreatedScene({ place: "wilderness", naturalTag: "forest" }).state.world.scene;
+    const { place } = aCreatedScene({ place: "wilderness", naturalTag: "forest" }).state.world
+      .scene;
 
     expect(place.tags).toStrictEqual(["forest"]);
   });

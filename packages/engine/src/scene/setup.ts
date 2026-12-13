@@ -16,7 +16,10 @@ import { MINUTES_PER_DAY } from "../time/clock.ts";
 /** 2^32: seeds are below it (simulation-model §15). */
 const SEED_LIMIT = 4294967296;
 
-const seedSchema = z.int().min(0).max(SEED_LIMIT - 1);
+const seedSchema = z
+  .int()
+  .min(0)
+  .max(SEED_LIMIT - 1);
 
 const cellPosSchema = z.strictObject({ x: z.int(), y: z.int() });
 
@@ -36,7 +39,10 @@ export const sceneSetupSchema = z.strictObject({
     .min(0)
     .max(MINUTES_PER_DAY - 1),
   /** A cell chosen by hand for each character, by id, or `null` to draw it. */
-  positions: z.array(cellPosSchema.nullable()).max(CAST_MAX).default(() => []),
+  positions: z
+    .array(cellPosSchema.nullable())
+    .max(CAST_MAX)
+    .default(() => []),
   /** The player's character, or `null` when the player only watches. */
   player: z.int().min(0).nullable().default(null),
   /** Who controls the player's character when the scene opens (simulation-model §11). */
