@@ -40,7 +40,11 @@ export function scriptedFetch(...responses: readonly Response[]): ScriptedFetch 
 }
 
 /** A JSON response with `status`, `body` and extra headers. */
-export function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
+export function json(
+  status: number,
+  body: unknown,
+  headers: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json", ...headers },

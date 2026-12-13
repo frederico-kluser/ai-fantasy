@@ -107,7 +107,9 @@ function neutralAnswer(answer: unknown): unknown {
  * `score` on the 2..10 ruler (index + 2, also in the keys of its
  * `probabilities`) and without its `legend`; any other answer as it came.
  */
-export function neutralAnswers(answers: Readonly<Record<string, unknown>>): Record<string, unknown> {
+export function neutralAnswers(
+  answers: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(answers).map(([id, answer]) => [id, neutralAnswer(answer)]),
   );
