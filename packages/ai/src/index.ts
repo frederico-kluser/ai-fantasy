@@ -21,6 +21,7 @@ export {
   decisionCallSchema,
   MAX_CHOICE_OPTIONS,
   MAX_QUESTIONS_PER_CALL,
+  MAX_SESSION_ID_LENGTH,
   QUESTION_ID_PATTERN,
   SCORE_LEVELS,
   splitIntoCalls,

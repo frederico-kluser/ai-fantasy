@@ -28,6 +28,16 @@ export const API_ERRORS = {
       "Campanha inválida: o corpo tem de ser um objeto JSON com formatVersion inteiro maior ou igual a 1.",
   },
   invalidJson: { code: "INVALID_BODY", message: "O corpo não é JSON válido." },
+  invalidPlayerLine: {
+    code: "INVALID_BODY",
+    message:
+      "Fala inválida: o corpo tem de ser um objeto JSON com line (de 1 a 1000 caracteres, não só espaços), speaker, listeners, scene, knownFacts, entities, people e, se quiser, sessionId.",
+  },
+  aiKeyMissing: {
+    code: "AI_KEY_MISSING",
+    message:
+      "A chave do OpenRouter não está configurada: defina OPENROUTER_API_KEY no .env do servidor e reinicie-o. Enquanto isso, escolha o ato no menu.",
+  },
   sessionBusy: {
     code: "SESSION_BUSY",
     message:
