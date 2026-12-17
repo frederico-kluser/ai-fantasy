@@ -3,6 +3,7 @@ import type { ActLabel } from "../acts/label.ts";
 import type { Choice } from "../decision/choice.ts";
 import { repairIntention, type RepairIntention } from "../decision/intentions.ts";
 import type { DecisionScene } from "../decision/scene.ts";
+import { pressureOf, type SocialPressure } from "../decision/social-pressure.ts";
 import { explainUtility, type UtilityTerms } from "../decision/utility.ts";
 import { URGE_THRESHOLD } from "../domain/constants.ts";
 import type { CharacterId } from "../domain/ids.ts";
@@ -34,6 +35,8 @@ export interface ChoiceTrace {
   readonly candidateCount: number;
   /** The deciding character's own repair context at this decision. */
   readonly repair: RepairIntention | null;
+  /** Body load and the actor's own episode when choosing the act. */
+  readonly pressure: SocialPressure;
   readonly finalists: readonly CandidateTrace[];
 }
 
@@ -96,6 +99,7 @@ export function captureChoice(
     chosen: picked.chosen.candidate.label,
     candidateCount,
     repair: scene.tick === undefined ? null : repairIntention(scene, scene.tick),
+    pressure: pressureOf(scene, picked.chosen.candidate),
     finalists: picked.top.map(({ candidate, utility }, index) => ({
       label: candidate.label,
       utility,

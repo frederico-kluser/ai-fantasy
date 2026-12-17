@@ -32,6 +32,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  regenerate-replay:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/body-and-emotion-pressure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - run: npx vitest run --project engine test/replay/golden.test.ts -u
+      - run: npx vitest run --project engine test/replay
+      - run: npm run eval:fake -- --update
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pressure-replay-fixtures
+          path: |
+            packages/engine/test/replay/fixtures/*.golden.jsonl
+            packages/engine/test/replay/fixtures/*.session.jsonl
+            eval/golden/*.golden.jsonl
+          retention-days: 7
+          if-no-files-found: error
+
   docs:
     name: docs
     runs-on: ubuntu-latest

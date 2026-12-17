@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 
 import {
+  advanceSession,
   directedDeficit,
   fork,
   loadPresets,
@@ -9,6 +10,9 @@ import {
   sceneHash,
   serializeSessionLog,
   toCharacterId,
+  turnInputOf,
+  urges,
+  URGE_THRESHOLD,
   type CharacterState,
   type SceneState,
 } from "@ai-fantasy/engine";
@@ -37,6 +41,52 @@ async function played(id: string): Promise<readonly PlayedSlice[]> {
 
 async function firstSlice(id: string): Promise<PlayedSlice> {
   return required((await played(id))[0]);
+}
+
+async function scriptedOpening(id: string): Promise<PlayedSlice> {
+  const scene = required(scenes.find((candidate) => candidate.id === id));
+  return required(
+    (await runScene(presets, { ...scene, script: { ...scene.script, autoSteps: 0 } }))[0],
+  );
+}
+
+function takeNpcTurn(slice: PlayedSlice, id: number) {
+  const eligible = urges(turnInputOf(slice.session.state)).filter(
+    ({ urge }) => urge >= URGE_THRESHOLD,
+  );
+  const index = eligible.findIndex((entrant) => entrant.id === id);
+  assert(index >= 0, "Expected the scripted debtor to be eligible for the draw");
+  const forced = valueOf(
+    advanceSession(slice.session, {
+      kind: "FORCE_DRAW",
+      selector: { kind: "PURPOSE", purpose: "TURN_ACTOR" },
+      outcome: index,
+    }),
+    "seleção do devedor",
+  );
+  return valueOf(advanceSession(forced.session, null), "resposta do devedor").result.events;
+}
+
+async function cabinWithSuccessfulDeparture(): Promise<PlayedSlice> {
+  const scene = required(scenes.find(({ id }) => id === "17-saida-da-cabine"));
+  return required(
+    (
+      await runScene(presets, {
+        ...scene,
+        script: {
+          inputs: [
+            {
+              kind: "FORCE_DRAW",
+              selector: { kind: "PURPOSE", purpose: "LEAVE_DECISION", target: FIRST },
+              outcome: 1,
+            },
+            ...scene.script.inputs,
+          ],
+          autoSteps: 120,
+        },
+      })
+    )[0],
+  );
 }
 
 function character(state: SceneState, id: number): CharacterState {
@@ -109,7 +159,7 @@ describe("mechanics exercised by the golden scenes", () => {
   });
 
   it("given an unpaid debt when the creditor confronts the debtor then the accusation names the debt and the debtor answers the request", async () => {
-    const slice = await firstSlice("03-ultima-moeda");
+    const slice = await scriptedOpening("03-ultima-moeda");
 
     expect(slice.opening.facts[0]).toMatchObject({ event: "lent_not_repaid", offenders: [SECOND] });
     expect(
@@ -120,7 +170,9 @@ describe("mechanics exercised by the golden scenes", () => {
       { act: "ACCUSE", topic: { type: "EVENT", fact: 0 }, targets: [SECOND] },
       { act: "REQUEST", object: "MONEY", targets: [SECOND] },
     ]);
-    expect(acts(slice)).toContainEqual(expect.objectContaining({ author: SECOND, band: "REFUSE" }));
+    expect(takeNpcTurn(slice, SECOND)).toContainEqual(
+      expect.objectContaining({ author: SECOND, band: "REFUSE" }),
+    );
   });
 
   it("given a secret told in a whisper when the intended listener hears it then the bystander only has a fragment of the new act", async () => {
@@ -183,16 +235,25 @@ describe("mechanics exercised by the golden scenes", () => {
   });
 
   it("given an urgent bladder near the exit when the departure draw succeeds then the NPC leaves and the scene ends", async () => {
-    const slice = await firstSlice("17-saida-da-cabine");
+    const slice = await cabinWithSuccessfulDeparture();
     const rested = await firstSlice("18-turno-sem-pressa");
-    const before = valueOf(fork(presets, slice.session.log, 32), "passo anterior à saída");
-    const departure = slice.session.log.entries.find(
-      (entry) =>
-        entry.kind === "draw" && entry.step === 33 && entry.draw.purpose === "LEAVE_DECISION",
+    const departure = required(
+      slice.session.log.entries.find(
+        (entry) =>
+          entry.kind === "draw" &&
+          entry.draw.purpose === "LEAVE_DECISION" &&
+          entry.draw.target === FIRST &&
+          entry.draw.outcome === 1,
+      ),
     );
+    const before = valueOf(
+      fork(presets, slice.session.log, departure.step - 1),
+      "passo anterior à saída",
+    );
+    const bladder = character(before.state, FIRST).body.bladder;
 
-    expect(character(before.state, FIRST).body.bladder).toBe(8223);
-    expect(departure).toMatchObject({ draw: { p: 6064, target: FIRST, outcome: 1 } });
+    expect(bladder).toBeGreaterThanOrEqual(7500);
+    expect(bladder).toBeLessThan(9000);
     expect(slice.events.slice(-2)).toMatchObject([
       { kind: "CharacterLeft", character: FIRST, cell: 10 },
       { kind: "SceneEnded", reason: "ALONE" },

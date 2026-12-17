@@ -10,7 +10,7 @@ import { tickContext, type SceneContext } from "../context/scene.ts";
 import { compareIds, type CharacterId } from "../domain/ids.ts";
 import type { Drawer } from "../rng/drawer.ts";
 import { causeIntensities, visibleAttraction } from "./causes.ts";
-import { emissionsOf, type EmittedSignal } from "./emission.ts";
+import { concealmentControl, emissionsOf, type EmittedSignal } from "./emission.ts";
 import {
   perceptionsAfter,
   readSignals,
@@ -54,7 +54,10 @@ function emitAll(
         attraction: visibleAttraction(emitter, sorted, input.scene.grid, vision),
         lying: input.lying.includes(emitter.id),
       }),
-      selfControl: effectiveTrait(emitter.traits, emitter.tendencies, "selfControl"),
+      selfControl: concealmentControl(
+        effectiveTrait(emitter.traits, emitter.tendencies, "selfControl"),
+        emitter.body,
+      ),
     }).map((emission) => ({ ...emission, emitter })),
   );
 }
