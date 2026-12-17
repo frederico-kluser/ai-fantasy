@@ -28,6 +28,17 @@ import {
   type SceneSetup,
 } from "../playground/setup.ts";
 import { SceneStaging } from "../scene/staging/worker.ts";
+import {
+  finishPlayerLine,
+  readingFor,
+  recordRead,
+  type PlayerLineRead,
+} from "./player-line-log.ts";
+import type {
+  PlayerInputPoint,
+  PlayerLineReference,
+  RecordPlayerLine,
+} from "./player-line-protocol.ts";
 import type { EngineFailure, Problem } from "./protocol.ts";
 import { ReplayCursor } from "./replay-cursor.ts";
 import { recordSetupCalls, type SceneLaunchOptions } from "./scene-launch-options.ts";
@@ -83,9 +94,15 @@ function engineSetupOf(setup: SceneSetup): SceneSetupData {
   return { seeds, cast, place, grid, naturalTag, weather, startMinute, positions, player };
 }
 
+const STALE_READING: EngineFailure = {
+  code: "PLAYER_INPUT_STALE",
+  problems: [{ path: "", message: "A leitura pertence a outra vez do jogador." }],
+};
+
 /** One running session per worker, with a value result for every requested change. */
 export class SceneRunner {
   private session: Session | null = null;
+  private generation = 0;
   private cursor: ReplayCursor | null = null;
   private staging: SceneStaging | null = null;
   private readonly presets: Presets;
@@ -109,17 +126,51 @@ export class SceneRunner {
     if (problems.length > 0) {
       return err(setupFailure(problems));
     }
+    this.generation += 1;
     const opening = {
       grid: session.state.world.scene.grid,
-      view: sceneViewOf(session, session.log.header.hash),
+      view: sceneViewOf(session, session.log.header.hash, this.generation),
     };
     const display = { ...presentationAt(session.log, 0), premise: options?.premise };
     this.replaceLive(withPresentation(session, display), setup.value.place, display);
     return ok(opening);
   }
 
-  /** Records an engine decision and returns the new view and its events. */
-  step(input: EngineInput | null): Result<SceneUpdate, EngineFailure> {
+  private sessionAt(point: PlayerInputPoint): Session | null {
+    const session = this.session;
+    return this.cursor === null &&
+      this.generation === point.generation &&
+      session?.steps === point.step &&
+      session.state.awaiting?.player === point.player
+      ? session
+      : null;
+  }
+
+  /** Records a model interpretation only while the same player decision still exists. */
+  recordPlayerLine(input: RecordPlayerLine): Result<PlayerLineReference, EngineFailure> {
+    const session = this.sessionAt(input.point);
+    if (session === null) {
+      return err(STALE_READING);
+    }
+    const recorded = recordRead(session, input);
+    this.session = recorded.session;
+    this.staging?.charge(input.response.record?.["costUsd"]);
+    return ok(recorded.reference);
+  }
+
+  private currentReading(
+    input: EngineInput | null,
+    reference?: PlayerLineReference,
+  ): Result<PlayerLineRead | null, EngineFailure> {
+    if (reference === undefined) {
+      return ok(null);
+    }
+    const session = this.sessionAt(reference.point);
+    const reading = session === null ? undefined : readingFor(session, reference.readingId);
+    return reading === undefined || input?.kind !== "PLAYER_ACT" ? err(STALE_READING) : ok(reading);
+  }
+
+  private steppableSession(): Result<Session, EngineFailure> {
     if (this.cursor !== null) {
       return err(sessionFailure("Ramifique o replay para jogar a partir dele."));
     }
@@ -135,16 +186,38 @@ export class SceneRunner {
         problems: [{ path: "", message: "Espere a apresentação da fala atual." }],
       });
     }
-    const before = this.session.state;
-    const next = advanceSession(this.session, input);
+    return ok(this.session);
+  }
+
+  /** Records an engine decision and returns the new view and its events. */
+  step(
+    input: EngineInput | null,
+    reference?: PlayerLineReference,
+  ): Result<SceneUpdate, EngineFailure> {
+    const active = this.steppableSession();
+    if (!active.ok) {
+      return active;
+    }
+    const reading = this.currentReading(input, reference);
+    if (!reading.ok) {
+      return reading;
+    }
+    const before = active.value.state;
+    const next = advanceSession(active.value, input);
     if (!next.ok) {
       return err(stepFailure(next.error));
     }
-    const { session, result } = next.value;
+    const { result } = next.value;
+    const { session, playerLine } = finishPlayerLine(
+      next.value,
+      reading.value,
+      input?.kind === "PLAYER_ACT" ? input.act : null,
+    );
     const update = {
-      view: sceneViewOf(session, result.hash),
+      view: sceneViewOf(session, result.hash, this.generation),
       events: presentationEvents(result.events),
-      staging: this.staging?.request(before, result) ?? null,
+      ...(playerLine === undefined ? {} : { playerLine }),
+      staging: this.staging?.request(before, result, playerLine) ?? null,
     };
     this.session = session;
     return ok(update);
@@ -235,6 +308,7 @@ export class SceneRunner {
     }
     const cursor = new ReplayCursor(this.presets, log, created.value);
     const result = openedSession(created.value, log, cursor.lastStep);
+    this.generation += 1;
     this.cursor = cursor;
     return ok(result);
   }
@@ -256,7 +330,8 @@ export class SceneRunner {
     if (!result.ok) {
       return result;
     }
-    const opened = openedSession(result.value);
+    this.generation += 1;
+    const opened = openedSession(result.value, result.value.log, null, this.generation);
     this.replaceLive(result.value, opened.scene.setup.place, opened.scene.display);
     return ok(opened);
   }

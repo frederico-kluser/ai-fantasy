@@ -1,5 +1,5 @@
 /** Presentation and billing recovered from a checked position in a session. */
-import type { EarlierLine } from "@ai-fantasy/ai";
+import { MAX_FALA_LENGTH, type EarlierLine } from "@ai-fantasy/ai";
 import {
   toCharacterId,
   toFactId,
@@ -66,6 +66,14 @@ export function stagingIdentities(cast: ScenePresentation["cast"]): CharacterIde
   });
 }
 
+/**
+ * Keeps context lines within the same length limit as a generated utterance.
+ * The original remains in the transcript and in the log.
+ */
+export function shortSpeech(line: string): string {
+  return Array.from(line).slice(0, MAX_FALA_LENGTH).join("");
+}
+
 /** Restores the lines the new pending presentation can draw on. */
 export function stagingLines(transcript: ScenePresentation["transcript"]): EarlierLine[] {
   return transcript.flatMap(({ id, speaker, fala, gesto }) => {
@@ -73,6 +81,6 @@ export function stagingLines(transcript: ScenePresentation["transcript"]): Earli
       return [];
     }
     const fact = toFactId(Number(id.slice(4)));
-    return fact.ok ? [{ fact: fact.value, name: speaker, fala, gesto }] : [];
+    return fact.ok ? [{ fact: fact.value, name: speaker, fala: shortSpeech(fala), gesto }] : [];
   });
 }

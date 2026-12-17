@@ -11,8 +11,7 @@ import { ReplayControls } from "../sessions/ReplayControls.tsx";
 import { TranscriptDownload } from "../sessions/TranscriptDownload.tsx";
 import { ActMenu } from "./ActMenu.tsx";
 import { SceneControls } from "./SceneControls.tsx";
-import { SceneGrid } from "./SceneGrid.tsx";
-import { SceneTranscript } from "./SceneTranscript.tsx";
+import { PlayerInput, SceneColumns } from "./player-input/PlayerInput.tsx";
 import { elapsedAt, nameReader } from "./transcript.ts";
 import type { SceneData, SceneRun } from "./useSceneRun.ts";
 
@@ -107,23 +106,44 @@ function SceneTools({ scene, run, panel, onPanel }: ToolProps): JSX.Element {
   );
 }
 
-function PlayerInput({
+function SceneBody({
   scene,
   run,
 }: {
   readonly scene: SceneData;
   readonly run: SceneRun;
-}): JSX.Element | null {
-  const { view, grid, cast, lastStep } = scene;
-  return view.menu === null || lastStep !== null ? null : (
-    <ActMenu
-      view={view}
-      menu={view.menu}
-      grid={grid}
-      nameOf={nameReader(cast)}
-      busy={run.busy}
-      onAct={(act) => void run.step({ kind: "PLAYER_ACT", act })}
-    />
+}): JSX.Element {
+  const { view, grid } = scene;
+  const nameOf = nameReader(scene.cast);
+  const context = view.playerInput;
+  const menu = view.menu;
+  if (context !== undefined && menu !== null) {
+    const { generation, step } = context.point;
+    return (
+      <PlayerInput
+        key={`${String(generation)}:${String(step)}`}
+        scene={scene}
+        run={run}
+        menu={menu}
+        context={context}
+        nameOf={nameOf}
+      />
+    );
+  }
+  return (
+    <>
+      <SceneColumns scene={scene} nameOf={nameOf} />
+      {menu === null || scene.lastStep !== null ? null : (
+        <ActMenu
+          view={view}
+          menu={menu}
+          grid={grid}
+          nameOf={nameOf}
+          busy={run.busy}
+          onAct={(act) => void run.step({ kind: "PLAYER_ACT", act })}
+        />
+      )}
+    </>
   );
 }
 
@@ -135,8 +155,7 @@ function LiveScene({
   readonly run: SceneRun;
 }): JSX.Element {
   const [panel, setPanel] = useState<Panel>(null);
-  const { view, grid } = scene;
-  const nameOf = nameReader(scene.cast);
+  const { view } = scene;
   return (
     <>
       <Readout scene={scene} />
@@ -147,11 +166,7 @@ function LiveScene({
       )}
       <SceneStatus scene={scene} run={run} />
       {run.failure === null ? null : <StepProblems problems={run.failure.problems} />}
-      <div className="scene-columns">
-        <SceneGrid grid={grid} characters={view.characters} nameOf={nameOf} />
-        <SceneTranscript lines={scene.transcript} />
-      </div>
-      <PlayerInput scene={scene} run={run} />
+      <SceneBody scene={scene} run={run} />
       <SceneTools scene={scene} run={run} panel={panel} onPanel={setPanel} />
     </>
   );

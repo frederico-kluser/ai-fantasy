@@ -4,12 +4,14 @@
  * (development-rules §4). Ids are engine ids (integers ≥ 0); names, the scene,
  * the facts and the descriptions are presentation and only go to the model.
  */
-import { MAX_CHOICE_OPTIONS, MAX_SESSION_ID_LENGTH, type PlayerLineInput } from "@ai-fantasy/ai";
+import {
+  MAX_CHOICE_OPTIONS,
+  MAX_PLAYER_LINE_LENGTH,
+  MAX_SESSION_ID_LENGTH,
+  type PlayerLineInput,
+} from "@ai-fantasy/ai";
 import { toCharacterId, topicSchema, type CharacterId } from "@ai-fantasy/engine";
 import { z } from "zod";
-
-/** Longest player line, in UTF-16 code units: a line, not a text. */
-export const MAX_PLAYER_LINE_LENGTH = 1000;
 
 /** Most people or topics in a list: the question adds 2 options and a choice takes 255. */
 const MAX_LISTED = MAX_CHOICE_OPTIONS - 2;

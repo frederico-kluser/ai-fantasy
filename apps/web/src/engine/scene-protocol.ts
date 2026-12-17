@@ -15,6 +15,8 @@ import {
 } from "@ai-fantasy/engine";
 import { z } from "zod";
 
+import { playerInputContextSchema, playerLinePresentationSchema } from "./player-line-protocol.ts";
+
 const count = z.int().min(0);
 // Both brands use the safe nonnegative integers just checked by the schema.
 const characterId = count.transform((id) => id as CharacterId);
@@ -68,6 +70,7 @@ const sceneViewSchema = z.strictObject({
     .nullable(),
   ended: z.enum(["ALONE", "SILENCE"]).nullable(),
   menu: menuSchema.nullable(),
+  playerInput: playerInputContextSchema.optional(),
 });
 
 /** Validates the part of a logged event that the scene presents. */
@@ -89,6 +92,7 @@ export const sceneStartSchema = z.strictObject({ grid: gridSchema, view: sceneVi
 export const sceneUpdateSchema = z.strictObject({
   view: sceneViewSchema,
   events: z.array(presentationEventSchema),
+  playerLine: playerLinePresentationSchema.optional(),
   staging: textRenderRequestSchema.nullable().optional(),
 });
 

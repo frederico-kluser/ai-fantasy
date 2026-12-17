@@ -200,6 +200,7 @@ bases CoALA.
 | AI-04 | #52 | O SOM sugere presets a partir da premissa e a pessoa revisa a ficha antes de começar. As chamadas são registradas no passo zero. O E2E passou da premissa à cena e o teste ao vivo retornou uma ficha de dois personagens em três chamadas. |
 | AI-03 | #53 | A cena espera o modelo encenar o ato resolvido. O registro guarda apresentação, pacote, tentativas e custos, com fala pronta quando necessário. Na comparação, Pro e Flash passaram nos dois pacotes. O LFM3 atingiu o limite de saída nos dois. O Pro continua como padrão. |
 | WEB-03 | #54 | Inspetor com sorteios forçados, persistência, replay, ramificação e continuação entre fatias. A apresentação versionada acompanha a sessão. O replay preservou hash e falas sem nova chamada ao modelo. |
+| AI-02 (parte 2) | #55 | Fala livre no site com confirmação, correção pelo menu e destino escolhido na grade. O registro liga a leitura ao ato aplicado e recompõe a fala original no replay. A cobrança entra uma vez no teto de custo. Quinze testes Chromium passaram. |
 
 Para adiantar o trabalho durante o CI da WEB-02, AI-04, AI-03 e WEB-03 usaram o empilhamento
 da seção 4.2. A publicação de PR dependente esperou a integração da WEB-02 e a comparação das

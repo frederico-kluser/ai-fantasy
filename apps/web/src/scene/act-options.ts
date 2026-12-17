@@ -91,18 +91,19 @@ function replyChoices(act: ActId, { menu, nameOf }: Context): TopicChoice[] {
     }));
 }
 
-/** Topics supported by the selected act and available in the current view. */
-export function topicChoices(act: ActRule, context: Context): TopicChoice[] {
-  const { topics } = act;
-  if (topics === "ANSWERED") {
-    return replyChoices(act.id, context);
-  }
-  const { view, nameOf, menu } = context;
+/** Topics the player may mention, before the act of the line is known. */
+export function availableTopics({ view, nameOf, menu }: Context): TopicChoice[] {
   const people = view.characters.map(({ id }) =>
     choice({ type: "PERSON", person: id }, `Pessoa: ${nameOf(id)}`),
   );
   const choices = [...COMMON, ...people, ...menu.facts.flatMap(aboutFact)];
-  return [...new Map(choices.map((option) => [option.value, option])).values()].filter(
-    ({ topic }) => topics.includes(topic.type),
-  );
+  return [...new Map(choices.map((option) => [option.value, option])).values()];
+}
+
+/** Topics supported by the selected act and available in the current view. */
+export function topicChoices(act: ActRule, context: Context): TopicChoice[] {
+  const { topics } = act;
+  return topics === "ANSWERED"
+    ? replyChoices(act.id, context)
+    : availableTopics(context).filter(({ topic }) => topics.includes(topic.type));
 }
