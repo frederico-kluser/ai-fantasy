@@ -170,7 +170,7 @@ SOC-05 e a parte 1 da AI-02 prontas em PR (§7.3).
 | #38 | integrado | rodada 0: D-30 a D-32, ADR 0022, backlog de cenários, `E2E_PORT`, teste de foco instável do site consertado |
 | #39 | integrado | o CI isenta commits do Dependabot; `dependabot.yml` com prefixos novos e versões maiores ignoradas |
 | #40 | integrado | atualizações do Dependabot #30, #35, #36 e #37 |
-| #46 | aberto, CI verde, sem merge | SOC-05 completa; 30 cenários no backlog; benchmark com média de 8,5 a 10,4 ms e p95 de 13,3 a 16,6 ms |
+| #46 | integrado | SOC-05 completa; 30 cenários no backlog; benchmark com média de 8,5 a 10,4 ms e p95 de 13,3 a 16,6 ms |
 | #45 | aberto, CI verde, sem merge | AI-02 parte 1; teste ao vivo feito; 29 cenários no backlog (8 deles da parte 2) |
 
 As worktrees `../ai-fantasy-soc-05` e `../ai-fantasy-ai-02` continuam na máquina, limpas e
