@@ -150,7 +150,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 | [OBS-01](<docs/planning/prompts/OBS-01.md>) | [Explicar atos, ausências e circulação de fatos](#obs-01) | Medição | SIM-01 | ✅ rastros passivos no PR #61 |
 | [DEC-01](<docs/planning/prompts/DEC-01.md>) | [Unificar a avaliação remota em Decision 2](#dec-01) | Decisão | SIM-01 | ✅ perfil tipado no PR #63 |
 | [PAR-01](<docs/planning/prompts/PAR-01.md>) | [Distribuir pares e consolidar resultados em ordem estável](#par-01) | Medição | CEN-01, OBS-01 | ✅ executor de pares no PR #64 |
-| [DEC-02](<docs/planning/prompts/DEC-02.md>) | [Preparar perguntas tipadas e gabaritos independentes](#dec-02) | Decisão | CEN-01, DEC-01 | Piloto preparado · aguarda dependências |
+| [DEC-02](<docs/planning/prompts/DEC-02.md>) | [Preparar perguntas tipadas e gabaritos independentes](#dec-02) | Decisão | CEN-01, DEC-01 | ✅ lotes sintéticos tipados preparados |
 | [OBS-02](<docs/planning/prompts/OBS-02.md>) | [Congelar a referência antes de mudar o comportamento](#obs-02) | Medição | PAR-01 | Planejada |
 | [DEC-03](<docs/planning/prompts/DEC-03.md>) | [Coletar respostas de referência com custo limitado](#dec-03) | Decisão | DEC-02, OBS-02 | Com teto · pendente |
 | [MAT-01](<docs/planning/prompts/MAT-01.md>) | [Calcular alternativas sociais com regras inteiras](#mat-01) | Motor | OBS-02 | Planejada |
@@ -2066,6 +2066,8 @@ Que evidências o motor deve guardar para explicar uma simulação?
 ### B.1 Configuração de referência para DEC-02
 
 A configuração abaixo parte da estrutura pública de `decisions example --kind triagem --mode eval` da CLI consultada. Contém os textos completos das três perguntas tipadas e oito casos fictícios de revisão. São rótulos propostos para discussão, sem validação humana, sem execução e sem valor de reserva final. O número de exemplos serve para leitura. Use a amostra da seção 5 para avaliação. O orçamento futuro é externo a este exemplo e obrigatório na execução.
+
+Para a coleta validada com `--strict`, use o [desenvolvimento](<eval/social/decisions/development.json>), a [calibração](<eval/social/decisions/calibration.json>) ou a [reserva](<eval/social/decisions/holdout.json>) preparados pelo DEC-02. Esses lotes usam a revisão v2 das perguntas e o rótulo `outro` para indeterminação. A reserva fica fechada até MAT-03.
 
 A especificação do teste usa um observador já delimitado pela projeção da entrada. Campos privados, ID de classe esperada, nome da família de teste, variantes, sementes e gabarito ficam fora de `state`. O índice de tensão fica entre 0 e 8. Se um caso não tiver informação suficiente para avaliar uma pergunta, marque essa ausência no conjunto de avaliação e separe a pergunta aplicável. Uma negativa em `limite_explicito` significa apenas que o trecho não contém a expressão procurada.
 
