@@ -773,6 +773,7 @@ Quando um personagem em modo `AUTO` ganha a vez:
      + Σ vontades dominantes dirigidas ao alvo com satisfaction ≥ 6000:  mulBp(deficit(v, alvo), 2000)
      − 1500 × repetições do mesmo ato e tópico entre os últimos 6 atos do próprio personagem
      + ajuste da intenção em curso
+     + ajuste de eco da notícia
    ```
 
    - Nas vontades dirigidas, `deficit(v)` é o déficit dirigido ao alvo do candidato (0 em
@@ -782,8 +783,11 @@ Quando um personagem em modo `AUTO` ganha a vez:
    - A [intenção de reparação](<adr/0024-short-social-repair-intentions.md>) deriva da própria
      cópia direta de uma ofensa recente. O ajuste depende de privacidade, reação observada e
      prazo. A intenção integra o rastro privado da decisão.
-4. **Escolha** (stream `choice`). Os 5 melhores candidatos (`TOP_K`; empate pela ordem de
-   geração) entram num sorteio ponderado:
+   - O [ajuste de eco](<adr/0026-observed-report-echoes.md>) pesa a fração dos ouvintes
+     aos quais o autor já dirigiu aquele relato recente.
+4. **Escolha** (stream `choice`). Rótulos iguais ocupam uma posição e preservam a maior
+   utilidade. Os 5 melhores candidatos distintos (`TOP_K`; empate pela ordem de geração)
+   entram num sorteio ponderado:
 
    ```text
    w = min(U − U_min5 + 1, 10000)          // U_min5 = menor U entre os 5

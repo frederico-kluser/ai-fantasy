@@ -9,6 +9,7 @@ import { BP_MAX } from "../domain/bp.ts";
 import { TOP_K } from "../domain/constants.ts";
 import { itemAt } from "../domain/lookup.ts";
 import type { Drawer } from "../rng/drawer.ts";
+import { canonicalize } from "../session/canonical.ts";
 import type { DecisionScene } from "./scene.ts";
 import { scoreCandidate, type Candidate } from "./utility.ts";
 
@@ -49,9 +50,16 @@ export function choiceWeights(utilities: readonly number[], selfControl: number)
 
 /** The 5 best candidates, best first; ties keep the generation order. */
 export function bestCandidates(scene: DecisionScene, candidates: readonly Candidate[]): Scored[] {
+  const seen = new Set<string>();
   return candidates
     .map((candidate) => ({ candidate, utility: scoreCandidate(scene, candidate) }))
     .sort((a, b) => b.utility - a.utility)
+    .filter(({ candidate }) => {
+      const key = canonicalize(candidate.label);
+      const fresh = !seen.has(key);
+      seen.add(key);
+      return fresh;
+    })
     .slice(0, TOP_K);
 }
 

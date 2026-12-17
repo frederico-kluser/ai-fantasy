@@ -7,4 +7,4 @@ export const ENGINE_NAME = "Hermeneutic Core";
  * inputs would no longer give the same hashes. A change that alters a golden
  * transcript or a recorded session bumps the MINOR part.
  */
-export const ENGINE_VERSION = "0.5.0";
+export const ENGINE_VERSION = "0.6.0";
