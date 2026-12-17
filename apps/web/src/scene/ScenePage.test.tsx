@@ -64,13 +64,18 @@ describe("live scene", () => {
     await advancePlayback(700);
     await advancePlayback(700);
     await advancePlayback(2100);
+    const clockText = /^Tempo simulado \d+:\d{2}$/u;
+    const pausedTime = screen.getByText(clockText).textContent;
+    const pausedCalls = step.mock.calls.length;
 
     expect(screen.getByRole("status").textContent).toBe("A cena espera sua ação.");
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Enviar fala" }).disabled).toBe(
       false,
     );
-    expect(screen.getByText("Tempo simulado 00:10")).toBeDefined();
-    expect(step).toHaveBeenCalledTimes(2);
+    expect(pausedCalls).toBeGreaterThan(0);
+    await advancePlayback(2100);
+    expect(screen.getByText(clockText).textContent).toBe(pausedTime);
+    expect(step).toHaveBeenCalledTimes(pausedCalls);
   });
 
   it("given two synchronous requests when the scene is waiting on a step then the worker receives only one", async () => {

@@ -15,6 +15,7 @@ import {
 import {
   aBond,
   aCharacter,
+  aPerception,
   arbitraryCharacter,
   rangeProblems,
   someDrives,
@@ -569,7 +570,7 @@ describe("appraiseAct: interruption (simulation-model §11 item 4)", () => {
     };
     const input = anInput(
       { act: "CHAT", targets: [] },
-      [],
+      [heard(2, "DIRECT", "NEUTRAL")],
       [
         aCharacter(1, 0),
         aCharacter(2, 1, { traits: someTraits({ temper: -4000 }) }),
@@ -583,6 +584,30 @@ describe("appraiseAct: interruption (simulation-model §11 item 4)", () => {
       { kind: "DRIVE", who: y, drive: "recognition", toward: null, delta: U },
       { kind: "BOND", who: y, toward: z, axis: "respect", delta: -U / 2 },
     ]);
+  });
+
+  it("given the same interruption when the listener recognises the danger named then it reads the warning differently", () => {
+    const asked = anActFact(0, 3, aLabel({ act: "ASK", targets: [y] }));
+    const owed: Obligation = {
+      debtor: y,
+      creditor: w,
+      fact: asked.id,
+      act: "ASK",
+      topic: asked.label.topic,
+      tick: 0,
+    };
+    const label = { act: "TELL", targets: [y], topic: { type: "PERSON", person: v } } as const;
+    const listeners = [heard(2, "DIRECT", "NEUTRAL")];
+    const characters = [aCharacter(1, 0), aCharacter(3, 2), aCharacter(4, 3)];
+    const heardBefore = aCharacter(2, 1, {
+      perceptions: [aPerception(4, { perceivedThreat: 7500 })],
+    });
+    const facts = { facts: [asked], obligations: [owed] };
+    const aware = deltasOf(anInput(label, listeners, [...characters, heardBefore], facts));
+    const unaware = deltasOf(anInput(label, listeners, [...characters, aCharacter(2, 1)], facts));
+
+    expect(amount(aware, y, "anger")).toBeUndefined();
+    expect(amount(unaware, y, "anger")).toBe(U);
   });
 });
 
@@ -1075,10 +1100,12 @@ describe("appraiseAct: edges (mutation review)", () => {
       topic: { type: "SMALL_TALK" },
       tick: 1,
     };
-    const input = anInput({ act: "CHAT", targets: [] }, [], [...plain, aCharacter(4, 3)], {
-      facts,
-      obligations: [older, owed],
-    });
+    const input = anInput(
+      { act: "CHAT", targets: [] },
+      [heard(2, "DIRECT", "NEUTRAL"), heard(4, "DIRECT", "NEUTRAL")],
+      [...plain, aCharacter(4, 3)],
+      { facts, obligations: [older, owed] },
+    );
 
     expect([...new Set(deltasOf(input).map((delta) => delta.who))]).toEqual([y]);
   });

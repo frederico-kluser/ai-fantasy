@@ -22,6 +22,14 @@ import { requestDrives, responderTerms } from "./request-answers.ts";
 const HURTFUL_VALENCE = -2;
 const LOVED = 6000;
 const AVENGING = 5000;
+const WARNED_THREAT = 6000;
+
+function warningRecognised(scene: ActScene, reader: CharacterState): boolean {
+  const { act, topic } = scene.label;
+  if (act !== "TELL" || topic.type !== "PERSON") return false;
+  const danger = reader.perceptions.find(({ target }) => target === topic.person);
+  return (danger?.perceivedThreat ?? 0) >= WARNED_THREAT;
+}
 
 /** The real valence of the act for one target (by the real tone). */
 export interface RealValence {
@@ -79,7 +87,9 @@ export function interruptionDeltas(
   return debtors.flatMap((debtor) =>
     plainDeltas(
       scene,
-      [emotion("anger", 1), drive("recognition", 1), bond("respect", -1)],
+      warningRecognised(scene, debtor)
+        ? [drive("recognition", 1)]
+        : [emotion("anger", 1), drive("recognition", 1), bond("respect", -1)],
       debtor,
       scene.author.id,
     ),

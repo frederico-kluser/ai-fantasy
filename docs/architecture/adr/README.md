@@ -19,6 +19,8 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0022](<0022-lean-tests-in-the-second-round.md>) | Testes enxutos na segunda rodada de construção | Aceito |
 | [0023](<0023-perspective-and-report-source.md>) | Restringir detalhes e fonte por perspectiva | Proposto |
 | [0024](<0024-short-social-repair-intentions.md>) | Retomar reparação conforme a oportunidade observada | Proposto |
+| [0025](<0025-speaking-opportunities.md>) | Pesar oportunidades observadas de falar | Proposto |
+| [0026](<0026-observed-report-echoes.md>) | Pesar ecos com a evidência do autor | Proposto |
 
 ## Substituídos (histórico)
 
@@ -38,7 +40,7 @@ removidas em 2026-11-09. Continuam no histórico do git.
 
 ## Como escrever um ADR
 
-1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre: 0025).
+1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre: 0027).
 2. Preencha contexto, decisão, consequências (positivas e negativas), alternativas e critérios
    de verificação.
 3. Abra um PR `docs(adr): ...`; a discussão acontece no PR.
