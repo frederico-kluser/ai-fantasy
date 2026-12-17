@@ -49,6 +49,9 @@ test("given a manual player when submitting a question then the next step voices
   const transcript = page.getByRole("list", { name: "Transcrição" });
   await expect(transcript.getByRole("listitem").nth(0)).toContainText("Ana");
   await expect(transcript.getByRole("listitem").nth(1)).toContainText("Bruno");
+  const reply = transcript.getByRole("listitem").nth(1);
+  await expect(reply).toContainText("Estou ouvindo.");
+  await expect(reply).toContainText("Inclina a cabeça.");
 });
 
 test("given a scene with only NPCs when playing automatically then the farewell remains after the NPC leaves", async ({
