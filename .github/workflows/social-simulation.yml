@@ -15,6 +15,10 @@ on:
         required: true
         options: ["5", "50"]
         default: "5"
+      preflight_only:
+        description: Verificar credencial do lote sem inferência
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -81,7 +85,13 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run build
+      - name: Check the credential without inference
+        if: inputs.preflight_only
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_SOCIAL_EVAL_KEY }}
+        run: node scripts/eval/social-decision-live.ts --preflight-only
       - name: Collect one budgeted decision dataset
+        if: '!inputs.preflight_only'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_SOCIAL_EVAL_KEY }}
           DATASET: ${{ inputs.dataset }}
@@ -89,7 +99,7 @@ jobs:
           mkdir -p reports/social-decisions
           node scripts/eval/social-decision-live.ts --cli .work/prompt-builder/dist/cli/index.js --dataset "$DATASET" --out "reports/social-decisions/$DATASET" --budget 0.125
       - name: Store preflight, evidence and accounting
-        if: always()
+        if: always() && !inputs.preflight_only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: social-decision-${{ inputs.dataset }}
