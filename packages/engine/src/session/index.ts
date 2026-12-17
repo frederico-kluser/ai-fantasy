@@ -24,10 +24,12 @@ export {
   type StepEntry,
 } from "./log.ts";
 export {
+  advanceObservedSession,
   advanceSession,
   recordAiCall,
   startSession,
   startSliceSession,
+  type ObservedSessionStep,
   type Session,
   type SessionStep,
 } from "./record.ts";

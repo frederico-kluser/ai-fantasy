@@ -38,5 +38,13 @@ export {
   type SceneWorld,
   type Walker,
 } from "./state.ts";
-export { step, type AwaitedInput, type StepError, type StepResult } from "./step.ts";
+export { step, stepWithTrace, type AwaitedInput, type StepError, type StepResult } from "./step.ts";
+export type {
+  CandidateTrace,
+  ChoiceTrace,
+  DecisionTrace,
+  ObservedStep,
+  TurnTrace,
+} from "./trace.ts";
+export { traceFor, type ObservedAct, type PerspectiveTrace } from "./trace-projection.ts";
 export { departureInputOf, turnInputOf } from "./view.ts";

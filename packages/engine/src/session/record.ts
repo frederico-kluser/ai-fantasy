@@ -12,7 +12,8 @@ import { PRESETS_VERSION } from "../presets/version.ts";
 import { createScene, type InitialScene, type SceneError } from "../scene/create.ts";
 import type { EngineInput } from "../scene/input.ts";
 import { worldHash, type SceneState } from "../scene/state.ts";
-import { step, type StepError, type StepResult } from "../scene/step.ts";
+import { step, stepWithTrace, type StepError, type StepResult } from "../scene/step.ts";
+import type { DecisionTrace } from "../scene/trace.ts";
 import {
   SESSION_FORMAT_VERSION,
   type AiRole,
@@ -33,6 +34,11 @@ export interface Session {
 export interface SessionStep {
   readonly session: Session;
   readonly result: StepResult;
+}
+
+/** One recorded session step plus a separate passive diagnostic. */
+export interface ObservedSessionStep extends SessionStep {
+  readonly trace: DecisionTrace;
 }
 
 /**
@@ -91,7 +97,23 @@ export function advanceSession(
   if (!stepped.ok) {
     return err(stepped.error);
   }
-  const result = stepped.value;
+  return ok(appendStep(session, input, stepped.value));
+}
+
+/** Records the same canonical step and exposes its trace independently of the log. */
+export function advanceObservedSession(
+  session: Session,
+  input: EngineInput | null = null,
+): Result<ObservedSessionStep, StepError> {
+  const stepped = stepWithTrace(session.state, input);
+  if (!stepped.ok) {
+    return err(stepped.error);
+  }
+  const { result, trace } = stepped.value;
+  return ok({ ...appendStep(session, input, result), trace });
+}
+
+function appendStep(session: Session, input: EngineInput | null, result: StepResult): SessionStep {
   const number = session.steps + 1;
   const entries: LogEntry[] = [
     ...session.log.entries,
@@ -100,7 +122,7 @@ export function advanceSession(
     ...result.events.map((event): LogEntry => ({ kind: "event", step: number, event })),
   ];
   const log = { header: session.log.header, entries };
-  return ok({ session: { state: result.state, log, steps: number }, result });
+  return { session: { state: result.state, log, steps: number }, result };
 }
 
 /**
