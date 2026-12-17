@@ -4,7 +4,10 @@ import {
   advanceSession,
   describeActError,
   err,
+  fork,
   ok,
+  parseSessionLog,
+  replay,
   startSession,
   type EngineInput,
   type Presets,
@@ -12,9 +15,11 @@ import {
   type SceneError,
   type SceneSetupData,
   type Session,
+  type SessionLog,
   type StepError,
 } from "@ai-fantasy/engine";
 
+import { inspectSession } from "../inspector/projection.ts";
 import {
   castProblem,
   openingProblem,
@@ -24,9 +29,21 @@ import {
 } from "../playground/setup.ts";
 import { SceneStaging } from "../scene/staging/worker.ts";
 import type { EngineFailure, Problem } from "./protocol.ts";
+import { ReplayCursor } from "./replay-cursor.ts";
 import { recordSetupCalls, type SceneLaunchOptions } from "./scene-launch-options.ts";
 import type { SceneStart, SceneUpdate } from "./scene-protocol.ts";
 import { presentationEvents, sceneViewOf } from "./scene-view.ts";
+import {
+  archived,
+  continued,
+  openedSession,
+  replayFailure,
+  restarted,
+  sessionFailure,
+  withPresentation,
+} from "./session-operations.ts";
+import { presentationAt } from "./session-presentation.ts";
+import type { CheckedSceneCommand, ScenePresentation, SceneResult } from "./session-protocol.ts";
 
 function setupFailure(problems: Problem[]): EngineFailure {
   return { code: "SETUP_REJECTED", problems };
@@ -53,6 +70,8 @@ const STEP_MESSAGES = {
   NOT_THE_PLAYER: "O personagem do jogador não está mais na cena.",
 } satisfies Record<Exclude<StepError["code"], "INVALID_ACT">, string>;
 
+type CurrentCommand = Exclude<CheckedSceneCommand, { kind: "load" | "next" | "seek" }>;
+
 function stepFailure(error: StepError): EngineFailure {
   const message =
     error.code === "INVALID_ACT" ? describeActError(error.error) : STEP_MESSAGES[error.code];
@@ -67,6 +86,7 @@ function engineSetupOf(setup: SceneSetup): SceneSetupData {
 /** One running session per worker, with a value result for every requested change. */
 export class SceneRunner {
   private session: Session | null = null;
+  private cursor: ReplayCursor | null = null;
   private staging: SceneStaging | null = null;
   private readonly presets: Presets;
 
@@ -93,13 +113,16 @@ export class SceneRunner {
       grid: session.state.world.scene.grid,
       view: sceneViewOf(session, session.log.header.hash),
     };
-    this.session = session;
-    this.staging = new SceneStaging(setup.value, this.presets, options);
+    const display = { ...presentationAt(session.log, 0), premise: options?.premise };
+    this.replaceLive(withPresentation(session, display), setup.value.place, display);
     return ok(opening);
   }
 
   /** Records an engine decision and returns the new view and its events. */
   step(input: EngineInput | null): Result<SceneUpdate, EngineFailure> {
+    if (this.cursor !== null) {
+      return err(sessionFailure("Ramifique o replay para jogar a partir dele."));
+    }
     if (this.session === null) {
       return err({
         code: "STEP_REJECTED",
@@ -109,7 +132,7 @@ export class SceneRunner {
     if (this.staging?.awaitingText === true) {
       return err({
         code: "STEP_REJECTED",
-        problems: [{ path: "", message: "A cena espera a encenação da fala atual." }],
+        problems: [{ path: "", message: "Espere a apresentação da fala atual." }],
       });
     }
     const before = this.session.state;
@@ -127,17 +150,120 @@ export class SceneRunner {
     return ok(update);
   }
 
-  /** Keeps the rendered line in the log without changing the simulation. */
+  /** Records a presentation for the pending step of the active live scene. */
   recordText(conversationId: string, record: TextRenderRecord): Result<true, EngineFailure> {
     const session =
-      this.session === null ? null : this.staging?.record(this.session, conversationId, record);
-    if (session === null || session === undefined) {
+      this.session === null || this.cursor !== null
+        ? null
+        : this.staging?.record(this.session, conversationId, record);
+    if (session === undefined || session === null) {
       return err({
         code: "PRESENTATION_REJECTED",
-        problems: [{ path: "fact", message: "A fala não corresponde ao ato aguardado." }],
+        problems: [{ path: "", message: "A fala não pertence ao passo atual." }],
       });
     }
     this.session = session;
     return ok(true);
+  }
+
+  /** Reads, saves or plays a recording, keeping playback apart from live actions. */
+  manage(command: CheckedSceneCommand): Result<SceneResult, EngineFailure> {
+    if (command.kind === "load") {
+      return this.load(command);
+    }
+    if (command.kind === "next" || command.kind === "seek") {
+      return this.moveReplay(command);
+    }
+    const source = this.cursor?.current ?? this.session;
+    if (source === null) {
+      return err(sessionFailure("Abra uma fatia para usar este controle."));
+    }
+    const log = this.cursor?.log ?? source.log;
+    return this.manageCurrent(command, source, log);
+  }
+
+  private manageCurrent(
+    command: CurrentCommand,
+    source: Session,
+    log: SessionLog,
+  ): Result<SceneResult, EngineFailure> {
+    if (command.kind === "inspect") {
+      return ok({ kind: "inspection", inspection: inspectSession(source, log) });
+    }
+    if (this.cursor === null && this.staging?.awaitingText === true) {
+      return err(sessionFailure("Espere a apresentação da fala atual."));
+    }
+    if (command.kind === "fork") {
+      const withDisplay = { ...log, header: { ...log.header, presentation: command.display } };
+      const branched = fork(this.presets, withDisplay, command.step);
+      return branched.ok
+        ? ok(archived(branched.value, presentationAt(withDisplay, command.step)))
+        : err(replayFailure(branched.error));
+    }
+    if (command.kind === "archive") {
+      const selected = {
+        ...log,
+        entries: log.entries.filter((entry) => entry.step <= source.steps),
+      };
+      return ok(archived({ ...source, log: selected }, command.display));
+    }
+    if (this.cursor !== null) {
+      return err(sessionFailure("Ramifique o replay para alterar a fatia."));
+    }
+    const next =
+      command.kind === "continue"
+        ? continued(this.presets, source, command)
+        : restarted(this.presets, source, command);
+    return this.acceptLive(next);
+  }
+
+  private load(
+    command: Extract<CheckedSceneCommand, { kind: "load" }>,
+  ): Result<SceneResult, EngineFailure> {
+    const parsed = parseSessionLog(command.text);
+    if (!parsed.ok) {
+      return err(sessionFailure(`Gravação inválida na linha ${String(parsed.error.line)}.`));
+    }
+    const log = parsed.value;
+    if (command.mode === "RESUME") {
+      const resumed = replay(this.presets, log);
+      return resumed.ok ? this.acceptLive(resumed) : err(replayFailure(resumed.error));
+    }
+    const created = fork(this.presets, log, 0);
+    if (!created.ok) {
+      return err(replayFailure(created.error));
+    }
+    const cursor = new ReplayCursor(this.presets, log, created.value);
+    const result = openedSession(created.value, log, cursor.lastStep);
+    this.cursor = cursor;
+    return ok(result);
+  }
+
+  private moveReplay(
+    command: Extract<CheckedSceneCommand, { kind: "next" | "seek" }>,
+  ): Result<SceneResult, EngineFailure> {
+    const { cursor } = this;
+    if (cursor === null) {
+      return err(sessionFailure("Abra uma gravação em modo de replay."));
+    }
+    const moved = command.kind === "next" ? cursor.next() : cursor.seek(command.step);
+    return moved.ok
+      ? ok(openedSession(moved.value, cursor.log, cursor.lastStep))
+      : err(replayFailure(moved.error));
+  }
+
+  private acceptLive(result: Result<Session, EngineFailure>): Result<SceneResult, EngineFailure> {
+    if (!result.ok) {
+      return result;
+    }
+    const opened = openedSession(result.value);
+    this.replaceLive(result.value, opened.scene.setup.place, opened.scene.display);
+    return ok(opened);
+  }
+
+  private replaceLive(session: Session, place: string, display: ScenePresentation): void {
+    this.staging = new SceneStaging(session, place, display);
+    this.session = session;
+    this.cursor = null;
   }
 }

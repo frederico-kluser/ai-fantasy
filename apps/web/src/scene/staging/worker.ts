@@ -7,48 +7,31 @@ import {
 } from "@ai-fantasy/ai";
 import {
   recordAiCall,
-  validateCast,
-  type CharacterId,
   type CharacterIdentity,
-  type Presets,
   type SceneState,
   type Session,
   type StepResult,
 } from "@ai-fantasy/engine";
 
-import type { SceneLaunchOptions } from "../../engine/scene-launch-options.ts";
-import type { SceneSetup } from "../../playground/setup.ts";
-
-function identitiesOf(setup: SceneSetup, presets: Presets): readonly CharacterIdentity[] {
-  const cast = validateCast(presets, setup.cast);
-  return cast.ok
-    ? cast.value.characters.map(({ identity, archetype }, index) => ({
-        // The validated cast has at most eight members, numbered by index.
-        id: index as CharacterId,
-        archetype,
-        ...identity,
-      }))
-    : [];
-}
+import type { ScenePresentation } from "../../engine/session-protocol.ts";
+import { stagingBudget, stagingIdentities, stagingLines } from "./history.ts";
 
 /** The presentation data kept for one live conversation. */
 export class SceneStaging {
   private pending: TextRenderRequest | null = null;
-  private readonly heard: EarlierLine[] = [];
+  private readonly heard: EarlierLine[];
   private spentUsd: number;
   private readonly identities: readonly CharacterIdentity[];
   private readonly conversationId = crypto.randomUUID();
   private readonly place: string;
   private readonly premise: string;
 
-  constructor(setup: SceneSetup, presets: Presets, options?: SceneLaunchOptions) {
-    this.identities = identitiesOf(setup, presets);
-    this.place = setup.place;
-    this.premise = options?.premise ?? "";
-    this.spentUsd = (options?.systemOneCalls ?? []).reduce((total, { costUsd }) => {
-      const charge = typeof costUsd === "number" && costUsd >= 0 ? costUsd : 0;
-      return Math.min(total + charge, Number.MAX_VALUE);
-    }, 0);
+  constructor(session: Session, place: string, display: ScenePresentation) {
+    this.identities = stagingIdentities(display.cast);
+    this.place = place;
+    this.premise = display.premise ?? "";
+    this.heard = stagingLines(display.transcript);
+    this.spentUsd = stagingBudget(session.log, session.steps).spentUsd;
   }
 
   /** The next engine decision waits until the current presentation is recorded. */
@@ -97,7 +80,7 @@ export class SceneStaging {
     const { fact, line, costUsd } = presentation;
     const staging = pending.package;
     this.heard.push({ fact: fact as EarlierLine["fact"], name: staging.speaker.name, ...line });
-    this.spentUsd += costUsd;
+    this.spentUsd = Math.min(this.spentUsd + costUsd, Number.MAX_VALUE);
     this.pending = null;
     return recordAiCall(session, "textModel", { ...presentation, package: staging });
   }

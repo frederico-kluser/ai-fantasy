@@ -39,3 +39,4 @@ export {
   type Walker,
 } from "./state.ts";
 export { step, type AwaitedInput, type StepError, type StepResult } from "./step.ts";
+export { departureInputOf, turnInputOf } from "./view.ts";

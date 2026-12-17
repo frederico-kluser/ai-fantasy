@@ -1,7 +1,7 @@
 import { ENGINE_NAME, type RngSeeds } from "@ai-fantasy/engine";
 import type { JSX } from "react";
 
-import { EvaluationPage, NotFoundPage, SessionsPage } from "./app/pages.tsx";
+import { EvaluationPage, NotFoundPage } from "./app/pages.tsx";
 import { ROUTES, useRoute, type RouteId } from "./app/routes.ts";
 import { ThemeSelect } from "./app/ThemeSelect.tsx";
 import type { EngineClient } from "./engine/client.ts";
@@ -9,6 +9,7 @@ import { PlaygroundPage } from "./playground/PlaygroundPage.tsx";
 import type { SceneLaunch } from "./playground/ReviewSheet.tsx";
 import { ScenePage } from "./scene/ScenePage.tsx";
 import { useSceneRun, type SceneRun } from "./scene/useSceneRun.ts";
+import { SessionsPage } from "./sessions/SessionsPage.tsx";
 
 interface Props {
   /** The engine the pages ask (a Web Worker in the browser). */
@@ -41,7 +42,7 @@ function Page({
   const pages: Readonly<Record<RouteId, () => JSX.Element>> = {
     playground: () => <PlaygroundPage engine={engine} seeds={seeds} launch={sceneLaunch(run)} />,
     scene: () => <ScenePage run={run} />,
-    sessions: SessionsPage,
+    sessions: () => <SessionsPage run={run} />,
     evaluation: EvaluationPage,
     notFound: NotFoundPage,
   };

@@ -36,6 +36,8 @@ export interface SessionHeader {
   readonly presetsVersion: string;
   /** The setup the scene was created from (seeds included; names are presentation, out of the hash). */
   readonly setup: Readonly<Record<string, unknown>>;
+  /** Optional presentation data, preserved by replay and excluded from simulation. */
+  readonly presentation?: Readonly<Record<string, unknown>> | undefined;
   /** The hash of the world (see `worldHash`). */
   readonly worldHash: string;
   /** The hash of the state of tick 0. */
@@ -110,11 +112,13 @@ const headerSchema = z.strictObject({
   engineVersion: z.string().min(1),
   presetsVersion: z.string().min(1),
   setup: objectSchema,
+  presentation: objectSchema.optional(),
   worldHash: hashSchema,
   hash: hashSchema,
 });
 
-const drawSchema: z.ZodType<DrawRecord> = z
+/** The shape of a draw in the log (simulation-model §15). */
+export const drawRecordSchema: z.ZodType<DrawRecord> = z
   .strictObject({
     seq: countSchema,
     tick: countSchema,
@@ -145,7 +149,7 @@ const entrySchema: z.ZodType<LogEntry> = z.discriminatedUnion("kind", [
     input: engineInputSchema.nullable(),
     hash: hashSchema,
   }),
-  z.strictObject({ kind: z.literal("draw"), step: countSchema, draw: drawSchema }),
+  z.strictObject({ kind: z.literal("draw"), step: countSchema, draw: drawRecordSchema }),
   z.strictObject({
     kind: z.literal("event"),
     step: z.int().min(1),
