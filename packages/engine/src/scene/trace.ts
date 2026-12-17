@@ -6,7 +6,8 @@ import { explainUtility, type UtilityTerms } from "../decision/utility.ts";
 import { URGE_THRESHOLD } from "../domain/constants.ts";
 import type { CharacterId } from "../domain/ids.ts";
 import { itemAt } from "../domain/lookup.ts";
-import { urges, type ActorPick, type TurnInput } from "../turns/actor.ts";
+import { opportunitiesOf, urges, type ActorPick, type TurnInput } from "../turns/actor.ts";
+import type { SpeakingOpportunity } from "../turns/opportunity.ts";
 import type { StepResult } from "./step.ts";
 
 export type DecisionRoute = "TURN" | "SILENCE" | "DEPARTURE" | "MANUAL" | "WAIT";
@@ -15,6 +16,7 @@ export type DecisionRoute = "TURN" | "SILENCE" | "DEPARTURE" | "MANUAL" | "WAIT"
 export interface TurnTrace {
   readonly character: CharacterId;
   readonly urge: number | null;
+  readonly opportunity: SpeakingOpportunity | null;
   readonly reason: "LEAVING" | "BELOW_THRESHOLD" | "SELECTED" | "LOST_DRAW" | "OVERRIDDEN";
 }
 
@@ -75,9 +77,11 @@ export function captureTurn(trace: Capture, input: TurnInput, pick: ActorPick): 
   const actor =
     pick.kind === "ACT" ? pick.actor : pick.kind === "AWAIT_PLAYER" ? pick.player : null;
   const scores = new Map(urges(input).map(({ id, urge }) => [id, urge]));
-  trace.turn = input.characters.map(({ id }) => {
+  trace.turn = input.characters.map((character) => {
+    const { id } = character;
     const urge = scores.get(id) ?? null;
-    return { character: id, urge, reason: reason(input, id, urge, actor) };
+    const opportunity = urge === null ? null : opportunitiesOf(input, character);
+    return { character: id, urge, opportunity, reason: reason(input, id, urge, actor) };
   });
 }
 

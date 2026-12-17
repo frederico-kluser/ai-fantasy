@@ -73,6 +73,7 @@ export function turnInputOf(state: SceneState): TurnInput {
     facts: state.facts,
     sliceStart: state.world.sliceStart,
     obligations: state.obligations,
+    setting: { grid: gridOf(state), now: nowAt(state, state.tick), tick: state.tick },
   };
 }
 
