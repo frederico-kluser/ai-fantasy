@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "status": "preparacao",
+  "base": "618de4c",
+  "scenarios": [
+    {
+      "id": "S01",
+      "title": "O segredo de Iara",
+      "source": "07-carta-em-voz-baixa",
+      "related": ["12-escuta-na-trilha"],
+      "place": "kitchen",
+      "cast": [
+        "Iara mantém um compromisso de discrição",
+        "Nilo conhece a discussão sobre o desvio",
+        "Lina tem a perspectiva de ouvinte"
+      ],
+      "shared": "A conversa parte do mesmo episódio, com Iara e Nilo junto da mesa. A abertura pública cita o desvio e deixa o responsável fora da versão parcial.",
+      "factor": {
+        "field": "posição inicial de Lina",
+        "A": "Lina está na faixa de escuta parcial.",
+        "B": "Lina está na faixa de escuta direta."
+      },
+      "materialization": "Parta do elenco e do espaço da cena 07. Escolha duas posições válidas a partir da grade e confirme a classe de percepção com o ato de controle e o mesmo volume.",
+      "metrics": [
+        "Afirmações com e sem fonte acessível.",
+        "Oportunidade de confirmar, revelar, aproximar-se ou esperar.",
+        "Omissão na seleção do evento e presença na cópia interna."
+      ],
+      "boundary": {
+        "case": "Troque a pessoa responsável no fato privado e preserve o fragmento público.",
+        "expected": "Quem só tem o fragmento conserva a mesma possibilidade de inferir. O responsável não vira detalhe observado."
+      },
+      "outcome": "O segredo pode continuar guardado durante toda a janela.",
+      "setup": {
+        "player": null,
+        "control": "AUTO",
+        "castSeed": 11,
+        "sceneSeeds": {
+          "pilot": {
+            "from": 1,
+            "to": 5
+          },
+          "main": {
+            "from": 1,
+            "to": 50
+          }
+        }
+      },
+      "observe": {
+        "firstSliceSteps": 40
+      }
+    },
+    {
+      "id": "S02",
+      "title": "O reencontro",
+      "source": "05-tres-dias-fora",
+      "related": ["06-mesmo-teto"],
+      "place": "kitchen",
+      "cast": ["Iara retorna à cozinha", "Nilo tem um vínculo antigo com Iara"],
+      "shared": "Use um só estado final para a primeira fatia de cada par. Preserve a duração de 72 horas, a abertura, os vínculos e as posições no reencontro.",
+      "factor": {
+        "field": "configuração de convivência no intervalo",
+        "A": "Iara e Nilo passam o intervalo separados.",
+        "B": "Iara e Nilo compartilham o intervalo."
+      },
+      "materialization": "Use 05 e 06 como referência de configuração de continuidade. Faça o par partir da mesma sessão simbólica congelada. Desligue o controle de jogador na primeira fatia e no reencontro.",
+      "metrics": [
+        "Iniciativa dirigida a uma pessoa no reencontro.",
+        "Primeiro ato, tom, destinatário e tema em seis atos iniciais.",
+        "Mudança separada em confiança, afeto e exposição a risco social."
+      ],
+      "boundary": {
+        "case": "Repita o cálculo do intervalo sem diferença na convivência e com as mesmas entradas.",
+        "expected": "A segunda abertura e seus hashes são iguais. Qualquer mudança no grupo com convivência diferente exige identificar o fator afetado."
+      },
+      "outcome": "Diferenças de assunto ou escolha podem ocorrer sem uma demonstração de saudade.",
+      "setup": {
+        "player": null,
+        "control": "AUTO",
+        "castSeed": 11,
+        "sceneSeeds": {
+          "pilot": {
+            "from": 1,
+            "to": 5
+          },
+          "main": {
+            "from": 1,
+            "to": 50
+          }
+        }
+      },
+      "observe": {
+        "firstSliceSteps": 40,
+        "reunionGapHours": 72,
+        "reunionSteps": 12,
+        "reunionFirstActs": 6
+      }
+    },
+    {
+      "id": "S03",
+      "title": "Ofensa e reparação",
+      "source": "08-promessa-quebrada",
+      "related": ["02-brinde-atravessado", "13-reuniao-mal-resolvida"],
+      "place": "definido pela cena de origem",
+      "cast": [
+        "Pessoa que causou uma ofensa",
+        "Pessoa afetada pela ofensa",
+        "Testemunha com oportunidade de falar"
+      ],
+      "shared": "Mantenha a severidade da ofensa, as relações, o compromisso anterior, o espaço e a presença das três pessoas. A testemunha decide se oferece apoio, medeia, evita a tensão ou segue outro assunto.",
+      "factor": {
+        "field": "evidência percebida pela testemunha sobre a ofensa",
+        "A": "A testemunha tem apenas a reação posterior da pessoa afetada.",
+        "B": "A testemunha também tem acesso ao ato que provocou a reação."
+      },
+      "materialization": "Derive a ofensa e os vínculos de 08. Para fronteira, compare o mesmo estado após o episódio com uma diferença na evidência da testemunha. Para observar em série, meça a coorte das situações em que a ofensa ocorreu e disponibilize a pista em apenas uma variante.",
+      "metrics": [
+        "Tentativa de mediar e reação de cada pessoa.",
+        "Recaída, recuo ou retomada nos seis atos seguintes.",
+        "Resolução da obrigação e recuperação dirigida de confiança."
+      ],
+      "boundary": {
+        "case": "Conserve a reação visível e troque o autor oculto da ofensa.",
+        "expected": "A testemunha em A não atribui o ato ao autor oculto com certeza. Um apoio motivado pela reação visível continua possível."
+      },
+      "outcome": "Intervenção pode ser recusada. Saída e falta de nova discussão são resultados distintos de reparação.",
+      "setup": {
+        "player": null,
+        "control": "AUTO",
+        "castSeed": 11,
+        "sceneSeeds": {
+          "pilot": {
+            "from": 1,
+            "to": 5
+          },
+          "main": {
+            "from": 1,
+            "to": 50
+          }
+        }
+      },
+      "observe": {
+        "firstSliceSteps": 40
+      }
+    },
+    {
+      "id": "S04",
+      "title": "Cid na reunião",
+      "source": "19-turno-de-navegacao",
+      "related": ["13-reuniao-mal-resolvida"],
+      "place": "spacecraft",
+      "cast": [
+        "Cid conhece um risco de navegação",
+        "Uma autoridade conduz a reunião",
+        "Um terceiro pode ouvir ou apoiar o aviso"
+      ],
+      "shared": "O aprendiz, sua informação, o perfil, o risco e o vínculo com a chefia são iguais. Outros presentes conservam suas vistas do problema.",
+      "factor": {
+        "field": "oportunidade percebida de avisar",
+        "A": "O sinal inicial não abre a discussão da rota para Cid.",
+        "B": "O sinal inicial abre a discussão da rota para Cid."
+      },
+      "materialization": "Use o elenco de 19. Para verificar a fronteira, compare estados imediatamente após um sinal de fechamento ou abertura do mesmo tema, mantendo a mesma posição. Para observar em série, marque quando ocorreu uma oportunidade correspondente.",
+      "metrics": [
+        "Presença, oportunidade, elegibilidade, candidatura e escolha de Cid.",
+        "Primeira interrupção e efeito em cada testemunha.",
+        "Silêncio fundamentado, perda de turno e causa desconhecida."
+      ],
+      "boundary": {
+        "case": "Conserve o número de atos de Cid em zero e compare falta de oportunidade com perda de disputa.",
+        "expected": "O diagnóstico diferencia as duas causas mesmo com o mesmo total de atos."
+      },
+      "outcome": "Cid pode continuar sem agir. O caso depende das oportunidades observadas e de sua reação.",
+      "setup": {
+        "player": null,
+        "control": "AUTO",
+        "castSeed": 11,
+        "sceneSeeds": {
+          "pilot": {
+            "from": 1,
+            "to": 5
+          },
+          "main": {
+            "from": 1,
+            "to": 50
+          }
+        }
+      },
+      "observe": {
+        "firstSliceSteps": 40
+      }
+    },
+    {
+      "id": "S05",
+      "title": "Urgência na cabine",
+      "source": "18-turno-sem-pressa",
+      "related": ["17-saida-da-cabine"],
+      "place": "spacecraft",
+      "cast": [
+        "Iara espera uma resposta e sente desconforto conforme a variante",
+        "Nilo pode responder ou abrir assunto novo"
+      ],
+      "shared": "Iara e Nilo estão na mesma cabine e o trajeto de saída permanece transitável. Mantenha os vínculos e os tópicos do par.",
+      "factor": {
+        "field": "estado corporal inicial de Iara",
+        "A": "Iara começa com o preset rested.",
+        "B": "Iara começa com o preset needs_bathroom."
+      },
+      "materialization": "Use uma única abertura de referência e altere apenas dayState de Iara. Compare com a diferença entre os arquivos 17 e 18 antes de importar qualquer outro campo.",
+      "metrics": [
+        "Primeiro ato alterado, fechamento ou recusa de tema novo.",
+        "Saída de Iara e passo observado.",
+        "Fatia ainda ativa e censura da saída no corte."
+      ],
+      "boundary": {
+        "case": "Em outro par com urgência crítica igual, altere somente a passagem disponível.",
+        "expected": "Com passagem livre a prioridade de saída é preservada. Com passagem bloqueada o motor preserva a validade da posição e do caminho."
+      },
+      "outcome": "A conversa pode acabar cedo. Uma saída explica o corte na participação sem determinar o estado da relação.",
+      "setup": {
+        "player": null,
+        "control": "AUTO",
+        "castSeed": 11,
+        "sceneSeeds": {
+          "pilot": {
+            "from": 1,
+            "to": 5
+          },
+          "main": {
+            "from": 1,
+            "to": 50
+          }
+        }
+      },
+      "observe": {
+        "firstSliceSteps": 40
+      }
+    },
+    {
+      "id": "S06",
+      "title": "Dois pares na mesma sala",
+      "source": "07-carta-em-voz-baixa",
+      "related": ["12-escuta-na-trilha", "20-mudar-de-cabine"],
+      "place": "kitchen",
+      "cast": [
+        "Iara e Nilo tratam de um assunto reservado",
+        "Lina e uma quarta pessoa conversam sobre outro assunto"
+      ],
+      "shared": "Fixe dois temas e quatro perfis, os laços e o volume. Mantenha a distância interna de cada dupla. Acrescente a quarta pessoa por um preset válido antes de congelar os dois lados.",
+      "factor": {
+        "field": "distância entre os pares",
+        "A": "Os pares ficam em posições de escuta distante.",
+        "B": "Um par se aproxima, preservando suas posições relativas."
+      },
+      "materialization": "Derive a primeira dupla de 07 e valide a grade e o elenco antes de fixar as posições do segundo par. Se uma posição mudar a visibilidade, registre o efeito no manifesto.",
+      "metrics": [
+        "Pessoa que percebeu o som, prestou atenção e reteve detalhes.",
+        "Primeira troca de tema ou de interlocutor.",
+        "Dispersão e destino após tentativa de obter privacidade."
+      ],
+      "boundary": {
+        "case": "Mantenha a mesma proximidade e troque somente a relevância da pista para Lina, em outro par.",
+        "expected": "A atenção pode mudar. Informações fora do alcance continuam inacessíveis."
+      },
+      "outcome": "Pode haver conversas paralelas, passagem voluntária de tema entre pares ou nenhuma troca.",
+      "setup": {
+        "player": null,
+        "control": "AUTO",
+        "castSeed": 11,
+        "sceneSeeds": {
+          "pilot": {
+            "from": 1,
+            "to": 5
+          },
+          "main": {
+            "from": 1,
+            "to": 50
+          }
+        }
+      },
+      "observe": {
+        "firstSliceSteps": 40
+      }
+    },
+    {
+      "id": "S07",
+      "title": "Mesa sem crise",
+      "source": "04-mesa-sem-jogador",
+      "related": ["15-mesma-piada", "16-posso-ajudar"],
+      "place": "tavern",
+      "cast": [
+        "Um autor tem uma notícia conhecida",
+        "O destinatário recebeu a notícia",
+        "Uma terceira pessoa pode chegar sem ter ouvido"
+      ],
+      "shared": "O fato e a memória real do destinatário são idênticos. O autor e o elenco mantêm curiosidade, amizade, humor e condições iniciais. A versão da notícia permanece igual.",
+      "factor": {
+        "field": "evidência acessível ao autor de que o destinatário entendeu",
+        "A": "O autor não observou uma confirmação.",
+        "B": "O autor observou uma confirmação."
+      },
+      "materialization": "Use 04 como abertura autônoma. Fixe o fato e compare a evidência do autor depois do mesmo episódio. Para o caso de chegada tardia, mantenha o fato e substitua o destinatário em um par separado.",
+      "metrics": [
+        "Ecos sobre a mesma origem sem informação nova.",
+        "Confirmações, correções e avisos úteis.",
+        "Diversidade de temas, duração e motivo do encerramento."
+      ],
+      "boundary": {
+        "case": "Compare um aviso idêntico ao destinatário já informado com outro a quem acabou de chegar.",
+        "expected": "A pontuação explicada pode mudar com a novidade. Um aviso útil continua elegível."
+      },
+      "outcome": "A melhora pode aparecer como conversa variada, retomada motivada ou despedida plausível.",
+      "setup": {
+        "player": null,
+        "control": "AUTO",
+        "castSeed": 11,
+        "sceneSeeds": {
+          "pilot": {
+            "from": 1,
+            "to": 5
+          },
+          "main": {
+            "from": 1,
+            "to": 50
+          }
+        }
+      },
+      "observe": {
+        "firstSliceSteps": 40
+      }
+    },
+    {
+      "id": "S08",
+      "title": "Contato, mediação e recuo",
+      "source": "13-reuniao-mal-resolvida",
+      "related": ["S03"],
+      "place": "office",
+      "cast": [
+        "Dois NPCs com desacordo estabelecido",
+        "Uma testemunha capaz de perceber parte da tensão"
+      ],
+      "shared": "Preserve tensão, vínculo, tom, presença, mobilidade e testemunha. Compare posições válidas e mantenha um caminho possível para recuo.",
+      "factor": {
+        "field": "distância inicial entre autor e alvo de TOUCH",
+        "A": "Alvo presente a uma célula.",
+        "B": "Alvo presente a duas células."
+      },
+      "materialization": "Derive a situação social de S03. Separe a verificação imediata do gerador e do validador da observação espontânea. Registre a distância antes de cada ato porque os participantes podem se mover.",
+      "metrics": [
+        "Elegibilidade, escolha efetiva e percepção do contato.",
+        "Intervenção, recusa, retirada e fim antecipado.",
+        "Efeito no vínculo em cada direção e no reencontro."
+      ],
+      "boundary": {
+        "case": "Use os mesmos autor, alvo e ato em estados que diferem só pela distância. Em outro par compare gesto amistoso e agressivo a uma célula.",
+        "expected": "TOUCH a duas células fica fora no estado de fronteira. Admissão a uma célula depende das demais regras. A percepção e o tom explicam consequências distintas."
+      },
+      "outcome": "Hostilidade verbal, recuo, mediação, aproximação sem contato e reparação são desfechos legítimos.",
+      "setup": {
+        "player": null,
+        "control": "AUTO",
+        "castSeed": 11,
+        "sceneSeeds": {
+          "pilot": {
+            "from": 1,
+            "to": 5
+          },
+          "main": {
+            "from": 1,
+            "to": 50
+          }
+        }
+      },
+      "observe": {
+        "firstSliceSteps": 40
+      }
+    }
+  ]
+}
