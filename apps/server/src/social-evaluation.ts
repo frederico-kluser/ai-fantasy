@@ -31,6 +31,7 @@ export interface SocialEvaluationOptions {
 export interface EvaluationAttempt {
   readonly requestHash: string;
   readonly model: string;
+  readonly generationId: string | null;
   readonly resolved: string | null;
   readonly provider: string | null;
   readonly status: number | null;
@@ -55,13 +56,18 @@ const fixedFetch: NonNullable<TransportOptions["fetch"]> = (url, init) =>
   fetch(url, { ...init, redirect: "error" });
 
 function receiptFields(payload: unknown) {
-  const { model: resolved = null, provider = null, usage } = observedReceipt(payload) ?? {};
+  const {
+    id: generationId = null,
+    model: resolved = null,
+    provider = null,
+    usage,
+  } = observedReceipt(payload) ?? {};
   const {
     cost: costUsd = null,
     input_tokens: inputTokens = null,
     output_tokens: outputTokens = null,
   } = usage ?? {};
-  return { resolved, provider, costUsd, inputTokens, outputTokens };
+  return { generationId, resolved, provider, costUsd, inputTokens, outputTokens };
 }
 
 async function callEvaluation(body: EvaluationRequest, transport: TransportOptions) {

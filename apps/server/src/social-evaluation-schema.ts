@@ -40,6 +40,7 @@ function evaluatedAnswer(q: Question, answer: JsonValue) {
 }
 
 const receipt = z.object({
+  id: z.string().optional(),
   model: z.string().optional(),
   provider: z.string().optional(),
   usage: envelope.shape.usage.optional(),

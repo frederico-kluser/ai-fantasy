@@ -108,5 +108,6 @@ jobs:
             reports/social-decisions/*/run.ndjson
             reports/social-decisions/*/ledger.json
             reports/social-decisions/*/attempts.json
+            reports/social-decisions/*/jev-runs/*.json
           retention-days: 7
           if-no-files-found: warn
