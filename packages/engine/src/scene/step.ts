@@ -23,6 +23,7 @@ import type { EngineEvent } from "./events.ts";
 import type { EngineInput } from "./input.ts";
 import { sceneHash, type SceneState } from "./state.ts";
 import { advanceTicks } from "./ticks.ts";
+import { captureChoice, captureTurn, type Capture, type ObservedStep } from "./trace.ts";
 import { decisionSceneOf, departureInputOf, drawerAt, isPresent, turnInputOf } from "./view.ts";
 
 /** Why `step` refused an input; the state given stays as it was. */
@@ -183,7 +184,7 @@ function actNow(drawer: Drawer, state: SceneState, act: SceneAct): Result<StepRe
  * requests it owes are drawn first (dialogue-acts §8.2), then its act is chosen
  * among its candidates; the band of the request it answers goes with the act.
  */
-function chooseFor(drawer: Drawer, state: SceneState, actor: CharacterId) {
+function chooseFor(drawer: Drawer, state: SceneState, actor: CharacterId, trace?: Capture) {
   const bands = owedBands(drawer, {
     debtor: actor,
     control: "AUTO",
@@ -195,15 +196,25 @@ function chooseFor(drawer: Drawer, state: SceneState, actor: CharacterId) {
     drawn: state.bands,
   });
   const scene = decisionSceneOf(state, actor, bands);
-  const { label } = chooseAct(drawer, scene, generateCandidates(scene)).chosen.candidate;
+  const candidates = generateCandidates(scene);
+  const choice = chooseAct(drawer, scene, candidates);
+  if (trace !== undefined) {
+    captureChoice(trace, scene, choice, candidates.length);
+  }
+  const { label } = choice.chosen.candidate;
   const answered = answeredObligation(state.obligations, actor, label);
   const owed = bands.find((band) => band.fact === answered?.fact && band.debtor === actor);
   return { state: { ...state, bands }, act: { author: actor, label, band: owed?.band } };
 }
 
 /** The act the engine chose for a character in `AUTO`, which is always valid. */
-function autoAct(drawer: Drawer, state: SceneState, actor: CharacterId): StepResult {
-  const chosen = chooseFor(drawer, state, actor);
+function autoAct(
+  drawer: Drawer,
+  state: SceneState,
+  actor: CharacterId,
+  trace?: Capture,
+): StepResult {
+  const chosen = chooseFor(drawer, state, actor, trace);
   const result = actNow(drawer, chosen.state, chosen.act);
   if (!result.ok) {
     throw new RangeError(
@@ -226,21 +237,28 @@ function silence(drawer: Drawer, state: SceneState): StepResult {
 }
 
 /** Steps 2 to 8 of a decision point. */
-function decide(state: SceneState): StepResult {
+function decide(state: SceneState, trace?: Capture): StepResult {
   const drawer = drawerAt(state, state.tick);
   const departure = decideDepartures(drawer, departureInputOf(state));
   if (departure.kind === "LEAVE") {
+    if (trace !== undefined) {
+      trace.route = "DEPARTURE";
+    }
     const leaving = { ...state, turns: startLeaving(state.turns, departure.character) };
     return autoActOf(
       actNow(drawer, leaving, { author: departure.character, label: departure.label }),
     );
   }
-  const pick = pickActor(drawer, turnInputOf(state));
+  const turnInput = turnInputOf(state);
+  const pick = pickActor(drawer, turnInput);
+  if (trace !== undefined) {
+    captureTurn(trace, turnInput, pick);
+  }
   switch (pick.kind) {
     case "SILENCE":
       return silence(drawer, state);
     case "ACT":
-      return autoAct(drawer, state, pick.actor);
+      return autoAct(drawer, state, pick.actor, trace);
     case "AWAIT_PLAYER": {
       const { rng, records } = drawer.finish();
       const awaiting = { player: pick.player, interruption: pick.interruption };
@@ -257,16 +275,22 @@ function autoActOf(result: Result<StepResult, StepError>): StepResult {
   return result.value;
 }
 
-function run(entry: Entry): Result<StepResult, StepError> {
+function run(entry: Entry, trace?: Capture): Result<StepResult, StepError> {
   switch (entry.kind) {
     case "DECIDE":
-      return ok(decide(entry.state));
+      return ok(decide(entry.state, trace));
     case "WAIT":
+      if (trace !== undefined) {
+        trace.route = "WAIT";
+      }
       return ok(waiting(entry.state, []));
     case "PLAYER_ACT":
+      if (trace !== undefined) {
+        trace.route = "MANUAL";
+      }
       return actNow(drawerAt(entry.state, entry.state.tick), entry.state, entry.act);
     case "AUTO":
-      return ok(autoAct(drawerAt(entry.state, entry.state.tick), entry.state, entry.actor));
+      return ok(autoAct(drawerAt(entry.state, entry.state.tick), entry.state, entry.actor, trace));
   }
 }
 
@@ -286,9 +310,29 @@ export function step(
   state: SceneState,
   input: EngineInput | null = null,
 ): Result<StepResult, StepError> {
+  return stepInternal(state, input);
+}
+
+/** Resolves the same step with a passive trace alongside its canonical result. */
+export function stepWithTrace(
+  state: SceneState,
+  input: EngineInput | null = null,
+): Result<ObservedStep, StepError> {
+  const capture: Capture = { route: "TURN", turn: [], choice: null };
+  const result = stepInternal(state, input, capture);
+  return result.ok
+    ? ok({ result: result.value, trace: { version: 1, tick: state.tick, ...capture } })
+    : result;
+}
+
+function stepInternal(
+  state: SceneState,
+  input: EngineInput | null,
+  trace?: Capture,
+): Result<StepResult, StepError> {
   if (state.ended !== null) {
     return err({ code: "SCENE_ENDED" });
   }
   const entry = enter(state, input);
-  return entry.ok ? run(entry.value) : entry;
+  return entry.ok ? run(entry.value, trace) : entry;
 }

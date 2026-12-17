@@ -23,6 +23,12 @@ Um ato concluído, uma tentativa rejeitada, uma ausência de oportunidade e uma 
 
 Uma comparação com diagnóstico ligado e desligado deve produzir todos os eventos canônicos, pesos consumidos, sorteios, passos e hashes na mesma ordem. Tanto `step` quanto replay têm orçamento de **zero chamadas de inferência**. A avaliação externa usa o perfil de [integração](<../architecture/ai-integration.md>) da D-35. O JSON canônico do motor e os relatórios de avaliação têm identidades e versões próprias.
 
+### Diagnóstico de uma decisão
+
+Use `stepWithTrace` em um estado isolado ou `advanceObservedSession` para registrar a sessão e obter o rastro separadamente. A versão 1 indica a rota do passo, as vontades avaliadas para o turno, a razão da seleção ou da ausência e os finalistas com suas parcelas de utilidade e pesos. A soma dos termos reproduz a utilidade usada na escolha. O índice de `ACT_CHOICE` no resultado canônico identifica o finalista aplicado. Uma partida decidida antes do turno usa a rota `DEPARTURE`.
+
+O rastro de candidatura cobre as opções admissíveis e o recorte final. A ausência de uma opção na geração de candidatos ainda carece de motivo individual. Para consultar a perspectiva de um NPC, `traceFor` projeta somente seu próprio turno, sua própria escolha e os sinais efetivamente percebidos. Os eventos canônicos conservam autoria, perspectiva e deltas dirigidos ao passo correspondente. Relatórios externos devem usar a projeção pertinente.
+
 ## Ficha de um caso
 
 | Bloco | Campos mínimos |
