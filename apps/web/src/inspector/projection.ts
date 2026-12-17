@@ -93,13 +93,7 @@ const displayableCall = z.object({
   outcome: z.string().optional(),
   readingId: z.json().optional(),
   line: z.json().optional(),
-  response: z
-    .object({
-      outcome: z.string().optional(),
-      reading: z.json().optional(),
-      message: z.string().optional(),
-    })
-    .optional(),
+  response: z.json().optional(),
   reading: z.json().optional(),
   correction: z.json().optional(),
   mode: z.string().optional(),
