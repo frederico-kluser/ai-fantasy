@@ -11,18 +11,25 @@ test("given a saved slice when replaying after reload then the final hash matche
   await page.getByRole("button", { name: "Dar um passo" }).click();
   await page.getByText("Passo 2", { exact: true }).waitFor();
   const hash = await page.getByLabel("Hash do estado").textContent();
+  const transcript = page.getByRole("list", { name: "Transcrição" }).getByRole("listitem");
+  const lines = await transcript.allTextContents();
+  expect(lines.length).toBeGreaterThan(0);
   await page.getByRole("link", { name: "Sessões" }).click();
   await page.getByLabel("Nome da campanha").fill("Campanha de replay");
 
   await page.getByRole("button", { name: "Salvar fatia atual" }).click();
   await expect(page.getByRole("button", { name: "Reproduzir fatia 1" })).toBeVisible();
   await page.reload();
+  const replayRequests: string[] = [];
+  page.on("request", (request) => replayRequests.push(new URL(request.url()).pathname));
   await page.getByRole("button", { name: "Reproduzir fatia 1" }).click();
   await expect(page.getByText("Passo 0", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Avançar replay" }).click();
   await page.getByRole("button", { name: "Avançar replay" }).click();
 
   await expect(page.getByLabel("Hash do estado")).toHaveText(hash ?? "");
+  await expect(transcript).toHaveText(lines);
+  expect(replayRequests).not.toContain("/api/text/render");
   await page.getByRole("button", { name: "Ramificar deste passo" }).click();
   await page.getByRole("link", { name: "Sessões" }).click();
   const campaign = page.getByRole("region", { name: "Campanha de replay" });

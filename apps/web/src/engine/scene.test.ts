@@ -156,10 +156,9 @@ describe("scene in the engine worker", () => {
     const line = { fala: "Já te esperava, Bruno.", gesto: "Ana acena." };
     valueOf(
       await engine.recordText(request.conversationId, {
-        ...readyText(request, "BUDGET_EXCEEDED"),
+        ...readyText(request, "BUDGET_EXCEEDED", true),
         line,
         costUsd: 0.02,
-        budgetExceeded: true,
         kind: "TEXT_RENDER",
         package: request.package,
         displayLatencyMs: 0,
