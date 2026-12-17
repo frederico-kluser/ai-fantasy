@@ -185,3 +185,14 @@ copiadas para a memória CoALA do projeto.
    testes enxutos com o backlog; Node 24 pelo `fnm env`; arquivos em LF; no máximo 4 workers;
    uma `E2E_PORT` própria; commits e push frequentes; não editar o ROADMAP nem este diário; não
    fazer merge.
+
+## 8. Retomada em 2026-12-17
+
+O maintainer pediu para continuar o ROADMAP com subagentes e delegou as decisões. SOC-05 e a
+parte de servidor da AI-02 foram integradas a partir das worktrees existentes. As duas worktrees
+foram removidas após conferir que o conteúdo local correspondia ao squash e salvar cópias das
+bases CoALA.
+
+| Tarefa | PR | Resultado |
+| --- | --- | --- |
+| WEB-02 | #51 | Cena da ficha com grade, transcrição e controles. A espera pelo jogador pausa o automático. O menu e as falas prontas funcionam sem chave. Oito fluxos Chromium passaram. |
