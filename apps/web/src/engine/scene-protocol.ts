@@ -69,15 +69,16 @@ const sceneViewSchema = z.strictObject({
   menu: menuSchema.nullable(),
 });
 
-const presentationEventSchema = z.discriminatedUnion("kind", [
-  z.strictObject({
+/** Validates the part of a logged event that the scene presents. */
+export const presentationEventSchema = z.discriminatedUnion("kind", [
+  z.object({
     kind: z.literal("ActResolved"),
     tick: count,
     fact: factId,
     author: characterId,
     label: actLabelSchema,
   }),
-  z.strictObject({ kind: z.literal("CharacterLeft"), tick: count, character: characterId }),
+  z.object({ kind: z.literal("CharacterLeft"), tick: count, character: characterId }),
 ]);
 
 /** The opening view and the grid shared by the whole slice. */

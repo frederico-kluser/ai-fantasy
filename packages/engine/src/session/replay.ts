@@ -70,8 +70,11 @@ function recreate(presets: Presets, header: SessionHeader): Result<Session, Repl
   return ok({ state, log: { header, entries: [] }, steps: 0 });
 }
 
-/** One recorded step, replayed and checked. */
-function replayStep(session: Session, entry: StepEntry): Result<Session, ReplayError> {
+/**
+ * Replays the next entry of an already opened recording and checks its hash.
+ * The source log remains with the caller, so playback can advance without rebuilding the prefix.
+ */
+export function replayRecordedStep(session: Session, entry: StepEntry): Result<Session, ReplayError> {
   const stepped = step(session.state, entry.input);
   if (!stepped.ok) {
     return err({ code: "STEP_REJECTED", step: entry.step, error: stepped.error });
@@ -96,7 +99,7 @@ function replayThrough(
       return replayed;
     }
     if (entry.kind === "step" && entry.step <= last) {
-      replayed = replayStep(replayed.value, entry);
+      replayed = replayRecordedStep(replayed.value, entry);
     }
   }
   if (!replayed.ok) {

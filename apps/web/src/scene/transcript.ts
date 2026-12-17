@@ -12,12 +12,13 @@ export type NameOf = (id: CharacterId) => string;
 /** One line, gesture, or exit shown in the transcript. */
 export interface TranscriptEntry extends RenderedLine {
   readonly id: string;
+  readonly step: number;
   readonly tick: number;
   readonly speaker: string | null;
 }
 
 /** The names belong to the reviewed setup and remain usable after departures. */
-export function nameReader(cast: SetupReview["characters"]): NameOf {
+export function nameReader(cast: readonly Pick<SetupReview["characters"][number], "id" | "name">[]): NameOf {
   return (id) => displayName(cast.find((character) => character.id === id)?.name ?? "", id);
 }
 
@@ -29,10 +30,11 @@ export function elapsedAt(tick: number): string {
 }
 
 /** The stable presentation of one event. */
-export function presentEvent(event: PresentationEvent, nameOf: NameOf): TranscriptEntry {
+export function presentEvent(event: PresentationEvent, nameOf: NameOf, step: number): TranscriptEntry {
   if (event.kind === "CharacterLeft") {
     return {
       id: `exit-${String(event.character)}`,
+      step,
       tick: event.tick,
       speaker: null,
       fala: "",
@@ -43,6 +45,7 @@ export function presentEvent(event: PresentationEvent, nameOf: NameOf): Transcri
   const target = targets !== "GROUP" && targets.length === 1 ? targets[0] : undefined;
   return {
     id: `act-${String(event.fact)}`,
+    step,
     tick: event.tick,
     speaker: nameOf(event.author),
     ...fallbackLine(act, tone, event.fact, target === undefined ? undefined : nameOf(target)),
