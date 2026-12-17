@@ -49,6 +49,12 @@ const DEFAULTS = {
   logLevel: "info",
 } as const;
 
+/** Model and immutable upstream revision used by the standalone social evaluation. */
+export const SOCIAL_DECISION_PROFILE = {
+  model: DEFAULTS.systemOneModel,
+  revisions: ["google/gemini-decision-2-20261215"],
+} as const;
+
 /** The longest delay a Node.js timer accepts (2³¹ − 1 ms); a longer one fires at once. */
 const MAX_TIMER_MS = 2_147_483_647;
 const HIGHEST_PORT = 65_535;

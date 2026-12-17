@@ -1,6 +1,21 @@
 # Piloto de avaliação tipada
 
-O [arquivo piloto](<pilot.json>) reúne as perguntas completas e os oito exemplos sintéticos do anexo B do [ROADMAP](<../../../ROADMAP.md>). A configuração tem um único modelo, `google/gemini-decision-2`, e duas repetições planejadas por caso. O piloto aguarda a montagem do perfil remoto de DEC-01 e a revisão independente de DEC-02.
+O [arquivo piloto](<pilot.json>) reúne as perguntas completas e os oito exemplos sintéticos do anexo B do [ROADMAP](<../../../ROADMAP.md>). A configuração tem um único modelo, `google/gemini-decision-2`, e duas repetições planejadas por caso. DEC-02 revisa o gabarito e DEC-03 prepara a execução autorizada.
+
+## Perfil exclusivo de avaliação
+
+| Caminho | Papel na rodada |
+| --- | --- |
+| [Configuração do servidor](<../../../apps/server/src/config.ts>) | Fixa o ID solicitado e a revisão validada na campanha. |
+| [Ponte social](<../../../apps/server/src/social-evaluation.ts>) | Expõe somente o POST de avaliação, em processo separado, com porta de loopback, credencial de execução e o destino fixo da Decisions API v1. |
+| [Esquema da ponte](<../../../apps/server/src/social-evaluation-schema.ts>) | Aceita evidência sintética projetada e perguntas tipadas. Confere a revisão resolvida, as chaves, as recusas e a cobrança antes de devolver o formato original. |
+| [Testes da ponte](<../../../apps/server/src/social-evaluation.test.ts>) | Usam transporte falso. O CI pode verificar escala, recusa, custo e rejeição de alias sem uma chave real. |
+| [Gravações históricas](<../../../packages/ai/test/recordings/>) | Preservam a origem e as respostas do modelo gravado. |
+| [Executor da rodada anterior](<../../../scripts/eval/live.ts>) | Compara os papéis do produto e fica fora da coleta social. |
+
+A CLI recebe a URL apontada por `OPENROUTER_DECISIONS_URL` e a credencial efêmera do processo de avaliação. O servidor usa a chave do provedor somente para o destino fixo. Um pedido leva apenas a evidência pública de um observador e as instruções tipadas. A escala do `score` retornado fica em 0 a 8 para que a CLI a interprete no formato original. A validação reaproveita a normalização da biblioteca internamente.
+
+O processo limita o tráfego local a 60 pedidos por minuto antes de verificar a credencial. O plugin `@fastify/rate-limit` tem licença MIT e aplica o limite no próprio Fastify. A ponte reserva uma chamada paga por vez e subtrai o custo informado a cada resposta. A incerteza sobre cobrança suspende a fila para conciliação. O teto do Prompt Builder complementa a reserva por tentativa. DEC-03 acrescenta a operação remota e o registro persistente da coleta.
 
 ## Entrada e rótulos
 
