@@ -4,6 +4,7 @@ import { castInputSchema, type EngineInput } from "@ai-fantasy/engine";
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 import type { EngineAnswer, EngineClient } from "../engine/client.ts";
+import type { PlayerLineReference, RecordPlayerLine } from "../engine/player-line-protocol.ts";
 import type { Problem, SetupReview } from "../engine/protocol.ts";
 import type { SceneLaunchOptions } from "../engine/scene-launch-options.ts";
 import type { SceneStart, SceneUpdate, SceneView } from "../engine/scene-protocol.ts";
@@ -45,6 +46,7 @@ function updated(scene: SceneData, update: SceneUpdate, text: TextRenderRecord |
       nameOf,
       update.view.steps,
       event.kind === "ActResolved" && event.fact === text?.fact ? text.line : undefined,
+      update.playerLine,
     ),
   );
   return {
@@ -176,10 +178,14 @@ function useStaging(engine: EngineClient) {
 function useSceneStep({ setScene, engine, ask }: Omit<SessionActionsProps, "scene">) {
   const { stage, speaking } = useStaging(engine);
   const step = useCallback(
-    async (input: EngineInput | null): Promise<SceneView | null> => {
+    async (
+      input: EngineInput | null,
+      reference?: PlayerLineReference,
+    ): Promise<SceneView | null> => {
       const update = await ask(
         "step",
-        () => engine.stepScene(input),
+        () =>
+          reference === undefined ? engine.stepScene(input) : engine.stepScene(input, reference),
         async (value) => {
           const text = await stage(value.staging);
           setScene((current) => (current === null ? null : updated(current, value, text)));
@@ -216,7 +222,8 @@ export function useSceneRun(engine: EngineClient) {
     [engine],
   );
   const sessions = sessionActions({ scene, setScene, engine, ask });
-  return { scene, start, ...playback, busy, failure, inspect, sessions };
+  const recordPlayerLine = (reading: RecordPlayerLine) => engine.recordPlayerLine(reading);
+  return { scene, start, ...playback, recordPlayerLine, busy, failure, inspect, sessions };
 }
 
 /** The live scene and the requests that advance it. */

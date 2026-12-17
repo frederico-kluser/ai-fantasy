@@ -1,6 +1,7 @@
 /** The worker's view of the current decision point (overview §6.2). */
 import type { CharacterId, EngineEvent, Fact, SceneState, Session } from "@ai-fantasy/engine";
 
+import { playerInputOf } from "./player-context.ts";
 import type { PlayerMenu, PresentationEvent, SceneView } from "./scene-protocol.ts";
 
 function describeFact(state: SceneState, fact: Fact): PlayerMenu["facts"][number] {
@@ -41,8 +42,14 @@ function playerOf(state: SceneState): SceneView["player"] {
 }
 
 /** A small view of a session for the scene screen. */
-export function sceneViewOf({ state, steps }: Session, hash: string): SceneView {
+export function sceneViewOf(session: Session, hash: string, generation?: number): SceneView {
+  const { state, steps } = session;
   const player = playerOf(state);
+  const menu = player?.awaiting ? menuOf(state, player.id) : null;
+  const playerInput =
+    generation === undefined || menu === null
+      ? undefined
+      : playerInputOf(session, generation, menu);
   return {
     tick: state.tick,
     steps,
@@ -50,7 +57,8 @@ export function sceneViewOf({ state, steps }: Session, hash: string): SceneView 
     characters: state.characters.map(({ id, cell }) => ({ id, cell })),
     player,
     ended: state.ended,
-    menu: player?.awaiting ? menuOf(state, player.id) : null,
+    menu,
+    ...(playerInput === undefined ? {} : { playerInput }),
   };
 }
 

@@ -3,6 +3,7 @@ import { fallbackLine, type RenderedLine } from "@ai-fantasy/ai";
 import { TICK_SECONDS } from "@ai-fantasy/engine";
 
 import type { SetupReview } from "../engine/protocol.ts";
+import type { PlayerLinePresentation } from "../engine/player-line-protocol.ts";
 import type { PresentationEvent } from "../engine/scene-protocol.ts";
 import { displayName } from "../playground/labels.ts";
 
@@ -37,6 +38,7 @@ export function presentEvent(
   nameOf: NameOf,
   step: number,
   staged?: RenderedLine,
+  playerLine?: PlayerLinePresentation,
 ): TranscriptEntry {
   if (event.kind === "CharacterLeft") {
     return {
@@ -50,12 +52,16 @@ export function presentEvent(
   }
   const { act, tone, targets } = event.label;
   const target = targets !== "GROUP" && targets.length === 1 ? targets[0] : undefined;
+  const rendered =
+    playerLine?.fact === event.fact
+      ? { fala: playerLine.line, gesto: "" }
+      : (staged ??
+        fallbackLine(act, tone, event.fact, target === undefined ? undefined : nameOf(target)));
   return {
     id: `act-${String(event.fact)}`,
     step,
     tick: event.tick,
     speaker: nameOf(event.author),
-    ...(staged ??
-      fallbackLine(act, tone, event.fact, target === undefined ? undefined : nameOf(target))),
+    ...rendered,
   };
 }

@@ -69,6 +69,9 @@ export type PlayerLineQuestionId = (typeof PLAYER_LINE_QUESTION_IDS)[number];
 /** Most known facts in the state (ai-integration §4.3). */
 export const MAX_KNOWN_FACTS = 12;
 
+/** The maximum length of a player line in UTF-16 code units (overview §5.6). */
+export const MAX_PLAYER_LINE_LENGTH = 1000;
+
 /** The option key of a character in `target` and `blamed`. */
 export function characterKey(id: CharacterId): string {
   return `char_${id}`;
