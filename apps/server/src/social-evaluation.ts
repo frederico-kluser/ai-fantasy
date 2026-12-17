@@ -111,6 +111,10 @@ function serialQueue() {
   };
 }
 
+function connectionClosed(reply: FastifyReply): boolean {
+  return reply.raw.destroyed;
+}
+
 function paidEvaluation(
   options: SocialEvaluationOptions,
   budget: ReturnType<typeof evaluationBudget>,
@@ -122,7 +126,7 @@ function paidEvaluation(
   };
 
   return async (body: EvaluationRequest, reply: FastifyReply) => {
-    if (reply.raw.destroyed) return;
+    if (connectionClosed(reply)) return;
     if (!budget.reserve()) {
       await reply.code(402).send(errorBody("Evaluation budget or call limit reached."));
       return;
@@ -130,7 +134,7 @@ function paidEvaluation(
     const { result, attempt } = await callEvaluation(body, transport);
     budget.settle(attempt.costUsd ?? undefined, result === null);
     options.onAttempt?.(attempt);
-    if (reply.raw.destroyed) return;
+    if (connectionClosed(reply)) return;
     if (result === null) {
       await reply.code(502).send(errorBody("Decision result unavailable."));
       return;
