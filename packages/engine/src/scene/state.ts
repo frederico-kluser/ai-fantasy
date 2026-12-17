@@ -12,10 +12,11 @@
  */
 import type { Obligation } from "../acts/obligations.ts";
 import type { CharacterState } from "../character/state.ts";
+import type { CampaignCharacter } from "../continuity/character.ts";
 import type { SceneContext } from "../context/scene.ts";
 import type { OwedBand } from "../decision/scene.ts";
 import type { Bp } from "../domain/bp.ts";
-import type { CharacterId } from "../domain/ids.ts";
+import type { CharacterId, FactId } from "../domain/ids.ts";
 import type { Fact } from "../memory/fact.ts";
 import type { Presets } from "../presets/catalogs.ts";
 import type { DrawMode, ForcedDraw } from "../rng/drawer.ts";
@@ -35,8 +36,12 @@ export interface SceneWorld {
   readonly privacy: Bp;
   /** The player's character, or `null` when the player only watches. */
   readonly player: CharacterId | null;
+  /** The number of this slice in the campaign, starting from 0. */
+  readonly slice: number;
+  /** The original cast seed, carried to subsequent slices' headers. */
+  readonly castSeed: number;
   /** The id of the first fact of this slice: facts below it come from the history. */
-  readonly sliceStart: number;
+  readonly sliceStart: FactId;
 }
 
 /** A character walking toward a goal (simulation-model §8.1), with the effort spent. */
@@ -62,6 +67,8 @@ export interface SceneState {
   readonly tick: number;
   /** The characters present, sorted by id (those who left are gone). */
   readonly characters: readonly CharacterState[];
+  /** The persistent state of the rest of the cast, frozen outside this slice, by id. */
+  readonly offstage: readonly CampaignCharacter[];
   /** The record, in increasing id order: the history first, then the acts of the slice. */
   readonly facts: readonly Fact[];
   readonly obligations: readonly Obligation[];
@@ -101,6 +108,7 @@ export function dynamicOf(state: SceneState): SceneDynamic {
   return {
     tick: state.tick,
     characters: state.characters,
+    offstage: state.offstage,
     facts: state.facts,
     obligations: state.obligations,
     bands: state.bands,

@@ -82,23 +82,23 @@ importar algo proibido.
 | `session` | hash, registro JSONL, replay e ramificação | simulação §15 |
 | `continuity` | regras entre uma fatia e outra | simulação §14 |
 
-### 3.2 API pública (esboço)
+### 3.2 API pública
 
-As funções marcadas com `// SOC-06` ainda são esboço; as outras existem (SOC-05). Tudo o que vem
-de fora (setup, entradas, registro) passa por esquema, e os erros esperados voltam como valor
-(`Result`), nunca como exceção.
+O motor valida o setup, as entradas, a campanha e o registro por esquema. Os erros esperados
+voltam como valor (`Result`).
 
 ```ts
 // primeira fatia: elenco gerado (seed do elenco) e cena (seed da cena)
 createScene(presets: Presets, setup: unknown): Result<SceneCreation, SceneError>; // estado do tick 0, sorteios e hash
 // fatias seguintes: os mesmos personagens, com a história levada adiante
-createSlice(campaign: CampaignState, setup: SliceSetup, sceneSeed: number): SceneState; // SOC-06
+createSlice(presets: Presets, campaign: unknown, setup: unknown, sceneSeed: number): Result<SliceCreation, SceneError>;
 step(state: SceneState, input?: EngineInput | null): Result<StepResult, StepError>;
-endSlice(state: SceneState, gap: TimeGap): CampaignState; // SOC-06
+endSlice(state: SceneState, gap: unknown): Result<CampaignState, ContinuityError>;
 sceneHash(state: SceneState): string; // hash do estado dinâmico (tudo menos o mundo)
 
 // sessão: o registro JSONL da seção 8
 startSession(presets: Presets, setup: unknown): Result<Session, SceneError>;
+startSliceSession(presets: Presets, campaign: unknown, setup: unknown, sceneSeed: number): Result<Session, SceneError>;
 advanceSession(session: Session, input?: EngineInput | null): Result<SessionStep, StepError>;
 recordAiCall(session: Session, role: "systemOne" | "textModel", call: object): Session;
 serializeSessionLog(log: SessionLog): string;
@@ -106,7 +106,7 @@ parseSessionLog(text: string): Result<SessionLog, LogError>; // linha malformada
 replay(presets: Presets, log: SessionLog): Result<Session, ReplayError>; // hash conferido a cada passo
 fork(presets: Presets, log: SessionLog, at: number): Result<Session, ReplayError>; // replay até o passo `at`
 
-type TimeGap = { hours: number; together: CharacterId[][] }; // horas inteiras; quem passou junto
+type TimeGap = { hours: number; together: number[][] }; // horas inteiras e grupos de ids
 
 type EngineInput =
   | { kind: "PLAYER_ACT"; act: ActLabel }          // ato confirmado do jogador
@@ -174,8 +174,11 @@ interface SignalPerceived {
 `step` resolve um ponto de decisão por chamada, na ordem da simulação §16. Se o personagem do
 jogador em `MANUAL` precisar agir, devolve `awaiting` e não avança mais até receber `PLAYER_ACT`
 ou até o jogador passar o personagem para `AUTO` (o mundo espera): enquanto espera, as outras
-entradas só mudam o estado. `SliceSetup` escolhe lugar, horário, clima, quem participa (entre os personagens
-da campanha), posições e estados do dia.
+entradas só mudam o estado. `SliceSetup` escolhe lugar, horário, clima, posições e estados do dia.
+`participants` recebe os ids dos personagens da campanha, com o elenco inteiro como padrão.
+`positions` e `dayStates` usam os ids como índices. `endSlice` aplica o intervalo e devolve o
+documento que `campaignSchema` valida na reabertura. O documento inclui o estado persistente de
+quem saiu ou ficou fora da fatia.
 
 ## 4. Pacote de IA (`packages/ai`)
 
@@ -438,7 +441,7 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 
 | Coisa | Formato | Onde |
 | --- | --- | --- |
-| Campanha | JSON: personagens persistentes, memórias, tempo entre fatias | `data/campaigns/<campaignId>/campaign.json` |
+| Campanha | JSON: elenco, fatos e contadores persistentes após o intervalo | `data/campaigns/<campaignId>/campaign.json` |
 | Fatia | JSONL: cabeçalho (versões, seeds, cena) + entradas, sorteios, eventos e chamadas de IA | `data/campaigns/<campaignId>/slices/<sliceId>.jsonl` |
 | Avaliações | JSON por fatia | junto da fatia |
 | Presets | dados tipados versionados | `packages/engine/src/presets/` |
@@ -457,8 +460,8 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
   e devolve os bytes recebidos, sem reescrever nada (`\r\n` e espaços incluídos).
 - **Linhas da fatia** (motor, `packages/engine/src/session/`, SOC-05), cada uma com `kind`:
   - `header`, a primeira: `formatVersion` (1), `engineVersion`, `presetsVersion`, o `setup` da cena
-    (seeds incluídas), `worldHash` (o hash do mundo: presets, cena, privacidade, jogador e início
-    da fatia) e `hash` (o do estado do tick 0);
+    (seeds incluídas), `worldHash` (o hash do mundo: presets, cena, privacidade, jogador, seed do
+    elenco, número da fatia e id inicial de fato) e `hash` (o do estado do tick 0);
   - `draw` com `step` 0: os sorteios da criação da cena, logo depois do cabeçalho;
   - `step`: o passo `n` (1, 2, 3…), a entrada dele (ou `null`) e o hash do estado depois dele;
     seguem os `draw` e os `event` desse passo, na ordem em que aconteceram;
@@ -469,8 +472,13 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
   A leitura confere cada linha por esquema e a ordem (passos seguidos; os `draw`, `event` e `ai`
   de um passo vêm depois da linha dele); a primeira linha que não confere é recusada com o seu
   número.
-- **Campanha:** o servidor regrava o objeto recebido como JSON com 2 espaços de indentação e `\n`
-  no fim; os campos ficam como vieram.
+- **Campanha:** `endSlice` devolve `formatVersion: 1`, `castSeed`, `nextSlice`, `nextFact`,
+  `characters` e `facts`. A continuidade carrega o elenco e suas escolhas simbólicas.
+  A apresentação pode ser guardada à parte. O servidor regrava o objeto recebido como JSON com
+  2 espaços de indentação e `\n` no fim; os campos ficam como vieram.
+- **Cabeçalho de continuação:** `startSliceSession` registra o setup
+  `{ kind: "CONTINUATION", campaign, slice, sceneSeed }`. O motor valida esses dados e refaz
+  a abertura e os passos sem consultar o registro da fatia anterior.
 - **Escrita atômica:** primeiro um arquivo temporário na mesma pasta (`.<nome>.<uuid>.tmp`, criado
   com exclusividade e gravado em disco), depois `rename`; quem lê vê o arquivo antigo ou o novo,
   nunca a metade. Qualquer falha apaga o temporário (um arquivo que já existia nesse caminho nunca
@@ -487,7 +495,7 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 
 ## 9. Determinismo e fronteiras
 
-- O estado autoritativo vive só no motor e só muda por `step`.
+- O estado autoritativo vive no motor. Dentro da fatia, `step` é a única operação que o altera.
 - Saídas de IA são **entradas** registradas, nunca estado direto.
 - Texto livre (premissa, falas, nomes) fica no registro de apresentação, fora do hash.
 - O replay reconstrói o estado a partir do registro e confere o hash a cada passo: recusa um

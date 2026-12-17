@@ -3,7 +3,7 @@
 > Registro da primeira rodada de construção do código (2026-11-23), feita por agentes de IA a
 > pedido explícito do maintainer ("construir o ROADMAP do início ao fim, com subagentes em
 > paralelo, sem perguntar e tomando todas as decisões"). A rodada foi pausada pelo maintainer
-> com 13 das 23 tarefas integradas. Este documento diz o que foi feito, o que ficou aberto, que
+> com 12 das 23 tarefas integradas. Este documento diz o que foi feito, o que ficou aberto, que
 > decisões foram tomadas em nome do maintainer e como continuar.
 >
 > **Atualização de 2026-12-13:** houve uma segunda rodada, pausada pelo maintainer no mesmo dia.
@@ -195,4 +195,5 @@ bases CoALA.
 
 | Tarefa | PR | Resultado |
 | --- | --- | --- |
+| SOC-06 | #50 | Tendências, cristalização e continuidade, incluindo personagens que saíram. O replay abre a segunda fatia pelo cabeçalho de continuidade. Regras do motor em `0.2.0` e ouro regravado. Benchmark Windows com 8 personagens: média 9,08 ms, p95 14,04 ms. |
 | WEB-02 | #51 | Cena da ficha com grade, transcrição e controles. A espera pelo jogador pausa o automático. O menu e as falas prontas funcionam sem chave. Oito fluxos Chromium passaram. |

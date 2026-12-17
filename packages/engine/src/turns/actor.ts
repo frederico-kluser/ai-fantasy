@@ -23,6 +23,8 @@ export interface TurnInput {
   readonly player: PlayerSeat | null;
   readonly turns: TurnState;
   readonly facts: readonly Fact[];
+  /** First fact id reserved for this slice. */
+  readonly sliceStart?: number;
   readonly obligations: readonly Obligation[];
 }
 

@@ -29,6 +29,8 @@ export interface UrgeContext {
   /** The ids of everyone present. */
   readonly present: readonly CharacterId[];
   readonly facts: readonly Fact[];
+  /** First fact id reserved for this slice. */
+  readonly sliceStart?: number;
   readonly obligations: readonly Obligation[];
   readonly silentTicks: number;
 }
@@ -63,7 +65,7 @@ export function socialPressure(character: CharacterState, present: readonly Char
 
 /** `4000` if the last act was addressed to the character, `+1000` if it owes an answer to it. */
 function addressedTerm(character: CharacterState, context: UrgeContext): number {
-  const last = lastAct(context.facts);
+  const last = lastAct(context.facts, context.sliceStart);
   if (last === undefined || !isDirectedTo(last, character)) {
     return 0;
   }

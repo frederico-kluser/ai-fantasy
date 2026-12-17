@@ -99,7 +99,7 @@ function associated(scene: DecisionScene): Topic[] {
  * the target; the target; an associated thing or present tag; small talk.
  */
 export function salientTopics(scene: DecisionScene, target: CharacterState | null): Topic[] {
-  const last = lastActTo(scene.facts, scene.author)?.label.topic;
+  const last = lastActTo(scene.facts, scene.author, scene.sliceStart)?.label.topic;
   return distinct([
     ...(last === undefined || last.type === "NONE" ? [] : [last]),
     ...drivenTargets(scene),
