@@ -13,7 +13,10 @@ export interface MediationEvidence {
 
 /** Relative convenience of intervening after the act has passed all eligibility rules. */
 export function mediationOpportunity(evidence: MediationEvidence): Bp {
-  return toBp(evidence.tension);
+  const { tension, relationship, opportunity, perceivedSafety, selfControl } = evidence;
+  return toBp(
+    div(3 * tension + 2 * relationship + 2 * opportunity + 2 * perceivedSafety + selfControl, 10),
+  );
 }
 
 /** Bounded additive comparison term on the engine's utility scale. */
