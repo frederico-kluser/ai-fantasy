@@ -39,8 +39,8 @@ export type AiMode = (typeof AI_MODES)[number];
 
 /** Defaults of ai-integration §3 and overview §5. */
 const DEFAULTS = {
-  systemOneModel: "typesafe/jev-1.14",
-  textModel: "xiaomi/mimo-v2.6-pro",
+  systemOneModel: "google/gemini-decision-2",
+  textModel: "deepseek/deepseek-v4.1-flash-1214",
   textTemperature: 0.8,
   aiTimeoutMs: 15_000,
   aiMode: "openrouter",
@@ -57,7 +57,7 @@ const HIGHEST_PORT = 65_535;
 const UNSIGNED_INTEGER = /^\d+$/;
 /** Digits with an optional decimal part, as in `0.8`. */
 const UNSIGNED_DECIMAL = /^\d+(?:\.\d+)?$/;
-/** A model id has no spaces, as in `typesafe/jev-1.14`. */
+/** A model id is a single token, such as `provider/model-name`. */
 const MODEL_ID = /^\S+$/;
 
 /** The configuration of the local server. */

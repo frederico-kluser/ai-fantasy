@@ -27,7 +27,7 @@ const unit = z.number().min(0).max(1);
 const distribution = z.record(z.string(), unit);
 
 const answerSchema = z.discriminatedUnion("type", [
-  z.strictObject({ type: z.literal("noul"), noul: unit }),
+  z.strictObject({ type: z.literal("noul"), noul: unit, confidence: unit.optional() }),
   z.strictObject({
     type: z.literal("choice"),
     choice: z.string(),

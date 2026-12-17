@@ -89,7 +89,7 @@ function premiseAnswer(id: string, question: Question): unknown {
   if (question.type === "score") {
     return { type: "score", score: 0, probabilities: { "0": 1 } };
   }
-  const field = id.split(".").at(-1) ?? id;
+  const field = id.split(/[._]/u).at(-1) ?? id;
   const preferred = PREMISE_CHOICES[field] ?? "";
   const option = Object.hasOwn(question.criteria, preferred)
     ? preferred

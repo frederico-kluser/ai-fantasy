@@ -37,8 +37,8 @@ Definição canônica: [`docs/product.md`](<docs/product.md>).
 
 | Papel | O que faz | Modelo agora (via OpenRouter) |
 | --- | --- | --- |
-| SOM (decisor tipado) | converte texto livre em labels, presets e valores | `typesafe/jev-1.14` |
-| Modelo de texto | encena um ato já decidido como fala e gesto | `xiaomi/mimo-v2.6-pro` |
+| SOM (decisor tipado) | converte texto livre em labels, presets e valores | `google/gemini-decision-2` |
+| Modelo de texto | encena um ato já decidido como fala e gesto | `deepseek/deepseek-v4.1-flash-1214` |
 
 Nenhuma das duas decide nada. O site roda em `localhost`; um servidor local guarda a chave e fala
 com o OpenRouter. Modelos locais (LFM3) ficam para o futuro.
@@ -93,7 +93,7 @@ npm run check                    # os gates do CI, na mesma ordem (ver abaixo)
 | `npm run bench` | benchmark do passo com oito personagens em `reports/bench.md` |
 | `npm run eval:fake` | verifica as 20 transcrições de ouro com IA falsa |
 | `npm run eval:live` | grava as cenas com IA real (manual, exige chave e tem custo). Veja os roteiros e as opções no [guia das cenas douradas](<eval/README.md>) |
-| `npm run smoke:live` | teste ao vivo do SOM e dos três modelos de texto (manual, exige `OPENROUTER_API_KEY` e tem custo). Use `-- --text-only` para o modelo de texto ou `-- --record` para regravar as gravações do SOM |
+| `npm run smoke:live` | teste ao vivo dos modelos configurados (manual, exige `OPENROUTER_API_KEY` e tem custo). Use `-- --text-only` para o modelo de texto ou `-- --record` para regravar as gravações do SOM |
 | `npm run build` | compila o site em `apps/web/dist` |
 | `npm run docs:lint` | markdownlint da documentação |
 | `npm run governance` | arquivos obrigatórios e espelho `CLAUDE.md` ↔ `AGENTS.md` |

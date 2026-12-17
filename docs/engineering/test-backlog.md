@@ -145,8 +145,8 @@
 
 ### Verificar à mão
 
-- Rodar `npm run smoke:live -- --text-only` e comparar validade, latência, custo e exemplos nos
-  três modelos com as mesmas cenas.
+- Rodar `npm run smoke:live -- --text-only` com `AI_TEXT_MODEL` por modelo para comparar
+  validade, latência, custo e exemplos com as mesmas cenas.
 - Usar a rubrica da avaliação para conferir referências não sustentadas pelas memórias do falante.
 
 ## AI-04 — Playground por premissa

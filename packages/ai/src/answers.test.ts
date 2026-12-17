@@ -204,8 +204,32 @@ describe("validateAnswers (ai-integration §4.2)", () => {
     },
   );
 
+  it.each([0, 0.98852, 1])(
+    "given a noul with confidence %s when validating then its probability still comes from noul",
+    (confidence) => {
+      const isFalse = { type: "noul", noul: 0.01148, confidence };
+
+      expect(validateAnswers(QUESTIONS, { ...VALID, isFalse })).toMatchObject({
+        ok: true,
+        value: { isFalse: { type: "noul", probability: 115, yes: false } },
+      });
+    },
+  );
+
+  it.each([-0.01, 1.01])(
+    "given a noul with confidence %s outside the unit interval when validating then it fails closed",
+    (confidence) => {
+      const isFalse = { type: "noul", noul: 0.2, confidence };
+
+      expect(errorOf({ ...VALID, isFalse })).toEqual({
+        code: "INVALID_ANSWER",
+        question: "isFalse",
+      });
+    },
+  );
+
   it("given an answer with an unknown field when validating then it fails closed", () => {
-    const isFalse = { type: "noul", noul: 0.2, error: "refused" };
+    const isFalse = { type: "noul", noul: 0.2, confidence: 0.8, error: "refused" };
 
     expect(errorOf({ ...VALID, isFalse })).toEqual({ code: "INVALID_ANSWER", question: "isFalse" });
   });

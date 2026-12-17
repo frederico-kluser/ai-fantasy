@@ -97,22 +97,35 @@ function choice(instructions: string, criteria: Options): Question {
 
 type ActQuestionId = Exclude<PlayerLineQuestionId, "target" | "topicRef" | "blamed">;
 
+const TOPIC_TYPE_INSTRUCTIONS = [
+  "Use the type shown before the colon of the exact reference selected for topicRef.",
+  "Use PERSON for a personal remark, invitation or request centered on one person.",
+  "Use EVENT for a reported past incident and SECRET for the disclosure of a private fact.",
+  "Use PLACE for a question about sounds or conditions at a named setting.",
+  "Use SMALL_TALK for social check-ins and general chatter without a specific referent.",
+].join(" ");
+
+const TOPIC_REFERENCE_INSTRUCTIONS = [
+  "Choose the listed reference for the subject of the line. The target is the listener.",
+  "Use the person for a personal comment, invitation or request centered on them.",
+  "Use the named PLACE for a question about sounds or conditions at that setting.",
+  "Choose the SECRET entry of a disclosed private fact, including a fact also listed as an EVENT.",
+  "Use SMALL_TALK for an unanchored social check-in.",
+].join(" ");
+
 /** The questions that only depend on the catalogs. */
 function actQuestions(presets: Presets): Record<ActQuestionId, Question> {
   const speech = presets.topicTypes.filter(({ id }) => id !== "NONE");
   return {
     act: choice(
-      "What is the speaker doing? ASK seeks information. OFFER proposes to give something or do an activity together, including invitations phrased as questions. REQUEST asks the listener to do or give something.",
+      "What is the speaker doing? ASK seeks specific information. CHAT includes casual check-in questions that open a social conversation. OFFER proposes help, a gift or a joint activity, including invitations phrased as questions. REQUEST asks the listener to do or give something.",
       { ...catalogOptions(presets.acts), OTHER: "none of these" },
     ),
     tone: choice(
-      "Use the delivery expressed by the words. Plain statements, requests and disagreements are NEUTRAL. Use AGGRESSIVE for expressed hostility and PLAYFUL for friendly banter.",
+      "Use the delivery expressed by the words. Plain requests, matter-of-fact disclosures and factual accusations are NEUTRAL. Use WARM for friendly check-ins, offers of help and apologies expressing regret. Use AGGRESSIVE for hostile delivery and PLAYFUL for friendly banter.",
       catalogOptions(presets.tones),
     ),
-    topicType: choice(
-      "Choose the type of the same topic selected for topicRef. Match the type shown with that reference. Use SMALL_TALK for casual speech without a specific referent.",
-      catalogOptions(speech),
-    ),
+    topicType: choice(TOPIC_TYPE_INSTRUCTIONS, catalogOptions(speech)),
     object: choice("If the speaker asks for or offers something, what is it?", {
       ...catalogOptions(presets.requestObjects),
       NONE: "nothing is asked for or offered",
@@ -122,7 +135,10 @@ function actQuestions(presets: Presets): Record<ActQuestionId, Question> {
       instructions: "How strong is the line?",
       criteria: intensityCriteria(),
     },
-    volume: choice("How loud is the line said?", bare(VOLUMES)),
+    volume: choice(
+      "Use NORMAL for unmarked speech. Choose WHISPER when the line indicates speaking quietly and SHOUT when it indicates a raised voice or a distant call.",
+      bare(VOLUMES),
+    ),
     isFalse: {
       type: "noul",
       instructions: "Does the line state as true something that contradicts the known facts?",
@@ -143,10 +159,11 @@ function sceneQuestions(
       GROUP: "everyone who hears it",
       NOBODY: "nobody in particular",
     }),
-    topicRef: choice(
-      "Choose the listed topic discussed by this line, matching its declared topicType. Use the known incident when the line refers to that incident. Use a person when the person is the subject of the line.",
-      { ...optionsFrom(entities), NONE: "no particular topic", OTHER: "something not listed" },
-    ),
+    topicRef: choice(TOPIC_REFERENCE_INSTRUCTIONS, {
+      ...optionsFrom(entities),
+      NONE: "no particular topic",
+      OTHER: "something not listed",
+    }),
     blamed: choice("If the line is a lie, who does it blame?", {
       ...peopleOptions(input.people),
       NONE: "nobody",

@@ -33,7 +33,13 @@ describe("POST /api/som/premise", () => {
         draft: {
           weather: "rain",
           player: 0,
-          cast: { characters: [{ identity: { name: "Lia" } }, { identity: { name: "Bento" } }] },
+          cast: {
+            characters: [
+              { identity: { name: "Lia" }, dominantDrives: [], association: null },
+              { identity: { name: "Bento" }, dominantDrives: [], association: null },
+            ],
+            bonds: [{ archetype: "acquaintances", events: [] }],
+          },
           lowConfidence: [{ id: "weather", confidence: 6000 }],
         },
         records: [{ role: "systemOne" }, { role: "systemOne" }, { role: "systemOne" }],

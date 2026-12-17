@@ -25,7 +25,7 @@ function memoryText(fact: PlayerInputContext["facts"][number], nameOf: NameOf): 
 }
 
 interface PlayerLineScene {
-  readonly setup: Pick<SceneSetting, "place" | "weather">;
+  readonly setup: Pick<SceneSetting, "place" | "naturalTag" | "weather">;
   readonly cast: ScenePresentation["cast"];
   readonly view: SceneView;
 }
@@ -41,9 +41,12 @@ export function playerLineRequest(
   const facts = context.facts.map((fact) => ({ ...fact, description: memoryText(fact, nameOf) }));
   const topicMenu = { ...menu, facts };
   const people = context.people.map((id) => ({ id, name: nameOf(id) }));
-  const { place, weather } = scene.setup;
+  const { place, naturalTag, weather } = scene.setup;
+  const surroundings =
+    naturalTag === null ? [] : [`ambiente natural: ${nameIn(PRESETS.associationTags, naturalTag)}`];
   const description = [
     nameIn(PRESETS.places, place),
+    ...surroundings,
     nameIn(PRESETS.weathers, weather),
     DAY_PHASE_NAMES[context.phase],
   ].join(" · ");
