@@ -115,6 +115,15 @@ describe("pinned social evaluation", () => {
     ]);
   });
 
+  it("given two concurrent paid requests when the bridge handles them then both settle within the lot budget", async () => {
+    const { send, ledger, fetch, app } = await fixture();
+    const results = await Promise.all([send(), send()]);
+    await app.close();
+    expect(results.map((result) => result.statusCode)).toEqual([200, 200]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(ledger()).toEqual({ calls: 2, spentUsd: 0.002, uncertain: false });
+  });
+
   it("given repeated unauthorized requests when exceeding the rate limit then the bridge throttles them", async () => {
     const { send, app } = await fixture();
     const responses = await Promise.all(

@@ -9,7 +9,7 @@ import {
   postJson,
   type TransportOptions,
 } from "@ai-fantasy/ai/openrouter";
-import Fastify from "fastify";
+import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 
 import { evaluationBudget, type EvaluationLimits } from "./social-evaluation-budget.ts";
 import {
@@ -90,6 +90,73 @@ function errorBody(message: string) {
   return { error: { message } };
 }
 
+function serialQueue() {
+  let pending = Promise.resolve();
+  return {
+    enqueue<T>(operation: () => Promise<T>) {
+      const result = pending.then(operation);
+      pending = result.then(
+        () => undefined,
+        () => undefined,
+      );
+      return result;
+    },
+    drain: () => pending,
+  };
+}
+
+function paidEvaluation(
+  options: SocialEvaluationOptions,
+  budget: ReturnType<typeof evaluationBudget>,
+) {
+  const transport = {
+    ...options.transport,
+    fetch: options.transport.fetch ?? fixedFetch,
+    retries: 0,
+  };
+
+  return async (body: EvaluationRequest, reply: FastifyReply) => {
+    if (reply.raw.destroyed) return;
+    if (!budget.reserve()) {
+      await reply.code(402).send(errorBody("Evaluation budget or call limit reached."));
+      return;
+    }
+    const { result, attempt } = await callEvaluation(body, transport);
+    budget.settle(attempt.costUsd ?? undefined, result === null);
+    options.onAttempt?.(attempt);
+    if (reply.raw.destroyed) return;
+    if (result === null) {
+      await reply.code(502).send(errorBody("Decision result unavailable."));
+      return;
+    }
+    await reply.send(result);
+  };
+}
+
+function evaluationHandler(options: SocialEvaluationOptions) {
+  const budget = evaluationBudget(options.limits);
+  const queue = serialQueue();
+  const evaluate = paidEvaluation(options, budget);
+  return {
+    async handler(req: FastifyRequest, reply: FastifyReply) {
+      if (
+        !isAuthorized(req.headers.authorization, options.accessToken) ||
+        req.headers.origin !== undefined
+      ) {
+        return reply.code(403).send(errorBody("Evaluation access denied."));
+      }
+      const body = evaluationRequest.safeParse(req.body);
+      if (!body.success) {
+        return reply.code(400).send(errorBody("Invalid decision evaluation request."));
+      }
+      await queue.enqueue(() => evaluate(body.data, reply));
+      return reply;
+    },
+    drain: queue.drain,
+    ledger: budget.snapshot,
+  };
+}
+
 /** Creates an isolated server with fixed upstream, no browser routes and an in-memory ledger. */
 export async function buildSocialEvaluation(options: SocialEvaluationOptions) {
   requireAccessToken(options.accessToken);
@@ -97,35 +164,10 @@ export async function buildSocialEvaluation(options: SocialEvaluationOptions) {
   await app.register(rateLimit, { global: true, max: 60, timeWindow: 60_000 });
   const catalog = options.publicCatalog;
   if (catalog !== undefined) app.get("/models", () => catalog);
-  const budget = evaluationBudget(options.limits);
-  const transport = {
-    ...options.transport,
-    fetch: options.transport.fetch ?? fixedFetch,
-    retries: 0,
-  };
-  app.post(SOCIAL_EVAL_PATH, async (req, reply) => {
-    if (
-      !isAuthorized(req.headers.authorization, options.accessToken) ||
-      req.headers.origin !== undefined
-    ) {
-      return reply.code(403).send(errorBody("Evaluation access denied."));
-    }
-    const body = evaluationRequest.safeParse(req.body);
-    if (!body.success) {
-      return reply.code(400).send(errorBody("Invalid decision evaluation request."));
-    }
-    if (!budget.reserve()) {
-      return reply.code(402).send(errorBody("Evaluation budget or call limit reached."));
-    }
-    const { result, attempt } = await callEvaluation(body.data, transport);
-    budget.settle(attempt.costUsd ?? undefined, result === null);
-    options.onAttempt?.(attempt);
-    if (result === null) {
-      return reply.code(502).send(errorBody("Decision result unavailable."));
-    }
-    return reply.send(result);
-  });
-  return { app, ledger: () => budget.snapshot() };
+  const { handler, drain, ledger } = evaluationHandler(options);
+  app.post(SOCIAL_EVAL_PATH, handler);
+  app.addHook("onClose", drain);
+  return { app, ledger };
 }
 
 /** Starts the bridge on a random loopback port in the evaluation executor. */
