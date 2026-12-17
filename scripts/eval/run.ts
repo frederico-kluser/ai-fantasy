@@ -48,15 +48,17 @@ export function valueOf<T, E>(result: Result<T, E>, context: string): T {
   return result.value;
 }
 
+/** The recorded menu act supplied by the evaluation fixture in place of a model reading. */
+export const scriptedRead: SceneDialogue["read"] = (session, { act, line }) =>
+  Promise.resolve({
+    session: recordAiCall(session, "systemOne", { line, act, source: "fixture" }),
+    input: { kind: "PLAYER_ACT", act },
+  });
+
 function fakeDialogue(): SceneDialogue {
   const model = createFakeTextModel();
   return {
-    read(session, { act, line }) {
-      return Promise.resolve({
-        session: recordAiCall(session, "systemOne", { line, act, source: "fixture" }),
-        input: { kind: "PLAYER_ACT", act },
-      });
-    },
+    read: scriptedRead,
     async render(_before, { session, result }) {
       const event = result.events.find((each) => each.kind === "RenderRequested");
       if (event === undefined) {
