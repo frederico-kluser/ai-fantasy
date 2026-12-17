@@ -6,9 +6,8 @@ import type { SceneView } from "../engine/scene-protocol.ts";
 import { useFocus } from "../playground/fields.tsx";
 import { nameIn } from "../playground/labels.ts";
 import { ActMenu } from "./ActMenu.tsx";
+import { PlayerInput, SceneColumns } from "./player-input/PlayerInput.tsx";
 import { SceneControls } from "./SceneControls.tsx";
-import { SceneGrid } from "./SceneGrid.tsx";
-import { SceneTranscript } from "./SceneTranscript.tsx";
 import { elapsedAt, nameReader } from "./transcript.ts";
 import type { SceneData, SceneRun } from "./useSceneRun.ts";
 
@@ -35,6 +34,47 @@ function StepProblems({ problems }: { readonly problems: readonly Problem[] }): 
   );
 }
 
+function SceneBody({
+  scene,
+  run,
+}: {
+  readonly scene: SceneData;
+  readonly run: SceneRun;
+}): JSX.Element {
+  const { view, grid } = scene;
+  const nameOf = nameReader(scene.cast);
+  const context = view.playerInput;
+  const menu = view.menu;
+  if (context !== undefined && menu !== null) {
+    const { generation, step } = context.point;
+    return (
+      <PlayerInput
+        key={`${String(generation)}:${String(step)}`}
+        scene={scene}
+        run={run}
+        menu={menu}
+        context={context}
+        nameOf={nameOf}
+      />
+    );
+  }
+  return (
+    <>
+      <SceneColumns scene={scene} nameOf={nameOf} />
+      {menu === null ? null : (
+        <ActMenu
+          view={view}
+          menu={menu}
+          grid={grid}
+          nameOf={nameOf}
+          busy={run.busy}
+          onAct={(act) => void run.step({ kind: "PLAYER_ACT", act })}
+        />
+      )}
+    </>
+  );
+}
+
 function LiveScene({
   scene,
   run,
@@ -42,8 +82,7 @@ function LiveScene({
   readonly scene: SceneData;
   readonly run: SceneRun;
 }): JSX.Element {
-  const { view, grid, setup } = scene;
-  const nameOf = nameReader(scene.cast);
+  const { view, setup } = scene;
   return (
     <>
       <div className="scene-header">
@@ -57,20 +96,7 @@ function LiveScene({
         {statusOf(view, run.busy)}
       </p>
       {run.failure?.kind === "step" ? <StepProblems problems={run.failure.problems} /> : null}
-      <div className="scene-columns">
-        <SceneGrid grid={grid} characters={view.characters} nameOf={nameOf} />
-        <SceneTranscript lines={scene.transcript} />
-      </div>
-      {view.menu === null ? null : (
-        <ActMenu
-          view={view}
-          menu={view.menu}
-          grid={grid}
-          nameOf={nameOf}
-          busy={run.busy}
-          onAct={(act) => void run.step({ kind: "PLAYER_ACT", act })}
-        />
-      )}
+      <SceneBody scene={scene} run={run} />
     </>
   );
 }

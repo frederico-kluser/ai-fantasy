@@ -34,6 +34,7 @@ export {
 export {
   buildPlayerLineCall,
   MAX_KNOWN_FACTS,
+  MAX_PLAYER_LINE_LENGTH,
   PLAYER_LINE_QUESTION_IDS,
   type Person,
   type PlayerLineInput,

@@ -3,6 +3,7 @@ import { fallbackLine, type RenderedLine } from "@ai-fantasy/ai";
 import { TICK_SECONDS, type CharacterId } from "@ai-fantasy/engine";
 
 import type { SetupReview } from "../engine/protocol.ts";
+import type { PlayerLinePresentation } from "../engine/player-line-protocol.ts";
 import type { PresentationEvent } from "../engine/scene-protocol.ts";
 import { displayName } from "../playground/labels.ts";
 
@@ -29,7 +30,11 @@ export function elapsedAt(tick: number): string {
 }
 
 /** The stable presentation of one event. */
-export function presentEvent(event: PresentationEvent, nameOf: NameOf): TranscriptEntry {
+export function presentEvent(
+  event: PresentationEvent,
+  nameOf: NameOf,
+  playerLine?: PlayerLinePresentation,
+): TranscriptEntry {
   if (event.kind === "CharacterLeft") {
     return {
       id: `exit-${String(event.character)}`,
@@ -41,10 +46,17 @@ export function presentEvent(event: PresentationEvent, nameOf: NameOf): Transcri
   }
   const { act, tone, targets } = event.label;
   const target = targets !== "GROUP" && targets.length === 1 ? targets[0] : undefined;
+  const staged = fallbackLine(
+    act,
+    tone,
+    event.fact,
+    target === undefined ? undefined : nameOf(target),
+  );
   return {
     id: `act-${String(event.fact)}`,
     tick: event.tick,
     speaker: nameOf(event.author),
-    ...fallbackLine(act, tone, event.fact, target === undefined ? undefined : nameOf(target)),
+    ...staged,
+    fala: playerLine?.fact === event.fact ? playerLine.line : staged.fala,
   };
 }

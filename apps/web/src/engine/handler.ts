@@ -67,7 +67,21 @@ function failure(id: number | null, error: EngineFailure): EngineResponse {
   return { v: PROTOCOL_VERSION, id, ok: false, error };
 }
 
-function answer(presets: Presets, request: EngineRequest, scene: SceneRunner): EngineResponse {
+function answerPlayerLine(
+  request: Extract<EngineRequest, { kind: "recordPlayerLine" }>,
+  scene: SceneRunner,
+): EngineResponse {
+  const result = scene.recordPlayerLine(request.reading);
+  return result.ok
+    ? { v: PROTOCOL_VERSION, id: request.id, ok: true, kind: request.kind, reference: result.value }
+    : failure(request.id, result.error);
+}
+
+function answer(
+  presets: Presets,
+  request: Exclude<EngineRequest, { kind: "recordPlayerLine" }>,
+  scene: SceneRunner,
+): EngineResponse {
   const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
   if (request.kind === "startScene") {
     const opened = scene.start(request.setup);
@@ -76,7 +90,7 @@ function answer(presets: Presets, request: EngineRequest, scene: SceneRunner): E
       : failure(request.id, opened.error);
   }
   if (request.kind === "stepScene") {
-    const advanced = scene.step(request.input);
+    const advanced = scene.step(request.input, request.reference);
     return advanced.ok
       ? { ...base, kind: request.kind, update: advanced.value }
       : failure(request.id, advanced.error);
@@ -115,7 +129,9 @@ export function handleRequest(
     return failure(id.success ? id.data.id : null, { code: "BAD_REQUEST", problems });
   }
   try {
-    return answer(presets, request.data, scene);
+    return request.data.kind === "recordPlayerLine"
+      ? answerPlayerLine(request.data, scene)
+      : answer(presets, request.data, scene);
   } catch (thrown) {
     const message = thrown instanceof Error ? thrown.message : String(thrown);
     return failure(request.data.id, { code: "WORKER_FAILED", problems: [{ path: "", message }] });

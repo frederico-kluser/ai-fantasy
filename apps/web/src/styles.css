@@ -355,6 +355,45 @@ input[aria-invalid="true"] {
   font-weight: 700;
 }
 
+.scene-target {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.scene-target[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.scene-map:has(.scene-target) .scene-token {
+  pointer-events: none;
+}
+
+.player-line-form {
+  margin-block: var(--space-m);
+}
+
+.player-line-form .field {
+  display: flex;
+  margin-inline-end: 0;
+}
+
+.player-line-form textarea {
+  padding: var(--space-xs) var(--space-s);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+}
+
+.player-line-confirmation {
+  margin-block-end: var(--space-m);
+  padding: var(--space-s) var(--space-m);
+  border-inline-start: 2px solid var(--color-accent);
+}
+
 .scene-token {
   position: absolute;
   inset-block-start: calc(var(--scene-y) * var(--scene-cell));

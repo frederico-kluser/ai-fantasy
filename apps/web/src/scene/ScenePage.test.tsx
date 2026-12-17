@@ -48,7 +48,7 @@ function openable(engine = inProcessEngine()) {
 }
 
 describe("live scene", () => {
-  it("given an automatic run when the player takes the next decision then the menu opens and the clock stops", async () => {
+  it("given an automatic run when the player takes the next decision then free input opens and the clock stops", async () => {
     const { engine, getReview } = openable();
     const review = await getReview();
     const step = vi.spyOn(engine, "stepScene");
@@ -66,7 +66,7 @@ describe("live scene", () => {
     await advancePlayback(2100);
 
     expect(screen.getByRole("status").textContent).toBe("A cena espera sua ação.");
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Enviar ato" }).disabled).toBe(
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Enviar fala" }).disabled).toBe(
       false,
     );
     expect(screen.getByText("Tempo simulado 00:10")).toBeDefined();

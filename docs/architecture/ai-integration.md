@@ -193,8 +193,14 @@ Chaves e lotes fixados na AI-01 (`packages/ai/src/prompts/`):
 
 Se a confiança da leitura de `act` ou de `target` ficar abaixo de **7000 bp**, ou se `act` for
 `OTHER`, a interface mostra a etiqueta "entendido como: provocar · brincalhão · Otávio ·
-intensidade 6", que o jogador aceita ou corrige. Acima do limiar, o ato segue direto. A leitura, a
-confiança e a eventual correção vão para o registro da sessão.
+intensidade 6", que o jogador aceita ou corrige. A leitura completa segue direto a partir do
+limiar. Se falta tópico, a confirmação leva ao menu de atos. Um `MOVE` sem alvo pede a célula no
+mapa. Falhas oferecem o menu e a cena continua esperando o jogador.
+
+O worker prepara o contexto de quem está na vez. Os alvos possíveis são quem ouviria um grito
+direto na grade, pois a leitura ainda precisa classificar o volume. O motor decide a audiência
+efetiva depois. O contexto inclui até 12 fatos pela importância, com os mais recentes primeiro
+nos empates e os ofensores da versão que o personagem lembra.
 
 ### 4.5 Erros
 
@@ -300,7 +306,18 @@ entrega em toda chamada, com falha ou não: `role`, `model` (o pedido), `modelRe
 `promptVersion`, `request` (o corpo enviado, sem a chave), `response` (o corpo bruto, sem a
 chave; `null` sem resposta), `status`, `attempts`, `latencyMs`, `costUsd`, `inputTokens`,
 `outputTokens` e `failure`. A rota da fala do jogador devolve o registro junto com a leitura ou a
-falha; a ligação com o registro da sessão vem na parte 2 da AI-02.
+falha.
+
+| Entrada `systemOne` | Quando é gravada | Dados de apresentação |
+| --- | --- | --- |
+| `PLAYER_LINE_READ` | a resposta chega à decisão que originou o pedido, inclusive em falhas | `readingId`, texto original, `response` com leitura ou motivo para usar o menu e `record` da chamada, quando disponível |
+| `PLAYER_LINE_APPLIED` | o motor aceita o ato associado a uma leitura | `readingId`, `mode` (`DIRECT`, `CONFIRMED`, `CORRECTED` ou `MENU`), rótulo aplicado e id do fato |
+
+A avaliação conta as tentativas pelo primeiro tipo. O custo de uma tentativa vem de
+`record.costUsd`, e o segundo tipo indica se houve correção. Uma fala digitada que segue com a
+mesma leitura aparece como foi escrita. O worker compara a geração da sessão, o passo e o jogador
+aguardado antes de gravar a leitura ou aplicar o ato. A geração muda a cada troca de sessão.
+Somente o ato validado entra no passo e no hash.
 
 ## 7. Prompts versionados
 

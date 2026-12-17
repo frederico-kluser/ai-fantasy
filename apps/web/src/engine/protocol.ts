@@ -16,6 +16,7 @@ import {
 } from "@ai-fantasy/engine";
 import { z } from "zod";
 
+import { playerLineReferenceSchema, recordPlayerLineSchema } from "./player-line-protocol.ts";
 import { sceneStartSchema, sceneUpdateSchema } from "./scene-protocol.ts";
 
 /** Version of the protocol: a request of another version is refused. */
@@ -47,8 +48,15 @@ export const engineRequestSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     v: version,
     id: requestId,
+    kind: z.literal("recordPlayerLine"),
+    reading: recordPlayerLineSchema,
+  }),
+  z.strictObject({
+    v: version,
+    id: requestId,
     kind: z.literal("stepScene"),
     input: engineInputSchema.nullable(),
+    reference: playerLineReferenceSchema.optional(),
   }),
 ]);
 
@@ -163,6 +171,7 @@ export const FAILURE_CODES = [
   "CAST_REJECTED",
   "SETUP_REJECTED",
   "STEP_REJECTED",
+  "PLAYER_INPUT_STALE",
   "WORKER_FAILED",
 ] as const;
 
@@ -204,6 +213,13 @@ export const engineResponseSchema = z.union([
     ok: z.literal(true),
     kind: z.literal("stepScene"),
     update: sceneUpdateSchema,
+  }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    ok: z.literal(true),
+    kind: z.literal("recordPlayerLine"),
+    reference: playerLineReferenceSchema,
   }),
   z.strictObject({
     v: version,
