@@ -11,11 +11,11 @@ export interface EvaluationLedger {
   readonly uncertain: boolean;
 }
 
-/** Admission and settlement are sequential. An uncertain charge halts the run. */
-export function evaluationBudget(limits: EvaluationLimits) {
-  const scale = 1_000_000;
-  const bound = Math.floor(limits.budgetUsd * scale);
-  const reserve = Math.ceil(limits.reserveUsd * scale);
+const USD_SCALE = 1_000_000;
+
+function normalizedLimits(limits: EvaluationLimits) {
+  const bound = Math.floor(limits.budgetUsd * USD_SCALE);
+  const reserve = Math.ceil(limits.reserveUsd * USD_SCALE);
   if (
     !Number.isSafeInteger(limits.maxCalls) ||
     limits.maxCalls <= 0 ||
@@ -26,27 +26,41 @@ export function evaluationBudget(limits: EvaluationLimits) {
   ) {
     throw new RangeError("invalid evaluation limits");
   }
+  return { bound, reserve };
+}
+
+/** Admission and settlement are sequential. An uncertain charge halts the run. */
+export function evaluationBudget(limits: EvaluationLimits) {
+  const { bound, reserve } = normalizedLimits(limits);
   let calls = 0;
   let spentMicros = 0;
   let inFlight = false;
   let uncertain = false;
+  let stopped = false;
 
   return {
     reserve() {
-      if (inFlight || uncertain || calls >= limits.maxCalls || spentMicros + reserve > bound) {
+      if (
+        inFlight ||
+        uncertain ||
+        stopped ||
+        calls >= limits.maxCalls ||
+        spentMicros + reserve > bound
+      ) {
         return false;
       }
       calls += 1;
       inFlight = true;
       return true;
     },
-    settle(cost: number | undefined) {
+    settle(cost: number | undefined, stop = false) {
       uncertain = cost === undefined;
-      spentMicros += Math.ceil((cost ?? 0) * scale);
+      stopped = stop;
+      spentMicros += Math.ceil((cost ?? 0) * USD_SCALE);
       inFlight = false;
     },
     snapshot(): EvaluationLedger {
-      return { calls, spentUsd: spentMicros / scale, uncertain };
+      return { calls, spentUsd: spentMicros / USD_SCALE, uncertain };
     },
   };
 }

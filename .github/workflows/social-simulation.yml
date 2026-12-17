@@ -3,12 +3,22 @@ name: Social simulation
 on:
   workflow_dispatch:
     inputs:
+      dataset:
+        description: Coorte simbólica ou lote tipado autorizado
+        required: true
+        type: choice
+        options: [symbolic, development, calibration]
+        default: symbolic
       seeds:
         description: Sementes de cena por família
         type: choice
         required: true
         options: ["5", "50"]
         default: "5"
+      preflight_only:
+        description: Verificar credencial do lote sem inferência
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,6 +29,7 @@ concurrency:
 
 jobs:
   simulate:
+    if: inputs.dataset == 'symbolic'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -46,3 +57,57 @@ jobs:
           path: reports/social/
           retention-days: 7
           if-no-files-found: error
+
+  collect:
+    if: inputs.dataset != 'symbolic' && github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: social-decision-evaluation
+    concurrency:
+      group: social-decision-spending
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: frederico-kluser/prompt-builder
+          ref: d2ed388e9ae9c5eae5742297395851027409b5a0
+          path: .work/prompt-builder
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - name: Prepare the pinned evaluator
+        working-directory: .work/prompt-builder
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Check the credential without inference
+        if: inputs.preflight_only
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_SOCIAL_EVAL_KEY }}
+        run: node scripts/eval/social-decision-live.ts --preflight-only
+      - name: Collect one budgeted decision dataset
+        if: '!inputs.preflight_only'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_SOCIAL_EVAL_KEY }}
+          DATASET: ${{ inputs.dataset }}
+        run: |
+          mkdir -p reports/social-decisions
+          node scripts/eval/social-decision-live.ts --cli .work/prompt-builder/dist/cli/index.js --dataset "$DATASET" --out "reports/social-decisions/$DATASET" --budget 0.115
+      - name: Store preflight, evidence and accounting
+        if: always() && !inputs.preflight_only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: social-decision-${{ inputs.dataset }}
+          path: |
+            reports/social-decisions/*/preview.json
+            reports/social-decisions/*/run.ndjson
+            reports/social-decisions/*/ledger.json
+            reports/social-decisions/*/attempts.json
+            reports/social-decisions/*/jev-runs/*.json
+          retention-days: 7
+          if-no-files-found: warn
