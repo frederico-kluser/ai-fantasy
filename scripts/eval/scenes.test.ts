@@ -67,6 +67,28 @@ function takeNpcTurn(slice: PlayedSlice, id: number) {
   return valueOf(advanceSession(forced.session, null), "resposta do devedor").result.events;
 }
 
+async function cabinWithSuccessfulDeparture(): Promise<PlayedSlice> {
+  const scene = required(scenes.find(({ id }) => id === "17-saida-da-cabine"));
+  return required(
+    (
+      await runScene(presets, {
+        ...scene,
+        script: {
+          inputs: [
+            {
+              kind: "FORCE_DRAW",
+              selector: { kind: "PURPOSE", purpose: "LEAVE_DECISION", target: FIRST },
+              outcome: 1,
+            },
+            ...scene.script.inputs,
+          ],
+          autoSteps: 120,
+        },
+      })
+    )[0],
+  );
+}
+
 function character(state: SceneState, id: number): CharacterState {
   return required(state.characters.find((each) => each.id === id));
 }
@@ -213,7 +235,7 @@ describe("mechanics exercised by the golden scenes", () => {
   });
 
   it("given an urgent bladder near the exit when the departure draw succeeds then the NPC leaves and the scene ends", async () => {
-    const slice = await firstSlice("17-saida-da-cabine");
+    const slice = await cabinWithSuccessfulDeparture();
     const rested = await firstSlice("18-turno-sem-pressa");
     const departure = required(
       slice.session.log.entries.find(
