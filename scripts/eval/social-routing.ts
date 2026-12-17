@@ -67,23 +67,32 @@ export function attitudeCue(utterance: string): SocialAttitude | null {
   return matches.length === 1 ? (matches[0] ?? null) : null;
 }
 
-/** Evaluates routing using only pre-call cues and previously measured frequencies. */
-export function proposeSocialRoute(input: SocialRoutingInput): SocialRoute {
-  if (input.evidence === "partial") return { route: "abstain", reason: "unobserved" };
-  if (exactBoundary(input.utterance)) return { route: "exact", explicitBoundary: true };
-  const { correct, observed } = input.stats ?? { correct: 0, observed: 0 };
+function tableRoute(
+  input: SocialRoutingInput,
+  { correct, observed }: EvidenceStats,
+): SocialRoute | null {
   const estimate = smoothedEvidence(correct, observed);
   const attitude = attitudeCue(input.utterance);
-  const enough = observed >= MINIMUM_SUPPORT;
   if (
     input.tableApproved &&
-    enough &&
+    observed >= MINIMUM_SUPPORT &&
     estimate !== null &&
     estimate >= MINIMUM_ACCURACY_BP &&
     attitude !== null
   ) {
     return { route: "table", attitude, probabilityBp: estimate };
   }
+  return null;
+}
+
+/** Evaluates routing using only pre-call cues and previously measured frequencies. */
+export function proposeSocialRoute(input: SocialRoutingInput): SocialRoute {
+  if (input.evidence === "partial") return { route: "abstain", reason: "unobserved" };
+  if (exactBoundary(input.utterance)) return { route: "exact", explicitBoundary: true };
+  const stats = input.stats ?? { correct: 0, observed: 0 };
+  const table = tableRoute(input, stats);
+  if (table !== null) return table;
   if (!input.allowPaid) return { route: "abstain", reason: "budget" };
-  return { route: "consult", reason: enough ? "uncertain" : "insufficient_sample" };
+  const reason = stats.observed >= MINIMUM_SUPPORT ? "uncertain" : "insufficient_sample";
+  return { route: "consult", reason };
 }

@@ -104,9 +104,9 @@ function pairedCells(cases: readonly RoutingCase[], archive: readonly ArchivedCe
   });
 }
 
-function sum<K extends "choiceCorrect" | "limitCorrect" | "inputTokens" | "costUsd">(
+function sum(
   rows: ReturnType<typeof pairedCells>,
-  field: K,
+  field: "choiceCorrect" | "limitCorrect" | "inputTokens" | "costUsd",
 ): number {
   return rows.reduce((total, row) => total + row[field], 0);
 }
