@@ -1,4 +1,4 @@
-{"slice":0,"kind":"header","engineVersion":"0.5.0","presetsVersion":"0.1.0","worldHash":"82bbb93f2cb042d9","hash":"9194e47744c0fc35"}
+{"slice":0,"kind":"header","engineVersion":"0.6.0","presetsVersion":"0.1.0","worldHash":"82bbb93f2cb042d9","hash":"9194e47744c0fc35"}
 {"slice":0,"kind":"step","step":1,"input":null,"hash":"ac63daee647b5658"}
 {"slice":0,"kind":"draw","step":1,"draw":{"seq":156,"tick":0,"stream":"turn","kind":"WEIGHTED","purpose":"TURN_ACTOR","bound":15505,"value":5922,"outcome":0}}
 {"slice":0,"kind":"draw","step":1,"draw":{"seq":157,"tick":0,"stream":"choice","kind":"WEIGHTED","purpose":"ACT_CHOICE","bound":2161,"value":533,"outcome":0,"target":0}}
@@ -37,7 +37,7 @@
 {"slice":0,"kind":"event","step":4,"event":{"kind":"RenderRequested","tick":6,"fact":4,"band":null,"label":{"act":"TELL","tone":"PLAYFUL","targets":[1],"topic":{"type":"EVENT","fact":3},"intensity":5092,"volume":"NORMAL","isFalse":false},"speaker":0,"listeners":[{"id":1,"perspective":"DIRECT"},{"id":2,"perspective":"DIRECT"}],"knownFacts":[{"fact":0,"perspective":"DIRECT","fidelity":8000,"offenders":[0]},{"fact":1,"perspective":"DIRECT","fidelity":10000,"offenders":[]},{"fact":2,"perspective":"DIRECT","fidelity":10000,"offenders":[1]},{"fact":3,"perspective":"DIRECT","fidelity":10000,"offenders":[0]}]}}
 {"slice":0,"kind":"step","step":5,"input":null,"hash":"fd0956390c177473"}
 {"slice":0,"kind":"draw","step":5,"draw":{"seq":175,"tick":9,"stream":"turn","kind":"WEIGHTED","purpose":"TURN_ACTOR","bound":20833,"value":4537,"outcome":0}}
-{"slice":0,"kind":"draw","step":5,"draw":{"seq":176,"tick":9,"stream":"choice","kind":"WEIGHTED","purpose":"ACT_CHOICE","bound":2161,"value":175,"outcome":0,"target":0}}
+{"slice":0,"kind":"draw","step":5,"draw":{"seq":176,"tick":9,"stream":"choice","kind":"WEIGHTED","purpose":"ACT_CHOICE","bound":1622,"value":521,"outcome":0,"target":0}}
 {"slice":0,"kind":"draw","step":5,"draw":{"seq":177,"tick":9,"stream":"perception","kind":"CHANCE","purpose":"TONE_MISREAD","bound":10000,"value":6955,"outcome":0,"target":1,"p":755}}
 {"slice":0,"kind":"draw","step":5,"draw":{"seq":178,"tick":9,"stream":"perception","kind":"CHANCE","purpose":"TONE_MISREAD","bound":10000,"value":174,"outcome":1,"target":2,"p":1932}}
 {"slice":0,"kind":"draw","step":5,"draw":{"seq":179,"tick":9,"stream":"perception","kind":"WEIGHTED","purpose":"TONE_CONFUSION","bound":24432,"value":3643,"outcome":0,"target":2}}
