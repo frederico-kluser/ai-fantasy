@@ -43,8 +43,8 @@ export const NOT_MUTATED: readonly { readonly pattern: RegExp; readonly reason: 
   { pattern: /\.d\.[cm]?ts$/, reason: "type declarations: no code runs" },
   { pattern: /^scripts\//, reason: "gate scripts: covered by the scripts test project" },
   {
-    pattern: /^(packages|apps)\/[^/]+\/(test|e2e|bench)\//,
-    reason: "test support, E2E specs and the benchmark",
+    pattern: /^(packages|apps)\/[^/]+\/(test|e2e|bench|smoke)\//,
+    reason: "test support, E2E specs, the benchmark and the manual live smoke test",
   },
   // Anchored to the repository root or a package root: a module called
   // `*.config.ts` inside `src/` is production code and must be mutated.

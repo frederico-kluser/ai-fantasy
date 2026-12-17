@@ -122,7 +122,9 @@ propriedades com fast-check (seed fixa no CI para reproduzir falhas):
 
 ## 10. E2E (Playwright)
 
-O servidor roda em modo de teste com as portas falsas. Fluxos mínimos:
+O servidor roda em modo de teste com as portas falsas (`AI_MODE=fake`;
+[arquitetura](<../architecture/overview.md>), seção 5.5): a fala que termina em `?` sai com
+leitura duvidosa (aparece a etiqueta) e as outras, com leitura confiante. Fluxos mínimos:
 
 1. Criar playground por premissa → revisar a ficha → começar.
 2. Criar playground à mão.
@@ -175,7 +177,7 @@ exceções (`NOT_MUTATED` em `scripts/mutation-changed.ts`):
 | `*.test.*`, `*.spec.*` | são os testes que matam os mutantes |
 | `*.d.ts` | só tipos, nenhum código roda |
 | `scripts/**` | scripts de gate, cobertos pelo projeto `scripts` do Vitest |
-| `<pacote>/test/**`, `<pacote>/e2e/**`, `<pacote>/bench/**` | suporte de teste, specs do E2E e benchmark |
+| `<pacote>/test/**`, `<pacote>/e2e/**`, `<pacote>/bench/**`, `<pacote>/smoke/**` | suporte de teste, specs do E2E, benchmark e o teste ao vivo manual (`npm run smoke:live`), que chama o modelo de verdade e nunca roda no CI |
 | `*.config.{js,mjs,ts,…}` e `vitest.setup.*` na raiz do repositório ou de um pacote; `stryker.base.mjs` | configuração das ferramentas (dentro de `src/`, um `*.config.ts` é código de produção e é mutado) |
 
 O ponto de entrada do Web Worker do motor (`apps/web/src/engine/engine.worker.ts`) é só fiação

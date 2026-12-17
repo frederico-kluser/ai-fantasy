@@ -92,6 +92,7 @@ npm run check                    # os gates do CI, na mesma ordem (ver abaixo)
 | `npm run mutation` | mutação completa (Stryker) de todos os pacotes |
 | `npm run mutation:changed` | mutação só dos arquivos de produção mudados |
 | `npm run bench` | benchmark do motor (provisório até a SOC-05) em `reports/bench.md` |
+| `npm run smoke:live` | teste ao vivo do SOM com 5 falas, em inglês e em português (manual: exige `OPENROUTER_API_KEY`, gasta frações de centavo e nunca roda no CI); `-- --record` regrava as gravações de contrato |
 | `npm run build` | compila o site em `apps/web/dist` |
 | `npm run docs:lint` | markdownlint da documentação |
 | `npm run governance` | arquivos obrigatórios e espelho `CLAUDE.md` ↔ `AGENTS.md` |

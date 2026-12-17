@@ -21,11 +21,21 @@ const LOG_LEVELS = ["fatal", "error", "warn", "info", "debug", "trace", "silent"
 /** Reasoning efforts accepted by `AI_TEXT_REASONING_EFFORT`; empty turns reasoning off. */
 const REASONING_EFFORTS = ["low", "medium", "high"] as const;
 
+/**
+ * Modes accepted by `AI_MODE`: `openrouter` calls the models with the key;
+ * `fake` is the test mode, where the adapters answer inside the process with
+ * the deterministic fakes, need no key and never touch the network.
+ */
+const AI_MODES = ["openrouter", "fake"] as const;
+
 /** A level of the server log. */
 export type LogLevel = (typeof LOG_LEVELS)[number];
 
 /** How hard the text model reasons, when the model accepts it. */
 export type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
+
+/** Where the AI routes get their answers: the models, or the fakes of the test mode. */
+export type AiMode = (typeof AI_MODES)[number];
 
 /** Defaults of ai-integration §3 and overview §5. */
 const DEFAULTS = {
@@ -33,6 +43,7 @@ const DEFAULTS = {
   textModel: "xiaomi/mimo-v2.6-pro",
   textTemperature: 0.8,
   aiTimeoutMs: 15_000,
+  aiMode: "openrouter",
   bodyLimitBytes: 1_048_576, // 1 MiB
   sessionBodyLimitBytes: 33_554_432, // 32 MiB
   logLevel: "info",
@@ -65,6 +76,8 @@ export interface ServerConfig {
   readonly aiTimeoutMs: number;
   /** `AI_BUDGET_USD_PER_CONVERSATION`; `undefined` means no ceiling yet (D-23). */
   readonly aiBudgetUsdPerConversation: number | undefined;
+  /** `AI_MODE`: `openrouter` (the models) or `fake` (the test mode: no key, no network). */
+  readonly aiMode: AiMode;
   /** `PORT`: TCP port on 127.0.0.1; `0` lets the system pick one. */
   readonly port: number;
   /** `DATA_DIR`, absolute (a relative value is resolved from the repository root). */
@@ -130,6 +143,7 @@ const ENVIRONMENT = z.object({
     "use um número maior que 0",
     aboveZero,
   ).optional(),
+  AI_MODE: z.enum(AI_MODES, { error: "use openrouter ou fake" }).default(DEFAULTS.aiMode),
   PORT: numberVariable(
     UNSIGNED_INTEGER,
     `use um inteiro de 0 a ${HIGHEST_PORT}`,
@@ -191,6 +205,7 @@ function toServerConfig(env: z.output<typeof ENVIRONMENT>, repositoryRoot: strin
     textReasoningEffort: env.AI_TEXT_REASONING_EFFORT,
     aiTimeoutMs: env.AI_TIMEOUT_MS,
     aiBudgetUsdPerConversation: env.AI_BUDGET_USD_PER_CONVERSATION,
+    aiMode: env.AI_MODE,
     port: env.PORT,
     dataDir: dataDirFrom(env.DATA_DIR, repositoryRoot),
     bodyLimitBytes: env.BODY_LIMIT_BYTES,
