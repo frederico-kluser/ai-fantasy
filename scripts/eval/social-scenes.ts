@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { castInputSchema, sceneSetupSchema } from "@ai-fantasy/engine";
+import { castInputSchema, sceneSetupSchema, timeGapSchema } from "@ai-fantasy/engine";
 import { z } from "zod";
 
 import { readScenes, type GoldenScene } from "./scenes.ts";
@@ -91,7 +91,10 @@ function continuation(
   }
   const next = source.next;
   assert(next !== undefined, "the reunion control needs a source continuation");
-  const gap = { hours: next.gap.hours, together: side === "a" ? [] : [change.characters] };
+  const gap = timeGapSchema.parse({
+    hours: next.gap.hours,
+    together: side === "a" ? [] : [change.characters],
+  });
   return {
     ...next,
     gap,
