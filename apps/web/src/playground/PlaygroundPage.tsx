@@ -21,7 +21,7 @@ import {
 } from "./model.ts";
 import { PositionFields } from "./PositionFields.tsx";
 import { playgroundReducer, type PlaygroundAction } from "./reducer.ts";
-import { ReviewSheet } from "./ReviewSheet.tsx";
+import { ReviewSheet, type SceneLaunch } from "./ReviewSheet.tsx";
 import { SceneFields, SeedFields } from "./SceneFields.tsx";
 import type { SceneSetup } from "./setup.ts";
 import { randomSeed } from "./values.ts";
@@ -30,6 +30,7 @@ interface Props {
   readonly engine: EngineClient;
   /** The seeds to start with; new random seeds when left out. */
   readonly seeds?: RngSeeds | undefined;
+  readonly launch?: SceneLaunch | undefined;
 }
 
 interface Confirmed {
@@ -132,12 +133,12 @@ function GenerateButton(props: {
 }
 
 /** The playground page: the manual form, then the review sheet. */
-export function PlaygroundPage({ engine, seeds }: Props): JSX.Element {
+export function PlaygroundPage({ engine, seeds, launch }: Props): JSX.Element {
   const [state, dispatch] = useReducer(playgroundReducer, seeds, startOf);
   const actions = useEngineActions(engine, state, dispatch);
   const heading = useFocus<HTMLHeadingElement>(actions.confirmed, actions.cameBack);
   if (actions.confirmed !== null) {
-    return <ReviewSheet {...actions.confirmed} onBack={actions.back} />;
+    return <ReviewSheet {...actions.confirmed} onBack={actions.back} launch={launch} />;
   }
   return (
     <form
