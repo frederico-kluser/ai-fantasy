@@ -15,7 +15,7 @@ import type { ActPerspective, Perceived } from "../acts/perspectives.ts";
 import type { CharacterState } from "../character/state.ts";
 import type { Bp } from "../domain/bp.ts";
 import type { CharacterId, FactId } from "../domain/ids.ts";
-import { createCopy, factImportance, retell, type FactCopy } from "./copy.ts";
+import { createCopy, factImportance, hasFactDetails, retell, type FactCopy } from "./copy.ts";
 import type { ActFact, Fact } from "./fact.ts";
 
 /** An act to record. */
@@ -122,6 +122,7 @@ function copyOf(memories: readonly FactCopy[], fact: FactId): FactCopy | undefin
 /** The fact a `TELL` is about, with the teller's copy, or `null` when it tells no fact. */
 interface Telling {
   readonly fact: Fact;
+  readonly teller: CharacterId;
   readonly tellerCopy: FactCopy;
   /** Who believed the lie and its false offenders, or `null` when belief is not decided. */
   readonly lie: {
@@ -148,10 +149,10 @@ function tellingOf(input: RecordInput, author: CharacterState): Telling | null {
   }
   const fact = input.facts.find((held) => held.id === topic.fact);
   const tellerCopy = copyOf(author.memories, topic.fact);
-  if (fact === undefined || tellerCopy === undefined) {
+  if (fact === undefined || tellerCopy === undefined || !hasFactDetails(tellerCopy)) {
     throw new RangeError("a TELL of a fact needs the fact and the teller's copy: validate first");
   }
-  return { fact, tellerCopy, lie: lieOf(input) };
+  return { fact, teller: author.id, tellerCopy, lie: lieOf(input) };
 }
 
 /**
@@ -166,7 +167,7 @@ function toldCopy(telling: Telling, hearer: CharacterId): FactCopy[] {
   }
   const copy = createCopy(
     tellerCopy.fact,
-    { perspective: "TOLD", tellerFidelity: tellerCopy.fidelity },
+    { perspective: "TOLD", tellerFidelity: tellerCopy.fidelity, reportedBy: telling.teller },
     neutralImportance(involvedIn(telling.fact, hearer, [])),
     lie === null ? tellerCopy.falseOffenders : lie.offenders,
   );
@@ -205,7 +206,7 @@ function toldOrRefreshed(
   if (isAuthor) {
     return [retell(telling.tellerCopy)];
   }
-  const known = copyOf(character.memories, telling.tellerCopy.fact) !== undefined;
+  const known = hasFactDetails(copyOf(character.memories, telling.tellerCopy.fact));
   return perspective === "DIRECT" && !known ? toldCopy(telling, character.id) : [];
 }
 

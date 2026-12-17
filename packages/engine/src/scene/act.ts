@@ -275,12 +275,14 @@ function eventsOf(state: SceneState, act: SceneAct, outcome: Outcome): EngineEve
     return [resolved, ...changes];
   }
   const speaker = characters.find((character) => character.id === act.author);
+  const { topic } = act.label;
+  const referenced = "fact" in topic ? topic.fact : undefined;
   const render: EngineEvent = {
     kind: "RenderRequested",
     ...base,
     speaker: act.author,
     listeners: outcome.hearing.perceived.map(({ id, perspective }) => ({ id, perspective })),
-    knownFacts: speaker === undefined ? [] : knownFactsOf(speaker, facts, fact.id),
+    knownFacts: speaker === undefined ? [] : knownFactsOf(speaker, facts, fact.id, referenced),
   };
   return [resolved, ...changes, render];
 }
