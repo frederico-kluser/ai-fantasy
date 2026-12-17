@@ -16,7 +16,7 @@
     "@ai-fantasy/ai": "0.0.0",
     "@ai-fantasy/engine": "0.0.0",
     "@fastify/static": "^11.0.0",
-    "fastify": "^5.12.8",
+    "fastify": "^5.12.9",
     "zod": "^4.6.7"
   }
 }
