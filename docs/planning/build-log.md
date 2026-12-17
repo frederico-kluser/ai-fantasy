@@ -201,6 +201,7 @@ bases CoALA.
 | AI-03 | #53 | A cena espera o modelo encenar o ato resolvido. O registro guarda apresentação, pacote, tentativas e custos, com fala pronta quando necessário. Na comparação, Pro e Flash passaram nos dois pacotes. O LFM3 atingiu o limite de saída nos dois. O Pro continua como padrão. |
 | WEB-03 | #54 | Inspetor com sorteios forçados, persistência, replay, ramificação e continuação entre fatias. A apresentação versionada acompanha a sessão. O replay preservou hash e falas sem nova chamada ao modelo. |
 | AI-02 (parte 2) | #55 | Fala livre no site com confirmação, correção pelo menu e destino escolhido na grade. O registro liga a leitura ao ato aplicado e recompõe a fala original no replay. A cobrança entra uma vez no teto de custo. Quinze testes Chromium passaram. |
+| EVAL-01 | #56 | Rubrica cega por fala e por fatia, inclusive para avaliar um trecho gravado. As notas acompanham a sessão. O painel reúne as campanhas escolhidas e exporta métricas, incluindo custo máximo por fatia. Dezessete testes Chromium passaram. |
 
 Para adiantar o trabalho durante o CI da WEB-02, AI-04, AI-03 e WEB-03 usaram o empilhamento
 da seção 4.2. A publicação de PR dependente esperou a integração da WEB-02 e a comparação das
