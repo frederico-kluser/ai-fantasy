@@ -47,8 +47,8 @@ export async function commandResult<Kind extends SceneResult["kind"]>(
 
 /** A copy of the current presentation for the archive header. */
 function displayOf(scene: SceneData): ScenePresentation {
-  const { cast, premise, transcript } = scene;
-  return { formatVersion: 1, cast: [...cast], premise, transcript: [...transcript] };
+  const { cast, premise, transcript, evaluation } = scene;
+  return { formatVersion: 1, cast: [...cast], premise, transcript: [...transcript], evaluation };
 }
 
 /** Reads the same checked log the site sends to the session routes. */
@@ -67,6 +67,7 @@ function sceneOf(opened: ManagedScene, location: SceneLocation): SceneData {
     cast: display.cast,
     premise: display.premise,
     transcript: display.transcript,
+    evaluation: display.evaluation,
   };
 }
 

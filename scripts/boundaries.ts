@@ -79,7 +79,12 @@ const AREAS: readonly Area[] = [
     name: "server",
     packageRoot: "apps/server/",
     sourceRoot: "apps/server/src/",
-    internal: ["@ai-fantasy/engine", "@ai-fantasy/ai", "@ai-fantasy/ai/openrouter"],
+    internal: [
+      "@ai-fantasy/engine",
+      "@ai-fantasy/engine/bench",
+      "@ai-fantasy/ai",
+      "@ai-fantasy/ai/openrouter",
+    ],
     builtins: true,
     openrouter: true,
     forbidden: ["react", "react-dom"],
