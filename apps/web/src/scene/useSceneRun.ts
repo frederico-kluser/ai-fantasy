@@ -24,6 +24,15 @@ function updated(scene: SceneData, update: SceneUpdate): SceneData {
   return { ...scene, view: update.view, transcript: [...scene.transcript, ...entries] };
 }
 
+function openedScene(
+  opened: SceneStart,
+  setup: SceneSetup,
+  review: SetupReview,
+  options?: SceneLaunchOptions,
+): SceneData {
+  return { ...opened, setup, premise: options?.premise, cast: review.characters, transcript: [] };
+}
+
 type RequestKind = "start" | "step";
 
 interface SceneFailure {
@@ -79,13 +88,7 @@ export function useSceneRun(engine: EngineClient) {
       "start",
       () => engine.startScene(setup, options),
       (value) => {
-        setScene({
-          ...value,
-          setup,
-          premise: options?.premise,
-          cast: review.characters,
-          transcript: [],
-        });
+        setScene(openedScene(value, setup, review, options));
       },
     );
     return opened !== null;
