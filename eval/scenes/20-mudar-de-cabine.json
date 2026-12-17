@@ -1,0 +1,286 @@
+{
+  "id": "20-mudar-de-cabine",
+  "setting": "spacecraft",
+  "title": "Mudar de cabine",
+  "premise": "Iara cruza o corredor da nave para conversar com Nilo. Lina está no meio do caminho.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Iara",
+            "role": "técnica de manutenção"
+          }
+        },
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Nilo",
+            "role": "piloto"
+          }
+        },
+        {
+          "archetype": "merchant",
+          "identity": {
+            "name": "Lina",
+            "role": "assistente da tripulação"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "colleagues",
+          "events": []
+        }
+      ]
+    },
+    "place": "vehicle",
+    "weather": "clear",
+    "startMinute": 780,
+    "positions": [
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 7,
+        "y": 2
+      },
+      {
+        "x": 4,
+        "y": 1
+      }
+    ],
+    "player": 0
+  },
+  "script": {
+    "inputs": [
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_ACT",
+        "act": {
+          "act": "MOVE",
+          "tone": "NEUTRAL",
+          "topic": {
+            "type": "NONE"
+          },
+          "intensity": 4000,
+          "targets": [],
+          "volume": "NORMAL",
+          "isFalse": false,
+          "destination": 26
+        }
+      },
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_ACT",
+        "act": {
+          "act": "STAY_SILENT",
+          "tone": "NEUTRAL",
+          "topic": {
+            "type": "NONE"
+          },
+          "intensity": 4000,
+          "targets": [],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      },
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_ACT",
+        "act": {
+          "act": "STAY_SILENT",
+          "tone": "NEUTRAL",
+          "topic": {
+            "type": "NONE"
+          },
+          "intensity": 4000,
+          "targets": [],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      },
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_ACT",
+        "act": {
+          "act": "STAY_SILENT",
+          "tone": "NEUTRAL",
+          "topic": {
+            "type": "NONE"
+          },
+          "intensity": 4000,
+          "targets": [],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      },
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_ACT",
+        "act": {
+          "act": "STAY_SILENT",
+          "tone": "NEUTRAL",
+          "topic": {
+            "type": "NONE"
+          },
+          "intensity": 4000,
+          "targets": [],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      },
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_ACT",
+        "act": {
+          "act": "STAY_SILENT",
+          "tone": "NEUTRAL",
+          "topic": {
+            "type": "NONE"
+          },
+          "intensity": 4000,
+          "targets": [],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      },
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_ACT",
+        "act": {
+          "act": "STAY_SILENT",
+          "tone": "NEUTRAL",
+          "topic": {
+            "type": "NONE"
+          },
+          "intensity": 4000,
+          "targets": [],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      },
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_LINE",
+        "line": "Nilo, como está o turno por aqui?",
+        "act": {
+          "act": "CHAT",
+          "tone": "WARM",
+          "topic": {
+            "type": "SMALL_TALK"
+          },
+          "intensity": 4000,
+          "targets": [1],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      }
+    ],
+    "autoSteps": 2
+  }
+}

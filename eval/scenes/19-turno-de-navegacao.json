@@ -1,0 +1,83 @@
+{
+  "id": "19-turno-de-navegacao",
+  "setting": "spacecraft",
+  "title": "Turno de navegação",
+  "premise": "Rita, Sol e Cid ocupam a ponte da nave durante a troca de turno. Eles conversam entre si.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "scholar",
+          "identity": {
+            "name": "Rita",
+            "role": "cientista de bordo"
+          }
+        },
+        {
+          "archetype": "authoritarian",
+          "identity": {
+            "name": "Sol",
+            "role": "capitã"
+          }
+        },
+        {
+          "archetype": "shy_observer",
+          "identity": {
+            "name": "Cid",
+            "role": "aprendiz de navegação"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "colleagues",
+          "events": [
+            {
+              "event": "kept_promise",
+              "author": 0
+            }
+          ]
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "archetype": "mentor_apprentice",
+          "events": [
+            {
+              "event": "taught_craft",
+              "author": 1
+            }
+          ]
+        }
+      ]
+    },
+    "place": "vehicle",
+    "weather": "clear",
+    "startMinute": 780,
+    "positions": [
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 1
+      }
+    ],
+    "player": null
+  },
+  "script": {
+    "inputs": [],
+    "autoSteps": 12
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "id": "06-mesmo-teto",
+  "setting": "kitchen",
+  "title": "O mesmo teto",
+  "premise": "A cozinha é o ponto de encontro da família. Iara e Nilo ficam na mesma casa durante os próximos três dias.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Iara",
+            "role": "amiga da família"
+          }
+        },
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Nilo",
+            "role": "anfitrião"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "old_friends",
+          "events": [
+            {
+              "event": "shared_secret",
+              "author": 0
+            }
+          ]
+        }
+      ]
+    },
+    "place": "home",
+    "weather": "clear",
+    "startMinute": 780,
+    "positions": [
+      {
+        "x": 3,
+        "y": 1
+      },
+      {
+        "x": 4,
+        "y": 1
+      }
+    ],
+    "player": 0
+  },
+  "script": {
+    "inputs": [
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "PLAYER_ACT",
+        "act": {
+          "act": "PRAISE",
+          "tone": "WARM",
+          "topic": {
+            "type": "PERSON",
+            "person": 1
+          },
+          "intensity": 4000,
+          "targets": [1],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      }
+    ],
+    "autoSteps": 0
+  },
+  "next": {
+    "gap": {
+      "hours": 72,
+      "together": [[0, 1]]
+    },
+    "setup": {
+      "place": "home",
+      "weather": "clear",
+      "startMinute": 780,
+      "player": 0,
+      "positions": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    },
+    "sceneSeed": 66,
+    "script": {
+      "inputs": [
+        {
+          "kind": "TAKE_TURN",
+          "characterId": 0
+        },
+        {
+          "kind": "PLAYER_ACT",
+          "act": {
+            "act": "TELL",
+            "tone": "NEUTRAL",
+            "topic": {
+              "type": "SECRET",
+              "fact": 0
+            },
+            "intensity": 4000,
+            "targets": [1],
+            "volume": "WHISPER",
+            "isFalse": false
+          }
+        }
+      ],
+      "autoSteps": 0
+    }
+  }
+}

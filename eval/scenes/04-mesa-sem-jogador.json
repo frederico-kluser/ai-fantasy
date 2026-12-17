@@ -1,0 +1,67 @@
+{
+  "id": "04-mesa-sem-jogador",
+  "setting": "tavern",
+  "title": "Mesa sem jogador",
+  "premise": "Iara, Nilo e Lina dividem a mesa enquanto o salão esvazia. A conversa corre entre eles.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Iara",
+            "role": "música viajante"
+          }
+        },
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Nilo",
+            "role": "guarda a caminho de casa"
+          }
+        },
+        {
+          "archetype": "merchant",
+          "identity": {
+            "name": "Lina",
+            "role": "dona da taverna"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "old_friends",
+          "events": []
+        }
+      ]
+    },
+    "place": "social_interior",
+    "weather": "clear",
+    "startMinute": 780,
+    "positions": [
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 1
+      }
+    ],
+    "player": null
+  },
+  "script": {
+    "inputs": [],
+    "autoSteps": 12
+  }
+}

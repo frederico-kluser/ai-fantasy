@@ -1,0 +1,103 @@
+{
+  "id": "12-escuta-na-trilha",
+  "setting": "forest",
+  "title": "Escuta na trilha",
+  "premise": "Ari ouve um ruído perto do acampamento à meia-noite. Bia está ao lado e Vera ouve da beira das barracas.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Ari",
+            "role": "quem acompanha a trilha"
+          }
+        },
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Bia",
+            "role": "guia do acampamento"
+          }
+        },
+        {
+          "archetype": "merchant",
+          "identity": {
+            "name": "Vera",
+            "role": "responsável pelos mantimentos"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "old_friends",
+          "events": []
+        }
+      ]
+    },
+    "place": "makeshift_shelter",
+    "weather": "clear",
+    "startMinute": 20,
+    "positions": [
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 5,
+        "y": 3
+      },
+      {
+        "x": 6,
+        "y": 3
+      }
+    ],
+    "player": 0,
+    "naturalTag": "forest"
+  },
+  "script": {
+    "inputs": [
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_LINE",
+        "line": "Bia, você ouviu o que fez esse barulho na trilha?",
+        "act": {
+          "act": "ASK",
+          "tone": "NEUTRAL",
+          "topic": {
+            "type": "PLACE",
+            "place": "forest"
+          },
+          "intensity": 4000,
+          "targets": [1],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      },
+      {
+        "kind": "SET_CONTROL",
+        "characterId": 0,
+        "mode": "AUTO"
+      }
+    ],
+    "autoSteps": 8
+  }
+}

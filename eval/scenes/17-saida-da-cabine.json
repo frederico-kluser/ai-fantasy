@@ -1,0 +1,57 @@
+{
+  "id": "17-saida-da-cabine",
+  "setting": "spacecraft",
+  "title": "Saída da cabine",
+  "premise": "Iara está à porta da cabine da nave. Nilo, no corredor logo ao lado, continua a conversa.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 21
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Iara",
+            "role": "técnica de manutenção"
+          },
+          "dayState": "needs_bathroom"
+        },
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Nilo",
+            "role": "piloto"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "old_friends",
+          "events": []
+        }
+      ]
+    },
+    "place": "vehicle",
+    "weather": "clear",
+    "startMinute": 780,
+    "positions": [
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 1
+      }
+    ],
+    "player": null
+  },
+  "script": {
+    "inputs": [],
+    "autoSteps": 34
+  }
+}

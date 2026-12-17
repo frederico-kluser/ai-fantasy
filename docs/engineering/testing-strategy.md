@@ -82,7 +82,9 @@ propriedades com fast-check (seed fixa no CI para reproduzir falhas):
   primeira é a cena de três (seeds 11 e 23) em 30 passos sem entradas. Para regravar depois de uma
   mudança de regra: `npx vitest run --project engine test/replay -u`, e o `ENGINE_VERSION` sobe
   (simulação §15).
-- As cenas douradas da [avaliação](<evaluation.md>) também têm sua transcrição simbólica aqui.
+- As 20 cenas da [avaliação](<evaluation.md>) usam configurações em `eval/scenes/` e transcrições
+  em `eval/golden/`. `npm run eval:fake` confere o ouro, as mecânicas e o replay do reencontro
+  pelo projeto `scripts` do Vitest. Veja os [roteiros e a regravação](<../../eval/README.md>).
 
 ## 7. Replay
 

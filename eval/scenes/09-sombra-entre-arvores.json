@@ -1,0 +1,71 @@
+{
+  "id": "09-sombra-entre-arvores",
+  "setting": "forest",
+  "title": "Sombra entre árvores",
+  "premise": "Bia está na trilha escura ao lado do acampamento. Seu pai Rui ainda está do outro lado da clareira.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Rui",
+            "role": "pai de Bia"
+          }
+        },
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Bia",
+            "role": "filha de Rui"
+          },
+          "association": {
+            "tag": "forest",
+            "kind": "FEAR"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "parent_child",
+          "events": [
+            {
+              "event": "nursed_when_sick",
+              "author": 0
+            }
+          ]
+        }
+      ]
+    },
+    "place": "wilderness",
+    "weather": "clear",
+    "startMinute": 0,
+    "positions": [
+      {
+        "x": 23,
+        "y": 11
+      },
+      {
+        "x": 10,
+        "y": 11
+      }
+    ],
+    "player": null,
+    "naturalTag": "forest"
+  },
+  "script": {
+    "inputs": [
+      {
+        "kind": "SET_DRAW_MODE",
+        "mode": "MOST_LIKELY"
+      }
+    ],
+    "autoSteps": 0
+  }
+}

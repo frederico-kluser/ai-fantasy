@@ -1,0 +1,71 @@
+{
+  "id": "10-meu-pai-esta-aqui",
+  "setting": "forest",
+  "title": "Meu pai está aqui",
+  "premise": "Bia está na mesma trilha à meia-noite. Rui já alcançou a filha e parou ao seu lado.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Rui",
+            "role": "pai de Bia"
+          }
+        },
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Bia",
+            "role": "filha de Rui"
+          },
+          "association": {
+            "tag": "forest",
+            "kind": "FEAR"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "parent_child",
+          "events": [
+            {
+              "event": "nursed_when_sick",
+              "author": 0
+            }
+          ]
+        }
+      ]
+    },
+    "place": "wilderness",
+    "weather": "clear",
+    "startMinute": 0,
+    "positions": [
+      {
+        "x": 11,
+        "y": 11
+      },
+      {
+        "x": 10,
+        "y": 11
+      }
+    ],
+    "player": null,
+    "naturalTag": "forest"
+  },
+  "script": {
+    "inputs": [
+      {
+        "kind": "SET_DRAW_MODE",
+        "mode": "MOST_LIKELY"
+      }
+    ],
+    "autoSteps": 0
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "08-promessa-quebrada",
+  "setting": "kitchen",
+  "title": "A promessa quebrada",
+  "premise": "Os irmãos Iara e Nilo estão na cozinha depois do almoço. Iara aproveita a pausa para pedir desculpas.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Iara",
+            "role": "amiga da família"
+          }
+        },
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Nilo",
+            "role": "anfitrião"
+          }
+        },
+        {
+          "archetype": "merchant",
+          "identity": {
+            "name": "Lina",
+            "role": "vizinha"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "siblings",
+          "events": [
+            {
+              "event": "broken_promise",
+              "author": 0
+            }
+          ]
+        }
+      ]
+    },
+    "place": "home",
+    "weather": "clear",
+    "startMinute": 780,
+    "positions": [
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 1
+      }
+    ],
+    "player": 0
+  },
+  "script": {
+    "inputs": [
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_LINE",
+        "line": "Nilo, eu quebrei minha promessa. Me desculpa.",
+        "act": {
+          "act": "APOLOGIZE",
+          "tone": "WARM",
+          "topic": {
+            "type": "EVENT",
+            "fact": 0
+          },
+          "intensity": 4000,
+          "targets": [1],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      },
+      {
+        "kind": "SET_CONTROL",
+        "characterId": 0,
+        "mode": "AUTO"
+      }
+    ],
+    "autoSteps": 7
+  }
+}
