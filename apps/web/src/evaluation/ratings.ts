@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 import type { TranscriptEntry } from "../scene/transcript.ts";
+import type { SceneData } from "../scene/useSceneRun.ts";
 
 const score = z.int().min(1).max(5);
 
@@ -60,5 +61,18 @@ export function inspectionLocked(
   const rated = new Set(ratings.lines.map(({ id }) => id));
   return (
     ratings.blind && (!ended || ratings.scene === null || spokenIds.some((id) => !rated.has(id)))
+  );
+}
+
+/** Whether this presentation is still under blind assessment. */
+export function awaitingRubric(scene: SceneData): boolean {
+  const { evaluation, transcript, view } = scene;
+  return (
+    evaluation !== undefined &&
+    inspectionLocked(
+      evaluation,
+      spokenLines(transcript).map(({ id }) => id),
+      view.ended !== null,
+    )
   );
 }

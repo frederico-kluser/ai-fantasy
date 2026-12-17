@@ -16,7 +16,7 @@ function shown(value: number | null, formatter = number): string {
   return value === null ? "—" : formatter.format(value);
 }
 
-function measures(totals: EvaluationTotals): readonly (readonly [string, string])[] {
+function rubricMeasures(totals: EvaluationTotals): readonly (readonly [string, string])[] {
   return [
     ["Fatias", shown(totals.slices)],
     ["Falas avaliadas", shown(totals.ratedLines)],
@@ -24,14 +24,19 @@ function measures(totals: EvaluationTotals): readonly (readonly [string, string]
     ["Parece gente", shown(totals.human)],
     ["Coerência", shown(totals.coherence, percentage)],
     ["Fatos inventados na rubrica", shown(totals.markedInventions)],
+    ["Interesse da cena", shown(totals.interest)],
+    ["Consequências da cena", shown(totals.consequences)],
+  ];
+}
+
+function technicalMeasures(totals: EvaluationTotals): readonly (readonly [string, string])[] {
+  return [
     ["Suspeitas na validação", shown(totals.flaggedFacts)],
     ["Leituras do SOM sem correção", shown(totals.somAccuracy, percentage)],
     ["Tempo de exibição p95 em ms", shown(totals.p95Ms)],
     ["Custo médio medido por fatia", shown(totals.averageUsd, dollars)],
     ["Custo total medido", shown(totals.totalUsd, dollars)],
     ["Chamadas sem custo informado", shown(totals.unknownCharges)],
-    ["Interesse da cena", shown(totals.interest)],
-    ["Consequências da cena", shown(totals.consequences)],
   ];
 }
 
@@ -50,23 +55,13 @@ function useBenchmark() {
   return { report, error, pending, measure };
 }
 
-/** The package B metrics for the selected slices and an independent engine benchmark. */
-export function MetricsPanel({ totals }: { readonly totals: EvaluationTotals }): JSX.Element {
+function TechnicalTools({ totals }: { readonly totals: EvaluationTotals }): JSX.Element {
   const { report, error, pending, measure } = useBenchmark();
   const exportData = encodeURIComponent(
     JSON.stringify({ formatVersion: 1, totals, benchmark: report }),
   );
   return (
-    <section aria-labelledby="metrics-heading">
-      <h3 id="metrics-heading">Métricas</h3>
-      <dl className="evaluation-metrics">
-        {measures(totals).map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+    <>
       <button type="button" onClick={() => void measure()} disabled={pending}>
         {pending ? "Medindo passo do motor…" : "Medir passo com 8 personagens"}
       </button>
@@ -83,6 +78,31 @@ export function MetricsPanel({ totals }: { readonly totals: EvaluationTotals }):
       >
         Exportar métricas
       </a>
+    </>
+  );
+}
+
+/** The package B metrics for the selected slices and an independent engine benchmark. */
+export function MetricsPanel({
+  totals,
+  showTechnical = true,
+}: {
+  readonly totals: EvaluationTotals;
+  readonly showTechnical?: boolean;
+}): JSX.Element {
+  const measures = [...rubricMeasures(totals), ...(showTechnical ? technicalMeasures(totals) : [])];
+  return (
+    <section aria-labelledby="metrics-heading">
+      <h3 id="metrics-heading">Métricas</h3>
+      <dl className="evaluation-metrics">
+        {measures.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {showTechnical ? <TechnicalTools totals={totals} /> : null}
     </section>
   );
 }

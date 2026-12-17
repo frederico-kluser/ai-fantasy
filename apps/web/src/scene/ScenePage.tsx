@@ -3,7 +3,7 @@ import { useState, type JSX } from "react";
 import { PRESETS } from "../engine/presets.ts";
 import type { Problem } from "../engine/protocol.ts";
 import type { SceneView } from "../engine/scene-protocol.ts";
-import { inspectionLocked, spokenLines } from "../evaluation/ratings.ts";
+import { awaitingRubric } from "../evaluation/ratings.ts";
 import { Inspector } from "../inspector/Inspector.tsx";
 import { useFocus } from "../playground/fields.tsx";
 import { nameIn } from "../playground/labels.ts";
@@ -69,14 +69,7 @@ interface ToolProps {
 }
 
 function InspectorToggle({ scene, run, panel, onPanel }: ToolProps): JSX.Element {
-  const { evaluation, transcript, view } = scene;
-  const locked =
-    evaluation !== undefined &&
-    inspectionLocked(
-      evaluation,
-      spokenLines(transcript).map(({ id }) => id),
-      view.ended !== null,
-    );
+  const locked = awaitingRubric(scene);
   const inspecting = panel === "inspect" && !locked;
   return (
     <>

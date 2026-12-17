@@ -75,12 +75,14 @@ interface Props {
   readonly onSaved: () => void;
 }
 
+type SaveStatus = "idle" | "saved" | "failed";
+
 function useRatingActions({ run, scene, onSaved }: Props) {
-  const [saved, setSaved] = useState(false);
+  const [status, setStatus] = useState<SaveStatus>("idle");
   const ratings = scene.evaluation ?? blankRatings();
   const update = (next: Evaluation) => {
     run.setEvaluation(next);
-    setSaved(false);
+    setStatus("idle");
   };
   const recordLine = (rating: LineRating) => {
     const lines = [...ratings.lines.filter(({ id }) => id !== rating.id), rating];
@@ -88,45 +90,60 @@ function useRatingActions({ run, scene, onSaved }: Props) {
   };
   const save = async () => {
     const stored = await run.sessions.save(scene.location.title);
-    setSaved(stored !== null);
+    setStatus(stored === null ? "failed" : "saved");
     if (stored !== null) onSaved();
   };
-  return { ratings, update, recordLine, save, saved };
+  return { ratings, update, recordLine, save, status };
+}
+
+function SaveFeedback({
+  status,
+  failure,
+}: {
+  readonly status: SaveStatus;
+  readonly failure: SceneRun["failure"];
+}): JSX.Element | null {
+  if (status === "saved") return <p role="status">Avaliação salva.</p>;
+  if (status === "idle") return null;
+  const problem = failure?.problems[0]?.message ?? "A avaliação não pôde ser gravada.";
+  return <p role="alert">Erro: {problem} — Solução: confira o servidor local e tente novamente.</p>;
 }
 
 /** The current notes and the blind-mode control, with a save action for the slice. */
 export function SceneRatings(props: Props): JSX.Element {
   const { run, scene } = props;
-  const { ratings, update, recordLine, save, saved } = useRatingActions(props);
+  const { ratings, update, recordLine, save, status } = useRatingActions(props);
   if (scene.lastStep !== null) return <p>Carregue a fatia em Sessões para registrar notas.</p>;
   return (
     <section aria-labelledby="rubric-heading">
       <h3 id="rubric-heading">Rubrica</h3>
-      <label className="lock">
-        <input
-          type="checkbox"
-          checked={ratings.blind}
-          onChange={(event) => {
-            update({ ...ratings, blind: event.currentTarget.checked });
-          }}
-        />
-        Modo cego
-      </label>
-      <Lines scene={scene} ratings={ratings} onRate={recordLine} />
-      {scene.view.ended === null ? (
-        <p>As notas da cena ficam disponíveis ao encerrar a fatia.</p>
-      ) : (
-        <SceneRubric
-          rating={ratings.scene}
-          onRate={(value) => {
-            update({ ...ratings, scene: value });
-          }}
-        />
-      )}
-      <button type="button" onClick={() => void save()} disabled={run.busy}>
-        Salvar avaliação
-      </button>
-      {saved ? <p role="status">Avaliação salva.</p> : null}
+      <fieldset className="rubric-controls" aria-labelledby="rubric-heading" disabled={run.busy}>
+        <label className="lock">
+          <input
+            type="checkbox"
+            checked={ratings.blind}
+            onChange={(event) => {
+              update({ ...ratings, blind: event.currentTarget.checked });
+            }}
+          />
+          Modo cego
+        </label>
+        <Lines scene={scene} ratings={ratings} onRate={recordLine} />
+        {scene.view.ended === null ? (
+          <p>As notas da cena ficam disponíveis ao encerrar a fatia.</p>
+        ) : (
+          <SceneRubric
+            rating={ratings.scene}
+            onRate={(value) => {
+              update({ ...ratings, scene: value });
+            }}
+          />
+        )}
+        <button type="button" onClick={() => void save()}>
+          Salvar avaliação
+        </button>
+      </fieldset>
+      <SaveFeedback status={status} failure={run.failure} />
     </section>
   );
 }

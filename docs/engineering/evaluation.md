@@ -58,8 +58,9 @@ mecânica não influencie a nota.
 
 As notas por fala são associadas ao id do fato na transcrição. As notas por cena e a opção de
 modo cego ficam na apresentação versionada da fatia. O modo cego espera as notas de toda fala
-exibida e as duas notas da cena. O arquivo exportado contém métricas agregadas, sem comentários,
-nomes de personagem ou texto da conversa.
+exibida e as duas notas da cena. Enquanto faltam notas, o painel mantém a telemetria e a
+exportação fechadas na fatia ativa e na campanha que a contém. O arquivo exportado contém
+métricas agregadas, sem comentários, nomes de personagem ou texto da conversa.
 
 ## 4. Cenas douradas
 

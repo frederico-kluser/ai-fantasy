@@ -473,3 +473,9 @@ input[aria-invalid="true"] {
   margin: 0;
   font-family: var(--font-mono);
 }
+
+.rubric-controls {
+  border: 0;
+  padding: 0;
+  margin-inline: 0;
+}

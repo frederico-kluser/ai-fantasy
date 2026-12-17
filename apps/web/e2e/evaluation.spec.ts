@@ -38,8 +38,34 @@ test("given a finished scene when recording ratings then the panel updates and t
 
   const metrics = page.getByRole("region", { name: "Métricas" });
   await expect(metrics.getByText("Soa natural").locator("..")).toContainText("5");
+  await expect(metrics.getByText("Suspeitas na validação")).toHaveCount(0);
+  await expect(metrics.getByRole("link", { name: "Exportar métricas" })).toHaveCount(0);
+  await page.route(
+    "**/api/sessions/campaigns/*/slices/*",
+    (route) =>
+      route.fulfill({
+        status: 409,
+        json: { error: { code: "SESSION_BUSY", message: "A fatia está em uso." } },
+      }),
+    { times: 1 },
+  );
   await page.getByRole("button", { name: "Salvar avaliação" }).click();
+  await expect(page.getByRole("alert")).toContainText("A fatia está em uso.");
+  const pending = Promise.withResolvers<undefined>();
+  await page.route("**/api/sessions/campaigns/*/slices/*", async (route) => {
+    await pending.promise;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Salvar avaliação" }).click();
+  await expect(page.getByRole("checkbox", { name: "Modo cego" }))
+    .toBeDisabled()
+    .finally(() => {
+      pending.resolve(undefined);
+    });
   await expect(page.getByText("Avaliação salva.")).toBeVisible();
+  await page.getByLabel("Conjunto de fatias").selectOption({ label: "Rodada de avaliação" });
+  await expect(metrics.getByText("Soa natural").locator("..")).toContainText("5");
+  await expect(metrics.getByText("Suspeitas na validação")).toHaveCount(0);
   await page.getByRole("link", { name: "Sessões" }).click();
   await page.reload();
   await page

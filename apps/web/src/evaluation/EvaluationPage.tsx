@@ -8,29 +8,34 @@ import { listCampaigns, type CampaignListing } from "../sessions/api.ts";
 import { archiveTelemetry, campaignTelemetry } from "./archive.ts";
 import { summarize, type SceneTelemetry } from "./metrics.ts";
 import { MetricsPanel } from "./MetricsPanel.tsx";
+import { awaitingRubric } from "./ratings.ts";
 import { SceneRatings } from "./SceneRatings.tsx";
 
 function useCurrent({ scene, busy, sessions: { readArchive } }: SceneRun) {
-  const [sample, setSample] = useState<Result<SceneTelemetry, string> | null>(null);
+  const [sample, setSample] = useState<{
+    readonly scene: SceneRun["scene"];
+    readonly result: Result<SceneTelemetry, string>;
+  } | null>(null);
   useEffect(() => {
     if (scene === null || busy) return;
     let current = true;
     void readArchive().then((archive) => {
       if (!current) return;
-      setSample(
-        archive.ok
+      setSample({
+        scene,
+        result: archive.ok
           ? archiveTelemetry(archive.value.text)
           : {
               ok: false,
               error: archive.error.problems[0]?.message ?? "A fatia não está disponível.",
             },
-      );
+      });
     });
     return () => {
       current = false;
     };
   }, [busy, readArchive, scene]);
-  return scene === null ? null : sample;
+  return sample?.scene === scene ? sample.result : null;
 }
 
 function useCampaigns(revision: number) {
@@ -86,6 +91,7 @@ function Results({
   const campaign = campaigns.find(({ id }) => id === selected);
   const group = useGroup(campaign);
   const observations = campaign === undefined ? sourceMetrics(current) : group;
+  const visible = showTelemetry(run.scene, campaign);
 
   return (
     <>
@@ -98,17 +104,25 @@ function Results({
       <Aggregate
         observations={observations}
         loading={campaign !== undefined && group === undefined}
+        showTechnical={visible}
       />
     </>
   );
 }
 
+function showTelemetry(scene: SceneRun["scene"], campaign: CampaignListing | undefined): boolean {
+  if (scene === null || !awaitingRubric(scene)) return true;
+  return campaign !== undefined && campaign.id !== scene.location.campaign;
+}
+
 function Aggregate({
   observations,
   loading,
+  showTechnical,
 }: {
   readonly observations: Result<SceneTelemetry[], string> | undefined;
   readonly loading: boolean;
+  readonly showTechnical: boolean;
 }): JSX.Element {
   if (loading) return <p role="status">Lendo fatias gravadas…</p>;
   if (observations?.ok === false) {
@@ -116,7 +130,9 @@ function Aggregate({
       <p role="alert">Erro: {observations.error} — Solução: confira as fatias e tente novamente.</p>
     );
   }
-  return <MetricsPanel totals={summarize(observations?.value ?? [])} />;
+  return (
+    <MetricsPanel totals={summarize(observations?.value ?? [])} showTechnical={showTechnical} />
+  );
 }
 
 function ScopeSelect({
