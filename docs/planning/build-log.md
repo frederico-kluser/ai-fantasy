@@ -215,3 +215,16 @@ As rodadas técnicas usaram os roteiros da EVAL-02 sobre a ponta local já testa
 [relatório da EVAL-03](<../evaluation/2026-12-17.md>) registra o Pro padrão, o Flash com
 instruções revisadas e o limiar de gasto usado. O benchmark com oito personagens manteve
 a PERF-01 condicional. Os registros reais foram preservados no armazenamento local.
+
+## 9. Modelos de D-35 e repetição da EVAL-03
+
+Em 2026-12-17, o maintainer escolheu o Gemini Decision 2 para o SOM e o DeepSeek V4.1 Flash
+1214 para a encenação. O servidor passou à rota estável de decisões, com aliases de chaves e
+validação da confiança nas respostas binárias. As perguntas de ato, tom, volume e tópico
+foram calibradas nos roteiros, e a leitura passou a receber a descrição do ambiente natural.
+
+A passagem calibrada das 20 cenas teve 11 de 12 leituras sem correção, p95 de 3,209 s e custo
+máximo de US$ 0,005950 por fatia. As 22 fatias calibradas foram reabertas no painel. As
+campanhas anteriores foram arquivadas com verificação de conteúdo para abrir a nova rodada
+em **Sessões**. A avaliação mantém a rubrica do maintainer e o teste cego pendentes.
+[Relatório da repetição](<../evaluation/2026-12-17.md#repetição-com-gemini-decision-2-e-deepseek-flash-1214>)
