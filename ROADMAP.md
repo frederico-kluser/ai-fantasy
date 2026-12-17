@@ -15,7 +15,7 @@
   gates de qualidade, CI em Node e o [ADR 0020](<docs/architecture/adr/0020-base-tools-and-libraries.md>)
   com as ferramentas de base.
 - **F2 — Núcleo determinístico: concluída** (CORE-01..05). **F3 — Motor social: em andamento**
-  (SOC-01..04 integradas; SOC-05 pronta no PR #46, sem merge). **F4:** SRV-01, WEB-01 e
+  (SOC-01..05 integradas). **F4:** SRV-01, WEB-01 e
   AI-01 integradas. **F5:** a parte de servidor da AI-02 está pronta no PR #45, sem merge.
 - **Rodada de construção por agentes (2026-11-23), pausada pelo maintainer** com 13 de 23
   tarefas integradas. O que foi feito, as decisões tomadas em nome do maintainer e **como
@@ -37,7 +37,7 @@
 | #39 | ✅ integrado | O CI isenta commits do Dependabot; versões maiores de `typescript` e `@types/node` ficam ignoradas |
 | #40 | ✅ integrado | As quatro atualizações do Dependabot (#30, #35, #36, #37) num PR só |
 | #32, #33 | fechados | TypeScript 7 (o typescript-eslint ainda não aceita) e `@types/node` 26 (o projeto roda no Node 24) |
-| #46 | aberto, CI verde | SOC-05: passo do motor, registro da sessão, replay exato, fork, transcrição de ouro e benchmark |
+| #46 | ✅ integrado | SOC-05: passo do motor, registro da sessão, replay exato, fork, transcrição de ouro e benchmark |
 | #45 | aberto, CI verde | AI-02, parte 1 (servidor): adaptador do SOM, rota `POST /api/som/player-line`, modo de teste e `npm run smoke:live` |
 
 Decisões do maintainer (texto completo em [decisões](<docs/planning/decisions.md>)):
@@ -168,7 +168,7 @@ uma tarefa atualiza esta tabela no próprio PR.
 | [SOC-02](<docs/planning/prompts/SOC-02.md>) | Sinais e percepção do momento | F3 | SOC-01 | ✅ concluída (#25) |
 | [SOC-03](<docs/planning/prompts/SOC-03.md>) | Consequências: avaliação emocional, pedidos e mentiras | F3 | SOC-02 | ✅ concluída (#27) |
 | [SOC-04](<docs/planning/prompts/SOC-04.md>) | Decisão e turnos | F3 | SOC-03 | ✅ concluída (#28) |
-| [SOC-05](<docs/planning/prompts/SOC-05.md>) | Passo do motor, sessão e replay | F3 | SOC-04 | 🚧 PR #46 aberto, CI verde |
+| [SOC-05](<docs/planning/prompts/SOC-05.md>) | Passo do motor, sessão e replay | F3 | SOC-04 | ✅ concluída (#46) |
 | [SOC-06](<docs/planning/prompts/SOC-06.md>) | Personalidade que muda e continuidade entre fatias | F3 | SOC-05 | ⏳ pendente |
 | [SRV-01](<docs/planning/prompts/SRV-01.md>) | Servidor local | F4 | FND-01 | ✅ concluída (#18) |
 | [WEB-01](<docs/planning/prompts/WEB-01.md>) | Site base e playground manual | F4 | FND-01, CORE-05 | ✅ concluída (#26) |
