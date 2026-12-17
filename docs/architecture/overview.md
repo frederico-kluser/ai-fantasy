@@ -370,7 +370,7 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
    `SETUP_REJECTED` e `WORKER_FAILED` (o motor lançou, ou a resposta saiu do protocolo, ou o
    worker caiu), e cada problema com `path` e `message` em português. O cliente
    (`engine/client.ts`) dá a cada pedido um id e uma promessa que **nunca rejeita**. O worker
-   (`engine/engine.worker.ts`) só liga `self` ao manipulador puro (`engine/handler.ts`); sem
+   (`engine/engine.worker.ts`) liga `self` ao manipulador (`engine/handler.ts`); sem
    `Worker` (testes de unidade), o mesmo manipulador responde no próprio processo. O worker mora
    em `apps/web`, então o motor continua sem efeitos colaterais (`sideEffects: false`).
 5. **Seeds:** o site sorteia a seed do elenco e a da cena com `crypto.getRandomValues` (nunca o

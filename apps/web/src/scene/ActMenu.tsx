@@ -118,7 +118,25 @@ function ExtraFields({
   return null;
 }
 
-function ToneAndVolume({
+function Intensity({ value, edit }: { readonly value: number; readonly edit: Edit }): JSX.Element {
+  return (
+    <label className="field">
+      Intensidade ({value}%)
+      <input
+        aria-label="Intensidade"
+        type="range"
+        min="0"
+        max="100"
+        value={value}
+        onChange={(event) => {
+          edit({ intensity: Number(event.target.value) });
+        }}
+      />
+    </label>
+  );
+}
+
+function MannerFields({
   draft,
   edit,
 }: {
@@ -143,18 +161,16 @@ function ToneAndVolume({
           edit({ volume });
         })}
       />
-      <label className="field">
-        Intensidade ({draft.intensity}%)
+      <Intensity value={draft.intensity} edit={edit} />
+      <label className="lock">
         <input
-          aria-label="Intensidade"
-          type="range"
-          min="0"
-          max="100"
-          value={draft.intensity}
+          type="checkbox"
+          checked={draft.isFalse}
           onChange={(event) => {
-            edit({ intensity: Number(event.target.value) });
+            edit({ isFalse: event.target.checked });
           }}
         />
+        Mentira
       </label>
     </>
   );
@@ -190,9 +206,10 @@ function SubjectFields({
   readonly edit: Edit;
 }): JSX.Element {
   const { target, topic, targets, topics } = choices;
+  const showTarget = targets.some(({ value }) => value !== "none");
   return (
     <>
-      {targets.length > 1 && topic?.replyTo === undefined ? (
+      {showTarget && topic?.replyTo === undefined ? (
         <SelectField
           label="Alvo"
           value={target?.value ?? ""}
@@ -267,17 +284,7 @@ export function ActMenu(props: Props): JSX.Element {
         />
         <SubjectFields choices={choices} edit={edit} />
         <ExtraFields draft={draft} grid={props.grid} edit={edit} />
-        <ToneAndVolume draft={draft} edit={edit} />
-        <label className="lock">
-          <input
-            type="checkbox"
-            checked={draft.isFalse}
-            onChange={(event) => {
-              edit({ isFalse: event.target.checked });
-            }}
-          />
-          Mentira
-        </label>
+        <MannerFields draft={draft} edit={edit} />
         <button type="submit" disabled={label === null}>
           Enviar ato
         </button>

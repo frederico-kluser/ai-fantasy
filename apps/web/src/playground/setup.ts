@@ -103,23 +103,19 @@ export function openingProblem(error: OpeningError): Problem {
   return { path: `positions.${String(error.character)}`, message };
 }
 
-/** Checks the shape and presets version of the setup before using it. */
+/** Checks the shape of the setup before using it. */
 export function readSceneSetup(raw: unknown): Result<SceneSetup, Problem[]> {
   const parsed = sceneSetupSchema.safeParse(raw);
-  if (!parsed.success) {
-    return err(problemsOf(parsed.error));
-  }
-  const setup = parsed.data;
-  if (setup.presetsVersion !== PRESETS_VERSION) {
-    const message = `A ficha usa os presets ${setup.presetsVersion}; o motor está nos ${PRESETS_VERSION}.`;
-    return err([{ path: "presetsVersion", message }]);
-  }
-  return ok(setup);
+  return parsed.success ? ok(parsed.data) : err(problemsOf(parsed.error));
 }
 
 /** Problems of the setup itself, once the size of the cast is known. */
 export function setupProblems(setup: SceneSetup, count: number): Problem[] {
   const problems: Problem[] = [];
+  if (setup.presetsVersion !== PRESETS_VERSION) {
+    const message = `A ficha usa os presets ${setup.presetsVersion}; o motor está nos ${PRESETS_VERSION}.`;
+    problems.push({ path: "presetsVersion", message });
+  }
   if (setup.player !== null && setup.player >= count) {
     problems.push({ path: "player", message: "O personagem do jogador não está no elenco." });
   }

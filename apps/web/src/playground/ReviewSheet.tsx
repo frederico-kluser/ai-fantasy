@@ -75,6 +75,32 @@ function Cast({ review }: { readonly review: SetupReview }): JSX.Element {
   );
 }
 
+function LaunchButton({
+  setup,
+  review,
+  launch,
+}: Pick<Props, "setup" | "review"> & { readonly launch: SceneLaunch }): JSX.Element {
+  return (
+    <>
+      {launch.problems.length > 0 ? (
+        <p className="problems" role="alert">
+          Erro: {launch.problems.map(({ message }) => message).join(" ")} — Solução: revise a ficha
+          e tente abrir a cena.
+        </p>
+      ) : null}
+      <button
+        type="button"
+        disabled={launch.busy}
+        onClick={() => {
+          launch.start(setup, review);
+        }}
+      >
+        Começar cena
+      </button>
+    </>
+  );
+}
+
 /** The review sheet of a valid setup. */
 export function ReviewSheet({ setup, review, onBack, launch }: Props): JSX.Element {
   const heading = useFocus<HTMLHeadingElement>(review, true);
@@ -94,23 +120,7 @@ export function ReviewSheet({ setup, review, onBack, launch }: Props): JSX.Eleme
         <summary>Configuração da cena (JSON)</summary>
         <pre>{JSON.stringify(setup, null, 2)}</pre>
       </details>
-      {launch !== undefined && launch.problems.length > 0 ? (
-        <p className="problems" role="alert">
-          Erro: {launch.problems.map(({ message }) => message).join(" ")} — Solução: revise a ficha
-          e tente abrir a cena.
-        </p>
-      ) : null}
-      {launch === undefined ? null : (
-        <button
-          type="button"
-          disabled={launch.busy}
-          onClick={() => {
-            launch.start(setup, review);
-          }}
-        >
-          Começar cena
-        </button>
-      )}
+      {launch === undefined ? null : <LaunchButton setup={setup} review={review} launch={launch} />}
       <button type="button" onClick={onBack} disabled={launch?.busy}>
         Voltar e editar
       </button>

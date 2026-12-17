@@ -33,25 +33,33 @@ function useSceneRequests() {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<SceneFailure | null>(null);
   // Opening a new session, autoplay and clicks all use the same lock.
-  const ask = useCallback(async <T>(kind: RequestKind, request: () => Promise<EngineAnswer<T>>) => {
-    if (inFlight.current) {
-      return null;
-    }
-    inFlight.current = true;
-    setBusy(true);
-    setFailure(null);
-    try {
-      const answer = await request();
-      if (!answer.ok) {
-        setFailure({ kind, problems: answer.error.problems });
+  const ask = useCallback(
+    async <T>(
+      kind: RequestKind,
+      request: () => Promise<EngineAnswer<T>>,
+      accept: (value: T) => void,
+    ) => {
+      if (inFlight.current) {
         return null;
       }
-      return answer.value;
-    } finally {
-      inFlight.current = false;
-      setBusy(false);
-    }
-  }, []);
+      inFlight.current = true;
+      setBusy(true);
+      setFailure(null);
+      try {
+        const answer = await request();
+        if (!answer.ok) {
+          setFailure({ kind, problems: answer.error.problems });
+          return null;
+        }
+        accept(answer.value);
+        return answer.value;
+      } finally {
+        inFlight.current = false;
+        setBusy(false);
+      }
+    },
+    [],
+  );
   return { ask, busy, failure };
 }
 
@@ -60,21 +68,25 @@ export function useSceneRun(engine: EngineClient) {
   const [scene, setScene] = useState<SceneData | null>(null);
   const { ask, busy, failure } = useSceneRequests();
   const start = async (setup: SceneSetup, review: SetupReview): Promise<boolean> => {
-    const opened = await ask("start", () => engine.startScene(setup));
-    if (opened === null) {
-      return false;
-    }
-    setScene({ ...opened, setup, cast: review.characters, transcript: [] });
-    return true;
+    const opened = await ask(
+      "start",
+      () => engine.startScene(setup),
+      (value) => {
+        setScene({ ...value, setup, cast: review.characters, transcript: [] });
+      },
+    );
+    return opened !== null;
   };
   const step = useCallback(
     async (input: EngineInput | null): Promise<SceneView | null> => {
-      const update = await ask("step", () => engine.stepScene(input));
-      if (update === null) {
-        return null;
-      }
-      setScene((current) => (current === null ? null : updated(current, update)));
-      return update.view;
+      const update = await ask(
+        "step",
+        () => engine.stepScene(input),
+        (value) => {
+          setScene((current) => (current === null ? null : updated(current, value)));
+        },
+      );
+      return update?.view ?? null;
     },
     [ask, engine],
   );

@@ -46,7 +46,13 @@ function usePlayback({ view, busy, step }: Props) {
       window.clearTimeout(timer);
     };
   }, [view, busy, playing, speed, step]);
-  return { speed, setSpeed, playing, setPlaying };
+  const play = () => {
+    setPlaying(true);
+  };
+  const pause = () => {
+    setPlaying(false);
+  };
+  return { speed, setSpeed, playing, play, pause };
 }
 
 interface PlayerProps {
@@ -87,7 +93,7 @@ function PlayerControls({ player, disabled, step, pause }: PlayerProps): JSX.Ele
 export function SceneControls({ view, busy, step }: Props): JSX.Element {
   const ended = view.ended !== null;
   const enabled = canAdvance(view, busy);
-  const { speed, setSpeed, playing, setPlaying } = usePlayback({ view, busy, step });
+  const { speed, setSpeed, playing, play, pause } = usePlayback({ view, busy, step });
   return (
     <div className="scene-controls">
       <fieldset>
@@ -101,34 +107,15 @@ export function SceneControls({ view, busy, step }: Props): JSX.Element {
         <button type="button" disabled={!enabled || playing} onClick={() => void step(null)}>
           Dar um passo
         </button>
-        <button
-          type="button"
-          disabled={!enabled || playing}
-          onClick={() => {
-            setPlaying(true);
-          }}
-        >
+        <button type="button" disabled={!enabled || playing} onClick={play}>
           Reproduzir automaticamente
         </button>
-        <button
-          type="button"
-          disabled={!playing}
-          onClick={() => {
-            setPlaying(false);
-          }}
-        >
+        <button type="button" disabled={!playing} onClick={pause}>
           Pausar
         </button>
       </fieldset>
       {view.player === null ? null : (
-        <PlayerControls
-          player={view.player}
-          disabled={busy || ended}
-          step={step}
-          pause={() => {
-            setPlaying(false);
-          }}
-        />
+        <PlayerControls player={view.player} disabled={busy || ended} step={step} pause={pause} />
       )}
     </div>
   );
