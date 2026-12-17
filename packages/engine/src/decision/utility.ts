@@ -178,16 +178,31 @@ export function repetitions(scene: DecisionScene, label: ActLabel): number {
  * see the module comment). An integer; it is no state and is not limited.
  */
 export function scoreCandidate(scene: DecisionScene, candidate: Candidate): number {
+  return Object.values(explainUtility(scene, candidate)).reduce((total, term) => total + term, 0);
+}
+
+/** Additive integer factors in one admissible candidate's utility. */
+export interface UtilityTerms {
+  readonly drives: number;
+  readonly emotion: number;
+  readonly trait: number;
+  readonly target: number;
+  readonly association: number;
+  readonly repeated: number;
+  readonly obligation: number;
+}
+
+/** Decomposes the exact score using the same references as candidate ranking. */
+export function explainUtility(scene: DecisionScene, candidate: Candidate): UtilityTerms {
   const { label } = candidate;
   const { author } = scene;
-  const context = satisfactionContext(scene, label);
-  return (
-    driveTerms(scene, label, context) +
-    emotionBias(author.emotions, label.act, label.tone) +
-    traitBias(author, label.act, label.tone, label.isFalse) +
-    targetBias(scene, label) +
-    associationBias(author, label.act, label.topic, otherIds(scene)) -
-    REPEAT_PENALTY * repetitions(scene, label) +
-    (candidate.answers ? OBLIGATION_BONUS : 0)
-  );
+  return {
+    drives: driveTerms(scene, label, satisfactionContext(scene, label)),
+    emotion: emotionBias(author.emotions, label.act, label.tone),
+    trait: traitBias(author, label.act, label.tone, label.isFalse),
+    target: targetBias(scene, label),
+    association: associationBias(author, label.act, label.topic, otherIds(scene)),
+    repeated: 0 - REPEAT_PENALTY * repetitions(scene, label),
+    obligation: candidate.answers ? OBLIGATION_BONUS : 0,
+  };
 }
