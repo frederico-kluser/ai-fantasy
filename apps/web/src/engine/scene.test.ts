@@ -3,6 +3,7 @@ import { toBp, toCharacterId } from "@ai-fantasy/engine";
 import { describe, expect, it } from "vitest";
 
 import { aSetup, errorOf, inProcessEngine, valueOf } from "../../test/support.ts";
+import { commandResult } from "../sessions/control.ts";
 
 const ANA = valueOf(toCharacterId(0));
 const ABSENT = valueOf(toCharacterId(7));
@@ -20,6 +21,13 @@ const GREETING = {
     isFalse: false,
   },
 } as const;
+const PREMISE = "Chove na taverna.";
+const NEIGHBORS = aSetup({
+  positions: [
+    { x: 1, y: 1 },
+    { x: 2, y: 1 },
+  ],
+});
 
 describe("scene in the engine worker", () => {
   it("given a confirmed setup when starting then the worker opens the same chosen cells", async () => {
@@ -136,6 +144,53 @@ describe("scene in the engine worker", () => {
     expect(update.staging).toMatchObject({
       spentUsd: 0.03,
       package: { premise: "Chove na taverna." },
+    });
+  });
+
+  it("given a staged recording when resuming then staging inherits the earlier lines, premise and charges", async () => {
+    const engine = inProcessEngine();
+    await engine.startScene(NEIGHBORS, { premise: PREMISE, systemOneCalls: [{ costUsd: 0.01 }] });
+    await engine.stepScene(TAKE_TURN);
+    const first = valueOf(await engine.stepScene(GREETING));
+    const request = textRenderRequestSchema.parse(first.staging);
+    const line = { fala: "Já te esperava, Bruno.", gesto: "Ana acena." };
+    valueOf(
+      await engine.recordText(request.conversationId, {
+        ...readyText(request, "BUDGET_EXCEEDED", true),
+        line,
+        costUsd: 0.02,
+        kind: "TEXT_RENDER",
+        package: request.package,
+        displayLatencyMs: 0,
+      }),
+    );
+    const display = {
+      formatVersion: 1 as const,
+      cast: [
+        { id: 0, name: "Ana" },
+        { id: 1, name: "Bruno" },
+      ],
+      premise: PREMISE,
+      transcript: [],
+    };
+    const { text } = valueOf(await commandResult(engine, { kind: "archive", display }, "archived"));
+
+    const { scene } = valueOf(
+      await commandResult(engine, { kind: "load", text, mode: "RESUME" }, "opened"),
+    );
+    await engine.stepScene(TAKE_TURN);
+    const next = valueOf(await engine.stepScene(GREETING));
+
+    expect({ notice: scene.budgetExceeded, request: next.staging }).toMatchObject({
+      notice: true,
+      request: {
+        spentUsd: 0.03,
+        package: {
+          premise: PREMISE,
+          speaker: { name: "Ana" },
+          recentLines: [{ name: "Ana", ...line }],
+        },
+      },
     });
   });
 });

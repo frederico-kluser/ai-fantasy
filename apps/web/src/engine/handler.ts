@@ -67,55 +67,58 @@ function failure(id: number | null, error: EngineFailure): EngineResponse {
   return { v: PROTOCOL_VERSION, id, ok: false, error };
 }
 
-function recordPresentation(
-  request: Extract<EngineRequest, { kind: "recordText" }>,
-  scene: SceneRunner,
-): EngineResponse {
-  const recorded = scene.recordText(request.conversationId, request.record);
-  return recorded.ok
-    ? {
-        v: PROTOCOL_VERSION,
-        id: request.id,
-        ok: true,
-        kind: request.kind,
-        recorded: recorded.value,
-      }
-    : failure(request.id, recorded.error);
+type SceneRequest = Extract<EngineRequest, { kind: "manageScene" | "startScene" | "stepScene" }>;
+
+function isSceneRequest(request: EngineRequest): request is SceneRequest {
+  return (
+    request.kind === "manageScene" || request.kind === "startScene" || request.kind === "stepScene"
+  );
+}
+
+function sceneAnswer(request: SceneRequest, scene: SceneRunner): EngineResponse {
+  const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
+  if (request.kind === "manageScene") {
+    const managed = scene.manage(request.command);
+    return managed.ok
+      ? { ...base, kind: request.kind, managed: managed.value }
+      : failure(request.id, managed.error);
+  }
+  if (request.kind === "startScene") {
+    const opened = scene.start(request.setup, request.options);
+    return opened.ok
+      ? { ...base, kind: request.kind, opened: opened.value }
+      : failure(request.id, opened.error);
+  }
+  const advanced = scene.step(request.input);
+  return advanced.ok
+    ? { ...base, kind: request.kind, update: advanced.value }
+    : failure(request.id, advanced.error);
 }
 
 function answer(presets: Presets, request: EngineRequest, scene: SceneRunner): EngineResponse {
-  const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
-  switch (request.kind) {
-    case "recordText":
-      return recordPresentation(request, scene);
-    case "startScene": {
-      const opened = scene.start(request.setup, request.options);
-      return opened.ok
-        ? { ...base, kind: request.kind, opened: opened.value }
-        : failure(request.id, opened.error);
-    }
-    case "stepScene": {
-      const advanced = scene.step(request.input);
-      return advanced.ok
-        ? { ...base, kind: request.kind, update: advanced.value }
-        : failure(request.id, advanced.error);
-    }
-    case "generateCast": {
-      const generated = generateCast(presets, request.input, request.seeds);
-      return generated.ok
-        ? { ...base, kind: request.kind, cast: castViewOf(generated.value.cast) }
-        : failure(request.id, {
-            code: "CAST_REJECTED",
-            problems: generated.error.map(castProblem),
-          });
-    }
-    case "checkSetup": {
-      const checked = checkSceneSetup(presets, request.setup);
-      return checked.ok
-        ? { ...base, kind: request.kind, review: checked.value }
-        : failure(request.id, { code: "SETUP_REJECTED", problems: checked.error });
-    }
+  if (isSceneRequest(request)) {
+    return sceneAnswer(request, scene);
   }
+  const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
+  if (request.kind === "recordText") {
+    const recorded = scene.recordText(request.conversationId, request.record);
+    return recorded.ok
+      ? { ...base, kind: request.kind, recorded: recorded.value }
+      : failure(request.id, recorded.error);
+  }
+  if (request.kind === "generateCast") {
+    const generated = generateCast(presets, request.input, request.seeds);
+    return generated.ok
+      ? { ...base, kind: "generateCast", cast: castViewOf(generated.value.cast) }
+      : failure(request.id, {
+          code: "CAST_REJECTED",
+          problems: generated.error.map(castProblem),
+        });
+  }
+  const checked = checkSceneSetup(presets, request.setup);
+  return checked.ok
+    ? { ...base, kind: "checkSetup", review: checked.value }
+    : failure(request.id, { code: "SETUP_REJECTED", problems: checked.error });
 }
 
 /**
