@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -5,9 +6,17 @@ import { join } from "node:path";
 import { expect, it, onTestFinished } from "vitest";
 
 import { buildSocialPlan } from "./social-plan.ts";
+import { runSocialPair } from "./social-run.ts";
 import { runSocialSchedule } from "./social-schedule.ts";
 
 const jobs = buildSocialPlan(1, 11);
+
+it("given a reunion pair when changing the interval then both sides share the original first slice", () => {
+  const job = jobs.find(({ family }) => family === "S02");
+  assert(job !== undefined, "expected the reunion pair");
+  const run = runSocialPair(job);
+  expect(run.a[0]).toEqual(run.b[0]);
+});
 
 it("given a fixed manifest when running pairs then every job produces one result", async () => {
   const directory = await mkdtemp(join(tmpdir(), "ai-fantasy-cohort-"));
