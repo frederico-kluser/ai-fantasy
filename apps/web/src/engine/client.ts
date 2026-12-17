@@ -4,6 +4,7 @@
  * `Result` — never a rejection. Answers are checked with the protocol schema;
  * one that breaks it fails its request, and a worker error fails them all.
  */
+import type { TextRenderRecord } from "@ai-fantasy/ai";
 import {
   err,
   ok,
@@ -27,6 +28,7 @@ import {
 } from "./protocol.ts";
 import type { SceneLaunchOptions } from "./scene-launch-options.ts";
 import type { SceneStart, SceneUpdate } from "./scene-protocol.ts";
+import type { SceneCommand, SceneResult } from "./session-protocol.ts";
 
 /** What the client needs of a worker: posting and listening (a `Worker` fits). */
 export interface EnginePort {
@@ -53,6 +55,10 @@ export interface EngineClient {
     input: EngineInput | null,
     reference?: PlayerLineReference,
   ): Promise<EngineAnswer<SceneUpdate>>;
+  /** Inspects, persists or replays a session in the worker. */
+  manageScene(command: SceneCommand): Promise<EngineAnswer<SceneResult>>;
+  /** Appends a staged presentation to the worker's session log. */
+  recordText(conversationId: string, record: TextRenderRecord): Promise<EngineAnswer<true>>;
 }
 
 type Settle = (response: EngineResponse) => void;
@@ -140,6 +146,14 @@ export function createEngineClient(port: EnginePort): EngineClient {
     stepScene: async (input, reference) =>
       valueOf(await ask({ kind: "stepScene", input, reference }), (response) =>
         "update" in response ? response.update : undefined,
+      ),
+    manageScene: async (command) =>
+      valueOf(await ask({ kind: "manageScene", command }), (response) =>
+        "managed" in response ? response.managed : undefined,
+      ),
+    recordText: async (conversationId, record) =>
+      valueOf(await ask({ kind: "recordText", conversationId, record }), (response) =>
+        "recorded" in response ? response.recorded : undefined,
       ),
   };
 }

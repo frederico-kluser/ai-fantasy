@@ -77,23 +77,47 @@ function answerPlayerLine(
     : failure(request.id, result.error);
 }
 
-function answer(
-  presets: Presets,
-  request: Exclude<EngineRequest, { kind: "recordPlayerLine" }>,
-  scene: SceneRunner,
-): EngineResponse {
+type SceneRequest = Extract<EngineRequest, { kind: "manageScene" | "startScene" | "stepScene" }>;
+
+function isSceneRequest(request: EngineRequest): request is SceneRequest {
+  return (
+    request.kind === "manageScene" || request.kind === "startScene" || request.kind === "stepScene"
+  );
+}
+
+function sceneAnswer(request: SceneRequest, scene: SceneRunner): EngineResponse {
   const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
+  if (request.kind === "manageScene") {
+    const managed = scene.manage(request.command);
+    return managed.ok
+      ? { ...base, kind: request.kind, managed: managed.value }
+      : failure(request.id, managed.error);
+  }
   if (request.kind === "startScene") {
     const opened = scene.start(request.setup, request.options);
     return opened.ok
       ? { ...base, kind: request.kind, opened: opened.value }
       : failure(request.id, opened.error);
   }
-  if (request.kind === "stepScene") {
-    const advanced = scene.step(request.input, request.reference);
-    return advanced.ok
-      ? { ...base, kind: request.kind, update: advanced.value }
-      : failure(request.id, advanced.error);
+  const advanced = scene.step(request.input, request.reference);
+  return advanced.ok
+    ? { ...base, kind: request.kind, update: advanced.value }
+    : failure(request.id, advanced.error);
+}
+
+function answer(presets: Presets, request: EngineRequest, scene: SceneRunner): EngineResponse {
+  if (request.kind === "recordPlayerLine") {
+    return answerPlayerLine(request, scene);
+  }
+  if (isSceneRequest(request)) {
+    return sceneAnswer(request, scene);
+  }
+  const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
+  if (request.kind === "recordText") {
+    const recorded = scene.recordText(request.conversationId, request.record);
+    return recorded.ok
+      ? { ...base, kind: request.kind, recorded: recorded.value }
+      : failure(request.id, recorded.error);
   }
   if (request.kind === "generateCast") {
     const generated = generateCast(presets, request.input, request.seeds);

@@ -15,8 +15,8 @@
   gates de qualidade, CI em Node e o [ADR 0020](<docs/architecture/adr/0020-base-tools-and-libraries.md>)
   com as ferramentas de base.
 - **F2 — Núcleo determinístico: concluída** (CORE-01..05). **F3 — Motor social: concluída**
-  (SOC-01..06). **F4:** SRV-01, WEB-01 e AI-01 integradas. **F5:** parte de servidor
-  da AI-02 integrada (#45), com a entrada livre no site prevista após a WEB-02.
+  (SOC-01..06). **F4 — Simulador jogável com falas prontas: concluída** (SRV-01, WEB-01..03,
+  AI-01). **F5:** encenação, premissa e servidor do SOM integrados. Falta a fala livre no site.
 - **Rodada de construção por agentes (2026-11-23), pausada pelo maintainer** com 12 de 23
   tarefas integradas. O que foi feito, as decisões tomadas em nome do maintainer e **como
   retomar** estão no [diário da construção](<docs/planning/build-log.md>).
@@ -175,10 +175,10 @@ uma tarefa atualiza esta tabela no próprio PR.
 | [SRV-01](<docs/planning/prompts/SRV-01.md>) | Servidor local | F4 | FND-01 | ✅ concluída (#18) |
 | [WEB-01](<docs/planning/prompts/WEB-01.md>) | Site base e playground manual | F4 | FND-01, CORE-05 | ✅ concluída (#26) |
 | [WEB-02](<docs/planning/prompts/WEB-02.md>) | Cena e controles (sem IA) | F4 | WEB-01, SOC-05, AI-01 | ✅ concluída (#51) |
-| [WEB-03](<docs/planning/prompts/WEB-03.md>) | Inspetor e sessões | F4 | WEB-02, SRV-01, SOC-06 | ⏳ pendente |
+| [WEB-03](<docs/planning/prompts/WEB-03.md>) | Inspetor e sessões | F4 | WEB-02, SRV-01, SOC-06 | ✅ concluída (#54) |
 | [AI-01](<docs/planning/prompts/AI-01.md>) | Portas de IA, perguntas do SOM e falas prontas | F4 | CORE-04 | ✅ concluída (#23) |
 | [AI-02](<docs/planning/prompts/AI-02.md>) | SOM via OpenRouter e fala livre do jogador | F5 | AI-01, SRV-01, WEB-02 | 🚧 parte 1 (servidor) integrada (#45), parte 2 (site) pendente |
-| [AI-03](<docs/planning/prompts/AI-03.md>) | Modelo de texto via OpenRouter e encenação | F5 | AI-01, SRV-01, WEB-02 | ⏳ pendente |
+| [AI-03](<docs/planning/prompts/AI-03.md>) | Modelo de texto via OpenRouter e encenação | F5 | AI-01, SRV-01, WEB-02 | ✅ concluída (#53) |
 | [AI-04](<docs/planning/prompts/AI-04.md>) | Playground por premissa | F5 | AI-02 (servidor), WEB-01, WEB-02 | ✅ concluída (#52) |
 | [EVAL-01](<docs/planning/prompts/EVAL-01.md>) | Avaliação no site e painel de métricas | F6 | WEB-03, AI-03 | ⏳ pendente |
 | [EVAL-02](<docs/planning/prompts/EVAL-02.md>) | Cenas douradas | F6 | EVAL-01, AI-04, SOC-06 | ⏳ pendente |

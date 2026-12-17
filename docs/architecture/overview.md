@@ -201,7 +201,7 @@ Contratos em [integração de IA](<ai-integration.md>).
 | --- | --- |
 | `POST /api/som/player-line` | lê a fala do jogador e devolve o ato provável com confiança |
 | `POST /api/som/premise` | mapeia premissa e linhas de personagem para presets |
-| `POST /api/text/render` | encena um pacote e devolve `{fala, gesto}` validado ou a fala pronta |
+| `POST /api/text/render` | encena um ato resolvido e devolve fala e gesto, origem, tentativas, custo e a marca de teto |
 | `GET /api/sessions/campaigns` | lista as campanhas gravadas e as fatias de cada uma |
 | `GET`, `PUT /api/sessions/campaigns/:campaignId` | lê e grava a campanha (`campaign.json`) |
 | `GET`, `PUT /api/sessions/campaigns/:campaignId/slices/:sliceId` | lê e grava uma fatia (JSONL) |
@@ -369,7 +369,7 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
    `#/sessions` e `#/evaluation`; um endereço desconhecido mostra "Página não encontrada". O
    roteador (`apps/web/src/app/routes.ts`) é uma tabela e um `useSyncExternalStore` sobre
    `hashchange`, de modo que o site construído funciona servido de qualquer pasta. A cena abre
-   pela ficha (§6.2); Sessões e Avaliação aguardam WEB-03 e EVAL-01.
+   pela ficha (§6.2). Sessões usa o servidor local (§6.3). A tela de avaliação chega na EVAL-01.
 2. **Estilo:** CSS puro com propriedades personalizadas, sem framework. O tema segue
    `prefers-color-scheme`; o seletor "Tema" (do sistema, claro, escuro) marca a raiz com
    `data-theme` e guarda a escolha em `localStorage` (`ai-fantasy.theme`). Todo acesso ao
@@ -443,6 +443,31 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
   id do fato; atos silenciosos deixam sua ação ou gesto. `CharacterLeft` registra a saída e o
   personagem sai da próxima vista da grade. Nomes, falas e gestos são dados de apresentação.
 
+### 6.3 Inspetor, replay e continuidade (WEB-03)
+
+- O inspetor consulta o ponto de decisão do worker quando aberto. Mostra o corpo, as
+  emoções, as vontades, os traços, os laços, a percepção e os mesmos escores que as regras de
+  turnos usam. A tabela registra o valor natural e o resultado aplicado de cada sorteio do
+  passo, indicando quando houve força ou modo mais provável. A leitura do SOM e o pacote de
+  encenação aparecem quando o registro da fatia os contém.
+- Aplicar `FORCE_DRAW` ou `SET_DRAW_MODE` envia a entrada para o motor. O motor
+  resolve a decisão e registra a entrada, respeitando a espera pelo jogador. Reabrir com novas
+  seeds salva a fatia atual. Na continuação, a seed do elenco acompanha a campanha.
+- Sessões usa `/api/sessions`. A campanha é criada antes da primeira fatia. O
+  worker serializa a sessão em JSONL com a apresentação versionada e entrega os bytes ao
+  servidor. As campanhas recebem ids próprios. Uma ramificação ganha o sufixo `-b-` seguido
+  de um identificador para preservar a origem. A transcrição visível pode sair em Markdown.
+- O worker valida a gravação pelo motor. “Carregar” reabre no último passo
+  conferido. “Reproduzir” abre no passo zero e avança conferindo o hash de cada entrada.
+  Voltar ou saltar usa `fork` no registro original. Ramificar salva um novo arquivo com o
+  prefixo até o passo escolhido, incluindo a apresentação correspondente.
+- No replay, as falas vêm da apresentação salva e dos registros de encenação. Ao voltar a
+  jogar, o worker recupera a premissa, o elenco, as falas anteriores e o custo até o passo aberto.
+- Ao continuar, o site primeiro salva a fatia atual. O usuário escolhe horas inteiras, grupos
+  que passaram o intervalo juntos e a abertura da próxima fatia. O worker aplica
+  `endSlice` e abre com `startSliceSession`. O elenco inteiro pode voltar mesmo que alguém
+  tenha saído na fatia anterior.
+
 ## 7. Fluxo de um turno
 
 1. O motor chega a um ponto de decisão. Se o sorteado é o jogador em `MANUAL`, devolve
@@ -454,7 +479,8 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 4. O site entrega `PLAYER_ACT` ao motor; o motor resolve o ato, avança os ticks e decide os
    próximos atos dos NPCs até precisar do jogador de novo.
 5. Para cada `RenderRequested`, o site pede a fala a `/api/text/render` e a mostra quando chega.
-   Enquanto isso, a cena espera.
+   O worker monta o pacote com o estado do falante no ponto de decisão. Enquanto a fala chega,
+   a cena espera. O worker registra a apresentação junto do fato e libera o próximo passo.
 6. Entradas, sorteios e chamadas das IAs entram no registro da sessão. A leitura do SOM fica
    associada à decisão aguardada e pode ser ligada ao ato que o motor aceitou.
 
@@ -482,7 +508,10 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 - **Linhas da fatia** (motor, `packages/engine/src/session/`, SOC-05), cada uma com `kind`:
   - `header`, a primeira: `formatVersion` (1), `engineVersion`, `presetsVersion`, o `setup` da cena
     (seeds incluídas), `worldHash` (o hash do mundo: presets, cena, privacidade, jogador, seed do
-    elenco, número da fatia e id inicial de fato) e `hash` (o do estado do tick 0);
+    elenco, número da fatia e id inicial de fato) e `hash` (o do estado do tick 0). A WEB-03
+    também pode incluir `presentation` com `formatVersion: 1`, identidade do elenco, premissa
+    e transcrição indexada por passo. O motor preserva a apresentação no formato e calcula os
+    hashes a partir do estado simbólico. O site valida os campos antes de exibir.
   - `draw` com `step` 0: os sorteios da criação da cena, logo depois do cabeçalho;
   - `step`: o passo `n` (1, 2, 3…), a entrada dele (ou `null`) e o hash do estado depois dele;
     seguem os `draw` e os `event` desse passo, na ordem em que aconteceram;
@@ -495,7 +524,8 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
   número.
 - **Campanha:** `endSlice` devolve `formatVersion: 1`, `castSeed`, `nextSlice`, `nextFact`,
   `characters` e `facts`. A continuidade carrega o elenco e suas escolhas simbólicas.
-  A apresentação pode ser guardada à parte. O servidor regrava o objeto recebido como JSON com
+  A WEB-03 guarda a apresentação na fatia e atualiza o campo `state` da campanha ao salvar
+  uma continuação. O servidor regrava o objeto recebido como JSON com
   2 espaços de indentação e `\n` no fim; os campos ficam como vieram.
 - **Cabeçalho de continuação:** `startSliceSession` registra o setup
   `{ kind: "CONTINUATION", campaign, slice, sceneSeed }`. O motor valida esses dados e refaz

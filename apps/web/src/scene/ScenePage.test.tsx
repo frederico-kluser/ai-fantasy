@@ -133,4 +133,19 @@ describe("live scene", () => {
       time: screen.getByText("Tempo simulado 00:00").textContent,
     }).toEqual({ tag: "Entendido como", time: "Tempo simulado 00:00" });
   });
+
+  it("given a running scene when opening the inspector then it shows the status layers of the first character", async () => {
+    const { engine, getReview } = openable();
+    render(<Screen engine={engine} review={await getReview()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Abrir inspetor" }));
+
+    const character = await screen.findByLabelText<HTMLSelectElement>("Personagem no inspetor");
+
+    expect([
+      character.value,
+      screen.getByText("Corpo").tagName,
+      screen.getByText("Laços").tagName,
+    ]).toStrictEqual(["0", "SUMMARY", "SUMMARY"]);
+  });
 });

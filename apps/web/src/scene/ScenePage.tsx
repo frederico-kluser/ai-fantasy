@@ -1,13 +1,17 @@
-import type { JSX } from "react";
+import { useState, type JSX } from "react";
 
 import { PRESETS } from "../engine/presets.ts";
 import type { Problem } from "../engine/protocol.ts";
 import type { SceneView } from "../engine/scene-protocol.ts";
+import { Inspector } from "../inspector/Inspector.tsx";
 import { useFocus } from "../playground/fields.tsx";
 import { nameIn } from "../playground/labels.ts";
+import { ContinuationForm } from "../sessions/ContinuationForm.tsx";
+import { ReplayControls } from "../sessions/ReplayControls.tsx";
+import { TranscriptDownload } from "../sessions/TranscriptDownload.tsx";
 import { ActMenu } from "./ActMenu.tsx";
-import { PlayerInput, SceneColumns } from "./player-input/PlayerInput.tsx";
 import { SceneControls } from "./SceneControls.tsx";
+import { PlayerInput, SceneColumns } from "./player-input/PlayerInput.tsx";
 import { elapsedAt, nameReader } from "./transcript.ts";
 import type { SceneData, SceneRun } from "./useSceneRun.ts";
 
@@ -31,6 +35,74 @@ function StepProblems({ problems }: { readonly problems: readonly Problem[] }): 
     <p className="problems" role="alert">
       Erro: {problems.map(({ message }) => message).join(" ")} — Solução: revise a entrada da cena.
     </p>
+  );
+}
+
+function Readout({ scene }: { readonly scene: SceneData }): JSX.Element {
+  const { view, setup } = scene;
+  return (
+    <>
+      <div className="scene-header">
+        <p>
+          {nameIn(PRESETS.places, setup.place)} · {nameIn(PRESETS.weathers, setup.weather)}
+        </p>
+        <p>Tempo simulado {elapsedAt(view.tick)}</p>
+      </div>
+      <div className="scene-position">
+        <span>Fatia {scene.location.slice}</span>
+        <span>Passo {view.steps}</span>
+        <code aria-label="Hash do estado">{view.hash}</code>
+      </div>
+    </>
+  );
+}
+
+type Panel = "inspect" | "continue" | null;
+
+interface ToolProps {
+  readonly scene: SceneData;
+  readonly run: SceneRun;
+  readonly panel: Panel;
+  readonly onPanel: (panel: Panel) => void;
+}
+
+function SceneTools({ scene, run, panel, onPanel }: ToolProps): JSX.Element {
+  const inspecting = panel === "inspect";
+  return (
+    <div className="scene-tools">
+      <button
+        type="button"
+        aria-expanded={inspecting}
+        onClick={() => {
+          onPanel(inspecting ? null : "inspect");
+        }}
+      >
+        {inspecting ? "Fechar inspetor" : "Abrir inspetor"}
+      </button>
+      {scene.lastStep === null ? (
+        <button
+          type="button"
+          disabled={run.busy}
+          aria-expanded={panel === "continue"}
+          onClick={() => {
+            onPanel(panel === "continue" ? null : "continue");
+          }}
+        >
+          Continuar campanha
+        </button>
+      ) : null}
+      <TranscriptDownload lines={scene.transcript} />
+      {inspecting ? <Inspector scene={scene} run={run} /> : null}
+      {panel === "continue" ? (
+        <ContinuationForm
+          scene={scene}
+          run={run}
+          onOpened={() => {
+            onPanel(null);
+          }}
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -61,7 +133,7 @@ function SceneBody({
   return (
     <>
       <SceneColumns scene={scene} nameOf={nameOf} />
-      {menu === null ? null : (
+      {menu === null || scene.lastStep !== null ? null : (
         <ActMenu
           view={view}
           menu={menu}
@@ -82,29 +154,40 @@ function LiveScene({
   readonly scene: SceneData;
   readonly run: SceneRun;
 }): JSX.Element {
-  const { view, setup } = scene;
+  const [panel, setPanel] = useState<Panel>(null);
+  const { view } = scene;
   return (
     <>
-      <div className="scene-header">
-        <p>
-          {nameIn(PRESETS.places, setup.place)} · {nameIn(PRESETS.weathers, setup.weather)}
-        </p>
-        <p>Tempo simulado {elapsedAt(view.tick)}</p>
-      </div>
-      <SceneControls view={view} busy={run.busy} step={run.step} />
-      <p className="scene-status" role="status">
-        {statusOf(view, run.busy)}
-      </p>
-      {run.failure?.kind === "step" ? <StepProblems problems={run.failure.problems} /> : null}
+      <Readout scene={scene} />
+      {scene.lastStep === null ? (
+        <SceneControls key={panel ?? "live"} view={view} busy={run.busy} step={run.step} />
+      ) : (
+        <ReplayControls step={view.steps} last={scene.lastStep} run={run} />
+      )}
+      <SceneStatus scene={scene} run={run} />
+      {run.failure === null ? null : <StepProblems problems={run.failure.problems} />}
       <SceneBody scene={scene} run={run} />
+      <SceneTools scene={scene} run={run} panel={panel} onPanel={setPanel} />
     </>
+  );
+}
+
+function SceneStatus({ scene, run }: { readonly scene: SceneData; readonly run: SceneRun }) {
+  return (
+    <p className="scene-status" role="status">
+      {run.speaking === null ? statusOf(scene.view, run.busy) : `${run.speaking} vai falar…`}
+      {scene.budgetExceeded
+        ? " A conversa atingiu o teto de custo. As próximas falas serão prontas."
+        : ""}
+    </p>
   );
 }
 
 /** The scene opened from the playground and its live controls. */
 export function ScenePage({ run }: { readonly run: SceneRun }): JSX.Element {
   const { scene } = run;
-  const heading = useFocus<HTMLHeadingElement>(scene?.setup, scene !== null);
+  const location = scene === null ? null : `${scene.location.campaign}/${scene.location.slice}`;
+  const heading = useFocus<HTMLHeadingElement>(location, scene !== null);
   return (
     <section aria-labelledby="scene-heading">
       <h2 id="scene-heading" tabIndex={-1} ref={heading}>
@@ -115,7 +198,7 @@ export function ScenePage({ run }: { readonly run: SceneRun }): JSX.Element {
           Monte uma ficha no <a href="#/playground">playground</a> e comece a cena.
         </p>
       ) : (
-        <LiveScene scene={scene} run={run} />
+        <LiveScene key={location} scene={scene} run={run} />
       )}
     </section>
   );

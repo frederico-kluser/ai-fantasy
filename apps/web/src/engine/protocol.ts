@@ -4,6 +4,7 @@
  * same `id` and is either a value or a failure, never an exception. Both sides
  * check what they receive with these schemas (ADR 0021).
  */
+import { textRenderRecordSchema } from "@ai-fantasy/ai";
 import {
   APTITUDE_IDS,
   ASSOCIATION_TAG_IDS,
@@ -19,6 +20,7 @@ import { z } from "zod";
 import { playerLineReferenceSchema, recordPlayerLineSchema } from "./player-line-protocol.ts";
 import { sceneLaunchOptionsSchema } from "./scene-launch-options.ts";
 import { sceneStartSchema, sceneUpdateSchema } from "./scene-protocol.ts";
+import { sceneCommandSchema, sceneResultSchema } from "./session-protocol.ts";
 
 /** Version of the protocol: a request of another version is refused. */
 export const PROTOCOL_VERSION = 1;
@@ -65,15 +67,30 @@ export const engineRequestSchema = z.discriminatedUnion("kind", [
     input: engineInputSchema.nullable(),
     reference: playerLineReferenceSchema.optional(),
   }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    kind: z.literal("manageScene"),
+    command: sceneCommandSchema,
+  }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    kind: z.literal("recordText"),
+    conversationId: z.string(),
+    record: textRenderRecordSchema,
+  }),
 ]);
 
 /** A request to the engine worker. */
 export type EngineRequest = z.infer<typeof engineRequestSchema>;
 
+type RawRequest = z.input<typeof engineRequestSchema>;
+
 /** What the site can ask the worker: a request without its envelope. */
 export type EngineAsk = {
-  [Kind in EngineRequest["kind"]]: Omit<Extract<EngineRequest, { kind: Kind }>, "v" | "id">;
-}[EngineRequest["kind"]];
+  [Kind in RawRequest["kind"]]: Omit<Extract<RawRequest, { kind: Kind }>, "v" | "id">;
+}[RawRequest["kind"]];
 
 const tagAssociation = z.strictObject({
   subject: z.strictObject({ kind: z.literal("TAG"), tag: z.enum(ASSOCIATION_TAG_IDS) }),
@@ -179,6 +196,8 @@ export const FAILURE_CODES = [
   "SETUP_REJECTED",
   "STEP_REJECTED",
   "PLAYER_INPUT_STALE",
+  "SESSION_REJECTED",
+  "PRESENTATION_REJECTED",
   "WORKER_FAILED",
 ] as const;
 
@@ -227,6 +246,20 @@ export const engineResponseSchema = z.union([
     ok: z.literal(true),
     kind: z.literal("recordPlayerLine"),
     reference: playerLineReferenceSchema,
+  }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    ok: z.literal(true),
+    kind: z.literal("manageScene"),
+    managed: sceneResultSchema,
+  }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    ok: z.literal(true),
+    kind: z.literal("recordText"),
+    recorded: z.literal(true),
   }),
   z.strictObject({
     v: version,

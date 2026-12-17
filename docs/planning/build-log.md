@@ -198,3 +198,9 @@ bases CoALA.
 | SOC-06 | #50 | Tendências, cristalização e continuidade, incluindo personagens que saíram. O replay abre a segunda fatia pelo cabeçalho de continuidade. Regras do motor em `0.2.0` e ouro regravado. O benchmark com oito personagens teve média de 9,08 ms e p95 de 14,04 ms no Windows. |
 | WEB-02 | #51 | Cena da ficha com grade, transcrição e controles. A espera pelo jogador pausa o automático. O menu e as falas prontas funcionam sem chave. Oito fluxos Chromium passaram. |
 | AI-04 | #52 | O SOM sugere presets a partir da premissa e a pessoa revisa a ficha antes de começar. As chamadas são registradas no passo zero. O E2E passou da premissa à cena e o teste ao vivo retornou uma ficha de dois personagens em três chamadas. |
+| AI-03 | #53 | A cena espera o modelo encenar o ato resolvido. O registro guarda apresentação, pacote, tentativas e custos, com fala pronta quando necessário. Na comparação, Pro e Flash passaram nos dois pacotes. O LFM3 atingiu o limite de saída nos dois. O Pro continua como padrão. |
+| WEB-03 | #54 | Inspetor com sorteios forçados, persistência, replay, ramificação e continuação entre fatias. A apresentação versionada acompanha a sessão. O replay preservou hash e falas sem nova chamada ao modelo. |
+
+Para adiantar o trabalho durante o CI da WEB-02, AI-04, AI-03 e WEB-03 usaram o empilhamento
+da seção 4.2. A publicação de PR dependente esperou a integração da WEB-02 e a comparação das
+árvores do HEAD com o squash.

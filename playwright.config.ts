@@ -1,3 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -7,6 +11,7 @@ import { defineConfig, devices } from "@playwright/test";
 const E2E_PORT = Number(process.env["E2E_PORT"] ?? "4319");
 const E2E_ORIGIN = `http://127.0.0.1:${String(E2E_PORT)}`;
 const isCi = process.env["CI"] !== undefined;
+const sessionTestDir = join(tmpdir(), `ai-fantasy-e2e-${randomUUID()}`);
 
 /**
  * Playwright: Chromium only, against the built site served by the local server on
@@ -29,8 +34,13 @@ export default defineConfig({
     url: `${E2E_ORIGIN}/api/health`,
     // The test mode answers the AI routes with the fakes, and an empty key counts as absent: the
     // E2E never uses the network or a real OpenRouter key (testing-strategy §9 and §10).
-    env: { PORT: String(E2E_PORT), OPENROUTER_API_KEY: "", AI_MODE: "fake" },
-    reuseExistingServer: !isCi,
+    env: {
+      PORT: String(E2E_PORT),
+      OPENROUTER_API_KEY: "",
+      AI_MODE: "fake",
+      DATA_DIR: sessionTestDir,
+    },
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });
