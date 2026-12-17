@@ -966,8 +966,14 @@ Em cada **ponto de decisão** (fim de um ato ou de um tick de silêncio), na ord
   | `SEEN` | 3000 |
   | `TOLD` (alguém contou) | `mulBp(fidelidade da cópia de quem contou, 8000)` |
 
+- **Detalhe e fonte.** `DIRECT` pode sustentar uma afirmação sobre o fato. `FRAGMENT` e `SEEN`
+  registram a ocorrência e os participantes percebidos. O tópico e os ofensores ficam
+  indisponíveis para o personagem. Acusações e relatos exigem uma cópia `DIRECT` ou `TOLD`.
 - **`TOLD`:** quando um `TELL` tem como tópico um fato (`EVENT`, `SECRET` ou `RUMOR`), cada
-  ouvinte `DIRECT` que não tem cópia desse fato ganha uma cópia `TOLD`. Se o `TELL` for mentira e
+  ouvinte `DIRECT` sem uma cópia detalhada pode receber os detalhes transmitidos em uma cópia
+  `TOLD`. Ela conserva o id do episódio como raiz técnica e guarda apenas o informante imediato
+  em `reportedBy`. Uma testemunha direta conserva sua própria cópia ao ouvir o relato de volta.
+  Se o `TELL` for mentira e
   o ouvinte acreditar, a cópia guarda a **versão falsa**: o mesmo fato com outro ofensor
   (ninguém, ou a pessoa culpada pela mentira; [atos de conversa](<dialogue-acts.md>), seção 5),
   marcada no estado e invisível para o personagem. Recontada, a falsidade se espalha.
@@ -1005,8 +1011,9 @@ Em cada **ponto de decisão** (fim de um ato ou de um tick de silêncio), na ord
   fato não tem ofensores nem faixa, e a importância de cada cópia é a sem deltas: 3000 para quem
   está no fato (o autor, um alvo — no `GROUP`, quem ouviu `DIRECT` — ou a pessoa do tópico; num
   fato de história, A e B) e 0 para os demais. Um fato de ato nunca é segredo.
-- **Ninguém cita o que não sabe:** o pacote enviado ao modelo de texto só leva fatos de que o
-  falante tem cópia (ver [integração de IA](<ai-integration.md>)).
+- **Seleção para o evento.** A cópia detalhada do fato em discussão tem prioridade entre as
+  12 vagas. As demais vagas seguem importância e recência. Dar prioridade a uma referência antiga
+  pode deslocar a última cópia da seleção. As cópias do falante permanecem no estado.
 
 ## 13. Personalidade que muda
 

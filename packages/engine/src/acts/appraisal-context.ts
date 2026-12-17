@@ -13,7 +13,7 @@ import { canonicalize } from "../session/canonical.ts";
 import { effectiveTrait } from "../character/traits.ts";
 import type { Bp } from "../domain/bp.ts";
 import { compareIds, type CharacterId } from "../domain/ids.ts";
-import type { FactCopy } from "../memory/copy.ts";
+import { hasFactDetails, type FactCopy } from "../memory/copy.ts";
 import type { Fact } from "../memory/fact.ts";
 import type { ToneId } from "../presets/tones.ts";
 import type { AnswerView, RowContext } from "./effect-terms.ts";
@@ -181,7 +181,7 @@ function factView(input: ContextInput) {
 export function rowContext(input: ContextInput): RowContext {
   const { label, reader, subject, believers } = input;
   const view = factView(input);
-  const known = reader.memories.some((copy) => copy.fact === view?.fact.id);
+  const known = reader.memories.some((copy) => copy.fact === view?.fact.id && hasFactDetails(copy));
   const holds = believers === null || believers.includes(reader.id);
   return {
     tone: input.tone,

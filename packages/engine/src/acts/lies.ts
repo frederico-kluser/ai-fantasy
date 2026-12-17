@@ -15,6 +15,7 @@ import { BOND_DELTA_CAP } from "../domain/constants.ts";
 import { compareIds, type CharacterId, type FactId } from "../domain/ids.ts";
 import { clampInt, div } from "../domain/math.ts";
 import type { ActId } from "../presets/acts.ts";
+import { hasFactDetails } from "../memory/copy.ts";
 import type { Drawer } from "../rng/drawer.ts";
 import type { SignalPerceived } from "../signals/perceive.ts";
 import { sincerityOf } from "./appraisal-context.ts";
@@ -97,7 +98,7 @@ function settle(drawer: Drawer, input: FactLieInput, hearer: CharacterState): Li
   const { author } = input;
   const listener = hearer.id;
   const copy = hearer.memories.find((held) => held.fact === input.fact);
-  if (copy === undefined) {
+  if (copy === undefined || !hasFactDetails(copy)) {
     const trust = bondToward(hearer.bonds, author.id).axes.trust;
     const chance = beliefChance(trust, sincerityOf(hearer, author.id));
     const believed = drawer.drawChance("resolution", chance, "LIE_BELIEF", listener);
@@ -116,7 +117,8 @@ function settle(drawer: Drawer, input: FactLieInput, hearer: CharacterState): Li
  * (dialogue-acts §5): detection (`LIE_DETECT`, stream `perception`) for a true
  * copy with fidelity ≥ 5000; nothing for another copy; belief (`LIE_BELIEF`,
  * stream `resolution`) for a hearer without a copy, with chance
- * `clamp((trust + perceivedSincerity) / 2, 500, 9500)` toward the liar. Each
+ * `clamp((trust + perceivedSincerity) / 2, 500, 9500)` toward the liar. Partial
+ * copies also use the belief path. Each
  * draw has the hearer as target.
  */
 export function drawLieOutcomes(drawer: Drawer, input: FactLieInput): LieOutcome[] {

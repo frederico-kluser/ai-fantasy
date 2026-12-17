@@ -53,8 +53,13 @@ const memory = z
     peakFidelity: bpSchema,
     importance: bpSchema.refine((value) => value >= MEMORY_IMPORTANCE),
     falseOffenders: z.array(characterIdSchema).nullable(),
+    reportedBy: characterIdSchema.optional(),
   })
-  .refine((copy) => copy.fidelity <= copy.peakFidelity);
+  .refine((copy) => copy.fidelity <= copy.peakFidelity)
+  .refine((copy) => copy.perspective === "TOLD" || copy.reportedBy === undefined)
+  .transform(({ reportedBy, ...copy }) =>
+    reportedBy === undefined ? copy : { ...copy, reportedBy },
+  );
 
 function increasing(values: readonly number[]): boolean {
   return values.every((value, index) => value > (values[index - 1] ?? -1));

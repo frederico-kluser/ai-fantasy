@@ -1,4 +1,4 @@
-{"slice":0,"kind":"header","engineVersion":"0.2.0","presetsVersion":"0.1.0","worldHash":"19b934ac8729bf6c","hash":"1e91a9c17fa031d1"}
+{"slice":0,"kind":"header","engineVersion":"0.3.0","presetsVersion":"0.1.0","worldHash":"19b934ac8729bf6c","hash":"1e91a9c17fa031d1"}
 {"slice":0,"kind":"step","step":1,"input":{"kind":"SET_DRAW_MODE","mode":"MOST_LIKELY"},"hash":"bc77ee71a97a3976"}
 {"slice":0,"kind":"draw","step":1,"draw":{"seq":106,"tick":0,"stream":"turn","kind":"WEIGHTED","purpose":"TURN_ACTOR","bound":10621,"value":468,"outcome":1,"mode":"MOST_LIKELY"}}
 {"slice":0,"kind":"draw","step":1,"draw":{"seq":107,"tick":0,"stream":"choice","kind":"WEIGHTED","purpose":"ACT_CHOICE","bound":4249,"value":1541,"outcome":0,"target":1,"mode":"MOST_LIKELY"}}

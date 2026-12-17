@@ -6,7 +6,7 @@
  */
 import type { CharacterState } from "../character/state.ts";
 import type { CharacterId } from "../domain/ids.ts";
-import type { FactCopy } from "../memory/copy.ts";
+import { hasFactDetails, type FactCopy } from "../memory/copy.ts";
 import type { ActFact, Fact } from "../memory/fact.ts";
 
 /**
@@ -45,7 +45,7 @@ export function lastActTo(
 
 /** The offenders of a fact by a character's copy: the false version when it has one (dialogue-acts §4). */
 export function offendersByCopy(copy: FactCopy, fact: Fact): readonly CharacterId[] {
-  return copy.falseOffenders ?? fact.offenders;
+  return hasFactDetails(copy) ? (copy.falseOffenders ?? fact.offenders) : [];
 }
 
 /** A fact with the copy a character holds of it. */

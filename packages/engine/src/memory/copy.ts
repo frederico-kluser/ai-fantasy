@@ -18,12 +18,18 @@ export type Perspective = "DIRECT" | "FRAGMENT" | "SEEN" | "TOLD";
  */
 export type CopySource =
   | { readonly perspective: Exclude<Perspective, "TOLD"> }
-  | { readonly perspective: "TOLD"; readonly tellerFidelity: Bp };
+  | {
+      readonly perspective: "TOLD";
+      readonly tellerFidelity: Bp;
+      readonly reportedBy?: CharacterId;
+    };
 
 /** A character's copy of a fact (simulation-model §12). */
 export interface FactCopy {
   readonly fact: FactId;
   readonly perspective: Perspective;
+  /** Immediate source the hearer can name. The fact id stays the original episode. */
+  readonly reportedBy?: CharacterId;
   /** How faithful the copy is now. */
   readonly fidelity: Bp;
   /** The highest fidelity the copy ever had: retelling the fact brings it back. */
@@ -76,11 +82,19 @@ export function createCopy(
   return {
     fact,
     perspective: source.perspective,
+    ...(source.perspective === "TOLD" && source.reportedBy !== undefined
+      ? { reportedBy: source.reportedBy }
+      : {}),
     fidelity,
     peakFidelity: fidelity,
     importance,
     falseOffenders,
   };
+}
+
+/** Whether the copy supports a claim about the episode's details. A report can be mistaken. */
+export function hasFactDetails(copy: FactCopy | undefined): boolean {
+  return copy?.perspective === "DIRECT" || copy?.perspective === "TOLD";
 }
 
 /**

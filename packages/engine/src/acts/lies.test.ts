@@ -84,6 +84,16 @@ describe("factLie (dialogue-acts §5)", () => {
 });
 
 describe("drawLieOutcomes (dialogue-acts §5)", () => {
+  it("given a fragment at 5000 fidelity when a report arrives then its details still require belief", () => {
+    const fragment = createCopy(FACT, { perspective: "FRAGMENT" }, toBp(3000));
+    const drawer = aDrawer([forcing("LIE_BELIEF", 1, 2)]);
+    const hearer = aCharacter(2, 0, { memories: [fragment] });
+
+    expect(drawLieOutcomes(drawer, { author, fact: FACT, hearers: [hearer] })).toEqual([
+      { listener: two, kind: "BELIEVED" },
+    ]);
+  });
+
   it("given hearers out of id order when drawing then each is settled in id order with the right stream and purpose", () => {
     const drawer = aDrawer([forcing("LIE_DETECT", 1, 3), forcing("LIE_BELIEF", 1, 2)]);
     const hearers = [withCopy(3, 5000), aCharacter(2, 0)];

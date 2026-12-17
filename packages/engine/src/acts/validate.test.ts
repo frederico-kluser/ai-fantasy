@@ -242,6 +242,14 @@ describe("validateAct: topics (dialogue-acts §4)", () => {
     expect(codeOf(tell, { author: aCharacter(1, 0) })).toBe("FACT_UNKNOWN");
   });
 
+  it("given a fragment of a fact when telling its content then the author lacks the detail", () => {
+    const fragment = createCopy(factIdOf(1), { perspective: "FRAGMENT" }, toBp(7500));
+    const tell = aLabel({ act: "TELL", targets: ids(2), topic: aboutFact("EVENT", 1) });
+    expect(codeOf(tell, { author: aCharacter(1, 0, { memories: [fragment] }) })).toBe(
+      "FACT_UNKNOWN",
+    );
+  });
+
   it("given an ASK about a fact the author has no copy of when validating then it is accepted", () => {
     const ask = aLabel({ act: "ASK", targets: ids(2), topic: aboutFact("EVENT", 1) });
 
