@@ -228,11 +228,19 @@ O motor emite `RenderRequested` com um pacote montado por uma função pura em `
 
 Números de estado **nunca** vão no pacote: tudo é convertido em palavras por faixas.
 
+A encenação lê o autor e o cenário no ponto de decisão do ato. As intensidades de emoções,
+necessidades, laços e ato viram `leve` abaixo de 3000 bp, `moderada` de 3000 até 6999 bp e
+`forte` a partir de 7000 bp. Traços marcantes são os de magnitude ≥ 5000 bp. As memórias com
+fidelidade ≥ 5000 bp viram `lembra bem`; as outras, `lembra vagamente`. Os empates seguem a
+ordem dos catálogos. O pacote respeita a versão dos ofensores da cópia. Um tópico sobre um fato
+que o autor não conhece aparece como pergunta sobre um acontecimento, sem detalhes. As falas
+recentes incluem até oito linhas cujos fatos o autor conhece com cópia `DIRECT`.
+
 ### 5.2 Pedido e saída
 
 - Mensagem de sistema: o modelo é o ator do personagem, encena o ato dado e segue as regras.
 - Mensagem do usuário: o pacote em JSON.
-- `response_format` com esquema JSON:
+- `response_format` com esquema JSON estrito e `provider.require_parameters` ativo:
 
 ```json
 { "fala": "texto, até 400 caracteres", "gesto": "texto, até 120 caracteres, pode ser vazio" }
@@ -289,6 +297,14 @@ conhecidos:
 - **Sem filtro de conteúdo próprio** (D-22). Recusas do modelo ou do provedor viram caminho
   alternativo e ficam marcadas.
 
+A rota local `POST /api/text/render` valida o pedido e devolve fala, gesto, origem e medição.
+Uma validação rejeitada pode gerar uma segunda chamada com instrução reforçada. Uma recusa,
+um erro de transporte ou um timeout leva à fala pronta. Cada tentativa registra os dados de
+uso que chegaram no corpo, inclusive quando a fala veio inválida. O servidor serializa
+pedidos da mesma conversa e confere o custo conhecido antes de cada tentativa. A cobrança de
+uma chamada só é conhecida depois que ela termina. Atingido o teto, o resultado avisa a
+interface e as próximas falas usam os modelos prontos. Um acerto no cache tem custo novo zero.
+
 ## 6. Registro e replay
 
 Toda chamada grava no registro da sessão: papel, modelo resolvido, pedido (sem a chave),
@@ -301,6 +317,17 @@ entrega em toda chamada, com falha ou não: `role`, `model` (o pedido), `modelRe
 chave; `null` sem resposta), `status`, `attempts`, `latencyMs`, `costUsd`, `inputTokens`,
 `outputTokens` e `failure`. A rota da fala do jogador devolve o registro junto com a leitura ou a
 falha; a ligação com o registro da sessão vem na parte 2 da AI-02.
+
+Na encenação, a entrada `ai` traz `call.kind = "TEXT_RENDER"` e o id do fato resolvido.
+`line` guarda a fala e o gesto exibidos, `package` o pacote de encenação, `attempts` as
+chamadas realmente feitas e `validation` o problema de saída de cada uma, se houver.
+`outcome`, `reason`, `cached` e `budgetExceeded` registram o caminho aplicado.
+`displayLatencyMs` mede do retorno do passo até montar a linha na interface. O replay
+encontra a encenação gravada pelo id do fato.
+
+`possibleInventedFact` sinaliza uma referência explícita a um episódio anterior (por exemplo,
+`de novo` ou `ontem`) quando os fatos conhecidos estão vazios. A validação preserva o registro
+de nomes desconhecidos que reprovou. A rubrica humana confere se houve invenção de fato.
 
 ## 7. Prompts versionados
 

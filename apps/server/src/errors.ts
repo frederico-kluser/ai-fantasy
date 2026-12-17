@@ -28,6 +28,7 @@ export const API_ERRORS = {
       "Campanha inválida: o corpo tem de ser um objeto JSON com formatVersion inteiro maior ou igual a 1.",
   },
   invalidJson: { code: "INVALID_BODY", message: "O corpo não é JSON válido." },
+  invalidTextRender: { code: "INVALID_BODY", message: "Pedido de encenação inválido." },
   invalidPlayerLine: {
     code: "INVALID_BODY",
     message:

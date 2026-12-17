@@ -131,11 +131,17 @@ _(a preencher pela tarefa)_
 
 ### Automatizar depois
 
-_(a preencher pela tarefa)_
+- Conferir as faixas de descrição de estado em 2999, 3000, 6999 e 7000 bp.
+- Conferir o pacote de uma cópia com versão falsa e de quem vê apenas um fragmento do ato.
+- Conferir que pedidos simultâneos da mesma conversa compartilham o teto e o resultado em cache.
+- Conferir as alternativas ao receber erro de rede, timeout e exposição de dois nomes inéditos.
+- Conferir se o build do navegador exclui o adaptador de chat e o endereço do OpenRouter.
 
 ### Verificar à mão
 
-_(a preencher pela tarefa)_
+- Rodar `npm run smoke:live -- --text-only` e comparar validade, latência, custo e exemplos nos
+  três modelos com as mesmas cenas.
+- Usar a rubrica da avaliação para conferir referências não sustentadas pelas memórias do falante.
 
 ## AI-04 — Playground por premissa
 

@@ -32,6 +32,8 @@ export interface TransportOptions {
   readonly apiKey: ApiKey;
   /** `AI_TIMEOUT_MS`: the deadline of the whole call, in milliseconds. */
   readonly timeoutMs: number;
+  /** Transport retries for 429 and 5xx. The chat route manages its own attempts. */
+  readonly retries?: number;
   /** Default: the global `fetch`. */
   readonly fetch?: FetchLike | undefined;
   /** Waits `ms`, or rejects when `signal` aborts. Default: `node:timers/promises`. */
@@ -111,7 +113,8 @@ export function redact(text: string, key: string): string {
 
 const jsonValue = z.json();
 
-function redactJson(value: JsonValue, key: string): JsonValue {
+/** Redacts secrets in decoded JSON, including nested values and object keys. */
+export function redactJson(value: JsonValue, key: string): JsonValue {
   if (typeof value === "string") {
     return redact(value, key);
   }
@@ -191,10 +194,11 @@ async function send(
   url: string,
   init: RequestInit,
   context: Context,
+  retries: number,
 ): Promise<{ readonly last: Attempt; readonly attempts: number }> {
   let last = await attempt(url, init, context);
   let attempts = 1;
-  while (shouldRetry(last) && attempts <= MAX_RETRIES) {
+  while (shouldRetry(last) && attempts <= retries) {
     if (!(await pause(context, waitBefore(attempts, last.retryAfterMs)))) {
       return { last: { ...last, lost: { kind: "TIMEOUT" } }, attempts };
     }
@@ -292,7 +296,12 @@ export async function postJson(
     body: JSON.stringify(payload),
     signal,
   };
-  const { last, attempts } = await send(url, init, { io, key, signal });
+  const { last, attempts } = await send(
+    url,
+    init,
+    { io, key, signal },
+    options.retries ?? MAX_RETRIES,
+  );
   return {
     status: last.status,
     attempts,
