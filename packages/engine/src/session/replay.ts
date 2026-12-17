@@ -5,6 +5,7 @@
  * repeated: their recorded answers already became inputs. A fork replays the
  * log up to a step and continues from there; there are no state snapshots.
  */
+import { openContinuation } from "../continuity/create.ts";
 import { err, ok, type Result } from "../domain/result.ts";
 import { ENGINE_VERSION } from "../meta.ts";
 import type { Presets } from "../presets/catalogs.ts";
@@ -51,7 +52,10 @@ function checkVersions(header: SessionHeader): Result<SessionHeader, ReplayError
 
 /** The session of tick 0 rebuilt from the header, with its world and hash checked. */
 function recreate(presets: Presets, header: SessionHeader): Result<Session, ReplayError> {
-  const created = createScene(presets, header.setup);
+  const created =
+    header.setup["kind"] === "CONTINUATION"
+      ? openContinuation(presets, header.setup)
+      : createScene(presets, header.setup);
   if (!created.ok) {
     return err({ code: "SETUP_REJECTED", error: created.error });
   }

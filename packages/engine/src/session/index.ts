@@ -26,6 +26,7 @@ export {
   advanceSession,
   recordAiCall,
   startSession,
+  startSliceSession,
   type Session,
   type SessionStep,
 } from "./record.ts";

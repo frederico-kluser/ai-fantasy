@@ -5,7 +5,7 @@ import { toBp } from "../domain/bp.ts";
 import type { FactId } from "../domain/ids.ts";
 import { aLabel, ids } from "../../test/support/acts.ts";
 import { errorOf, valueOf } from "../../test/support/cast.ts";
-import { aSceneState, idOf, withCharacter } from "../../test/support/scene.ts";
+import { aSceneState, characterIn, idOf, withCharacter } from "../../test/support/scene.ts";
 import { leavingOnExit, leftIn, obligationsOf, stepUntil } from "../../test/support/session.ts";
 import { step } from "./step.ts";
 
@@ -55,6 +55,22 @@ describe("step (simulation-model §16)", () => {
       code: "INVALID_ACT",
       error: { code: "TARGET_ABSENT", target: 7 },
     });
+  });
+
+  it("given a manual turn when resolving an aggressive threat then the author's temper tendency rises", () => {
+    const state = aSceneState(PLAYER_SCENE);
+    const waiting = valueOf(step(state, TAKE_TURN)).state;
+    const act = aLabel({
+      act: "THREATEN",
+      tone: "AGGRESSIVE",
+      volume: "SHOUT",
+      targets: ids(1),
+      topic: { type: "PERSON", person: idOf(1) },
+    });
+
+    const result = valueOf(step(waiting, { kind: "PLAYER_ACT", act }));
+
+    expect(characterIn(result.state, 0).tendencies.temper).toBe(1000);
   });
 
   it("given an NPC with bladder 9500 and a path to an exit when stepping then it leaves the slice within a finite number of decision points (invariant 7)", () => {

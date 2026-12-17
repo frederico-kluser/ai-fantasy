@@ -5,10 +5,11 @@
  * the caller records; a replay rebuilds the same states from it.
  */
 import { type Result, err, ok } from "../domain/result.ts";
+import { createSlice } from "../continuity/create.ts";
 import { ENGINE_VERSION } from "../meta.ts";
 import type { Presets } from "../presets/catalogs.ts";
 import { PRESETS_VERSION } from "../presets/version.ts";
-import { createScene, type SceneError } from "../scene/create.ts";
+import { createScene, type InitialScene, type SceneError } from "../scene/create.ts";
 import type { EngineInput } from "../scene/input.ts";
 import { worldHash, type SceneState } from "../scene/state.ts";
 import { step, type StepError, type StepResult } from "../scene/step.ts";
@@ -42,7 +43,22 @@ export interface SessionStep {
  * @returns the session at tick 0, or why the setup cannot open a scene.
  */
 export function startSession(presets: Presets, setup: unknown): Result<Session, SceneError> {
-  const created = createScene(presets, setup);
+  return recordOpening(createScene(presets, setup));
+}
+
+/** Opens a continuation and records a complete starting point for independent replay. */
+export function startSliceSession(
+  presets: Presets,
+  campaign: unknown,
+  setup: unknown,
+  sceneSeed: number,
+): Result<Session, SceneError> {
+  return recordOpening(createSlice(presets, campaign, setup, sceneSeed));
+}
+
+function recordOpening(
+  created: Result<InitialScene & { readonly setup: Readonly<Record<string, unknown>> }, SceneError>,
+): Result<Session, SceneError> {
   if (!created.ok) {
     return created;
   }
