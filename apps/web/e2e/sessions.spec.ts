@@ -33,6 +33,7 @@ test("given a saved slice when replaying after reload then the final hash matche
   await expect(transcript).toHaveText(lines);
   expect(replayRequests).not.toContain("/api/text/render");
   await page.getByRole("button", { name: "Ramificar deste passo" }).click();
+  await expect(page.getByRole("group", { name: "Reproduzir gravação" })).toHaveCount(0);
   await page.getByRole("link", { name: "Sessões" }).click();
   await expect(
     campaign.getByRole("list", { name: "Fatias gravadas" }).getByRole("listitem"),

@@ -1,6 +1,7 @@
 /** Optional detail from a decision point, outside the simulation's events and hash. */
 import type { ActLabel } from "../acts/label.ts";
 import type { Choice } from "../decision/choice.ts";
+import { repairIntention, type RepairIntention } from "../decision/intentions.ts";
 import type { DecisionScene } from "../decision/scene.ts";
 import { explainUtility, type UtilityTerms } from "../decision/utility.ts";
 import { URGE_THRESHOLD } from "../domain/constants.ts";
@@ -31,6 +32,8 @@ export interface ChoiceTrace {
   readonly actor: CharacterId;
   readonly chosen: ActLabel;
   readonly candidateCount: number;
+  /** The deciding character's own repair context at this decision. */
+  readonly repair: RepairIntention | null;
   readonly finalists: readonly CandidateTrace[];
 }
 
@@ -92,6 +95,7 @@ export function captureChoice(
     actor: scene.author.id,
     chosen: picked.chosen.candidate.label,
     candidateCount,
+    repair: scene.tick === undefined ? null : repairIntention(scene, scene.tick),
     finalists: picked.top.map(({ candidate, utility }, index) => ({
       label: candidate.label,
       utility,

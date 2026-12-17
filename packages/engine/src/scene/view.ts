@@ -109,6 +109,7 @@ export function decisionSceneOf(
     others: state.characters.filter((character) => character.id !== author),
     facts: state.facts,
     sliceStart: state.world.sliceStart,
+    tick: state.tick,
     obligations: state.obligations,
     bands,
   };
