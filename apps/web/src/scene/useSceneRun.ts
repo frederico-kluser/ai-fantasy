@@ -1,9 +1,10 @@
 /** The scene kept in the app across routes (overview §6.2). */
-import type { EngineInput } from "@ai-fantasy/engine";
+import { castInputSchema, type EngineInput } from "@ai-fantasy/engine";
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 import type { EngineAnswer, EngineClient } from "../engine/client.ts";
 import type { Problem, SetupReview } from "../engine/protocol.ts";
+import type { SceneLaunchOptions } from "../engine/scene-launch-options.ts";
 import type { SceneStart, SceneUpdate, SceneView } from "../engine/scene-protocol.ts";
 import type { SceneCommand, ScenePresentation, SceneSetting } from "../engine/session-protocol.ts";
 import type { SceneSetup } from "../playground/setup.ts";
@@ -81,11 +82,23 @@ function useSceneRequests() {
   return { ask, busy, failure };
 }
 
-function freshScene(opened: SceneStart, setup: SceneSetup, review: SetupReview): SceneData {
+function freshScene(
+  opened: SceneStart,
+  setup: SceneSetup,
+  review: SetupReview,
+  options?: SceneLaunchOptions,
+): SceneData {
+  const { characters } = castInputSchema.parse(setup.cast);
   return {
     ...opened,
     setup,
-    cast: review.characters.map(({ id, name }) => ({ id, name })),
+    premise: options?.premise,
+    cast: review.characters.map(({ id, name }) => {
+      const member = characters[id];
+      return member === undefined
+        ? { id, name }
+        : { id, ...member.identity, archetype: member.archetype };
+    }),
     transcript: [],
     location: newLocation(),
     slice: 1,
@@ -127,12 +140,16 @@ function sessionActions({ scene, setScene, engine, ask }: SessionActionsProps) {
 export function useSceneRun(engine: EngineClient) {
   const [scene, setScene] = useState<SceneData | null>(null);
   const { ask, busy, failure } = useSceneRequests();
-  const start = async (setup: SceneSetup, review: SetupReview): Promise<boolean> => {
+  const start = async (
+    setup: SceneSetup,
+    review: SetupReview,
+    options?: SceneLaunchOptions,
+  ): Promise<boolean> => {
     const opened = await ask(
       "start",
-      () => engine.startScene(setup),
+      () => engine.startScene(setup, options),
       (value) => {
-        setScene(freshScene(value, setup, review));
+        setScene(freshScene(value, setup, review, options));
       },
     );
     return opened !== null;

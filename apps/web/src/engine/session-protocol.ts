@@ -1,8 +1,11 @@
 /** The saved presentation and the worker's read, archive and replay messages. */
 import {
+  AGE_BANDS,
   ASSOCIATION_TAG_IDS,
   CAST_MAX,
+  CHARACTER_ARCHETYPE_IDS,
   PLACE_IDS,
+  SPEECH_REGISTERS,
   WEATHER_IDS,
   campaignSchema,
   sceneSetupSchema,
@@ -18,7 +21,16 @@ import { sceneStartSchema } from "./scene-protocol.ts";
 const count = z.int().min(0);
 const carriedCampaignSchema: z.ZodType<CampaignState> = campaignSchema;
 
-const identitySchema = z.strictObject({ id: count, name: z.string() });
+const identitySchema = z.strictObject({
+  id: count,
+  name: z.string(),
+  pronouns: z.string().optional(),
+  description: z.string().optional(),
+  role: z.string().optional(),
+  archetype: z.enum(CHARACTER_ARCHETYPE_IDS).nullable().optional(),
+  ageBand: z.enum(AGE_BANDS).optional(),
+  speechRegister: z.enum(SPEECH_REGISTERS).optional(),
+});
 
 const transcriptSchema = z.strictObject({
   id: z.string(),

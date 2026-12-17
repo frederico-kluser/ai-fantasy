@@ -10,6 +10,7 @@ export type { PlacedEvent } from "./history.ts";
 export {
   CAST_MAX,
   DRAWN_DEFICIT_IDS,
+  castInputSchema,
   type BondDraft,
   type BondSpec,
   type CastInput,

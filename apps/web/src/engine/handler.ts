@@ -84,7 +84,7 @@ function sceneAnswer(request: SceneRequest, scene: SceneRunner): EngineResponse 
       : failure(request.id, managed.error);
   }
   if (request.kind === "startScene") {
-    const opened = scene.start(request.setup);
+    const opened = scene.start(request.setup, request.options);
     return opened.ok
       ? { ...base, kind: request.kind, opened: opened.value }
       : failure(request.id, opened.error);

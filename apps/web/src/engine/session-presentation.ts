@@ -1,6 +1,6 @@
 /** Presentation held outside the simulation and reconstructed from a saved log. */
 import {
-  CAST_MAX,
+  castInputSchema,
   continuationSetupSchema,
   sceneSetupSchema,
   type SessionHeader,
@@ -15,10 +15,6 @@ import {
   type ScenePresentation,
   type SceneSetting,
 } from "./session-protocol.ts";
-
-const legacyCast = z.object({
-  characters: z.array(z.object({ identity: z.object({ name: z.string() }) })).max(CAST_MAX),
-});
 
 /** The continuation setup held by a checked engine header, if present. */
 export function continuingSetup(header: SessionHeader) {
@@ -47,8 +43,8 @@ function namesFromHeader(header: SessionHeader): ScenePresentation["cast"] {
   if (continuing !== null) {
     return continuing.campaign.characters.map(({ id }) => ({ id, name: "" }));
   }
-  const cast = legacyCast.parse(header.setup["cast"]);
-  return cast.characters.map(({ identity }, id) => ({ id, name: identity.name }));
+  const cast = castInputSchema.parse(header.setup["cast"]);
+  return cast.characters.map(({ identity, archetype }, id) => ({ id, ...identity, archetype }));
 }
 
 const textRender = z.object({

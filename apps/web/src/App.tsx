@@ -22,9 +22,9 @@ function sceneLaunch(run: SceneRun): SceneLaunch {
   return {
     busy: run.busy,
     problems: run.failure?.kind === "start" ? run.failure.problems : [],
-    start: (setup, review) => {
+    start: (setup, review, options) => {
       const currentHash = window.location.hash;
-      void run.start(setup, review).then((opened) => {
+      void run.start(setup, review, options).then((opened) => {
         if (opened && window.location.hash === currentHash) {
           window.location.hash = "/scene";
         }

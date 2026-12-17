@@ -51,7 +51,7 @@ describe("app shell", () => {
     render(<App engine={inProcessEngine()} seeds={SEEDS} />);
 
     expect([
-      screen.getByRole("heading", { level: 2 }).textContent,
+      screen.getByRole("heading", { level: 2, name: "Playground manual" }).textContent,
       screen.getByRole("link", { current: "page" }).textContent,
     ]).toStrictEqual(["Playground manual", "Playground"]);
   });

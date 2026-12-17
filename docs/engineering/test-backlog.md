@@ -147,11 +147,20 @@ _(a preencher pela tarefa)_
 
 ### Automatizar depois
 
-_(a preencher pela tarefa)_
+- **A** given a graph with incompatible bonds across batches when reviewing then the shared
+  sheet exposes the cast error and the user can edit the offending bonds.
+- **B** given eight named characters when mapping then 15 calls are made in order, with no
+  call above 16 questions.
+- **B** given a blank line or a ninth character when posting then the request is rejected with
+  `400 INVALID_BODY` before the adapter runs.
+- **B** given a confident `OTHER` place when mapping then the fallback place is highlighted.
+- **C** given a request in flight when leaving the page then the response cannot replace a later
+  playground draft.
 
 ### Verificar à mão
 
-_(a preencher pela tarefa)_
+- Ler uma premissa fictícia sem linhas de personagem e outra com nomes e relações explícitas.
+  Conferir se a quantidade, a direção dos laços e as escolhas destacadas aparecem na ficha.
 
 ## EVAL-01 — Avaliação no site e painel de métricas
 
