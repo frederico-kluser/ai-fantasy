@@ -1,8 +1,6 @@
 name: Social simulation
 
 on:
-  pull_request:
-    paths: [".github/workflows/social-simulation.yml"]
   workflow_dispatch:
     inputs:
       seeds:
@@ -34,7 +32,7 @@ jobs:
       - run: npm ci
       - name: Run the autonomous symbolic cohort
         env:
-          SCENE_SEEDS: ${{ inputs.seeds || '50' }}
+          SCENE_SEEDS: ${{ inputs.seeds }}
         run: |
           mkdir -p reports/social
           npm run --silent eval:social -- --revision "$GITHUB_SHA" --seeds "$SCENE_SEEDS" --workers 2 --out reports/social > reports/social/manifest.json
@@ -44,7 +42,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: social-symbolic-${{ inputs.seeds || '50' }}
+          name: social-symbolic-${{ inputs.seeds }}
           path: reports/social/
           retention-days: 7
           if-no-files-found: error
