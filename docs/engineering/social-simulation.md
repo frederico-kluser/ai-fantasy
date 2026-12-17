@@ -29,6 +29,12 @@ Use `stepWithTrace` em um estado isolado ou `advanceObservedSession` para regist
 
 O rastro de candidatura cobre as opções admissíveis e o recorte final. A ausência de uma opção na geração de candidatos ainda carece de motivo individual. Para consultar a perspectiva de um NPC, `traceFor` projeta somente seu próprio turno, sua própria escolha e os sinais efetivamente percebidos. Os eventos canônicos conservam autoria, perspectiva e deltas dirigidos ao passo correspondente. Relatórios externos devem usar a projeção pertinente.
 
+### Pontuação de mediação para comparação
+
+Os componentes em `decision/mediation.ts` calculam a conveniência de uma intervenção a partir de cinco fatores em pontos-base. Tensão observada recebe peso 3. Relação, oportunidade e segurança percebida recebem peso 2 cada. Autocontrole recebe peso 1. A divisão inteira por 10 preserva a escala de 0 a 10.000.
+
+Para 8.000, 6.000, 7.000, 5.000 e 4.000, a nota é 6.400. A diferença para 5.000 dividida por 5 produz um termo de utilidade de +280. Os extremos ficam em −1.000 e +1.000. O termo serve para ablação de uma alternativa admissível. A seleção canônica usa os pesos atuais até a avaliação de MED-01.
+
 ## Ficha de um caso
 
 | Bloco | Campos mínimos |
