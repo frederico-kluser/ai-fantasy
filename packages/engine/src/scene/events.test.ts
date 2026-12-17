@@ -13,3 +13,16 @@ it("given the same fragment when the hidden offender changes then the published 
   const b = aHistoryFact(0, 2, 1, { offenders: ids(3) });
   expect(knownFactsOf(speaker, [a], factIdOf(1))).toEqual(knownFactsOf(speaker, [b], factIdOf(1)));
 });
+
+it("given twelve stronger memories when speaking of a known episode then it takes one of the twelve places", () => {
+  const facts = Array.from({ length: 14 }, (_, id) => aHistoryFact(id, 2, 1));
+  const memories = facts
+    .slice(0, 13)
+    .map(({ id }) => createCopy(id, { perspective: "DIRECT" }, toBp(id === 0 ? 10 : 5000)));
+  const speaker = aCharacter(1, 0, { memories });
+  const views = (referenced: number) =>
+    knownFactsOf(speaker, facts, factIdOf(14), factIdOf(referenced)).map(({ fact }) => fact);
+
+  expect(views(0)).toEqual([0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  expect(views(13)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+});

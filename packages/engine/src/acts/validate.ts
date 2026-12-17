@@ -11,7 +11,7 @@ import type { CharacterState } from "../character/state.ts";
 import { BP_MAX, type Bp } from "../domain/bp.ts";
 import type { CharacterId } from "../domain/ids.ts";
 import { err, ok, type Result } from "../domain/result.ts";
-import type { FactCopy } from "../memory/copy.ts";
+import { hasFactDetails, type FactCopy } from "../memory/copy.ts";
 import type { Fact } from "../memory/fact.ts";
 import type { ActId } from "../presets/acts.ts";
 import { cellDistance, isPassable, type Grid } from "../space/grid.ts";
@@ -274,7 +274,7 @@ function factProblem(
     return null;
   }
   const copy = copyOf(context.author, fact);
-  if (copy === undefined) {
+  if (copy === undefined || !hasFactDetails(copy)) {
     return problem("FACT_UNKNOWN");
   }
   const offenders = offendersByAuthor(copy, fact);

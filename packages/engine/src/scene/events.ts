@@ -10,7 +10,7 @@ import type { ActPerspective } from "../acts/perspectives.ts";
 import type { CharacterState } from "../character/state.ts";
 import type { Bp } from "../domain/bp.ts";
 import { compareIds, type CharacterId, type FactId } from "../domain/ids.ts";
-import type { Perspective } from "../memory/copy.ts";
+import { hasFactDetails, type Perspective } from "../memory/copy.ts";
 import type { Fact } from "../memory/fact.ts";
 import type { ToneId } from "../presets/tones.ts";
 import type { SignalPerceived } from "../signals/perceive.ts";
@@ -134,18 +134,23 @@ export const EVENT_KINDS = [
 export const RENDER_FACTS_MAX = 12;
 
 /**
- * The facts a speaker knows, for its render request: the copies it holds of
- * facts older than `except` (the act being staged), the 12 most important
- * (ties to the most recent fact), listed by fact id.
+ * Up to 12 detailed copies older than the act being staged. The referenced fact
+ * takes one slot when known. Remaining slots favor importance and recency.
  */
 export function knownFactsOf(
   speaker: CharacterState,
   facts: readonly Fact[],
   except: FactId,
+  referenced?: FactId,
 ): KnownFactView[] {
   return speaker.memories
-    .filter((copy) => copy.fact < except)
-    .sort((a, b) => b.importance - a.importance || b.fact - a.fact)
+    .filter((copy) => copy.fact < except && hasFactDetails(copy))
+    .sort(
+      (a, b) =>
+        Number(b.fact === referenced) - Number(a.fact === referenced) ||
+        b.importance - a.importance ||
+        b.fact - a.fact,
+    )
     .slice(0, RENDER_FACTS_MAX)
     .sort((a, b) => a.fact - b.fact)
     .map((copy) => {

@@ -26,6 +26,7 @@ import {
 } from "../domain/constants.ts";
 import type { CharacterId } from "../domain/ids.ts";
 import { div, mulBp } from "../domain/math.ts";
+import { hasFactDetails } from "../memory/copy.ts";
 import type { ActFact } from "../memory/fact.ts";
 import type { ActId } from "../presets/acts.ts";
 import { DRIVE_IDS, type DriveId } from "../presets/drives.ts";
@@ -102,7 +103,10 @@ function isBadFact(scene: DecisionScene, label: ActLabel): boolean {
     return false;
   }
   const copy = scene.author.memories.find((held) => held.fact === fact.id);
-  return badSubjects(fact, toldOffenders(label, fact, copy), topic.type).length > 0;
+  return (
+    hasFactDetails(copy) &&
+    badSubjects(fact, toldOffenders(label, fact, copy), topic.type).length > 0
+  );
 }
 
 /** What the conditional cells of the satisfaction of a candidate read. */

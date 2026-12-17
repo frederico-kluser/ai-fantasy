@@ -10,7 +10,7 @@ import { bondToward } from "../character/bonds.ts";
 import type { CharacterState } from "../character/state.ts";
 import { TOPICS_MAX } from "../domain/constants.ts";
 import type { CharacterId } from "../domain/ids.ts";
-import type { FactCopy } from "../memory/copy.ts";
+import { hasFactDetails, type FactCopy } from "../memory/copy.ts";
 import type { Fact } from "../memory/fact.ts";
 import type { ActId } from "../presets/acts.ts";
 import type { BondAxisId } from "../presets/bonds.ts";
@@ -65,8 +65,12 @@ function drivenTargets(scene: DecisionScene): Topic[] {
 }
 
 function importantFact(scene: DecisionScene): Topic[] {
-  const found = mostImportant(scene.author, scene.facts, ({ fact }) =>
-    scene.others.some((other) => fact.author === other.id || concerns(fact, other)),
+  const found = mostImportant(
+    scene.author,
+    scene.facts,
+    ({ fact, copy }) =>
+      hasFactDetails(copy) &&
+      scene.others.some((other) => fact.author === other.id || concerns(fact, other)),
   );
   return found === null ? [] : [factTopic(found.fact, found.copy)];
 }
@@ -118,7 +122,11 @@ export function acceptsTopic(scene: DecisionScene, act: ActId, topic: Topic): bo
   // An answer takes the topic answered ("ANSWERED"), never a topic of its own.
   const typeFits = [actEntry(scene.rules, act).topics].flat().includes(topic.type);
   const needsCopy = act === "TELL" && "fact" in topic;
-  return typeFits && (!needsCopy || scene.author.memories.some((copy) => copy.fact === topic.fact));
+  return (
+    typeFits &&
+    (!needsCopy ||
+      scene.author.memories.some((copy) => copy.fact === topic.fact && hasFactDetails(copy)))
+  );
 }
 
 /** The salient topics an act accepts, limited to 4 (`TOPICS_MAX`) after the filter. */
@@ -184,7 +192,11 @@ const threat = single((scene, target) => {
 });
 
 const telling: TopicRule = (scene, target) => {
-  const secret = mostImportant(scene.author, scene.facts, ({ fact }) => fact.secret);
+  const secret = mostImportant(
+    scene.author,
+    scene.facts,
+    ({ fact, copy }) => fact.secret && hasFactDetails(copy),
+  );
   const told: Topic[] = secret === null ? [] : [{ type: "SECRET", fact: secret.fact.id }];
   return distinct([...salientFor(scene, "TELL", target), ...told]);
 };

@@ -53,6 +53,7 @@ const memory = z
     peakFidelity: bpSchema,
     importance: bpSchema.refine((value) => value >= MEMORY_IMPORTANCE),
     falseOffenders: z.array(characterIdSchema).nullable(),
+    reportedBy: characterIdSchema.optional(),
   })
   .refine((copy) => copy.fidelity <= copy.peakFidelity);
 

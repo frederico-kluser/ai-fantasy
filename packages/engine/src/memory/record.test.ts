@@ -115,7 +115,11 @@ describe("recordAct: TOLD copies (simulation-model §12)", () => {
     const { characters } = recordAct(recording(TELL, HEARD, { 1: [aCopy(0, 6000, 9000)] }));
 
     expect(memoriesOf(characters, 2)[0]).toStrictEqual(
-      createCopy(factIdOf(0), { perspective: "TOLD", tellerFidelity: toBp(6000) }, toBp(0)),
+      createCopy(
+        factIdOf(0),
+        { perspective: "TOLD", tellerFidelity: toBp(6000), reportedBy: idOf(1) },
+        toBp(0),
+      ),
     );
     expect(memoriesOf(characters, 2)[0]?.fidelity).toBe(4800);
   });
@@ -125,6 +129,42 @@ describe("recordAct: TOLD copies (simulation-model §12)", () => {
     const { characters } = recordAct(recording(TELL, HEARD, { 1: [aCopy(0, 6000)], 2: [own] }));
 
     expect(memoriesOf(characters, 2)[0]).toBe(own);
+  });
+
+  it("given an episode told in a circle when the first witness hears it back then only the immediate source is retained", () => {
+    const initial = recording(TELL, [], { 1: [aCopy(0, 10000)], 4: [aCopy(0, 10000)] });
+    let state = { facts: initial.facts, characters: initial.characters };
+    for (const [author, hearer] of [
+      [1, 2],
+      [2, 3],
+      [3, 1],
+    ] as const) {
+      state = recordAct({
+        ...initial,
+        ...state,
+        author: idOf(author),
+        label: { ...TELL, targets: ids(hearer) },
+        perceived: [{ id: idOf(hearer), perspective: "DIRECT" }],
+      });
+    }
+    const origins = [1, 2, 3, 4].map((id) => {
+      const copy = memoriesOf(state.characters, id).find(({ fact }) => fact === 0);
+      return [copy?.fact, copy?.perspective, copy?.reportedBy];
+    });
+    expect(origins).toEqual([
+      [0, "DIRECT", undefined],
+      [0, "TOLD", 1],
+      [0, "TOLD", 2],
+      [0, "DIRECT", undefined],
+    ]);
+  });
+
+  it("given a fragment when a report arrives directly then the listener can name the immediate source", () => {
+    const fragment = createCopy(factIdOf(0), { perspective: "FRAGMENT" }, toBp(0));
+    const { characters } = recordAct(
+      recording(TELL, HEARD, { 1: [aCopy(0, 6000)], 2: [fragment] }),
+    );
+    expect(memoriesOf(characters, 2)[0]).toMatchObject({ perspective: "TOLD", reportedBy: 1 });
   });
 
   it("given a TELL about a fact when a hearer only got a FRAGMENT then it gets no TOLD copy", () => {
