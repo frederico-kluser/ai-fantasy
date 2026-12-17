@@ -59,9 +59,10 @@ interface FieldProps {
   readonly locked: boolean;
   readonly change: (value: string) => void;
   readonly hint?: string;
+  readonly required?: boolean;
 }
 
-function Field({ id, label, value, locked, change, hint }: FieldProps): JSX.Element {
+function Field({ id, label, value, locked, change, hint, required }: FieldProps): JSX.Element {
   const hintId = hint === undefined ? undefined : `${id}-hint`;
   return (
     <div className="field">
@@ -70,7 +71,7 @@ function Field({ id, label, value, locked, change, hint }: FieldProps): JSX.Elem
         id={id}
         rows={3}
         value={value}
-        required={hint === undefined}
+        required={required}
         disabled={locked}
         aria-describedby={hintId}
         onChange={(event) => {
@@ -121,6 +122,7 @@ export function PremiseForm(props: Props): JSX.Element {
           id={`${ids}-premise`}
           label="Premissa"
           value={premise}
+          required
           locked={locked}
           change={setPremise}
         />
