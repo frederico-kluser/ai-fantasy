@@ -127,14 +127,13 @@ function resumeAdjustment(scene: DecisionScene): number {
   return clampInt(500 + div(selfControl, 40) - div(emotions.shame + emotions.fear, 40), 0, 750);
 }
 
+function repairableLabel(label: ActLabel): boolean {
+  return "fact" in label.topic && (label.act === "APOLOGIZE" || label.act === "ASK");
+}
+
 /** A bounded incentive for repair of this episode, in the author's current strategy. */
 export function intentionAdjustment(scene: DecisionScene, label: ActLabel): number {
-  if (
-    scene.tick === undefined ||
-    !("fact" in label.topic) ||
-    !["APOLOGIZE", "ASK"].includes(label.act)
-  )
-    return 0;
+  if (scene.tick === undefined || !repairableLabel(label)) return 0;
   const value = repairIntention(scene, scene.tick);
   if (value === null || !aimsAt(label, value.target) || !concernsEpisode(label, value.origin))
     return 0;
