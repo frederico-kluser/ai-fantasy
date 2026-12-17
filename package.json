@@ -17,6 +17,8 @@
     "format": "prettier --write .",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tsconfig.json",
     "test": "vitest run",
+    "eval:fake": "vitest run --project scripts scripts/eval",
+    "eval:live": "node scripts/eval/live.ts",
     "coverage": "vitest run --coverage",
     "coverage:diff": "node scripts/diff-coverage.ts",
     "licenses": "node scripts/check-licenses.ts",

@@ -1,0 +1,102 @@
+{
+  "id": "13-reuniao-mal-resolvida",
+  "setting": "office",
+  "title": "Reunião mal resolvida",
+  "premise": "Leo encontra Dora e Eva no escritório. A equipe já saiu da sala de reunião.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Dora",
+            "role": "coordenadora de projetos"
+          }
+        },
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Leo",
+            "role": "analista de operações"
+          }
+        },
+        {
+          "archetype": "merchant",
+          "identity": {
+            "name": "Eva",
+            "role": "responsável pelas compras"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "boss_employee",
+          "events": [
+            {
+              "event": "public_humiliation",
+              "author": 0
+            }
+          ]
+        }
+      ]
+    },
+    "place": "workplace",
+    "weather": "clear",
+    "startMinute": 780,
+    "positions": [
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 1
+      }
+    ],
+    "player": 1
+  },
+  "script": {
+    "inputs": [
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 1
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 0
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_LINE",
+        "line": "Dora, você me humilhou na frente da equipe.",
+        "act": {
+          "act": "ACCUSE",
+          "tone": "NEUTRAL",
+          "topic": {
+            "type": "EVENT",
+            "fact": 0
+          },
+          "intensity": 4000,
+          "targets": [0],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      }
+    ],
+    "autoSteps": 4
+  }
+}

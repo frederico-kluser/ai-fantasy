@@ -1,0 +1,97 @@
+{
+  "id": "02-brinde-atravessado",
+  "setting": "tavern",
+  "title": "Brinde atravessado",
+  "premise": "Iara ergue um copo para Nilo. Lina ouve a provocação ao lado, enquanto arruma as mesas.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Iara",
+            "role": "música viajante"
+          }
+        },
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Nilo",
+            "role": "guarda a caminho de casa"
+          }
+        },
+        {
+          "archetype": "merchant",
+          "identity": {
+            "name": "Lina",
+            "role": "dona da taverna"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "old_friends",
+          "events": []
+        }
+      ]
+    },
+    "place": "social_interior",
+    "weather": "clear",
+    "startMinute": 780,
+    "positions": [
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 1
+      }
+    ],
+    "player": 0
+  },
+  "script": {
+    "inputs": [
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_LINE",
+        "line": "Nilo, essa pose toda é pra esconder que você dança pior do que eu?",
+        "act": {
+          "act": "TEASE",
+          "tone": "PLAYFUL",
+          "topic": {
+            "type": "PERSON",
+            "person": 1
+          },
+          "intensity": 4000,
+          "targets": [1],
+          "volume": "NORMAL",
+          "isFalse": false
+        }
+      }
+    ],
+    "autoSteps": 3
+  }
+}

@@ -1,6 +1,6 @@
 # EVAL-02 — Cenas douradas
 
-> **Fase:** F6 — Validação · **Depende de:** [EVAL-01](<EVAL-01.md>), [AI-04](<AI-04.md>), [SOC-06](<SOC-06.md>) · **Branch:** `test/eval-02-golden-scenes`
+> **Fase:** F6 — Validação · **Depende de:** [EVAL-01](<EVAL-01.md>), [AI-02](<AI-02.md>), [AI-04](<AI-04.md>), [SOC-06](<SOC-06.md>) · **Branch:** `test/eval-02-golden-scenes`
 > **Título do PR:** `test(eval): add the 20 golden scenes in 5 settings`
 >
 > Siga o [guia dos agentes](<README.md>) do começo ao fim. A tarefa não autoriza nada além
@@ -21,7 +21,8 @@ Escrever as 20 cenas douradas em 5 cenários, cobrindo as mecânicas centrais, c
 
 - Configurações em `eval/scenes/` com premissa, presets, elenco, laços, história e seeds.
 - Cobertura das mecânicas listadas na avaliação (paquera, provocação, dívida, segredo, saudade, medo do lugar, presença protetora, NPCs entre si, saída por necessidade do corpo).
-- Executor com IA falsa (gera as transcrições de ouro) e com IA real (manual, grava sessões).
+- Executor com IA falsa (gera as transcrições de ouro) e com IA real (manual, grava sessões). O
+  executor real reutiliza a leitura da fala livre e o registro da aplicação da AI-02.
 - Uma linha de documentação por cena.
 
 **Não inclui:**

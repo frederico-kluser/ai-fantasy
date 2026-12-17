@@ -4,11 +4,9 @@
  */
 import { useEffect, useId, useRef, useState, type JSX, type RefObject } from "react";
 
-/** An option of a select. */
-export interface Option {
-  readonly value: string;
-  readonly label: string;
-}
+import type { Option } from "./labels.ts";
+
+export type { Option } from "./labels.ts";
 
 interface SelectProps {
   readonly label: string;

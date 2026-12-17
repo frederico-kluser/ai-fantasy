@@ -10,7 +10,7 @@ import {
 
 import { PRESETS } from "../engine/presets.ts";
 import type { PlayerMenu, SceneView } from "../engine/scene-protocol.ts";
-import type { Option } from "../playground/fields.tsx";
+import type { Option } from "../playground/labels.ts";
 import type { NameOf } from "./transcript.ts";
 
 /** A topic and, for a reply, the author of the pending act. */

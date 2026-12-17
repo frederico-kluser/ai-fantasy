@@ -188,11 +188,12 @@
 
 ### Automatizar depois
 
-_(a preencher pela tarefa)_
+- **B** given a truncated golden scene script when loading then the error identifies the failing fixture.
 
 ### Verificar à mão
 
-_(a preencher pela tarefa)_
+- Rever a diferença entre a ameaça com o pai distante e próximo e como ela aparece nas falas.
+- Rever as lembranças e o tom do reencontro após 72 horas junto das notas da rodada EVAL-03.
 
 ## EVAL-03 — Rodada de validação com o maintainer
 

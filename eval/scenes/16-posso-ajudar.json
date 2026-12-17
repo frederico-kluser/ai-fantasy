@@ -1,0 +1,103 @@
+{
+  "id": "16-posso-ajudar",
+  "setting": "office",
+  "title": "Posso ajudar?",
+  "premise": "Dora vê Leo preso a uma tarefa e se oferece para dividir o trabalho. Eva está na mesa ao lado.",
+  "setup": {
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "cast": {
+      "characters": [
+        {
+          "archetype": "bohemian",
+          "identity": {
+            "name": "Dora",
+            "role": "coordenadora de projetos"
+          }
+        },
+        {
+          "archetype": "protector",
+          "identity": {
+            "name": "Leo",
+            "role": "analista de operações"
+          }
+        },
+        {
+          "archetype": "merchant",
+          "identity": {
+            "name": "Eva",
+            "role": "responsável pelas compras"
+          }
+        }
+      ],
+      "bonds": [
+        {
+          "a": 0,
+          "b": 1,
+          "archetype": "colleagues",
+          "events": []
+        }
+      ]
+    },
+    "place": "workplace",
+    "weather": "clear",
+    "startMinute": 780,
+    "positions": [
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 1
+      }
+    ],
+    "player": 0
+  },
+  "script": {
+    "inputs": [
+      {
+        "kind": "TAKE_TURN",
+        "characterId": 0
+      },
+      {
+        "kind": "FORCE_DRAW",
+        "selector": {
+          "kind": "PURPOSE",
+          "purpose": "TONE_MISREAD",
+          "target": 1
+        },
+        "outcome": 0
+      },
+      {
+        "kind": "PLAYER_LINE",
+        "line": "Leo, posso te ajudar com a tarefa.",
+        "act": {
+          "act": "OFFER",
+          "tone": "WARM",
+          "topic": {
+            "type": "PERSON",
+            "person": 1
+          },
+          "intensity": 4000,
+          "targets": [1],
+          "volume": "NORMAL",
+          "isFalse": false,
+          "object": "HELP"
+        }
+      },
+      {
+        "kind": "SET_CONTROL",
+        "characterId": 0,
+        "mode": "AUTO"
+      }
+    ],
+    "autoSteps": 6
+  }
+}

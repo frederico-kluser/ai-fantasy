@@ -202,7 +202,10 @@ bases CoALA.
 | WEB-03 | #54 | Inspetor com sorteios forçados, persistência, replay, ramificação e continuação entre fatias. A apresentação versionada acompanha a sessão. O replay preservou hash e falas sem nova chamada ao modelo. |
 | AI-02 (parte 2) | #55 | Fala livre no site com confirmação, correção pelo menu e destino escolhido na grade. O registro liga a leitura ao ato aplicado e recompõe a fala original no replay. A cobrança entra uma vez no teto de custo. Quinze testes Chromium passaram. |
 | EVAL-01 | #56 | Rubrica cega por fala e por fatia, inclusive para avaliar um trecho gravado. As notas acompanham a sessão. O painel reúne as campanhas escolhidas e exporta métricas, incluindo custo máximo por fatia. Dezessete testes Chromium passaram. |
+| EVAL-02 | #57 | Vinte cenas de ouro em cinco cenários, com testes das nove mecânicas. O executor real reutiliza a leitura, a encenação e o formato de sessões do site. A rodada técnica com Pro gravou 20 campanhas em 22 fatias, incluindo os reencontros após 72 horas. |
 
 Para adiantar o trabalho durante o CI da WEB-02, AI-04, AI-03 e WEB-03 usaram o empilhamento
 da seção 4.2. A publicação de PR dependente esperou a integração da WEB-02 e a comparação das
 árvores do HEAD com o squash.
+A EVAL-02 empilhou WEB-03, AI-02 e EVAL-01, conferiu as árvores dos squashes e foi publicada
+após integrar as três dependências.

@@ -5,6 +5,12 @@
  */
 import type { AgeBand, DayPhase, SpeechRegister } from "@ai-fantasy/engine";
 
+/** A labelled choice for a form or a player act. */
+export interface Option {
+  readonly value: string;
+  readonly label: string;
+}
+
 /** A preset with an id and a display name. */
 export interface Named {
   readonly id: string;
