@@ -17,6 +17,16 @@ function scene(overrides: Partial<SceneTelemetry> = {}): SceneTelemetry {
 }
 
 describe("validation metrics", () => {
+  it("given unreviewed slices when combining them then the human invention count stays blank", () => {
+    expect(summarize([scene()]).markedInventions).toBeNull();
+  });
+
+  it("given different costs when combining slices then the panel keeps the highest per-slice cost", () => {
+    const totals = summarize([scene({ chargedUsd: 0.03 }), scene({ chargedUsd: 0.01 })]);
+
+    expect(totals.maxUsd).toBe(0.03);
+  });
+
   it("given ten typed lines with one correction when combining slices then SOM accuracy is 90 percent", () => {
     const totals = summarize([
       scene({ playerReads: 3, readsWithoutCorrection: 2 }),

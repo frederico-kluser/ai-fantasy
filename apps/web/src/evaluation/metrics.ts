@@ -95,12 +95,13 @@ export interface EvaluationTotals {
   readonly natural: number | null;
   readonly human: number | null;
   readonly coherence: number | null;
-  readonly markedInventions: number;
+  readonly markedInventions: number | null;
   readonly flaggedFacts: number;
   readonly somAccuracy: number | null;
   readonly p95Ms: number | null;
   readonly totalUsd: number;
   readonly averageUsd: number | null;
+  readonly maxUsd: number | null;
   readonly unknownCharges: number;
   readonly interest: number | null;
   readonly consequences: number | null;
@@ -129,14 +130,15 @@ export function summarize(slices: readonly SceneTelemetry[]): EvaluationTotals {
   const ratedScenes = slices.flatMap(({ ratings }) =>
     ratings.scene === null ? [] : [ratings.scene],
   );
-  const totalUsd = sum(slices.map(({ chargedUsd }) => chargedUsd));
+  const sliceCosts = slices.map(({ chargedUsd }) => chargedUsd);
+  const totalUsd = sum(sliceCosts);
   return {
     slices: slices.length,
     ratedLines: lines.length,
     natural: average(lines.map(({ natural }) => natural)),
     human: average(lines.map(({ human }) => human)),
     coherence: ratio(lines.filter(({ coherent }) => coherent).length, lines.length),
-    markedInventions: lines.filter(({ invented }) => invented).length,
+    markedInventions: lines.length === 0 ? null : lines.filter(({ invented }) => invented).length,
     flaggedFacts: sum(slices.map(({ flaggedFacts }) => flaggedFacts)),
     somAccuracy: ratio(
       sum(slices.map(({ readsWithoutCorrection }) => readsWithoutCorrection)),
@@ -145,6 +147,8 @@ export function summarize(slices: readonly SceneTelemetry[]): EvaluationTotals {
     p95Ms: percentile95(slices.flatMap(({ displayTimesMs }) => displayTimesMs)),
     totalUsd,
     averageUsd: ratio(totalUsd, slices.length),
+    maxUsd:
+      slices.length === 0 ? null : sliceCosts.reduce((highest, cost) => Math.max(highest, cost), 0),
     unknownCharges: sum(slices.map(({ unknownCharges }) => unknownCharges)),
     interest: average(ratedScenes.map(({ interest }) => interest)),
     consequences: average(ratedScenes.map(({ consequences }) => consequences)),

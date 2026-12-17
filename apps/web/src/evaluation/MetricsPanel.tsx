@@ -35,6 +35,7 @@ function technicalMeasures(totals: EvaluationTotals): readonly (readonly [string
     ["Leituras do SOM sem correção", shown(totals.somAccuracy, percentage)],
     ["Tempo de exibição p95 em ms", shown(totals.p95Ms)],
     ["Custo médio medido por fatia", shown(totals.averageUsd, dollars)],
+    ["Maior custo medido por fatia", shown(totals.maxUsd, dollars)],
     ["Custo total medido", shown(totals.totalUsd, dollars)],
     ["Chamadas sem custo informado", shown(totals.unknownCharges)],
   ];
