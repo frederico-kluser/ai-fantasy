@@ -4,7 +4,7 @@
 >
 > **Primeira entrega desejada** — acompanhar três NPCs diante de um segredo e explicar, para cada um, o que percebeu, por que agiu ou se calou e o que mudou no reencontro. A cena pode terminar sem revelação.
 >
-> **Situação operacional** — contrato, fichas de cenários e piloto tipado preparados no workspace. A integração aguarda acesso de escrita ao GitHub e execução no CI remoto. A coleta com inferência depende de executor remoto e orçamento reservado.
+> **Situação operacional** — o contrato começa a ser integrado pelo PR #60. O catálogo de cenários e o piloto tipado têm dados de preparação. As verificações de código e as simulações usam o CI e o executor remotos.
 
 [Escolher a próxima tarefa](#4-dag-e-estado-das-tarefas) · [Distribuir os cenários](#5-paralelismo-e-amostragem) · [Ver as contas](#7-cálculo-e-dispensa-de-consultas) · [Copiar um prompt](#9-prompts-completos) · [Conferir as 61 alternativas](#anexo-a-rastreabilidade-do-caderno) · [Consultar a configuração](#anexo-b-prompt-builder) · [Histórico](#anexo-c-entregas-anteriores)
 
@@ -145,7 +145,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 
 | ID e arquivo | Entrega e prompt neste documento | Frente | Dependências diretas | Estado |
 | --- | --- | --- | --- | --- |
-| [SIM-01](<docs/planning/prompts/SIM-01.md>) | [Fixar o contrato da simulação social](#sim-01) | Base | — | Contrato escrito · aguarda integração |
+| [SIM-01](<docs/planning/prompts/SIM-01.md>) | [Fixar o contrato da simulação social](#sim-01) | Base | — | ✅ contrato concluído no PR #60 |
 | [CEN-01](<docs/planning/prompts/CEN-01.md>) | [Especificar os oito pares de cenários](#cen-01) | Base | SIM-01 | Oito fichas preparadas · aguarda SIM-01 |
 | [OBS-01](<docs/planning/prompts/OBS-01.md>) | [Explicar atos, ausências e circulação de fatos](#obs-01) | Medição | SIM-01 | Planejada |
 | [DEC-01](<docs/planning/prompts/DEC-01.md>) | [Unificar a avaliação remota em Decision 2](#dec-01) | Decisão | SIM-01 | Planejada |
