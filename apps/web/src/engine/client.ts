@@ -25,6 +25,7 @@ import {
   type EngineResponse,
   type SetupReview,
 } from "./protocol.ts";
+import type { SceneLaunchOptions } from "./scene-launch-options.ts";
 import type { SceneStart, SceneUpdate } from "./scene-protocol.ts";
 
 /** What the client needs of a worker: posting and listening (a `Worker` fits). */
@@ -44,7 +45,7 @@ export interface EngineClient {
   /** Checks a scene setup in the worker and returns what the review sheet shows. */
   checkSetup(setup: SceneSetup): Promise<EngineAnswer<SetupReview>>;
   /** Opens a new session in the worker from the reviewed setup. */
-  startScene(setup: SceneSetup): Promise<EngineAnswer<SceneStart>>;
+  startScene(setup: SceneSetup, options?: SceneLaunchOptions): Promise<EngineAnswer<SceneStart>>;
   /** Advances the open session by one engine decision. */
   stepScene(input: EngineInput | null): Promise<EngineAnswer<SceneUpdate>>;
   /** Appends a staged presentation to the worker's session log. */
@@ -125,8 +126,8 @@ export function createEngineClient(port: EnginePort): EngineClient {
       valueOf(await ask({ kind: "checkSetup", setup }), (response) =>
         "review" in response ? response.review : undefined,
       ),
-    startScene: async (setup) =>
-      valueOf(await ask({ kind: "startScene", setup }), (response) =>
+    startScene: async (setup, options) =>
+      valueOf(await ask({ kind: "startScene", setup, options }), (response) =>
         "opened" in response ? response.opened : undefined,
       ),
     stepScene: async (input) =>

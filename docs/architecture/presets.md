@@ -307,6 +307,13 @@ Necessidades não citadas seguem `rested`.
 Cada chamada ao SOM tem no máximo 16 perguntas. O pacote de perguntas exato está em
 [integração de IA](<ai-integration.md>).
 
+Na ficha por premissa, cada linha pode começar com `Nome: descrição` ou
+`Eu sou Nome: descrição`. A primeira marca explícita de jogador define seu personagem. Nomes
+ausentes vêm de uma lista fixa indexada pela seed do elenco e pelo lugar. Quando nenhuma linha é
+fornecida, a quantidade vem da leitura da cena e os arquétipos são escolhidos por seed do elenco e
+posição na lista. Os laços ficam disponíveis para edição na ficha. Se o SOM escolher `OTHER` para
+o lugar, a ficha sugere `social_interior` e destaca o campo para troca.
+
 ### 10.1 O gerador do elenco e a abertura da cena
 
 O motor oferece duas funções puras (`packages/engine/src/generation/`): **gerar o elenco**

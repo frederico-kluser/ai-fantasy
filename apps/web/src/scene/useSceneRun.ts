@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from "react";
 
 import type { EngineAnswer, EngineClient } from "../engine/client.ts";
 import type { Problem, SetupReview } from "../engine/protocol.ts";
+import type { SceneLaunchOptions } from "../engine/scene-launch-options.ts";
 import type { SceneStart, SceneUpdate, SceneView } from "../engine/scene-protocol.ts";
 import type { SceneSetup } from "../playground/setup.ts";
 import { stageLine } from "./staging/client.ts";
@@ -13,9 +14,19 @@ import { nameReader, presentEvent, type TranscriptEntry } from "./transcript.ts"
 /** A scene's current projection and its accumulated presentation. */
 export interface SceneData extends SceneStart {
   readonly setup: SceneSetup;
+  readonly premise?: string | undefined;
   readonly cast: SetupReview["characters"];
   readonly transcript: readonly TranscriptEntry[];
   readonly budgetExceeded: boolean;
+}
+
+function openedScene(
+  opening: SceneStart,
+  setup: SceneSetup,
+  cast: SceneData["cast"],
+  premise?: string,
+): SceneData {
+  return { ...opening, setup, premise, cast, transcript: [], budgetExceeded: false };
 }
 
 function updated(scene: SceneData, update: SceneUpdate, text: TextRenderRecord | null): SceneData {
@@ -103,18 +114,16 @@ export function useSceneRun(engine: EngineClient) {
   const [scene, setScene] = useState<SceneData | null>(null);
   const { ask, busy, failure } = useSceneRequests();
   const { stage, speaking } = useStaging(engine);
-  const start = async (setup: SceneSetup, review: SetupReview): Promise<boolean> => {
+  const start = async (
+    setup: SceneSetup,
+    review: SetupReview,
+    options?: SceneLaunchOptions,
+  ): Promise<boolean> => {
     const opened = await ask(
       "start",
-      () => engine.startScene(setup),
+      () => engine.startScene(setup, options),
       (value) => {
-        setScene({
-          ...value,
-          setup,
-          cast: review.characters,
-          transcript: [],
-          budgetExceeded: false,
-        });
+        setScene(openedScene(value, setup, review.characters, options?.premise));
       },
     );
     return opened !== null;

@@ -89,7 +89,7 @@ function answer(presets: Presets, request: EngineRequest, scene: SceneRunner): E
     case "recordText":
       return recordPresentation(request, scene);
     case "startScene": {
-      const opened = scene.start(request.setup);
+      const opened = scene.start(request.setup, request.options);
       return opened.ok
         ? { ...base, kind: request.kind, opened: opened.value }
         : failure(request.id, opened.error);

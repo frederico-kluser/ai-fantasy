@@ -189,6 +189,11 @@ Chaves e lotes fixados na AI-01 (`packages/ai/src/prompts/`):
 - Instruções em inglês (medido na AI-02, seção 8.1); as rubricas das opções são os nomes dos
   catálogos (pt-BR).
 
+A rota de premissa confere as respostas de cada lote antes de mapear a ficha. Ao ler `bond.ba`, o
+segundo personagem ocupa o lado A do arquétipo. `FIRST` e `SECOND` continuam se referindo à
+ordem das linhas do par para determinar quem fez cada acontecimento. Na ficha, todo campo abaixo
+de 7000 bp aparece entre as escolhas a revisar.
+
 ### 4.4 Confirmação (D-20)
 
 Se a confiança da leitura de `act` ou de `target` ficar abaixo de **7000 bp**, ou se `act` for
@@ -318,6 +323,10 @@ chave; `null` sem resposta), `status`, `attempts`, `latencyMs`, `costUsd`, `inpu
 `outputTokens` e `failure`. A rota da fala do jogador devolve o registro junto com a leitura ou a
 falha; a ligação com o registro da sessão vem na parte 2 da AI-02.
 
+Ao começar uma cena pela ficha por premissa, as chamadas que montaram a ficha são registradas no
+passo 0. A premissa é texto de apresentação, disponível para a encenação ao longo da fatia. O
+custo informado nessas chamadas entra no total usado pelo teto de conversa desde a primeira fala.
+
 Na encenação, a entrada `ai` traz `call.kind = "TEXT_RENDER"` e o id do fato resolvido.
 `line` guarda a fala e o gesto exibidos, `package` o pacote de encenação, `attempts` as
 chamadas realmente feitas e `validation` o problema de saída de cada uma, se houver.
@@ -331,10 +340,10 @@ de nomes desconhecidos que reprovou. A rubrica humana confere se houve invençã
 
 ## 7. Prompts versionados
 
-Prompts, conjuntos de perguntas e falas prontas vivem em `packages/ai/src/prompts/` com
-`PROMPT_VERSION` (formato `AAAA-MM-DD.n`). Mudar um
-prompt exige rodar de novo as cenas douradas ([avaliação](<../engineering/evaluation.md>)) e anotar
-o resultado no PR.
+Prompts, conjuntos de perguntas e falas prontas vivem em `packages/ai/src/prompts/`. O SOM usa
+`PROMPT_VERSION` e o modelo de texto usa `TEXT_PROMPT_VERSION`, ambos em `AAAA-MM-DD.n`. Mudar um
+prompt exige rodar de novo as cenas douradas ([avaliação](<../engineering/evaluation.md>)) e anotar o
+resultado no PR.
 
 ## 8. Testes
 
@@ -342,7 +351,8 @@ o resultado no PR.
 - **Modo de teste do servidor** (`AI_MODE=fake`): o adaptador de decisões roda sobre um
   transporte falso (`apps/server/src/test-mode.ts`), sem chave e sem rede. Toda fala vira um
   cumprimento caloroso ao primeiro ouvinte, sobre amenidades; a fala que termina em `?` sai
-  duvidosa (5500 bp, com a etiqueta) e as outras, confiantes (9000 bp, direto ao motor).
+  duvidosa (5500 bp, com a etiqueta) e as outras, confiantes (9000 bp, direto ao motor). Para
+  premissas, o teste usa um interior social em noite de chuva com 6000 bp de confiança no clima.
   O adaptador de chat recebe uma fala e um gesto fixos de `apps/server/src/text-fake.ts`.
 - **Gravações** de respostas reais (sem a chave e sem cabeçalhos) como fixtures de contrato, em
   `packages/ai/test/recordings/`: o teste de contrato passa cada resposta pelo adaptador e pela

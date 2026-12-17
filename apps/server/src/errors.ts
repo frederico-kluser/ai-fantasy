@@ -34,10 +34,19 @@ export const API_ERRORS = {
     message:
       "Fala inválida: o corpo tem de ser um objeto JSON com line (de 1 a 1000 caracteres, não só espaços), speaker, listeners, scene, knownFacts, entities, people e, se quiser, sessionId.",
   },
+  invalidPremise: {
+    code: "INVALID_BODY",
+    message: "Preencha a premissa, use até oito linhas de personagem e uma seed de elenco válida.",
+  },
   aiKeyMissing: {
     code: "AI_KEY_MISSING",
     message:
       "A chave do OpenRouter não está configurada: defina OPENROUTER_API_KEY no .env do servidor e reinicie-o. Enquanto isso, escolha o ato no menu.",
+  },
+  premiseKeyMissing: {
+    code: "AI_KEY_MISSING",
+    message:
+      "Defina OPENROUTER_API_KEY no .env do servidor e reinicie-o. Você pode preencher a ficha manualmente.",
   },
   sessionBusy: {
     code: "SESSION_BUSY",

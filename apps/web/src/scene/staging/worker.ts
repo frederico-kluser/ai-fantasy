@@ -16,6 +16,7 @@ import {
   type StepResult,
 } from "@ai-fantasy/engine";
 
+import type { SceneLaunchOptions } from "../../engine/scene-launch-options.ts";
 import type { SceneSetup } from "../../playground/setup.ts";
 
 function identitiesOf(setup: SceneSetup, presets: Presets): readonly CharacterIdentity[] {
@@ -34,16 +35,20 @@ function identitiesOf(setup: SceneSetup, presets: Presets): readonly CharacterId
 export class SceneStaging {
   private pending: TextRenderRequest | null = null;
   private readonly heard: EarlierLine[] = [];
-  private spentUsd = 0;
+  private spentUsd: number;
   private readonly identities: readonly CharacterIdentity[];
   private readonly conversationId = crypto.randomUUID();
   private readonly place: string;
   private readonly premise: string;
 
-  constructor(setup: SceneSetup, presets: Presets, premise = "") {
+  constructor(setup: SceneSetup, presets: Presets, options?: SceneLaunchOptions) {
     this.identities = identitiesOf(setup, presets);
     this.place = setup.place;
-    this.premise = premise;
+    this.premise = options?.premise ?? "";
+    this.spentUsd = (options?.systemOneCalls ?? []).reduce((total, { costUsd }) => {
+      const charge = typeof costUsd === "number" && costUsd >= 0 ? costUsd : 0;
+      return Math.min(total + charge, Number.MAX_VALUE);
+    }, 0);
   }
 
   /** The next engine decision waits until the current presentation is recorded. */

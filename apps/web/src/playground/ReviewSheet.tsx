@@ -2,13 +2,16 @@
  * The review sheet (overview §6): the setup the engine accepted — place,
  * weather, time, seeds and the cast with its start cells and the player.
  */
+import type { PremiseFlag } from "@ai-fantasy/ai";
 import { dayPhase } from "@ai-fantasy/engine";
 import type { JSX } from "react";
 
 import { PRESETS } from "../engine/presets.ts";
 import type { Problem, SetupReview } from "../engine/protocol.ts";
+import type { SceneLaunchOptions } from "../engine/scene-launch-options.ts";
 import { useFocus } from "./fields.tsx";
 import { DAY_PHASE_NAMES, displayName, nameIn } from "./labels.ts";
+import { PremiseFlags } from "./premise/PremiseFlags.tsx";
 import type { SceneSetup } from "./setup.ts";
 import { timeOf } from "./values.ts";
 
@@ -16,14 +19,16 @@ interface Props {
   readonly setup: SceneSetup;
   readonly review: SetupReview;
   readonly onBack: () => void;
+  readonly flags?: readonly PremiseFlag[] | undefined;
   readonly launch?: SceneLaunch | undefined;
+  readonly options?: SceneLaunchOptions | undefined;
 }
 
 /** The scene action available after review and its current feedback. */
 export interface SceneLaunch {
   readonly busy: boolean;
   readonly problems: readonly Problem[];
-  readonly start: (setup: SceneSetup, review: SetupReview) => void;
+  readonly start: (setup: SceneSetup, review: SetupReview, options?: SceneLaunchOptions) => void;
 }
 
 function summaryOf(setup: SceneSetup): readonly (readonly [string, string])[] {
@@ -78,8 +83,9 @@ function Cast({ review }: { readonly review: SetupReview }): JSX.Element {
 function LaunchButton({
   setup,
   review,
+  options,
   launch,
-}: Pick<Props, "setup" | "review"> & { readonly launch: SceneLaunch }): JSX.Element {
+}: Pick<Props, "setup" | "review" | "options"> & { readonly launch: SceneLaunch }): JSX.Element {
   return (
     <>
       {launch.problems.length > 0 ? (
@@ -92,7 +98,7 @@ function LaunchButton({
         type="button"
         disabled={launch.busy}
         onClick={() => {
-          launch.start(setup, review);
+          launch.start(setup, review, options);
         }}
       >
         Começar cena
@@ -102,7 +108,14 @@ function LaunchButton({
 }
 
 /** The review sheet of a valid setup. */
-export function ReviewSheet({ setup, review, onBack, launch }: Props): JSX.Element {
+export function ReviewSheet({
+  setup,
+  review,
+  onBack,
+  launch,
+  options,
+  flags = [],
+}: Props): JSX.Element {
   const heading = useFocus<HTMLHeadingElement>(review, true);
   return (
     <section aria-labelledby="review-heading" className="review">
@@ -116,11 +129,14 @@ export function ReviewSheet({ setup, review, onBack, launch }: Props): JSX.Eleme
       </p>
       <Summary setup={setup} />
       <Cast review={review} />
+      <PremiseFlags flags={flags} characters={review.characters} />
       <details>
         <summary>Configuração da cena (JSON)</summary>
         <pre>{JSON.stringify(setup, null, 2)}</pre>
       </details>
-      {launch === undefined ? null : <LaunchButton setup={setup} review={review} launch={launch} />}
+      {launch === undefined ? null : (
+        <LaunchButton setup={setup} review={review} launch={launch} options={options} />
+      )}
       <button type="button" onClick={onBack} disabled={launch?.busy}>
         Voltar e editar
       </button>
