@@ -97,7 +97,7 @@ jobs:
           DATASET: ${{ inputs.dataset }}
         run: |
           mkdir -p reports/social-decisions
-          node scripts/eval/social-decision-live.ts --cli .work/prompt-builder/dist/cli/index.js --dataset "$DATASET" --out "reports/social-decisions/$DATASET" --budget 0.125
+          node scripts/eval/social-decision-live.ts --cli .work/prompt-builder/dist/cli/index.js --dataset "$DATASET" --out "reports/social-decisions/$DATASET" --budget 0.115
       - name: Store preflight, evidence and accounting
         if: always() && !inputs.preflight_only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
