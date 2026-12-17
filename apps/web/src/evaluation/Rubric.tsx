@@ -62,14 +62,18 @@ interface LineRubricProps {
   readonly onRate: (value: LineRating) => void;
 }
 
+function answerOf(value: FormDataEntryValue | null): boolean | null {
+  return value === "true" ? true : value === "false" ? false : null;
+}
+
 function readLine(form: HTMLFormElement, id: string) {
   const data = new FormData(form);
   return lineRatingSchema.safeParse({
     id,
     natural: Number(data.get("natural")),
     human: Number(data.get("human")),
-    coherent: data.get("coherent") === "true",
-    invented: data.get("invented") === "true",
+    coherent: answerOf(data.get("coherent")),
+    invented: answerOf(data.get("invented")),
     comment: data.get("comment"),
   });
 }

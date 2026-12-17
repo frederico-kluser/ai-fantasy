@@ -20,12 +20,17 @@ export const sceneRatingSchema = z.strictObject({
 });
 
 /** The ratings, versioned independently of the engine state and its log. */
-export const evaluationSchema = z.strictObject({
-  formatVersion: z.literal(1),
-  blind: z.boolean(),
-  lines: z.array(lineRatingSchema),
-  scene: sceneRatingSchema.nullable(),
-});
+export const evaluationSchema = z
+  .strictObject({
+    formatVersion: z.literal(1),
+    blind: z.boolean(),
+    lines: z.array(lineRatingSchema),
+    scene: sceneRatingSchema.nullable(),
+  })
+  .refine(({ lines }) => new Set(lines.map(({ id }) => id)).size === lines.length, {
+    path: ["lines"],
+    error: "Cada fala admite uma rubrica.",
+  });
 
 /** One line's ratings and optional comment. */
 export type LineRating = z.infer<typeof lineRatingSchema>;
