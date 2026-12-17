@@ -77,3 +77,14 @@ test("given a finished scene when recording ratings then the panel updates and t
   await page.getByRole("link", { name: "Avaliação" }).click();
   await expect(metrics.getByText("Soa natural").locator("..")).toContainText("5");
 });
+
+test("given a slice with further turns when reviewing the recorded part then the scene rubric is available", async ({
+  page,
+}) => {
+  await prepareTwoPeople(page);
+  await startReviewedScene(page);
+  await page.getByRole("button", { name: "Dar um passo" }).click();
+  await page.getByRole("link", { name: "Avaliação" }).click();
+
+  await expect(page.getByLabel("A cena foi interessante?")).toBeVisible();
+});

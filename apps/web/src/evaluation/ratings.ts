@@ -56,23 +56,19 @@ export function spokenLines(transcript: readonly TranscriptEntry[]): TranscriptE
 export function inspectionLocked(
   ratings: Pick<Evaluation, "blind" | "scene"> & { readonly lines: readonly LineRating[] },
   spokenIds: readonly string[],
-  ended: boolean,
 ): boolean {
   const rated = new Set(ratings.lines.map(({ id }) => id));
-  return (
-    ratings.blind && (!ended || ratings.scene === null || spokenIds.some((id) => !rated.has(id)))
-  );
+  return ratings.blind && (ratings.scene === null || spokenIds.some((id) => !rated.has(id)));
 }
 
 /** Whether this presentation is still under blind assessment. */
 export function awaitingRubric(scene: SceneData): boolean {
-  const { evaluation, transcript, view } = scene;
+  const { evaluation, transcript } = scene;
   return (
     evaluation !== undefined &&
     inspectionLocked(
       evaluation,
       spokenLines(transcript).map(({ id }) => id),
-      view.ended !== null,
     )
   );
 }

@@ -129,16 +129,12 @@ export function SceneRatings(props: Props): JSX.Element {
           Modo cego
         </label>
         <Lines scene={scene} ratings={ratings} onRate={recordLine} />
-        {scene.view.ended === null ? (
-          <p>As notas da cena ficam disponíveis ao encerrar a fatia.</p>
-        ) : (
-          <SceneRubric
-            rating={ratings.scene}
-            onRate={(value) => {
-              update({ ...ratings, scene: value });
-            }}
-          />
-        )}
+        <SceneRubric
+          rating={ratings.scene}
+          onRate={(value) => {
+            update({ ...ratings, scene: value });
+          }}
+        />
         <button type="button" onClick={() => void save()}>
           Salvar avaliação
         </button>
