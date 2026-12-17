@@ -1,3 +1,4 @@
+import { readyText, textRenderRequestSchema, type TextRenderRecord } from "@ai-fantasy/ai";
 import { toBp, toCharacterId } from "@ai-fantasy/engine";
 import { describe, expect, it } from "vitest";
 
@@ -5,6 +6,7 @@ import { aSetup, errorOf, inProcessEngine, valueOf } from "../../test/support.ts
 
 const ANA = valueOf(toCharacterId(0));
 const ABSENT = valueOf(toCharacterId(7));
+const BRUNO = valueOf(toCharacterId(1));
 const TAKE_TURN = { kind: "TAKE_TURN", characterId: ANA } as const;
 
 describe("scene in the engine worker", () => {
@@ -62,6 +64,52 @@ describe("scene in the engine worker", () => {
     expect([rejected.code, after.view.hash, after.view.player?.awaiting]).toStrictEqual([
       "STEP_REJECTED",
       waiting.view.hash,
+      true,
+    ]);
+  });
+
+  it("given a speech act when the worker is waiting for its presentation then it resumes only after recording it", async () => {
+    const engine = inProcessEngine();
+    await engine.startScene(
+      aSetup({
+        positions: [
+          { x: 1, y: 1 },
+          { x: 2, y: 1 },
+        ],
+      }),
+    );
+    await engine.stepScene(TAKE_TURN);
+    const update = valueOf(
+      await engine.stepScene({
+        kind: "PLAYER_ACT",
+        act: {
+          act: "GREET",
+          tone: "WARM",
+          intensity: toBp(4000),
+          volume: "NORMAL",
+          targets: [BRUNO],
+          topic: { type: "PERSON", person: BRUNO },
+          isFalse: false,
+        },
+      }),
+    );
+    const staging = textRenderRequestSchema.parse(update.staging);
+    const presentation: TextRenderRecord = {
+      ...readyText(staging, "MISSING_KEY"),
+      kind: "TEXT_RENDER",
+      package: staging.package,
+      displayLatencyMs: 0,
+    };
+
+    const waiting = await engine.stepScene(TAKE_TURN);
+    const foreign = await engine.recordText("outra-sessao", presentation);
+    const recorded = await engine.recordText(staging.conversationId, presentation);
+    const resumed = await engine.stepScene(TAKE_TURN);
+
+    expect([waiting.ok, foreign.ok, recorded.ok, resumed.ok]).toStrictEqual([
+      false,
+      false,
+      true,
       true,
     ]);
   });

@@ -201,7 +201,7 @@ Contratos em [integração de IA](<ai-integration.md>).
 | --- | --- |
 | `POST /api/som/player-line` | lê a fala do jogador e devolve o ato provável com confiança |
 | `POST /api/som/premise` | mapeia premissa e linhas de personagem para presets |
-| `POST /api/text/render` | encena um pacote e devolve `{fala, gesto}` validado ou a fala pronta |
+| `POST /api/text/render` | encena um ato resolvido e devolve fala e gesto, origem, tentativas, custo e a marca de teto |
 | `GET /api/sessions/campaigns` | lista as campanhas gravadas e as fatias de cada uma |
 | `GET`, `PUT /api/sessions/campaigns/:campaignId` | lê e grava a campanha (`campaign.json`) |
 | `GET`, `PUT /api/sessions/campaigns/:campaignId/slices/:sliceId` | lê e grava uma fatia (JSONL) |
@@ -434,7 +434,8 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 4. O site entrega `PLAYER_ACT` ao motor; o motor resolve o ato, avança os ticks e decide os
    próximos atos dos NPCs até precisar do jogador de novo.
 5. Para cada `RenderRequested`, o site pede a fala a `/api/text/render` e a mostra quando chega.
-   Enquanto isso, a cena espera.
+   O worker monta o pacote com o estado do falante no ponto de decisão. Enquanto a fala chega,
+   a cena espera. O worker registra a apresentação junto do fato e libera o próximo passo.
 6. Tudo (entradas, sorteios, respostas das IAs) entra no registro da sessão.
 
 ## 8. Dados e persistência

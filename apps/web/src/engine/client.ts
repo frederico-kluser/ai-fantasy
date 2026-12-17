@@ -4,6 +4,7 @@
  * `Result` — never a rejection. Answers are checked with the protocol schema;
  * one that breaks it fails its request, and a worker error fails them all.
  */
+import type { TextRenderRecord } from "@ai-fantasy/ai";
 import {
   err,
   ok,
@@ -46,6 +47,8 @@ export interface EngineClient {
   startScene(setup: SceneSetup): Promise<EngineAnswer<SceneStart>>;
   /** Advances the open session by one engine decision. */
   stepScene(input: EngineInput | null): Promise<EngineAnswer<SceneUpdate>>;
+  /** Appends a staged presentation to the worker's session log. */
+  recordText(conversationId: string, record: TextRenderRecord): Promise<EngineAnswer<true>>;
 }
 
 type Settle = (response: EngineResponse) => void;
@@ -129,6 +132,10 @@ export function createEngineClient(port: EnginePort): EngineClient {
     stepScene: async (input) =>
       valueOf(await ask({ kind: "stepScene", input }), (response) =>
         "update" in response ? response.update : undefined,
+      ),
+    recordText: async (conversationId, record) =>
+      valueOf(await ask({ kind: "recordText", conversationId, record }), (response) =>
+        "recorded" in response ? response.recorded : undefined,
       ),
   };
 }

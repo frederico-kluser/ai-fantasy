@@ -29,7 +29,11 @@ export function elapsedAt(tick: number): string {
 }
 
 /** The stable presentation of one event. */
-export function presentEvent(event: PresentationEvent, nameOf: NameOf): TranscriptEntry {
+export function presentEvent(
+  event: PresentationEvent,
+  nameOf: NameOf,
+  staged?: RenderedLine,
+): TranscriptEntry {
   if (event.kind === "CharacterLeft") {
     return {
       id: `exit-${String(event.character)}`,
@@ -45,6 +49,7 @@ export function presentEvent(event: PresentationEvent, nameOf: NameOf): Transcri
     id: `act-${String(event.fact)}`,
     tick: event.tick,
     speaker: nameOf(event.author),
-    ...fallbackLine(act, tone, event.fact, target === undefined ? undefined : nameOf(target)),
+    ...(staged ??
+      fallbackLine(act, tone, event.fact, target === undefined ? undefined : nameOf(target))),
   };
 }

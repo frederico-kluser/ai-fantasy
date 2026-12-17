@@ -1,4 +1,5 @@
 /** The worker's active session, advanced only by the engine (overview §6.2). */
+import type { TextRenderRecord } from "@ai-fantasy/ai";
 import {
   advanceSession,
   describeActError,
@@ -21,6 +22,7 @@ import {
   setupProblems,
   type SceneSetup,
 } from "../playground/setup.ts";
+import { SceneStaging } from "../scene/staging/worker.ts";
 import type { EngineFailure, Problem } from "./protocol.ts";
 import type { SceneStart, SceneUpdate } from "./scene-protocol.ts";
 import { presentationEvents, sceneViewOf } from "./scene-view.ts";
@@ -64,6 +66,7 @@ function engineSetupOf(setup: SceneSetup): SceneSetupData {
 /** One running session per worker, with a value result for every requested change. */
 export class SceneRunner {
   private session: Session | null = null;
+  private staging: SceneStaging | null = null;
   private readonly presets: Presets;
 
   constructor(presets: Presets) {
@@ -90,6 +93,7 @@ export class SceneRunner {
       view: sceneViewOf(session, session.log.header.hash),
     };
     this.session = session;
+    this.staging = new SceneStaging(setup.value, this.presets);
     return ok(opening);
   }
 
@@ -101,6 +105,13 @@ export class SceneRunner {
         problems: [{ path: "", message: "Comece uma cena pela ficha do playground." }],
       });
     }
+    if (this.staging?.awaitingText === true) {
+      return err({
+        code: "STEP_REJECTED",
+        problems: [{ path: "", message: "A cena espera a encenação da fala atual." }],
+      });
+    }
+    const before = this.session.state;
     const next = advanceSession(this.session, input);
     if (!next.ok) {
       return err(stepFailure(next.error));
@@ -109,8 +120,23 @@ export class SceneRunner {
     const update = {
       view: sceneViewOf(session, result.hash),
       events: presentationEvents(result.events),
+      staging: this.staging?.request(before, result) ?? null,
     };
     this.session = session;
     return ok(update);
+  }
+
+  /** Keeps the rendered line in the log without changing the simulation. */
+  recordText(conversationId: string, record: TextRenderRecord): Result<true, EngineFailure> {
+    const session =
+      this.session === null ? null : this.staging?.record(this.session, conversationId, record);
+    if (session === null || session === undefined) {
+      return err({
+        code: "PRESENTATION_REJECTED",
+        problems: [{ path: "fact", message: "A fala não corresponde ao ato aguardado." }],
+      });
+    }
+    this.session = session;
+    return ok(true);
   }
 }

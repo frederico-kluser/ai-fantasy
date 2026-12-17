@@ -343,11 +343,13 @@ o resultado no PR.
   transporte falso (`apps/server/src/test-mode.ts`), sem chave e sem rede. Toda fala vira um
   cumprimento caloroso ao primeiro ouvinte, sobre amenidades; a fala que termina em `?` sai
   duvidosa (5500 bp, com a etiqueta) e as outras, confiantes (9000 bp, direto ao motor).
+  O adaptador de chat recebe uma fala e um gesto fixos de `apps/server/src/text-fake.ts`.
 - **Gravações** de respostas reais (sem a chave e sem cabeçalhos) como fixtures de contrato, em
   `packages/ai/test/recordings/`: o teste de contrato passa cada resposta pelo adaptador e pela
   validação fechada.
 - **Teste ao vivo** só por comando explícito (`npm run smoke:live`, exige a chave); nunca no CI.
   `npm run smoke:live -- --record` regrava as gravações (rode o Prettier nelas depois).
+  `npm run smoke:live -- --text-only` roda somente a comparação do modelo de texto.
 - Nenhum teste de PR depende de rede.
 
 ### 8.1 Medição da AI-02 (2026-12-13)
@@ -375,6 +377,36 @@ uma prova; a métrica "Leitura do SOM" da [avaliação](<../engineering/evaluati
 falas das cenas. Só a primeira fala seguiria direto; nas outras, a confiança baixa (um alvo
 ambíguo, como a acusação feita a Bento ou ao grupo, ou atos vizinhos, como `THREATEN` e
 `REQUEST`) ou uma lacuna fazem a etiqueta de confirmação aparecer.
+
+### 8.2 Medição da AI-03 (2026-12-17)
+
+O smoke encenou o cumprimento e a provocação de Lia para Bento numa taverna. Os mesmos dois
+pacotes foram enviados a cada um dos três modelos da D-32, com temperatura 0,8 e esquema
+JSON estrito. O custo e o tempo abaixo são por ato, somando as tentativas.
+
+| Rodada | Modelo | Falas válidas | Tempo por ato | Custo observado por ato |
+| --- | --- | --- | --- | --- |
+| Inicial, raciocínio desligado, 512 tokens | `xiaomi/mimo-v2.6-pro` | 2/2 | 2796–2830 ms | US$ 0,000245–0,000265 |
+| Inicial, raciocínio desligado, 512 tokens | `xiaomi/mimo-v2.6-flash` | 2/2 | 1141–1432 ms | US$ 0,000204–0,000208 |
+| Inicial, raciocínio desligado, 512 tokens | `liquid/lfm-3-1.7b` | 0/2 | 27–68 ms | uso ausente nas duas respostas com erro HTTP terminal |
+| Final, raciocínio `low`, 1536 tokens | `xiaomi/mimo-v2.6-pro` | 2/2 | 4025–7778 ms | US$ 0,000173–0,000475 |
+| Final, raciocínio `low`, 1536 tokens | `xiaomi/mimo-v2.6-flash` | 2/2 | 1726–3128 ms | US$ 0,000084–0,000351 |
+| Final, raciocínio `low`, 1536 tokens | `liquid/lfm-3-1.7b` | 0/2 | 10110–10166 ms | US$ 0,000650–0,000680 |
+
+No ensaio intermediário com `low` e 512 tokens, Pro devolveu uma fala válida e Flash duas. O LFM3
+devolveu HTTP 200 incompleto em ambas as cenas. Na rodada final, cada tentativa do LFM3 atingiu
+o limite de tokens (`finish_reason: length`), e o site recebeu as falas prontas.
+
+| Exemplo do cumprimento na rodada final | Fala | Gesto |
+| --- | --- | --- |
+| Pro | “Bento! Olha só quem tá aqui...” | “Levanta-se da cadeira e abre os braços para Bento, com um sorriso cansado.” |
+| Flash | “Bento! Olha só quem apareceu. Que susto, meu amigo...” | “Lia se levanta da cadeira com um sorriso aberto e estende os dois braços para o abraço.” |
+| Alternativa do LFM3 | “Olá, Bento! Como você está?” | “acena com carinho” |
+
+A validade nesta tabela significa que a fala passou no contrato de saída. Na primeira
+rodada, o Pro acrescentou a ideia de abandono passado a uma provocação, e a rodada final ainda
+teve alusões a episódios anteriores. A rubrica com o maintainer avalia essas falas em conjunto
+com o histórico. A configuração padrão mantém o Pro com raciocínio desligado, conforme D-32.
 
 ## 9. Nomes no código
 
