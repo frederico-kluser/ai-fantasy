@@ -85,7 +85,7 @@
 apps/web (React + Vite) ──► packages/engine (Web Worker, puro e determinístico)
      │                            ▲
      └──► apps/server (127.0.0.1) ┴─ packages/ai (portas, prompts, validação; adaptadores só no servidor)
-                 └──► OpenRouter (SOM: typesafe/jev-1.14 · texto: xiaomi/mimo-v2.6-pro)
+                 └──► OpenRouter (SOM: google/gemini-decision-2 · texto: deepseek/deepseek-v4.1-flash-1214)
 ```
 
 - `packages/engine` não depende de nenhum pacote interno e não faz I/O.

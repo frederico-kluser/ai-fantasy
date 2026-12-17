@@ -1,4 +1,4 @@
-/** Manual comparison of the three text models in D-32 with identical fictional packages. */
+/** Manual check of the configured text model with fictional staging packages. */
 import {
   buildStagingPackage,
   renderText,
@@ -18,13 +18,6 @@ import {
 
 import { textModelSource } from "../src/ai.ts";
 import type { ServerConfig } from "../src/config.ts";
-
-/** Model configuration for the comparison, kept separate from the game's default choice. */
-const COMPARISON_MODELS = [
-  "xiaomi/mimo-v2.6-pro",
-  "xiaomi/mimo-v2.6-flash",
-  "liquid/lfm-3-1.7b",
-] as const;
 
 interface Example {
   readonly name: string;
@@ -137,7 +130,7 @@ function row(model: string, name: string, result: TextRenderResult): string {
   return `| ${cells.join(" | ")} |`;
 }
 
-/** Comparison printed without raw provider bodies or credentials. */
+/** Checks the configured model and prints the presentation and usage for each act. */
 export async function smokeText(config: ServerConfig, presets: Presets): Promise<string> {
   const cases = EXAMPLES.map((example) => ({
     name: example.name,
@@ -151,12 +144,10 @@ export async function smokeText(config: ServerConfig, presets: Presets): Promise
     "| Modelo resolvido | Ato | Resultado | Tentativas | ms | US$ | Fala | Gesto |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
-  for (const model of COMPARISON_MODELS) {
-    const source = textModelSource({ ...config, textModel: model, aiMode: "openrouter" });
-    for (const { name, request } of cases) {
-      const result = await renderText(request, source, { spentUsd: 0, ceilingUsd: undefined });
-      rows.push(row(model, name, result));
-    }
+  const source = textModelSource({ ...config, aiMode: "openrouter" });
+  for (const { name, request } of cases) {
+    const result = await renderText(request, source, { spentUsd: 0, ceilingUsd: undefined });
+    rows.push(row(config.textModel, name, result));
   }
   return rows.join("\n");
 }

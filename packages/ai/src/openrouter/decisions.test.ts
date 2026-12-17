@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildPlayerLineCall } from "../prompts/player-line.ts";
+import type { DecisionCall } from "../prompts/questions.ts";
 import { PROMPT_VERSION } from "../prompts/version.ts";
 import { readPlayerLine } from "../system-one.ts";
 import type { ModelCallRecord } from "../record.ts";
@@ -20,7 +21,7 @@ import {
   sentText,
   type ScriptedFetch,
 } from "../../test/openrouter.ts";
-import { createDecisionsClient, DECISIONS_URL } from "./decisions.ts";
+import { createDecisionsClient, decisionsBody } from "./decisions.ts";
 
 const MODEL = "typesafe/jev-1.14";
 
@@ -36,7 +37,7 @@ function client(gateway: ScriptedFetch, onRecord?: (record: ModelCallRecord) => 
 }
 
 describe("decisions adapter: request (ai-integration §4.1)", () => {
-  it("given a fake fetch when reading a player line then the request body follows the contract", async () => {
+  it("given a fake fetch when reading a player line then the request follows the v1 contract", async () => {
     const gateway = scriptedFetch(json(200, decisionsReply()));
     const input = playerLineInput({ sessionId: "session-7" });
     const call = buildPlayerLineCall(input, presets());
@@ -44,7 +45,7 @@ describe("decisions adapter: request (ai-integration §4.1)", () => {
     await readPlayerLine(client(gateway), input, presets());
 
     expect({ url: gateway.calls[0]?.url, body: sentBody(gateway) }).toStrictEqual({
-      url: DECISIONS_URL,
+      url: "https://openrouter.ai/api/v1/decisions",
       body: { model: MODEL, state: call.state, questions: call.questions, session_id: "session-7" },
     });
   });
@@ -66,6 +67,99 @@ describe("decisions adapter: request (ai-integration §4.1)", () => {
       bodyHasKey: false,
     });
   });
+});
+
+const PREMISE_CALL = {
+  state: { premise: "Uma aprendiz reencontra a mãe no mercado." },
+  questions: {
+    "c0.archetype": {
+      type: "choice",
+      instructions: "Pick the first person's archetype.",
+      criteria: { scholar: null, caretaker: null },
+    },
+    "p0_1.bond": {
+      type: "choice",
+      instructions: "Pick the relationship and its direction.",
+      criteria: { "parent_child.ab": null, "parent_child.ba": null },
+    },
+  },
+} satisfies DecisionCall;
+
+const WIRE_PREMISE = {
+  c0_archetype: { type: "choice", choice: "scholar", confidence: 0.6 },
+  p0_1_bond: { type: "choice", choice: "parent_child.ba" },
+};
+
+describe("decisions adapter: question keys (ai-integration §4.1)", () => {
+  it("given a premise with dotted keys when deciding then the wire and port use their own keys", async () => {
+    const wire = decisionsReply(WIRE_PREMISE);
+    const gateway = scriptedFetch(json(200, wire));
+    const records: ModelCallRecord[] = [];
+
+    const reply = await client(gateway, (record) => records.push(record)).decide(PREMISE_CALL);
+
+    const expectedBody = {
+      model: MODEL,
+      state: PREMISE_CALL.state,
+      questions: {
+        c0_archetype: PREMISE_CALL.questions["c0.archetype"],
+        p0_1_bond: PREMISE_CALL.questions["p0_1.bond"],
+      },
+    };
+    expect(sentBody(gateway)).toEqual(expectedBody);
+    expect(reply).toMatchObject({
+      ok: true,
+      value: {
+        answers: {
+          "c0.archetype": WIRE_PREMISE.c0_archetype,
+          "p0_1.bond": WIRE_PREMISE.p0_1_bond,
+        },
+      },
+    });
+    expect(records).toMatchObject([{ request: expectedBody, response: wire }]);
+  });
+
+  it("given colliding and long keys when sending then aliases stay unique and fit the wire limit", () => {
+    const question = PREMISE_CALL.questions["c0.archetype"];
+    const full = "a".repeat(64);
+    const prefix = "a".repeat(62);
+    const call = {
+      state: "Uma premissa.",
+      questions: {
+        "c0.archetype": question,
+        c0_archetype: question,
+        [`${full}.first`]: question,
+        [full]: question,
+        [`${full}.second`]: question,
+      },
+    };
+
+    expect(decisionsBody(call, MODEL)).toEqual({
+      model: MODEL,
+      state: call.state,
+      questions: {
+        c0_archetype_2: question,
+        c0_archetype: question,
+        [`${prefix}_2`]: question,
+        [full]: question,
+        [`${prefix}_3`]: question,
+      },
+    });
+  });
+
+  it.each(["c0.archetype", "not_requested"])(
+    "given the gateway returns unasked wire key %s when deciding then the answer is rejected and its cost is recorded",
+    async (unasked) => {
+      const wire = decisionsReply({ ...WIRE_PREMISE, [unasked]: WIRE_PREMISE.c0_archetype });
+      const gateway = scriptedFetch(json(200, wire));
+      const records: ModelCallRecord[] = [];
+
+      const reply = await client(gateway, (record) => records.push(record)).decide(PREMISE_CALL);
+
+      expect(reply).toMatchObject({ ok: false, error: { kind: "INVALID_RESPONSE" } });
+      expect(records).toMatchObject([{ response: wire, costUsd: 0.000068 }]);
+    },
+  );
 });
 
 describe("decisions adapter: reply (ai-integration §4.2)", () => {

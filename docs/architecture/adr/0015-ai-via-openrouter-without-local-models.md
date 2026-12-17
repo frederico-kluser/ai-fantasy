@@ -14,6 +14,9 @@ locais para depois. "Offline-first" deixa de ser princípio do produto atual.
 
 ## Decisão
 
+Os modelos e as rotas desta decisão são os da adoção inicial. Os padrões vigentes estão
+na [integração de IA](<../ai-integration.md#3-modelos-e-configuração>) e na D-35.
+
 1. **SOM (decisões tipadas):** `typesafe/jev-1.14` pela rota de decisões do OpenRouter
    (`/api/alpha/decisions`).
 2. **Modelo de texto:** `xiaomi/mimo-v2.6-pro` pela rota de chat do OpenRouter.

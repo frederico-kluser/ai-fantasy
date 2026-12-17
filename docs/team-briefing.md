@@ -850,8 +850,8 @@ faixa de resultado, até 12 fatos conhecidos e as últimas 8 falas) e devolve
 
 | Papel | Modelo agora (via OpenRouter) | Rota | Futuro local |
 | --- | --- | --- | --- |
-| SOM | `typesafe/jev-1.14` | `/api/alpha/decisions` (alpha) | d1, da Liquid AI |
-| Texto | `xiaomi/mimo-v2.6-pro` | `/api/v1/chat/completions` | LFM3-1.7B |
+| SOM | `google/gemini-decision-2` | `/api/v1/decisions` | d1, da Liquid AI |
+| Texto | `deepseek/deepseek-v4.1-flash-1214` | `/api/v1/chat/completions` | LFM3-1.7B |
 
 - **Alternativas** que já estão no catálogo e se trocam por configuração:
   `perplexity/pplx-decider-v1.2` e `liquid/d1`.
@@ -1085,8 +1085,8 @@ As versões exatas serão fixadas na FND-01, sempre com versões estáveis.
 | **Web Worker** | o motor roda fora da thread da interface | decidido |
 | **WebAssembly** (provavelmente Rust) | só se o passo do motor passar de 16 ms | condicional (PERF-01) |
 | **OpenRouter** | gateway dos modelos de IA | decidido (ADR 0015) |
-| **`typesafe/jev-1.14`** | SOM: decisões tipadas | decidido (trocável por configuração) |
-| **`xiaomi/mimo-v2.6-pro`** | modelo de texto | decidido (trocável por configuração) |
+| **`google/gemini-decision-2`** | SOM: decisões tipadas | decidido (D-35) |
+| **`deepseek/deepseek-v4.1-flash-1214`** | modelo de texto | decidido (D-35) |
 | **LFM3-1.7B e d1 (Liquid AI)** | modelos locais no futuro | fora por agora |
 | **sfc32, splitmix32, FNV-1a** | gerador com seed e hashes determinísticos | decidido (especificação) |
 | **JSONL** | registro de sessão para replay | decidido |

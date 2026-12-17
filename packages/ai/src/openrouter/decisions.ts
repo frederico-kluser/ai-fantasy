@@ -4,7 +4,9 @@
  * of the {@link SystemOnePort}. Only the server imports it (overview §2).
  *
  * - The body is `{ model, state, questions, session_id? }`, never with sampling
- *   parameters such as `temperature` or `max_tokens`.
+ *   parameters such as `temperature` or `max_tokens`. The transport assigns a
+ *   wire alias to any question id outside the gateway contract and restores
+ *   each accepted answer to its original id.
  * - The route answers a `score` with the index of the level (0..8); the
  *   neutral form is the 2..10 ruler, so the adapter adds 2 to `score` and to
  *   the keys of its `probabilities`, and drops `legend` (an echo of the levels
@@ -19,14 +21,14 @@ import { err, ok, type Result } from "@ai-fantasy/engine";
 import { z } from "zod";
 
 import { SCORE_MIN } from "../convert.ts";
-import type { AiFailure, DecisionReply, SystemOnePort } from "../ports.ts";
+import type { AiFailure, CallUsage, DecisionReply, SystemOnePort } from "../ports.ts";
 import type { DecisionCall, JsonValue, Question } from "../prompts/questions.ts";
 import { PROMPT_VERSION } from "../prompts/version.ts";
 import type { ModelCallRecord } from "../record.ts";
 import { postJson, type Exchange, type TransportOptions } from "./transport.ts";
 
-/** The decisions route of the OpenRouter gateway (alpha; ai-integration §3). */
-export const DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions";
+/** The v1 decisions route of the OpenRouter gateway (ai-integration §3). */
+export const DECISIONS_URL = "https://openrouter.ai/api/v1/decisions";
 
 /** How to build a decisions client. */
 export interface DecisionsClientOptions extends TransportOptions {
@@ -45,13 +47,40 @@ function questionJson(question: Question): JsonValue {
   return criteria === undefined ? rest : { ...rest, criteria };
 }
 
-/** The wire body of a call: `{ model, state, questions, session_id? }`. */
-export function decisionsBody(call: DecisionCall, model: string): JsonValue {
+const QUESTION_KEY_LIMIT = 64;
+const WIRE_QUESTION_ID = /^[A-Za-z0-9_-]{1,64}$/u;
+
+function availableAlias(id: string, used: ReadonlySet<string>): string {
+  const stem = id.replace(/[^A-Za-z0-9_-]/gu, "_") || "_";
+  let alias = stem.slice(0, QUESTION_KEY_LIMIT);
+  for (let number = 2; used.has(alias); number += 1) {
+    const suffix = `_${String(number)}`;
+    alias = `${stem.slice(0, QUESTION_KEY_LIMIT - suffix.length)}${suffix}`;
+  }
+  return alias;
+}
+
+function wireCall(call: DecisionCall, model: string) {
+  const used = new Set(Object.keys(call.questions).filter((id) => WIRE_QUESTION_ID.test(id)));
+  const originalIds = new Map<string, string>();
   const questions = Object.fromEntries(
-    Object.entries(call.questions).map(([id, question]) => [id, questionJson(question)]),
+    Object.entries(call.questions).map(([id, question]) => {
+      const alias = WIRE_QUESTION_ID.test(id) ? id : availableAlias(id, used);
+      used.add(alias);
+      originalIds.set(alias, id);
+      return [alias, questionJson(question)];
+    }),
   );
   const body = { model, state: call.state, questions };
-  return call.sessionId === undefined ? body : { ...body, session_id: call.sessionId };
+  return {
+    body: call.sessionId === undefined ? body : { ...body, session_id: call.sessionId },
+    originalIds,
+  };
+}
+
+/** The wire body of a call: `{ model, state, questions, session_id? }`. */
+export function decisionsBody(call: DecisionCall, model: string): JsonValue {
+  return wireCall(call, model).body;
 }
 
 const replySchema = z.object({
@@ -119,61 +148,70 @@ function issuePaths(error: z.ZodError): string {
   return error.issues.map((issue) => issue.path.join(".") || "(body)").join(" | ");
 }
 
-function readReply(exchange: Exchange): Result<DecisionReply, AiFailure> {
+function restoreAnswers(
+  answers: Readonly<Record<string, unknown>>,
+  originalIds: ReadonlyMap<string, string>,
+): Result<Record<string, unknown>, AiFailure> {
+  const restored: [string, unknown][] = [];
+  for (const [alias, answer] of Object.entries(answers)) {
+    const original = originalIds.get(alias);
+    if (original === undefined) {
+      return err({ kind: "INVALID_RESPONSE", message: "the reply contains an unasked question" });
+    }
+    restored.push([original, answer]);
+  }
+  return ok(Object.fromEntries(restored));
+}
+
+interface DecisionExchange {
+  readonly reply: Result<DecisionReply, AiFailure>;
+  readonly usage: CallUsage | null;
+}
+
+function readReply(exchange: Exchange, originalIds: ReadonlyMap<string, string>): DecisionExchange {
+  if (exchange.failure !== null) {
+    return { reply: err(exchange.failure), usage: null };
+  }
   const reply = replySchema.safeParse(exchange.body);
   if (!reply.success) {
     const message = `the reply is off the decisions contract: ${issuePaths(reply.error)}`;
-    return err({ kind: "INVALID_RESPONSE", message });
+    return { reply: err({ kind: "INVALID_RESPONSE", message }), usage: null };
   }
-  const { model, answers, usage } = reply.data;
-  return ok({
-    answers: neutralAnswers(answers),
-    usage: {
-      model,
-      inputTokens: usage.input_tokens,
-      outputTokens: usage.output_tokens,
-      costUsd: usage.cost,
-      latencyMs: exchange.latencyMs,
-    },
-  });
-}
-
-type RecordUsage = Pick<
-  ModelCallRecord,
-  "modelResolved" | "costUsd" | "inputTokens" | "outputTokens" | "failure"
->;
-
-const NO_USAGE = { modelResolved: null, costUsd: null, inputTokens: null, outputTokens: null };
-
-function recordUsage(reply: Result<DecisionReply, AiFailure>): RecordUsage {
-  if (!reply.ok) {
-    return { ...NO_USAGE, failure: reply.error };
-  }
-  const { model, costUsd, inputTokens, outputTokens } = reply.value.usage;
-  return { modelResolved: model, costUsd, inputTokens, outputTokens, failure: null };
+  const { model, answers, usage: wireUsage } = reply.data;
+  const usage = {
+    model,
+    inputTokens: wireUsage.input_tokens,
+    outputTokens: wireUsage.output_tokens,
+    costUsd: wireUsage.cost,
+    latencyMs: exchange.latencyMs,
+  };
+  const restored = restoreAnswers(answers, originalIds);
+  return {
+    reply: restored.ok ? ok({ answers: neutralAnswers(restored.value), usage }) : restored,
+    usage,
+  };
 }
 
 function recordOf(
   model: string,
   request: JsonValue,
   exchange: Exchange,
-  reply: Result<DecisionReply, AiFailure>,
+  { reply, usage }: DecisionExchange,
 ): ModelCallRecord {
-  const { modelResolved, costUsd, inputTokens, outputTokens, failure } = recordUsage(reply);
   return {
     role: "systemOne",
     model,
-    modelResolved,
+    modelResolved: usage?.model ?? null,
     promptVersion: PROMPT_VERSION,
     request,
     response: exchange.body,
     status: exchange.status,
     attempts: exchange.attempts,
     latencyMs: exchange.latencyMs,
-    costUsd,
-    inputTokens,
-    outputTokens,
-    failure,
+    costUsd: usage?.costUsd ?? null,
+    inputTokens: usage?.inputTokens ?? null,
+    outputTokens: usage?.outputTokens ?? null,
+    failure: reply.ok ? null : reply.error,
   };
 }
 
@@ -181,17 +219,17 @@ function recordOf(
  * A {@link SystemOnePort} over the OpenRouter decisions route.
  *
  * @example
- * const systemOne = createDecisionsClient({ apiKey, model: "typesafe/jev-1.14", timeoutMs: 15000 });
+ * const systemOne = createDecisionsClient({ apiKey, model, timeoutMs: 15000 });
  * const reading = await readPlayerLine(systemOne, input, presets);
  */
 export function createDecisionsClient(options: DecisionsClientOptions): SystemOnePort {
   return {
     async decide(call) {
-      const request = decisionsBody(call, options.model);
-      const exchange = await postJson(DECISIONS_URL, request, options);
-      const reply = exchange.failure === null ? readReply(exchange) : err(exchange.failure);
-      options.onRecord?.(recordOf(options.model, request, exchange, reply));
-      return reply;
+      const { body, originalIds } = wireCall(call, options.model);
+      const exchange = await postJson(DECISIONS_URL, body, options);
+      const response = readReply(exchange, originalIds);
+      options.onRecord?.(recordOf(options.model, body, exchange, response));
+      return response.reply;
     },
   };
 }

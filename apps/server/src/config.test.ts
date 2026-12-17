@@ -52,8 +52,8 @@ describe("defaults (ai-integration §3, overview §5)", () => {
       ok: true,
       value: {
         aiApiKey: undefined,
-        systemOneModel: "typesafe/jev-1.14",
-        textModel: "xiaomi/mimo-v2.6-pro",
+        systemOneModel: "google/gemini-decision-2",
+        textModel: "deepseek/deepseek-v4.1-flash-1214",
         textTemperature: 0.8,
         textReasoningEffort: undefined,
         aiTimeoutMs: 15_000,

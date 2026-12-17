@@ -30,10 +30,13 @@ Navegador (apps/web)  --HTTP-->  Servidor local 127.0.0.1 (apps/server)  --HTTPS
 
 ## 3. Modelos e configuração
 
-| Papel | Modelo padrão | Rota | Conferido em 2026-11-09 |
+| Papel | Modelo padrão | Rota | Catálogo conferido em 2026-12-17 |
 | --- | --- | --- | --- |
-| SOM | `typesafe/jev-1.14` | `POST https://openrouter.ai/api/alpha/decisions` (alpha) | consta do catálogo de modelos de decisão; contexto 262 144; entrada US$ 0,042 por milhão de tokens |
-| Texto | `xiaomi/mimo-v2.6-pro` | `POST https://openrouter.ai/api/v1/chat/completions` | consta do catálogo; contexto ~1 M; entrada US$ 0,435 e saída US$ 0,87 por milhão de tokens; aceita `response_format`, `structured_outputs`, `temperature`, `seed`, `reasoning`, `max_tokens` |
+| SOM | `google/gemini-decision-2` | `POST https://openrouter.ai/api/v1/decisions` | [Gemini Decision 2](<https://openrouter.ai/google/gemini-decision-2>) |
+| Texto | `deepseek/deepseek-v4.1-flash-1214` | `POST https://openrouter.ai/api/v1/chat/completions` | [DeepSeek V4.1 Flash 1214](<https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214>) |
+
+A D-35 fixa a versão de cada modelo para a rodada. A rota estável de decisões usa o mesmo
+formato de perguntas e respostas de julgamento do alpha. [Guia de migração do OpenRouter](<https://openrouter.ai/blog/announcements/decisions-api-v1/#moving-from-the-alpha-routes>)
 
 Alternativas já existentes no catálogo, para troca por configuração: `perplexity/pplx-decider-v1.2`
 (o padrão de decisões recomendado pela skill `som-agent-skill` do maintainer) e `liquid/d1`
@@ -48,8 +51,8 @@ limites e log) estão na [arquitetura](<overview.md>), seção 5.3.
 | Variável | Padrão | Aceita | No código | Uso |
 | --- | --- | --- | --- | --- |
 | `OPENROUTER_API_KEY` | — (obrigatória para IA) | qualquer texto | `aiApiKey` (`Secret`) | chave da conta |
-| `AI_SOM_MODEL` | `typesafe/jev-1.14` | id sem espaços | `systemOneModel` | modelo de decisões |
-| `AI_TEXT_MODEL` | `xiaomi/mimo-v2.6-pro` | id sem espaços | `textModel` | modelo de texto |
+| `AI_SOM_MODEL` | `google/gemini-decision-2` | id sem espaços | `systemOneModel` | modelo de decisões |
+| `AI_TEXT_MODEL` | `deepseek/deepseek-v4.1-flash-1214` | id sem espaços | `textModel` | modelo de texto |
 | `AI_TEXT_TEMPERATURE` | `0.8` | número de 0 a 2 | `textTemperature` | variedade das falas |
 | `AI_TEXT_REASONING_EFFORT` | desligado (vazio) | `low`, `medium` ou `high` | `textReasoningEffort` | esforço de raciocínio, quando o modelo aceitar |
 | `AI_TIMEOUT_MS` | `15000` | inteiro de 1 a 2147483647 | `aiTimeoutMs` | tempo máximo por chamada |
@@ -70,7 +73,7 @@ Ids de modelo só existem na configuração; o código usa nomes de papel (seç�
 
 ```json
 {
-  "model": "typesafe/jev-1.14",
+  "model": "google/gemini-decision-2",
   "state": { "...contexto compacto em JSON...": "..." },
   "questions": {
     "act": { "type": "choice", "instructions": "...", "criteria": { "GREET": "...", "OTHER": "..." } },
@@ -92,8 +95,10 @@ Ids de modelo só existem na configuração; o código usa nomes de papel (seç�
 
 ### 4.2 Resposta e conversão
 
-- `noul` devolve uma probabilidade 0..1; `choice`, a opção escolhida com distribuição e
-  `confidence`; `score`, a média ponderada com distribuição.
+- `noul` devolve uma probabilidade 0..1 para a proposição. Se houver um campo `confidence`, o
+  esquema verifica seu intervalo [0, 1]. A conversão usa a probabilidade `noul`. `choice`
+  devolve uma opção com distribuição e `confidence`, e `score`, a média ponderada com
+  distribuição.
 - Conversão para o motor, feita em `packages/ai` (o motor só recebe inteiros): probabilidade em
   bp = `clamp(Math.round(p × 10000), 0, 10000)`; intensidade =
   `clamp(Math.round((score − 2) × 1250), 0, 10000)`; `noul` vira `true` com probabilidade
@@ -138,11 +143,13 @@ Detalhes fixados na AI-01 (`packages/ai/src/answers.ts` e `convert.ts`):
 Detalhes fixados na AI-02 (adaptador em `packages/ai/src/openrouter/`, só o servidor o importa):
 
 - **Fio.** A resposta é `{ model, answers, usage: { input_tokens, output_tokens, cost }, id,
-  provider }`. O envelope (`model`, `answers`, `usage`) é conferido com Zod e o resto é ignorado;
-  fora dele, a falha é `INVALID_RESPONSE`. `model` é o id resolvido (por exemplo,
-  `typesafe/jev-1.14-20261014`) e `usage.cost` vem em dólares. O pedido nunca leva `temperature`
-  nem `max_tokens`; `session_id` só vai quando há sessão, e um `noul` sem rubricas vai sem
-  `criteria`.
+  provider }`. Zod confere o envelope. Um formato inválido resulta em `INVALID_RESPONSE`.
+  `model` é o id resolvido e `usage.cost` vem em dólares. O pedido envia `session_id` quando
+  há sessão. Em `noul`, `criteria` é opcional.
+- **Chaves das perguntas.** O adaptador usa aliases de 1 a 64 caracteres ASCII compatíveis
+  com a rota de decisões, como `c0_archetype` para `c0.archetype` e `p0_1_bond` para
+  `p0_1.bond`. O rascunho recebe respostas pelos ids internos. O registro guarda o pedido e a
+  resposta do provedor, inclusive o custo de uma resposta rejeitada por chave desconhecida.
 - **`score` no fio.** Vem como índice do nível (0..8), com `legend` (eco dos níveis enviados) e
   `probabilities` por índice. O adaptador soma 2 ao `score` e às chaves numéricas e tira `legend`.
 - **Tempo máximo.** `AI_TIMEOUT_MS` vale para a chamada inteira, com as novas tentativas e as
@@ -381,7 +388,7 @@ resultado no PR.
   validação fechada.
 - **Teste ao vivo** só por comando explícito (`npm run smoke:live`, exige a chave); nunca no CI.
   `npm run smoke:live -- --record` regrava as gravações (rode o Prettier nelas depois).
-  `npm run smoke:live -- --text-only` roda somente a comparação do modelo de texto.
+  `npm run smoke:live -- --text-only` encena os exemplos com o modelo de texto configurado.
 - Nenhum teste de PR depende de rede.
 
 ### 8.1 Medição da AI-02 (2026-12-13)
@@ -438,7 +445,8 @@ o limite de tokens (`finish_reason: length`), e o site recebeu as falas prontas.
 A validade nesta tabela significa que a fala passou no contrato de saída. Na primeira
 rodada, o Pro acrescentou a ideia de abandono passado a uma provocação, e a rodada final ainda
 teve alusões a episódios anteriores. A rubrica com o maintainer avalia essas falas em conjunto
-com o histórico. A configuração padrão mantém o Pro com raciocínio desligado, conforme D-32.
+com o histórico. O Pro era o padrão desta comparação, conforme a D-32. A D-35 registra o
+modelo selecionado para a rodada seguinte.
 
 ## 9. Nomes no código
 
