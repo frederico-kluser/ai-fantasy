@@ -1,3 +1,5 @@
+import { sceneSetupSchema } from "@ai-fantasy/engine";
+
 import type { GoldenScene } from "./scenes.ts";
 
 export interface SocialPair {
@@ -7,6 +9,7 @@ export interface SocialPair {
 }
 
 /** Entry point for prepared autonomous social scenarios. */
-export function materializeSocialPairs(_castSeed: number, _sceneSeed: number): SocialPair[] {
+export function materializeSocialPairs(castSeed: number, sceneSeed: number): SocialPair[] {
+  sceneSetupSchema.shape.seeds.parse({ castSeed, sceneSeed });
   return [];
 }
