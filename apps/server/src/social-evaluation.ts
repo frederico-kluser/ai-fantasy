@@ -148,7 +148,7 @@ function evaluationHandler(options: SocialEvaluationOptions) {
   const queue = serialQueue();
   const evaluate = paidEvaluation(options, budget);
   return {
-    async handler(req: FastifyRequest, reply: FastifyReply) {
+    async handler(this: void, req: FastifyRequest, reply: FastifyReply) {
       if (
         !isAuthorized(req.headers.authorization, options.accessToken) ||
         req.headers.origin !== undefined

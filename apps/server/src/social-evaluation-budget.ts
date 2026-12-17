@@ -59,7 +59,7 @@ export function evaluationBudget(limits: EvaluationLimits) {
       spentMicros += Math.ceil((cost ?? 0) * USD_SCALE);
       inFlight = false;
     },
-    snapshot(): EvaluationLedger {
+    snapshot(this: void): EvaluationLedger {
       return { calls, spentUsd: spentMicros / USD_SCALE, uncertain };
     },
   };
