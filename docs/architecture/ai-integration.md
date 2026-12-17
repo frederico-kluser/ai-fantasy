@@ -307,6 +307,9 @@ chave; `null` sem resposta), `status`, `attempts`, `latencyMs`, `costUsd`, `inpu
 `outputTokens` e `failure`. A rota da fala do jogador devolve o registro junto com a leitura ou a
 falha; a ligação com o registro da sessão vem na parte 2 da AI-02.
 
+Ao começar uma cena pela ficha por premissa, as chamadas que montaram a ficha são registradas no
+passo 0. A premissa é texto de apresentação, disponível para a encenação ao longo da fatia.
+
 ## 7. Prompts versionados
 
 Prompts, conjuntos de perguntas e falas prontas vivem em `packages/ai/src/prompts/` com

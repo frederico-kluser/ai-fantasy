@@ -344,8 +344,9 @@ linhas fornecidas precisam conter texto. Cada elenco admite até oito linhas e a
 | `503 AI_KEY_MISSING` | a chave está ausente no modo OpenRouter. |
 
 A interface abre a ficha comum com a proposta e roda a checagem do motor antes de permitir começar.
-O usuário pode voltar e editar os campos. Os registros de apresentação acompanham o início da cena,
-incluindo a premissa original e as chamadas do SOM.
+O usuário pode voltar e editar os campos. Ao começar, a premissa acompanha a apresentação da
+cena e as chamadas do SOM entram no registro do worker no passo 0, com o papel `systemOne`.
+A configuração que abre o estado do motor reúne apenas os presets e valores revisados.
 
 ## 6. Site (`apps/web`)
 
@@ -367,8 +368,8 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 1. **Rotas por hash, sem biblioteca:** `#/playground` (padrão, também para `#` vazio), `#/scene`,
    `#/sessions` e `#/evaluation`; um endereço desconhecido mostra "Página não encontrada". O
    roteador (`apps/web/src/app/routes.ts`) é uma tabela e um `useSyncExternalStore` sobre
-   `hashchange`, de modo que o site construído funciona servido de qualquer pasta. Cena, Sessões e
-   Avaliação são esqueletos até a WEB-02, a WEB-03 e a EVAL-01.
+   `hashchange`, de modo que o site construído funciona servido de qualquer pasta. A cena abre
+   pela ficha (§6.2); Sessões e Avaliação aguardam WEB-03 e EVAL-01.
 2. **Estilo:** CSS puro com propriedades personalizadas, sem framework. O tema segue
    `prefers-color-scheme`; o seletor "Tema" (do sistema, claro, escuro) marca a raiz com
    `data-theme` e guarda a escolha em `localStorage` (`ai-fantasy.theme`). Todo acesso ao
@@ -391,7 +392,7 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
    `SETUP_REJECTED` e `WORKER_FAILED` (o motor lançou, ou a resposta saiu do protocolo, ou o
    worker caiu), e cada problema com `path` e `message` em português. O cliente
    (`engine/client.ts`) dá a cada pedido um id e uma promessa que **nunca rejeita**. O worker
-   (`engine/engine.worker.ts`) só liga `self` ao manipulador puro (`engine/handler.ts`); sem
+   (`engine/engine.worker.ts`) liga `self` ao manipulador (`engine/handler.ts`); sem
    `Worker` (testes de unidade), o mesmo manipulador responde no próprio processo. O worker mora
    em `apps/web`, então o motor continua sem efeitos colaterais (`sideEffects: false`).
 5. **Seeds:** o site sorteia a seed do elenco e a da cena com `crypto.getRandomValues` (nunca o
@@ -420,6 +421,27 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
    `0..10000`), e um aviso diz que os laços e o gancho gerados só se atualizam ao sortear de novo.
    Qualquer mudança nos laços ou a remoção de um personagem descarta as travas dos
    pares derivados. Uma geração que chega depois de o elenco mudar é descartada.
+
+### 6.2 Cena e controles (WEB-02)
+
+- **Abertura:** “Começar cena” entrega a ficha confirmada ao worker, que inicia uma sessão com
+  `startSession`. A primeira vista traz a grade, as posições e os controles. O site mantém a cena
+  aberta ao navegar entre telas. Sair da tela da cena pausa a reprodução.
+- **Protocolo:** `startScene` troca a sessão ativa só depois da abertura bem-sucedida. `stepScene`
+  recebe uma entrada validada do motor ou `null` e usa `advanceSession`. Cada resposta entrega os
+  dados de apresentação usados pela tela; a sessão completa fica no worker. Um ato recusado
+  preserva a sessão e a vez do jogador.
+- **Controles:** “Dar um passo” executa um ponto de decisão. O automático agenda o próximo
+  somente depois da resposta anterior, com velocidade ajustável. Ao aguardar o jogador, a cena
+  pausa e habilita o menu. “Tomar a vez” envia `TAKE_TURN` no modo manual. O modo do personagem
+  muda pela entrada `SET_CONTROL`, que resolve um ponto de decisão do motor.
+- **Menu:** o jogador escolhe ato, tom, alvo, tópico, intensidade e volume. Os campos de pedido,
+  oferta e deslocamento aparecem quando o ato exige objeto ou célula. A lista oferece pessoas
+  presentes, grupo e atos sem destinatário conforme o ato. Uma resposta usa o tópico e o autor
+  da obrigação escolhida. A validação do motor determina se o ato segue.
+- **Transcrição:** a interface renderiza `ActResolved` com as falas prontas de `packages/ai` pelo
+  id do fato; atos silenciosos deixam sua ação ou gesto. `CharacterLeft` registra a saída e o
+  personagem sai da próxima vista da grade. Nomes, falas e gestos são dados de apresentação.
 
 ## 7. Fluxo de um turno
 

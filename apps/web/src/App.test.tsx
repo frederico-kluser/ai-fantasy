@@ -75,7 +75,6 @@ describe("app shell", () => {
   );
 
   it.each([
-    ["#/scene", "Em construção: aqui a cena roda a partir da ficha confirmada no playground."],
     ["#/sessions", "Em construção: aqui ficam as campanhas, as fatias, o replay e a exportação."],
     ["#/evaluation", "Em construção: aqui você dá notas às falas e às cenas e vê as métricas."],
   ])("given the skeleton %s when showing then it says what comes there", (hash, text) => {

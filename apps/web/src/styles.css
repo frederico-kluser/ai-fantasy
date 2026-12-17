@@ -310,3 +310,126 @@ input[aria-invalid="true"] {
   color: var(--color-alert);
   font-size: 0.875rem;
 }
+
+.scene-header,
+.scene-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+  align-items: baseline;
+}
+
+.scene-header {
+  color: var(--color-muted);
+  justify-content: space-between;
+}
+
+.scene-header p,
+.scene-status {
+  margin: 0 0 var(--space-s);
+}
+
+.scene-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  gap: var(--space-m);
+  margin-bottom: var(--space-m);
+}
+
+.scene-columns > section {
+  min-width: 0;
+}
+
+.scene-map-scroll {
+  max-height: 26rem;
+  overflow: auto;
+  padding: var(--space-xs);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+
+.scene-map {
+  --scene-cell: 1.22rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--scene-columns), var(--scene-cell));
+  width: max-content;
+  font: 0.7rem/1 var(--font-mono);
+}
+
+.scene-tile,
+.scene-token {
+  display: grid;
+  place-items: center;
+  height: var(--scene-cell);
+  width: var(--scene-cell);
+  box-sizing: border-box;
+}
+
+.scene-tile {
+  border: 1px solid var(--color-line);
+  color: var(--color-muted);
+}
+
+.scene-tile[data-terrain="WALL"],
+.scene-tile[data-terrain="LOW_OBSTACLE"] {
+  background: var(--color-line);
+}
+
+.scene-tile[data-terrain="EXIT"] {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.scene-token {
+  position: absolute;
+  inset-block-start: calc(var(--scene-y) * var(--scene-cell));
+  inset-inline-start: calc(var(--scene-x) * var(--scene-cell));
+  background: var(--color-accent);
+  color: var(--color-surface);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.scene-cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-m);
+  padding: 0;
+  list-style: none;
+}
+
+.scene-cast span {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.scene-transcript {
+  max-height: 26rem;
+  overflow-y: auto;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.scene-transcript li {
+  padding: var(--space-s);
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+}
+
+.scene-transcript time {
+  margin-inline-end: var(--space-s);
+  color: var(--color-muted);
+  font: 0.8rem var(--font-mono);
+}
+
+.scene-transcript p {
+  margin: var(--space-xs) 0 0;
+}
+
+.scene-gesture {
+  color: var(--color-muted);
+  font-style: italic;
+}

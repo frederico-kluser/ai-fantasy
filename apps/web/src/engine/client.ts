@@ -4,7 +4,14 @@
  * `Result` — never a rejection. Answers are checked with the protocol schema;
  * one that breaks it fails its request, and a worker error fails them all.
  */
-import { err, ok, type CastInputData, type Result, type RngSeeds } from "@ai-fantasy/engine";
+import {
+  err,
+  ok,
+  type CastInputData,
+  type EngineInput,
+  type Result,
+  type RngSeeds,
+} from "@ai-fantasy/engine";
 import { z } from "zod";
 
 import type { SceneSetup } from "../playground/setup.ts";
@@ -17,6 +24,8 @@ import {
   type EngineResponse,
   type SetupReview,
 } from "./protocol.ts";
+import type { SceneLaunchOptions } from "./scene-launch-options.ts";
+import type { SceneStart, SceneUpdate } from "./scene-protocol.ts";
 
 /** What the client needs of a worker: posting and listening (a `Worker` fits). */
 export interface EnginePort {
@@ -34,6 +43,10 @@ export interface EngineClient {
   generateCast(input: CastInputData, seeds: RngSeeds): Promise<EngineAnswer<CastView>>;
   /** Checks a scene setup in the worker and returns what the review sheet shows. */
   checkSetup(setup: SceneSetup): Promise<EngineAnswer<SetupReview>>;
+  /** Opens a new session in the worker from the reviewed setup. */
+  startScene(setup: SceneSetup, options?: SceneLaunchOptions): Promise<EngineAnswer<SceneStart>>;
+  /** Advances the open session by one engine decision. */
+  stepScene(input: EngineInput | null): Promise<EngineAnswer<SceneUpdate>>;
 }
 
 type Settle = (response: EngineResponse) => void;
@@ -65,14 +78,7 @@ function valueOf<T>(response: EngineResponse, pick: (response: EngineResponse) =
   return value === undefined ? err(OUT_OF_PROTOCOL) : ok(value);
 }
 
-/**
- * A client of the engine worker over `port`.
- *
- * @example
- * const engine = createEngineClient(new Worker(url, { type: "module" }));
- * const answer = await engine.generateCast(input, seeds);
- */
-export function createEngineClient(port: EnginePort): EngineClient {
+function requestQueue(port: EnginePort): (request: EngineAsk) => Promise<EngineResponse> {
   const pending = new Map<number, Settle>();
   let nextId = 0;
   port.addEventListener("message", (event) => {
@@ -90,13 +96,24 @@ export function createEngineClient(port: EnginePort): EngineClient {
     });
     pending.clear();
   });
-  const ask = (request: EngineAsk) =>
+  return (request) =>
     new Promise<EngineResponse>((resolve) => {
       const id = nextId;
       nextId += 1;
       pending.set(id, resolve);
       port.postMessage({ v: PROTOCOL_VERSION, id, ...request });
     });
+}
+
+/**
+ * A client of the engine worker over `port`.
+ *
+ * @example
+ * const engine = createEngineClient(new Worker(url, { type: "module" }));
+ * const answer = await engine.generateCast(input, seeds);
+ */
+export function createEngineClient(port: EnginePort): EngineClient {
+  const ask = requestQueue(port);
   return {
     generateCast: async (input, seeds) =>
       valueOf(await ask({ kind: "generateCast", input, seeds }), (response) =>
@@ -105,6 +122,14 @@ export function createEngineClient(port: EnginePort): EngineClient {
     checkSetup: async (setup) =>
       valueOf(await ask({ kind: "checkSetup", setup }), (response) =>
         "review" in response ? response.review : undefined,
+      ),
+    startScene: async (setup, options) =>
+      valueOf(await ask({ kind: "startScene", setup, options }), (response) =>
+        "opened" in response ? response.opened : undefined,
+      ),
+    stepScene: async (input) =>
+      valueOf(await ask({ kind: "stepScene", input }), (response) =>
+        "update" in response ? response.update : undefined,
       ),
   };
 }

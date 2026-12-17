@@ -24,7 +24,7 @@ import { PositionFields } from "./PositionFields.tsx";
 import { prefillPlayground } from "./premise/prefill.ts";
 import { PremiseForm } from "./premise/PremiseForm.tsx";
 import { playgroundReducer, type PlaygroundAction } from "./reducer.ts";
-import { ReviewSheet } from "./ReviewSheet.tsx";
+import { ReviewSheet, type SceneLaunch } from "./ReviewSheet.tsx";
 import { SceneFields, SeedFields } from "./SceneFields.tsx";
 import type { SceneSetup } from "./setup.ts";
 import { randomSeed } from "./values.ts";
@@ -33,6 +33,7 @@ interface Props {
   readonly engine: EngineClient;
   /** The seeds to start with; new random seeds when left out. */
   readonly seeds?: RngSeeds | undefined;
+  readonly launch?: SceneLaunch | undefined;
 }
 
 interface Confirmed {
@@ -186,38 +187,62 @@ interface PremiseSelection {
   readonly result: PremiseResponse;
 }
 
-/** Edits a playground by hand or starts it from the SOM's suggested presets. */
-export function PlaygroundPage({ engine, seeds }: Props): JSX.Element {
-  const [state, dispatch] = useReducer(playgroundReducer, seeds, startOf);
-  const actions = useEngineActions(engine, state, dispatch);
-  const [premiseBusy, setPremiseBusy] = useState(false);
+function premiseReviewProps(selection: PremiseSelection | null) {
+  if (selection === null) {
+    return {};
+  }
+  const { input, result } = selection;
+  const flags = result.outcome === "DRAFT" ? result.draft.lowConfidence : [];
+  return { flags, options: { premise: input.premise, systemOneCalls: result.records } };
+}
+
+function usePremiseSelection(
+  state: PlaygroundState,
+  dispatch: Dispatch<PlaygroundAction>,
+  review: (candidate: PlaygroundState) => Promise<void>,
+) {
+  const [busy, setBusy] = useState(false);
   const [selection, setSelection] = useState<PremiseSelection | null>(null);
   const onRead = (input: PremiseRequest, result: PremiseResponse) => {
     setSelection({ input, result });
     if (result.outcome === "DRAFT") {
       dispatch({ type: "loadPremise", draft: result.draft });
-      void actions.review(prefillPlayground(state, result.draft));
+      void review(prefillPlayground(state, result.draft));
     }
   };
+  return { selection, busy, setBusy, onRead };
+}
+
+/** Edits a playground by hand or starts it from the SOM's suggested presets. */
+export function PlaygroundPage({ engine, seeds, launch }: Props): JSX.Element {
+  const [state, dispatch] = useReducer(playgroundReducer, seeds, startOf);
+  const actions = useEngineActions(engine, state, dispatch);
+  const premise = usePremiseSelection(state, dispatch, actions.review);
   if (actions.confirmed !== null) {
-    const flags = selection?.result.outcome === "DRAFT" ? selection.result.draft.lowConfidence : [];
-    return <ReviewSheet {...actions.confirmed} onBack={actions.back} flags={flags} />;
+    return (
+      <ReviewSheet
+        {...actions.confirmed}
+        {...premiseReviewProps(premise.selection)}
+        onBack={actions.back}
+        launch={launch}
+      />
+    );
   }
   return (
     <>
       <PremiseForm
         castSeed={state.seeds.castSeed}
-        initial={selection?.input}
-        busy={premiseBusy}
+        initial={premise.selection?.input}
+        busy={premise.busy}
         unavailable={actions.busy}
-        onBusy={setPremiseBusy}
-        onRead={onRead}
+        onBusy={premise.setBusy}
+        onRead={premise.onRead}
       />
       <ManualPlayground
         state={state}
         dispatch={dispatch}
         actions={actions}
-        unavailable={premiseBusy}
+        unavailable={premise.busy}
       />
     </>
   );

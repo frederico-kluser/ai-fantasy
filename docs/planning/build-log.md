@@ -196,3 +196,4 @@ bases CoALA.
 | Tarefa | PR | Resultado |
 | --- | --- | --- |
 | SOC-06 | #50 | Tendências, cristalização e continuidade, incluindo personagens que saíram. O replay abre a segunda fatia pelo cabeçalho de continuidade. Regras do motor em `0.2.0` e ouro regravado. Benchmark Windows com 8 personagens: média 9,08 ms, p95 14,04 ms. |
+| WEB-02 | #51 | Cena da ficha com grade, transcrição e controles. A espera pelo jogador pausa o automático. O menu e as falas prontas funcionam sem chave. Oito fluxos Chromium passaram. |

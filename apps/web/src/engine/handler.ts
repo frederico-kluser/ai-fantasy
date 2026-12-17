@@ -2,7 +2,7 @@
  * What the engine worker does with a message (overview §6): checks the
  * envelope, runs the engine and answers with the same id. Nothing here
  * throws: a bad request, a rejected input or an engine failure are answers.
- * Pure, so it runs the same in the worker, in process and in the tests.
+ * Runs the same in the worker, in process and in the tests.
  */
 import { dominantDrives, generateCast, type Cast, type Presets } from "@ai-fantasy/engine";
 import { z } from "zod";
@@ -18,6 +18,7 @@ import {
   type EngineRequest,
   type EngineResponse,
 } from "./protocol.ts";
+import { SceneRunner } from "./scene.ts";
 
 /** The generated cast as the site shows it (see {@link CastView}). */
 export function castViewOf(cast: Cast): CastView {
@@ -66,8 +67,20 @@ function failure(id: number | null, error: EngineFailure): EngineResponse {
   return { v: PROTOCOL_VERSION, id, ok: false, error };
 }
 
-function answer(presets: Presets, request: EngineRequest): EngineResponse {
+function answer(presets: Presets, request: EngineRequest, scene: SceneRunner): EngineResponse {
   const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
+  if (request.kind === "startScene") {
+    const opened = scene.start(request.setup, request.options);
+    return opened.ok
+      ? { ...base, kind: request.kind, opened: opened.value }
+      : failure(request.id, opened.error);
+  }
+  if (request.kind === "stepScene") {
+    const advanced = scene.step(request.input);
+    return advanced.ok
+      ? { ...base, kind: request.kind, update: advanced.value }
+      : failure(request.id, advanced.error);
+  }
   if (request.kind === "generateCast") {
     const generated = generateCast(presets, request.input, request.seeds);
     return generated.ok
@@ -88,9 +101,13 @@ function answer(presets: Presets, request: EngineRequest): EngineResponse {
  *
  * @returns the answer with the request's id: a value, or a failure with code
  * `BAD_REQUEST` (the envelope is wrong; `id` is `null` if it had no valid id),
- * `CAST_REJECTED`, `SETUP_REJECTED` or `WORKER_FAILED` (the engine threw).
+ * `CAST_REJECTED`, `SETUP_REJECTED`, `STEP_REJECTED` or `WORKER_FAILED` (the engine threw).
  */
-export function handleRequest(presets: Presets, message: unknown): EngineResponse {
+export function handleRequest(
+  presets: Presets,
+  message: unknown,
+  scene = new SceneRunner(presets),
+): EngineResponse {
   const request = engineRequestSchema.safeParse(message);
   if (!request.success) {
     const id = idOnly.safeParse(message);
@@ -98,9 +115,15 @@ export function handleRequest(presets: Presets, message: unknown): EngineRespons
     return failure(id.success ? id.data.id : null, { code: "BAD_REQUEST", problems });
   }
   try {
-    return answer(presets, request.data);
+    return answer(presets, request.data, scene);
   } catch (thrown) {
     const message = thrown instanceof Error ? thrown.message : String(thrown);
     return failure(request.data.id, { code: "WORKER_FAILED", problems: [{ path: "", message }] });
   }
+}
+
+/** A handler that keeps the same session for all requests on its port. */
+export function createEngineHandler(presets: Presets): (message: unknown) => EngineResponse {
+  const scene = new SceneRunner(presets);
+  return (message) => handleRequest(presets, message, scene);
 }
