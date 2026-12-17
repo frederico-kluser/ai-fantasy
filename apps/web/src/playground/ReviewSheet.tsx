@@ -1,13 +1,12 @@
 /**
  * The review sheet (overview §6): the setup the engine accepted — place,
  * weather, time, seeds and the cast with its start cells and the player.
- * Starting the scene from it belongs to the scene screen (WEB-02).
  */
 import { dayPhase } from "@ai-fantasy/engine";
 import type { JSX } from "react";
 
 import { PRESETS } from "../engine/presets.ts";
-import type { SetupReview } from "../engine/protocol.ts";
+import type { Problem, SetupReview } from "../engine/protocol.ts";
 import { useFocus } from "./fields.tsx";
 import { DAY_PHASE_NAMES, displayName, nameIn } from "./labels.ts";
 import type { SceneSetup } from "./setup.ts";
@@ -17,6 +16,14 @@ interface Props {
   readonly setup: SceneSetup;
   readonly review: SetupReview;
   readonly onBack: () => void;
+  readonly launch?: SceneLaunch | undefined;
+}
+
+/** The scene action available after review and its current feedback. */
+export interface SceneLaunch {
+  readonly busy: boolean;
+  readonly problems: readonly Problem[];
+  readonly start: (setup: SceneSetup, review: SetupReview) => void;
 }
 
 function summaryOf(setup: SceneSetup): readonly (readonly [string, string])[] {
@@ -69,21 +76,42 @@ function Cast({ review }: { readonly review: SetupReview }): JSX.Element {
 }
 
 /** The review sheet of a valid setup. */
-export function ReviewSheet({ setup, review, onBack }: Props): JSX.Element {
+export function ReviewSheet({ setup, review, onBack, launch }: Props): JSX.Element {
   const heading = useFocus<HTMLHeadingElement>(review, true);
   return (
     <section aria-labelledby="review-heading" className="review">
       <h2 id="review-heading" ref={heading} tabIndex={-1}>
         Ficha da cena
       </h2>
-      <p role="status">{`Configuração válida. Impressão do estado: ${review.hash}.`}</p>
+      <p role="status">
+        {launch?.busy === true
+          ? "O motor está abrindo a cena…"
+          : `Configuração válida. Impressão do estado: ${review.hash}.`}
+      </p>
       <Summary setup={setup} />
       <Cast review={review} />
       <details>
         <summary>Configuração da cena (JSON)</summary>
         <pre>{JSON.stringify(setup, null, 2)}</pre>
       </details>
-      <button type="button" onClick={onBack}>
+      {launch !== undefined && launch.problems.length > 0 ? (
+        <p className="problems" role="alert">
+          Erro: {launch.problems.map(({ message }) => message).join(" ")} — Solução: revise a ficha
+          e tente abrir a cena.
+        </p>
+      ) : null}
+      {launch === undefined ? null : (
+        <button
+          type="button"
+          disabled={launch.busy}
+          onClick={() => {
+            launch.start(setup, review);
+          }}
+        >
+          Começar cena
+        </button>
+      )}
+      <button type="button" onClick={onBack} disabled={launch?.busy}>
         Voltar e editar
       </button>
     </section>

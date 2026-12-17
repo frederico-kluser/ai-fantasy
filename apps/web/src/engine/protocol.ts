@@ -12,8 +12,11 @@ import {
   DRIVE_IDS,
   HISTORY_EVENT_IDS,
   TRAIT_IDS,
+  engineInputSchema,
 } from "@ai-fantasy/engine";
 import { z } from "zod";
+
+import { sceneStartSchema, sceneUpdateSchema } from "./scene-protocol.ts";
 
 /** Version of the protocol: a request of another version is refused. */
 export const PROTOCOL_VERSION = 1;
@@ -40,15 +43,22 @@ export const engineRequestSchema = z.discriminatedUnion("kind", [
     seeds: seedsSchema,
   }),
   z.strictObject({ v: version, id: requestId, kind: z.literal("checkSetup"), setup: z.unknown() }),
+  z.strictObject({ v: version, id: requestId, kind: z.literal("startScene"), setup: z.unknown() }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    kind: z.literal("stepScene"),
+    input: engineInputSchema.nullable(),
+  }),
 ]);
 
 /** A request to the engine worker. */
 export type EngineRequest = z.infer<typeof engineRequestSchema>;
 
 /** What the site can ask the worker: a request without its envelope. */
-export type EngineAsk =
-  | Omit<Extract<EngineRequest, { kind: "generateCast" }>, "v" | "id">
-  | Omit<Extract<EngineRequest, { kind: "checkSetup" }>, "v" | "id">;
+export type EngineAsk = {
+  [Kind in EngineRequest["kind"]]: Omit<Extract<EngineRequest, { kind: Kind }>, "v" | "id">;
+}[EngineRequest["kind"]];
 
 const tagAssociation = z.strictObject({
   subject: z.strictObject({ kind: z.literal("TAG"), tag: z.enum(ASSOCIATION_TAG_IDS) }),
@@ -152,6 +162,7 @@ export const FAILURE_CODES = [
   "BAD_REQUEST",
   "CAST_REJECTED",
   "SETUP_REJECTED",
+  "STEP_REJECTED",
   "WORKER_FAILED",
 ] as const;
 
@@ -179,6 +190,20 @@ export const engineResponseSchema = z.union([
     ok: z.literal(true),
     kind: z.literal("checkSetup"),
     review: setupReviewSchema,
+  }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    ok: z.literal(true),
+    kind: z.literal("startScene"),
+    opened: sceneStartSchema,
+  }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    ok: z.literal(true),
+    kind: z.literal("stepScene"),
+    update: sceneUpdateSchema,
   }),
   z.strictObject({
     v: version,

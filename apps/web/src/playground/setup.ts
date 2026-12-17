@@ -2,7 +2,7 @@
  * The scene setup the review sheet confirms (overview §6, presets §10.1): the
  * seeds, the cast input, the place and its grid template, the weather, the
  * start minute, the positions chosen by hand and the player's character. It is
- * plain data, so WEB-02 can keep it and start the scene from it; the check
+ * plain data, so the worker can keep it and start the scene from it; the check
  * below runs the engine's own generation and opening, so a setup that passes
  * is one the engine accepts.
  */
@@ -103,13 +103,23 @@ export function openingProblem(error: OpeningError): Problem {
   return { path: `positions.${String(error.character)}`, message };
 }
 
-/** Problems of the setup itself, once the size of the cast is known. */
-function setupProblems(setup: SceneSetup, count: number): Problem[] {
-  const problems: Problem[] = [];
+/** Checks the shape and presets version of the setup before using it. */
+export function readSceneSetup(raw: unknown): Result<SceneSetup, Problem[]> {
+  const parsed = sceneSetupSchema.safeParse(raw);
+  if (!parsed.success) {
+    return err(problemsOf(parsed.error));
+  }
+  const setup = parsed.data;
   if (setup.presetsVersion !== PRESETS_VERSION) {
     const message = `A ficha usa os presets ${setup.presetsVersion}; o motor está nos ${PRESETS_VERSION}.`;
-    problems.push({ path: "presetsVersion", message });
+    return err([{ path: "presetsVersion", message }]);
   }
+  return ok(setup);
+}
+
+/** Problems of the setup itself, once the size of the cast is known. */
+export function setupProblems(setup: SceneSetup, count: number): Problem[] {
+  const problems: Problem[] = [];
   if (setup.player !== null && setup.player >= count) {
     problems.push({ path: "player", message: "O personagem do jogador não está no elenco." });
   }
@@ -142,11 +152,11 @@ function reviewOf(setup: SceneSetup, generation: CastGeneration, opened: OpenedS
  * if (!checked.ok) showProblems(checked.error);
  */
 export function checkSceneSetup(presets: Presets, raw: unknown): Result<SetupReview, Problem[]> {
-  const parsed = sceneSetupSchema.safeParse(raw);
-  if (!parsed.success) {
-    return err(problemsOf(parsed.error));
+  const parsed = readSceneSetup(raw);
+  if (!parsed.ok) {
+    return parsed;
   }
-  const setup = parsed.data;
+  const setup = parsed.value;
   const generated = generateCast(presets, setup.cast, setup.seeds);
   if (!generated.ok) {
     return err(generated.error.map(castProblem));

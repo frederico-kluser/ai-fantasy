@@ -1,0 +1,85 @@
+/** The scene kept in the app across routes (overview §6.2). */
+import type { EngineInput } from "@ai-fantasy/engine";
+import { useCallback, useRef, useState } from "react";
+
+import type { EngineAnswer, EngineClient } from "../engine/client.ts";
+import type { Problem, SetupReview } from "../engine/protocol.ts";
+import type { SceneStart, SceneUpdate, SceneView } from "../engine/scene-protocol.ts";
+import type { SceneSetup } from "../playground/setup.ts";
+import { nameReader, presentEvent, type TranscriptEntry } from "./transcript.ts";
+
+/** A scene's current projection and its accumulated presentation. */
+export interface SceneData extends SceneStart {
+  readonly setup: SceneSetup;
+  readonly cast: SetupReview["characters"];
+  readonly transcript: readonly TranscriptEntry[];
+}
+
+function updated(scene: SceneData, update: SceneUpdate): SceneData {
+  const nameOf = nameReader(scene.cast);
+  const entries = update.events.map((event) => presentEvent(event, nameOf));
+  return { ...scene, view: update.view, transcript: [...scene.transcript, ...entries] };
+}
+
+type RequestKind = "start" | "step";
+
+interface SceneFailure {
+  readonly kind: RequestKind;
+  readonly problems: readonly Problem[];
+}
+
+function useSceneRequests() {
+  const inFlight = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<SceneFailure | null>(null);
+  // Opening a new session, autoplay and clicks all use the same lock.
+  const ask = useCallback(async <T>(kind: RequestKind, request: () => Promise<EngineAnswer<T>>) => {
+    if (inFlight.current) {
+      return null;
+    }
+    inFlight.current = true;
+    setBusy(true);
+    setFailure(null);
+    try {
+      const answer = await request();
+      if (!answer.ok) {
+        setFailure({ kind, problems: answer.error.problems });
+        return null;
+      }
+      return answer.value;
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }, []);
+  return { ask, busy, failure };
+}
+
+/** Opens and advances the scene through the worker, keeping its presentation on screen. */
+export function useSceneRun(engine: EngineClient) {
+  const [scene, setScene] = useState<SceneData | null>(null);
+  const { ask, busy, failure } = useSceneRequests();
+  const start = async (setup: SceneSetup, review: SetupReview): Promise<boolean> => {
+    const opened = await ask("start", () => engine.startScene(setup));
+    if (opened === null) {
+      return false;
+    }
+    setScene({ ...opened, setup, cast: review.characters, transcript: [] });
+    return true;
+  };
+  const step = useCallback(
+    async (input: EngineInput | null): Promise<SceneView | null> => {
+      const update = await ask("step", () => engine.stepScene(input));
+      if (update === null) {
+        return null;
+      }
+      setScene((current) => (current === null ? null : updated(current, update)));
+      return update.view;
+    },
+    [ask, engine],
+  );
+  return { scene, start, step, busy, failure };
+}
+
+/** The live scene and the requests that advance it. */
+export type SceneRun = ReturnType<typeof useSceneRun>;

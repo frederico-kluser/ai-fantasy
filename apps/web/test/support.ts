@@ -9,7 +9,7 @@ import {
   createInProcessPort,
   type EngineClient,
 } from "../src/engine/client.ts";
-import { handleRequest } from "../src/engine/handler.ts";
+import { createEngineHandler } from "../src/engine/handler.ts";
 import { PRESETS } from "../src/engine/presets.ts";
 import type { SceneSetup } from "../src/playground/setup.ts";
 
@@ -72,5 +72,5 @@ export function errorOf<T, E>(result: Result<T, E>): E {
 
 /** The engine answering in process, through the same protocol as the worker. */
 export function inProcessEngine(): EngineClient {
-  return createEngineClient(createInProcessPort((message) => handleRequest(PRESETS, message)));
+  return createEngineClient(createInProcessPort(createEngineHandler(PRESETS)));
 }

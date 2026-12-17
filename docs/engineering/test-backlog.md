@@ -67,11 +67,13 @@ _(a preencher pela tarefa)_
 
 ### Automatizar depois
 
-_(a preencher pela tarefa)_
+- **B** given a player chooses a blocked cell when checking a movement act then the worker refuses it.
+- **B** given a player selects an answer to an owed act when sending it then its original topic is kept.
+- **C** given a full map when resizing then the terrain and exit remain accessible by scrolling.
 
 ### Verificar à mão
 
-_(a preencher pela tarefa)_
+- Navegar entre telas durante a reprodução, voltar à cena e conferir a transcrição e a pausa.
 
 ## WEB-03 — Inspetor e sessões
 

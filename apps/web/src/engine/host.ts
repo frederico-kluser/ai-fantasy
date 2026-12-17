@@ -4,7 +4,7 @@
  */
 import type { Presets } from "@ai-fantasy/engine";
 
-import { handleRequest } from "./handler.ts";
+import { createEngineHandler } from "./handler.ts";
 
 /** What the host needs of the worker's global scope. */
 export interface WorkerScope {
@@ -12,9 +12,10 @@ export interface WorkerScope {
   addEventListener(type: "message", listener: (event: { readonly data: unknown }) => void): void;
 }
 
-/** Answers every message that reaches `scope` with {@link handleRequest}. */
+/** Answers every message that reaches `scope`, keeping one active session in the worker. */
 export function attachEngine(scope: WorkerScope, presets: Presets): void {
+  const handle = createEngineHandler(presets);
   scope.addEventListener("message", (event) => {
-    scope.postMessage(handleRequest(presets, event.data));
+    scope.postMessage(handle(event.data));
   });
 }
