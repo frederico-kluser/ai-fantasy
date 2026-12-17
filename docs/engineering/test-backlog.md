@@ -166,11 +166,17 @@ _(a preencher pela tarefa)_
 
 ### Automatizar depois
 
-_(a preencher pela tarefa)_
+- **B** given a rated slice when forking before a spoken act then ratings for later acts and the
+  whole-scene rubric are dropped from the fork.
+- **B** given a campaign with an invalid saved slice when selecting it then the panel reports
+  the read error in place of a partial aggregate.
+- **C** given a new rating written while viewing a saved campaign when saving then the campaign
+  aggregate picks up the updated observation.
 
 ### Verificar à mão
 
-_(a preencher pela tarefa)_
+- Medir o passo do motor pelo painel e comparar as duas medidas com `npm run bench`.
+- Exportar as métricas de uma campanha e conferir o relatório sem textos das falas nem comentários.
 
 ## EVAL-02 — Cenas douradas
 

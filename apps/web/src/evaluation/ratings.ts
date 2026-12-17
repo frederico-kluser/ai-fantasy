@@ -1,6 +1,8 @@
 /** The rubric stored with the slice presentation (evaluation §3). */
 import { z } from "zod";
 
+import type { TranscriptEntry } from "../scene/transcript.ts";
+
 const score = z.int().min(1).max(5);
 
 /** A completed rubric for one spoken line. */
@@ -42,6 +44,11 @@ export type Evaluation = z.infer<typeof evaluationSchema>;
 /** Defaults for a slice that has never been rated. */
 export function blankRatings(): Evaluation {
   return { formatVersion: 1, blind: false, lines: [], scene: null };
+}
+
+/** Only spoken lines belong to the per-line rubric. */
+export function spokenLines(transcript: readonly TranscriptEntry[]): TranscriptEntry[] {
+  return transcript.filter((entry) => entry.speaker !== null && entry.fala.trim().length > 0);
 }
 
 /** Whether a blind assessment still needs notes before inspection can open. */

@@ -3,13 +3,8 @@ import { useState, type JSX } from "react";
 
 import type { TranscriptEntry } from "../scene/transcript.ts";
 import type { SceneData, SceneRun } from "../scene/useSceneRun.ts";
-import { blankRatings, type Evaluation, type LineRating } from "./ratings.ts";
+import { blankRatings, spokenLines, type Evaluation, type LineRating } from "./ratings.ts";
 import { LineRubric, SceneRubric } from "./Rubric.tsx";
-
-/** Only the spoken lines belong to the per-line rubric. */
-export function spokenLines(transcript: readonly TranscriptEntry[]): TranscriptEntry[] {
-  return transcript.filter((entry) => entry.speaker !== null && entry.fala.trim().length > 0);
-}
 
 function Lines({
   scene,
@@ -30,16 +25,7 @@ function Lines({
   if (line === undefined) return <p>A fatia ainda não tem falas para avaliar.</p>;
   return (
     <>
-      <label className="field">
-        Fala a avaliar
-        <select value={line.id} onChange={(event) => setSelected(event.currentTarget.value)}>
-          {spoken.map((item, index) => (
-            <option key={item.id} value={item.id}>
-              {index + 1} · {item.speaker} {rated.has(item.id) ? "· avaliada" : ""}
-            </option>
-          ))}
-        </select>
-      </label>
+      <LinePicker selected={line.id} spoken={spoken} rated={rated} onSelect={setSelected} />
       <LineRubric
         key={line.id}
         line={line}
@@ -50,6 +36,36 @@ function Lines({
         }}
       />
     </>
+  );
+}
+
+function LinePicker({
+  selected,
+  spoken,
+  rated,
+  onSelect,
+}: {
+  readonly selected: string;
+  readonly spoken: readonly TranscriptEntry[];
+  readonly rated: ReadonlySet<string>;
+  readonly onSelect: (id: string) => void;
+}): JSX.Element {
+  return (
+    <label className="field">
+      Fala a avaliar
+      <select
+        value={selected}
+        onChange={(event) => {
+          onSelect(event.currentTarget.value);
+        }}
+      >
+        {spoken.map((item, index) => (
+          <option key={item.id} value={item.id}>
+            {index + 1} · {item.speaker} {rated.has(item.id) ? "· avaliada" : ""}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -90,7 +106,9 @@ export function SceneRatings(props: Props): JSX.Element {
         <input
           type="checkbox"
           checked={ratings.blind}
-          onChange={(event) => update({ ...ratings, blind: event.currentTarget.checked })}
+          onChange={(event) => {
+            update({ ...ratings, blind: event.currentTarget.checked });
+          }}
         />
         Modo cego
       </label>
@@ -100,7 +118,9 @@ export function SceneRatings(props: Props): JSX.Element {
       ) : (
         <SceneRubric
           rating={ratings.scene}
-          onRate={(value) => update({ ...ratings, scene: value })}
+          onRate={(value) => {
+            update({ ...ratings, scene: value });
+          }}
         />
       )}
       <button type="button" onClick={() => void save()} disabled={run.busy}>

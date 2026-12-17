@@ -95,17 +95,28 @@ function Results({
           Erro: {catalog.error.problems[0]?.message} — Solução: reabra a avaliação.
         </p>
       ) : null}
-      {observations?.ok === false ? (
-        <p role="alert">
-          Erro: {observations.error} — Solução: confira as fatias e tente novamente.
-        </p>
-      ) : null}
-      {campaign !== undefined && group === undefined ? (
-        <p role="status">Lendo fatias gravadas…</p>
-      ) : null}
-      <MetricsPanel totals={summarize(observations?.ok === true ? observations.value : [])} />
+      <Aggregate
+        observations={observations}
+        loading={campaign !== undefined && group === undefined}
+      />
     </>
   );
+}
+
+function Aggregate({
+  observations,
+  loading,
+}: {
+  readonly observations: Result<SceneTelemetry[], string> | undefined;
+  readonly loading: boolean;
+}): JSX.Element {
+  if (loading) return <p role="status">Lendo fatias gravadas…</p>;
+  if (observations?.ok === false) {
+    return (
+      <p role="alert">Erro: {observations.error} — Solução: confira as fatias e tente novamente.</p>
+    );
+  }
+  return <MetricsPanel totals={summarize(observations?.value ?? [])} />;
 }
 
 function ScopeSelect({
@@ -120,7 +131,12 @@ function ScopeSelect({
   return (
     <label className="field">
       Conjunto de fatias
-      <select value={selected} onChange={(event) => onSelect(event.currentTarget.value)}>
+      <select
+        value={selected}
+        onChange={(event) => {
+          onSelect(event.currentTarget.value);
+        }}
+      >
         <option value="">Fatia atual</option>
         {campaigns.map(({ id, title }) => (
           <option key={id} value={id}>
@@ -148,7 +164,9 @@ export function EvaluationPage({ run }: { readonly run: SceneRun }): JSX.Element
           key={`${scene.location.campaign}/${scene.location.slice}`}
           run={run}
           scene={scene}
-          onSaved={() => setRevision((value) => value + 1)}
+          onSaved={() => {
+            setRevision((value) => value + 1);
+          }}
         />
       )}
       <Results run={run} revision={revision} />

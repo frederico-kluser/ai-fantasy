@@ -206,6 +206,7 @@ Contratos em [integração de IA](<ai-integration.md>).
 | `GET`, `PUT /api/sessions/campaigns/:campaignId` | lê e grava a campanha (`campaign.json`) |
 | `GET`, `PUT /api/sessions/campaigns/:campaignId/slices/:sliceId` | lê e grava uma fatia (JSONL) |
 | `GET /api/health` | `{ "status": "ok", "aiKeyConfigured": boolean }`: diz se há chave, sem revelá-la |
+| `POST /api/evaluation/benchmark` | mede o passo na cena padrão de oito personagens e devolve a média e o p95 |
 
 Escuta só em `127.0.0.1` (constante, não configurável) e só atende o próprio site (seção 10). Em
 desenvolvimento, o Vite (`127.0.0.1:5173`) encaminha `/api` para o servidor; em uso normal, o
@@ -485,7 +486,7 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 | --- | --- | --- |
 | Campanha | JSON: elenco, fatos e contadores persistentes após o intervalo | `data/campaigns/<campaignId>/campaign.json` |
 | Fatia | JSONL: cabeçalho (versões, seeds, cena) + entradas, sorteios, eventos e chamadas de IA | `data/campaigns/<campaignId>/slices/<sliceId>.jsonl` |
-| Avaliações | JSON por fatia | junto da fatia |
+| Avaliações | objeto JSON no cabeçalho de apresentação, fora do hash do motor | no registro da fatia |
 | Presets | dados tipados versionados | `packages/engine/src/presets/` |
 
 `data/` é a pasta `DATA_DIR` (seção 5.3), fora do git. Todo formato tem `formatVersion`, inteiro
