@@ -3,6 +3,7 @@ import { useState, type JSX } from "react";
 import { PRESETS } from "../engine/presets.ts";
 import type { Problem } from "../engine/protocol.ts";
 import type { SceneView } from "../engine/scene-protocol.ts";
+import { awaitingRubric } from "../evaluation/ratings.ts";
 import { Inspector } from "../inspector/Inspector.tsx";
 import { useFocus } from "../playground/fields.tsx";
 import { nameIn } from "../playground/labels.ts";
@@ -66,12 +67,14 @@ interface ToolProps {
   readonly onPanel: (panel: Panel) => void;
 }
 
-function SceneTools({ scene, run, panel, onPanel }: ToolProps): JSX.Element {
-  const inspecting = panel === "inspect";
+function InspectorToggle({ scene, run, panel, onPanel }: ToolProps): JSX.Element {
+  const locked = awaitingRubric(scene);
+  const inspecting = panel === "inspect" && !locked;
   return (
-    <div className="scene-tools">
+    <>
       <button
         type="button"
+        disabled={locked}
         aria-expanded={inspecting}
         onClick={() => {
           onPanel(inspecting ? null : "inspect");
@@ -79,6 +82,16 @@ function SceneTools({ scene, run, panel, onPanel }: ToolProps): JSX.Element {
       >
         {inspecting ? "Fechar inspetor" : "Abrir inspetor"}
       </button>
+      {locked ? <a href="#/evaluation">Registrar notas para abrir o inspetor</a> : null}
+      {inspecting ? <Inspector scene={scene} run={run} /> : null}
+    </>
+  );
+}
+
+function SceneTools({ scene, run, panel, onPanel }: ToolProps): JSX.Element {
+  return (
+    <div className="scene-tools">
+      <InspectorToggle scene={scene} run={run} panel={panel} onPanel={onPanel} />
       {scene.lastStep === null ? (
         <button
           type="button"
@@ -92,7 +105,6 @@ function SceneTools({ scene, run, panel, onPanel }: ToolProps): JSX.Element {
         </button>
       ) : null}
       <TranscriptDownload lines={scene.transcript} />
-      {inspecting ? <Inspector scene={scene} run={run} /> : null}
       {panel === "continue" ? (
         <ContinuationForm
           scene={scene}

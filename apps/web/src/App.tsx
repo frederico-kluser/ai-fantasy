@@ -1,10 +1,11 @@
 import { ENGINE_NAME, type RngSeeds } from "@ai-fantasy/engine";
 import type { JSX } from "react";
 
-import { EvaluationPage, NotFoundPage } from "./app/pages.tsx";
+import { NotFoundPage } from "./app/pages.tsx";
 import { ROUTES, useRoute, type RouteId } from "./app/routes.ts";
 import { ThemeSelect } from "./app/ThemeSelect.tsx";
 import type { EngineClient } from "./engine/client.ts";
+import { EvaluationPage } from "./evaluation/EvaluationPage.tsx";
 import { PlaygroundPage } from "./playground/PlaygroundPage.tsx";
 import type { SceneLaunch } from "./playground/ReviewSheet.tsx";
 import { ScenePage } from "./scene/ScenePage.tsx";
@@ -43,7 +44,7 @@ function Page({
     playground: () => <PlaygroundPage engine={engine} seeds={seeds} launch={sceneLaunch(run)} />,
     scene: () => <ScenePage run={run} />,
     sessions: () => <SessionsPage run={run} />,
-    evaluation: EvaluationPage,
+    evaluation: () => <EvaluationPage run={run} />,
     notFound: NotFoundPage,
   };
   return pages[route]();

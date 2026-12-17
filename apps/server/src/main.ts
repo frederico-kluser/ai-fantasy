@@ -10,6 +10,7 @@ import type { FastifyInstance } from "fastify";
 import { aiRoutes } from "./ai.ts";
 import { loadConfig } from "./config.ts";
 import { loadEnvFileIfPresent } from "./env.ts";
+import { evaluationRoutes } from "./evaluation-routes.ts";
 import { errorCodeOf } from "./fs-errors.ts";
 import { repositoryPaths, type PathsResult } from "./paths.ts";
 import { listeningAddresses, startServer, type LogDestination } from "./server.ts";
@@ -82,7 +83,7 @@ export async function main(options: MainOptions): Promise<MainResult> {
       config: config.value,
       webDistDir,
       logger: options.logStream,
-      plugins: [aiRoutes()],
+      plugins: [aiRoutes(), evaluationRoutes()],
     });
   } catch (error) {
     options.log(listenFailure(error, config.value.port));

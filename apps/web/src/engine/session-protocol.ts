@@ -15,6 +15,7 @@ import {
 } from "@ai-fantasy/engine";
 import { z } from "zod";
 
+import { evaluationSchema } from "../evaluation/ratings.ts";
 import { inspectionSchema } from "../inspector/schema.ts";
 import { sceneStartSchema } from "./scene-protocol.ts";
 
@@ -47,6 +48,7 @@ export const scenePresentationSchema = z.strictObject({
   cast: z.array(identitySchema).min(1).max(CAST_MAX),
   premise: z.string().optional(),
   transcript: z.array(transcriptSchema),
+  evaluation: evaluationSchema.optional(),
 });
 
 /** The typed display data packed into an archive. */

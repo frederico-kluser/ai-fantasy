@@ -30,6 +30,20 @@ encena. A avaliação responde a cinco perguntas:
 Por cena, também: "foi interessante?" (1 a 5) e "as consequências fizeram sentido?" (1 a 5). Não
 têm meta; servem para orientar a calibração.
 
+O painel calcula o p95 pela posição `⌈0,95 × n⌉` dos tempos ordenados. Uma
+fala digitada conta no denominador ao registrar a leitura. Conta como lida certo se o ato foi
+aplicado diretamente ou confirmado sem mudança. Falhas e correções continuam no denominador.
+Chamadas de premissa entram no custo da fatia. Cada tentativa faturada conta uma vez, inclusive
+quando a saída falha na validação. Um acerto de cache tem custo novo zero.
+
+O painel mostra separadamente fatos marcados pela rubrica e suspeitas detectadas na validação.
+Onde faltam notas ou amostras, a métrica fica em branco. Em **Campanhas gravadas**, selecione
+as campanhas da rodada. O painel reúne as observações das fatias selecionadas e mostra o
+maior custo por fatia junto das médias, proporções e percentis.
+
+O botão de medição do motor chama `POST /api/evaluation/benchmark` no servidor local. A rota usa
+a mesma cena de oito personagens e a mesma medição de `npm run bench`, sem IA.
+
 ## 3. Rubrica por fala
 
 | Pergunta | Escala |
@@ -42,6 +56,12 @@ têm meta; servem para orientar a calibração.
 
 A avaliação pode ser **cega**: o inspetor só abre depois de dar as notas, para que saber a
 mecânica não influencie a nota.
+
+As notas por fala são associadas ao id do fato na transcrição. As notas por cena e a opção de
+modo cego ficam na apresentação versionada da fatia. O modo cego espera as notas de toda fala
+exibida e as duas notas da cena. Enquanto faltam notas, o painel mantém a telemetria e a
+exportação fechadas na fatia ativa e na campanha que a contém. O arquivo exportado contém
+métricas agregadas, sem comentários, nomes de personagem ou texto da conversa.
 
 ## 4. Cenas douradas
 
