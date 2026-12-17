@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-import { loadPresets } from "@ai-fantasy/engine";
+import { loadPresets, parseSessionLog, replay, sceneHash } from "@ai-fantasy/engine";
 import { expect, it } from "vitest";
 
 import { saveEvaluation } from "./archive.ts";
@@ -27,15 +27,20 @@ it("given the scripted reunion when saving then both slices use the local campai
     [`${campaign}/slices/1`, "application/x-ndjson"],
     [`${campaign}/slices/2`, "application/x-ndjson"],
   ]);
-  const firstLine = saved[2]?.[2].split("\n")[0] ?? "";
-  const header: unknown = JSON.parse(firstLine);
-  expect(header).toMatchObject({
+  const text = saved[2]?.[2] ?? "";
+  const log = valueOf(parseSessionLog(text), "JSONL salvo");
+  const resumed = valueOf(replay(presets, log), "replay da gravação");
+  const second = slices[1];
+  assert(second);
+  expect(log.header).toMatchObject({
     kind: "header",
     setup: { kind: "CONTINUATION" },
     presentation: {
       formatVersion: 1,
       cast: [{ name: "Iara" }, { name: "Nilo" }],
       premise: scene.premise,
+      transcript: [{ id: "act-2", speaker: "Iara" }],
     },
   });
+  expect(sceneHash(resumed.state)).toBe(sceneHash(second.session.state));
 });

@@ -13,6 +13,8 @@ import {
 } from "@ai-fantasy/engine";
 import { z } from "zod";
 
+import type { ScenePresentation } from "../../apps/web/src/engine/session-protocol.ts";
+
 const DIRECTORY = fileURLToPath(new URL("../../eval/scenes/", import.meta.url));
 const text = z.string().trim().min(1);
 const playerLine = z.strictObject({
@@ -48,6 +50,16 @@ export type GoldenScene = z.output<typeof sceneSchema>;
 export type SceneInput = z.output<typeof script>["inputs"][number];
 export type SceneScript = z.output<typeof script>;
 export type ScriptLine = z.output<typeof playerLine>;
+
+/** Names and premise are presentation beside the engine's seeds and cast. */
+export function fixturePresentation(scene: GoldenScene): ScenePresentation {
+  const cast = scene.setup.cast.characters.map(({ identity, archetype }, id) => ({
+    id,
+    archetype,
+    ...identity,
+  }));
+  return { formatVersion: 1, premise: scene.premise, cast, transcript: [] };
+}
 
 function readScene(file: string): GoldenScene {
   try {

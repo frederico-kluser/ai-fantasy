@@ -29,7 +29,7 @@ export interface SceneDialogue {
 }
 
 /** Creates fresh presentation state per slice. */
-export type DialogueForSlice = (scene: GoldenScene, slice: number) => SceneDialogue;
+export type DialogueForSlice = (scene: GoldenScene, opening: Session) => SceneDialogue;
 
 /** The opening, completed session and engine events of a played slice. */
 export interface PlayedSlice {
@@ -117,7 +117,7 @@ export async function runScene(
   dialogueFor: DialogueForSlice = fakeDialogue,
 ): Promise<readonly PlayedSlice[]> {
   const opened = valueOf(startSession(presets, scene.setup), `${scene.id}, abertura`);
-  const first = await playSlice(opened, scene.script, dialogueFor(scene, 0), scene.id);
+  const first = await playSlice(opened, scene.script, dialogueFor(scene, opened), scene.id);
   const next = scene.next;
   if (next === undefined) {
     return [first];
@@ -127,6 +127,6 @@ export async function runScene(
     startSliceSession(presets, campaign, next.setup, next.sceneSeed),
     `${scene.id}, reabertura`,
   );
-  const second = await playSlice(continued, next.script, dialogueFor(scene, 1), scene.id);
+  const second = await playSlice(continued, next.script, dialogueFor(scene, continued), scene.id);
   return [first, second];
 }

@@ -34,9 +34,9 @@ it("given a golden act when staged through the fake text route then its presenta
   assert(scene);
 
   const [fake] = await runScene(presets, scene);
-  const [staged] = await runScene(presets, scene, (config, slice) => ({
+  const [staged] = await runScene(presets, scene, (config, opening) => ({
     read: scriptedRead,
-    render: textStage(config, slice, { send, now: () => 0, conversationId: "ouro-taverna" }),
+    render: textStage(config, opening, { send, now: () => 0 }),
   }));
   assert(fake && staged);
   const event = fake.events.find((entry) => entry.kind === "RenderRequested");

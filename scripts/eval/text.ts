@@ -1,30 +1,20 @@
 /** Stages golden scenes through the existing local text route. */
 import {
-  buildStagingPackage,
   textRenderResultSchema,
-  type EarlierLine,
   type TextRenderRecord,
   type TextRenderRequest,
 } from "@ai-fantasy/ai";
-import { recordAiCall, toCharacterId, type CharacterIdentity } from "@ai-fantasy/engine";
+import type { Session } from "@ai-fantasy/engine";
 
+import { settingOf } from "../../apps/web/src/engine/session-presentation.ts";
+import { SceneStaging } from "../../apps/web/src/scene/staging/worker.ts";
 import { postLocal, type LocalRequest } from "./local.ts";
-import { valueOf, type SceneDialogue } from "./run.ts";
-import type { GoldenScene } from "./scenes.ts";
+import type { SceneDialogue } from "./run.ts";
+import { fixturePresentation, type GoldenScene } from "./scenes.ts";
 
 interface TextRoute {
   readonly send: LocalRequest;
   readonly now: () => number;
-  readonly conversationId: string;
-}
-
-/** Presentation stays outside the engine state, including on a continuing slice. */
-export function sceneIdentities(scene: GoldenScene): CharacterIdentity[] {
-  return scene.setup.cast.characters.map(({ archetype, identity }, index) => ({
-    ...identity,
-    archetype,
-    id: valueOf(toCharacterId(index), "identidade do elenco"),
-  }));
 }
 
 async function stage(request: TextRenderRequest, route: TextRoute): Promise<TextRenderRecord> {
@@ -47,38 +37,23 @@ async function stage(request: TextRenderRequest, route: TextRoute): Promise<Text
 /** Keeps the recent lines and the charged usage while playing one slice. */
 export function textStage(
   scene: GoldenScene,
-  slice: number,
+  opening: Session,
   route: TextRoute,
 ): SceneDialogue["render"] {
-  const recentLines: EarlierLine[] = [];
-  const identities = sceneIdentities(scene);
-  const place = slice === 0 ? scene.setup.place : (scene.next?.setup.place ?? scene.setup.place);
-  let spentUsd = 0;
+  const { place } = settingOf(opening.log.header);
+  const staging = new SceneStaging(opening, place, fixturePresentation(scene));
   return async (state, { session, result }) => {
-    const event = result.events.find((entry) => entry.kind === "RenderRequested");
-    if (event === undefined) {
+    const request = staging.request(state, result);
+    if (request === null) {
       return session;
     }
-    const context = valueOf(
-      buildStagingPackage({
-        state,
-        event,
-        events: result.events,
-        identities,
-        place,
-        premise: scene.premise,
-        recentLines,
-      }),
-      "pacote de encenação",
-    );
-    const request = { ...context, conversationId: route.conversationId, spentUsd };
     const presentation = await stage(request, route);
-    recentLines.push({
-      fact: event.fact,
-      name: context.package.speaker.name,
-      ...presentation.line,
-    });
-    spentUsd += presentation.costUsd;
-    return recordAiCall(session, "textModel", { ...presentation });
+    const recorded = staging.record(session, request.conversationId, presentation);
+    if (recorded === null) {
+      throw new Error(
+        "Erro: a encenação não foi gravada — Solução: confira o ato pendente desta fatia.",
+      );
+    }
+    return recorded;
   };
 }
