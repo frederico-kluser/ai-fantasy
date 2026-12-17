@@ -28,6 +28,7 @@ const VARIABLES = [
   "AI_TEXT_REASONING_EFFORT",
   "AI_TIMEOUT_MS",
   "AI_BUDGET_USD_PER_CONVERSATION",
+  "AI_MODE",
   "PORT",
   "DATA_DIR",
   "BODY_LIMIT_BYTES",
@@ -57,6 +58,7 @@ describe("defaults (ai-integration §3, overview §5)", () => {
         textReasoningEffort: undefined,
         aiTimeoutMs: 15_000,
         aiBudgetUsdPerConversation: undefined,
+        aiMode: "openrouter",
         port: 4318,
         dataDir: join(ROOT, "data"),
         bodyLimitBytes: 1_048_576,
@@ -96,6 +98,7 @@ describe("values from the environment", () => {
       AI_TEXT_REASONING_EFFORT: "medium",
       AI_TIMEOUT_MS: "20000",
       AI_BUDGET_USD_PER_CONVERSATION: "0.5",
+      AI_MODE: "fake",
       PORT: "4319",
       DATA_DIR: dataDir,
       BODY_LIMIT_BYTES: "2048",
@@ -111,6 +114,7 @@ describe("values from the environment", () => {
       textReasoningEffort: "medium",
       aiTimeoutMs: 20_000,
       aiBudgetUsdPerConversation: 0.5,
+      aiMode: "fake",
       port: 4319,
       dataDir,
       bodyLimitBytes: 2048,
@@ -182,6 +186,7 @@ describe("invalid values (errors as `Erro: … — Solução: …`)", () => {
   const budget = "use um número maior que 0";
   const limit = "use um inteiro maior que 0";
   const level = "use fatal, error, warn, info, debug, trace ou silent";
+  const mode = "use openrouter ou fake";
 
   it.each([
     ["PORT", "abc", port],
@@ -216,6 +221,7 @@ describe("invalid values (errors as `Erro: … — Solução: …`)", () => {
     ["SESSION_BODY_LIMIT_BYTES", "-4096", limit],
     ["LOG_LEVEL", "verbose", level],
     ["LOG_LEVEL", "INFO", level],
+    ["AI_MODE", "mock", mode],
   ])(
     "given %s=%j when loading the config then it is an error with the solution",
     (name, raw, expected) => {

@@ -15,8 +15,8 @@
   gates de qualidade, CI em Node e o [ADR 0020](<docs/architecture/adr/0020-base-tools-and-libraries.md>)
   com as ferramentas de base.
 - **F2 — Núcleo determinístico: concluída** (CORE-01..05). **F3 — Motor social: em andamento**
-  (SOC-01..05 integradas). **F4:** SRV-01, WEB-01 e
-  AI-01 integradas. **F5:** a parte de servidor da AI-02 está pronta no PR #45, sem merge.
+  (SOC-01..05 integradas). **F4:** SRV-01, WEB-01 e AI-01 integradas. **F5:** parte de servidor
+  da AI-02 integrada (#45), com a entrada livre no site prevista após a WEB-02.
 - **Rodada de construção por agentes (2026-11-23), pausada pelo maintainer** com 13 de 23
   tarefas integradas. O que foi feito, as decisões tomadas em nome do maintainer e **como
   retomar** estão no [diário da construção](<docs/planning/build-log.md>).
@@ -38,7 +38,7 @@
 | #40 | ✅ integrado | As quatro atualizações do Dependabot (#30, #35, #36, #37) num PR só |
 | #32, #33 | fechados | TypeScript 7 (o typescript-eslint ainda não aceita) e `@types/node` 26 (o projeto roda no Node 24) |
 | #46 | ✅ integrado | SOC-05: passo do motor, registro da sessão, replay exato, fork, transcrição de ouro e benchmark |
-| #45 | aberto, CI verde | AI-02, parte 1 (servidor): adaptador do SOM, rota `POST /api/som/player-line`, modo de teste e `npm run smoke:live` |
+| #45 | ✅ integrado | AI-02, parte 1 (servidor): adaptador do SOM, rota `POST /api/som/player-line`, modo de teste e `npm run smoke:live` |
 
 Decisões do maintainer (texto completo em [decisões](<docs/planning/decisions.md>)):
 
@@ -175,7 +175,7 @@ uma tarefa atualiza esta tabela no próprio PR.
 | [WEB-02](<docs/planning/prompts/WEB-02.md>) | Cena e controles (sem IA) | F4 | WEB-01, SOC-05, AI-01 | ⏳ pendente |
 | [WEB-03](<docs/planning/prompts/WEB-03.md>) | Inspetor e sessões | F4 | WEB-02, SRV-01, SOC-06 | ⏳ pendente |
 | [AI-01](<docs/planning/prompts/AI-01.md>) | Portas de IA, perguntas do SOM e falas prontas | F4 | CORE-04 | ✅ concluída (#23) |
-| [AI-02](<docs/planning/prompts/AI-02.md>) | SOM via OpenRouter e fala livre do jogador | F5 | AI-01, SRV-01, WEB-02 | 🚧 parte 1 (servidor) no PR #45, CI verde; parte 2 (site) pendente |
+| [AI-02](<docs/planning/prompts/AI-02.md>) | SOM via OpenRouter e fala livre do jogador | F5 | AI-01, SRV-01, WEB-02 | 🚧 parte 1 (servidor) integrada (#45), parte 2 (site) pendente |
 | [AI-03](<docs/planning/prompts/AI-03.md>) | Modelo de texto via OpenRouter e encenação | F5 | AI-01, SRV-01, WEB-02 | ⏳ pendente |
 | [AI-04](<docs/planning/prompts/AI-04.md>) | Playground por premissa | F5 | AI-02, WEB-01 | ⏳ pendente |
 | [EVAL-01](<docs/planning/prompts/EVAL-01.md>) | Avaliação no site e painel de métricas | F6 | WEB-03, AI-03 | ⏳ pendente |

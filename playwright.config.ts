@@ -27,8 +27,9 @@ export default defineConfig({
   webServer: {
     command: "npm run start",
     url: `${E2E_ORIGIN}/api/health`,
-    // An empty key counts as absent: the E2E never uses a real OpenRouter key (testing-strategy §9).
-    env: { PORT: String(E2E_PORT), OPENROUTER_API_KEY: "" },
+    // The test mode answers the AI routes with the fakes, and an empty key counts as absent: the
+    // E2E never uses the network or a real OpenRouter key (testing-strategy §9 and §10).
+    env: { PORT: String(E2E_PORT), OPENROUTER_API_KEY: "", AI_MODE: "fake" },
     reuseExistingServer: !isCi,
     timeout: 180_000,
   },

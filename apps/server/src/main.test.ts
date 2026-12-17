@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 
 import { afterAll, describe, expect, it, onTestFinished, vi } from "vitest";
 
+import { PLAYER_LINE } from "../test/som.ts";
 import { capturedLog, configFor, FAKE_KEY, fileError, jsonLines } from "../test/support.ts";
 import { defaultMainOptions, listenFailure, main, type MainResult } from "./main.ts";
 import type { PathsResult } from "./paths.ts";
@@ -113,6 +114,23 @@ describe("server entry point", () => {
     );
 
     expect(saved).toEqual({ formatVersion: 1 });
+  });
+
+  it("given the test mode when running main then the SOM route reads a player line with no key", async () => {
+    const result = closeAfterTest(
+      await main({ env: { PORT: "0", AI_MODE: "fake" }, paths: NO_ENV, log: () => undefined }),
+    );
+    assert.ok(result.ok);
+    const port = Math.max(...listeningAddresses(result.app).map((address) => address.port));
+
+    const response = await fetch(`http://127.0.0.1:${String(port)}/api/som/player-line`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(PLAYER_LINE),
+    });
+    const body: unknown = await response.json();
+
+    expect(body).toMatchObject({ outcome: "READ", reading: { act: "GREET", confidence: 9000 } });
   });
 
   it("given an invalid PORT when running main then it fails with an error and a solution", async () => {
