@@ -14,17 +14,19 @@
 - **F1 — Base TypeScript: concluída** (FND-01). Monorepo com os quatro pacotes em esqueleto,
   gates de qualidade, CI em Node e o [ADR 0020](<docs/architecture/adr/0020-base-tools-and-libraries.md>)
   com as ferramentas de base.
-- **F2 — Núcleo determinístico: concluída** (CORE-01..05). **F3 — Motor social: em andamento**
-  (SOC-01..05 integradas). **F4:** SRV-01, WEB-01 e AI-01 integradas. **F5:** parte de servidor
+- **F2 — Núcleo determinístico: concluída** (CORE-01..05). **F3 — Motor social: concluída**
+  (SOC-01..06). **F4:** SRV-01, WEB-01 e AI-01 integradas. **F5:** parte de servidor
   da AI-02 integrada (#45), com a entrada livre no site prevista após a WEB-02.
-- **Rodada de construção por agentes (2026-11-23), pausada pelo maintainer** com 13 de 23
+- **Rodada de construção por agentes (2026-11-23), pausada pelo maintainer** com 12 de 23
   tarefas integradas. O que foi feito, as decisões tomadas em nome do maintainer e **como
   retomar** estão no [diário da construção](<docs/planning/build-log.md>).
-- **Segunda rodada (2026-12-13, D-30), pausada pelo maintainer no mesmo dia** com 14 de 23
+- **Segunda rodada (2026-12-13, D-30), pausada pelo maintainer no mesmo dia** com 13 de 23
   tarefas integradas e duas prontas em PR (seção 1.1). Os testes seguem enxutos (D-32,
   [ADR 0022](<docs/architecture/adr/0022-lean-tests-in-the-second-round.md>)); os cenários sem
   teste ficam no [backlog de cenários](<docs/engineering/test-backlog.md>). Como retomar: §7 do
   [diário da construção](<docs/planning/build-log.md>).
+- **Retomada em 2026-12-17:** SOC-05, AI-02 (servidor) e SOC-06 integradas. O estado das tarefas
+  fica na seção 6, com o registro da retomada na seção 8 do [diário](<docs/planning/build-log.md>).
 - O plano anterior (região procedural em Rust, 46 tarefas em ondas com juiz) está no histórico do
   git até o commit `05dea65` e não vale mais.
 
@@ -169,7 +171,7 @@ uma tarefa atualiza esta tabela no próprio PR.
 | [SOC-03](<docs/planning/prompts/SOC-03.md>) | Consequências: avaliação emocional, pedidos e mentiras | F3 | SOC-02 | ✅ concluída (#27) |
 | [SOC-04](<docs/planning/prompts/SOC-04.md>) | Decisão e turnos | F3 | SOC-03 | ✅ concluída (#28) |
 | [SOC-05](<docs/planning/prompts/SOC-05.md>) | Passo do motor, sessão e replay | F3 | SOC-04 | ✅ concluída (#46) |
-| [SOC-06](<docs/planning/prompts/SOC-06.md>) | Personalidade que muda e continuidade entre fatias | F3 | SOC-05 | ⏳ pendente |
+| [SOC-06](<docs/planning/prompts/SOC-06.md>) | Personalidade que muda e continuidade entre fatias | F3 | SOC-05 | ✅ concluída (#50) |
 | [SRV-01](<docs/planning/prompts/SRV-01.md>) | Servidor local | F4 | FND-01 | ✅ concluída (#18) |
 | [WEB-01](<docs/planning/prompts/WEB-01.md>) | Site base e playground manual | F4 | FND-01, CORE-05 | ✅ concluída (#26) |
 | [WEB-02](<docs/planning/prompts/WEB-02.md>) | Cena e controles (sem IA) | F4 | WEB-01, SOC-05, AI-01 | ⏳ pendente |
