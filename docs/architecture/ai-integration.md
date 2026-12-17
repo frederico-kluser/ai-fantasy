@@ -233,11 +233,19 @@ O motor emite `RenderRequested` com um pacote montado por uma função pura em `
 
 Números de estado **nunca** vão no pacote: tudo é convertido em palavras por faixas.
 
+A encenação lê o autor e o cenário no ponto de decisão do ato. As intensidades de emoções,
+necessidades, laços e ato viram `leve` abaixo de 3000 bp, `moderada` de 3000 até 6999 bp e
+`forte` a partir de 7000 bp. Traços marcantes são os de magnitude ≥ 5000 bp. As memórias com
+fidelidade ≥ 5000 bp viram `lembra bem`; as outras, `lembra vagamente`. Os empates seguem a
+ordem dos catálogos. O pacote respeita a versão dos ofensores da cópia. Um tópico sobre um fato
+que o autor não conhece aparece como pergunta sobre um acontecimento, sem detalhes. As falas
+recentes incluem até oito linhas cujos fatos o autor conhece com cópia `DIRECT`.
+
 ### 5.2 Pedido e saída
 
 - Mensagem de sistema: o modelo é o ator do personagem, encena o ato dado e segue as regras.
 - Mensagem do usuário: o pacote em JSON.
-- `response_format` com esquema JSON:
+- `response_format` com esquema JSON estrito e `provider.require_parameters` ativo:
 
 ```json
 { "fala": "texto, até 400 caracteres", "gesto": "texto, até 120 caracteres, pode ser vazio" }
@@ -294,6 +302,14 @@ conhecidos:
 - **Sem filtro de conteúdo próprio** (D-22). Recusas do modelo ou do provedor viram caminho
   alternativo e ficam marcadas.
 
+A rota local `POST /api/text/render` valida o pedido e devolve fala, gesto, origem e medição.
+Uma validação rejeitada pode gerar uma segunda chamada com instrução reforçada. Uma recusa,
+um erro de transporte ou um timeout leva à fala pronta. Cada tentativa registra os dados de
+uso que chegaram no corpo, inclusive quando a fala veio inválida. O servidor serializa
+pedidos da mesma conversa e confere o custo conhecido antes de cada tentativa. A cobrança de
+uma chamada só é conhecida depois que ela termina. Atingido o teto, o resultado avisa a
+interface e as próximas falas usam os modelos prontos. Um acerto no cache tem custo novo zero.
+
 ## 6. Registro e replay
 
 Toda chamada grava no registro da sessão: papel, modelo resolvido, pedido (sem a chave),
@@ -308,14 +324,26 @@ chave; `null` sem resposta), `status`, `attempts`, `latencyMs`, `costUsd`, `inpu
 falha; a ligação com o registro da sessão vem na parte 2 da AI-02.
 
 Ao começar uma cena pela ficha por premissa, as chamadas que montaram a ficha são registradas no
-passo 0. A premissa é texto de apresentação, disponível para a encenação ao longo da fatia.
+passo 0. A premissa é texto de apresentação, disponível para a encenação ao longo da fatia. O
+custo informado nessas chamadas entra no total usado pelo teto de conversa desde a primeira fala.
+
+Na encenação, a entrada `ai` traz `call.kind = "TEXT_RENDER"` e o id do fato resolvido.
+`line` guarda a fala e o gesto exibidos, `package` o pacote de encenação, `attempts` as
+chamadas realmente feitas e `validation` o problema de saída de cada uma, se houver.
+`outcome`, `reason`, `cached` e `budgetExceeded` registram o caminho aplicado.
+`displayLatencyMs` mede do retorno do passo até montar a linha na interface. O replay
+encontra a encenação gravada pelo id do fato.
+
+`possibleInventedFact` sinaliza uma referência explícita a um episódio anterior (por exemplo,
+`de novo` ou `ontem`) quando os fatos conhecidos estão vazios. A validação preserva o registro
+de nomes desconhecidos que reprovou. A rubrica humana confere se houve invenção de fato.
 
 ## 7. Prompts versionados
 
-Prompts, conjuntos de perguntas e falas prontas vivem em `packages/ai/src/prompts/` com
-`PROMPT_VERSION` (formato `AAAA-MM-DD.n`). Mudar um
-prompt exige rodar de novo as cenas douradas ([avaliação](<../engineering/evaluation.md>)) e anotar
-o resultado no PR.
+Prompts, conjuntos de perguntas e falas prontas vivem em `packages/ai/src/prompts/`. O SOM usa
+`PROMPT_VERSION` e o modelo de texto usa `TEXT_PROMPT_VERSION`, ambos em `AAAA-MM-DD.n`. Mudar um
+prompt exige rodar de novo as cenas douradas ([avaliação](<../engineering/evaluation.md>)) e anotar o
+resultado no PR.
 
 ## 8. Testes
 
@@ -325,11 +353,13 @@ o resultado no PR.
   cumprimento caloroso ao primeiro ouvinte, sobre amenidades; a fala que termina em `?` sai
   duvidosa (5500 bp, com a etiqueta) e as outras, confiantes (9000 bp, direto ao motor). Para
   premissas, o teste usa um interior social em noite de chuva com 6000 bp de confiança no clima.
+  O adaptador de chat recebe uma fala e um gesto fixos de `apps/server/src/text-fake.ts`.
 - **Gravações** de respostas reais (sem a chave e sem cabeçalhos) como fixtures de contrato, em
   `packages/ai/test/recordings/`: o teste de contrato passa cada resposta pelo adaptador e pela
   validação fechada.
 - **Teste ao vivo** só por comando explícito (`npm run smoke:live`, exige a chave); nunca no CI.
   `npm run smoke:live -- --record` regrava as gravações (rode o Prettier nelas depois).
+  `npm run smoke:live -- --text-only` roda somente a comparação do modelo de texto.
 - Nenhum teste de PR depende de rede.
 
 ### 8.1 Medição da AI-02 (2026-12-13)
@@ -357,6 +387,36 @@ uma prova; a métrica "Leitura do SOM" da [avaliação](<../engineering/evaluati
 falas das cenas. Só a primeira fala seguiria direto; nas outras, a confiança baixa (um alvo
 ambíguo, como a acusação feita a Bento ou ao grupo, ou atos vizinhos, como `THREATEN` e
 `REQUEST`) ou uma lacuna fazem a etiqueta de confirmação aparecer.
+
+### 8.2 Medição da AI-03 (2026-12-17)
+
+O smoke encenou o cumprimento e a provocação de Lia para Bento numa taverna. Os mesmos dois
+pacotes foram enviados a cada um dos três modelos da D-32, com temperatura 0,8 e esquema
+JSON estrito. O custo e o tempo abaixo são por ato, somando as tentativas.
+
+| Rodada | Modelo | Falas válidas | Tempo por ato | Custo observado por ato |
+| --- | --- | --- | --- | --- |
+| Inicial, raciocínio desligado, 512 tokens | `xiaomi/mimo-v2.6-pro` | 2/2 | 2796–2830 ms | US$ 0,000245–0,000265 |
+| Inicial, raciocínio desligado, 512 tokens | `xiaomi/mimo-v2.6-flash` | 2/2 | 1141–1432 ms | US$ 0,000204–0,000208 |
+| Inicial, raciocínio desligado, 512 tokens | `liquid/lfm-3-1.7b` | 0/2 | 27–68 ms | uso ausente nas duas respostas com erro HTTP terminal |
+| Final, raciocínio `low`, 1536 tokens | `xiaomi/mimo-v2.6-pro` | 2/2 | 4025–7778 ms | US$ 0,000173–0,000475 |
+| Final, raciocínio `low`, 1536 tokens | `xiaomi/mimo-v2.6-flash` | 2/2 | 1726–3128 ms | US$ 0,000084–0,000351 |
+| Final, raciocínio `low`, 1536 tokens | `liquid/lfm-3-1.7b` | 0/2 | 10110–10166 ms | US$ 0,000650–0,000680 |
+
+No ensaio intermediário com `low` e 512 tokens, Pro devolveu uma fala válida e Flash duas. O LFM3
+devolveu HTTP 200 incompleto em ambas as cenas. Na rodada final, cada tentativa do LFM3 atingiu
+o limite de tokens (`finish_reason: length`), e o site recebeu as falas prontas.
+
+| Exemplo do cumprimento na rodada final | Fala | Gesto |
+| --- | --- | --- |
+| Pro | “Bento! Olha só quem tá aqui...” | “Levanta-se da cadeira e abre os braços para Bento, com um sorriso cansado.” |
+| Flash | “Bento! Olha só quem apareceu. Que susto, meu amigo...” | “Lia se levanta da cadeira com um sorriso aberto e estende os dois braços para o abraço.” |
+| Alternativa do LFM3 | “Olá, Bento! Como você está?” | “acena com carinho” |
+
+A validade nesta tabela significa que a fala passou no contrato de saída. Na primeira
+rodada, o Pro acrescentou a ideia de abandono passado a uma provocação, e a rodada final ainda
+teve alusões a episódios anteriores. A rubrica com o maintainer avalia essas falas em conjunto
+com o histórico. A configuração padrão mantém o Pro com raciocínio desligado, conforme D-32.
 
 ## 9. Nomes no código
 

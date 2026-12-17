@@ -2,6 +2,7 @@
  * The scene projections sent to the site (overview §6.2). The worker keeps
  * the session and sends the grid once, then the view and ordered presentation events.
  */
+import { textRenderRequestSchema } from "@ai-fantasy/ai";
 import {
   ACT_IDS,
   CELL_TYPES,
@@ -88,6 +89,7 @@ export const sceneStartSchema = z.strictObject({ grid: gridSchema, view: sceneVi
 export const sceneUpdateSchema = z.strictObject({
   view: sceneViewSchema,
   events: z.array(presentationEventSchema),
+  staging: textRenderRequestSchema.nullable().optional(),
 });
 
 /** The opening view and the grid shared by the whole slice. */

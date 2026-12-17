@@ -13,6 +13,7 @@ import {
   type SessionLog,
 } from "@ai-fantasy/engine";
 
+import { stagingBudget } from "../scene/staging/history.ts";
 import type { EngineFailure } from "./protocol.ts";
 import type { CheckedSceneCommand, ScenePresentation, SceneResult } from "./session-protocol.ts";
 import {
@@ -67,7 +68,7 @@ export function openedSession(
   session: Session,
   recording: SessionLog = session.log,
   lastStep: number | null = null,
-): SceneResult {
+): Extract<SceneResult, { kind: "opened" }> {
   const { state, steps } = session;
   const entry = recording.entries.findLast((line) => line.kind === "step" && line.step === steps);
   const hash = entry?.kind === "step" ? entry.hash : recording.header.hash;
@@ -81,6 +82,7 @@ export function openedSession(
       slice: state.world.slice + 1,
       continuation: continuingSetup(recording.header) !== null,
       lastStep,
+      budgetExceeded: stagingBudget(recording, steps).budgetExceeded,
     },
   };
 }

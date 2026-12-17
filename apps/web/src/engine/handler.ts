@@ -100,6 +100,12 @@ function answer(presets: Presets, request: EngineRequest, scene: SceneRunner): E
     return sceneAnswer(request, scene);
   }
   const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
+  if (request.kind === "recordText") {
+    const recorded = scene.recordText(request.conversationId, request.record);
+    return recorded.ok
+      ? { ...base, kind: request.kind, recorded: recorded.value }
+      : failure(request.id, recorded.error);
+  }
   if (request.kind === "generateCast") {
     const generated = generateCast(presets, request.input, request.seeds);
     return generated.ok

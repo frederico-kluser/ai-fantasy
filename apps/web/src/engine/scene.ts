@@ -1,4 +1,5 @@
 /** The worker's active session, advanced only by the engine (overview §6.2). */
+import type { TextRenderRecord } from "@ai-fantasy/ai";
 import {
   advanceSession,
   describeActError,
@@ -26,6 +27,7 @@ import {
   setupProblems,
   type SceneSetup,
 } from "../playground/setup.ts";
+import { SceneStaging } from "../scene/staging/worker.ts";
 import type { EngineFailure, Problem } from "./protocol.ts";
 import { ReplayCursor } from "./replay-cursor.ts";
 import { recordSetupCalls, type SceneLaunchOptions } from "./scene-launch-options.ts";
@@ -38,9 +40,10 @@ import {
   replayFailure,
   restarted,
   sessionFailure,
+  withPresentation,
 } from "./session-operations.ts";
 import { presentationAt } from "./session-presentation.ts";
-import type { CheckedSceneCommand, SceneResult } from "./session-protocol.ts";
+import type { CheckedSceneCommand, ScenePresentation, SceneResult } from "./session-protocol.ts";
 
 function setupFailure(problems: Problem[]): EngineFailure {
   return { code: "SETUP_REJECTED", problems };
@@ -84,6 +87,7 @@ function engineSetupOf(setup: SceneSetup): SceneSetupData {
 export class SceneRunner {
   private session: Session | null = null;
   private cursor: ReplayCursor | null = null;
+  private staging: SceneStaging | null = null;
   private readonly presets: Presets;
 
   constructor(presets: Presets) {
@@ -109,8 +113,8 @@ export class SceneRunner {
       grid: session.state.world.scene.grid,
       view: sceneViewOf(session, session.log.header.hash),
     };
-    this.session = session;
-    this.cursor = null;
+    const display = { ...presentationAt(session.log, 0), premise: options?.premise };
+    this.replaceLive(withPresentation(session, display), setup.value.place, display);
     return ok(opening);
   }
 
@@ -125,6 +129,13 @@ export class SceneRunner {
         problems: [{ path: "", message: "Comece uma cena pela ficha do playground." }],
       });
     }
+    if (this.staging?.awaitingText === true) {
+      return err({
+        code: "STEP_REJECTED",
+        problems: [{ path: "", message: "Espere a apresentação da fala atual." }],
+      });
+    }
+    const before = this.session.state;
     const next = advanceSession(this.session, input);
     if (!next.ok) {
       return err(stepFailure(next.error));
@@ -133,9 +144,26 @@ export class SceneRunner {
     const update = {
       view: sceneViewOf(session, result.hash),
       events: presentationEvents(result.events),
+      staging: this.staging?.request(before, result) ?? null,
     };
     this.session = session;
     return ok(update);
+  }
+
+  /** Records a presentation for the pending step of the active live scene. */
+  recordText(conversationId: string, record: TextRenderRecord): Result<true, EngineFailure> {
+    const session =
+      this.session === null || this.cursor !== null
+        ? null
+        : this.staging?.record(this.session, conversationId, record);
+    if (session === undefined || session === null) {
+      return err({
+        code: "PRESENTATION_REJECTED",
+        problems: [{ path: "", message: "A fala não pertence ao passo atual." }],
+      });
+    }
+    this.session = session;
+    return ok(true);
   }
 
   /** Reads, saves or plays a recording, keeping playback apart from live actions. */
@@ -161,6 +189,9 @@ export class SceneRunner {
   ): Result<SceneResult, EngineFailure> {
     if (command.kind === "inspect") {
       return ok({ kind: "inspection", inspection: inspectSession(source, log) });
+    }
+    if (this.cursor === null && this.staging?.awaitingText === true) {
+      return err(sessionFailure("Espere a apresentação da fala atual."));
     }
     if (command.kind === "fork") {
       const withDisplay = { ...log, header: { ...log.header, presentation: command.display } };
@@ -226,8 +257,13 @@ export class SceneRunner {
       return result;
     }
     const opened = openedSession(result.value);
-    this.session = result.value;
-    this.cursor = null;
+    this.replaceLive(result.value, opened.scene.setup.place, opened.scene.display);
     return ok(opened);
+  }
+
+  private replaceLive(session: Session, place: string, display: ScenePresentation): void {
+    this.staging = new SceneStaging(session, place, display);
+    this.session = session;
+    this.cursor = null;
   }
 }

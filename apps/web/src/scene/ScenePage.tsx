@@ -164,9 +164,7 @@ function LiveScene({
       ) : (
         <ReplayControls step={view.steps} last={scene.lastStep} run={run} />
       )}
-      <p className="scene-status" role="status">
-        {statusOf(view, run.busy)}
-      </p>
+      <SceneStatus scene={scene} run={run} />
       {run.failure === null ? null : <StepProblems problems={run.failure.problems} />}
       <div className="scene-columns">
         <SceneGrid grid={grid} characters={view.characters} nameOf={nameOf} />
@@ -175,6 +173,17 @@ function LiveScene({
       <PlayerInput scene={scene} run={run} />
       <SceneTools scene={scene} run={run} panel={panel} onPanel={setPanel} />
     </>
+  );
+}
+
+function SceneStatus({ scene, run }: { readonly scene: SceneData; readonly run: SceneRun }) {
+  return (
+    <p className="scene-status" role="status">
+      {run.speaking === null ? statusOf(scene.view, run.busy) : `${run.speaking} vai falar…`}
+      {scene.budgetExceeded
+        ? " A conversa atingiu o teto de custo. As próximas falas serão prontas."
+        : ""}
+    </p>
   );
 }
 
