@@ -54,22 +54,27 @@ function isAuthorized(header: string | undefined, token: string): boolean {
 const fixedFetch: NonNullable<TransportOptions["fetch"]> = (url, init) =>
   fetch(url, { ...init, redirect: "error" });
 
+function receiptFields(payload: unknown) {
+  const { model: resolved = null, provider = null, usage } = observedReceipt(payload) ?? {};
+  const {
+    cost: costUsd = null,
+    input_tokens: inputTokens = null,
+    output_tokens: outputTokens = null,
+  } = usage ?? {};
+  return { resolved, provider, costUsd, inputTokens, outputTokens };
+}
+
 async function callEvaluation(body: EvaluationRequest, transport: TransportOptions) {
   const { model, questions, state, session_id: sessionId } = body;
   const payload = decisionsBody({ questions, state, sessionId }, model);
   const exchange = await postJson(DECISIONS_URL, payload, transport);
   const result = exchange.failure === null ? parseEvaluationReply(exchange.body, questions) : null;
-  const metadata = observedReceipt(exchange.body);
   const attempt: EvaluationAttempt = {
     requestHash: createHash("sha256").update(JSON.stringify(payload)).digest("hex"),
     model,
-    resolved: metadata?.model ?? null,
-    provider: metadata?.provider ?? null,
+    ...receiptFields(exchange.body),
     status: exchange.status,
     latencyMs: exchange.latencyMs,
-    costUsd: metadata?.usage?.cost ?? null,
-    inputTokens: metadata?.usage?.input_tokens ?? null,
-    outputTokens: metadata?.usage?.output_tokens ?? null,
     reason: result === null ? (exchange.failure?.kind ?? "INVALID_RESPONSE") : null,
   };
   return { result, attempt };

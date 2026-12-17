@@ -89,7 +89,9 @@ function tool(command: string, args: readonly string[], env: NodeJS.ProcessEnv) 
       stdout += chunk;
     });
     child.on("error", failed);
-    child.on("close", (code) => done({ code: code ?? 1, stdout }));
+    child.on("close", (code) => {
+      done({ code: code ?? 1, stdout });
+    });
   });
 }
 
