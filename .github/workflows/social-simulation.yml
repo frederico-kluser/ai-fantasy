@@ -7,7 +7,7 @@ on:
         description: Coorte simbólica ou lote tipado autorizado
         required: true
         type: choice
-        options: [symbolic, development, calibration]
+        options: [symbolic, development, calibration, routing]
         default: symbolic
       seeds:
         description: Sementes de cena por família
@@ -58,8 +58,28 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  compare-routing:
+    if: inputs.dataset == 'routing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - run: node scripts/eval/social-routing-report-cli.ts > social-routing.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: social-routing
+          path: social-routing.json
+          retention-days: 7
+          if-no-files-found: error
+
   collect:
-    if: inputs.dataset != 'symbolic' && github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    if: (inputs.dataset == 'development' || inputs.dataset == 'calibration') && github.run_attempt == 1 && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: social-decision-evaluation
