@@ -60,8 +60,8 @@ O motor se chama **Hermeneutic Core** (motor de diálogo interpretativo). **O mo
 
 | Papel | O que faz | O que nunca faz | Modelo agora | Modelo no futuro |
 | --- | --- | --- | --- | --- |
-| **SOM** (System One Model, decisor tipado) | Converte texto livre (fala do jogador, premissa, descrição de personagem) em labels, presets e valores, com probabilidades. | Decidir o resultado de um ato, escrever texto, alterar estado. | `typesafe/jev-1.14` via OpenRouter | d1 da LiquidAI (família do d1-2B) |
-| **Modelo de texto** (LLM) | Encena um ato já decidido como fala e gesto, com voz, sotaque e o enredo da premissa. | Decidir o que acontece, inventar fatos, mudar laços ou status. | `xiaomi/mimo-v2.6-pro` via OpenRouter | LFM3-1.7B |
+| **SOM** (System One Model, decisor tipado) | Converte texto livre (fala do jogador, premissa, descrição de personagem) em labels, presets e valores, com probabilidades. | Decidir o resultado de um ato, escrever texto, alterar estado. | `google/gemini-decision-2` via OpenRouter | d1 da LiquidAI (família do d1-2B) |
+| **Modelo de texto** (LLM) | Encena um ato já decidido como fala e gesto, com voz, sotaque e o enredo da premissa. | Decidir o que acontece, inventar fatos, mudar laços ou status. | `deepseek/deepseek-v4.1-flash-1214` via OpenRouter | LFM3-1.7B |
 
 Por agora **não há IA local**: o site roda em `localhost` e um servidor local chama o OpenRouter,
 guardando a chave fora do navegador (D-19). Detalhes em

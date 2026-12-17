@@ -99,6 +99,40 @@ O revisor confere:
 
 ## 7. Índice das tarefas
 
+### Simulação social assistida
+
+O [plano de simulação social](<../../../ROADMAP.md>) contém o DAG, as dependências, o protocolo de avaliação e os 25 prompts completos. O maintainer autorizou a rodada de execução. Enquanto a suspensão local estiver vigente, use o CI remoto para as verificações e siga as dependências do DAG. DEC-03 e MAT-03 são as etapas de coleta com inferência do plano e compartilham o limite global de gasto.
+
+| Id | Tarefa | Frente | Depende de |
+| --- | --- | --- | --- |
+| [SIM-01](<SIM-01.md>) | Fixar o contrato da simulação social | Base | — |
+| [CEN-01](<CEN-01.md>) | Especificar os oito pares de cenários | Base | SIM-01 |
+| [OBS-01](<OBS-01.md>) | Explicar atos, ausências e circulação de fatos | Medição | SIM-01 |
+| [DEC-01](<DEC-01.md>) | Unificar a avaliação remota em Decision 2 | Decisão | SIM-01 |
+| [PAR-01](<PAR-01.md>) | Distribuir pares e consolidar resultados em ordem estável | Medição | CEN-01, OBS-01 |
+| [DEC-02](<DEC-02.md>) | Preparar perguntas tipadas e gabaritos independentes | Decisão | CEN-01, DEC-01 |
+| [OBS-02](<OBS-02.md>) | Congelar a referência antes de mudar o comportamento | Medição | PAR-01 |
+| [DEC-03](<DEC-03.md>) | Coletar respostas de referência com custo limitado | Decisão | DEC-02, OBS-02 |
+| [MAT-01](<MAT-01.md>) | Calcular alternativas sociais com regras inteiras | Motor | OBS-02 |
+| [MAT-02](<MAT-02.md>) | Calibrar quando uma regra basta | Decisão | MAT-01, DEC-03 |
+| [INT-01](<INT-01.md>) | Manter intenções e mudar de estratégia | Social | MAT-01 |
+| [MEM-01](<MEM-01.md>) | Limitar o conhecimento ao que cada NPC percebeu | Social | OBS-02 |
+| [MEM-02](<MEM-02.md>) | Distinguir dúvida, engano, mentira e retratação | Social | MEM-01 |
+| [DIA-01](<DIA-01.md>) | Reduzir ecos sem perder avisos úteis | Social | INT-01, MEM-01 |
+| [GRP-01](<GRP-01.md>) | Modelar a oportunidade de falar e o silêncio | Social | OBS-02 |
+| [COR-01](<COR-01.md>) | Antecipar a urgência e localizar a emoção | Social | MAT-01 |
+| [GRP-02](<GRP-02.md>) | Separar conversas, atenção e privacidade | Social | GRP-01, MEM-01, COR-01 |
+| [VIN-01](<VIN-01.md>) | Separar reparação, perdão e confiança | Social | INT-01, MEM-02 |
+| [VIN-02](<VIN-02.md>) | Avaliar saudade, reputação e mudança de personalidade | Social | VIN-01, GRP-01 |
+| [MED-01](<MED-01.md>) | Mediar um conflito sem conhecer intenções privadas | Social | DIA-01, GRP-02, VIN-01 |
+| [LIM-01](<LIM-01.md>) | Observar o limite entre hostilidade e contato físico | Social | MED-01 |
+| [OBS-03](<OBS-03.md>) | Comparar versões e procurar regressões em cenas longas | Síntese | LIM-01, VIN-02 |
+| [REL-01](<REL-01.md>) | Emitir o parecer independente do motor | Síntese | OBS-03 |
+| [MAT-03](<MAT-03.md>) | Verificar a dispensa de consultas em dados inéditos | Decisão | MAT-02, OBS-03 |
+| [REL-02](<REL-02.md>) | Consolidar a política de uso do Decision 2 | Síntese | REL-01, MAT-03 |
+
+### Fundação e validação anteriores
+
 | Id | Tarefa | Fase | Depende de |
 | --- | --- | --- | --- |
 | [FND-01](<FND-01.md>) | Monorepo TypeScript, gates e CI | F1 | — |

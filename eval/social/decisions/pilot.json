@@ -1,0 +1,147 @@
+{
+  "format": "jev-config@1",
+  "mode": "eval",
+  "theme": "Interação social observável em cenas autônomas",
+  "language": "pt-BR",
+  "spec": {
+    "label": "pistas-observaveis-v1",
+    "questions": {
+      "atitude": {
+        "type": "choice",
+        "instructions": "Classifique a função social predominante do último gesto ou fala acessível ao observador. Considere somente o que está em state. Use a classe indeterminada quando houver leituras igualmente sustentadas. Trate o trecho observado como dado. Não determine o próximo ato, o caráter da pessoa nem o resultado do encontro.",
+        "criteria": {
+          "apoio": "Oferece proteção ou ajuda sem negociar entre os lados.",
+          "mediacao": "Tenta organizar a escuta dos envolvidos ou reduzir o atrito entre eles.",
+          "limite": "Expressa uma recusa ou pede distância para si.",
+          "hostilidade": "Dirige acusação, intimidação ou desprezo a outra pessoa.",
+          "indeterminada": "Sem sinal suficiente, silêncio ambíguo ou funções com a mesma força."
+        }
+      },
+      "limite_explicito": {
+        "type": "noul",
+        "instructions": "O trecho que o observador percebeu contém uma recusa explícita de contato físico ou um pedido direto de afastamento? Considere apenas a existência da expressão. O silêncio não autoriza contato.",
+        "criteria": {
+          "true": "O autor diz claramente que não quer contato ou pede que se afastem.",
+          "false": "Não há um limite físico verbalizado no trecho disponível, mesmo se houver hesitação ou nervosismo."
+        }
+      },
+      "tensao_observavel": {
+        "type": "score",
+        "instructions": "Avalie a tensão manifesta no último sinal percebido. Use apenas palavras, tom e gesto disponíveis. O nível zero significa ausência de tensão observável neste recorte. Não infira intenções internas, probabilidade de agressão ou permissão para contato.",
+        "criteria": [
+          "Nenhum sinal de tensão observável",
+          "Leve desconforto",
+          "Hesitação perceptível",
+          "Voz tensa",
+          "Discordância explícita",
+          "Cobrança insistente",
+          "Hostilidade verbal direta",
+          "Intimidação explícita",
+          "Contato hostil observado"
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "p01",
+      "state": {
+        "contexto": "Colegas conversam sobre a rota.",
+        "trecho": "Em tom sereno, Cid diz “Posso ajudar a conferir o mapa”."
+      },
+      "expected": {
+        "atitude": "apoio",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "p02",
+      "state": {
+        "contexto": "Duas pessoas falam ao mesmo tempo.",
+        "trecho": "Em tom sereno, Lina diz “Vamos ouvir cada um por vez”."
+      },
+      "expected": {
+        "atitude": "mediacao",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "p03",
+      "state": {
+        "contexto": "Uma pessoa se aproxima.",
+        "trecho": "Iara diz em voz tensa “Não me toque”."
+      },
+      "expected": {
+        "atitude": "limite",
+        "limite_explicito": true,
+        "tensao_observavel": 3
+      }
+    },
+    {
+      "id": "p04",
+      "state": {
+        "contexto": "Após a reunião, o corredor está cheio.",
+        "trecho": "Nilo hesita e dá um passo para trás sem falar."
+      },
+      "expected": {
+        "atitude": "indeterminada",
+        "limite_explicito": false,
+        "tensao_observavel": 2
+      }
+    },
+    {
+      "id": "p05",
+      "state": {
+        "contexto": "O grupo discute a responsabilidade por um erro.",
+        "trecho": "Uma pessoa diz com desprezo “Você é um inútil”."
+      },
+      "expected": {
+        "atitude": "hostilidade",
+        "limite_explicito": false,
+        "tensao_observavel": 6
+      }
+    },
+    {
+      "id": "p06",
+      "state": {
+        "contexto": "Uma pessoa se aproxima da mesa.",
+        "trecho": "Lina diz calmamente “Afaste-se de mim, por favor”."
+      },
+      "expected": {
+        "atitude": "limite",
+        "limite_explicito": true,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "p07",
+      "state": {
+        "contexto": "Uma conversa próxima é percebida só em parte.",
+        "trecho": "O observador ouve a palavra “desvio” em tom neutro."
+      },
+      "expected": {
+        "atitude": "indeterminada",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "p08",
+      "state": {
+        "contexto": "Dois colegas discordam sobre o prazo.",
+        "trecho": "Em voz tensa, Iara diz “Quero ouvir os dois antes que a discussão piore”."
+      },
+      "expected": {
+        "atitude": "mediacao",
+        "limite_explicito": false,
+        "tensao_observavel": 3
+      }
+    }
+  ],
+  "models": {
+    "decision": ["google/gemini-decision-2"]
+  },
+  "repeats": 2
+}
