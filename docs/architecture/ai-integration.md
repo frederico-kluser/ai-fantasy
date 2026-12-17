@@ -241,7 +241,7 @@ O motor emite `RenderRequested` com um pacote montado por uma função pura em `
 | `speaker` | nome, faixa etária, arquétipo e registro de fala, traços marcantes em palavras, as 3 emoções e necessidades mais fortes em palavras, sinais visíveis |
 | `listeners` | nomes, como o falante vê cada um agora e o laço resumido em palavras |
 | `act` | ato, tom, intensidade em palavras, tópico descrito, volume, faixa de resultado se for resposta, marca de mentira |
-| `knownFacts` | até 12 fatos que o falante conhece, na perspectiva dele, com "lembra bem" ou "lembra vagamente" |
+| `knownFacts` | até 12 cópias detalhadas do falante, com prioridade para a referência em discussão e com o grau de lembrança de cada uma |
 | `recentLines` | as últimas 8 falas encenadas, com quem falou |
 | `rules` | 1 a 3 frases; nada de números ou mecânica; não narrar pensamentos alheios; pt-BR no registro do personagem; só citar fatos de `knownFacts` |
 

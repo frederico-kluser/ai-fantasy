@@ -51,6 +51,16 @@ function memoriesOf(characters: readonly CharacterState[], id: number): readonly
   return characters.find((character) => character.id === id)?.memories ?? [];
 }
 
+function speak(state: Pick<RecordInput, "characters" | "facts">, from: number, to: number) {
+  return recordAct({
+    ...state,
+    tick: 7,
+    author: idOf(from),
+    label: { ...TELL, targets: ids(to) },
+    perceived: [{ id: idOf(to), perspective: "DIRECT" }],
+  });
+}
+
 describe("recordAct: the fact (simulation-model §12)", () => {
   it("given a resolved act when recording then the fact takes the next id and keeps the real act", () => {
     const label = aLabel({ tone: "IRONIC", targets: ids(2) });
@@ -133,20 +143,7 @@ describe("recordAct: TOLD copies (simulation-model §12)", () => {
 
   it("given an episode told in a circle when the first witness hears it back then only the immediate source is retained", () => {
     const initial = recording(TELL, [], { 1: [aCopy(0, 10000)], 4: [aCopy(0, 10000)] });
-    let state = { facts: initial.facts, characters: initial.characters };
-    for (const [author, hearer] of [
-      [1, 2],
-      [2, 3],
-      [3, 1],
-    ] as const) {
-      state = recordAct({
-        ...initial,
-        ...state,
-        author: idOf(author),
-        label: { ...TELL, targets: ids(hearer) },
-        perceived: [{ id: idOf(hearer), perspective: "DIRECT" }],
-      });
-    }
+    const state = speak(speak(speak(initial, 1, 2), 2, 3), 3, 1);
     const origins = [1, 2, 3, 4].map((id) => {
       const copy = memoriesOf(state.characters, id).find(({ fact }) => fact === 0);
       return [copy?.fact, copy?.perspective, copy?.reportedBy];
