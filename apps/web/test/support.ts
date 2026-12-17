@@ -2,6 +2,7 @@
  * Test support of the site (testing-strategy §4): plain cast inputs and scene
  * setups built from a few choices, and readers of results.
  */
+import { readyText } from "@ai-fantasy/ai";
 import { PRESETS_VERSION, type CastInputData, type Result } from "@ai-fantasy/engine";
 
 import {
@@ -73,4 +74,21 @@ export function errorOf<T, E>(result: Result<T, E>): E {
 /** The engine answering in process, through the same protocol as the worker. */
 export function inProcessEngine(): EngineClient {
   return createEngineClient(createInProcessPort(createEngineHandler(PRESETS)));
+}
+
+/** Plays one automatic decision and records its ready presentation if needed. */
+export async function played(engine: EngineClient) {
+  const update = valueOf(await engine.stepScene(null));
+  const request = update.staging;
+  if (request !== null && request !== undefined) {
+    valueOf(
+      await engine.recordText(request.conversationId, {
+        ...readyText(request, "MISSING_KEY"),
+        kind: "TEXT_RENDER",
+        displayLatencyMs: 0,
+        package: request.package,
+      }),
+    );
+  }
+  return update;
 }

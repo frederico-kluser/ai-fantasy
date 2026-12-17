@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { aSetup, errorOf, inProcessEngine, valueOf } from "../../test/support.ts";
+import { aSetup, errorOf, inProcessEngine, played, valueOf } from "../../test/support.ts";
 import { commandResult } from "../sessions/control.ts";
 
 const SETUP = aSetup({
@@ -23,12 +23,12 @@ describe("scene session actions", () => {
   it("given a bad archive when loading then the active session is kept", async () => {
     const engine = inProcessEngine();
     await engine.startScene(aSetup());
-    const first = valueOf(await engine.stepScene(null));
+    const first = await played(engine);
     const failed = errorOf(
       await engine.manageScene({ kind: "load", text: "{}\n", mode: "REPLAY" }),
     );
 
-    const next = valueOf(await engine.stepScene(null));
+    const next = await played(engine);
 
     expect([failed.code, next.view.steps]).toStrictEqual([
       "SESSION_REJECTED",
@@ -39,7 +39,7 @@ describe("scene session actions", () => {
   it("given a saved step when replaying it then its hash matches and live input is refused", async () => {
     const engine = inProcessEngine();
     await engine.startScene(SETUP);
-    const played = valueOf(await engine.stepScene(null));
+    const step = await played(engine);
     const archive = valueOf(
       await commandResult(engine, { kind: "archive", display: DISPLAY }, "archived"),
     );
@@ -49,7 +49,7 @@ describe("scene session actions", () => {
     const blocked = errorOf(await engine.stepScene(null));
 
     expect([next.scene.view.hash, next.scene.lastStep, blocked.code]).toStrictEqual([
-      played.view.hash,
+      step.view.hash,
       1,
       "SESSION_REJECTED",
     ]);
@@ -58,8 +58,8 @@ describe("scene session actions", () => {
   it("given a recording with later steps when forking at zero then the archive keeps only the prefix", async () => {
     const engine = inProcessEngine();
     const opening = valueOf(await engine.startScene(SETUP));
-    await engine.stepScene(null);
-    await engine.stepScene(null);
+    await played(engine);
+    await played(engine);
 
     const branch = valueOf(
       await commandResult(engine, { kind: "fork", step: 0, display: DISPLAY }, "archived"),
@@ -78,7 +78,7 @@ describe("scene session actions", () => {
   it("given a continuing slice when reopening then its identities and symbolic campaign are retained", async () => {
     const engine = inProcessEngine();
     await engine.startScene(SETUP);
-    await engine.stepScene(null);
+    await played(engine);
     const next = valueOf(
       await commandResult(
         engine,

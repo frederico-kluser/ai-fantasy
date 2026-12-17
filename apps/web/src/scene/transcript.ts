@@ -36,6 +36,7 @@ export function presentEvent(
   event: PresentationEvent,
   nameOf: NameOf,
   step: number,
+  staged?: RenderedLine,
 ): TranscriptEntry {
   if (event.kind === "CharacterLeft") {
     return {
@@ -54,6 +55,7 @@ export function presentEvent(
     step,
     tick: event.tick,
     speaker: nameOf(event.author),
-    ...fallbackLine(act, tone, event.fact, target === undefined ? undefined : nameOf(target)),
+    ...(staged ??
+      fallbackLine(act, tone, event.fact, target === undefined ? undefined : nameOf(target))),
   };
 }

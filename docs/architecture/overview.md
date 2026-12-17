@@ -201,7 +201,7 @@ Contratos em [integração de IA](<ai-integration.md>).
 | --- | --- |
 | `POST /api/som/player-line` | lê a fala do jogador e devolve o ato provável com confiança |
 | `POST /api/som/premise` | mapeia premissa e linhas de personagem para presets |
-| `POST /api/text/render` | encena um pacote e devolve `{fala, gesto}` validado ou a fala pronta |
+| `POST /api/text/render` | encena um ato resolvido e devolve fala e gesto, origem, tentativas, custo e a marca de teto |
 | `GET /api/sessions/campaigns` | lista as campanhas gravadas e as fatias de cada uma |
 | `GET`, `PUT /api/sessions/campaigns/:campaignId` | lê e grava a campanha (`campaign.json`) |
 | `GET`, `PUT /api/sessions/campaigns/:campaignId/slices/:sliceId` | lê e grava uma fatia (JSONL) |
@@ -461,6 +461,8 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
   conferido. “Reproduzir” abre no passo zero e avança conferindo o hash de cada entrada.
   Voltar ou saltar usa `fork` no registro original. Ramificar salva um novo arquivo com o
   prefixo até o passo escolhido, incluindo a apresentação correspondente.
+- No replay, as falas vêm da apresentação salva e dos registros de encenação. Ao voltar a
+  jogar, o worker recupera a premissa, o elenco, as falas anteriores e o custo até o passo aberto.
 - Ao continuar, o site primeiro salva a fatia atual. O usuário escolhe horas inteiras, grupos
   que passaram o intervalo juntos e a abertura da próxima fatia. O worker aplica
   `endSlice` e abre com `startSliceSession`. O elenco inteiro pode voltar mesmo que alguém
@@ -476,7 +478,8 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 4. O site entrega `PLAYER_ACT` ao motor; o motor resolve o ato, avança os ticks e decide os
    próximos atos dos NPCs até precisar do jogador de novo.
 5. Para cada `RenderRequested`, o site pede a fala a `/api/text/render` e a mostra quando chega.
-   Enquanto isso, a cena espera.
+   O worker monta o pacote com o estado do falante no ponto de decisão. Enquanto a fala chega,
+   a cena espera. O worker registra a apresentação junto do fato e libera o próximo passo.
 6. Tudo (entradas, sorteios, respostas das IAs) entra no registro da sessão.
 
 ## 8. Dados e persistência

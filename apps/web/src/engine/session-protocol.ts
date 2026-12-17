@@ -73,6 +73,7 @@ const managedSceneSchema = z.strictObject({
   slice: z.int().positive(),
   continuation: z.boolean(),
   lastStep: count.nullable(),
+  budgetExceeded: z.boolean(),
 });
 
 /** A scene opened by one of the session operations. */

@@ -4,6 +4,7 @@
  * same `id` and is either a value or a failure, never an exception. Both sides
  * check what they receive with these schemas (ADR 0021).
  */
+import { textRenderRecordSchema } from "@ai-fantasy/ai";
 import {
   APTITUDE_IDS,
   ASSOCIATION_TAG_IDS,
@@ -63,6 +64,13 @@ export const engineRequestSchema = z.discriminatedUnion("kind", [
     id: requestId,
     kind: z.literal("manageScene"),
     command: sceneCommandSchema,
+  }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    kind: z.literal("recordText"),
+    conversationId: z.string(),
+    record: textRenderRecordSchema,
   }),
 ]);
 
@@ -180,6 +188,7 @@ export const FAILURE_CODES = [
   "SETUP_REJECTED",
   "STEP_REJECTED",
   "SESSION_REJECTED",
+  "PRESENTATION_REJECTED",
   "WORKER_FAILED",
 ] as const;
 
@@ -228,6 +237,13 @@ export const engineResponseSchema = z.union([
     ok: z.literal(true),
     kind: z.literal("manageScene"),
     managed: sceneResultSchema,
+  }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    ok: z.literal(true),
+    kind: z.literal("recordText"),
+    recorded: z.literal(true),
   }),
   z.strictObject({
     v: version,
