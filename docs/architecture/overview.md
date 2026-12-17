@@ -473,15 +473,18 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 
 1. O motor chega a um ponto de decisão. Se o sorteado é o jogador em `MANUAL`, devolve
    `awaiting`.
-2. O jogador escreve. O site manda a fala para `/api/som/player-line`.
-3. Com confiança ≥ 7000 bp, o ato segue; abaixo disso, aparece a etiqueta para confirmar ou
-   corrigir.
+2. O jogador escreve ou abre o menu de atos. A fala livre vai para `/api/som/player-line` com o
+   contexto da decisão atual fornecido pelo worker.
+3. A leitura completa com confiança ≥ 7000 bp segue direto. Dúvida ou lacuna abre a etiqueta
+   de confirmação. O menu continua disponível para corrigir o ato ou lidar com uma falha.
 4. O site entrega `PLAYER_ACT` ao motor; o motor resolve o ato, avança os ticks e decide os
    próximos atos dos NPCs até precisar do jogador de novo.
-5. Para cada `RenderRequested`, o site pede a fala a `/api/text/render` e a mostra quando chega.
-   O worker monta o pacote com o estado do falante no ponto de decisão. Enquanto a fala chega,
-   a cena espera. O worker registra a apresentação junto do fato e libera o próximo passo.
-6. Tudo (entradas, sorteios, respostas das IAs) entra no registro da sessão.
+5. A fala livre aplicada com o mesmo rótulo aparece como foi escrita. Para os demais
+   `RenderRequested`, o site pede a fala a `/api/text/render` e a mostra quando chega. O worker
+   monta o pacote com o estado do falante no ponto de decisão. Enquanto a fala chega, a cena
+   espera. O worker registra a apresentação junto do fato e libera o próximo passo.
+6. Entradas, sorteios e chamadas das IAs entram no registro da sessão. A leitura do SOM fica
+   associada à decisão aguardada e pode ser ligada ao ato que o motor aceitou.
 
 ## 8. Dados e persistência
 

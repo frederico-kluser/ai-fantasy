@@ -68,6 +68,7 @@ export function openedSession(
   session: Session,
   recording: SessionLog = session.log,
   lastStep: number | null = null,
+  generation?: number,
 ): Extract<SceneResult, { kind: "opened" }> {
   const { state, steps } = session;
   const entry = recording.entries.findLast((line) => line.kind === "step" && line.step === steps);
@@ -76,7 +77,7 @@ export function openedSession(
     kind: "opened",
     scene: {
       grid: state.world.scene.grid,
-      view: sceneViewOf(session, hash),
+      view: sceneViewOf(session, hash, generation),
       setup: settingOf(recording.header),
       display: presentationAt(recording, steps),
       slice: state.world.slice + 1,

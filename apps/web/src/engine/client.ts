@@ -16,6 +16,7 @@ import {
 import { z } from "zod";
 
 import type { SceneSetup } from "../playground/setup.ts";
+import type { PlayerLineReference, RecordPlayerLine } from "./player-line-protocol.ts";
 import {
   engineResponseSchema,
   PROTOCOL_VERSION,
@@ -47,8 +48,13 @@ export interface EngineClient {
   checkSetup(setup: SceneSetup): Promise<EngineAnswer<SetupReview>>;
   /** Opens a new session in the worker from the reviewed setup. */
   startScene(setup: SceneSetup, options?: SceneLaunchOptions): Promise<EngineAnswer<SceneStart>>;
+  /** Records one read attempt in the still-current decision. */
+  recordPlayerLine(reading: RecordPlayerLine): Promise<EngineAnswer<PlayerLineReference>>;
   /** Advances the open session by one engine decision. */
-  stepScene(input: EngineInput | null): Promise<EngineAnswer<SceneUpdate>>;
+  stepScene(
+    input: EngineInput | null,
+    reference?: PlayerLineReference,
+  ): Promise<EngineAnswer<SceneUpdate>>;
   /** Inspects, persists or replays a session in the worker. */
   manageScene(command: SceneCommand): Promise<EngineAnswer<SceneResult>>;
   /** Appends a staged presentation to the worker's session log. */
@@ -133,8 +139,12 @@ export function createEngineClient(port: EnginePort): EngineClient {
       valueOf(await ask({ kind: "startScene", setup, options }), (response) =>
         "opened" in response ? response.opened : undefined,
       ),
-    stepScene: async (input) =>
-      valueOf(await ask({ kind: "stepScene", input }), (response) =>
+    recordPlayerLine: async (reading) =>
+      valueOf(await ask({ kind: "recordPlayerLine", reading }), (response) =>
+        "reference" in response ? response.reference : undefined,
+      ),
+    stepScene: async (input, reference) =>
+      valueOf(await ask({ kind: "stepScene", input, reference }), (response) =>
         "update" in response ? response.update : undefined,
       ),
     manageScene: async (command) =>

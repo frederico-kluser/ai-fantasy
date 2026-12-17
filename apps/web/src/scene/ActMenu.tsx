@@ -4,11 +4,13 @@ import {
   REQUEST_OBJECT_IDS,
   TONE_IDS,
   VOLUMES,
+  canonicalize,
   cellPos,
   isPassable,
   toBp,
   type ActId,
   type ActLabel,
+  type CharacterId,
   type Grid,
   type RequestObjectId,
   type ToneId,
@@ -38,6 +40,7 @@ interface Draft {
   readonly object: RequestObjectId;
   readonly destination: string;
   readonly isFalse: boolean;
+  readonly blamed?: CharacterId | undefined;
 }
 
 type Edit = (patch: Partial<Draft>) => void;
@@ -48,6 +51,7 @@ interface Props {
   readonly grid: Grid;
   readonly nameOf: NameOf;
   readonly busy: boolean;
+  readonly initialAct?: ActLabel | null | undefined;
   readonly onAct: (act: ActLabel) => void;
 }
 
@@ -70,6 +74,26 @@ const VOLUME_OPTIONS = [
   { value: "NORMAL", label: "Normal" },
   { value: "SHOUT", label: "Grito" },
 ];
+
+function draftFor(act: ActLabel | null | undefined): Draft {
+  if (act === null || act === undefined) {
+    return INITIAL;
+  }
+  const target = act.targets === "GROUP" ? "GROUP" : String(act.targets[0] ?? "none");
+  return {
+    ...INITIAL,
+    act: act.act,
+    tone: act.tone,
+    target,
+    topic: canonicalize(act.topic),
+    intensity: act.intensity / 100,
+    volume: act.volume,
+    isFalse: act.isFalse,
+    blamed: act.blamed,
+    object: act.object ?? INITIAL.object,
+    destination: act.destination === undefined ? "" : String(act.destination),
+  };
+}
 
 function destinationOptions(grid: Grid) {
   const cells = grid.cells.flatMap((cell, index) => {
@@ -194,7 +218,13 @@ function menuChoices(draft: Draft, props: Props): Choices {
     targets,
     topics,
     target: targets.find(({ value }) => value === draft.target) ?? targets[0],
-    topic: topics.find(({ value }) => value === draft.topic) ?? topics[0],
+    topic:
+      topics.find(({ value }) => value === draft.topic) ??
+      topics.find(
+        ({ topic, replyTo }) =>
+          canonicalize(topic) === draft.topic && String(replyTo) === draft.target,
+      ) ??
+      topics[0],
   };
 }
 
@@ -248,9 +278,10 @@ function labelOf(draft: Draft, { topic, target }: Choices): ActLabel | null {
     tone: draft.tone,
     topic: topic.topic,
     targets: topic.replyTo === undefined ? target.targets : [topic.replyTo],
-    intensity: toBp(draft.intensity * 100),
+    intensity: toBp(Math.round(draft.intensity * 100)),
     volume: draft.volume,
     isFalse: draft.isFalse,
+    ...(draft.isFalse && draft.blamed !== undefined ? { blamed: draft.blamed } : {}),
     ...(takesObject(draft.act) ? { object: draft.object } : {}),
     ...(draft.act === "MOVE" ? { destination: Number(draft.destination) } : {}),
   };
@@ -258,7 +289,7 @@ function labelOf(draft: Draft, { topic, target }: Choices): ActLabel | null {
 
 /** Turns the player's menu choices into an act for the engine to validate. */
 export function ActMenu(props: Props): JSX.Element {
-  const [draft, setDraft] = useState(INITIAL);
+  const [draft, setDraft] = useState(() => draftFor(props.initialAct));
   const edit: Edit = (patch) => {
     setDraft((current) => ({ ...current, ...patch }));
   };

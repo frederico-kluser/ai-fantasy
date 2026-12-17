@@ -118,13 +118,13 @@
 - **B** given catalogs that fail to load when registering the AI routes then the server does not start and says `Erro: … — Solução: …` — `defaultPresets` (`apps/server/src/ai.ts`)
 - **C** given the test mode and a call that is not a player line when calling then the fake answers 400 — `testModeFetch` (`apps/server/src/test-mode.ts`)
 - **C** given the test mode and no listener when posting then the target is `NOBODY` — `testModeFetch`
-- **A** (parte 2) given a reading with act confidence 6500 when rendering the input then the confirmation tag appears — `apps/web/src/scene/player-input/`
-- **A** (parte 2) E2E flow 3: given a confident fake reading when sending then the act goes straight to the engine; given a doubtful one then the tag appears and the player corrects it — `e2e/`
-- **A** (parte 2) given a `MENU` answer when sending then the act menu opens with the message and no act reaches the engine — `apps/web/src/scene/player-input/`
-- **A** (parte 2) given a `DESTINATION` gap when sending then the interface asks for the cell on the map before the act goes to the engine — `apps/web/src/scene/player-input/`
-- **A** (parte 2) given a line read when the turn is recorded then the call record, the reading and any correction go to the session record — registro da sessão
+- **A** (parte 2) given an engine rejection of a confident candidate when applying then the
+  original reading stays in the log and the act menu lets the player correct the label.
+- **A** (parte 2) given a malformed JSON response or a failed connection when reading then the
+  menu opens and the fallback is recorded with its reason.
+- **B** (parte 2) given multiple rejected or abandoned readings of the same turn then each
+  reading keeps its own id and only the selected reading links to the applied act.
 - **B** (parte 2) given a `TOPIC` gap when the tag shows then the player picks the topic — `apps/web/src/scene/player-input/`
-- **B** (parte 2) given `503 AI_KEY_MISSING` when sending then the interface says to set the key and offers the menu — `apps/web/src/scene/player-input/`
 - **B** (parte 2) given the built site when searching its files then neither the key nor the decisions URL is in them — `apps/web/dist`
 
 ### Verificar à mão
