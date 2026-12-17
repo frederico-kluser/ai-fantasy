@@ -6,13 +6,12 @@
   <a href="https://github.com/frederico-kluser/ai-fantasy/actions/workflows/ci.yml"><img src="https://github.com/frederico-kluser/ai-fantasy/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://securityscorecards.dev/viewer/?uri=github.com/frederico-kluser/ai-fantasy"><img src="https://api.securityscorecards.dev/projects/github.com/frederico-kluser/ai-fantasy/badge" alt="OpenSSF Scorecard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/status-foundation-orange.svg" alt="Status: foundation">
+  <a href="ROADMAP.md"><img src="https://img.shields.io/badge/status-validation-blue.svg" alt="Status: em validação"></a>
 </p>
 
-> **Estado: base TypeScript pronta (FND-01).** O monorepo, os gates de qualidade e o CI em Node
-> existem; o motor, o servidor e o site ainda são esqueletos. As próximas tarefas são a
-> [CORE-01](<docs/planning/prompts/CORE-01.md>) e a [SRV-01](<docs/planning/prompts/SRV-01.md>)
-> do [ROADMAP](<ROADMAP.md>).
+> **Simulador local jogável, em validação.** Abra uma cena com falas prontas ou configure
+> a chave do OpenRouter para jogar com fala livre e encenação. O andamento está no
+> [ROADMAP](<ROADMAP.md>) e no [relatório de validação](<docs/evaluation/2026-12-17.md>).
 
 ## O que é
 
@@ -91,7 +90,9 @@ npm run check                    # os gates do CI, na mesma ordem (ver abaixo)
 | `npm run e2e` | Playwright (Chromium) contra o site compilado em `127.0.0.1:4319` |
 | `npm run mutation` | mutação completa (Stryker) de todos os pacotes |
 | `npm run mutation:changed` | mutação só dos arquivos de produção mudados |
-| `npm run bench` | benchmark do motor (provisório até a SOC-05) em `reports/bench.md` |
+| `npm run bench` | benchmark do passo com oito personagens em `reports/bench.md` |
+| `npm run eval:fake` | verifica as 20 transcrições de ouro com IA falsa |
+| `npm run eval:live` | grava as cenas com IA real (manual, exige chave e tem custo). Veja os roteiros e as opções no [guia das cenas douradas](<eval/README.md>) |
 | `npm run smoke:live` | teste ao vivo do SOM e dos três modelos de texto (manual, exige `OPENROUTER_API_KEY` e tem custo). Use `-- --text-only` para o modelo de texto ou `-- --record` para regravar as gravações do SOM |
 | `npm run build` | compila o site em `apps/web/dist` |
 | `npm run docs:lint` | markdownlint da documentação |

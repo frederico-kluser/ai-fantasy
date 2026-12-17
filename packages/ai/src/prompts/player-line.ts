@@ -101,12 +101,18 @@ type ActQuestionId = Exclude<PlayerLineQuestionId, "target" | "topicRef" | "blam
 function actQuestions(presets: Presets): Record<ActQuestionId, Question> {
   const speech = presets.topicTypes.filter(({ id }) => id !== "NONE");
   return {
-    act: choice("What does the speaker do with this line?", {
-      ...catalogOptions(presets.acts),
-      OTHER: "none of these",
-    }),
-    tone: choice("In what tone is the line said?", catalogOptions(presets.tones)),
-    topicType: choice("What kind of thing is the line about?", catalogOptions(speech)),
+    act: choice(
+      "What is the speaker doing? ASK seeks information. OFFER proposes to give something or do an activity together, including invitations phrased as questions. REQUEST asks the listener to do or give something.",
+      { ...catalogOptions(presets.acts), OTHER: "none of these" },
+    ),
+    tone: choice(
+      "Use the delivery expressed by the words. Plain statements, requests and disagreements are NEUTRAL. Use AGGRESSIVE for expressed hostility and PLAYFUL for friendly banter.",
+      catalogOptions(presets.tones),
+    ),
+    topicType: choice(
+      "Choose the type of the same topic selected for topicRef. Match the type shown with that reference. Use SMALL_TALK for casual speech without a specific referent.",
+      catalogOptions(speech),
+    ),
     object: choice("If the speaker asks for or offers something, what is it?", {
       ...catalogOptions(presets.requestObjects),
       NONE: "nothing is asked for or offered",
@@ -129,7 +135,7 @@ function sceneQuestions(
   input: PlayerLineInput,
 ): Record<Exclude<PlayerLineQuestionId, ActQuestionId>, Question> {
   const entities = input.entities.map(
-    ({ description }, index) => [entityKey(index), description] as const,
+    ({ description, topic }, index) => [entityKey(index), `${topic.type}: ${description}`] as const,
   );
   return {
     target: choice("Who is the line addressed to?", {
@@ -137,11 +143,10 @@ function sceneQuestions(
       GROUP: "everyone who hears it",
       NOBODY: "nobody in particular",
     }),
-    topicRef: choice("Which of the listed topics is the line about?", {
-      ...optionsFrom(entities),
-      NONE: "no particular topic",
-      OTHER: "something not listed",
-    }),
+    topicRef: choice(
+      "Choose the listed topic discussed by this line, matching its declared topicType. Use the known incident when the line refers to that incident. Use a person when the person is the subject of the line.",
+      { ...optionsFrom(entities), NONE: "no particular topic", OTHER: "something not listed" },
+    ),
     blamed: choice("If the line is a lie, who does it blame?", {
       ...peopleOptions(input.people),
       NONE: "nobody",
@@ -165,8 +170,9 @@ function state(input: PlayerLineInput): JsonValue {
     present: byId(input.listeners).map(({ id, name }) => ({ key: characterKey(id), name })),
     scene: input.scene,
     knownFacts: input.knownFacts.slice(0, MAX_KNOWN_FACTS),
-    topics: input.entities.map(({ description }, index) => ({
+    topics: input.entities.map(({ description, topic }, index) => ({
       key: entityKey(index),
+      type: topic.type,
       description,
     })),
   };

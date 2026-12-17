@@ -59,6 +59,14 @@ describe("buildPlayerLineCall (dialogue-acts §11)", () => {
     expect(optionsOf("topicRef")).toEqual(["ref_1", "ref_2", "NONE", "OTHER"]);
   });
 
+  it("given a person and their debt when building then each reference exposes its distinct topic type", () => {
+    const { questions } = buildPlayerLineCall(playerLineInput(), presets());
+
+    expect(questions["topicRef"]).toMatchObject({
+      criteria: { ref_1: "PERSON: Otávio", ref_2: "EVENT: a dívida de Otávio" },
+    });
+  });
+
   it("given the object question when building then its options are the 9 objects and NONE", () => {
     expect(optionsOf("object")).toHaveLength(10);
   });
@@ -104,8 +112,8 @@ describe("buildPlayerLineCall (dialogue-acts §11)", () => {
       scene: "uma taverna à noite",
       knownFacts: ["Otávio deve dinheiro a Bento"],
       topics: [
-        { key: "ref_1", description: "Otávio" },
-        { key: "ref_2", description: "a dívida de Otávio" },
+        { key: "ref_1", type: "PERSON", description: "Otávio" },
+        { key: "ref_2", type: "EVENT", description: "a dívida de Otávio" },
       ],
     });
   });
