@@ -19,6 +19,8 @@ export const evaluationRequest = z.strictObject({
   session_id: z.string().min(1).max(256).optional(),
 });
 
+export type EvaluationRequest = z.output<typeof evaluationRequest>;
+
 const envelope = z.object({
   model: z.enum(SOCIAL_DECISION_PROFILE.revisions),
   answers: z.record(z.string(), z.json()),

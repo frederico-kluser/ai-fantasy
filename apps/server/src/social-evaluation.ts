@@ -10,7 +10,11 @@ import {
 import Fastify from "fastify";
 
 import { evaluationBudget, type EvaluationLimits } from "./social-evaluation-budget.ts";
-import { evaluationRequest, parseEvaluationReply } from "./social-evaluation-schema.ts";
+import {
+  evaluationRequest,
+  parseEvaluationReply,
+  type EvaluationRequest,
+} from "./social-evaluation-schema.ts";
 
 export interface SocialEvaluationOptions {
   readonly transport: TransportOptions;
@@ -30,6 +34,13 @@ function isAuthorized(header: string | undefined, token: string): boolean {
 
 const fixedFetch: NonNullable<TransportOptions["fetch"]> = (url, init) =>
   fetch(url, { ...init, redirect: "error" });
+
+async function callEvaluation(body: EvaluationRequest, transport: TransportOptions) {
+  const { model, questions, state, session_id: sessionId } = body;
+  const payload = decisionsBody({ questions, state, sessionId }, model);
+  const exchange = await postJson(DECISIONS_URL, payload, transport);
+  return exchange.failure === null ? parseEvaluationReply(exchange.body, questions) : null;
+}
 
 /** Creates an isolated server with fixed upstream, no browser routes and an in-memory ledger. */
 export function buildSocialEvaluation(options: SocialEvaluationOptions) {
@@ -59,20 +70,14 @@ export function buildSocialEvaluation(options: SocialEvaluationOptions) {
         .code(402)
         .send({ error: { message: "Evaluation budget or call limit reached." } });
     }
-    const { model, questions, state, session_id: sessionId } = body.data;
-    const payload = decisionsBody({ questions, state, sessionId }, model);
-    const exchange = await postJson(DECISIONS_URL, payload, transport);
-    const result =
-      exchange.failure === null ? parseEvaluationReply(exchange.body, body.data.questions) : null;
+    const result = await callEvaluation(body.data, transport);
     budget.settle(result?.usage.cost);
     if (result === null) {
-      return reply
-        .code(502)
-        .send({
-          error: {
-            message: "Decision result unavailable or revision outside the evaluation profile.",
-          },
-        });
+      return reply.code(502).send({
+        error: {
+          message: "Decision result unavailable or revision outside the evaluation profile.",
+        },
+      });
     }
     return reply.send(result);
   });
