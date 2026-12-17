@@ -8,9 +8,9 @@
  *   every wait included; when it fires, the call is a `TIMEOUT`.
  * - A retry waits 500 ms, then 1000 ms, or longer when `Retry-After` (in
  *   seconds) asks for it. A connection that fails is not retried.
- * - A 2xx response that is not a JSON object, or that carries `error`, is a
- *   failure; any other status is a terminal failure. An `error_type` of
- *   `refusal` or `content_policy_violation` makes it `REFUSED`.
+ * - A 2xx reply must be a JSON object free of `error`. An `error_type` of
+ *   `refusal` or `content_policy_violation` ends the call as `REFUSED` at any
+ *   HTTP status.
  */
 import { setTimeout as delay } from "node:timers/promises";
 
@@ -111,13 +111,28 @@ export function redact(text: string, key: string): string {
 
 const jsonValue = z.json();
 
-/** The body as JSON, or as text when it is not JSON. */
-function parseBody(text: string): JsonValue {
+function redactJson(value: JsonValue, key: string): JsonValue {
+  if (typeof value === "string") {
+    return redact(value, key);
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => redactJson(item, key));
+  }
+  if (typeof value === "object" && value !== null) {
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [redact(name, key), redactJson(item, key)]),
+    );
+  }
+  return value;
+}
+
+/** Redaction after decoding covers JSON escape sequences in the key. */
+function parseBody(text: string, key: string): JsonValue {
   try {
     const parsed: unknown = JSON.parse(text);
-    return jsonValue.parse(parsed);
+    return redactJson(jsonValue.parse(parsed), key);
   } catch {
-    return text;
+    return redact(text, key);
   }
 }
 
@@ -141,7 +156,7 @@ async function attempt(url: string, init: RequestInit, context: Context): Promis
     const text = await response.text();
     return {
       status: response.status,
-      body: parseBody(redact(text, context.key)),
+      body: parseBody(text, context.key),
       retryAfterMs: retryAfterMs(response.headers),
     };
   } catch (error) {
@@ -151,6 +166,10 @@ async function attempt(url: string, init: RequestInit, context: Context): Promis
 
 function isRetryable(status: number | null): boolean {
   return status !== null && (status === 429 || status >= 500);
+}
+
+function shouldRetry(last: Attempt): boolean {
+  return isRetryable(last.status) && refusalOf(upstreamError(last.body)) === undefined;
 }
 
 /** The wait before retry number `retry` (1-based): growing, or what `Retry-After` asked. */
@@ -175,7 +194,7 @@ async function send(
 ): Promise<{ readonly last: Attempt; readonly attempts: number }> {
   let last = await attempt(url, init, context);
   let attempts = 1;
-  while (isRetryable(last.status) && attempts <= MAX_RETRIES) {
+  while (shouldRetry(last) && attempts <= MAX_RETRIES) {
     if (!(await pause(context, waitBefore(attempts, last.retryAfterMs)))) {
       return { last: { ...last, lost: { kind: "TIMEOUT" } }, attempts };
     }
@@ -201,14 +220,17 @@ const upstreamErrorSchema = z.object({
 type UpstreamError = z.output<typeof upstreamErrorSchema>["error"];
 
 function upstreamError(body: JsonValue | null): UpstreamError | undefined {
+  if (typeof body !== "object" || body === null || !Object.hasOwn(body, "error")) {
+    return undefined;
+  }
   const parsed = upstreamErrorSchema.safeParse(body);
-  return parsed.success ? parsed.data.error : undefined;
+  return parsed.success ? parsed.data.error : { message: "", type: "" };
 }
 
-function refusedOr(upstream: UpstreamError | undefined, failure: AiFailure): AiFailure {
+function refusalOf(upstream: UpstreamError | undefined): AiFailure | undefined {
   return upstream !== undefined && REFUSALS.has(upstream.type)
     ? { kind: "REFUSED", message: clip(upstream.message) }
-    : failure;
+    : undefined;
 }
 
 function isJsonObject(body: JsonValue | null): boolean {
@@ -216,11 +238,15 @@ function isJsonObject(body: JsonValue | null): boolean {
 }
 
 /** A 2xx response is usable only as a JSON object without `error`. */
-function successFailure(status: number, body: JsonValue | null): AiFailure | null {
-  const upstream = upstreamError(body);
+function successFailure(
+  status: number,
+  body: JsonValue | null,
+  upstream: UpstreamError | undefined,
+): AiFailure | null {
   if (upstream !== undefined) {
-    const message = clip(`HTTP ${String(status)} with an error: ${upstream.message}`);
-    return refusedOr(upstream, { kind: "INVALID_RESPONSE", message });
+    const detail = upstream.message === "" ? "" : `: ${upstream.message}`;
+    const message = clip(`HTTP ${String(status)} with an error${detail}`);
+    return { kind: "INVALID_RESPONSE", message };
   }
   return isJsonObject(body) ? null : { kind: "INVALID_RESPONSE", message: "the body is not JSON" };
 }
@@ -230,14 +256,18 @@ function failureOf(last: Attempt, attempts: number): AiFailure | null {
     return last.lost ?? { kind: "NETWORK", message: "no response" };
   }
   const { status } = last;
+  const upstream = upstreamError(last.body);
+  const refusal = refusalOf(upstream);
+  if (refusal !== undefined) {
+    return refusal;
+  }
   if (status >= 200 && status < 300) {
-    return successFailure(status, last.body);
+    return successFailure(status, last.body, upstream);
   }
   if (isRetryable(status)) {
     return { kind: "HTTP_RETRIES_EXHAUSTED", status, attempts };
   }
-  const upstream = upstreamError(last.body);
-  return refusedOr(upstream, { kind: "HTTP_TERMINAL", status, message: upstream?.message ?? "" });
+  return { kind: "HTTP_TERMINAL", status, message: upstream?.message ?? "" };
 }
 
 /**

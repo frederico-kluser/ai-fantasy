@@ -150,11 +150,11 @@ Detalhes fixados na AI-02 (adaptador em `packages/ai/src/openrouter/`, só o ser
 - **Novas tentativas.** Só em 429 e 5xx, no máximo 2, com espera de `500 ms × 2^(n−1)` ou o
   `Retry-After` em segundos, o que for maior. Falha de rede não é tentada de novo: uma conexão
   que trava já cai no tempo máximo.
-- **Erros no corpo.** HTTP 2xx com `error` é `INVALID_RESPONSE`; `error_type` `refusal` ou
-  `content_policy_violation`, em qualquer status, é `REFUSED`; 2xx que não é objeto JSON é
-  `INVALID_RESPONSE`.
-- **A chave** sai de todo corpo e mensagem de erro (vira `[redacted]`) antes de interpretar,
-  registrar ou gravar; só o cabeçalho `Authorization` a leva.
+- **Erros no corpo.** Qualquer campo `error` em HTTP 2xx é `INVALID_RESPONSE`; um corpo 2xx
+  precisa ser um objeto JSON. `error_type` `refusal` ou `content_policy_violation` encerra a
+  chamada como `REFUSED` com qualquer status HTTP.
+- **A chave** só viaja no cabeçalho `Authorization`. O transporte substitui ocorrências por
+  `[redacted]` no corpo JSON decodificado, no corpo de texto e em mensagens de falha de rede.
 - **A rota do servidor** (`POST /api/som/player-line`) está na
   [arquitetura](<overview.md>), seção 5.6.
 

@@ -135,6 +135,30 @@ describe("decisions adapter: errors (ai-integration §4.5)", () => {
     });
   });
 
+  it("given an unrecognized error field with usable answers when calling then rejects the reply", async () => {
+    const gateway = scriptedFetch(json(200, { ...decisionsReply(), error: null }));
+
+    const result = await readPlayerLine(client(gateway), playerLineInput(), presets());
+
+    expect(result).toMatchObject({ ok: false, error: { kind: "INVALID_RESPONSE" } });
+  });
+
+  it("given a provider refusal with a retryable status when calling then refuses once", async () => {
+    const gateway = scriptedFetch(
+      json(503, {
+        error: { message: "Refused", metadata: { error_type: "content_policy_violation" } },
+      }),
+      json(200, decisionsReply()),
+    );
+
+    const result = await readPlayerLine(client(gateway), playerLineInput(), presets());
+
+    expect({ result, requests: gateway.calls.length }).toEqual({
+      result: { ok: false, error: { kind: "REFUSED", message: "Refused" } },
+      requests: 1,
+    });
+  });
+
   it("given a deadline that fires when calling then it is a timeout", async () => {
     const slow = createDecisionsClient({
       apiKey: FAKE_API_KEY,
@@ -197,5 +221,21 @@ describe("decisions adapter: record (ai-integration §6)", () => {
     );
 
     expect(JSON.stringify({ result, records }).includes(FAKE_KEY)).toBe(false);
+  });
+
+  it("given a JSON-encoded key echoed by the gateway when recording then redacts the decoded value", async () => {
+    const records: ModelCallRecord[] = [];
+    const encodedKey = FAKE_KEY.replace("s", "\\u0073");
+    const gateway = scriptedFetch(
+      new Response(`{"error":{"message":"Invalid key ${encodedKey}"}}`, { status: 401 }),
+    );
+
+    const result = await readPlayerLine(
+      client(gateway, (record) => records.push(record)),
+      playerLineInput(),
+      presets(),
+    );
+
+    expect(JSON.stringify({ result, records })).not.toContain(FAKE_KEY);
   });
 });
