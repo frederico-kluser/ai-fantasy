@@ -3,6 +3,7 @@
  * weather, time, seeds and the cast with its start cells and the player.
  * Starting the scene from it belongs to the scene screen (WEB-02).
  */
+import type { PremiseFlag } from "@ai-fantasy/ai";
 import { dayPhase } from "@ai-fantasy/engine";
 import type { JSX } from "react";
 
@@ -10,6 +11,7 @@ import { PRESETS } from "../engine/presets.ts";
 import type { SetupReview } from "../engine/protocol.ts";
 import { useFocus } from "./fields.tsx";
 import { DAY_PHASE_NAMES, displayName, nameIn } from "./labels.ts";
+import { PremiseFlags } from "./premise/PremiseFlags.tsx";
 import type { SceneSetup } from "./setup.ts";
 import { timeOf } from "./values.ts";
 
@@ -17,6 +19,7 @@ interface Props {
   readonly setup: SceneSetup;
   readonly review: SetupReview;
   readonly onBack: () => void;
+  readonly flags?: readonly PremiseFlag[] | undefined;
 }
 
 function summaryOf(setup: SceneSetup): readonly (readonly [string, string])[] {
@@ -69,7 +72,7 @@ function Cast({ review }: { readonly review: SetupReview }): JSX.Element {
 }
 
 /** The review sheet of a valid setup. */
-export function ReviewSheet({ setup, review, onBack }: Props): JSX.Element {
+export function ReviewSheet({ setup, review, onBack, flags = [] }: Props): JSX.Element {
   const heading = useFocus<HTMLHeadingElement>(review, true);
   return (
     <section aria-labelledby="review-heading" className="review">
@@ -79,6 +82,7 @@ export function ReviewSheet({ setup, review, onBack }: Props): JSX.Element {
       <p role="status">{`Configuração válida. Impressão do estado: ${review.hash}.`}</p>
       <Summary setup={setup} />
       <Cast review={review} />
+      <PremiseFlags flags={flags} characters={review.characters} />
       <details>
         <summary>Configuração da cena (JSON)</summary>
         <pre>{JSON.stringify(setup, null, 2)}</pre>

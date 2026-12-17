@@ -20,7 +20,9 @@
  *   answers or the key.
  */
 import {
+  premiseRequestSchema,
   readPlayerLine,
+  readPremise,
   type ModelCallRecord,
   type PlayerLineFailure,
   type PlayerReading,
@@ -123,6 +125,32 @@ function readLine({ systemOne, presets }: SomRoutesOptions) {
   };
 }
 
+/** Returns the editable suggestions and the model records, or offers manual creation. */
+function draftPremise({ systemOne, presets }: SomRoutesOptions) {
+  return async (request: FastifyRequest, reply: FastifyReply) => {
+    const input = premiseRequestSchema.safeParse(request.body);
+    if (!input.success) {
+      return sendError(reply, 400, API_ERRORS.invalidPremise);
+    }
+    const records: ModelCallRecord[] = [];
+    const port = systemOne((record) => records.push(record));
+    if (port === undefined) {
+      return sendError(reply, 503, API_ERRORS.premiseKeyMissing);
+    }
+    const result = await readPremise(port, input.data, presets);
+    if (result.ok) {
+      request.log.info({ outcome: "DRAFT" }, "premise read");
+      return { outcome: "DRAFT", draft: result.value, records };
+    }
+    request.log.info({ outcome: "MANUAL", failure: result.error.kind }, "premise not read");
+    return {
+      outcome: "MANUAL",
+      message: "O SOM não conseguiu ler a premissa. Preencha a ficha manualmente.",
+      records,
+    };
+  };
+}
+
 /**
  * The SOM routes. This context parses JSON only: any other content type is
  * 415.
@@ -130,5 +158,6 @@ function readLine({ systemOne, presets }: SomRoutesOptions) {
 export const somRoutes: FastifyPluginCallback<SomRoutesOptions> = (app, options, done) => {
   app.removeContentTypeParser("text/plain");
   app.post("/api/som/player-line", readLine(options));
+  app.post("/api/som/premise", draftPremise(options));
   done();
 };

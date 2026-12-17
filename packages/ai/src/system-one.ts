@@ -6,15 +6,19 @@
  */
 import { err, ok, type Presets, type Result } from "@ai-fantasy/engine";
 
-import { validateAnswers, type AnswerError } from "./answers.ts";
+import { validateAnswers, type AnswerError, type ReadAnswers } from "./answers.ts";
 import type { AiFailure, CallUsage, SystemOnePort } from "./ports.ts";
 import { buildPlayerLineCall, type PlayerLineInput } from "./prompts/player-line.ts";
+import type { DecisionCall } from "./prompts/questions.ts";
 import { readPlayerAnswers, type PlayerReading } from "./reading.ts";
 
-/** Why a player line could not be read: the port failed, or its answers were refused. */
-export type PlayerLineFailure =
+/** Why a decision call could not be read: the port failed, or its answers were refused. */
+export type DecisionReadingFailure =
   | AiFailure
   | { readonly kind: "INVALID_ANSWERS"; readonly error: AnswerError; readonly usage: CallUsage };
+
+/** Why a player line could not be read. */
+export type PlayerLineFailure = DecisionReadingFailure;
 
 /** A player line read, with the usage of the call for the record. */
 export interface PlayerLineResult {
@@ -28,7 +32,21 @@ export async function readPlayerLine(
   input: PlayerLineInput,
   presets: Presets,
 ): Promise<Result<PlayerLineResult, PlayerLineFailure>> {
-  const call = buildPlayerLineCall(input, presets);
+  const validated = await readDecision(port, buildPlayerLineCall(input, presets));
+  if (!validated.ok) {
+    return validated;
+  }
+  const { answers, usage } = validated.value;
+  return ok({ reading: readPlayerAnswers(input, presets, answers), usage });
+}
+
+/** Calls the SOM and checks all answers against the exact questions asked. */
+export async function readDecision(
+  port: SystemOnePort,
+  call: DecisionCall,
+): Promise<
+  Result<{ readonly answers: ReadAnswers; readonly usage: CallUsage }, DecisionReadingFailure>
+> {
   const reply = await port.decide(call);
   if (!reply.ok) {
     return reply;
@@ -38,5 +56,5 @@ export async function readPlayerLine(
   if (!validated.ok) {
     return err({ kind: "INVALID_ANSWERS", error: validated.error, usage });
   }
-  return ok({ reading: readPlayerAnswers(input, presets, validated.value), usage });
+  return ok({ answers: validated.value, usage });
 }

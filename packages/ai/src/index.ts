@@ -74,6 +74,16 @@ export {
   type ReadingGap,
 } from "./reading.ts";
 export { readPlayerLine, type PlayerLineFailure, type PlayerLineResult } from "./system-one.ts";
+export {
+  premiseDraftSchema,
+  premiseRequestSchema,
+  premiseResponseSchema,
+  type PremiseDraft,
+  type PremiseFlag,
+  type PremiseRequest,
+  type PremiseResponse,
+} from "./premise/model.ts";
+export { readPremise } from "./premise/read.ts";
 export type { ModelCallRecord } from "./record.ts";
 export {
   CAPITALIZED_EXCEPTIONS,
