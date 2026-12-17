@@ -749,8 +749,9 @@ Quando um personagem em modo `AUTO` ganha a vez:
      - atos sem fala: `NONE`; `STAY_SILENT` entra uma vez só, com `targets = []`;
      - `GREET`, `FAREWELL`, `REQUEST` e `OFFER`: `PERSON` (o alvo);
      - `ACCUSE`: o fato mais importante para o autor em que o alvo é o ofensor;
-     - `APOLOGIZE`: o fato mais importante em que o autor é o ofensor e o alvo é alvo ou tópico;
-       sem ele, `PERSON` (o alvo);
+     - `APOLOGIZE`: o episódio da intenção de reparação para aquele alvo, quando disponível.
+       A busca comum usa o fato mais importante em que o autor é o ofensor e o alvo é alvo ou
+       tópico, com `PERSON` para o caso sem fato.
      - `THREATEN`: `PERSON` (o alvo) e, se houver, o fato secreto mais importante em que o alvo é
        o ofensor (chantagem);
      - `TELL` de `SECRET`: o segredo mais importante de que o autor tem cópia;
@@ -771,12 +772,16 @@ Quando um personagem em modo `AUTO` ganha a vez:
      + viés da percepção do alvo + viés das associações do tópico
      + Σ vontades dominantes dirigidas ao alvo com satisfaction ≥ 6000:  mulBp(deficit(v, alvo), 2000)
      − 1500 × repetições do mesmo ato e tópico entre os últimos 6 atos do próprio personagem
+     + ajuste da intenção em curso
    ```
 
    - Nas vontades dirigidas, `deficit(v)` é o déficit dirigido ao alvo do candidato (0 em
      `GROUP` e sem alvo).
    - `satisfaction(ato, tom, v)` está na seção 9.2 de atos de conversa; os vieses, na seção 9.3.
    - Em `GROUP`, o viés do laço e o da percepção são a média (truncada) entre os alvos.
+   - A [intenção de reparação](<adr/0024-short-social-repair-intentions.md>) deriva da própria
+     cópia direta de uma ofensa recente. O ajuste depende de privacidade, reação observada e
+     prazo. A intenção integra o rastro privado da decisão.
 4. **Escolha** (stream `choice`). Os 5 melhores candidatos (`TOP_K`; empate pela ordem de
    geração) entram num sorteio ponderado:
 
