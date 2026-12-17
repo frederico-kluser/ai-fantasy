@@ -25,6 +25,14 @@ S03, S04 e S07 usam exposição espacial como condição inicial. Uma revelaçã
 
 ## Sementes e observação
 
+O comando `npm run eval:social` instancia os pares num executor Node. A opção `--revision` identifica a revisão Git e separa seus artefatos. A opção `--seeds` escolhe quantas sementes de cena usar por família. A opção `--workers` aceita um ou dois trabalhadores e `--out` indica a pasta de saída.
+
+```bash
+npm run eval:social -- --revision <sha-git> --seeds 5 --workers 2 --out data/social
+```
+
+Cada trabalhador conserva os dois lados de um par e os passos de cada fatia em série. Um reencontro em S02 reutiliza a primeira fatia idêntica. Cada fatia confere o replay da sessão. O arquivo de cada par é publicado uma vez, com verificação de identidade e digest nas retomadas. Ao consolidar, o supervisor ordena por família e sementes. O corte experimental fica junto da causa de parada como categoria própria.
+
 O piloto usa as sementes de cena 1–5 e a coorte principal usa 1–50, com semente de elenco 11. Cada lado abre seu próprio estado. S02 reutiliza o fechamento canônico da primeira fatia para os dois intervalos comparados de 72 horas, com uma janela de 12 passos no reencontro e destaque para os seis primeiros atos. O limite geral é 40 passos por fatia. Em cada execução, registre separadamente ticks, atos, passo em que acabou a observação e motivo de parada.
 
 Exemplo de chave de observação em S04:

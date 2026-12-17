@@ -4,7 +4,7 @@
 >
 > **Primeira entrega desejada** — acompanhar três NPCs diante de um segredo e explicar, para cada um, o que percebeu, por que agiu ou se calou e o que mudou no reencontro. A cena pode terminar sem revelação.
 >
-> **Situação operacional** — o contrato começa a ser integrado pelo PR #60. O catálogo de cenários e o piloto tipado têm dados de preparação. As verificações de código e as simulações usam o CI e o executor remotos.
+> **Situação operacional** — contrato, oito pares autônomos e rastros passivos já integrados. A ordem e o estado de cada tarefa estão na seção 4. As verificações de código e as simulações usam o CI e o executor remotos.
 
 [Escolher a próxima tarefa](#4-dag-e-estado-das-tarefas) · [Distribuir os cenários](#5-paralelismo-e-amostragem) · [Ver as contas](#7-cálculo-e-dispensa-de-consultas) · [Copiar um prompt](#9-prompts-completos) · [Conferir as 61 alternativas](#anexo-a-rastreabilidade-do-caderno) · [Consultar a configuração](#anexo-b-prompt-builder) · [Histórico](#anexo-c-entregas-anteriores)
 
@@ -149,7 +149,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 | [CEN-01](<docs/planning/prompts/CEN-01.md>) | [Especificar os oito pares de cenários](#cen-01) | Base | SIM-01 | ✅ oito pares preparados no PR #62 |
 | [OBS-01](<docs/planning/prompts/OBS-01.md>) | [Explicar atos, ausências e circulação de fatos](#obs-01) | Medição | SIM-01 | ✅ rastros passivos no PR #61 |
 | [DEC-01](<docs/planning/prompts/DEC-01.md>) | [Unificar a avaliação remota em Decision 2](#dec-01) | Decisão | SIM-01 | ✅ perfil tipado no PR #63 |
-| [PAR-01](<docs/planning/prompts/PAR-01.md>) | [Distribuir pares e consolidar resultados em ordem estável](#par-01) | Medição | CEN-01, OBS-01 | Planejada |
+| [PAR-01](<docs/planning/prompts/PAR-01.md>) | [Distribuir pares e consolidar resultados em ordem estável](#par-01) | Medição | CEN-01, OBS-01 | ✅ executor de pares no PR #64 |
 | [DEC-02](<docs/planning/prompts/DEC-02.md>) | [Preparar perguntas tipadas e gabaritos independentes](#dec-02) | Decisão | CEN-01, DEC-01 | Piloto preparado · aguarda dependências |
 | [OBS-02](<docs/planning/prompts/OBS-02.md>) | [Congelar a referência antes de mudar o comportamento](#obs-02) | Medição | PAR-01 | Planejada |
 | [DEC-03](<docs/planning/prompts/DEC-03.md>) | [Coletar respostas de referência com custo limitado](#dec-03) | Decisão | DEC-02, OBS-02 | Com teto · pendente |
