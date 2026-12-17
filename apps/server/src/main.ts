@@ -1,11 +1,13 @@
 /**
  * Entry point of the local server: `node apps/server/src/main.ts` (Node.js 24
  * runs TypeScript by stripping types). Locates the repository, loads its `.env`,
- * reads the typed configuration and listens on 127.0.0.1, serving the built site.
+ * reads the typed configuration and listens on 127.0.0.1, serving the built site
+ * and the AI routes (`ai.ts`).
  */
 import { ENGINE_NAME } from "@ai-fantasy/engine";
 import type { FastifyInstance } from "fastify";
 
+import { aiRoutes } from "./ai.ts";
 import { loadConfig } from "./config.ts";
 import { loadEnvFileIfPresent } from "./env.ts";
 import { errorCodeOf } from "./fs-errors.ts";
@@ -76,7 +78,12 @@ export async function main(options: MainOptions): Promise<MainResult> {
   }
   let app: FastifyInstance;
   try {
-    app = await startServer({ config: config.value, webDistDir, logger: options.logStream });
+    app = await startServer({
+      config: config.value,
+      webDistDir,
+      logger: options.logStream,
+      plugins: [aiRoutes()],
+    });
   } catch (error) {
     options.log(listenFailure(error, config.value.port));
     return { ok: false, app: undefined };

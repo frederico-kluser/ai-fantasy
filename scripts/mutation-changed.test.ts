@@ -101,6 +101,7 @@ describe("what is mutated (testing-strategy §12)", () => {
     ["an engine test helper", "packages/engine/test/helpers/cast.ts"],
     ["an E2E spec", "apps/web/e2e/smoke.spec.ts"],
     ["the benchmark", "packages/engine/bench/run.ts"],
+    ["the live smoke test", "apps/server/smoke/live.ts"],
     ["a package tool config", "packages/engine/vitest.config.ts"],
     ["the Vite config", "apps/web/vite.config.ts"],
     ["a Stryker config", "apps/server/stryker.config.mjs"],

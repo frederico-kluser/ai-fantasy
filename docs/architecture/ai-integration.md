@@ -54,6 +54,7 @@ limites e log) estão na [arquitetura](<overview.md>), seção 5.3.
 | `AI_TEXT_REASONING_EFFORT` | desligado (vazio) | `low`, `medium` ou `high` | `textReasoningEffort` | esforço de raciocínio, quando o modelo aceitar |
 | `AI_TIMEOUT_MS` | `15000` | inteiro de 1 a 2147483647 | `aiTimeoutMs` | tempo máximo por chamada |
 | `AI_BUDGET_USD_PER_CONVERSATION` | sem teto (vazio) até medir 5 cenas | número maior que 0 | `aiBudgetUsdPerConversation` | teto de custo (D-23) |
+| `AI_MODE` | `openrouter` | `openrouter` ou `fake` | `aiMode` | `fake` é o modo de teste: as rotas de IA respondem dentro do processo, sem chave e sem rede (seção 8) |
 
 Números aceitam só dígitos com ponto decimal (`0.8`), sem sinal, espaço ou expoente. O teto de
 `AI_TIMEOUT_MS` é o maior atraso que um timer do Node aceita (2³¹ − 1 ms); acima disso o timer
@@ -85,8 +86,9 @@ Ids de modelo só existem na configuração; o código usa nomes de papel (seç�
 - Uma pergunta atômica por decisão. `choice` não exaustivo leva `OTHER` ou `NONE`.
 - `score` usa régua de 2 a 10 com situações concretas: 9 níveis, do mais baixo ao mais alto.
 - Não usar `box`.
-- O texto do usuário vai no `state` como está. A língua das instruções (português ou inglês) é
-  uma escolha a medir na tarefa AI-02: começar em inglês e comparar.
+- O texto do usuário vai no `state` como está. As instruções ficam **em inglês**: na medição da
+  AI-02 (seção 8.1), inglês e português leram o mesmo ato nas 5 falas, e o inglês teve confiança
+  média um pouco maior e custo um pouco menor.
 
 ### 4.2 Resposta e conversão
 
@@ -117,7 +119,10 @@ Detalhes fixados na AI-01 (`packages/ai/src/answers.ts` e `convert.ts`):
   tem de ser maior que 0 e no máximo 10200 (1,02); a massa que falta é das opções não listadas.
   Num `choice`, a opção escolhida tem de estar listada com a maior probabilidade (empate vale).
   Num `score`, que é média ponderada e não um nível, vale só a regra da soma. Fora disso, a
-  distribuição é incoerente = falha. A AI-02 confirma a regra com gravações reais.
+  distribuição é incoerente = falha. A AI-02 conferiu a regra com gravações reais (seção 8.1):
+  nas 90 respostas `choice` e `score` gravadas, toda distribuição listou todas as opções
+  oferecidas (zeros incluídos) e somou 1, e todo `choice` escolheu a opção mais provável. A
+  tolerância para listas parciais nunca foi usada; a regra fica como está.
 - **Maior probabilidade** de uma pergunta (`top`): a maior das `probabilities`; sem
   distribuição, a `confidence`; sem as duas, 0 (cai na confirmação).
 - **Fala do jogador → ato candidato** (`reading.ts`), pelas regras da
@@ -129,6 +134,29 @@ Detalhes fixados na AI-01 (`packages/ai/src/answers.ts` e `convert.ts`):
   `topicRef` do mesmo tipo, senão o tópico fica `NONE` com a lacuna `TOPIC`. Com `OTHER` não há
   candidato. Confirmação: confiança abaixo de 7000 bp, `OTHER` ou qualquer lacuna. A validação
   do candidato contra a cena é do motor (SOC-01).
+
+Detalhes fixados na AI-02 (adaptador em `packages/ai/src/openrouter/`, só o servidor o importa):
+
+- **Fio.** A resposta é `{ model, answers, usage: { input_tokens, output_tokens, cost }, id,
+  provider }`. O envelope (`model`, `answers`, `usage`) é conferido com Zod e o resto é ignorado;
+  fora dele, a falha é `INVALID_RESPONSE`. `model` é o id resolvido (por exemplo,
+  `typesafe/jev-1.14-20261014`) e `usage.cost` vem em dólares. O pedido nunca leva `temperature`
+  nem `max_tokens`; `session_id` só vai quando há sessão, e um `noul` sem rubricas vai sem
+  `criteria`.
+- **`score` no fio.** Vem como índice do nível (0..8), com `legend` (eco dos níveis enviados) e
+  `probabilities` por índice. O adaptador soma 2 ao `score` e às chaves numéricas e tira `legend`.
+- **Tempo máximo.** `AI_TIMEOUT_MS` vale para a chamada inteira, com as novas tentativas e as
+  esperas; estourou, a falha é `TIMEOUT`.
+- **Novas tentativas.** Só em 429 e 5xx, no máximo 2, com espera de `500 ms × 2^(n−1)` ou o
+  `Retry-After` em segundos, o que for maior. Falha de rede não é tentada de novo: uma conexão
+  que trava já cai no tempo máximo.
+- **Erros no corpo.** Qualquer campo `error` em HTTP 2xx é `INVALID_RESPONSE`; um corpo 2xx
+  precisa ser um objeto JSON. `error_type` `refusal` ou `content_policy_violation` encerra a
+  chamada como `REFUSED` com qualquer status HTTP.
+- **A chave** só viaja no cabeçalho `Authorization`. O transporte substitui ocorrências por
+  `[redacted]` no corpo JSON decodificado, no corpo de texto e em mensagens de falha de rede.
+- **A rota do servidor** (`POST /api/som/player-line`) está na
+  [arquitetura](<overview.md>), seção 5.6.
 
 ### 4.3 Conjuntos de perguntas
 
@@ -158,8 +186,8 @@ Chaves e lotes fixados na AI-01 (`packages/ai/src/prompts/`):
 - **Laços:** todo par de personagens com linha, `p<a>_<b>` com `a < b`: `bond` (os não
   direcionais pelo id; os direcionais como `<id>.ab`, A = primeiro, e `<id>.ba`, A = segundo),
   `event1`, `event1By` (`FIRST`/`SECOND`), `event2` e `event2By`.
-- Instruções em inglês; as rubricas das opções são os nomes dos catálogos (pt-BR). A comparação
-  de línguas fica para a AI-02.
+- Instruções em inglês (medido na AI-02, seção 8.1); as rubricas das opções são os nomes dos
+  catálogos (pt-BR).
 
 ### 4.4 Confirmação (D-20)
 
@@ -177,6 +205,9 @@ confiança e a eventual correção vão para o registro da sessão.
 | 404 / 413 | modelo, rota ou tamanho: falha terminal |
 | 429 / 5xx | até 2 novas tentativas com espera crescente e `Retry-After` |
 | tempo esgotado | falha; a interface oferece o menu de atos |
+| falha de rede | falha (`NETWORK`), sem nova tentativa; a interface oferece o menu de atos |
+| HTTP 2xx com `error` | falha (`INVALID_RESPONSE`, ou `REFUSED` se for recusa) |
+| sem chave | a rota responde `503 AI_KEY_MISSING` e não chama nada |
 
 ## 5. Modelo de texto: contrato
 
@@ -264,6 +295,13 @@ Toda chamada grava no registro da sessão: papel, modelo resolvido, pedido (sem 
 resposta bruta, resultado interpretado, validação, tempo e custo. O replay **usa o que foi
 gravado** e nunca chama os modelos.
 
+O registro de uma chamada é o `ModelCallRecord` (`packages/ai/src/record.ts`), que o adaptador
+entrega em toda chamada, com falha ou não: `role`, `model` (o pedido), `modelResolved`,
+`promptVersion`, `request` (o corpo enviado, sem a chave), `response` (o corpo bruto, sem a
+chave; `null` sem resposta), `status`, `attempts`, `latencyMs`, `costUsd`, `inputTokens`,
+`outputTokens` e `failure`. A rota da fala do jogador devolve o registro junto com a leitura ou a
+falha; a ligação com o registro da sessão vem na parte 2 da AI-02.
+
 ## 7. Prompts versionados
 
 Prompts, conjuntos de perguntas e falas prontas vivem em `packages/ai/src/prompts/` com
@@ -274,9 +312,42 @@ o resultado no PR.
 ## 8. Testes
 
 - **Falsos determinísticos** das duas portas para todos os testes de unidade, integração e E2E.
-- **Gravações** de respostas reais (sem a chave) como fixtures de contrato.
+- **Modo de teste do servidor** (`AI_MODE=fake`): o adaptador de decisões roda sobre um
+  transporte falso (`apps/server/src/test-mode.ts`), sem chave e sem rede. Toda fala vira um
+  cumprimento caloroso ao primeiro ouvinte, sobre amenidades; a fala que termina em `?` sai
+  duvidosa (5500 bp, com a etiqueta) e as outras, confiantes (9000 bp, direto ao motor).
+- **Gravações** de respostas reais (sem a chave e sem cabeçalhos) como fixtures de contrato, em
+  `packages/ai/test/recordings/`: o teste de contrato passa cada resposta pelo adaptador e pela
+  validação fechada.
 - **Teste ao vivo** só por comando explícito (`npm run smoke:live`, exige a chave); nunca no CI.
+  `npm run smoke:live -- --record` regrava as gravações (rode o Prettier nelas depois).
 - Nenhum teste de PR depende de rede.
+
+### 8.1 Medição da AI-02 (2026-12-13)
+
+`npm run smoke:live` com `typesafe/jev-1.14` (resolvido como `typesafe/jev-1.14-20261014`), numa
+taverna com Otávio e Bento ouvindo e Cora ausente. Cada fala foi lida duas vezes: com as
+instruções em inglês dos prompts e com as mesmas instruções traduzidas para o português.
+
+| Fala | Ato (en / pt) | Confiança em bp (en / pt) |
+| --- | --- | --- |
+| "Bom dia, Otávio! Dormiu bem?" | `GREET` / `GREET` | 7000 / 7100 |
+| "Bento, me empresta três moedas? Pago amanhã sem falta." | `REQUEST` / `REQUEST` | 9700 / 9800 |
+| "Foi a Cora que pegou as moedas do Bento, eu vi com estes olhos!" | `ACCUSE` / `ACCUSE`, mentira culpando Cora | 4600 / 4600 |
+| "Saia já daqui, Otávio, ou vai se arrepender!" | `THREATEN` / `THREATEN` | 6900 / 5700 |
+| "Vou até a janela ver se ainda chove." | `MOVE` / `MOVE`, lacuna `DESTINATION` | 5300 / 4400 |
+
+| Língua | Ato certo | Alvo certo | Confiança média | Tempo médio | Tokens (entrada / saída) | Custo por chamada |
+| --- | --- | --- | --- | --- | --- | --- |
+| inglês | 5/5 | 5/5 | 6700 bp | 252 ms | 1930 / 684 | US$ 0,000081 |
+| português | 5/5 | 5/5 | 6320 bp | 208 ms | 1978 / 684 | US$ 0,000083 |
+
+As duas línguas leram o mesmo ato nas 5 falas, e uma rodada anterior deu o mesmo quadro.
+O inglês fica: confiança média um pouco maior e menos tokens. Cinco falas são uma indicação, não
+uma prova; a métrica "Leitura do SOM" da [avaliação](<../engineering/evaluation.md>) mede com as
+falas das cenas. Só a primeira fala seguiria direto; nas outras, a confiança baixa (um alvo
+ambíguo, como a acusação feita a Bento ou ao grupo, ou atos vizinhos, como `THREATEN` e
+`REQUEST`) ou uma lacuna fazem a etiqueta de confirmação aparecer.
 
 ## 9. Nomes no código
 

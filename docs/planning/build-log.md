@@ -171,19 +171,17 @@ SOC-05 e a parte 1 da AI-02 prontas em PR (§7.3).
 | #39 | integrado | o CI isenta commits do Dependabot; `dependabot.yml` com prefixos novos e versões maiores ignoradas |
 | #40 | integrado | atualizações do Dependabot #30, #35, #36 e #37 |
 | #46 | integrado | SOC-05 completa; 30 cenários no backlog; benchmark com média de 8,5 a 10,4 ms e p95 de 13,3 a 16,6 ms |
-| #45 | aberto, CI verde, sem merge | AI-02 parte 1; teste ao vivo feito; 29 cenários no backlog (8 deles da parte 2) |
+| #45 | integrado | AI-02 parte 1, teste ao vivo repetido na retomada e três regressões do transporte cobertas (erro em 2xx, recusa explícita e ocultação da chave em JSON) |
 
-As worktrees `../ai-fantasy-soc-05` e `../ai-fantasy-ai-02` continuam na máquina, limpas e
-enviadas; podem ser apagadas depois do merge. As notas de memória dos dois agentes foram copiadas
-para a memória CoALA do projeto.
+Na pausa, as worktrees `../ai-fantasy-soc-05` e `../ai-fantasy-ai-02` estavam limpas e enviadas.
+Os merges permitem removê-las após conferir o conteúdo local. As notas dos dois agentes foram
+copiadas para a memória CoALA do projeto.
 
 ### 7.4 Como retomar
 
-1. Integrar o #46 e o #45: `gh pr update-branch <n>`, esperar o CI verde, fazer o squash merge e
-   marcar as duas linhas da tabela do ROADMAP (§6) como ✅.
-2. Seguir pelas dependências: SOC-06 ∥ WEB-02 → WEB-03 ∥ AI-02 parte 2 ∥ AI-03 → EVAL-01 →
-   EVAL-02 → EVAL-03. A AI-04 pode começar logo depois do #45.
-3. Além do prompt e do guia, os agentes desta rodada recebiam estas regras: não perguntar nada;
+1. Depois de #46 e #45, seguir com SOC-06 ∥ WEB-02 → WEB-03 ∥ AI-02 parte 2 ∥ AI-03 →
+   EVAL-01 → EVAL-02 → EVAL-03. A AI-04 já pode começar com a parte 1 da AI-02.
+2. Além do prompt e do guia, os agentes desta rodada recebiam estas regras: não perguntar nada;
    testes enxutos com o backlog; Node 24 pelo `fnm env`; arquivos em LF; no máximo 4 workers;
    uma `E2E_PORT` própria; commits e push frequentes; não editar o ROADMAP nem este diário; não
    fazer merge.

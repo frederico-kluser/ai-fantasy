@@ -21,6 +21,7 @@ export {
   decisionCallSchema,
   MAX_CHOICE_OPTIONS,
   MAX_QUESTIONS_PER_CALL,
+  MAX_SESSION_ID_LENGTH,
   QUESTION_ID_PATTERN,
   SCORE_LEVELS,
   splitIntoCalls,
@@ -73,6 +74,7 @@ export {
   type ReadingGap,
 } from "./reading.ts";
 export { readPlayerLine, type PlayerLineFailure, type PlayerLineResult } from "./system-one.ts";
+export type { ModelCallRecord } from "./record.ts";
 export {
   CAPITALIZED_EXCEPTIONS,
   MAX_FALA_LENGTH,
