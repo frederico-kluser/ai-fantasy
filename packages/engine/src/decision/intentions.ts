@@ -128,7 +128,9 @@ function resumeAdjustment(scene: DecisionScene): number {
 }
 
 function repairableLabel(label: ActLabel): boolean {
-  return "fact" in label.topic && (label.act === "APOLOGIZE" || label.act === "ASK");
+  return (
+    !label.isFalse && "fact" in label.topic && (label.act === "APOLOGIZE" || label.act === "ASK")
+  );
 }
 
 /** A bounded incentive for repair of this episode, in the author's current strategy. */
@@ -138,6 +140,6 @@ export function intentionAdjustment(scene: DecisionScene, label: ActLabel): numb
   if (value === null || !aimsAt(label, value.target) || !concernsEpisode(label, value.origin))
     return 0;
   if (value.strategy === "CLARIFY" && label.act === "ASK") return 250;
-  if (label.act !== "APOLOGIZE" || label.isFalse) return 0;
+  if (label.act !== "APOLOGIZE") return 0;
   return value.strategy === "RESUME" ? resumeAdjustment(scene) : -350;
 }
