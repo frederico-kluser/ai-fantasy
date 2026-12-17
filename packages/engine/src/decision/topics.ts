@@ -22,6 +22,7 @@ import {
   offendersByCopy,
   type KnownFact,
 } from "./facts.ts";
+import { repairIntention } from "./intentions.ts";
 import { otherIds, type DecisionScene } from "./scene.ts";
 
 /** A bond axis from which a feeling is salient (simulation-model §10). */
@@ -175,6 +176,10 @@ const accusation = single((scene, target) => {
 });
 
 const apology = single((scene, target) => {
+  const repair = scene.tick === undefined ? null : repairIntention(scene, scene.tick);
+  if (repair?.target === target.id && repair.strategy !== "STOP") {
+    return [{ type: "EVENT", fact: repair.origin }];
+  }
   const found = mostImportant(
     scene.author,
     scene.facts,

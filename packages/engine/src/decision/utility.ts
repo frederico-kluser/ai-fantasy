@@ -32,6 +32,7 @@ import type { ActId } from "../presets/acts.ts";
 import { DRIVE_IDS, type DriveId } from "../presets/drives.ts";
 import { canonicalize } from "../session/canonical.ts";
 import { associationBias, bondBias, emotionBias, perceptionBias, traitBias } from "./biases.ts";
+import { intentionAdjustment } from "./intentions.ts";
 import { satisfaction, type SatisfactionContext } from "./satisfaction.ts";
 import { groupListeners, otherIds, presentOther, type DecisionScene } from "./scene.ts";
 
@@ -182,11 +183,17 @@ export function repetitions(scene: DecisionScene, label: ActLabel): number {
  * see the module comment). An integer; it is no state and is not limited.
  */
 export function scoreCandidate(scene: DecisionScene, candidate: Candidate): number {
-  const { drives, emotion, trait, target, association, repeated, obligation } = explainUtility(
-    scene,
-    candidate,
+  const terms = explainUtility(scene, candidate);
+  return (
+    terms.drives +
+    terms.emotion +
+    terms.trait +
+    terms.target +
+    terms.association +
+    terms.repeated +
+    terms.obligation +
+    terms.intention
   );
-  return drives + emotion + trait + target + association + repeated + obligation;
 }
 
 /** Additive integer factors in one admissible candidate's utility. */
@@ -198,6 +205,7 @@ export type UtilityTerms = {
   readonly association: number;
   readonly repeated: number;
   readonly obligation: number;
+  readonly intention: number;
 };
 
 /** Decomposes the exact score using the same references as candidate ranking. */
@@ -212,5 +220,6 @@ export function explainUtility(scene: DecisionScene, candidate: Candidate): Util
     association: associationBias(author, label.act, label.topic, otherIds(scene)),
     repeated: 0 - REPEAT_PENALTY * repetitions(scene, label),
     obligation: candidate.answers ? OBLIGATION_BONUS : 0,
+    intention: intentionAdjustment(scene, label),
   };
 }
