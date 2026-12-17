@@ -58,7 +58,21 @@ it("given a refusal answering the apology when the target is alone again then th
 });
 
 it("given an unaddressed apology when the intention reaches its deadline then it expires", () => {
-  expect(repairIntention(scene(2), 900)).toBeNull();
+  expect(repairIntention(scene(19), 61)).toMatchObject({ strategy: "RESUME" });
+  expect(repairIntention(scene(19), 62)).toBeNull();
+});
+
+it("given the recipient asks about the episode when a private turn opens then the author can clarify", () => {
+  const question = anActFact(
+    2,
+    2,
+    aLabel({ act: "ASK", targets: ids(1), topic: aboutFact("EVENT", 0) }),
+    6,
+  );
+  const state = { ...scene(19, [apology, question]), tick: 8 };
+
+  expect(repairIntention(state, 8)).toMatchObject({ strategy: "CLARIFY", cue: factIdOf(2) });
+  expect(intentionAdjustment(state, { ...question.label, targets: ids(2) })).toBe(250);
 });
 
 it("given a private repair when the target's unobserved fear changes then the planned incentive is identical", () => {
