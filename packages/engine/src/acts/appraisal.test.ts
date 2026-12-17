@@ -1100,10 +1100,12 @@ describe("appraiseAct: edges (mutation review)", () => {
       topic: { type: "SMALL_TALK" },
       tick: 1,
     };
-    const input = anInput({ act: "CHAT", targets: [] }, [], [...plain, aCharacter(4, 3)], {
-      facts,
-      obligations: [older, owed],
-    });
+    const input = anInput(
+      { act: "CHAT", targets: [] },
+      [heard(2, "DIRECT", "NEUTRAL"), heard(4, "DIRECT", "NEUTRAL")],
+      [...plain, aCharacter(4, 3)],
+      { facts, obligations: [older, owed] },
+    );
 
     expect([...new Set(deltasOf(input).map((delta) => delta.who))]).toEqual([y]);
   });
