@@ -122,7 +122,7 @@ O revisor confere:
 | [AI-03](<AI-03.md>) | Modelo de texto via OpenRouter e encenação | F5 | AI-01, SRV-01, WEB-02 |
 | [AI-04](<AI-04.md>) | Playground por premissa | F5 | AI-02, WEB-01 |
 | [EVAL-01](<EVAL-01.md>) | Avaliação no site e painel de métricas | F6 | WEB-03, AI-03 |
-| [EVAL-02](<EVAL-02.md>) | Cenas douradas | F6 | EVAL-01, AI-04, SOC-06 |
+| [EVAL-02](<EVAL-02.md>) | Cenas douradas | F6 | EVAL-01, AI-02, AI-04, SOC-06 |
 | [EVAL-03](<EVAL-03.md>) | Rodada de validação com o maintainer | F6 | EVAL-02 |
 | [PERF-01](<PERF-01.md>) | Núcleo em WebAssembly (só se a medição pedir) | F7 | EVAL-01 |
 

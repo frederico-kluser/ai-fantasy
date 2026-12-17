@@ -3,11 +3,13 @@ import {
   castInputSchema,
   continuationSetupSchema,
   sceneSetupSchema,
+  stepsOf,
   type SessionHeader,
   type SessionLog,
 } from "@ai-fantasy/engine";
 import { z } from "zod";
 
+import { blankRatings, type Evaluation } from "../evaluation/ratings.ts";
 import { nameReader, presentEvent, type TranscriptEntry } from "../scene/transcript.ts";
 import { spokenLinesThrough } from "./player-line-log.ts";
 import { presentationEventSchema } from "./scene-protocol.ts";
@@ -92,6 +94,20 @@ function linesThrough(
   });
 }
 
+function ratingsThrough(
+  ratings: Evaluation | undefined,
+  transcript: readonly TranscriptEntry[],
+  complete: boolean,
+): Evaluation | undefined {
+  if (ratings === undefined) return undefined;
+  const visible = new Set(transcript.map(({ id }) => id));
+  return {
+    ...ratings,
+    lines: ratings.lines.filter(({ id }) => visible.has(id)),
+    scene: complete ? ratings.scene : null,
+  };
+}
+
 /** Names and the transcript visible at one recorded step. */
 export function presentationAt(log: SessionLog, step: number): ScenePresentation {
   const stored = scenePresentationSchema.safeParse(log.header.presentation).data;
@@ -100,10 +116,18 @@ export function presentationAt(log: SessionLog, step: number): ScenePresentation
     stored?.transcript.filter((line) => line.step <= step).map((line) => [line.id, line]),
   );
   const transcript = linesThrough(log, step, cast).map((line) => saved.get(line.id) ?? line);
-  return { formatVersion: 1, cast, premise: stored?.premise, transcript };
+  return {
+    formatVersion: 1,
+    cast,
+    premise: stored?.premise,
+    transcript,
+    evaluation: ratingsThrough(stored?.evaluation, transcript, step === stepsOf(log)),
+  };
 }
 
 /** Keeps the names and premise for the new slice, whose transcript starts empty. */
 export function openingPresentation(display: ScenePresentation): ScenePresentation {
-  return { ...display, transcript: [] };
+  const evaluation =
+    display.evaluation?.blind === true ? { ...blankRatings(), blind: true } : undefined;
+  return { ...display, transcript: [], evaluation };
 }

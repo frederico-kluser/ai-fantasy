@@ -16,13 +16,15 @@ test("given a saved slice when replaying after reload then the final hash matche
   expect(lines.length).toBeGreaterThan(0);
   await page.getByRole("link", { name: "Sessões" }).click();
   await page.getByLabel("Nome da campanha").fill("Campanha de replay");
+  const campaign = page.getByRole("region", { name: "Campanha de replay", exact: true });
+  const replay = campaign.getByRole("button", { name: "Reproduzir fatia 1", exact: true });
 
   await page.getByRole("button", { name: "Salvar fatia atual" }).click();
-  await expect(page.getByRole("button", { name: "Reproduzir fatia 1" })).toBeVisible();
+  await expect(replay).toBeVisible();
   await page.reload();
   const replayRequests: string[] = [];
   page.on("request", (request) => replayRequests.push(new URL(request.url()).pathname));
-  await page.getByRole("button", { name: "Reproduzir fatia 1" }).click();
+  await replay.click();
   await expect(page.getByText("Passo 0", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Avançar replay" }).click();
   await page.getByRole("button", { name: "Avançar replay" }).click();
@@ -32,7 +34,6 @@ test("given a saved slice when replaying after reload then the final hash matche
   expect(replayRequests).not.toContain("/api/text/render");
   await page.getByRole("button", { name: "Ramificar deste passo" }).click();
   await page.getByRole("link", { name: "Sessões" }).click();
-  const campaign = page.getByRole("region", { name: "Campanha de replay" });
   await expect(
     campaign.getByRole("list", { name: "Fatias gravadas" }).getByRole("listitem"),
   ).toHaveCount(2);

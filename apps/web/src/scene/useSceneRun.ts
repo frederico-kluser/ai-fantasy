@@ -9,6 +9,7 @@ import type { Problem, SetupReview } from "../engine/protocol.ts";
 import type { SceneLaunchOptions } from "../engine/scene-launch-options.ts";
 import type { SceneStart, SceneUpdate, SceneView } from "../engine/scene-protocol.ts";
 import type { SceneCommand, ScenePresentation, SceneSetting } from "../engine/session-protocol.ts";
+import type { Evaluation } from "../evaluation/ratings.ts";
 import type { SceneSetup } from "../playground/setup.ts";
 import { newLocation, sessionProblem, type SceneLocation } from "../sessions/api.ts";
 import {
@@ -31,6 +32,7 @@ export interface SceneData extends SceneStart {
   readonly cast: ScenePresentation["cast"];
   readonly premise?: string | undefined;
   readonly transcript: readonly TranscriptEntry[];
+  readonly evaluation?: Evaluation | undefined;
   readonly location: SceneLocation;
   readonly slice: number;
   readonly continuation: boolean;
@@ -222,8 +224,21 @@ export function useSceneRun(engine: EngineClient) {
     [engine],
   );
   const sessions = sessionActions({ scene, setScene, engine, ask });
+  const setEvaluation = (evaluation: Evaluation) => {
+    setScene((active) => (active === null ? null : { ...active, evaluation }));
+  };
   const recordPlayerLine = (reading: RecordPlayerLine) => engine.recordPlayerLine(reading);
-  return { scene, start, ...playback, recordPlayerLine, busy, failure, inspect, sessions };
+  return {
+    scene,
+    start,
+    ...playback,
+    recordPlayerLine,
+    busy,
+    failure,
+    inspect,
+    sessions,
+    setEvaluation,
+  };
 }
 
 /** The live scene and the requests that advance it. */
