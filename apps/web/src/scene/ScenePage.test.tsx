@@ -88,4 +88,49 @@ describe("live scene", () => {
 
     expect(sent).toHaveBeenCalledExactlyOnceWith(null);
   });
+
+  it("given a 6500 bp reading when sending a line then confirmation appears before any act", async () => {
+    const { engine, getReview } = openable();
+    const review = await getReview();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        Response.json({
+          outcome: "READ",
+          record: null,
+          reading: {
+            act: "GREET",
+            candidate: {
+              act: "GREET",
+              tone: "WARM",
+              targets: [0],
+              topic: { type: "SMALL_TALK" },
+              intensity: 3000,
+              volume: "NORMAL",
+              isFalse: false,
+            },
+            confidence: 6500,
+            needsConfirmation: false,
+            gaps: [],
+            answers: {},
+          },
+        }),
+      ),
+    );
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    render(<Screen engine={engine} review={review} />);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Tomar a vez" }));
+    fireEvent.change(await screen.findByLabelText("Sua fala"), { target: { value: "Bom dia?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar fala" }));
+
+    const tag = await screen.findByText("Entendido como");
+
+    expect({
+      tag: tag.textContent,
+      time: screen.getByText("Tempo simulado 00:00").textContent,
+    }).toEqual({ tag: "Entendido como", time: "Tempo simulado 00:00" });
+  });
 });
