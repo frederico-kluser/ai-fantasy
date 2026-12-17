@@ -153,7 +153,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 | [DEC-02](<docs/planning/prompts/DEC-02.md>) | [Preparar perguntas tipadas e gabaritos independentes](#dec-02) | Decisão | CEN-01, DEC-01 | ✅ lotes sintéticos tipados preparados |
 | [OBS-02](<docs/planning/prompts/OBS-02.md>) | [Congelar a referência antes de mudar o comportamento](#obs-02) | Medição | PAR-01 | ✅ [400 pares e replays](<docs/evaluation/2026-12-17-social-baseline.md>) no PR #66 |
 | [DEC-03](<docs/planning/prompts/DEC-03.md>) | [Coletar respostas de referência com custo limitado](#dec-03) | Decisão | DEC-02, OBS-02 | Com teto · pendente |
-| [MAT-01](<docs/planning/prompts/MAT-01.md>) | [Calcular alternativas sociais com regras inteiras](#mat-01) | Motor | OBS-02 | Planejada |
+| [MAT-01](<docs/planning/prompts/MAT-01.md>) | [Calcular alternativas sociais com regras inteiras](#mat-01) | Motor | OBS-02 | ✅ fórmula observacional no PR #69 |
 | [MAT-02](<docs/planning/prompts/MAT-02.md>) | [Calibrar quando uma regra basta](#mat-02) | Decisão | MAT-01, DEC-03 | Planejada |
 | [INT-01](<docs/planning/prompts/INT-01.md>) | [Manter intenções e mudar de estratégia](#int-01) | Social | MAT-01 | Planejada |
 | [MEM-01](<docs/planning/prompts/MEM-01.md>) | [Limitar o conhecimento ao que cada NPC percebeu](#mem-01) | Social | OBS-02 | Planejada |
