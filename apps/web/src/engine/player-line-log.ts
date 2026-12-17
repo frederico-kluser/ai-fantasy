@@ -3,8 +3,11 @@ import {
   canonicalize,
   recordAiCall,
   type ActLabel,
+  type AiCallEntry,
   type FactId,
+  type LogEntry,
   type Session,
+  type SessionLog,
   type SessionStep,
 } from "@ai-fantasy/engine";
 import { z } from "zod";
@@ -13,7 +16,9 @@ import {
   directCandidate,
   playerLineCallRecordSchema,
   playerLineOutcomeSchema,
+  playerLinePresentationSchema,
   recordPlayerLineSchema,
+  type PlayerLinePresentation,
   type PlayerLineReference,
   type RecordPlayerLine,
 } from "./player-line-protocol.ts";
@@ -65,14 +70,70 @@ export function recordRead(session: Session, input: RecordPlayerLine) {
   };
 }
 
-/** Reads back a recorded player line belonging to this decision step. */
-export function readingFor(session: Session, readingId: number): PlayerLineRead | undefined {
-  const entry = session.log.entries[readingId];
-  if (entry?.kind !== "ai" || entry.role !== "systemOne" || entry.step !== session.steps) {
+function readingAt(log: SessionLog, readingId: number, step: number): PlayerLineRead | undefined {
+  const entry = log.entries[readingId];
+  if (entry?.kind !== "ai" || entry.role !== "systemOne" || entry.step !== step) {
     return undefined;
   }
   const record = playerLineReadSchema.safeParse(entry.call);
   return record.success && record.data.readingId === readingId ? record.data : undefined;
+}
+
+/** Reads back a recorded player line belonging to this decision step. */
+export function readingFor(session: Session, readingId: number): PlayerLineRead | undefined {
+  return readingAt(session.log, readingId, session.steps);
+}
+
+function keptOriginal(mode: z.infer<typeof playerLineApplicationModeSchema>): boolean {
+  return mode === "DIRECT" || mode === "CONFIRMED";
+}
+
+function spokenLine(log: SessionLog, entry: AiCallEntry): PlayerLinePresentation | undefined {
+  if (entry.role !== "systemOne") {
+    return undefined;
+  }
+  const applied = playerLineAppliedSchema.safeParse(entry.call).data;
+  if (applied === undefined || !keptOriginal(applied.mode)) {
+    return undefined;
+  }
+  const read = readingAt(log, applied.readingId, entry.step - 1);
+  return read?.response.outcome === "READ"
+    ? playerLinePresentationSchema.safeParse({ fact: applied.fact, line: read.line }).data
+    : undefined;
+}
+
+const speechEvent = z.object({
+  kind: z.literal("RenderRequested"),
+  fact: playerLinePresentationSchema.shape.fact,
+});
+
+function factSpokenBy(entry: LogEntry): FactId | undefined {
+  return entry.kind === "event" && entry.event.kind === "RenderRequested"
+    ? speechEvent.safeParse(entry.event).data?.fact
+    : undefined;
+}
+
+/** Rebuilds typed presentation from the log even when it has no transcript snapshot. */
+export function spokenLinesThrough(log: SessionLog, through: number) {
+  const spoken = new Set<FactId>();
+  const lines = new Map<FactId, PlayerLinePresentation>();
+  for (const entry of log.entries) {
+    if (entry.step > through) {
+      continue;
+    }
+    const fact = factSpokenBy(entry);
+    if (fact !== undefined) {
+      spoken.add(fact);
+    }
+    if (entry.kind !== "ai") {
+      continue;
+    }
+    const authored = spokenLine(log, entry);
+    if (authored !== undefined && spoken.has(authored.fact)) {
+      lines.set(authored.fact, authored);
+    }
+  }
+  return lines;
 }
 
 function modeOf(response: PlayerLineRead["response"], act: ActLabel) {
@@ -91,7 +152,7 @@ function recordApplied(session: Session, read: PlayerLineRead, act: ActLabel, fa
   const record = { kind: "PLAYER_LINE_APPLIED", readingId: read.readingId, mode, act, fact };
   return {
     session: recordAiCall(session, "systemOne", record),
-    unchanged: mode === "DIRECT" || mode === "CONFIRMED",
+    unchanged: keptOriginal(mode),
   };
 }
 

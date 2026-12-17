@@ -53,14 +53,15 @@ export function presentEvent(
   const { act, tone, targets } = event.label;
   const target = targets !== "GROUP" && targets.length === 1 ? targets[0] : undefined;
   const rendered =
-    staged ??
-    fallbackLine(act, tone, event.fact, target === undefined ? undefined : nameOf(target));
+    playerLine?.fact === event.fact
+      ? { fala: playerLine.line, gesto: "" }
+      : (staged ??
+        fallbackLine(act, tone, event.fact, target === undefined ? undefined : nameOf(target)));
   return {
     id: `act-${String(event.fact)}`,
     step,
     tick: event.tick,
     speaker: nameOf(event.author),
     ...rendered,
-    fala: playerLine?.fact === event.fact ? playerLine.line : rendered.fala,
   };
 }

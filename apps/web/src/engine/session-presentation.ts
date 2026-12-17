@@ -9,6 +9,7 @@ import {
 import { z } from "zod";
 
 import { nameReader, presentEvent, type TranscriptEntry } from "../scene/transcript.ts";
+import { spokenLinesThrough } from "./player-line-log.ts";
 import { presentationEventSchema } from "./scene-protocol.ts";
 import {
   scenePresentationSchema,
@@ -54,13 +55,13 @@ const textRender = z.object({
 });
 
 function rendersThrough(log: SessionLog, step: number) {
-  return new Map<string, z.infer<typeof textRender>["line"]>(
+  return new Map<number, z.infer<typeof textRender>["line"]>(
     log.entries.flatMap((entry) => {
       if (entry.kind !== "ai" || entry.role !== "textModel" || entry.step > step) {
         return [];
       }
       const render = textRender.safeParse(entry.call);
-      return render.success ? [[`act-${String(render.data.fact)}`, render.data.line] as const] : [];
+      return render.success ? [[render.data.fact, render.data.line] as const] : [];
     }),
   );
 }
@@ -72,6 +73,7 @@ function linesThrough(
 ): TranscriptEntry[] {
   const nameOf = nameReader(cast);
   const rendered = rendersThrough(log, step);
+  const authored = spokenLinesThrough(log, step);
   return log.entries.flatMap((entry): TranscriptEntry[] => {
     if (entry.kind !== "event" || entry.step > step) {
       return [];
@@ -80,8 +82,13 @@ function linesThrough(
     if (!checked.success) {
       return [];
     }
-    const line = presentEvent(checked.data, nameOf, entry.step);
-    return [{ ...line, ...rendered.get(line.id) }];
+    const event = checked.data;
+    if (event.kind === "CharacterLeft") {
+      return [presentEvent(event, nameOf, entry.step)];
+    }
+    return [
+      presentEvent(event, nameOf, entry.step, rendered.get(event.fact), authored.get(event.fact)),
+    ];
   });
 }
 

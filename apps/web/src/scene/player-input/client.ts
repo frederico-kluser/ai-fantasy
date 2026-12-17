@@ -7,11 +7,11 @@ import {
   type PlayerInputContext,
   type PlayerLineResponse,
 } from "../../engine/player-line-protocol.ts";
-import type { PlayerMenu } from "../../engine/scene-protocol.ts";
+import type { PlayerMenu, SceneView } from "../../engine/scene-protocol.ts";
+import type { ScenePresentation, SceneSetting } from "../../engine/session-protocol.ts";
 import { DAY_PHASE_NAMES, nameIn } from "../../playground/labels.ts";
 import { availableTopics } from "../act-options.ts";
 import { nameReader, type NameOf } from "../transcript.ts";
-import type { SceneData } from "../useSceneRun.ts";
 
 const errorResponse = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
 const MANUAL = "Escolha o ato no menu.";
@@ -24,10 +24,16 @@ function memoryText(fact: PlayerInputContext["facts"][number], nameOf: NameOf): 
   return `${fact.description}${roles} · ${fact.perspective} · culpado na sua lembrança: ${blame}`;
 }
 
+interface PlayerLineScene {
+  readonly setup: Pick<SceneSetting, "place" | "weather">;
+  readonly cast: ScenePresentation["cast"];
+  readonly view: SceneView;
+}
+
 /** Builds the route input from the player's view and the scene's presentation names. */
 export function playerLineRequest(
   line: string,
-  scene: SceneData,
+  scene: PlayerLineScene,
   menu: PlayerMenu,
   context: PlayerInputContext,
 ): PlayerLineInput {

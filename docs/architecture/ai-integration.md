@@ -334,11 +334,15 @@ falha.
 | `PLAYER_LINE_READ` | a resposta chega à decisão que originou o pedido, inclusive em falhas | `readingId`, texto original, `response` com leitura ou motivo para usar o menu e `record` da chamada, quando disponível |
 | `PLAYER_LINE_APPLIED` | o motor aceita o ato associado a uma leitura | `readingId`, `mode` (`DIRECT`, `CONFIRMED`, `CORRECTED` ou `MENU`), rótulo aplicado e id do fato |
 
-A avaliação conta as tentativas pelo primeiro tipo. O custo de uma tentativa vem de
-`record.costUsd`, e o segundo tipo indica se houve correção. Uma fala digitada que segue com a
-mesma leitura aparece como foi escrita. O worker compara a geração da sessão, o passo e o jogador
-aguardado antes de gravar a leitura ou aplicar o ato. A geração muda a cada troca de sessão.
-Somente o ato validado entra no passo e no hash.
+A avaliação conta as tentativas pelo primeiro tipo. `record.costUsd` entra uma vez no teto da
+conversa, inclusive na retomada de uma gravação. Quando o ato conserva a leitura, a fala original
+aparece na transcrição e pode compor o contexto das falas seguintes, sem nova chamada ao modelo.
+Uma correção é encenada a partir do rótulo aceito. O replay recupera a fala original pelo vínculo
+entre os dois registros.
+
+O worker compara a geração da sessão, o passo e o jogador aguardado antes de gravar a leitura ou
+aplicar o ato. A geração muda a cada troca de sessão e ao abrir o replay. Somente o ato validado
+entra no passo e no hash.
 
 Ao começar uma cena pela ficha por premissa, as chamadas que montaram a ficha são registradas no
 passo 0. A premissa é texto de apresentação, disponível para a encenação ao longo da fatia. O

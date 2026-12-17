@@ -78,6 +78,7 @@ test("given confident and doubtful fake readings when sending then only the conf
   await page.getByLabel("Tom", { exact: true }).selectOption("NEUTRAL");
   await page.getByRole("button", { name: "Enviar ato" }).click();
   await expect(transcript.getByRole("listitem")).toHaveCount(2);
+  await expect(transcript.getByRole("listitem").nth(1)).toContainText("Estou ouvindo.");
 });
 
 test("given a missing key when sending a line then the act menu opens without advancing the scene", async ({

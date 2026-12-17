@@ -478,9 +478,10 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
    de confirmação. O menu continua disponível para corrigir o ato ou lidar com uma falha.
 4. O site entrega `PLAYER_ACT` ao motor; o motor resolve o ato, avança os ticks e decide os
    próximos atos dos NPCs até precisar do jogador de novo.
-5. Para cada `RenderRequested`, o site pede a fala a `/api/text/render` e a mostra quando chega.
-   O worker monta o pacote com o estado do falante no ponto de decisão. Enquanto a fala chega,
-   a cena espera. O worker registra a apresentação junto do fato e libera o próximo passo.
+5. A fala livre aplicada com o mesmo rótulo aparece como foi escrita. Para os demais
+   `RenderRequested`, o site pede a fala a `/api/text/render` e a mostra quando chega. O worker
+   monta o pacote com o estado do falante no ponto de decisão. Enquanto a fala chega, a cena
+   espera. O worker registra a apresentação junto do fato e libera o próximo passo.
 6. Entradas, sorteios e chamadas das IAs entram no registro da sessão. A leitura do SOM fica
    associada à decisão aguardada e pode ser ligada ao ato que o motor aceitou.
 

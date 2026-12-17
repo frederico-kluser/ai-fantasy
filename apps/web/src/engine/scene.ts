@@ -138,7 +138,8 @@ export class SceneRunner {
 
   private sessionAt(point: PlayerInputPoint): Session | null {
     const session = this.session;
-    return this.generation === point.generation &&
+    return this.cursor === null &&
+      this.generation === point.generation &&
       session?.steps === point.step &&
       session.state.awaiting?.player === point.player
       ? session
@@ -153,6 +154,7 @@ export class SceneRunner {
     }
     const recorded = recordRead(session, input);
     this.session = recorded.session;
+    this.staging?.charge(input.response.record?.["costUsd"]);
     return ok(recorded.reference);
   }
 
@@ -215,7 +217,7 @@ export class SceneRunner {
       view: sceneViewOf(session, result.hash, this.generation),
       events: presentationEvents(result.events),
       ...(playerLine === undefined ? {} : { playerLine }),
-      staging: this.staging?.request(before, result) ?? null,
+      staging: this.staging?.request(before, result, playerLine) ?? null,
     };
     this.session = session;
     return ok(update);
@@ -306,6 +308,7 @@ export class SceneRunner {
     }
     const cursor = new ReplayCursor(this.presets, log, created.value);
     const result = openedSession(created.value, log, cursor.lastStep);
+    this.generation += 1;
     this.cursor = cursor;
     return ok(result);
   }
@@ -327,7 +330,8 @@ export class SceneRunner {
     if (!result.ok) {
       return result;
     }
-    const opened = openedSession(result.value);
+    this.generation += 1;
+    const opened = openedSession(result.value, result.value.log, null, this.generation);
     this.replaceLive(result.value, opened.scene.setup.place, opened.scene.display);
     return ok(opened);
   }

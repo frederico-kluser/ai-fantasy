@@ -13,8 +13,10 @@ import {
   type StepResult,
 } from "@ai-fantasy/engine";
 
+import type { PlayerLinePresentation } from "../../engine/player-line-protocol.ts";
 import type { ScenePresentation } from "../../engine/session-protocol.ts";
-import { stagingBudget, stagingIdentities, stagingLines } from "./history.ts";
+import { displayName } from "../../playground/labels.ts";
+import { shortSpeech, stagingBudget, stagingIdentities, stagingLines } from "./history.ts";
 
 /** The presentation data kept for one live conversation. */
 export class SceneStaging {
@@ -39,11 +41,32 @@ export class SceneStaging {
     return this.pending !== null;
   }
 
+  /** Includes a charge once when recording the model call that incurred it. */
+  charge(costUsd: unknown): void {
+    if (typeof costUsd === "number" && Number.isFinite(costUsd) && costUsd >= 0) {
+      this.spentUsd = Math.min(this.spentUsd + costUsd, Number.MAX_VALUE);
+    }
+  }
+
   /** The next line to stage using the speaker's state at its decision point. */
-  request(before: SceneState, result: StepResult): TextRenderRequest | null {
+  request(
+    before: SceneState,
+    result: StepResult,
+    playerLine?: PlayerLinePresentation,
+  ): TextRenderRequest | null {
     this.pending = null;
     const event = result.events.find((entry) => entry.kind === "RenderRequested");
     if (event === undefined) {
+      return null;
+    }
+    if (playerLine?.fact === event.fact) {
+      const name = this.identities.find(({ id }) => id === event.speaker)?.name ?? "";
+      this.heard.push({
+        fact: event.fact,
+        name: displayName(name, event.speaker),
+        fala: shortSpeech(playerLine.line),
+        gesto: "",
+      });
       return null;
     }
     const staged = buildStagingPackage({
@@ -80,7 +103,7 @@ export class SceneStaging {
     const { fact, line, costUsd } = presentation;
     const staging = pending.package;
     this.heard.push({ fact: fact as EarlierLine["fact"], name: staging.speaker.name, ...line });
-    this.spentUsd = Math.min(this.spentUsd + costUsd, Number.MAX_VALUE);
+    this.charge(costUsd);
     this.pending = null;
     return recordAiCall(session, "textModel", { ...presentation, package: staging });
   }
