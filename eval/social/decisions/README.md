@@ -1,6 +1,16 @@
 # Piloto de avaliação tipada
 
-O [arquivo piloto](<pilot.json>) reúne as perguntas completas e os oito exemplos sintéticos do anexo B do [ROADMAP](<../../../ROADMAP.md>). A configuração tem um único modelo, `google/gemini-decision-2`, e duas repetições planejadas por caso. DEC-02 revisa o gabarito e DEC-03 prepara a execução autorizada.
+O [arquivo piloto](<pilot.json>) conserva os oito exemplos do anexo B do [ROADMAP](<../../../ROADMAP.md>). Os lotes abaixo usam o Gemini Decision 2 com duas repetições por caso. Os textos da versão inicial permanecem no piloto para referência.
+
+| Lote | Histórias sintéticas | Finalidade |
+| --- | --- | --- |
+| [Desenvolvimento](<development.json>) | 29 | Identificar erros e formular regras por tipo de sinal. |
+| [Calibração](<calibration.json>) | 27 | Ajustar faixas e limiares com histórias próprias. |
+| [Reserva](<holdout.json>) | 25 | Verificar uma política congelada em MAT-03. |
+
+Os três lotes passam em `decisions validate --strict`. Cada ID identifica uma história e uma família do catálogo social. Os lotes têm histórias distintas e desativam o ajuste automático do Prompt Builder. O rótulo `outro` representa a indeterminação. As perguntas descrevem a evidência afirmativamente para evitar inversão de polaridade.
+
+As referências foram escritas antes de qualquer resposta do modelo e revistas pela rubrica do contrato. A segunda anotação humana independente segue pendente. A escala de tensão tem exemplos esparsos nos níveis intermediários e altos. Os lotes servem a um estudo inicial de erros e estabilidade. A reserva presente é insuficiente para promover dispensa de consulta por família nos limites da seção 7 do ROADMAP.
 
 ## Perfil exclusivo de avaliação
 
