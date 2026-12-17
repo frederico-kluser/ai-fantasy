@@ -45,15 +45,18 @@ export const INPUT_KINDS = [
 ] as const;
 
 // Each id below is a safe integer ≥ 0 just checked by the schema: the brand is earned.
-const characterIdSchema = z
+/** A safe integer character id from serialized data. */
+export const characterIdSchema = z
   .int()
   .min(0)
   .transform((value) => (value + 0) as CharacterId);
-const factIdSchema = z
+/** A safe integer fact id from serialized data. */
+export const factIdSchema = z
   .int()
   .min(0)
   .transform((value) => (value + 0) as FactId);
-const thingIdSchema = z
+/** A safe integer thing id from serialized data. */
+export const thingIdSchema = z
   .int()
   .min(0)
   .transform((value) => (value + 0) as ThingId);

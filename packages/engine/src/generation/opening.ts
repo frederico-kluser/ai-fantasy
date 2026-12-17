@@ -151,11 +151,12 @@ function placeAll(
   grid: Grid,
   spec: GridSpec,
   fixed: readonly (number | undefined)[],
+  ids: readonly CharacterId[],
 ): number[] {
   const starts = spec.starts.map((pos) => pos.y * grid.width + pos.x);
   return fixed.reduce<(number | undefined)[]>(
     (cells, cell, index) => {
-      cells[index] = cell ?? drawCell(drawer, grid, starts, cells, index as CharacterId);
+      cells[index] = cell ?? drawCell(drawer, grid, starts, cells, itemAt(ids, index));
       return cells;
     },
     [...fixed],
@@ -168,7 +169,7 @@ function placeAll(
  * for each character by id the body and emotions of its day state, then the
  * cells chosen by hand and the drawn ones, all in the `setup` stream.
  *
- * @param characters the cast's characters, by id (ids `0..n−1`).
+ * @param characters the participants, in increasing order of their persistent ids.
  * @param rng the rng state of the session, whose `setup` stream the scene seed fed.
  * @returns the characters ready for the first tick, the grid, the rng state and
  * the draw records, or why the scene cannot open.
@@ -194,7 +195,7 @@ export function openScene(
   const opened = characters.map((character) =>
     openCharacter(drawer, presets, character, opening.dayStates?.[character.id] ?? "rested"),
   );
-  const cells = placeAll(drawer, grid.value, opening.grid, fixed.value);
+  const cells = placeAll(drawer, grid.value, opening.grid, fixed.value, ids);
   const placed = opened.map((character, index) => ({ ...character, cell: itemAt(cells, index) }));
   const finished = drawer.finish();
   return ok({ characters: placed, grid: grid.value, rng: finished.rng, records: finished.records });

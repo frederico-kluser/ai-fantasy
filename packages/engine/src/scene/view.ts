@@ -71,6 +71,7 @@ export function turnInputOf(state: SceneState): TurnInput {
     player: playerSeat(state),
     turns: state.turns,
     facts: state.facts,
+    sliceStart: state.world.sliceStart,
     obligations: state.obligations,
   };
 }

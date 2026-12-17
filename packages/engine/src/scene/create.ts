@@ -8,13 +8,14 @@ import type { z } from "zod";
 import type { CharacterIdentity } from "../character/state.ts";
 import type { ScenePlace } from "../context/scene.ts";
 import { toBp } from "../domain/bp.ts";
-import { compareIds, type CharacterId } from "../domain/ids.ts";
+import { compareIds } from "../domain/ids.ts";
 import { err, ok, type Result } from "../domain/result.ts";
 import { generateCast } from "../generation/cast.ts";
 import type { CastError } from "../generation/errors.ts";
 import { openScene, type OpeningError } from "../generation/opening.ts";
 import { nextFactId } from "../memory/record.ts";
 import type { Presets } from "../presets/catalogs.ts";
+import type { DayStateId } from "../presets/day-states.ts";
 import type { PlacePreset } from "../presets/places.ts";
 import type { AssociationTagId } from "../presets/tags.ts";
 import { ASSOCIATION_TAG_IDS } from "../presets/tags.ts";
@@ -37,20 +38,25 @@ export type SceneError =
   | { readonly code: "INVALID_OPENING"; readonly error: OpeningError }
   | { readonly code: "INVALID_PLAYER"; readonly player: number };
 
-/** A created scene. */
-export interface SceneCreation {
+/** An opened scene at tick 0. */
+export interface InitialScene {
   readonly state: SceneState;
-  /** The setup with every default filled in: it goes into the session header. */
-  readonly setup: SceneSetup;
-  /** How each character is presented, by id: free text, out of the state and the hash. */
-  readonly identities: readonly CharacterIdentity[];
-  /** The draws of the cast and of the opening, in order. */
+  /** The draws that opened the scene, in order. */
   readonly draws: readonly DrawRecord[];
   /** The hash of the state of tick 0 (see `sceneHash`). */
   readonly hash: string;
 }
 
-function issuesOf(error: z.ZodError): SetupIssue[] {
+/** A created scene with a newly generated cast. */
+export interface SceneCreation extends InitialScene {
+  /** The setup with every default filled in: it goes into the session header. */
+  readonly setup: SceneSetup;
+  /** How each character is presented, by id: free text, out of the state and the hash. */
+  readonly identities: readonly CharacterIdentity[];
+}
+
+/** Converts schema problems into the engine's public setup error details. */
+export function issuesOf(error: z.ZodError): SetupIssue[] {
   return error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message }));
 }
 
@@ -83,7 +89,7 @@ function scenePlace(place: PlacePreset, natural: AssociationTagId | null): Scene
 /** The world and the state of tick 0 from an opened scene. */
 function initialState(
   presets: Presets,
-  setup: SceneSetup,
+  setup: Settings,
   opened: { readonly world: Omit<SceneWorld, "presets" | "privacy">; readonly rest: Rest },
 ): SceneState {
   const place = presetOf(presets.places, setup.place);
@@ -91,6 +97,7 @@ function initialState(
     world: { presets, privacy: toBp(place.privacy), ...opened.world },
     tick: 0,
     characters: [...opened.rest.characters].sort((a, b) => compareIds(a.id, b.id)),
+    offstage: opened.rest.offstage,
     facts: opened.rest.facts,
     obligations: [],
     bands: [],
@@ -105,7 +112,48 @@ function initialState(
   };
 }
 
-type Rest = Pick<SceneState, "characters" | "facts" | "rng">;
+type Rest = Pick<SceneState, "characters" | "facts" | "rng" | "offstage">;
+type Settings = Omit<SceneSetup, "cast" | "seeds">;
+
+interface OpenInitialInput {
+  readonly settings: Settings;
+  readonly cast: Rest;
+  readonly dayStates: readonly DayStateId[];
+  readonly continuity: Pick<SceneWorld, "castSeed" | "slice" | "sliceStart">;
+}
+
+/** Opens the next fictional moment with an assembled cast and fresh slice streams. */
+export function openInitialScene(
+  presets: Presets,
+  input: OpenInitialInput,
+): Result<InitialScene, SceneError> {
+  const { settings, cast, dayStates, continuity } = input;
+  const player = cast.characters.find(({ id }) => id === settings.player)?.id ?? null;
+  if (settings.player !== null && player === null) {
+    return err({ code: "INVALID_PLAYER", player: settings.player });
+  }
+  const place = presetOf(presets.places, settings.place);
+  const template = presetOf(presets.places, settings.grid ?? settings.place);
+  const opening = { grid: template.grid, dayStates, positions: settings.positions };
+  const opened = openScene(presets, cast.characters, opening, cast.rng);
+  if (!opened.ok) {
+    return err({ code: "INVALID_OPENING", error: opened.error });
+  }
+  const weather = presetOf(presets.weathers, settings.weather);
+  const world = {
+    scene: {
+      grid: opened.value.grid,
+      place: scenePlace(place, settings.naturalTag),
+      weather: { id: weather.id, temperature: weather.temperature, extraNoise: weather.extraNoise },
+      startMinute: settings.startMinute,
+    },
+    player,
+    ...continuity,
+  };
+  const rest = { ...cast, characters: opened.value.characters, rng: opened.value.rng };
+  const state = initialState(presets, settings, { world, rest });
+  return ok({ state, draws: opened.value.records, hash: sceneHash(state) });
+}
 
 /**
  * Creates a scene (overview §3.2): checks the setup, generates the cast
@@ -128,31 +176,17 @@ export function createScene(presets: Presets, raw: unknown): Result<SceneCreatio
   if (!generated.ok) {
     return err({ code: "INVALID_CAST", errors: generated.error });
   }
-  const { cast } = generated.value;
-  if (setup.player !== null && setup.player >= cast.characters.length) {
-    return err({ code: "INVALID_PLAYER", player: setup.player });
-  }
-  const place = presetOf(presets.places, setup.place);
-  const template = presetOf(presets.places, setup.grid ?? setup.place);
-  const opening = { grid: template.grid, dayStates: cast.dayStates, positions: setup.positions };
-  const opened = openScene(presets, cast.characters, opening, generated.value.rng);
+  const { cast, rng, records } = generated.value;
+  const { characters, facts, identities, dayStates } = cast;
+  const opened = openInitialScene(presets, {
+    settings: setup,
+    cast: { characters, facts, offstage: [], rng },
+    dayStates,
+    continuity: { castSeed: setup.seeds.castSeed, slice: 0, sliceStart: nextFactId(facts) },
+  });
   if (!opened.ok) {
-    return err({ code: "INVALID_OPENING", error: opened.error });
+    return opened;
   }
-  const weather = presetOf(presets.weathers, setup.weather);
-  const world = {
-    scene: {
-      grid: opened.value.grid,
-      place: scenePlace(place, setup.naturalTag),
-      weather: { id: weather.id, temperature: weather.temperature, extraNoise: weather.extraNoise },
-      startMinute: setup.startMinute,
-    },
-    // A player id below the cast size is a character id.
-    player: setup.player as CharacterId | null,
-    sliceStart: nextFactId(cast.facts),
-  };
-  const rest = { characters: opened.value.characters, facts: cast.facts, rng: opened.value.rng };
-  const state = initialState(presets, setup, { world, rest });
-  const draws = [...generated.value.records, ...opened.value.records];
-  return ok({ state, setup, identities: cast.identities, draws, hash: sceneHash(state) });
+  const draws = [...records, ...opened.value.draws];
+  return ok({ ...opened.value, setup, identities, draws });
 }

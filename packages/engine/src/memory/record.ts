@@ -22,6 +22,8 @@ import type { ActFact, Fact } from "./fact.ts";
 export interface RecordInput {
   /** The record so far, in increasing id order. */
   readonly facts: readonly Fact[];
+  /** The first id reserved for this slice, above even forgotten facts. */
+  readonly sliceStart?: FactId;
   /** The tick when the act was resolved. */
   readonly tick: number;
   readonly author: CharacterId;
@@ -70,10 +72,10 @@ export interface Recorded {
   readonly characters: readonly CharacterState[];
 }
 
-/** The id of the next fact: one above the highest, 0 for an empty record (simulation-model §12). */
-export function nextFactId(facts: readonly Fact[]): FactId {
-  const highest = facts.reduce((top, fact) => Math.max(top, fact.id), -1);
-  // One above an id (or 0) is again a safe integer ≥ 0.
+/** The id after the highest known fact, at or above this slice's first id. */
+export function nextFactId(facts: readonly Fact[], sliceStart: FactId = 0 as FactId): FactId {
+  const highest = facts.reduce((top, fact) => Math.max(top, fact.id), sliceStart - 1);
+  // One above an id, or the reserved first id, is again a safe integer ≥ 0.
   return (highest + 1) as FactId;
 }
 
@@ -220,7 +222,7 @@ function toldOrRefreshed(
 export function recordAct(input: RecordInput): Recorded {
   const fact: ActFact = {
     kind: "ACT",
-    id: nextFactId(input.facts),
+    id: nextFactId(input.facts, input.sliceStart),
     tick: input.tick,
     author: input.author,
     label: input.label,

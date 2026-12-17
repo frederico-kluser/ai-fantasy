@@ -4,8 +4,8 @@
  * `resolveAct` documents: validate and mark the interruption (5.1); who
  * perceives the act and how each `DIRECT` listener reads its tone (5.2); the
  * consequences, then the obligations (5.3); the fact, the copies and the
- * deferred history (5.4); the tendencies of the author (5.5, empty until
- * SOC-06); the destination of a movement (5.6).
+ * deferred history (5.4); the tendencies of the author (5.5);
+ * the destination of a movement (5.6).
  */
 import { appraiseAct, type Appraisal } from "../acts/appraisal.ts";
 import { actInterests } from "../acts/appraisal-context.ts";
@@ -112,6 +112,7 @@ function hear(drawer: Drawer, state: SceneState, act: SceneAct, now: TickContext
 function record(state: SceneState, act: SceneAct, hearing: Hearing, appraisal: Appraisal) {
   const recorded = recordAct({
     facts: state.facts,
+    sliceStart: state.world.sliceStart,
     tick: state.tick,
     author: act.author,
     label: act.label,
@@ -126,9 +127,11 @@ function record(state: SceneState, act: SceneAct, hearing: Hearing, appraisal: A
     state.world.presets.historyEvents,
   );
   const characters = updateTendencies({
+    state,
     characters: informed,
     author: act.author,
     label: act.label,
+    appraisal,
   });
   return { ...recorded, characters };
 }
@@ -155,7 +158,11 @@ function outcomeOf(drawer: Drawer, state: SceneState, act: SceneAct, now: TickCo
     label: act.label,
     perceived: hearing.perceived,
   });
-  return { hearing, appraisal, recorded, obligations: [...settled.pending, ...created] };
+  const due = created.map((obligation) => {
+    const reading = appraisal.realValences.find(({ id }) => id === obligation.debtor);
+    return reading === undefined ? obligation : { ...obligation, valence: reading.valence };
+  });
+  return { hearing, appraisal, recorded, obligations: [...settled.pending, ...due] };
 }
 
 /** The walkers with `walker` added or replaced, by id. */
