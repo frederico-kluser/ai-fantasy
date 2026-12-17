@@ -63,7 +63,8 @@ test("given a finished scene when recording ratings then the panel updates and t
       pending.resolve(undefined);
     });
   await expect(page.getByText("Avaliação salva.")).toBeVisible();
-  await page.getByLabel("Conjunto de fatias").selectOption({ label: "Rodada de avaliação" });
+  await page.getByText("Campanhas gravadas", { exact: true }).click();
+  await page.getByRole("checkbox", { name: "Rodada de avaliação" }).check();
   await expect(metrics.getByText("Soa natural").locator("..")).toContainText("5");
   await expect(metrics.getByText("Suspeitas na validação")).toHaveCount(0);
   await page.getByRole("link", { name: "Sessões" }).click();

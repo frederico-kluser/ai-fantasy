@@ -37,8 +37,9 @@ Chamadas de premissa entram no custo da fatia. Cada tentativa faturada conta uma
 quando a saída falha na validação. Um acerto de cache tem custo novo zero.
 
 O painel mostra separadamente fatos marcados pela rubrica e suspeitas detectadas na validação.
-Onde faltam notas ou amostras, a métrica fica em branco. O agregado soma as observações de
-todas as fatias selecionadas antes de calcular médias, proporções ou percentis.
+Onde faltam notas ou amostras, a métrica fica em branco. Em **Campanhas gravadas**, selecione
+as campanhas da rodada. O painel reúne as observações de todas as fatias selecionadas antes
+de calcular médias, proporções ou percentis.
 
 O botão de medição do motor chama `POST /api/evaluation/benchmark` no servidor local. A rota usa
 a mesma cena de oito personagens e a mesma medição de `npm run bench`, sem IA.

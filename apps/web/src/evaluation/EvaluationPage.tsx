@@ -1,11 +1,11 @@
-import { useEffect, useState, type JSX } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type JSX } from "react";
 
 import type { Result } from "@ai-fantasy/engine";
 
 import type { EngineAnswer } from "../engine/client.ts";
 import type { SceneRun } from "../scene/useSceneRun.ts";
 import { listCampaigns, type CampaignListing } from "../sessions/api.ts";
-import { archiveTelemetry, campaignTelemetry } from "./archive.ts";
+import { archiveTelemetry, groupTelemetry } from "./archive.ts";
 import { summarize, type SceneTelemetry } from "./metrics.ts";
 import { MetricsPanel } from "./MetricsPanel.tsx";
 import { awaitingRubric } from "./ratings.ts";
@@ -52,22 +52,22 @@ function useCampaigns(revision: number) {
   return catalog;
 }
 
-function useGroup(campaign: CampaignListing | undefined) {
+function useGroup(campaigns: readonly CampaignListing[]) {
   const [group, setGroup] = useState<{
-    readonly campaign: CampaignListing;
+    readonly campaigns: readonly CampaignListing[];
     readonly result: Result<SceneTelemetry[], string>;
   } | null>(null);
   useEffect(() => {
-    if (campaign === undefined) return;
+    if (campaigns.length === 0) return;
     let current = true;
-    void campaignTelemetry(campaign).then((result) => {
-      if (current) setGroup({ campaign, result });
+    void groupTelemetry(campaigns).then((result) => {
+      if (current) setGroup({ campaigns, result });
     });
     return () => {
       current = false;
     };
-  }, [campaign]);
-  return group?.campaign === campaign ? group?.result : undefined;
+  }, [campaigns]);
+  return group?.campaigns === campaigns ? group.result : undefined;
 }
 
 function sourceMetrics(
@@ -86,16 +86,21 @@ function Results({
 }): JSX.Element {
   const current = useCurrent(run);
   const catalog = useCampaigns(revision);
-  const [selected, setSelected] = useState("");
-  const campaigns = catalog?.ok === true ? catalog.value : [];
-  const campaign = campaigns.find(({ id }) => id === selected);
-  const group = useGroup(campaign);
-  const observations = campaign === undefined ? sourceMetrics(current) : group;
-  const visible = showTelemetry(run.scene, campaign);
+  const [selected, setSelected] = useState<readonly string[]>([]);
+  const chosen = useMemo(
+    () => (catalog?.ok === true ? catalog.value.filter(({ id }) => selected.includes(id)) : []),
+    [catalog, selected],
+  );
+  const group = useGroup(chosen);
+  const observations = chosen.length === 0 ? sourceMetrics(current) : group;
 
   return (
     <>
-      <ScopeSelect campaigns={campaigns} selected={selected} onSelect={setSelected} />
+      <ScopeSelect
+        campaigns={catalog?.ok === true ? catalog.value : []}
+        selected={selected}
+        onSelect={setSelected}
+      />
       {catalog?.ok === false ? (
         <p role="alert">
           Erro: {catalog.error.problems[0]?.message} — Solução: reabra a avaliação.
@@ -103,16 +108,16 @@ function Results({
       ) : null}
       <Aggregate
         observations={observations}
-        loading={campaign !== undefined && group === undefined}
-        showTechnical={visible}
+        loading={chosen.length > 0 && group === undefined}
+        showTechnical={showTelemetry(run.scene, chosen)}
       />
     </>
   );
 }
 
-function showTelemetry(scene: SceneRun["scene"], campaign: CampaignListing | undefined): boolean {
+function showTelemetry(scene: SceneRun["scene"], campaigns: readonly CampaignListing[]): boolean {
   if (scene === null || !awaitingRubric(scene)) return true;
-  return campaign !== undefined && campaign.id !== scene.location.campaign;
+  return campaigns.length > 0 && campaigns.every(({ id }) => id !== scene.location.campaign);
 }
 
 function Aggregate({
@@ -135,32 +140,44 @@ function Aggregate({
   );
 }
 
-function ScopeSelect({
-  campaigns,
-  selected,
-  onSelect,
-}: {
+interface ScopeProps {
   readonly campaigns: readonly CampaignListing[];
-  readonly selected: string;
-  readonly onSelect: (selection: string) => void;
-}): JSX.Element {
+  readonly selected: readonly string[];
+  readonly onSelect: (selection: readonly string[]) => void;
+}
+
+function ScopeSelect({ campaigns, selected, onSelect }: ScopeProps): JSX.Element | null {
+  if (campaigns.length === 0) return null;
+  const toggle = ({ currentTarget: { value, checked } }: ChangeEvent<HTMLInputElement>) => {
+    onSelect(checked ? [...selected, value] : selected.filter((choice) => choice !== value));
+  };
+  const selectAll = () => {
+    onSelect(campaigns.map(({ id }) => id));
+  };
+  const clear = () => {
+    onSelect([]);
+  };
   return (
-    <label className="field">
-      Conjunto de fatias
-      <select
-        value={selected}
-        onChange={(event) => {
-          onSelect(event.currentTarget.value);
-        }}
-      >
-        <option value="">Fatia atual</option>
+    <details>
+      <summary>Campanhas gravadas</summary>
+      <fieldset>
+        <legend>Conjunto de fatias</legend>
+        <div className="scene-controls">
+          <button type="button" onClick={selectAll}>
+            Selecionar todas
+          </button>
+          <button type="button" onClick={clear} disabled={selected.length === 0}>
+            Usar fatia atual
+          </button>
+        </div>
         {campaigns.map(({ id, title }) => (
-          <option key={id} value={id}>
+          <label className="lock" key={id}>
+            <input type="checkbox" value={id} checked={selected.includes(id)} onChange={toggle} />
             {title}
-          </option>
+          </label>
         ))}
-      </select>
-    </label>
+      </fieldset>
+    </details>
   );
 }
 

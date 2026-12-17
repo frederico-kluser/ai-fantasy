@@ -14,13 +14,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function ratedArchive(): string {
+function ratedArchive(natural = 5): string {
   const { seeds, cast, place, weather, startMinute } = aSetup();
   const { log } = valueOf(startSession(PRESETS, { seeds, cast, place, weather, startMinute }));
   const evaluation = {
     ...blankRatings(),
     scene: { interest: 4, consequences: 3 },
-    lines: [{ id: "act-0", natural: 5, human: 4, coherent: true, invented: false, comment: "" }],
+    lines: [{ id: "act-0", natural, human: 4, coherent: true, invented: false, comment: "" }],
   };
   return serializeSessionLog({ ...log, header: { ...log.header, presentation: { evaluation } } });
 }
@@ -34,12 +34,38 @@ it("given saved ratings when choosing their campaign then the aggregate includes
   vi.stubGlobal("fetch", fetch);
   const { result } = renderHook(() => useSceneRun(inProcessEngine()));
   render(<EvaluationPage run={result.current} />);
-  await screen.findByRole("option", { name: "Rodada" });
-
-  fireEvent.change(screen.getByLabelText("Conjunto de fatias"), { target: { value: "round" } });
+  fireEvent.click(await screen.findByText("Campanhas gravadas"));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Rodada" }));
 
   const metrics = await screen.findByRole("region", { name: "Métricas" });
   expect((await within(metrics).findByText("5", { exact: true })).tagName).toBe("DD");
+});
+
+it("given two saved campaigns when choosing the full set then the panel weighs both slices", async () => {
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(
+      Response.json({
+        campaigns: [
+          { id: "first", sliceIds: ["1"] },
+          { id: "second", sliceIds: ["1"] },
+        ],
+      }),
+    )
+    .mockResolvedValueOnce(Response.json({ formatVersion: 1, title: "Primeira cena" }))
+    .mockResolvedValueOnce(Response.json({ formatVersion: 1, title: "Segunda cena" }))
+    .mockResolvedValueOnce(new Response(ratedArchive(5)))
+    .mockResolvedValueOnce(new Response(ratedArchive(1)));
+  vi.stubGlobal("fetch", fetch);
+  const { result } = renderHook(() => useSceneRun(inProcessEngine()));
+  render(<EvaluationPage run={result.current} />);
+
+  fireEvent.click(await screen.findByText("Campanhas gravadas"));
+  fireEvent.click(screen.getByRole("button", { name: "Selecionar todas" }));
+
+  const region = await screen.findByRole("region", { name: "Métricas" });
+  expect(within(region).getByText("Soa natural").parentElement?.textContent).toBe("Soa natural3");
+  expect(within(region).getByText("Fatias").parentElement?.textContent).toBe("Fatias2");
 });
 
 it("given a local benchmark sample when measuring the engine then the panel shows its millisecond results", async () => {

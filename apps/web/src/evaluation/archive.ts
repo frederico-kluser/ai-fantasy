@@ -18,8 +18,7 @@ export function archiveTelemetry(text: string): Result<SceneTelemetry, string> {
   return ok(sceneTelemetry(parsed.value.entries, ratings ?? blankRatings()));
 }
 
-/** Reads each slice of the selected campaign before reporting an aggregate. */
-export async function campaignTelemetry(
+async function campaignTelemetry(
   campaign: CampaignListing,
 ): Promise<Result<SceneTelemetry[], string>> {
   const slices = await Promise.all(
@@ -37,4 +36,13 @@ export async function campaignTelemetry(
   );
   const failed = slices.find((slice) => !slice.ok);
   return failed ?? ok(slices.flatMap((slice) => (slice.ok ? [slice.value] : [])));
+}
+
+/** Reads the selected campaigns and reports an error if any of their slices cannot be read. */
+export async function groupTelemetry(
+  campaigns: readonly CampaignListing[],
+): Promise<Result<SceneTelemetry[], string>> {
+  const groups = await Promise.all(campaigns.map(campaignTelemetry));
+  const failed = groups.find((group) => !group.ok);
+  return failed ?? ok(groups.flatMap((group) => (group.ok ? group.value : [])));
 }
