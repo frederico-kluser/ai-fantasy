@@ -4,9 +4,11 @@
  * drops the generated view; a change to what a lock depends on unlocks it.
  */
 import { BP_MAX, CAST_MAX, type BondAxisId, type CellPos } from "@ai-fantasy/engine";
+import type { PremiseDraft } from "@ai-fantasy/ai";
 
 import type { CastView } from "../engine/protocol.ts";
 import { newCharacter, type BondForm, type CharacterForm, type PlaygroundState } from "./model.ts";
+import { prefillPlayground } from "./premise/prefill.ts";
 
 /** What can change in a character by hand (the lock has its own action). */
 export type CharacterChanges = Partial<Omit<CharacterForm, "locked">>;
@@ -21,6 +23,7 @@ export type SceneChanges = Partial<
 
 /** An action on the playground form. */
 export type PlaygroundAction =
+  | { readonly type: "loadPremise"; readonly draft: PremiseDraft }
   | { readonly type: "setSeeds"; readonly seeds: Partial<PlaygroundState["seeds"]> }
   | { readonly type: "setScene"; readonly changes: SceneChanges }
   | { readonly type: "addCharacter"; readonly archetype: CharacterForm["archetype"] }
@@ -155,6 +158,7 @@ function editBondAxis(
 }
 
 const HANDLERS: Handlers = {
+  loadPremise: (state, { draft }) => prefillPlayground(state, draft),
   setSeeds: (state, { seeds }) => {
     const next = { ...state.seeds, ...seeds };
     return next.castSeed === state.seeds.castSeed

@@ -189,6 +189,11 @@ Chaves e lotes fixados na AI-01 (`packages/ai/src/prompts/`):
 - Instruções em inglês (medido na AI-02, seção 8.1); as rubricas das opções são os nomes dos
   catálogos (pt-BR).
 
+A rota de premissa confere as respostas de cada lote antes de mapear a ficha. Ao ler `bond.ba`, o
+segundo personagem ocupa o lado A do arquétipo. `FIRST` e `SECOND` continuam se referindo à
+ordem das linhas do par para determinar quem fez cada acontecimento. Na ficha, todo campo abaixo
+de 7000 bp aparece entre as escolhas a revisar.
+
 ### 4.4 Confirmação (D-20)
 
 Se a confiança da leitura de `act` ou de `target` ficar abaixo de **7000 bp**, ou se `act` for
@@ -319,6 +324,9 @@ mesma leitura aparece como foi escrita. O worker compara a geração da sessão,
 aguardado antes de gravar a leitura ou aplicar o ato. A geração muda a cada troca de sessão.
 Somente o ato validado entra no passo e no hash.
 
+Ao começar uma cena pela ficha por premissa, as chamadas que montaram a ficha são registradas no
+passo 0. A premissa é texto de apresentação, disponível para a encenação ao longo da fatia.
+
 ## 7. Prompts versionados
 
 Prompts, conjuntos de perguntas e falas prontas vivem em `packages/ai/src/prompts/` com
@@ -332,7 +340,8 @@ o resultado no PR.
 - **Modo de teste do servidor** (`AI_MODE=fake`): o adaptador de decisões roda sobre um
   transporte falso (`apps/server/src/test-mode.ts`), sem chave e sem rede. Toda fala vira um
   cumprimento caloroso ao primeiro ouvinte, sobre amenidades; a fala que termina em `?` sai
-  duvidosa (5500 bp, com a etiqueta) e as outras, confiantes (9000 bp, direto ao motor).
+  duvidosa (5500 bp, com a etiqueta) e as outras, confiantes (9000 bp, direto ao motor). Para
+  premissas, o teste usa um interior social em noite de chuva com 6000 bp de confiança no clima.
 - **Gravações** de respostas reais (sem a chave e sem cabeçalhos) como fixtures de contrato, em
   `packages/ai/test/recordings/`: o teste de contrato passa cada resposta pelo adaptador e pela
   validação fechada.

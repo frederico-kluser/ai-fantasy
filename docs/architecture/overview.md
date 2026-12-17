@@ -329,6 +329,25 @@ conteúdo: `415`), um objeto sem campos a mais:
 - O log leva só o resultado (`READ` ou `MENU`) e o tipo da falha: nunca a fala, as respostas ou a
   chave.
 
+### 5.7 Playground por premissa
+
+`POST /api/som/premise` recebe `{ premise, characterLines, castSeed }` em JSON. A premissa e as
+linhas fornecidas precisam conter texto. Cada elenco admite até oito linhas e a seed pertence a
+`0..2^32 − 1`. O servidor consulta o SOM na ordem cena, personagens e pares, com os lotes da
+[integração de IA](<ai-integration.md>), seção 4.3.
+
+| Resposta | Quando |
+| --- | --- |
+| `200 { outcome: "DRAFT", draft, records }` | o SOM respondeu dentro do contrato. `draft` contém os presets de cena, o elenco e as escolhas a revisar. |
+| `200 { outcome: "MANUAL", message, records }` | algum lote falhou ou foi recusado. A ficha manual continua disponível. |
+| `400 INVALID_BODY` | o pedido não passou pela validação. |
+| `503 AI_KEY_MISSING` | a chave está ausente no modo OpenRouter. |
+
+A interface abre a ficha comum com a proposta e roda a checagem do motor antes de permitir começar.
+O usuário pode voltar e editar os campos. Ao começar, a premissa acompanha a apresentação da
+cena e as chamadas do SOM entram no registro do worker no passo 0, com o papel `systemOne`.
+A configuração que abre o estado do motor reúne apenas os presets e valores revisados.
+
 ## 6. Site (`apps/web`)
 
 | Tela | Conteúdo |

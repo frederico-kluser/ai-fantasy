@@ -9,6 +9,7 @@
  * "understood as" tag shows); any other line reads with confidence (0.9, 9000
  * bp: the act goes straight to the engine). The E2E uses both paths.
  */
+import { decisionCallSchema, type Question } from "@ai-fantasy/ai";
 import type { ApiKey, FetchLike } from "@ai-fantasy/ai/openrouter";
 import { z } from "zod";
 
@@ -21,6 +22,11 @@ export const TEST_MODE_KEY: ApiKey = { reveal: () => "test-mode-key" };
 const playerLineCall = z.object({
   state: z.object({ line: z.string() }),
   questions: z.object({ target: z.object({ criteria: z.record(z.string(), z.unknown()) }) }),
+});
+
+const premiseCall = z.object({
+  state: z.object({ premise: z.string() }),
+  questions: decisionCallSchema.shape.questions,
 });
 
 type Distribution = Readonly<Record<string, number>>;
@@ -62,21 +68,68 @@ function bodyOf(init: RequestInit): unknown {
   }
 }
 
+const PREMISE_CHOICES: Readonly<Record<string, string>> = {
+  place: "social_interior",
+  weather: "rain",
+  naturalTag: "NONE",
+  dayPhase: "EVENING",
+  characterCount: "2",
+  drive1: "NONE",
+  drive2: "NONE",
+  association: "NONE",
+  bond: "acquaintances",
+  event1: "NONE",
+  event2: "NONE",
+};
+
+function premiseAnswer(id: string, question: Question): unknown {
+  if (question.type === "noul") {
+    return { type: "noul", noul: 0 };
+  }
+  if (question.type === "score") {
+    return { type: "score", score: 0, probabilities: { "0": 1 } };
+  }
+  const field = id.split(".").at(-1) ?? id;
+  const preferred = PREMISE_CHOICES[field] ?? "";
+  const option = Object.hasOwn(question.criteria, preferred)
+    ? preferred
+    : (Object.keys(question.criteria)[0] ?? "");
+  if (id === "weather" && option === "rain" && Object.hasOwn(question.criteria, "clear")) {
+    return choice(option, { rain: 0.6, clear: 0.4 });
+  }
+  return choice(option);
+}
+
+function fakeAnswers(body: unknown): Readonly<Record<string, unknown>> | undefined {
+  const player = playerLineCall.safeParse(body);
+  if (player.success) {
+    return answers(player.data.state.line, firstListener(player.data.questions.target.criteria));
+  }
+  const premise = premiseCall.safeParse(body);
+  return premise.success
+    ? Object.fromEntries(
+        Object.entries(premise.data.questions).map(([id, question]) => [
+          id,
+          premiseAnswer(id, question),
+        ]),
+      )
+    : undefined;
+}
+
 /**
- * The fake decisions route of the test mode: answers a player-line call by the
- * rule above, and anything else with 400.
+ * The fake decisions route of the test mode: warm greetings and a rainy
+ * premise with low confidence in the weather.
  */
 export const testModeFetch: FetchLike = (_url, init) => {
-  const call = playerLineCall.safeParse(bodyOf(init));
-  if (!call.success) {
-    const error = { code: 400, message: "the test mode reads only player-line calls" };
+  const reply = fakeAnswers(bodyOf(init));
+  if (reply === undefined) {
+    const error = { code: 400, message: "unrecognized decision call in the test mode" };
     return Promise.resolve(Response.json({ error }, { status: 400 }));
   }
-  const { state, questions } = call.data;
   return Promise.resolve(
     Response.json({
       model: TEST_MODE_MODEL,
-      answers: answers(state.line, firstListener(questions.target.criteria)),
+      answers: reply,
       usage: { input_tokens: 0, output_tokens: 0, cost: 0 },
     }),
   );

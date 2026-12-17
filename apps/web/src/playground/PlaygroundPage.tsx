@@ -3,6 +3,7 @@
  * generated in the engine worker, and the review sheet of a setup the engine
  * accepted. Every text — names included — is rendered as text.
  */
+import type { PremiseRequest, PremiseResponse } from "@ai-fantasy/ai";
 import type { RngSeeds } from "@ai-fantasy/engine";
 import { useReducer, useState, type Dispatch, type JSX } from "react";
 
@@ -20,6 +21,8 @@ import {
   type PlaygroundState,
 } from "./model.ts";
 import { PositionFields } from "./PositionFields.tsx";
+import { prefillPlayground } from "./premise/prefill.ts";
+import { PremiseForm } from "./premise/PremiseForm.tsx";
 import { playgroundReducer, type PlaygroundAction } from "./reducer.ts";
 import { ReviewSheet, type SceneLaunch } from "./ReviewSheet.tsx";
 import { SceneFields, SeedFields } from "./SceneFields.tsx";
@@ -43,10 +46,14 @@ function startOf(seeds: RngSeeds | undefined): PlaygroundState {
 }
 
 /** Runs one engine request for the form: first what the form lacks, then the engine's answer. */
-function useEngineRun(state: PlaygroundState) {
+function useEngineRun() {
   const [problems, setProblems] = useState<readonly Problem[]>([]);
   const [busy, setBusy] = useState(false);
-  const run = async <T,>(ask: () => Promise<EngineAnswer<T>>, done: (value: T) => void) => {
+  const run = async <T,>(
+    state: PlaygroundState,
+    ask: () => Promise<EngineAnswer<T>>,
+    done: (value: T) => void,
+  ) => {
     const missing = formProblems(state);
     setProblems(missing);
     if (missing.length > 0) {
@@ -69,21 +76,23 @@ function useEngineActions(
   state: PlaygroundState,
   dispatch: Dispatch<PlaygroundAction>,
 ) {
-  const { problems, busy, run } = useEngineRun(state);
+  const { problems, busy, run } = useEngineRun();
   const [confirmed, setConfirmed] = useState<Confirmed | null>(null);
   const generate = (again: boolean) => {
     const attempt = again ? state.attempt + 1 : state.attempt;
     const input = castInputOf({ ...state, attempt });
     return run(
+      state,
       () => engine.generateCast(input, state.seeds),
       (view) => {
         dispatch({ type: "generated", view, attempt, revision: state.revision });
       },
     );
   };
-  const review = () => {
-    const setup = sceneSetupOf(state);
+  const review = (candidate = state) => {
+    const setup = sceneSetupOf(candidate);
     return run(
+      candidate,
       () => engine.checkSetup(setup),
       (value) => {
         setConfirmed({ setup, review: value });
@@ -132,17 +141,19 @@ function GenerateButton(props: {
   );
 }
 
-/** The playground page: the manual form, then the review sheet. */
-export function PlaygroundPage({ engine, seeds, launch }: Props): JSX.Element {
-  const [state, dispatch] = useReducer(playgroundReducer, seeds, startOf);
-  const actions = useEngineActions(engine, state, dispatch);
+interface ManualProps {
+  readonly state: PlaygroundState;
+  readonly dispatch: Dispatch<PlaygroundAction>;
+  readonly actions: ReturnType<typeof useEngineActions>;
+  readonly unavailable: boolean;
+}
+
+function ManualPlayground({ state, dispatch, actions, unavailable }: ManualProps): JSX.Element {
   const heading = useFocus<HTMLHeadingElement>(actions.confirmed, actions.cameBack);
-  if (actions.confirmed !== null) {
-    return <ReviewSheet {...actions.confirmed} onBack={actions.back} launch={launch} />;
-  }
   return (
     <form
       aria-labelledby="playground-heading"
+      inert={unavailable}
       onSubmit={(event) => {
         event.preventDefault();
         void actions.review();
@@ -168,5 +179,71 @@ export function PlaygroundPage({ engine, seeds, launch }: Props): JSX.Element {
         Revisar ficha
       </button>
     </form>
+  );
+}
+
+interface PremiseSelection {
+  readonly input: PremiseRequest;
+  readonly result: PremiseResponse;
+}
+
+function premiseReviewProps(selection: PremiseSelection | null) {
+  if (selection === null) {
+    return {};
+  }
+  const { input, result } = selection;
+  const flags = result.outcome === "DRAFT" ? result.draft.lowConfidence : [];
+  return { flags, options: { premise: input.premise, systemOneCalls: result.records } };
+}
+
+function usePremiseSelection(
+  state: PlaygroundState,
+  dispatch: Dispatch<PlaygroundAction>,
+  review: (candidate: PlaygroundState) => Promise<void>,
+) {
+  const [busy, setBusy] = useState(false);
+  const [selection, setSelection] = useState<PremiseSelection | null>(null);
+  const onRead = (input: PremiseRequest, result: PremiseResponse) => {
+    setSelection({ input, result });
+    if (result.outcome === "DRAFT") {
+      dispatch({ type: "loadPremise", draft: result.draft });
+      void review(prefillPlayground(state, result.draft));
+    }
+  };
+  return { selection, busy, setBusy, onRead };
+}
+
+/** Edits a playground by hand or starts it from the SOM's suggested presets. */
+export function PlaygroundPage({ engine, seeds, launch }: Props): JSX.Element {
+  const [state, dispatch] = useReducer(playgroundReducer, seeds, startOf);
+  const actions = useEngineActions(engine, state, dispatch);
+  const premise = usePremiseSelection(state, dispatch, actions.review);
+  if (actions.confirmed !== null) {
+    return (
+      <ReviewSheet
+        {...actions.confirmed}
+        {...premiseReviewProps(premise.selection)}
+        onBack={actions.back}
+        launch={launch}
+      />
+    );
+  }
+  return (
+    <>
+      <PremiseForm
+        castSeed={state.seeds.castSeed}
+        initial={premise.selection?.input}
+        busy={premise.busy}
+        unavailable={actions.busy}
+        onBusy={premise.setBusy}
+        onRead={premise.onRead}
+      />
+      <ManualPlayground
+        state={state}
+        dispatch={dispatch}
+        actions={actions}
+        unavailable={premise.busy}
+      />
+    </>
   );
 }

@@ -117,6 +117,7 @@ describe("engine entry point", () => {
       "campaignSchema",
       "canSee",
       "canonicalize",
+      "castInputSchema",
       "causeIntensities",
       "cellDistance",
       "cellIndex",

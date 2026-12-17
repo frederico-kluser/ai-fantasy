@@ -195,5 +195,6 @@ bases CoALA.
 
 | Tarefa | PR | Resultado |
 | --- | --- | --- |
-| SOC-06 | #50 | Tendências, cristalização e continuidade, incluindo personagens que saíram. O replay abre a segunda fatia pelo cabeçalho de continuidade. Regras do motor em `0.2.0` e ouro regravado. Benchmark Windows com 8 personagens: média 9,08 ms, p95 14,04 ms. |
+| SOC-06 | #50 | Tendências, cristalização e continuidade, incluindo personagens que saíram. O replay abre a segunda fatia pelo cabeçalho de continuidade. Regras do motor em `0.2.0` e ouro regravado. O benchmark com oito personagens teve média de 9,08 ms e p95 de 14,04 ms no Windows. |
 | WEB-02 | #51 | Cena da ficha com grade, transcrição e controles. A espera pelo jogador pausa o automático. O menu e as falas prontas funcionam sem chave. Oito fluxos Chromium passaram. |
+| AI-04 | #52 | O SOM sugere presets a partir da premissa e a pessoa revisa a ficha antes de começar. As chamadas são registradas no passo zero. O E2E passou da premissa à cena e o teste ao vivo retornou uma ficha de dois personagens em três chamadas. |
