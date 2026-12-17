@@ -1,3 +1,4 @@
+import { readyText, textRenderRequestSchema, type TextRenderRecord } from "@ai-fantasy/ai";
 import { toBp, toCharacterId } from "@ai-fantasy/engine";
 import { describe, expect, it } from "vitest";
 
@@ -5,7 +6,20 @@ import { aSetup, errorOf, inProcessEngine, valueOf } from "../../test/support.ts
 
 const ANA = valueOf(toCharacterId(0));
 const ABSENT = valueOf(toCharacterId(7));
+const BRUNO = valueOf(toCharacterId(1));
 const TAKE_TURN = { kind: "TAKE_TURN", characterId: ANA } as const;
+const GREETING = {
+  kind: "PLAYER_ACT",
+  act: {
+    act: "GREET",
+    tone: "WARM",
+    intensity: toBp(4000),
+    volume: "NORMAL",
+    targets: [BRUNO],
+    topic: { type: "PERSON", person: BRUNO },
+    isFalse: false,
+  },
+} as const;
 
 describe("scene in the engine worker", () => {
   it("given a confirmed setup when starting then the worker opens the same chosen cells", async () => {
@@ -64,5 +78,64 @@ describe("scene in the engine worker", () => {
       waiting.view.hash,
       true,
     ]);
+  });
+
+  it("given a speech act when the worker is waiting for its presentation then it resumes only after recording it", async () => {
+    const engine = inProcessEngine();
+    await engine.startScene(
+      aSetup({
+        positions: [
+          { x: 1, y: 1 },
+          { x: 2, y: 1 },
+        ],
+      }),
+    );
+    await engine.stepScene(TAKE_TURN);
+    const update = valueOf(await engine.stepScene(GREETING));
+    const staging = textRenderRequestSchema.parse(update.staging);
+    const presentation: TextRenderRecord = {
+      ...readyText(staging, "MISSING_KEY"),
+      kind: "TEXT_RENDER",
+      package: staging.package,
+      displayLatencyMs: 0,
+    };
+
+    const waiting = await engine.stepScene(TAKE_TURN);
+    const foreign = await engine.recordText("outra-sessao", presentation);
+    const recorded = await engine.recordText(staging.conversationId, presentation);
+    const resumed = await engine.stepScene(TAKE_TURN);
+
+    expect([waiting.ok, foreign.ok, recorded.ok, resumed.ok]).toStrictEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it("given a scene launched from a premise when staging its first act then it carries the premise and prior charges", async () => {
+    const engine = inProcessEngine();
+    valueOf(
+      await engine.startScene(
+        aSetup({
+          positions: [
+            { x: 1, y: 1 },
+            { x: 2, y: 1 },
+          ],
+        }),
+        {
+          premise: "Chove na taverna.",
+          systemOneCalls: [{ costUsd: 0.01 }, { costUsd: null }, { costUsd: 0.02 }],
+        },
+      ),
+    );
+    valueOf(await engine.stepScene(TAKE_TURN));
+
+    const update = valueOf(await engine.stepScene(GREETING));
+
+    expect(update.staging).toMatchObject({
+      spentUsd: 0.03,
+      package: { premise: "Chove na taverna." },
+    });
   });
 });

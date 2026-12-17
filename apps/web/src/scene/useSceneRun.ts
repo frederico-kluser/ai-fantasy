@@ -1,4 +1,5 @@
 /** The scene kept in the app across routes (overview §6.2). */
+import type { TextRenderRecord, TextRenderRequest } from "@ai-fantasy/ai";
 import type { EngineInput } from "@ai-fantasy/engine";
 import { useCallback, useRef, useState } from "react";
 
@@ -7,6 +8,7 @@ import type { Problem, SetupReview } from "../engine/protocol.ts";
 import type { SceneLaunchOptions } from "../engine/scene-launch-options.ts";
 import type { SceneStart, SceneUpdate, SceneView } from "../engine/scene-protocol.ts";
 import type { SceneSetup } from "../playground/setup.ts";
+import { stageLine } from "./staging/client.ts";
 import { nameReader, presentEvent, type TranscriptEntry } from "./transcript.ts";
 
 /** A scene's current projection and its accumulated presentation. */
@@ -15,12 +17,33 @@ export interface SceneData extends SceneStart {
   readonly premise?: string | undefined;
   readonly cast: SetupReview["characters"];
   readonly transcript: readonly TranscriptEntry[];
+  readonly budgetExceeded: boolean;
 }
 
-function updated(scene: SceneData, update: SceneUpdate): SceneData {
+function openedScene(
+  opening: SceneStart,
+  setup: SceneSetup,
+  cast: SceneData["cast"],
+  premise?: string,
+): SceneData {
+  return { ...opening, setup, premise, cast, transcript: [], budgetExceeded: false };
+}
+
+function updated(scene: SceneData, update: SceneUpdate, text: TextRenderRecord | null): SceneData {
   const nameOf = nameReader(scene.cast);
-  const entries = update.events.map((event) => presentEvent(event, nameOf));
-  return { ...scene, view: update.view, transcript: [...scene.transcript, ...entries] };
+  const entries = update.events.map((event) =>
+    presentEvent(
+      event,
+      nameOf,
+      event.kind === "ActResolved" && event.fact === text?.fact ? text.line : undefined,
+    ),
+  );
+  return {
+    ...scene,
+    view: update.view,
+    transcript: [...scene.transcript, ...entries],
+    budgetExceeded: scene.budgetExceeded || text?.budgetExceeded === true,
+  };
 }
 
 type RequestKind = "start" | "step";
@@ -39,7 +62,7 @@ function useSceneRequests() {
     async <T>(
       kind: RequestKind,
       request: () => Promise<EngineAnswer<T>>,
-      accept: (value: T) => void,
+      accept: (value: T) => void | Promise<void>,
     ) => {
       if (inFlight.current) {
         return null;
@@ -53,7 +76,7 @@ function useSceneRequests() {
           setFailure({ kind, problems: answer.error.problems });
           return null;
         }
-        accept(answer.value);
+        await accept(answer.value);
         return answer.value;
       } finally {
         inFlight.current = false;
@@ -65,10 +88,32 @@ function useSceneRequests() {
   return { ask, busy, failure };
 }
 
+function useStaging(engine: EngineClient) {
+  const [speaking, setSpeaking] = useState<string | null>(null);
+  const stage = useCallback(
+    async (request: TextRenderRequest | null | undefined) => {
+      if (request === null || request === undefined) {
+        return null;
+      }
+      setSpeaking(request.package.speaker.name);
+      try {
+        const text = await stageLine(request);
+        await engine.recordText(request.conversationId, text);
+        return text;
+      } finally {
+        setSpeaking(null);
+      }
+    },
+    [engine],
+  );
+  return { stage, speaking };
+}
+
 /** Opens and advances the scene through the worker, keeping its presentation on screen. */
 export function useSceneRun(engine: EngineClient) {
   const [scene, setScene] = useState<SceneData | null>(null);
   const { ask, busy, failure } = useSceneRequests();
+  const { stage, speaking } = useStaging(engine);
   const start = async (
     setup: SceneSetup,
     review: SetupReview,
@@ -78,13 +123,7 @@ export function useSceneRun(engine: EngineClient) {
       "start",
       () => engine.startScene(setup, options),
       (value) => {
-        setScene({
-          ...value,
-          setup,
-          premise: options?.premise,
-          cast: review.characters,
-          transcript: [],
-        });
+        setScene(openedScene(value, setup, review.characters, options?.premise));
       },
     );
     return opened !== null;
@@ -94,15 +133,16 @@ export function useSceneRun(engine: EngineClient) {
       const update = await ask(
         "step",
         () => engine.stepScene(input),
-        (value) => {
-          setScene((current) => (current === null ? null : updated(current, value)));
+        async (value) => {
+          const text = await stage(value.staging);
+          setScene((current) => (current === null ? null : updated(current, value, text)));
         },
       );
       return update?.view ?? null;
     },
-    [ask, engine],
+    [ask, engine, stage],
   );
-  return { scene, start, step, busy, failure };
+  return { scene, start, step, busy, failure, speaking };
 }
 
 /** The live scene and the requests that advance it. */

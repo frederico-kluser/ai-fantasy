@@ -1,18 +1,22 @@
 /**
- * The AI routes of the server (overview §5 and §5.5). The SOM route reads with
- * the decisions adapter over the OpenRouter gateway, with the key of the
- * configuration; without a key it refuses and calls nothing. In the test mode
- * (`AI_MODE=fake`) the same adapter runs over the fake transport of
- * `test-mode.ts`: no key, no network.
+ * The server AI routes (overview §5.5), with OpenRouter adapters that only run here.
+ * In test mode both adapters run over deterministic transports inside the process.
  */
-import { createDecisionsClient, type TransportOptions } from "@ai-fantasy/ai/openrouter";
+import type { TextModelSource } from "@ai-fantasy/ai";
+import {
+  createChatClient,
+  createDecisionsClient,
+  type TransportOptions,
+} from "@ai-fantasy/ai/openrouter";
 import { loadPresets, type Presets } from "@ai-fantasy/engine";
 import type { FastifyPluginAsync } from "fastify";
 
 import type { ServerConfig } from "./config.ts";
 import { somRoutes, type SystemOneSource } from "./routes/som.ts";
+import { textRoutes } from "./routes/text.ts";
 import type { ServerPlugin, ServerPluginOptions } from "./server.ts";
 import { TEST_MODE_KEY, TEST_MODE_MODEL, testModeFetch } from "./test-mode.ts";
+import { TEST_MODE_TEXT_MODEL, testModeTextFetch } from "./text-fake.ts";
 
 /** The I/O of the adapters: the real `fetch`, timers and clock by default; tests pass fakes. */
 export type AiIo = Pick<TransportOptions, "fetch" | "sleep" | "deadline" | "now">;
@@ -55,12 +59,37 @@ export function systemOneSource(config: ServerConfig, io: AiIo = {}): SystemOneS
     createDecisionsClient({ ...io, apiKey, model: config.systemOneModel, timeoutMs, onRecord });
 }
 
+/** The configured text adapter, or the deterministic test transport. */
+export function textModelSource(config: ServerConfig, io: AiIo = {}): TextModelSource {
+  const fake = config.aiMode === "fake";
+  const apiKey = fake ? TEST_MODE_KEY : config.aiApiKey;
+  if (apiKey === undefined) {
+    return () => undefined;
+  }
+  return (onRecord) =>
+    createChatClient({
+      ...io,
+      fetch: fake ? testModeTextFetch : io.fetch,
+      apiKey,
+      model: fake ? TEST_MODE_TEXT_MODEL : config.textModel,
+      temperature: config.textTemperature,
+      reasoningEffort: config.textReasoningEffort,
+      timeoutMs: config.aiTimeoutMs,
+      onRecord,
+    });
+}
+
 /** The AI routes, as a plugin of the extension point (overview §5.5). */
 export function aiRoutes(io: AiIo = {}): ServerPlugin {
   const plugin: FastifyPluginAsync<ServerPluginOptions> = async (app, { config }) => {
     await app.register(somRoutes, {
       systemOne: systemOneSource(config, io),
       presets: defaultPresets(),
+    });
+    await app.register(textRoutes, {
+      textModel: textModelSource(config, io),
+      cacheModel: config.aiMode === "fake" ? TEST_MODE_TEXT_MODEL : config.textModel,
+      ceilingUsd: config.aiBudgetUsdPerConversation,
     });
   };
   return plugin;

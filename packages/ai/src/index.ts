@@ -51,6 +51,8 @@ export {
   type PremiseInput,
 } from "./prompts/premise.ts";
 export { PROMPT_VERSION } from "./prompts/version.ts";
+export { TEXT_PROMPT_VERSION } from "./prompts/text.ts";
+export * from "./staging/index.ts";
 export {
   NOUL_YES_BP,
   probabilityToBp,

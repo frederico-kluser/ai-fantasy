@@ -18,6 +18,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { smokeText } from "./text.ts";
 
 import {
   readPlayerLine,
@@ -240,8 +241,17 @@ function setupOrExit(): Setup {
 }
 
 async function run(): Promise<void> {
-  const { values } = parseArgs({ options: { record: { type: "boolean", default: false } } });
+  const { values } = parseArgs({
+    options: {
+      record: { type: "boolean", default: false },
+      "text-only": { type: "boolean", default: false },
+    },
+  });
   const setup = setupOrExit();
+  if (values["text-only"]) {
+    console.log(await smokeText(setup.config, setup.presets));
+    return;
+  }
   const outcomes: Outcome[] = [];
   for (const [index, line] of LINES.entries()) {
     for (const language of ["en", "pt"] as const) {
@@ -253,6 +263,7 @@ async function run(): Promise<void> {
     writeRecordings(setup, outcomes);
     console.log("\nGravações em packages/ai/test/recordings/ (rode npx prettier --write nelas).");
   }
+  console.log(await smokeText(setup.config, setup.presets));
 }
 
 await run();

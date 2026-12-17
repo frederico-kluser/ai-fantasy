@@ -35,6 +35,23 @@ function StepProblems({ problems }: { readonly problems: readonly Problem[] }): 
   );
 }
 
+function SceneStatus({
+  scene,
+  run,
+}: {
+  readonly scene: SceneData;
+  readonly run: SceneRun;
+}): JSX.Element {
+  return (
+    <p className="scene-status" role="status">
+      {run.speaking === null ? statusOf(scene.view, run.busy) : `${run.speaking} vai falar…`}
+      {scene.budgetExceeded
+        ? " A conversa atingiu o teto de custo. As próximas falas serão prontas."
+        : null}
+    </p>
+  );
+}
+
 function LiveScene({
   scene,
   run,
@@ -53,9 +70,7 @@ function LiveScene({
         <p>Tempo simulado {elapsedAt(view.tick)}</p>
       </div>
       <SceneControls view={view} busy={run.busy} step={run.step} />
-      <p className="scene-status" role="status">
-        {statusOf(view, run.busy)}
-      </p>
+      <SceneStatus scene={scene} run={run} />
       {run.failure?.kind === "step" ? <StepProblems problems={run.failure.problems} /> : null}
       <div className="scene-columns">
         <SceneGrid grid={grid} characters={view.characters} nameOf={nameOf} />
