@@ -407,3 +407,40 @@ input[aria-invalid="true"] {
   color: var(--color-muted);
   font-style: italic;
 }
+
+.scene-position {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+  margin: 0 0 var(--space-m);
+  color: var(--color-muted);
+}
+
+.scene-tool {
+  margin-block: var(--space-m);
+}
+
+.scene-tool details {
+  margin-block: var(--space-s);
+}
+
+.scene-table-scroll {
+  overflow-x: auto;
+}
+
+.inspector-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-s);
+}
+
+.inspector-values div {
+  padding: var(--space-xs) var(--space-s);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+
+.inspector-values dd {
+  margin: 0;
+  font-family: var(--font-mono);
+}

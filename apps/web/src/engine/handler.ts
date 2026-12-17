@@ -67,20 +67,39 @@ function failure(id: number | null, error: EngineFailure): EngineResponse {
   return { v: PROTOCOL_VERSION, id, ok: false, error };
 }
 
-function answer(presets: Presets, request: EngineRequest, scene: SceneRunner): EngineResponse {
+type SceneRequest = Extract<EngineRequest, { kind: "manageScene" | "startScene" | "stepScene" }>;
+
+function isSceneRequest(request: EngineRequest): request is SceneRequest {
+  return (
+    request.kind === "manageScene" || request.kind === "startScene" || request.kind === "stepScene"
+  );
+}
+
+function sceneAnswer(request: SceneRequest, scene: SceneRunner): EngineResponse {
   const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
+  if (request.kind === "manageScene") {
+    const managed = scene.manage(request.command);
+    return managed.ok
+      ? { ...base, kind: request.kind, managed: managed.value }
+      : failure(request.id, managed.error);
+  }
   if (request.kind === "startScene") {
     const opened = scene.start(request.setup);
     return opened.ok
       ? { ...base, kind: request.kind, opened: opened.value }
       : failure(request.id, opened.error);
   }
-  if (request.kind === "stepScene") {
-    const advanced = scene.step(request.input);
-    return advanced.ok
-      ? { ...base, kind: request.kind, update: advanced.value }
-      : failure(request.id, advanced.error);
+  const advanced = scene.step(request.input);
+  return advanced.ok
+    ? { ...base, kind: request.kind, update: advanced.value }
+    : failure(request.id, advanced.error);
+}
+
+function answer(presets: Presets, request: EngineRequest, scene: SceneRunner): EngineResponse {
+  if (isSceneRequest(request)) {
+    return sceneAnswer(request, scene);
   }
+  const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
   if (request.kind === "generateCast") {
     const generated = generateCast(presets, request.input, request.seeds);
     return generated.ok

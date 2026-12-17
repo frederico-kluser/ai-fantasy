@@ -74,7 +74,10 @@ function recreate(presets: Presets, header: SessionHeader): Result<Session, Repl
  * Replays the next entry of an already opened recording and checks its hash.
  * The source log remains with the caller, so playback can advance without rebuilding the prefix.
  */
-export function replayRecordedStep(session: Session, entry: StepEntry): Result<Session, ReplayError> {
+export function replayRecordedStep(
+  session: Session,
+  entry: StepEntry,
+): Result<Session, ReplayError> {
   const stepped = step(session.state, entry.input);
   if (!stepped.ok) {
     return err({ code: "STEP_REJECTED", step: entry.step, error: stepped.error });

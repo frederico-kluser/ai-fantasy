@@ -31,15 +31,19 @@ function rows<Key extends string>(
 }
 
 function layersOf(presets: Presets, character: CharacterState): InspectedCharacter["layers"] {
+  const traits = presets.traits.map(({ id, positivePole }) => ({ id, name: positivePole }));
   return [
     { name: "Corpo", values: rows(presets.bodyNeeds, character.body) },
     { name: "Emoções", values: rows(presets.emotions, character.emotions) },
-    { name: "Vontades", values: presets.drives.map(({ id, name }) => ({
-      label: name,
-      value: highestDeficit(character.drives, id),
-    })) },
-    { name: "Traços", values: rows(presets.traits, character.traits) },
-    { name: "Tendências", values: rows(presets.traits, character.tendencies) },
+    {
+      name: "Vontades",
+      values: presets.drives.map(({ id, name }) => ({
+        label: name,
+        value: highestDeficit(character.drives, id),
+      })),
+    },
+    { name: "Traços", values: rows(traits, character.traits) },
+    { name: "Tendências", values: rows(traits, character.tendencies) },
     { name: "Aptidões", values: rows(presets.aptitudes, character.aptitudes) },
   ];
 }
@@ -49,19 +53,21 @@ function perceptionsOf(
   present: Session["state"]["characters"],
 ): InspectedCharacter["perceptions"] {
   const trust = effectiveTrait(character.traits, character.tendencies, "trustInOthers");
-  return present.filter(({ id }) => id !== character.id).map(({ id }) => {
-    const preview = perceptionPreview(bondToward(character.bonds, id), trust);
-    const p = perceptionToward(character.perceptions, id, preview);
-    return {
-      target: id,
-      values: [
-        { label: "Ameaça", value: p.perceivedThreat },
-        { label: "Hostilidade", value: p.perceivedHostility },
-        { label: "Interesse", value: p.perceivedInterest },
-        { label: "Sinceridade", value: p.perceivedSincerity },
-      ],
-    };
-  });
+  return present
+    .filter(({ id }) => id !== character.id)
+    .map(({ id }) => {
+      const preview = perceptionPreview(bondToward(character.bonds, id), trust);
+      const p = perceptionToward(character.perceptions, id, preview);
+      return {
+        target: id,
+        values: [
+          { label: "Ameaça", value: p.perceivedThreat },
+          { label: "Hostilidade", value: p.perceivedHostility },
+          { label: "Interesse", value: p.perceivedInterest },
+          { label: "Sinceridade", value: p.perceivedSincerity },
+        ],
+      };
+    });
 }
 
 function peopleOf(state: Session["state"]): InspectedCharacter[] {
@@ -85,8 +91,20 @@ function peopleOf(state: Session["state"]): InspectedCharacter[] {
 const displayableCall = z.object({
   kind: z.string().optional(),
   outcome: z.string().optional(),
+  readingId: z.json().optional(),
+  line: z.json().optional(),
+  response: z
+    .object({
+      outcome: z.string().optional(),
+      reading: z.json().optional(),
+      message: z.string().optional(),
+    })
+    .optional(),
   reading: z.json().optional(),
   correction: z.json().optional(),
+  mode: z.string().optional(),
+  act: z.json().optional(),
+  fact: z.int().optional(),
   package: z.json().optional(),
   reason: z.json().optional(),
 });
@@ -100,16 +118,8 @@ function callsOf(log: SessionLog, step: number): Inspection["calls"] {
     if (!parsed.success || Object.keys(parsed.data).length === 0) {
       return [];
     }
-    const { kind, outcome, reading, correction, package: staging, reason } = parsed.data;
-    const data = {
-      ...(kind === undefined ? {} : { kind }),
-      ...(outcome === undefined ? {} : { outcome }),
-      ...(reading === undefined ? {} : { reading }),
-      ...(correction === undefined ? {} : { correction }),
-      ...(staging === undefined ? {} : { pacote: staging }),
-      ...(reason === undefined ? {} : { reason }),
-    };
-    return [{ role: entry.role, step: entry.step, data }];
+    const data = z.json().safeParse(parsed.data);
+    return data.success ? [{ role: entry.role, step: entry.step, data: data.data }] : [];
   });
 }
 

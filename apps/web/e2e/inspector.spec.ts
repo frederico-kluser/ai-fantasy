@@ -13,7 +13,9 @@ test("given a forced turn draw when advancing then the inspector shows the force
 
   await page.getByRole("button", { name: "Forçar sorteio e avançar" }).click();
 
-  const draw = page.getByRole("table", { name: "Sorteios do passo" }).getByRole("row", { name: /TURN_ACTOR/ });
+  const draw = page
+    .getByRole("table", { name: "Sorteios do passo" })
+    .getByRole("row", { name: /TURN_ACTOR/ });
   await expect(draw).toContainText("Forçado");
   await expect(page.getByRole("list", { name: "Transcrição" })).toContainText("Bruno");
 });

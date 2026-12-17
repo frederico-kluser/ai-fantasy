@@ -25,6 +25,7 @@ import {
   type SetupReview,
 } from "./protocol.ts";
 import type { SceneStart, SceneUpdate } from "./scene-protocol.ts";
+import type { SceneCommand, SceneResult } from "./session-protocol.ts";
 
 /** What the client needs of a worker: posting and listening (a `Worker` fits). */
 export interface EnginePort {
@@ -46,6 +47,8 @@ export interface EngineClient {
   startScene(setup: SceneSetup): Promise<EngineAnswer<SceneStart>>;
   /** Advances the open session by one engine decision. */
   stepScene(input: EngineInput | null): Promise<EngineAnswer<SceneUpdate>>;
+  /** Inspects, persists or replays a session in the worker. */
+  manageScene(command: SceneCommand): Promise<EngineAnswer<SceneResult>>;
 }
 
 type Settle = (response: EngineResponse) => void;
@@ -129,6 +132,10 @@ export function createEngineClient(port: EnginePort): EngineClient {
     stepScene: async (input) =>
       valueOf(await ask({ kind: "stepScene", input }), (response) =>
         "update" in response ? response.update : undefined,
+      ),
+    manageScene: async (command) =>
+      valueOf(await ask({ kind: "manageScene", command }), (response) =>
+        "managed" in response ? response.managed : undefined,
       ),
   };
 }

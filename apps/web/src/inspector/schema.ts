@@ -12,11 +12,13 @@ const person = z.strictObject({
   leave: z.int(),
   stay: z.int(),
   layers: z.array(group),
-  bonds: z.array(z.strictObject({
-    target: count,
-    labels: z.array(z.string()),
-    values: z.array(row),
-  })),
+  bonds: z.array(
+    z.strictObject({
+      target: count,
+      labels: z.array(z.string()),
+      values: z.array(row),
+    }),
+  ),
   perceptions: z.array(z.strictObject({ target: count, values: z.array(row) })),
 });
 
@@ -26,11 +28,13 @@ export const inspectionSchema = z.strictObject({
   nextDraw: count,
   draws: z.array(drawRecordSchema),
   characters: z.array(person),
-  calls: z.array(z.strictObject({
-    role: z.enum(AI_ROLES),
-    step: count,
-    data: z.json(),
-  })),
+  calls: z.array(
+    z.strictObject({
+      role: z.enum(AI_ROLES),
+      step: count,
+      data: z.json(),
+    }),
+  ),
 });
 
 /** The view read on demand by the inspector. */

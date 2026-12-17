@@ -77,7 +77,7 @@ export const sceneCommandSchema = z.discriminatedUnion("kind", [
   }),
   z.strictObject({ kind: z.literal("next") }),
   z.strictObject({ kind: z.literal("seek"), step: count }),
-  z.strictObject({ kind: z.literal("fork"), step: count }),
+  z.strictObject({ kind: z.literal("fork"), step: count, display: scenePresentationSchema }),
   z.strictObject({
     kind: z.literal("continue"),
     gap: timeGapSchema,
@@ -101,7 +101,11 @@ export type CheckedSceneCommand = z.output<typeof sceneCommandSchema>;
 /** Message values of the session worker. */
 export const sceneResultSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("inspection"), inspection: inspectionSchema }),
-  z.strictObject({ kind: z.literal("archived"), text: z.string(), campaign: carriedCampaignSchema.nullable() }),
+  z.strictObject({
+    kind: z.literal("archived"),
+    text: z.string(),
+    campaign: carriedCampaignSchema.nullable(),
+  }),
   z.strictObject({ kind: z.literal("opened"), scene: managedSceneSchema }),
 ]);
 

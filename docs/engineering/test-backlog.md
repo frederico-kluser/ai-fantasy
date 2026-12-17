@@ -83,11 +83,15 @@
 
 ### Automatizar depois
 
-_(a preencher pela tarefa)_
+- **B** given a recorded world from different presets when loading then the old scene stays active.
+- **B** given a campaign with a saved continuation when choosing a second continuation then both files survive.
+- **B** given a draw that cannot yield the requested outcome then the inspector keeps the natural draw.
+- **C** given a group selected across a 72-hour gap then the continued cast keeps the grouped relationship.
 
 ### Verificar à mão
 
-_(a preencher pela tarefa)_
+- Abrir no navegador uma gravação com leituras do SOM e encenação, conferir as chamadas no
+  inspetor e baixar a transcrição em Markdown.
 
 ## AI-02 — SOM via OpenRouter e fala livre do jogador
 

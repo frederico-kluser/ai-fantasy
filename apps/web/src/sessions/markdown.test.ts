@@ -9,6 +9,8 @@ describe("transcript export", () => {
       { id: "act-2", step: 2, tick: 1, speaker: "Bruno", fala: "Certo.", gesto: "Sorri." },
     ]);
 
-    expect(markdown).toBe("# Transcrição\n\n## Ana · 00:00\n\nOlá.\n\n*Assente.*\n\n## Bruno · 00:05\n\nCerto.\n\n*Sorri.*\n");
+    expect(markdown).toBe(
+      "# Transcrição\n\n## Ana · 00:00\n\nOlá.\n\n*Assente.*\n\n## Bruno · 00:05\n\nCerto.\n\n*Sorri.*\n",
+    );
   });
 });

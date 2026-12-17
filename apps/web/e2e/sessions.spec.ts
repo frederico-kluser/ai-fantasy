@@ -12,6 +12,7 @@ test("given a saved slice when replaying after reload then the final hash matche
   await page.getByText("Passo 2", { exact: true }).waitFor();
   const hash = await page.getByLabel("Hash do estado").textContent();
   await page.getByRole("link", { name: "Sessões" }).click();
+  await page.getByLabel("Nome da campanha").fill("Campanha de replay");
 
   await page.getByRole("button", { name: "Salvar fatia atual" }).click();
   await expect(page.getByRole("button", { name: "Reproduzir fatia 1" })).toBeVisible();
@@ -24,14 +25,20 @@ test("given a saved slice when replaying after reload then the final hash matche
   await expect(page.getByLabel("Hash do estado")).toHaveText(hash ?? "");
   await page.getByRole("button", { name: "Ramificar deste passo" }).click();
   await page.getByRole("link", { name: "Sessões" }).click();
-  await expect(page.getByRole("list", { name: "Fatias gravadas" }).getByRole("listitem")).toHaveCount(2);
+  const campaign = page.getByRole("region", { name: "Campanha de replay" });
+  await expect(
+    campaign.getByRole("list", { name: "Fatias gravadas" }).getByRole("listitem"),
+  ).toHaveCount(2);
 });
 
 test("given a finished slice when continuing after 72 hours then the cast is back in a new slice", async ({
   page,
 }) => {
   await prepareTwoPeople(page);
-  await page.getByRole("group", { name: "Personagem 1" }).getByLabel("Estado do dia").selectOption("hungry");
+  await page
+    .getByRole("group", { name: "Personagem 1" })
+    .getByLabel("Estado do dia")
+    .selectOption("hungry");
   await page.getByLabel("Posição de Ana").selectOption("7,10");
   await page.getByLabel("Posição de Bruno").selectOption("8,10");
   await startReviewedScene(page);

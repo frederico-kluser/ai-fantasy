@@ -10,7 +10,11 @@ import { z } from "zod";
 
 import { nameReader, presentEvent, type TranscriptEntry } from "../scene/transcript.ts";
 import { presentationEventSchema } from "./scene-protocol.ts";
-import { scenePresentationSchema, type ScenePresentation, type SceneSetting } from "./session-protocol.ts";
+import {
+  scenePresentationSchema,
+  type ScenePresentation,
+  type SceneSetting,
+} from "./session-protocol.ts";
 
 const legacyCast = z.object({
   characters: z.array(z.object({ identity: z.object({ name: z.string() }) })).max(CAST_MAX),
@@ -28,9 +32,13 @@ export function settingOf(header: SessionHeader): SceneSetting {
   const continuing = continuingSetup(header);
   if (continuing !== null) {
     const { slice, sceneSeed, campaign } = continuing;
-    return { ...slice, grid: slice.grid ?? slice.place, seeds: { castSeed: campaign.castSeed, sceneSeed } };
+    const { place, grid, naturalTag, weather, startMinute, player } = slice;
+    const seeds = { castSeed: campaign.castSeed, sceneSeed };
+    return { seeds, place, grid: grid ?? place, naturalTag, weather, startMinute, player };
   }
-  const { seeds, place, grid, naturalTag, weather, startMinute, player } = sceneSetupSchema.parse(header.setup);
+  const { seeds, place, grid, naturalTag, weather, startMinute, player } = sceneSetupSchema.parse(
+    header.setup,
+  );
   return { seeds, place, grid: grid ?? place, naturalTag, weather, startMinute, player };
 }
 
@@ -50,16 +58,22 @@ const textRender = z.object({
 });
 
 function rendersThrough(log: SessionLog, step: number) {
-  return new Map(log.entries.flatMap((entry) => {
-    if (entry.kind !== "ai" || entry.role !== "textModel" || entry.step > step) {
-      return [];
-    }
-    const render = textRender.safeParse(entry.call);
-    return render.success ? [[`act-${String(render.data.fact)}`, render.data.line] as const] : [];
-  }));
+  return new Map<string, z.infer<typeof textRender>["line"]>(
+    log.entries.flatMap((entry) => {
+      if (entry.kind !== "ai" || entry.role !== "textModel" || entry.step > step) {
+        return [];
+      }
+      const render = textRender.safeParse(entry.call);
+      return render.success ? [[`act-${String(render.data.fact)}`, render.data.line] as const] : [];
+    }),
+  );
 }
 
-function linesThrough(log: SessionLog, step: number, cast: ScenePresentation["cast"]): TranscriptEntry[] {
+function linesThrough(
+  log: SessionLog,
+  step: number,
+  cast: ScenePresentation["cast"],
+): TranscriptEntry[] {
   const nameOf = nameReader(cast);
   const rendered = rendersThrough(log, step);
   return log.entries.flatMap((entry): TranscriptEntry[] => {
@@ -79,7 +93,9 @@ function linesThrough(log: SessionLog, step: number, cast: ScenePresentation["ca
 export function presentationAt(log: SessionLog, step: number): ScenePresentation {
   const stored = scenePresentationSchema.safeParse(log.header.presentation).data;
   const cast = stored?.cast ?? namesFromHeader(log.header);
-  const saved = new Map(stored?.transcript.filter((line) => line.step <= step).map((line) => [line.id, line]));
+  const saved = new Map(
+    stored?.transcript.filter((line) => line.step <= step).map((line) => [line.id, line]),
+  );
   const transcript = linesThrough(log, step, cast).map((line) => saved.get(line.id) ?? line);
   return { formatVersion: 1, cast, premise: stored?.premise, transcript };
 }
