@@ -146,7 +146,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 | ID e arquivo | Entrega e prompt neste documento | Frente | Dependências diretas | Estado |
 | --- | --- | --- | --- | --- |
 | [SIM-01](<docs/planning/prompts/SIM-01.md>) | [Fixar o contrato da simulação social](#sim-01) | Base | — | ✅ contrato concluído no PR #60 |
-| [CEN-01](<docs/planning/prompts/CEN-01.md>) | [Especificar os oito pares de cenários](#cen-01) | Base | SIM-01 | Oito fichas preparadas · aguarda SIM-01 |
+| [CEN-01](<docs/planning/prompts/CEN-01.md>) | [Especificar os oito pares de cenários](#cen-01) | Base | SIM-01 | ✅ oito pares preparados no PR #62 |
 | [OBS-01](<docs/planning/prompts/OBS-01.md>) | [Explicar atos, ausências e circulação de fatos](#obs-01) | Medição | SIM-01 | Planejada |
 | [DEC-01](<docs/planning/prompts/DEC-01.md>) | [Unificar a avaliação remota em Decision 2](#dec-01) | Decisão | SIM-01 | Planejada |
 | [PAR-01](<docs/planning/prompts/PAR-01.md>) | [Distribuir pares e consolidar resultados em ordem estável](#par-01) | Medição | CEN-01, OBS-01 | Planejada |

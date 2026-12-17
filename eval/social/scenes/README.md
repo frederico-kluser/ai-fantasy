@@ -1,6 +1,8 @@
 # Preparação dos cenários autônomos
 
-O [catálogo de pares](<pairs.json>) contém as oito famílias do [contrato](<../../../docs/engineering/social-simulation.md>) e a condição controlada de cada comparação. Cada entrada indica uma cena de origem, o que congelar, o fator que muda, o caso de fronteira e o desfecho que pode surgir. Os campos descritivos são insumos para materialização por CEN-01. Aberturas e verificações de alcance ainda aguardam o executor e o CI remoto.
+O [catálogo de pares](<pairs.json>) contém as oito famílias do [contrato](<../../../docs/engineering/social-simulation.md>) e os controles de comparação. O manifesto [`openings.json`](<openings.json>) contém as alterações executáveis de abertura. `materializeSocialPairs` lê as cenas históricas, substitui a configuração relevante e prepara as duas variantes. O resultado usa apenas NPCs e mantém as sementes iguais em cada par.
+
+S03, S04 e S07 usam exposição espacial como condição inicial. Uma revelação, uma oferta de turno ou uma confirmação precisa ocorrer para medir o efeito exato da pista. Registre essas ocorrências no executor. Até lá, o relatório descreve efeito de posição e disponibilidade de informação.
 
 | Par | Cenário | Diferença entre A e B |
 | --- | --- | --- |
@@ -19,7 +21,7 @@ O [catálogo de pares](<pairs.json>) contém as oito famílias do [contrato](<..
 2. Derive os dois estados da mesma base, inclusive posições válidas e projeção de fatos. Fixe ID, elenco, sementes e janela. Produza um diff de configuração que mostre o único fator de cada par e enumere os efeitos derivados. Quando faltar um recurso do motor para construir a variante, registre a lacuna.
 3. Para o caso de fronteira, posicione a avaliação imediatamente antes da decisão sensível, com pré-condições verificáveis. Para o ensaio espontâneo, deixe a regra do NPC decidir a sequência. Colete todos os pares. Inclua no denominador ausência do evento de interesse e a parte que não completou a janela.
 4. Conserve A/B, retomadas, paráfrases e sementes da mesma história na mesma partição. As oito histórias aqui formam uma base de cenários, sem tamanho efetivo para aprovar dispensa de consultas.
-5. Integre o contrato SIM-01 e use o [prompt CEN-01](<../../../docs/planning/prompts/CEN-01.md>) para transformar a preparação em pares executáveis. As cenas originárias, o ouro existente e a camada de avaliação do produto têm seus próprios formatos.
+5. Use o [prompt CEN-01](<../../../docs/planning/prompts/CEN-01.md>) ao revisar mudanças nas aberturas ou novos controles. Os arquivos de cena de origem e o ouro continuam sendo a referência histórica.
 
 ## Sementes e observação
 
