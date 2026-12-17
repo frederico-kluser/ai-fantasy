@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+
 import { describe, expect, it } from "vitest";
 
 import { valueOf } from "../../test/support/cast.ts";
@@ -16,9 +18,7 @@ function observedTurn() {
 function traceChoice() {
   const { observed } = observedTurn();
   const choice = observed.trace.choice;
-  if (choice === null) {
-    throw new Error("fixture must have an automatic act choice");
-  }
+  assert(choice !== null, "fixture must have an automatic act choice");
   return { observed, choice };
 }
 

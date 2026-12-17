@@ -178,11 +178,15 @@ export function repetitions(scene: DecisionScene, label: ActLabel): number {
  * see the module comment). An integer; it is no state and is not limited.
  */
 export function scoreCandidate(scene: DecisionScene, candidate: Candidate): number {
-  return Object.values(explainUtility(scene, candidate)).reduce((total, term) => total + term, 0);
+  const { drives, emotion, trait, target, association, repeated, obligation } = explainUtility(
+    scene,
+    candidate,
+  );
+  return drives + emotion + trait + target + association + repeated + obligation;
 }
 
 /** Additive integer factors in one admissible candidate's utility. */
-export interface UtilityTerms {
+export type UtilityTerms = {
   readonly drives: number;
   readonly emotion: number;
   readonly trait: number;
@@ -190,7 +194,7 @@ export interface UtilityTerms {
   readonly association: number;
   readonly repeated: number;
   readonly obligation: number;
-}
+};
 
 /** Decomposes the exact score using the same references as candidate ranking. */
 export function explainUtility(scene: DecisionScene, candidate: Candidate): UtilityTerms {
