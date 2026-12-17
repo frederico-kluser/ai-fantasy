@@ -81,7 +81,7 @@ export function buildSocialEvaluation(options: SocialEvaluationOptions) {
     }
     return reply.send(result);
   });
-  return { app, ledger: budget.snapshot };
+  return { app, ledger: () => budget.snapshot() };
 }
 
 /** Starts the bridge on a random loopback port in the evaluation executor. */
