@@ -156,7 +156,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 | [MAT-01](<docs/planning/prompts/MAT-01.md>) | [Calcular alternativas sociais com regras inteiras](#mat-01) | Motor | OBS-02 | ✅ fórmula observacional no PR #69 |
 | [MAT-02](<docs/planning/prompts/MAT-02.md>) | [Calibrar quando uma regra basta](#mat-02) | Decisão | MAT-01, DEC-03 | Planejada |
 | [INT-01](<docs/planning/prompts/INT-01.md>) | [Manter intenções e mudar de estratégia](#int-01) | Social | MAT-01 | Planejada |
-| [MEM-01](<docs/planning/prompts/MEM-01.md>) | [Limitar o conhecimento ao que cada NPC percebeu](#mem-01) | Social | OBS-02 | Planejada |
+| [MEM-01](<docs/planning/prompts/MEM-01.md>) | [Limitar o conhecimento ao que cada NPC percebeu](#mem-01) | Social | OBS-02 | ✅ [comparação de memória](<docs/evaluation/2026-12-17-social-memory.md>) · PR #70 |
 | [MEM-02](<docs/planning/prompts/MEM-02.md>) | [Distinguir dúvida, engano, mentira e retratação](#mem-02) | Social | MEM-01 | Planejada |
 | [DIA-01](<docs/planning/prompts/DIA-01.md>) | [Reduzir ecos sem perder avisos úteis](#dia-01) | Social | INT-01, MEM-01 | Planejada |
 | [GRP-01](<docs/planning/prompts/GRP-01.md>) | [Modelar a oportunidade de falar e o silêncio](#grp-01) | Social | OBS-02 | Planejada |

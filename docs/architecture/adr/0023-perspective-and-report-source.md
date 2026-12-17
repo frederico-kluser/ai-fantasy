@@ -6,7 +6,7 @@
 
 ## Contexto
 
-A referência simbólica identificou 258 omissões em 981 relatos sobre um fato. Também foi
+A referência simbólica identificou 1.083 omissões em 5.498 relatos sobre um fato. Também foi
 possível reproduzir uma exposição de ofensores a partir de uma cópia parcial. São dois
 efeitos diferentes da consulta ao registro. O primeiro ocorre quando o fato conhecido sai
 da seleção de 12. O segundo abre detalhes que o autor jamais teve.
