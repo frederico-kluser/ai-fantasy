@@ -70,7 +70,7 @@ function failure(id: number | null, error: EngineFailure): EngineResponse {
 function answer(presets: Presets, request: EngineRequest, scene: SceneRunner): EngineResponse {
   const base = { v: PROTOCOL_VERSION, id: request.id, ok: true } as const;
   if (request.kind === "startScene") {
-    const opened = scene.start(request.setup);
+    const opened = scene.start(request.setup, request.options);
     return opened.ok
       ? { ...base, kind: request.kind, opened: opened.value }
       : failure(request.id, opened.error);

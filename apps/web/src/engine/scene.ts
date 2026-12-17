@@ -22,6 +22,7 @@ import {
   type SceneSetup,
 } from "../playground/setup.ts";
 import type { EngineFailure, Problem } from "./protocol.ts";
+import { recordSetupCalls, type SceneLaunchOptions } from "./scene-launch-options.ts";
 import type { SceneStart, SceneUpdate } from "./scene-protocol.ts";
 import { presentationEvents, sceneViewOf } from "./scene-view.ts";
 
@@ -71,7 +72,7 @@ export class SceneRunner {
   }
 
   /** Starts a new session from an accepted playground setup. */
-  start(raw: unknown): Result<SceneStart, EngineFailure> {
+  start(raw: unknown, options?: SceneLaunchOptions): Result<SceneStart, EngineFailure> {
     const setup = readSceneSetup(raw);
     if (!setup.ok) {
       return err(setupFailure(setup.error));
@@ -80,7 +81,7 @@ export class SceneRunner {
     if (!opened.ok) {
       return err(sceneFailure(opened.error));
     }
-    const session = opened.value;
+    const session = recordSetupCalls(opened.value, options);
     const problems = setupProblems(setup.value, session.state.characters.length);
     if (problems.length > 0) {
       return err(setupFailure(problems));

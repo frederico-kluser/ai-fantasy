@@ -16,6 +16,7 @@ import {
 } from "@ai-fantasy/engine";
 import { z } from "zod";
 
+import { sceneLaunchOptionsSchema } from "./scene-launch-options.ts";
 import { sceneStartSchema, sceneUpdateSchema } from "./scene-protocol.ts";
 
 /** Version of the protocol: a request of another version is refused. */
@@ -43,7 +44,13 @@ export const engineRequestSchema = z.discriminatedUnion("kind", [
     seeds: seedsSchema,
   }),
   z.strictObject({ v: version, id: requestId, kind: z.literal("checkSetup"), setup: z.unknown() }),
-  z.strictObject({ v: version, id: requestId, kind: z.literal("startScene"), setup: z.unknown() }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    kind: z.literal("startScene"),
+    setup: z.unknown(),
+    options: sceneLaunchOptionsSchema.optional(),
+  }),
   z.strictObject({
     v: version,
     id: requestId,

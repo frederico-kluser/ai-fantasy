@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 
 import type { EngineAnswer, EngineClient } from "../engine/client.ts";
 import type { Problem, SetupReview } from "../engine/protocol.ts";
+import type { SceneLaunchOptions } from "../engine/scene-launch-options.ts";
 import type { SceneStart, SceneUpdate, SceneView } from "../engine/scene-protocol.ts";
 import type { SceneSetup } from "../playground/setup.ts";
 import { nameReader, presentEvent, type TranscriptEntry } from "./transcript.ts";
@@ -11,6 +12,7 @@ import { nameReader, presentEvent, type TranscriptEntry } from "./transcript.ts"
 /** A scene's current projection and its accumulated presentation. */
 export interface SceneData extends SceneStart {
   readonly setup: SceneSetup;
+  readonly premise?: string | undefined;
   readonly cast: SetupReview["characters"];
   readonly transcript: readonly TranscriptEntry[];
 }
@@ -67,12 +69,22 @@ function useSceneRequests() {
 export function useSceneRun(engine: EngineClient) {
   const [scene, setScene] = useState<SceneData | null>(null);
   const { ask, busy, failure } = useSceneRequests();
-  const start = async (setup: SceneSetup, review: SetupReview): Promise<boolean> => {
+  const start = async (
+    setup: SceneSetup,
+    review: SetupReview,
+    options?: SceneLaunchOptions,
+  ): Promise<boolean> => {
     const opened = await ask(
       "start",
-      () => engine.startScene(setup),
+      () => engine.startScene(setup, options),
       (value) => {
-        setScene({ ...value, setup, cast: review.characters, transcript: [] });
+        setScene({
+          ...value,
+          setup,
+          premise: options?.premise,
+          cast: review.characters,
+          transcript: [],
+        });
       },
     );
     return opened !== null;
