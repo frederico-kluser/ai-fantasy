@@ -39,6 +39,18 @@ function evaluatedAnswer(q: Question, answer: JsonValue) {
   return refusal.success || validateAnswers({ probe: q }, neutralAnswers({ probe: answer })).ok;
 }
 
+const receipt = z.object({
+  model: z.string().optional(),
+  provider: z.string().optional(),
+  usage: envelope.shape.usage.optional(),
+});
+
+/** Reads available receipt fields even when the answers fail validation. */
+export function observedReceipt(payload: unknown) {
+  const parsed = receipt.safeParse(payload);
+  return parsed.success ? parsed.data : undefined;
+}
+
 /** Checks each question, allowing explicit refusals and missing distributions. */
 export function parseEvaluationReply(payload: unknown, expected: z.output<typeof questions>) {
   const checked = envelope.safeParse(payload);

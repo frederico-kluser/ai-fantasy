@@ -30,18 +30,26 @@ export function evaluationBudget(limits: EvaluationLimits) {
   let spentMicros = 0;
   let inFlight = false;
   let uncertain = false;
+  let stopped = false;
 
   return {
     reserve() {
-      if (inFlight || uncertain || calls >= limits.maxCalls || spentMicros + reserve > bound) {
+      if (
+        inFlight ||
+        uncertain ||
+        stopped ||
+        calls >= limits.maxCalls ||
+        spentMicros + reserve > bound
+      ) {
         return false;
       }
       calls += 1;
       inFlight = true;
       return true;
     },
-    settle(cost: number | undefined) {
+    settle(cost: number | undefined, stop = false) {
       uncertain = cost === undefined;
+      stopped = stop;
       spentMicros += Math.ceil((cost ?? 0) * scale);
       inFlight = false;
     },

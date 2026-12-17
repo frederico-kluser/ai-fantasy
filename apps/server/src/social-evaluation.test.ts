@@ -92,7 +92,7 @@ describe("pinned social evaluation", () => {
     const first = await send();
     const second = await send();
     await app.close();
-    expect([first.statusCode, second.statusCode, ledger().uncertain]).toEqual([502, 402, true]);
+    expect([first.statusCode, second.statusCode, ledger().spentUsd]).toEqual([502, 402, 0.001]);
   });
 
   it("given an explicit refusal when processing a typed answer then the refusal is preserved", async () => {

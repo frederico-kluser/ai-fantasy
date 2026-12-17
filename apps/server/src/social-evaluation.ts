@@ -1,7 +1,8 @@
 /** Opt-in loopback bridge for offline test design and manual remote evaluation. */
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 import rateLimit from "@fastify/rate-limit";
+import type { JsonValue } from "@ai-fantasy/ai";
 import {
   decisionsBody,
   DECISIONS_URL,
@@ -13,6 +14,7 @@ import Fastify from "fastify";
 import { evaluationBudget, type EvaluationLimits } from "./social-evaluation-budget.ts";
 import {
   evaluationRequest,
+  observedReceipt,
   parseEvaluationReply,
   type EvaluationRequest,
 } from "./social-evaluation-schema.ts";
@@ -21,6 +23,22 @@ export interface SocialEvaluationOptions {
   readonly transport: TransportOptions;
   readonly accessToken: string;
   readonly limits: EvaluationLimits;
+  readonly publicCatalog?: JsonValue;
+  readonly onAttempt?: (attempt: EvaluationAttempt) => void;
+}
+
+/** Redacted accounting record for an actual upstream request. */
+export interface EvaluationAttempt {
+  readonly requestHash: string;
+  readonly model: string;
+  readonly resolved: string | null;
+  readonly provider: string | null;
+  readonly status: number | null;
+  readonly latencyMs: number;
+  readonly costUsd: number | null;
+  readonly inputTokens: number | null;
+  readonly outputTokens: number | null;
+  readonly reason: string | null;
 }
 
 /** A dedicated route. It is not registered by the site's server. */
@@ -40,7 +58,21 @@ async function callEvaluation(body: EvaluationRequest, transport: TransportOptio
   const { model, questions, state, session_id: sessionId } = body;
   const payload = decisionsBody({ questions, state, sessionId }, model);
   const exchange = await postJson(DECISIONS_URL, payload, transport);
-  return exchange.failure === null ? parseEvaluationReply(exchange.body, questions) : null;
+  const result = exchange.failure === null ? parseEvaluationReply(exchange.body, questions) : null;
+  const metadata = observedReceipt(exchange.body);
+  const attempt: EvaluationAttempt = {
+    requestHash: createHash("sha256").update(JSON.stringify(payload)).digest("hex"),
+    model,
+    resolved: metadata?.model ?? null,
+    provider: metadata?.provider ?? null,
+    status: exchange.status,
+    latencyMs: exchange.latencyMs,
+    costUsd: metadata?.usage?.cost ?? null,
+    inputTokens: metadata?.usage?.input_tokens ?? null,
+    outputTokens: metadata?.usage?.output_tokens ?? null,
+    reason: result === null ? (exchange.failure?.kind ?? "INVALID_RESPONSE") : null,
+  };
+  return { result, attempt };
 }
 
 function requireAccessToken(token: string) {
@@ -49,11 +81,17 @@ function requireAccessToken(token: string) {
   }
 }
 
+function errorBody(message: string) {
+  return { error: { message } };
+}
+
 /** Creates an isolated server with fixed upstream, no browser routes and an in-memory ledger. */
 export async function buildSocialEvaluation(options: SocialEvaluationOptions) {
   requireAccessToken(options.accessToken);
   const app = Fastify({ logger: false, bodyLimit: MAX_BODY_BYTES });
   await app.register(rateLimit, { global: true, max: 60, timeWindow: 60_000 });
+  const catalog = options.publicCatalog;
+  if (catalog !== undefined) app.get("/models", () => catalog);
   const budget = evaluationBudget(options.limits);
   const transport = {
     ...options.transport,
@@ -65,25 +103,20 @@ export async function buildSocialEvaluation(options: SocialEvaluationOptions) {
       !isAuthorized(req.headers.authorization, options.accessToken) ||
       req.headers.origin !== undefined
     ) {
-      return reply.code(403).send({ error: { message: "Evaluation access denied." } });
+      return reply.code(403).send(errorBody("Evaluation access denied."));
     }
     const body = evaluationRequest.safeParse(req.body);
     if (!body.success) {
-      return reply.code(400).send({ error: { message: "Invalid decision evaluation request." } });
+      return reply.code(400).send(errorBody("Invalid decision evaluation request."));
     }
     if (!budget.reserve()) {
-      return reply
-        .code(402)
-        .send({ error: { message: "Evaluation budget or call limit reached." } });
+      return reply.code(402).send(errorBody("Evaluation budget or call limit reached."));
     }
-    const result = await callEvaluation(body.data, transport);
-    budget.settle(result?.usage.cost);
+    const { result, attempt } = await callEvaluation(body.data, transport);
+    budget.settle(attempt.costUsd ?? undefined, result === null);
+    options.onAttempt?.(attempt);
     if (result === null) {
-      return reply.code(502).send({
-        error: {
-          message: "Decision result unavailable or revision outside the evaluation profile.",
-        },
-      });
+      return reply.code(502).send(errorBody("Decision result unavailable."));
     }
     return reply.send(result);
   });

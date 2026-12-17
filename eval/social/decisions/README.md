@@ -47,3 +47,9 @@ O piloto verifica o contrato e a leitura de casos simples. A estimativa de quali
 ## Operação futura
 
 Siga a sequência do anexo B no executor remoto quando houver a ponte para a Decisions API v1. A configuração depende de um teto externo reservado no orçamento global. A saída esperada é um relatório de desenvolvimento com resposta por pergunta, recusas, mudanças entre repetições e custo informado ou desconhecido. O replay simbólico permanece verificável pelas próprias regras do motor.
+
+### Coleta remota
+
+O workflow manual [Social simulation](<../../../.github/workflows/social-simulation.yml>) aceita os lotes de decisões, com a edição do Prompt Builder fixada em `d2ed388e9ae9c5eae5742297395851027409b5a0`. O executor oferece o catálogo público de um único modelo na mesma ponte. A CLI recebe uma credencial efêmera e roda validação estrita, prévia com teto e coleta somente se a estimativa couber. Uma função de custo do servidor reserva US$ 0,01 por tentativa, contabiliza o valor informado e suspende a coleta em caso de resposta inválida. O teto inicial é de US$ 0,125 por lote.
+
+Os artefatos guardam a prévia, as respostas tipadas, os custos, o provedor e a revisão retornada por tentativa. O arquivo de reserva fica fechado para o protocolo de MAT-03. O ambiente do workflow fornece a chave ao processo servidor. Uma nova tentativa de uma rodada exige conciliar a cobrança registrada.
