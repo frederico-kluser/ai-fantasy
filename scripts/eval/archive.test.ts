@@ -3,16 +3,22 @@ import assert from "node:assert/strict";
 import { loadPresets, parseSessionLog, replay, sceneHash } from "@ai-fantasy/engine";
 import { expect, it } from "vitest";
 
+import { LOCAL_HOST, testApp } from "../../apps/server/test/support.ts";
 import { saveEvaluation } from "./archive.ts";
 import type { LocalRequest } from "./local.ts";
 import { runScene, valueOf } from "./run.ts";
 import { readScenes } from "./scenes.ts";
 
 it("given the scripted reunion when saving then both slices use the local campaign format and preserve the cast and premise", async () => {
-  const saved: [string, string, string][] = [];
-  const send: LocalRequest = (route, { type, body }) => {
-    saved.push([route, type, body]);
-    return Promise.resolve({ status: 204, body: "" });
+  const { app } = testApp();
+  const send: LocalRequest = async (route, { method, type, body }) => {
+    const response = await app.inject({
+      method,
+      url: route,
+      headers: { host: LOCAL_HOST, "content-type": type },
+      payload: body,
+    });
+    return { status: response.statusCode, body: response.body };
   };
   const scene = readScenes().find(({ id }) => id === "05-tres-dias-fora");
   assert(scene);
@@ -21,14 +27,16 @@ it("given the scripted reunion when saving then both slices use the local campai
 
   await saveEvaluation(send, scene, "reencontro-teste", slices);
 
-  const campaign = "/api/sessions/campaigns/reencontro-teste";
-  expect(saved.map(([route, type]) => [route, type])).toEqual([
-    [campaign, "application/json"],
-    [`${campaign}/slices/1`, "application/x-ndjson"],
-    [`${campaign}/slices/2`, "application/x-ndjson"],
-  ]);
-  const text = saved[2]?.[2] ?? "";
-  const log = valueOf(parseSessionLog(text), "JSONL salvo");
+  const headers = { host: LOCAL_HOST };
+  const listing = await app.inject({ url: "/api/sessions/campaigns", headers });
+  expect(listing.json<unknown>()).toEqual({
+    campaigns: [{ id: "reencontro-teste", sliceIds: ["1", "2"] }],
+  });
+  const read = await app.inject({
+    url: "/api/sessions/campaigns/reencontro-teste/slices/2",
+    headers,
+  });
+  const log = valueOf(parseSessionLog(read.body), "JSONL salvo");
   const resumed = valueOf(replay(presets, log), "replay da gravação");
   const second = slices[1];
   assert(second);

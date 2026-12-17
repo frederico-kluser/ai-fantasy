@@ -16,6 +16,21 @@ motor. Depois de uma mudança intencional nas regras, regrave com `npm run eval:
 e revise as diferenças. A regra de versionamento do motor está na
 [estratégia de testes](<../docs/engineering/testing-strategy.md#6-ouro-transcrições-simbólicas>).
 
+## Gravar com IA real
+
+Configure `OPENROUTER_API_KEY` no ambiente ou no `.env` da raiz. Execute
+`npm run eval:live -- 05-tres-dias-fora` para gravar o reencontro. Passe todos os ids desejados
+para gravar um conjunto, ou execute `npm run eval:live` para percorrer os vinte roteiros em ordem.
+
+O comando inicia um servidor em `127.0.0.1` numa porta própria com `AI_MODE=openrouter` e grava
+cada cena em `data/campaigns/`, com um JSONL por fatia. As gravações aparecem em **Sessões**
+ao abrir o site com `npm start`. O registro conserva a leitura do SOM e distingue as aplicações
+diretas, confirmadas, corrigidas e de menu. A leitura segue quando preserva o ato do roteiro e
+passa pela validação do motor, mesmo que a intensidade seja diferente. As encenações guardam a
+fala, o gesto, a latência e as tentativas cobradas.
+
+A rodada com avaliação humana segue a [rubrica](<../docs/engineering/evaluation.md#3-rubrica-por-fala>).
+
 ## Roteiros
 
 | Cenário | Cena | Mecânica observável |

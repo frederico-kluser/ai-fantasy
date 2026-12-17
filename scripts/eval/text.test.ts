@@ -7,12 +7,13 @@ import { expect, it, onTestFinished } from "vitest";
 import { aiRoutes } from "../../apps/server/src/ai.ts";
 import { loadConfig } from "../../apps/server/src/config.ts";
 import { buildApp } from "../../apps/server/src/server.ts";
+import { playerLineAppliedSchema } from "../../apps/web/src/engine/player-line-log.ts";
 import type { LocalRequest } from "./local.ts";
-import { runScene, scriptedRead, valueOf } from "./run.ts";
+import { liveDialogue } from "./player.ts";
+import { runScene, valueOf } from "./run.ts";
 import { readScenes } from "./scenes.ts";
-import { textStage } from "./text.ts";
 
-it("given a golden act when staged through the fake text route then its presentation is recorded and the motor hash matches the golden", async () => {
+it("given the evaluation runner with both fake routes when playing then it records the corrections and staging against the same engine result", async () => {
   const config = valueOf(loadConfig({ AI_MODE: "fake" }, process.cwd()), "servidor falso");
   const app = buildApp({
     config,
@@ -30,14 +31,13 @@ it("given a golden act when staged through the fake text route then its presenta
     return { status: response.statusCode, body: response.body };
   };
   const presets = valueOf(loadPresets(), "catálogos");
-  const scene = readScenes().find(({ id }) => id === "01-convite-no-balcao");
+  const scene = readScenes().find(({ id }) => id === "03-ultima-moeda");
   assert(scene);
 
   const [fake] = await runScene(presets, scene);
-  const [staged] = await runScene(presets, scene, (config, opening) => ({
-    read: scriptedRead,
-    render: textStage(config, opening, { send, now: () => 0 }),
-  }));
+  const [staged] = await runScene(presets, scene, (config, opening) =>
+    liveDialogue(config, opening, { send, now: () => 0 }),
+  );
   assert(fake && staged);
   const event = fake.events.find((entry) => entry.kind === "RenderRequested");
   assert(event);
@@ -53,5 +53,11 @@ it("given a golden act when staged through the fake text route then its presenta
     package: { premise: scene.premise },
     displayLatencyMs: 0,
   });
+  const applications = staged.session.log.entries
+    .filter((entry) => entry.kind === "ai")
+    .filter((entry) => entry.role === "systemOne")
+    .map((entry) => playerLineAppliedSchema.safeParse(entry.call).data)
+    .filter((applied) => applied !== undefined);
+  expect(applications.map(({ mode }) => mode)).toEqual(["CORRECTED", "CORRECTED"]);
   expect(sceneHash(staged.session.state)).toBe(sceneHash(fake.session.state));
 });
