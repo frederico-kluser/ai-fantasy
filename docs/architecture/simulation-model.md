@@ -1,6 +1,6 @@
 # Modelo de simulação — Hermeneutic Core
 
-> **Especificação v1.12 — 2026-12-13.** As **regras** deste documento são contrato do motor. Os
+> **Especificação v1.13 — 2026-12-17.** As **regras** deste documento são contrato do motor. Os
 > **números** (taxas, limiares, pesos) são valores iniciais e calibráveis: mudar um número exige
 > teste atualizado e nota no PR, não decisão nova. Mudar uma regra exige ADR. Produto em
 > [`docs/product.md`](<../product.md>); atos, tabelas de efeito e vieses em
@@ -20,7 +20,8 @@
 > (SOC-02); a v1.9 fixou o contador de tentativa da stream `generation` (CORE-05); a v1.10 fixou
 > a composição das consequências e o que a avaliação passa à gravação (SOC-03); a v1.11 fixou os
 > detalhes da decisão e dos turnos (SOC-04); a v1.12 fixou os detalhes do passo, as obrigações de
-> quem sai, o hash por passo e o registro, o replay e a ramificação da sessão (SOC-05).
+> quem sai, o hash por passo e o registro, o replay e a ramificação da sessão (SOC-05); a
+> v1.13 fechou os detalhes da personalidade e da continuidade (SOC-06).
 
 ## 1. Princípios
 
@@ -1026,6 +1027,12 @@ Em cada **ponto de decisão** (fim de um ato ou de um tick de silêncio), na ord
 Só sinais fortes levam a tendência a 6000 (com 9 atos seguidos); sinais leves param em 5000 e
 não cristalizam.
 
+Quando mais de uma linha sinaliza o mesmo traço, somam-se os sinais e limita-se a soma à
+escala do traço antes de atualizar a tendência. O contador avalia a tendência depois dessa
+atualização em todo ato do personagem, inclusive quando o ato não sinaliza o traço. As fatias
+são numeradas a partir de 0 e contadas uma vez cada. A cristalização usa a tendência no fim da
+fatia, antes do decaimento pelo intervalo.
+
 ## 14. Entre uma fatia e outra
 
 O usuário escolhe o intervalo até a próxima fatia: um número inteiro de horas
@@ -1039,7 +1046,7 @@ intervalo juntos. `endSlice` não sorteia nada.
 - **Corpo:** é refeito por `createSlice` com o estado do dia da nova cena (padrão `rested`;
   [presets](<presets.md>), seção 9), sorteado no stream `setup` da seed da nova cena.
 
-**Por dia**, com `days = hours / 24` (nada se `hours < 24`), aplicando cada regra `days` vezes,
+**Por dia**, com `days = div(hours, 24)` (nada se `hours < 24`), aplicando cada regra `days` vezes,
 uma a uma, em inteiros:
 
 - **Saudade:** para cada par que não passou o intervalo junto, se `closeness` ou `affection`
@@ -1048,6 +1055,25 @@ uma a uma, em inteiros:
 - **Memória:** a fidelidade de cada memória marcante faz `−mulBp(fidelidade, 100 − memory / 200)`
   por dia (de 1% a 0,5% ao dia, conforme a aptidão `memory`).
 - **Tendências:** `−mulBp(tend, 1000)` por dia. Os contadores de cristalização continuam.
+
+Um par passou o intervalo junto se os dois ids aparecerem em um mesmo grupo. Grupos sobrepostos
+valem pelos pares que contêm. A saudade preserva o sentido do laço e limita o déficit a 10000.
+Na memória, `memory / 200` usa divisão inteira. Uma cópia marcante guarda seu pico de fidelidade
+para o próximo reconto.
+
+A campanha conserva os personagens presentes, os que saíram e os que ficaram fora da fatia.
+O estado de quem sai fica congelado durante os ticks seguintes. Cada personagem conserva suas
+50 cópias mais importantes, empatadas a favor do id de fato mais recente. Conservam-se os fatos
+da história gerada, os fatos das cópias retidas e suas referências anteriores. As fatias gravadas
+guardam o registro completo de seus atos. A campanha mantém o próximo id de fato mesmo que o
+último fato tenha saído da memória.
+
+`createSlice` aceita escolher os participantes pelos ids persistentes, com todos por padrão.
+As posições e os estados do dia são indexados pelo id. A criação reinicia o relógio, os sorteios,
+as obrigações, a percepção e os contadores da fatia. O estado do dia pode ajustar os valores de
+abertura conforme a seção 9 de [presets](<presets.md>). O assunto imediato e a vontade de agir
+leem o último ato da fatia atual. As memórias anteriores continuam disponíveis como fatos
+conhecidos pelo personagem.
 
 ## 15. Aleatoriedade, replay e forçar caminho
 

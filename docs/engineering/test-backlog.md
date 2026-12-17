@@ -57,11 +57,15 @@
 
 ### Automatizar depois
 
-_(a preencher pela tarefa)_
+- Dado um reconto falso de segredo alheio, conferir a soma limitada dos dois sinais de honestidade.
+- Dada uma tendência que cai abaixo de 6000 por um ato, conferir que o contador recomeça.
+- Dado um intervalo com grupos sobrepostos, conferir a saudade de um par que não aparece junto.
+- Dado um fato retido que cita outro fato, conferir a referência após descartar outras cópias.
+- Dadas duas fatias com participantes disjuntos, conferir o estado dos ausentes ao reunir o elenco.
 
 ### Verificar à mão
 
-_(a preencher pela tarefa)_
+- Comparar a evolução dos traços e a lembrança do reencontro em uma cena de duas fatias (EVAL-02).
 
 ## WEB-02 — Cena e controles (sem IA)
 

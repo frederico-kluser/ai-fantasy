@@ -654,6 +654,11 @@ Cada ato emite sinais de traço que alimentam as tendências
 | responder sem `AGGRESSIVE` e com valência ≥ 0 a um ato de valência ≤ −2, estando com raiva ≥ 7000 | `selfControl` + forte |
 | sair (`FAREWELL` ou `LEAVE`) com ameaça ≥ 6000 | `courage` − forte |
 
+O medo, a raiva, a ameaça e as obrigações são os do autor antes do ato. Um segredo alheio é um
+fato secreto cujo autor é outra pessoa, mesmo quando o tópico é `EVENT` ou `RUMOR`. A resposta
+calma usa a obrigação respondida e a valência de cada ato para seu destinatário, avaliada
+com o tom real. A obrigação guarda a valência do primeiro ato para essa comparação.
+
 ## 11. Da fala livre ao ato (SOM)
 
 Quando o jogador escreve, o SOM recebe a fala, o contexto da cena e os fatos que o personagem do

@@ -12,7 +12,8 @@ import { ignoringDeltas } from "../acts/appraisal-actor.ts";
 import { expireObligations, type Obligation } from "../acts/obligations.ts";
 import type { CharacterState } from "../character/state.ts";
 import { statusTick, type TickPace } from "../character/tick.ts";
-import type { CharacterId } from "../domain/ids.ts";
+import { rememberCharacter } from "../continuity/character.ts";
+import { compareIds, type CharacterId } from "../domain/ids.ts";
 import { itemAt } from "../domain/lookup.ts";
 import type { DrawRecord, Drawer } from "../rng/drawer.ts";
 import { signalsTick } from "../signals/tick.ts";
@@ -147,6 +148,9 @@ function leave(state: SceneState, tick: number): TickOutcome {
   const remaining: SceneState = {
     ...state,
     characters: state.characters.filter((character) => !left(character.id)),
+    offstage: [...state.offstage, ...gone.map(rememberCharacter)].sort((a, b) =>
+      compareIds(a.id, b.id),
+    ),
     walkers: state.walkers.filter((walker) => !left(walker.id)),
     turns: { ...state.turns, leaving: state.turns.leaving.filter((id) => !left(id)) },
   };

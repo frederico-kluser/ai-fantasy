@@ -87,6 +87,8 @@ export interface Appraisal {
   readonly record: RecordAppraisal;
   /** The valence for each target and witness, in increasing id order. */
   readonly valences: readonly Valence[];
+  /** The valences for the targets by the real tone (dialogue-acts §10). */
+  readonly realValences: readonly Valence[];
   /** How each `DIRECT` hearer came out of a lie about a fact, in id order. */
   readonly lies: readonly LieOutcome[];
 }
@@ -302,6 +304,7 @@ export function appraiseAct(drawer: Drawer, input: AppraisalInput): Appraisal {
     valences: readings
       .map((reading) => ({ id: reading.id, valence: reading.valence }))
       .sort((a, b) => compareIds(a.id, b.id)),
+    realValences: real,
     lies: lie.outcomes,
   };
 }

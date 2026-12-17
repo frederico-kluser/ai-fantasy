@@ -16,18 +16,15 @@ import { MINUTES_PER_DAY } from "../time/clock.ts";
 /** 2^32: seeds are below it (simulation-model §15). */
 const SEED_LIMIT = 4294967296;
 
-const seedSchema = z
+export const seedSchema = z
   .int()
   .min(0)
   .max(SEED_LIMIT - 1);
 
 const cellPosSchema = z.strictObject({ x: z.int(), y: z.int() });
 
-/** Schema of a scene setup; the cast input is checked by `generateCast`. */
-export const sceneSetupSchema = z.strictObject({
-  seeds: z.strictObject({ castSeed: seedSchema, sceneSeed: seedSchema }),
-  /** The input of the cast generator (presets §10.1), checked by the generator. */
-  cast: z.unknown(),
+/** Setting and controls shared by the first and subsequent slices. */
+export const sceneSettings = {
   place: z.enum(PLACE_IDS),
   /** The place whose grid template the scene uses; absent, the place's own (presets §2). */
   grid: z.enum(PLACE_IDS).optional(),
@@ -47,6 +44,14 @@ export const sceneSetupSchema = z.strictObject({
   player: z.int().min(0).nullable().default(null),
   /** Who controls the player's character when the scene opens (simulation-model §11). */
   control: z.enum(["AUTO", "MANUAL"]).default("MANUAL"),
+};
+
+/** Schema of a scene setup; the cast input is checked by `generateCast`. */
+export const sceneSetupSchema = z.strictObject({
+  seeds: z.strictObject({ castSeed: seedSchema, sceneSeed: seedSchema }),
+  /** The input of the cast generator (presets §10.1), checked by the generator. */
+  cast: z.unknown(),
+  ...sceneSettings,
 });
 
 /** A scene setup as the caller writes it (defaults may be left out). */

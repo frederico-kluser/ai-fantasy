@@ -7,6 +7,7 @@
 import type { Bp, BipolarBp } from "../domain/bp.ts";
 import type { CharacterId, FactId, ThingId } from "../domain/ids.ts";
 import type { FactCopy } from "../memory/copy.ts";
+import type { Crystallization } from "../personality/crystallization.ts";
 import type { CharacterArchetypeId } from "../presets/character-archetypes.ts";
 import type { AssociationTagId } from "../presets/tags.ts";
 import type { Body } from "./body.ts";
@@ -42,6 +43,8 @@ export interface CharacterState {
   readonly traits: Traits;
   /** The recent tendency of each trait (simulation-model §13); 0 at first. */
   readonly tendencies: Traits;
+  /** Evidence for fixed trait changes (simulation-model §13); absent before any act. */
+  readonly crystallization?: Crystallization;
   readonly aptitudes: Aptitudes;
   /** The baseline shifts left by the history (presets §7); never limited. */
   readonly baselineShifts: EmotionShifts;

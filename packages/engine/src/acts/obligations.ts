@@ -29,6 +29,8 @@ export interface Obligation {
   readonly topic: Topic;
   /** The tick when the act was resolved. */
   readonly tick: number;
+  /** The act's valence toward the debtor by its real tone, when appraised. */
+  readonly valence?: number;
 }
 
 /** How an obligation ended. */
