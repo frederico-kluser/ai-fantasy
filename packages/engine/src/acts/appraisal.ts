@@ -130,9 +130,11 @@ function answerOf(input: AppraisalInput, answered: Obligation | undefined): ActS
 function interrupted(input: AppraisalInput): CharacterState[] {
   const last = input.facts.findLast((fact) => fact.kind === "ACT");
   const owed = input.obligations.filter((obligation) => obligation.fact === last?.id);
-  return isInterruption(input.obligations, input.facts, input.author)
-    ? owed.map((obligation) => stateOf(input, obligation.debtor))
-    : [];
+  if (!isInterruption(input.obligations, input.facts, input.author)) return [];
+  const heard = new Set(
+    input.listeners.filter(({ perspective }) => perspective === "DIRECT").map(({ id }) => id),
+  );
+  return owed.filter(({ debtor }) => heard.has(debtor)).map(({ debtor }) => stateOf(input, debtor));
 }
 
 function sceneOf(input: AppraisalInput, answered: Obligation | undefined, lies: LieInfo): ActScene {

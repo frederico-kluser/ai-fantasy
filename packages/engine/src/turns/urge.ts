@@ -33,6 +33,8 @@ export interface UrgeContext {
   readonly sliceStart?: number;
   readonly obligations: readonly Obligation[];
   readonly silentTicks: number;
+  /** Sum of the observer's current opportunities, when available. */
+  readonly opportunity?: number;
 }
 
 const BASE = 2000;
@@ -87,6 +89,7 @@ export function urgeToAct(character: CharacterState, context: UrgeContext): numb
     mulBp(emotion, EMOTION_FACTOR) +
     mulBp(socialPressure(character, context.present), PRESSURE_FACTOR) +
     div(silence * sociable, SOCIABILITY_SPAN) -
-    div(Math.max(0, character.body.fatigue - DISCOMFORT), 2)
+    div(Math.max(0, character.body.fatigue - DISCOMFORT), 2) +
+    (context.opportunity ?? 0)
   );
 }
