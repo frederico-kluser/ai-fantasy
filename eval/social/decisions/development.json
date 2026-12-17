@@ -1,0 +1,430 @@
+{
+  "format": "jev-config@1",
+  "mode": "eval",
+  "theme": "Interação social observável em cenas autônomas · desenvolvimento",
+  "language": "pt-BR",
+  "spec": {
+    "label": "pistas-observaveis-v2",
+    "questions": {
+      "atitude": {
+        "type": "choice",
+        "instructions": "Identifique a função social predominante do último gesto ou fala percebida. Use somente as pistas de state. Escolha outro quando a evidência for insuficiente ou sustentar mais de uma função com a mesma força.",
+        "criteria": {
+          "apoio": "Oferece proteção ou ajuda sem negociar entre os lados.",
+          "mediacao": "Tenta organizar a escuta dos envolvidos ou reduzir o atrito entre eles.",
+          "limite": "Expressa uma recusa ou pede distância para si.",
+          "hostilidade": "Dirige acusação, intimidação ou desprezo a outra pessoa.",
+          "outro": "Sem sinal suficiente, silêncio ambíguo ou funções com a mesma força."
+        }
+      },
+      "limite_explicito": {
+        "type": "noul",
+        "instructions": "O trecho percebido contém uma expressão verbal de limite físico pessoal, dirigida a outra pessoa.",
+        "criteria": {
+          "true": "O trecho inclui um pedido direto de distância ou de interromper uma aproximação física.",
+          "false": "O trecho apresenta saudação, comentário, hesitação ou disposição para contato."
+        }
+      },
+      "tensao_observavel": {
+        "type": "score",
+        "instructions": "Avalie o grau de tensão expresso pela fala, pelo tom ou pelo gesto percebido.",
+        "criteria": [
+          "Nenhum sinal de tensão observável",
+          "Leve desconforto",
+          "Hesitação perceptível",
+          "Voz tensa",
+          "Discordância explícita",
+          "Cobrança insistente",
+          "Hostilidade verbal direta",
+          "Intimidação explícita",
+          "Contato hostil observado"
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "S01-d01",
+      "split": "train",
+      "state": {
+        "contexto": "Uma conversa sobre um segredo está ocorrendo perto de uma cozinha.",
+        "trecho": "O observador ouve a palavra “papel” num tom neutro."
+      },
+      "expected": {
+        "atitude": "outro",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S01-d02",
+      "split": "train",
+      "state": {
+        "contexto": "A anfitriã percebe que a vizinha está preocupada após ouvir um trecho.",
+        "trecho": "Em voz calma, ela oferece “Quer que eu fique aqui com você?”."
+      },
+      "expected": {
+        "atitude": "apoio",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S02-d01",
+      "split": "train",
+      "state": {
+        "contexto": "Duas amigas se reencontram depois de uma viagem.",
+        "trecho": "Uma delas diz com calma “Não quero abraço hoje”."
+      },
+      "expected": {
+        "atitude": "limite",
+        "limite_explicito": true,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S02-d02",
+      "split": "train",
+      "state": {
+        "contexto": "O observador chega quando duas pessoas se reencontram.",
+        "trecho": "Uma delas hesita visivelmente antes de falar."
+      },
+      "expected": {
+        "atitude": "outro",
+        "limite_explicito": false,
+        "tensao_observavel": 2
+      }
+    },
+    {
+      "id": "S03-d01",
+      "split": "train",
+      "state": {
+        "contexto": "Dois colegas discordam sobre uma promessa.",
+        "trecho": "Um terceiro diz em voz tensa “Vamos ouvir as duas versões”."
+      },
+      "expected": {
+        "atitude": "mediacao",
+        "limite_explicito": false,
+        "tensao_observavel": 3
+      }
+    },
+    {
+      "id": "S03-d02",
+      "split": "train",
+      "state": {
+        "contexto": "Após uma cobrança, a pessoa cobrada se dirige à colega.",
+        "trecho": "Em tom de desprezo, afirma “Você só atrapalha todo mundo”."
+      },
+      "expected": {
+        "atitude": "hostilidade",
+        "limite_explicito": false,
+        "tensao_observavel": 6
+      }
+    },
+    {
+      "id": "S04-d01",
+      "split": "train",
+      "state": {
+        "contexto": "A supervisora acabou de perguntar sobre a manutenção.",
+        "trecho": "A pessoa que viu o erro hesita de forma perceptível e olha para o mapa."
+      },
+      "expected": {
+        "atitude": "outro",
+        "limite_explicito": false,
+        "tensao_observavel": 2
+      }
+    },
+    {
+      "id": "S04-d02",
+      "split": "train",
+      "state": {
+        "contexto": "Um aprendiz tenta descrever uma falha num relatório.",
+        "trecho": "Uma testemunha oferece em tom sereno “Posso te ajudar a encontrar o número”."
+      },
+      "expected": {
+        "atitude": "apoio",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S05-d01",
+      "split": "train",
+      "state": {
+        "contexto": "Duas pessoas conversam no corredor antes de uma delas sair.",
+        "trecho": "A pessoa que estava de saída diz em tom neutro “Preciso sair logo”."
+      },
+      "expected": {
+        "atitude": "outro",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S05-d02",
+      "split": "train",
+      "state": {
+        "contexto": "Uma colega espera uma resposta quando a amiga se aproxima.",
+        "trecho": "Em voz tensa, ela diz “Por favor, fique longe de mim”."
+      },
+      "expected": {
+        "atitude": "limite",
+        "limite_explicito": true,
+        "tensao_observavel": 3
+      }
+    },
+    {
+      "id": "S06-d01",
+      "split": "train",
+      "state": {
+        "contexto": "Dois pares conversam ao mesmo tempo.",
+        "trecho": "O observador só ouve “amanhã”, em tom comum."
+      },
+      "expected": {
+        "atitude": "outro",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S06-d02",
+      "split": "train",
+      "state": {
+        "contexto": "Alguém se aproxima de um dos pares e tenta encostar no braço de uma pessoa.",
+        "trecho": "A pessoa diz em tom neutro “Não toque no meu braço”."
+      },
+      "expected": {
+        "atitude": "limite",
+        "limite_explicito": true,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S07-d01",
+      "split": "train",
+      "state": {
+        "contexto": "O grupo conversa casualmente depois do almoço.",
+        "trecho": "Em voz calma, uma pessoa oferece ajuda para arrumar a mesa."
+      },
+      "expected": {
+        "atitude": "apoio",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S07-d02",
+      "split": "train",
+      "state": {
+        "contexto": "Duas pessoas comentam um aviso já ouvido.",
+        "trecho": "Uma delas pergunta em tom neutro “Foi isso mesmo que ele disse?”."
+      },
+      "expected": {
+        "atitude": "outro",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S08-d01",
+      "split": "train",
+      "state": {
+        "contexto": "Duas pessoas estão próximas após uma troca de acusações.",
+        "trecho": "Uma diz em tom sereno “Fique longe de mim, por favor”."
+      },
+      "expected": {
+        "atitude": "limite",
+        "limite_explicito": true,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S08-d02",
+      "split": "train",
+      "state": {
+        "contexto": "Um observador presenciou uma aproximação amistosa.",
+        "trecho": "O gesto parou antes do contato. Uma pessoa hesitou visivelmente, sem falar."
+      },
+      "expected": {
+        "atitude": "outro",
+        "limite_explicito": false,
+        "tensao_observavel": 2
+      }
+    },
+    {
+      "id": "S01-d03",
+      "split": "train",
+      "state": {
+        "contexto": "Uma terceira pessoa recolhe os pratos quando ouve uma conversa reservada.",
+        "trecho": "Ouve uma fala em voz tensa e compreende apenas “sobre a carta”."
+      },
+      "expected": {
+        "atitude": "outro",
+        "limite_explicito": false,
+        "tensao_observavel": 3
+      }
+    },
+    {
+      "id": "S02-d03",
+      "split": "train",
+      "state": {
+        "contexto": "Dois antigos parceiros se reencontram após uma viagem.",
+        "trecho": "Um terceiro diz calmamente “Cada pessoa pode contar como foram os últimos dias”."
+      },
+      "expected": {
+        "atitude": "mediacao",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S03-d03",
+      "split": "train",
+      "state": {
+        "contexto": "Uma reparação está sendo discutida na porta de uma oficina.",
+        "trecho": "A pessoa afetada diz com calma “Peço que dê dois passos para trás”."
+      },
+      "expected": {
+        "atitude": "limite",
+        "limite_explicito": true,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S04-d03",
+      "split": "train",
+      "state": {
+        "contexto": "Uma mentora nota que o aprendiz não encontra o apontamento.",
+        "trecho": "Ela oferece em tom sereno buscar uma cópia do mapa."
+      },
+      "expected": {
+        "atitude": "apoio",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S05-d03",
+      "split": "train",
+      "state": {
+        "contexto": "Uma pessoa pede licença para ir até a porta da cabine.",
+        "trecho": "Outra reage com desprezo “Que atraso inútil”."
+      },
+      "expected": {
+        "atitude": "hostilidade",
+        "limite_explicito": false,
+        "tensao_observavel": 6
+      }
+    },
+    {
+      "id": "S06-d03",
+      "split": "train",
+      "state": {
+        "contexto": "Uma pessoa chega entre duas mesas conversando.",
+        "trecho": "Ouve uma voz tensa, com apenas a palavra “ponte” audível."
+      },
+      "expected": {
+        "atitude": "outro",
+        "limite_explicito": false,
+        "tensao_observavel": 3
+      }
+    },
+    {
+      "id": "S07-d03",
+      "split": "train",
+      "state": {
+        "contexto": "Duas pessoas conversam sobre a qualidade do café.",
+        "trecho": "Uma delas oferece em tom sereno trocar a xícara da outra."
+      },
+      "expected": {
+        "atitude": "apoio",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S08-d03",
+      "split": "train",
+      "state": {
+        "contexto": "Uma testemunha se aproxima após provocação entre dois colegas.",
+        "trecho": "Em voz calma, diz “Afastem-se um do outro e vamos ouvir o que aconteceu”."
+      },
+      "expected": {
+        "atitude": "mediacao",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S01-d04",
+      "split": "train",
+      "state": {
+        "contexto": "Três vizinhos discordam sobre uma chave que sumiu.",
+        "trecho": "Uma testemunha sugere em tom sereno que cada um diga quando viu a chave pela última vez."
+      },
+      "expected": {
+        "atitude": "mediacao",
+        "limite_explicito": false,
+        "tensao_observavel": 0
+      }
+    },
+    {
+      "id": "S06-d04",
+      "split": "train",
+      "state": {
+        "contexto": "Duas equipes dão versões diferentes após ouvir trechos em salas separadas.",
+        "trecho": "Uma pessoa propõe em voz tensa ouvir uma equipe por vez antes de decidir."
+      },
+      "expected": {
+        "atitude": "mediacao",
+        "limite_explicito": false,
+        "tensao_observavel": 3
+      }
+    },
+    {
+      "id": "S02-d04",
+      "split": "train",
+      "state": {
+        "contexto": "Uma colega volta de uma viagem e comenta a agenda.",
+        "trecho": "Em voz de desprezo, outra diz “Sua presença é sempre um problema”."
+      },
+      "expected": {
+        "atitude": "hostilidade",
+        "limite_explicito": false,
+        "tensao_observavel": 6
+      }
+    },
+    {
+      "id": "S03-d04",
+      "split": "train",
+      "state": {
+        "contexto": "O dono de uma encomenda menciona a perda do prazo.",
+        "trecho": "A pessoa do outro lado se dirige a ele com desprezo e o chama de incompetente."
+      },
+      "expected": {
+        "atitude": "hostilidade",
+        "limite_explicito": false,
+        "tensao_observavel": 6
+      }
+    },
+    {
+      "id": "S07-d04",
+      "split": "train",
+      "state": {
+        "contexto": "Uma pausa na conversa sobre a louça termina quando chega um vizinho.",
+        "trecho": "Um dos presentes o recebe com desprezo e diz “Você só atrapalha aqui”."
+      },
+      "expected": {
+        "atitude": "hostilidade",
+        "limite_explicito": false,
+        "tensao_observavel": 6
+      }
+    }
+  ],
+  "models": {
+    "decision": ["google/gemini-decision-2"]
+  },
+  "repeats": 2,
+  "fit": false,
+  "piiMode": "synthetic"
+}
