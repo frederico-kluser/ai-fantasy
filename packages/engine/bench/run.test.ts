@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
 
-import { writeBenchReport } from "./run.ts";
+import { runBenchmark, writeBenchReport } from "./run.ts";
 
 const outDir = mkdtempSync(join(tmpdir(), "ai-fantasy-bench-"));
 
@@ -12,12 +12,19 @@ afterAll(() => {
   rmSync(outDir, { recursive: true, force: true });
 });
 
-describe("engine benchmark placeholder (testing-strategy §11)", () => {
-  it("given no benchmark yet when writing the report then it says the benchmark arrives with SOC-05", () => {
+describe("engine benchmark (testing-strategy §11)", () => {
+  it("given 8 characters when benchmarking then the step time is reported", () => {
     const file = join(outDir, "reports", "bench.md");
+    const result = runBenchmark({ steps: 3, warmup: 1 });
 
-    writeBenchReport(file);
+    writeBenchReport(file, result);
 
-    expect(readFileSync(file, "utf8")).toContain("SOC-05");
+    expect({ characters: result.characters, steps: result.steps }).toStrictEqual({
+      characters: 8,
+      steps: 3,
+    });
+    expect(readFileSync(file, "utf8")).toMatch(
+      /Tempo médio de um passo \| \d+\.\d\d ms[\s\S]*p95 \| \d+\.\d\d ms/,
+    );
   });
 });

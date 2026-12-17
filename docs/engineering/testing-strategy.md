@@ -77,6 +77,11 @@ propriedades com fast-check (seed fixa no CI para reproduzir falhas):
   sorteios), sem texto de modelo.
 - A transcrição fica em snapshot. Mudou o snapshot: o PR explica por quê (regra ou calibração) e
   o revisor confere.
+- Onde e como (SOC-05): `packages/engine/test/replay/fixtures/*.golden.jsonl`, um evento por linha
+  (`JSON` com o número do passo primeiro), comparado byte a byte com `toMatchFileSnapshot`. A
+  primeira é a cena de três (seeds 11 e 23) em 30 passos sem entradas. Para regravar depois de uma
+  mudança de regra: `npx vitest run --project engine test/replay -u`, e o `ENGINE_VERSION` sobe
+  (simulação §15).
 - As cenas douradas da [avaliação](<evaluation.md>) também têm sua transcrição simbólica aqui.
 
 ## 7. Replay
@@ -85,6 +90,9 @@ propriedades com fast-check (seed fixa no CI para reproduzir falhas):
   `packages/engine/test/replay/fixtures`.
 - O teste reconstrói cada sessão a partir do registro e confere o hash em cada passo e no fim.
 - Forçar caminho: o mesmo sorteio forçado reproduz a mesma sessão.
+- A primeira sessão gravada, `three-characters.session.jsonl`, vem do roteiro de
+  `packages/engine/test/replay/script.ts` (o jogador em `MANUAL`, uma entrada de cada tipo e uma
+  chamada falsa ao modelo de texto); o mesmo `-u` da seção 6 a regrava.
 
 ## 8. Contrato das portas de IA
 
@@ -137,6 +145,13 @@ Cena padrão com 8 personagens; mede o tempo médio e o p95 de um passo. O orça
 ([avaliação](<evaluation.md>)). No CI, o limite é folgado (para não falhar por máquina lenta) e o
 valor é publicado no resumo do PR; o gatilho do WebAssembly usa a medição na máquina de
 desenvolvimento.
+
+Em detalhe (`packages/engine/bench/run.ts`, SOC-05): 8 arquétipos no interior social às 20:00, com
+alguns laços e seeds fixas (elenco 101, cena 202), sem entradas, a partir do tick 0; antes, 50
+passos de aquecimento noutra seed; depois, 200 passos medidos com `performance.now()` (uma fatia
+que termine abre de novo). O relatório `reports/bench.md` traz a média, o p95 (o valor na posição
+⌈95% de n⌉ dos tempos em ordem) e o máximo. O limite do CI é 160 ms para a média (10 vezes o
+orçamento); acima dele, `npm run bench` sai com 1.
 
 ## 12. Cobertura e mutação
 

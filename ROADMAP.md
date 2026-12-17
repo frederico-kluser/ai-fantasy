@@ -15,17 +15,54 @@
   gates de qualidade, CI em Node e o [ADR 0020](<docs/architecture/adr/0020-base-tools-and-libraries.md>)
   com as ferramentas de base.
 - **F2 — Núcleo determinístico: concluída** (CORE-01..05). **F3 — Motor social: em andamento**
-  (SOC-01..04 integradas; SOC-05 começada). **F4:** SRV-01, WEB-01 e
-  AI-01 integradas.
+  (SOC-01..05 integradas). **F4:** SRV-01, WEB-01 e
+  AI-01 integradas. **F5:** a parte de servidor da AI-02 está pronta no PR #45, sem merge.
 - **Rodada de construção por agentes (2026-11-23), pausada pelo maintainer** com 13 de 23
   tarefas integradas. O que foi feito, as decisões tomadas em nome do maintainer e **como
   retomar** estão no [diário da construção](<docs/planning/build-log.md>).
-- **Segunda rodada (desde 2026-12-13, D-30):** agentes autônomos até a EVAL-03, até 2 tarefas em
-  paralelo, merge com o CI verde e testes enxutos (D-32,
+- **Segunda rodada (2026-12-13, D-30), pausada pelo maintainer no mesmo dia** com 14 de 23
+  tarefas integradas e duas prontas em PR (seção 1.1). Os testes seguem enxutos (D-32,
   [ADR 0022](<docs/architecture/adr/0022-lean-tests-in-the-second-round.md>)); os cenários sem
-  teste ficam no [backlog de cenários](<docs/engineering/test-backlog.md>).
+  teste ficam no [backlog de cenários](<docs/engineering/test-backlog.md>). Como retomar: §7 do
+  [diário da construção](<docs/planning/build-log.md>).
 - O plano anterior (região procedural em Rust, 46 tarefas em ondas com juiz) está no histórico do
   git até o commit `05dea65` e não vale mais.
+
+### 1.1 Segunda rodada: o que foi feito e as decisões
+
+| PR | Estado | O que |
+| --- | --- | --- |
+| #28 | ✅ integrado | SOC-04: decisão e turnos pela vontade de agir |
+| #38 | ✅ integrado | Rodada 0: decisões D-30 a D-32, ADR 0022, backlog de cenários, porta do E2E por variável (`E2E_PORT`) e um teste de foco instável do site consertado |
+| #39 | ✅ integrado | O CI isenta commits do Dependabot; versões maiores de `typescript` e `@types/node` ficam ignoradas |
+| #40 | ✅ integrado | As quatro atualizações do Dependabot (#30, #35, #36, #37) num PR só |
+| #32, #33 | fechados | TypeScript 7 (o typescript-eslint ainda não aceita) e `@types/node` 26 (o projeto roda no Node 24) |
+| #46 | ✅ integrado | SOC-05: passo do motor, registro da sessão, replay exato, fork, transcrição de ouro e benchmark |
+| #45 | aberto, CI verde | AI-02, parte 1 (servidor): adaptador do SOM, rota `POST /api/som/player-line`, modo de teste e `npm run smoke:live` |
+
+Decisões do maintainer (texto completo em [decisões](<docs/planning/decisions.md>)):
+
+- **D-30:** rodada autônoma até a EVAL-03, até 2 tarefas em paralelo, merge com o CI verde e sem
+  revisor separado; os testes ao vivo usam a chave do ambiente. Pausada pelo maintainer no mesmo
+  dia.
+- **D-31:** ficam confirmadas as 10 decisões tomadas em nome do maintainer em 23/11.
+- **D-32:** testes enxutos: cobertura 80/70 (motor 85/75), linhas novas ≥ 60%, mutação só como
+  relatório e cenários pendentes no backlog. O modelo de texto segue o `mimo-v2.6-pro`; a AI-03
+  compara com o `mimo-v2.6-flash` e o `lfm-3-1.7b`.
+
+Decisões tomadas pelo caminho (lista completa no [diário](<docs/planning/build-log.md>), §7.2):
+
+- **AI-02 em duas partes.** A parte 1 (servidor) não depende da cena e adiantou o trabalho; a
+  parte 2 (entrada livre no site, etiqueta "entendido como", fluxo E2E 3) espera a WEB-02. A
+  AI-04 só precisa da parte 1.
+- **SOC-05:** o `step` devolve `Result`; esperar o jogador não avança o tick; um drawer por tick;
+  o hash do passo cobre só o estado dinâmico; o FNV-1a deixou de usar `BigInt` (mesmo resultado,
+  cerca de 8 vezes mais rápido). No Windows, com 8 personagens, o passo leva em média 8,5 a
+  10,4 ms, com p95 de 13,3 a 16,6 ms: perto do limite de 16 ms que acionaria a PERF-01.
+- **AI-02:** o `typesafe/jev-1.14` respondeu ao vivo. Com instruções em inglês e em português, o
+  SOM leu as 5 falas de teste do mesmo jeito (5/5 atos e alvos), a cerca de US$ 0,00008 e 200 a
+  250 ms por fala; as instruções ficam em inglês. A decisão 9 de 23/11 (distribuições parciais)
+  foi confirmada: as 90 respostas reais vieram completas.
 
 ## 2. O que vamos entregar
 
@@ -131,14 +168,14 @@ uma tarefa atualiza esta tabela no próprio PR.
 | [SOC-02](<docs/planning/prompts/SOC-02.md>) | Sinais e percepção do momento | F3 | SOC-01 | ✅ concluída (#25) |
 | [SOC-03](<docs/planning/prompts/SOC-03.md>) | Consequências: avaliação emocional, pedidos e mentiras | F3 | SOC-02 | ✅ concluída (#27) |
 | [SOC-04](<docs/planning/prompts/SOC-04.md>) | Decisão e turnos | F3 | SOC-03 | ✅ concluída (#28) |
-| [SOC-05](<docs/planning/prompts/SOC-05.md>) | Passo do motor, sessão e replay | F3 | SOC-04 | 🚧 começada (branch, sem PR) |
+| [SOC-05](<docs/planning/prompts/SOC-05.md>) | Passo do motor, sessão e replay | F3 | SOC-04 | ✅ concluída (#46) |
 | [SOC-06](<docs/planning/prompts/SOC-06.md>) | Personalidade que muda e continuidade entre fatias | F3 | SOC-05 | ⏳ pendente |
 | [SRV-01](<docs/planning/prompts/SRV-01.md>) | Servidor local | F4 | FND-01 | ✅ concluída (#18) |
 | [WEB-01](<docs/planning/prompts/WEB-01.md>) | Site base e playground manual | F4 | FND-01, CORE-05 | ✅ concluída (#26) |
 | [WEB-02](<docs/planning/prompts/WEB-02.md>) | Cena e controles (sem IA) | F4 | WEB-01, SOC-05, AI-01 | ⏳ pendente |
 | [WEB-03](<docs/planning/prompts/WEB-03.md>) | Inspetor e sessões | F4 | WEB-02, SRV-01, SOC-06 | ⏳ pendente |
 | [AI-01](<docs/planning/prompts/AI-01.md>) | Portas de IA, perguntas do SOM e falas prontas | F4 | CORE-04 | ✅ concluída (#23) |
-| [AI-02](<docs/planning/prompts/AI-02.md>) | SOM via OpenRouter e fala livre do jogador | F5 | AI-01, SRV-01, WEB-02 | ⏳ pendente |
+| [AI-02](<docs/planning/prompts/AI-02.md>) | SOM via OpenRouter e fala livre do jogador | F5 | AI-01, SRV-01, WEB-02 | 🚧 parte 1 (servidor) no PR #45, CI verde; parte 2 (site) pendente |
 | [AI-03](<docs/planning/prompts/AI-03.md>) | Modelo de texto via OpenRouter e encenação | F5 | AI-01, SRV-01, WEB-02 | ⏳ pendente |
 | [AI-04](<docs/planning/prompts/AI-04.md>) | Playground por premissa | F5 | AI-02, WEB-01 | ⏳ pendente |
 | [EVAL-01](<docs/planning/prompts/EVAL-01.md>) | Avaliação no site e painel de métricas | F6 | WEB-03, AI-03 | ⏳ pendente |
