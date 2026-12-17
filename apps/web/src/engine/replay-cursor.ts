@@ -15,8 +15,8 @@ import {
 /** Walks through the source without changing or replacing the live session. */
 export class ReplayCursor {
   readonly log: SessionLog;
-  readonly entries: readonly StepEntry[];
   current: Session;
+  private readonly entries: readonly StepEntry[];
   private readonly presets: Presets;
 
   constructor(presets: Presets, log: SessionLog, initial: Session) {
@@ -28,10 +28,6 @@ export class ReplayCursor {
 
   get lastStep(): number {
     return this.entries.length;
-  }
-
-  get hash(): string {
-    return this.entries[this.current.steps - 1]?.hash ?? this.log.header.hash;
   }
 
   /** Verifies one more recorded transition and keeps the current point on failure. */
