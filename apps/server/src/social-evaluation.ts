@@ -148,7 +148,7 @@ function evaluationHandler(options: SocialEvaluationOptions) {
   const queue = serialQueue();
   const evaluate = paidEvaluation(options, budget);
   return {
-    async handler(this: void, req: FastifyRequest, reply: FastifyReply) {
+    handler: async (req: FastifyRequest, reply: FastifyReply) => {
       if (
         !isAuthorized(req.headers.authorization, options.accessToken) ||
         req.headers.origin !== undefined
@@ -163,7 +163,7 @@ function evaluationHandler(options: SocialEvaluationOptions) {
       return reply;
     },
     drain: queue.drain,
-    ledger: budget.snapshot,
+    ledger: () => budget.snapshot(),
   };
 }
 
