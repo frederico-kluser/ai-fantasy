@@ -56,6 +56,11 @@ it("given an unobserved copy in the guest's memory when scoring then the author'
   );
 });
 
+it("given a delivery outside the recent window when the episode comes up again then the echo term expires", () => {
+  expect(topicProgress({ ...scene, tick: 52 }, told).adjustment).toBe(-900);
+  expect(topicProgress({ ...scene, tick: 53 }, told).adjustment).toBe(0);
+});
+
 it("given a candidate duplicated by two construction paths when ranking then the stronger version keeps one place", () => {
   const candidates = [aCandidate(told), aCandidate(told, true), aCandidate({ tone: "WARM" })];
   const ranked = bestCandidates(scene, candidates);
