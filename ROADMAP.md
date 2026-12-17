@@ -16,7 +16,7 @@
   com as ferramentas de base.
 - **F2 — Núcleo determinístico: concluída** (CORE-01..05). **F3 — Motor social: concluída**
   (SOC-01..06). **F4 — Simulador jogável com falas prontas: concluída** (SRV-01, WEB-01..03,
-  AI-01). **F5:** encenação, premissa e servidor do SOM integrados. Falta a fala livre no site.
+  AI-01). **F5 — IA via OpenRouter: concluída** (AI-02..04).
 - **Rodada de construção por agentes (2026-11-23), pausada pelo maintainer** com 12 de 23
   tarefas integradas. O que foi feito, as decisões tomadas em nome do maintainer e **como
   retomar** estão no [diário da construção](<docs/planning/build-log.md>).
@@ -25,8 +25,8 @@
   [ADR 0022](<docs/architecture/adr/0022-lean-tests-in-the-second-round.md>)); os cenários sem
   teste ficam no [backlog de cenários](<docs/engineering/test-backlog.md>). Como retomar: §7 do
   [diário da construção](<docs/planning/build-log.md>).
-- **Retomada em 2026-12-17:** SOC-05, AI-02 (servidor) e SOC-06 integradas. O estado das tarefas
-  fica na seção 6, com o registro da retomada na seção 8 do [diário](<docs/planning/build-log.md>).
+- **Retomada em 2026-12-17:** F3, F4 e F5 concluídas. O estado das tarefas fica na seção 6,
+  com o registro da retomada na seção 8 do [diário](<docs/planning/build-log.md>).
 - O plano anterior (região procedural em Rust, 46 tarefas em ondas com juiz) está no histórico do
   git até o commit `05dea65` e não vale mais.
 
@@ -55,7 +55,7 @@ Decisões do maintainer (texto completo em [decisões](<docs/planning/decisions.
 Decisões tomadas pelo caminho (lista completa no [diário](<docs/planning/build-log.md>), §7.2):
 
 - **AI-02 em duas partes.** A parte 1 (servidor) não depende da cena e adiantou o trabalho; a
-  parte 2 (entrada livre no site, etiqueta "entendido como", fluxo E2E 3) espera a WEB-02. A
+  parte 2 (entrada livre no site, etiqueta "entendido como", fluxo E2E 3) entrou após a WEB-02. A
   AI-04 só precisa da parte 1.
 - **SOC-05:** o `step` devolve `Result`; esperar o jogador não avança o tick; um drawer por tick;
   o hash do passo cobre só o estado dinâmico; o FNV-1a deixou de usar `BigInt` (mesmo resultado,
@@ -177,7 +177,7 @@ uma tarefa atualiza esta tabela no próprio PR.
 | [WEB-02](<docs/planning/prompts/WEB-02.md>) | Cena e controles (sem IA) | F4 | WEB-01, SOC-05, AI-01 | ✅ concluída (#51) |
 | [WEB-03](<docs/planning/prompts/WEB-03.md>) | Inspetor e sessões | F4 | WEB-02, SRV-01, SOC-06 | ✅ concluída (#54) |
 | [AI-01](<docs/planning/prompts/AI-01.md>) | Portas de IA, perguntas do SOM e falas prontas | F4 | CORE-04 | ✅ concluída (#23) |
-| [AI-02](<docs/planning/prompts/AI-02.md>) | SOM via OpenRouter e fala livre do jogador | F5 | AI-01, SRV-01, WEB-02 | 🚧 parte 1 (servidor) integrada (#45), parte 2 (site) pendente |
+| [AI-02](<docs/planning/prompts/AI-02.md>) | SOM via OpenRouter e fala livre do jogador | F5 | AI-01, SRV-01, WEB-02 | ✅ concluída (#45 servidor, #55 site) |
 | [AI-03](<docs/planning/prompts/AI-03.md>) | Modelo de texto via OpenRouter e encenação | F5 | AI-01, SRV-01, WEB-02 | ✅ concluída (#53) |
 | [AI-04](<docs/planning/prompts/AI-04.md>) | Playground por premissa | F5 | AI-02 (servidor), WEB-01, WEB-02 | ✅ concluída (#52) |
 | [EVAL-01](<docs/planning/prompts/EVAL-01.md>) | Avaliação no site e painel de métricas | F6 | WEB-03, AI-03 | ⏳ pendente |
