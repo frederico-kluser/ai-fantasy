@@ -20,7 +20,10 @@ const rows = await runSocialSchedule(buildSocialPlan(Number(values.seeds), 11), 
 });
 process.stdout.write(
   JSON.stringify(
-    { pairs: rows.length, artifacts: rows.map(({ job, sha256 }) => ({ key: job.key, sha256 })) },
+    {
+      pairs: rows.length,
+      artifacts: rows.map(({ job, sha256 }) => ({ key: job.key, job, sha256 })),
+    },
     null,
     2,
   ) + "\n",

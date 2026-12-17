@@ -1,0 +1,50 @@
+name: Social simulation
+
+on:
+  pull_request:
+    paths: [".github/workflows/social-simulation.yml"]
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: Sementes de cena por família
+        type: choice
+        required: true
+        options: ["5", "50"]
+        default: "5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-simulation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Run the autonomous symbolic cohort
+        env:
+          SCENE_SEEDS: ${{ inputs.seeds || '50' }}
+        run: |
+          mkdir -p reports/social
+          npm run --silent eval:social -- --revision "$GITHUB_SHA" --seeds "$SCENE_SEEDS" --workers 2 --out reports/social > reports/social/manifest.json
+          node scripts/eval/social-report-cli.ts --folder "reports/social/$GITHUB_SHA" --manifest reports/social/manifest.json > reports/social/summary.md
+          cat reports/social/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Store the manifest, report and reproducible pairs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: social-symbolic-${{ inputs.seeds || '50' }}
+          path: reports/social/
+          retention-days: 7
+          if-no-files-found: error
