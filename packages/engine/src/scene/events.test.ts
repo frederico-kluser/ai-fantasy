@@ -16,9 +16,11 @@ it("given the same fragment when the hidden offender changes then the published 
 
 function speakerWithMemories() {
   const facts = Array.from({ length: 14 }, (_, id) => aHistoryFact(id, 2, 1));
-  const memories = facts
-    .slice(0, 13)
-    .map(({ id }) => createCopy(id, { perspective: "DIRECT" }, toBp(id === 0 ? 10 : 5000)));
+  const ordinary = facts
+    .slice(1, 13)
+    .map(({ id }) => createCopy(id, { perspective: "DIRECT" }, toBp(5000)));
+  const original = createCopy(factIdOf(0), { perspective: "DIRECT" }, toBp(10));
+  const memories = [original, ...ordinary];
   return { facts, speaker: aCharacter(1, 0, { memories }) };
 }
 
