@@ -15,7 +15,7 @@ O [arquivo piloto](<pilot.json>) reúne as perguntas completas e os oito exemplo
 
 A CLI recebe a URL apontada por `OPENROUTER_DECISIONS_URL` e a credencial efêmera do processo de avaliação. O servidor usa a chave do provedor somente para o destino fixo. Um pedido leva apenas a evidência pública de um observador e as instruções tipadas. A escala do `score` retornado fica em 0 a 8 para que a CLI a interprete no formato original. A validação reaproveita a normalização da biblioteca internamente.
 
-O processo reserva uma chamada por vez. A cada resposta, subtrai os valores cobrados da margem disponível. A incerteza sobre cobrança suspende a fila para conciliação. O teto do Prompt Builder complementa a reserva por tentativa da ponte. DEC-03 acrescenta a operação remota e o registro persistente da coleta.
+O processo limita o tráfego local a 60 pedidos por minuto antes de verificar a credencial. O plugin `@fastify/rate-limit` tem licença MIT e aplica o limite no próprio Fastify. A ponte reserva uma chamada paga por vez e subtrai o custo informado a cada resposta. A incerteza sobre cobrança suspende a fila para conciliação. O teto do Prompt Builder complementa a reserva por tentativa. DEC-03 acrescenta a operação remota e o registro persistente da coleta.
 
 ## Entrada e rótulos
 

@@ -1,6 +1,7 @@
 /** Opt-in loopback bridge for offline test design and manual remote evaluation. */
 import { timingSafeEqual } from "node:crypto";
 
+import rateLimit from "@fastify/rate-limit";
 import {
   decisionsBody,
   DECISIONS_URL,
@@ -42,12 +43,17 @@ async function callEvaluation(body: EvaluationRequest, transport: TransportOptio
   return exchange.failure === null ? parseEvaluationReply(exchange.body, questions) : null;
 }
 
-/** Creates an isolated server with fixed upstream, no browser routes and an in-memory ledger. */
-export function buildSocialEvaluation(options: SocialEvaluationOptions) {
-  if (options.accessToken.length < 24) {
+function requireAccessToken(token: string) {
+  if (token.length < 24) {
     throw new RangeError("evaluation token must have at least 24 characters");
   }
+}
+
+/** Creates an isolated server with fixed upstream, no browser routes and an in-memory ledger. */
+export async function buildSocialEvaluation(options: SocialEvaluationOptions) {
+  requireAccessToken(options.accessToken);
   const app = Fastify({ logger: false, bodyLimit: MAX_BODY_BYTES });
+  await app.register(rateLimit, { global: true, max: 60, timeWindow: 60_000 });
   const budget = evaluationBudget(options.limits);
   const transport = {
     ...options.transport,
@@ -86,7 +92,7 @@ export function buildSocialEvaluation(options: SocialEvaluationOptions) {
 
 /** Starts the bridge on a random loopback port in the evaluation executor. */
 export async function startSocialEvaluation(options: SocialEvaluationOptions) {
-  const { app, ledger } = buildSocialEvaluation(options);
+  const { app, ledger } = await buildSocialEvaluation(options);
   const url = await app.listen({ host: "127.0.0.1", port: 0 });
   return { url: new URL(SOCIAL_EVAL_PATH, url).href, stop: () => app.close(), ledger };
 }

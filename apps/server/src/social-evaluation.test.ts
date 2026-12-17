@@ -34,9 +34,9 @@ const VALID_REPLY = {
   usage: { cost: 0.001, input_tokens: 600, output_tokens: 12 },
 };
 
-function fixture(body: unknown = VALID_REPLY, maxCalls = 2) {
+async function fixture(body: unknown = VALID_REPLY, maxCalls = 2) {
   const fetch = vi.fn<FetchLike>(() => Promise.resolve(Response.json(body)));
-  const bridge = buildSocialEvaluation({
+  const bridge = await buildSocialEvaluation({
     transport: { apiKey: new Secret("provider-test-placeholder"), timeoutMs: 300, fetch },
     accessToken: TOKEN,
     limits: { maxCalls, budgetUsd: 0.03, reserveUsd: 0.01 },
@@ -60,7 +60,7 @@ describe("pinned social evaluation", () => {
   });
 
   it("given an authorized evaluation when proxying then the score returns in the original wire scale", async () => {
-    const { send, fetch, app } = fixture();
+    const { send, fetch, app } = await fixture();
     const response = await send();
     const json: unknown = response.json();
     await app.close();
@@ -69,7 +69,7 @@ describe("pinned social evaluation", () => {
   });
 
   it("given an alias when submitting a request then the bridge rejects it before any call", async () => {
-    const { send, fetch, app } = fixture();
+    const { send, fetch, app } = await fixture();
     const response = await send({ ...VALID_BODY, model: "~google/gemini-decision-latest" });
     await app.close();
     expect(response.statusCode).toBe(400);
@@ -77,7 +77,7 @@ describe("pinned social evaluation", () => {
   });
 
   it("given an invalid token when submitting a request then no provider attempt is made", async () => {
-    const { send, app, ledger } = fixture();
+    const { send, app, ledger } = await fixture();
     const response = await send(VALID_BODY, "Bearer invalid");
     await app.close();
     expect(response.statusCode).toBe(403);
@@ -85,7 +85,10 @@ describe("pinned social evaluation", () => {
   });
 
   it("given an unexpected revision when processing the response then the run stops", async () => {
-    const { send, ledger, app } = fixture({ ...VALID_REPLY, model: "google/gemini-decision-1" });
+    const { send, ledger, app } = await fixture({
+      ...VALID_REPLY,
+      model: "google/gemini-decision-1",
+    });
     const first = await send();
     const second = await send();
     await app.close();
@@ -94,7 +97,7 @@ describe("pinned social evaluation", () => {
 
   it("given an explicit refusal when processing a typed answer then the refusal is preserved", async () => {
     const expected = { ...VALID_REPLY, answers: { tensao: { type: "refusal" } } };
-    const { send, app } = fixture(expected);
+    const { send, app } = await fixture(expected);
     const response = await send();
     const json: unknown = response.json();
     await app.close();
@@ -102,7 +105,7 @@ describe("pinned social evaluation", () => {
   });
 
   it("given the run call limit when requesting another evaluation then it returns budget exhausted", async () => {
-    const { send, ledger, app } = fixture(VALID_REPLY, 1);
+    const { send, ledger, app } = await fixture(VALID_REPLY, 1);
     await send();
     const second = await send();
     await app.close();
@@ -110,5 +113,14 @@ describe("pinned social evaluation", () => {
       402,
       { calls: 1, spentUsd: 0.001, uncertain: false },
     ]);
+  });
+
+  it("given repeated unauthorized requests when exceeding the rate limit then the bridge throttles them", async () => {
+    const { send, app } = await fixture();
+    const responses = await Promise.all(
+      Array.from({ length: 61 }, () => send(VALID_BODY, "Bearer invalid")),
+    );
+    await app.close();
+    expect(responses.map(({ statusCode }) => statusCode)).toContain(429);
   });
 });
