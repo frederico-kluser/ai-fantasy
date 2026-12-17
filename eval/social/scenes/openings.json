@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "pairs": [
+    {
+      "id": "S01",
+      "source": "07-carta-em-voz-baixa",
+      "change": {
+        "kind": "POSITION",
+        "characters": [2],
+        "a": [
+          {
+            "x": 6,
+            "y": 1
+          }
+        ],
+        "b": [
+          {
+            "x": 4,
+            "y": 2
+          }
+        ]
+      },
+      "control": "Faixas geométricas de sussurro. A retenção do fragmento depende do sorteio."
+    },
+    {
+      "id": "S02",
+      "source": "05-tres-dias-fora",
+      "change": {
+        "kind": "TOGETHER",
+        "characters": [0, 1]
+      },
+      "control": "Separe o intervalo de 72 horas da passagem de passos dentro de cada fatia."
+    },
+    {
+      "id": "S03",
+      "source": "08-promessa-quebrada",
+      "change": {
+        "kind": "POSITION",
+        "characters": [2],
+        "a": [
+          {
+            "x": 10,
+            "y": 8
+          }
+        ],
+        "b": [
+          {
+            "x": 4,
+            "y": 2
+          }
+        ]
+      },
+      "control": "A hipótese de testemunho se mede só quando há uma ofensa percebida. O efeito isolado da pista fica para o controle de fronteira."
+    },
+    {
+      "id": "S04",
+      "source": "19-turno-de-navegacao",
+      "change": {
+        "kind": "POSITION",
+        "characters": [2],
+        "a": [
+          {
+            "x": 1,
+            "y": 2
+          }
+        ],
+        "b": [
+          {
+            "x": 6,
+            "y": 1
+          }
+        ]
+      },
+      "control": "A posição muda a oportunidade de perceber o grupo. A variante aguarda um sinal observado antes de atribuir iniciativa a uma abertura de fala."
+    },
+    {
+      "id": "S05",
+      "source": "18-turno-sem-pressa",
+      "change": {
+        "kind": "DAY_STATE",
+        "character": 0,
+        "a": "rested",
+        "b": "needs_bathroom"
+      },
+      "control": "Conserve o caminho de saída da cabine. Observe o desconforto antes da partida."
+    },
+    {
+      "id": "S06",
+      "source": "07-carta-em-voz-baixa",
+      "extra": {
+        "archetype": "scholar",
+        "identity": {
+          "name": "Eva",
+          "role": "colega de Lina"
+        }
+      },
+      "change": {
+        "kind": "POSITION",
+        "characters": [2, 3],
+        "a": [
+          {
+            "x": 2,
+            "y": 8
+          },
+          {
+            "x": 3,
+            "y": 8
+          }
+        ],
+        "b": [
+          {
+            "x": 6,
+            "y": 1
+          },
+          {
+            "x": 7,
+            "y": 1
+          }
+        ]
+      },
+      "control": "Preserve distância de uma célula dentro do segundo par. A posição de Iara e Nilo fica fixa."
+    },
+    {
+      "id": "S07",
+      "source": "04-mesa-sem-jogador",
+      "change": {
+        "kind": "POSITION",
+        "characters": [2],
+        "a": [
+          {
+            "x": 13,
+            "y": 8
+          }
+        ],
+        "b": [
+          {
+            "x": 7,
+            "y": 1
+          }
+        ]
+      },
+      "control": "Controle de exposição em conversa comum. A confirmação do aviso precisa ser observada para integrar o contraste exato de novidade."
+    },
+    {
+      "id": "S08",
+      "source": "13-reuniao-mal-resolvida",
+      "change": {
+        "kind": "POSITION",
+        "characters": [1],
+        "a": [
+          {
+            "x": 5,
+            "y": 1
+          }
+        ],
+        "b": [
+          {
+            "x": 4,
+            "y": 3
+          }
+        ]
+      },
+      "control": "Meça alcance no instante da tentativa. O contato não é necessário para uma cena espontânea válida."
+    }
+  ]
+}
