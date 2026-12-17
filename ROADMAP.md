@@ -25,8 +25,10 @@
   [ADR 0022](<docs/architecture/adr/0022-lean-tests-in-the-second-round.md>)); os cenários sem
   teste ficam no [backlog de cenários](<docs/engineering/test-backlog.md>). Como retomar: §7 do
   [diário da construção](<docs/planning/build-log.md>).
-- **Retomada em 2026-12-17:** F3, F4 e F5 concluídas. O estado das tarefas fica na seção 6,
-  com o registro da retomada na seção 8 do [diário](<docs/planning/build-log.md>).
+- **Retomada em 2026-12-17 (D-33).** 22 de 23 tarefas obrigatórias integradas. A F6 já tem
+  painel de avaliação e 20 cenas douradas. A EVAL-03 tem três passagens técnicas registradas,
+  com a rubrica do maintainer e o teste cego pendentes. Consulte o
+  [relatório](<docs/evaluation/2026-12-17.md>) e a seção 8 do [diário](<docs/planning/build-log.md>).
 - O plano anterior (região procedural em Rust, 46 tarefas em ondas com juiz) está no histórico do
   git até o commit `05dea65` e não vale mais.
 
@@ -182,8 +184,8 @@ uma tarefa atualiza esta tabela no próprio PR.
 | [AI-04](<docs/planning/prompts/AI-04.md>) | Playground por premissa | F5 | AI-02 (servidor), WEB-01, WEB-02 | ✅ concluída (#52) |
 | [EVAL-01](<docs/planning/prompts/EVAL-01.md>) | Avaliação no site e painel de métricas | F6 | WEB-03, AI-03 | ⏳ pendente |
 | [EVAL-02](<docs/planning/prompts/EVAL-02.md>) | Cenas douradas | F6 | EVAL-01, AI-04, SOC-06 | ⏳ pendente |
-| [EVAL-03](<docs/planning/prompts/EVAL-03.md>) | Rodada de validação com o maintainer | F6 | EVAL-02 | ⏳ pendente |
-| [PERF-01](<docs/planning/prompts/PERF-01.md>) | Núcleo em WebAssembly (só se a medição pedir) | F7 | EVAL-01 | ⏸️ condicional |
+| [EVAL-03](<docs/planning/prompts/EVAL-03.md>) | Rodada de validação com o maintainer | F6 | EVAL-02 | 🚧 [rodada técnica](<docs/evaluation/2026-12-17.md>) publicada, notas e teste cego pendentes |
+| [PERF-01](<docs/planning/prompts/PERF-01.md>) | Núcleo em WebAssembly (só se a medição pedir) | F7 | EVAL-01 | ⏸️ condicional (médias entre 8,47 e 9,02 ms em 17/12) |
 
 ## 7. Como uma tarefa é executada
 

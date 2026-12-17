@@ -10,17 +10,15 @@
 - **Projeto:** AI Fantasy (`frederico-kluser/ai-fantasy`).
 - **Produto:** simulador web de conversas com NPCs que simulam pessoas. **O motor é o
   produto** e se chama **Hermeneutic Core**. Definição canônica: [`docs/product.md`](docs/product.md).
-- **Estado:** **F2 concluída, F3 em andamento.** 14 de 23 tarefas integradas (FND-01,
-  CORE-01..05, SOC-01..04, SRV-01, WEB-01, AI-01). O plano antigo (região em Rust, 46 tarefas em
-  ondas) foi descartado (D-09) e não deve ser retomado.
-- **Retomada:** a **segunda rodada de construção** (D-30, 2026-12-13) foi **pausada pelo
-  maintainer** no mesmo dia, com a SOC-05 (PR #46) e a parte 1 da AI-02 (PR #45) prontas e sem
-  merge. Os testes seguem enxutos (D-32,
-  [ADR 0022](docs/architecture/adr/0022-lean-tests-in-the-second-round.md)). Leia o
-  [diário da construção](docs/planning/build-log.md) (§7: o que está aberto, como retomar,
-  armadilhas do Windows) e siga o [ROADMAP](ROADMAP.md) e o
-  [guia dos agentes](docs/planning/prompts/README.md). Escrever código exige pedido explícito do
-  maintainer para a tarefa.
+- **Estado.** F0 a F5 concluídas e 22 de 23 tarefas obrigatórias integradas. A F6 inclui
+  a rubrica no site, o painel e as 20 cenas douradas. A EVAL-03 está em andamento.
+  A PERF-01 depende do benchmark. O plano anterior de região em Rust foi descartado (D-09).
+- **Retomada.** A segunda rodada voltou em 2026-12-17 (D-33), com os testes enxutos de D-32
+  ([ADR 0022](docs/architecture/adr/0022-lean-tests-in-the-second-round.md)). O
+  [relatório da rodada](docs/evaluation/2026-12-17.md) registra a medição e a avaliação humana
+  pendente. Consulte o [diário da construção](docs/planning/build-log.md), §8, o
+  [ROADMAP](ROADMAP.md) e o [guia dos agentes](docs/planning/prompts/README.md).
+  Escrever código exige pedido explícito do maintainer para a tarefa.
 - **Decisões:** [`docs/planning/decisions.md`](docs/planning/decisions.md) (D-09 em diante) e
   [ADRs](docs/architecture/adr/README.md) 0013–0022.
 - **Licença:** código MIT; pesos de modelos não são distribuídos (ADR 0019).

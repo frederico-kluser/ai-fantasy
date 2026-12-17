@@ -53,7 +53,7 @@ limites e log) estão na [arquitetura](<overview.md>), seção 5.3.
 | `AI_TEXT_TEMPERATURE` | `0.8` | número de 0 a 2 | `textTemperature` | variedade das falas |
 | `AI_TEXT_REASONING_EFFORT` | desligado (vazio) | `low`, `medium` ou `high` | `textReasoningEffort` | esforço de raciocínio, quando o modelo aceitar |
 | `AI_TIMEOUT_MS` | `15000` | inteiro de 1 a 2147483647 | `aiTimeoutMs` | tempo máximo por chamada |
-| `AI_BUDGET_USD_PER_CONVERSATION` | sem teto (vazio) até medir 5 cenas | número maior que 0 | `aiBudgetUsdPerConversation` | teto de custo (D-23) |
+| `AI_BUDGET_USD_PER_CONVERSATION` | sem teto (vazio) | número maior que 0 | `aiBudgetUsdPerConversation` | limiar de gasto observado (D-23, D-34) |
 | `AI_MODE` | `openrouter` | `openrouter` ou `fake` | `aiMode` | `fake` é o modo de teste: as rotas de IA respondem dentro do processo, sem chave e sem rede (seção 8) |
 
 Números aceitam só dígitos com ponto decimal (`0.8`), sem sinal, espaço ou expoente. O teto de
@@ -175,8 +175,9 @@ Chaves e lotes fixados na AI-01 (`packages/ai/src/prompts/`):
 - **Fala do jogador** (uma chamada, 10 perguntas): as opções de `target` e `blamed` são
   `char_<id>` (por id crescente, rubrica = nome), mais `GROUP` e `NOBODY` em `target` e `NONE` e
   `OTHER` em `blamed`, para nenhuma pergunta ficar com menos de 2 opções numa cena de estranhos; as de `topicRef`, `ref_1…ref_n` na ordem das
-  entidades salientes recebidas (rubrica = descrição). O `state` leva `line`, `speaker`,
-  `present`, `scene`, `knownFacts` (os 12 primeiros) e `topics`.
+  entidades salientes recebidas. A rubrica de cada referência mostra o tipo e a descrição.
+  O `state` leva `line`, `speaker`, `present`, `scene`, `knownFacts` (os 12 primeiros) e
+  `topics` com tipo e descrição por referência.
 - **Cena:** `place`, `naturalTag`, `weather`, `dayPhase`, `playerPresent` e, sem linhas de
   personagem, `characterCount` (`"2"`…`"8"`).
 - **Personagens:** `c<i>.archetype`, `c<i>.ageBand`, `c<i>.drive1`, `c<i>.drive2`,
