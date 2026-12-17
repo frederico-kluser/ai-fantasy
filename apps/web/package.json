@@ -13,6 +13,7 @@
     "mutation": "stryker run"
   },
   "dependencies": {
+    "@ai-fantasy/ai": "0.0.0",
     "@ai-fantasy/engine": "0.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
