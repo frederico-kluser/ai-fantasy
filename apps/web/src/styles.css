@@ -454,19 +454,22 @@ input[aria-invalid="true"] {
   overflow-x: auto;
 }
 
-.inspector-values {
+.inspector-values,
+.evaluation-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--space-s);
 }
 
-.inspector-values div {
+.inspector-values div,
+.evaluation-metrics div {
   padding: var(--space-xs) var(--space-s);
   background: var(--color-surface);
   border: 1px solid var(--color-line);
 }
 
-.inspector-values dd {
+.inspector-values dd,
+.evaluation-metrics dd {
   margin: 0;
   font-family: var(--font-mono);
 }

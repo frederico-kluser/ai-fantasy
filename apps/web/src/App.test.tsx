@@ -74,14 +74,15 @@ describe("app shell", () => {
     },
   );
 
-  it.each([
-    ["#/evaluation", "Em construção: aqui você dá notas às falas e às cenas e vê as métricas."],
-  ])("given the skeleton %s when showing then it says what comes there", (hash, text) => {
+  it("given no active slice when showing evaluation then it links to saved sessions", () => {
     render(<App engine={inProcessEngine()} seeds={SEEDS} />);
 
-    goTo(hash);
+    goTo("#/evaluation");
 
-    expect(screen.getByText(text)).toBeDefined();
+    const evaluation = screen.getByRole("region", { name: "Avaliação" });
+    expect(within(evaluation).getByRole("link", { name: "Sessões" }).getAttribute("href")).toBe(
+      "#/sessions",
+    );
   });
 
   it("given an unknown hash when rendering then the page says so and no link is current", () => {

@@ -59,7 +59,7 @@ export function MetricsPanel({ totals }: { readonly totals: EvaluationTotals }):
   return (
     <section aria-labelledby="metrics-heading">
       <h3 id="metrics-heading">Métricas</h3>
-      <dl>
+      <dl className="evaluation-metrics">
         {measures(totals).map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
