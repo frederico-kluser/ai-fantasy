@@ -59,7 +59,7 @@ jobs:
           if-no-files-found: error
 
   collect:
-    if: inputs.dataset != 'symbolic' && github.run_attempt == 1 && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/test/remote-decision-reference')
+    if: inputs.dataset != 'symbolic' && github.run_attempt == 1 && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: social-decision-evaluation
