@@ -1,6 +1,5 @@
 /**
- * The screens that come in later tasks (overview §6): the sessions (WEB-03)
- * and the evaluation (EVAL-01).
+ * The evaluation screen (overview §6, EVAL-01) and unknown addresses.
  */
 import type { JSX } from "react";
 
@@ -15,16 +14,6 @@ function SkeletonPage({ title, text }: Skeleton): JSX.Element {
       <h2 id="page-heading">{title}</h2>
       <p>{text}</p>
     </section>
-  );
-}
-
-/** The sessions screen: campaigns, slices, replay and export. */
-export function SessionsPage(): JSX.Element {
-  return (
-    <SkeletonPage
-      title="Sessões"
-      text="Em construção: aqui ficam as campanhas, as fatias, o replay e a exportação."
-    />
   );
 }
 

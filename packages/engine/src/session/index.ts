@@ -8,6 +8,7 @@ export { canonicalize } from "./canonical.ts";
 export { hashState } from "./hash.ts";
 export {
   AI_ROLES,
+  drawRecordSchema,
   parseSessionLog,
   serializeSessionLog,
   SESSION_FORMAT_VERSION,
@@ -30,4 +31,4 @@ export {
   type Session,
   type SessionStep,
 } from "./record.ts";
-export { fork, replay, stepsOf, type ReplayError } from "./replay.ts";
+export { fork, replay, replayRecordedStep, stepsOf, type ReplayError } from "./replay.ts";

@@ -18,6 +18,7 @@ import { z } from "zod";
 
 import { sceneLaunchOptionsSchema } from "./scene-launch-options.ts";
 import { sceneStartSchema, sceneUpdateSchema } from "./scene-protocol.ts";
+import { sceneCommandSchema, sceneResultSchema } from "./session-protocol.ts";
 
 /** Version of the protocol: a request of another version is refused. */
 export const PROTOCOL_VERSION = 1;
@@ -57,15 +58,23 @@ export const engineRequestSchema = z.discriminatedUnion("kind", [
     kind: z.literal("stepScene"),
     input: engineInputSchema.nullable(),
   }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    kind: z.literal("manageScene"),
+    command: sceneCommandSchema,
+  }),
 ]);
 
 /** A request to the engine worker. */
 export type EngineRequest = z.infer<typeof engineRequestSchema>;
 
+type RawRequest = z.input<typeof engineRequestSchema>;
+
 /** What the site can ask the worker: a request without its envelope. */
 export type EngineAsk = {
-  [Kind in EngineRequest["kind"]]: Omit<Extract<EngineRequest, { kind: Kind }>, "v" | "id">;
-}[EngineRequest["kind"]];
+  [Kind in RawRequest["kind"]]: Omit<Extract<RawRequest, { kind: Kind }>, "v" | "id">;
+}[RawRequest["kind"]];
 
 const tagAssociation = z.strictObject({
   subject: z.strictObject({ kind: z.literal("TAG"), tag: z.enum(ASSOCIATION_TAG_IDS) }),
@@ -170,6 +179,7 @@ export const FAILURE_CODES = [
   "CAST_REJECTED",
   "SETUP_REJECTED",
   "STEP_REJECTED",
+  "SESSION_REJECTED",
   "WORKER_FAILED",
 ] as const;
 
@@ -211,6 +221,13 @@ export const engineResponseSchema = z.union([
     ok: z.literal(true),
     kind: z.literal("stepScene"),
     update: sceneUpdateSchema,
+  }),
+  z.strictObject({
+    v: version,
+    id: requestId,
+    ok: z.literal(true),
+    kind: z.literal("manageScene"),
+    managed: sceneResultSchema,
   }),
   z.strictObject({
     v: version,
