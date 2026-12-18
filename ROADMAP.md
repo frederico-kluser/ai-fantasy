@@ -167,7 +167,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 | [MED-01](<docs/planning/prompts/MED-01.md>) | [Mediar um conflito sem conhecer intenções privadas](#med-01) | Social | DIA-01, GRP-02, VIN-01 | ✅ [Avaliação](<docs/evaluation/2026-12-17-witness-mediation.md>) |
 | [LIM-01](<docs/planning/prompts/LIM-01.md>) | [Observar o limite entre hostilidade e contato físico](#lim-01) | Social | MED-01 | ✅ [Avaliação](<docs/evaluation/2026-12-17-contact-boundaries.md>) |
 | [OBS-03](<docs/planning/prompts/OBS-03.md>) | [Comparar versões e procurar regressões em cenas longas](#obs-03) | Síntese | LIM-01, VIN-02 | Concluída · [coortes, replay e perfil](<docs/evaluation/2026-12-17-composed-social-cohorts.md>) · [PR #82](<https://github.com/frederico-kluser/ai-fantasy/pull/82>) |
-| [REL-01](<docs/planning/prompts/REL-01.md>) | [Emitir o parecer independente do motor](#rel-01) | Síntese | OBS-03 | Planejada |
+| [REL-01](<docs/planning/prompts/REL-01.md>) | [Emitir o parecer independente do motor](#rel-01) | Síntese | OBS-03 | Concluída · [parecer do motor](<docs/evaluation/2026-12-17-social-engine-evidence.md>) |
 | [MAT-03](<docs/planning/prompts/MAT-03.md>) | [Verificar a dispensa de consultas em dados inéditos](#mat-03) | Decisão | MAT-02, OBS-03 | Com teto · pendente |
 | [REL-02](<docs/planning/prompts/REL-02.md>) | [Consolidar a política de uso do Decision 2](#rel-02) | Síntese | REL-01, MAT-03 | Planejada |
 
