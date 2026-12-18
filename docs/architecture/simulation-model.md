@@ -786,6 +786,7 @@ Quando um personagem em modo `AUTO` ganha a vez:
      + ajuste da intenção em curso
      + ajuste de eco da notícia
      + pressão física + reação emocional dirigida
+     + ajuste por histórico dirigido
    ```
 
    - Nas vontades dirigidas, `deficit(v)` é o déficit dirigido ao alvo do candidato (0 em
@@ -800,6 +801,8 @@ Quando um personagem em modo `AUTO` ganha a vez:
    - A [pressão física](<adr/0027-body-and-directed-reaction.md>) desestimula novos assuntos
      e favorece encerrar uma pendência antes do limite crítico. A reação dirigida decai pelo
      tempo e usa somente o episódio que o próprio personagem percebeu com aquele interlocutor.
+   - O [histórico dirigido](<adr/0032-directed-history-and-reunions.md>) pondera a procura pelo
+     interlocutor, a confiança necessária para contar um segredo e a expectativa de cooperação.
 4. **Escolha** (stream `choice`). Rótulos iguais ocupam uma posição e preservam a maior
    utilidade. Os 5 melhores candidatos distintos (`TOP_K`; empate pela ordem de geração)
    entram num sorteio ponderado:

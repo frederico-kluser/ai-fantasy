@@ -5,12 +5,14 @@ import type { Bp } from "../domain/bp.ts";
 import type { CharacterId, FactId } from "../domain/ids.ts";
 import { clampInt, div, mulBp } from "../domain/math.ts";
 import { hasFactDetails } from "../memory/copy.ts";
+import type { ActId } from "../presets/acts.ts";
 import { offendersByCopy, type KnownFact } from "./facts.ts";
 import { othersById, type DecisionScene } from "./scene.ts";
 
 const LAST_DETAILED_EPISODES = 18;
 const REPUTATION_LIMIT = 1500;
 const EXPECTATION_LIMIT = 900;
+const CONNECTION_ACTS: readonly ActId[] = ["APPROACH", "GREET", "TELL", "CHAT"];
 
 export interface DirectedHistory {
   readonly target: CharacterId;
@@ -102,12 +104,5 @@ export function directedHistoryTerm(history: readonly DirectedHistory[], label: 
   const connection = Math.min(600, div(known.intimacy, 3));
   if (label.act === "TELL" && label.topic.type === "SECRET")
     return connection + div(known.reputation, 2);
-  if (
-    label.act === "APPROACH" ||
-    label.act === "GREET" ||
-    label.act === "TELL" ||
-    label.act === "CHAT"
-  )
-    return connection;
-  return 0;
+  return CONNECTION_ACTS.includes(label.act) ? connection : 0;
 }
