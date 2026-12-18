@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
 
-import { aLabel, anActFact, factIdOf, ids } from "../../test/support/acts.ts";
+import { aDrawer, aLabel, anActFact, factIdOf, forcing, ids } from "../../test/support/acts.ts";
 import { aBond, aCharacter } from "../../test/support/character.ts";
-import { idOf } from "../../test/support/space.ts";
+import { gridOf, idOf } from "../../test/support/space.ts";
 import { toBp } from "../domain/bp.ts";
 import { createCopy } from "../memory/copy.ts";
 import { attentionFor, type AttentionContext } from "./attention.ts";
+import { perceiveAct } from "./perspectives.ts";
 
 const listener = aCharacter(2, 2, {
   memories: [createCopy(factIdOf(0), { perspective: "DIRECT" }, toBp(0))],
@@ -40,4 +41,24 @@ it("given a previous partner when they leave then their presence no longer holds
     reason: "OPEN",
     partner: null,
   });
+});
+
+it("given a second pair inside acoustic range when a listener follows its own partner then the other talk reaches it as a fragment", () => {
+  const speaker = { id: idOf(1), cell: 0 };
+  const heard = perceiveAct(aDrawer([forcing("HEAR_FRAGMENT", 1, 2)]), {
+    grid: gridOf(["....."]),
+    now: { noise: toBp(0), vision: 8 },
+    author: speaker,
+    label: voice,
+    speech: true,
+    others: [listener],
+    attention: () => attentionFor(context, speaker.id, voice, listener),
+  });
+  expect(heard).toEqual([
+    {
+      id: idOf(2),
+      perspective: "FRAGMENT",
+      attention: { reason: "OTHER_PARTNER", partner: idOf(3) },
+    },
+  ]);
 });
