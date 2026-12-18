@@ -62,3 +62,22 @@ it("given a second pair inside acoustic range when a listener follows its own pa
     },
   ]);
 });
+
+it("given an addressed listener when noise limits acoustic reach then attention cannot restore lost speech", () => {
+  const input = {
+    grid: gridOf(["......."]),
+    now: { noise: toBp(0), vision: 8 },
+    author: { id: idOf(1), cell: 0 },
+    label: aLabel({ act: "CHAT", targets: ids(2) }),
+    speech: true,
+    others: [{ ...listener, cell: 5 }],
+    attention: () => attentionFor(context, idOf(1), aLabel({ targets: ids(2) }), listener),
+  };
+  expect(perceiveAct(aDrawer(), input)[0]?.perspective).toBe("DIRECT");
+  expect(
+    perceiveAct(aDrawer([forcing("HEAR_FRAGMENT", 1, 2)]), {
+      ...input,
+      now: { ...input.now, noise: toBp(10000) },
+    })[0]?.perspective,
+  ).toBe("FRAGMENT");
+});
