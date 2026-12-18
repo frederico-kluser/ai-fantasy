@@ -218,3 +218,17 @@ _(a preencher pela tarefa)_
 ### Verificar à mão
 
 - Conferir que uma regra nova não foi acomodada reescrevendo `eval/legacy`: ela exige versão, caso e recibo novos.
+
+## BASE-03 — Definir o protocolo de medição antes de otimizar
+
+### Automatizar depois
+
+- **B** given a budget sheet with duplicate row ids when parsing then the sheet is refused.
+- **B** given a report with a repeated attempt or a different unit when reconciling then the report is refused.
+- **C** given a report with no started attempts and only not-started items when reconciling then the completion rate is zero and the report is valid.
+- **C** given a reserve whose freeze date equals its opening when validating then the reserve is refused.
+
+### Verificar à mão
+
+- Revisar a ordem de datas de uma futura reserva de VIL-03 e o hash do plano antes da abertura.
+- Conferir que o relatório do piloto inclui censura, falhas e cobertura e não usa p95 só entre sucessos.

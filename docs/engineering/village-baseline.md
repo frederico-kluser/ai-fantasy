@@ -24,10 +24,10 @@ Os artefatos abaixo são dados publicados; nenhum deles é reescrito por BASE-01
 
 Os números citados são evidência do que foi executado, não promessa para a vila. Em particular,
 o passo de oito presentes em 16 ms, os 32 MiB de transporte e a duração de uma fatia não são
-orçamento de cinquenta anos. BASE-03 define o protocolo de medição da vila; BASE-04 escolhe as
+orçamento de cinquenta anos. O protocolo de medição e orçamento está em
+[village-performance](<village-performance.md>) (BASE-03); BASE-04 escolhe as
 [hipóteses históricas](<historical-validation.md>); BASE-02 congela o manifesto e os leitores da
-referência. Este documento
-não antecipa nenhum desses entregáveis.
+referência. Este documento não antecipa nenhum desses entregáveis.
 
 ## 2. Contrato de comparação
 
