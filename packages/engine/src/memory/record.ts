@@ -10,12 +10,20 @@
  * and a copy has the neutral importance of {@link neutralImportance}: 3000 for
  * whoever is in the fact (author, target or topic), 0 for the others.
  */
+import { toldOffenders } from "../acts/appraisal-context.ts";
 import type { ActLabel, ActTargets, OutcomeBand } from "../acts/label.ts";
-import type { ActPerspective, Perceived } from "../acts/perspectives.ts";
+import type { Perceived } from "../acts/perspectives.ts";
 import type { CharacterState } from "../character/state.ts";
 import type { Bp } from "../domain/bp.ts";
 import type { CharacterId, FactId } from "../domain/ids.ts";
-import { createCopy, factImportance, hasFactDetails, retell, type FactCopy } from "./copy.ts";
+import {
+  createCopy,
+  factImportance,
+  hasFactDetails,
+  isLasting,
+  retell,
+  type FactCopy,
+} from "./copy.ts";
 import type { ActFact, Fact } from "./fact.ts";
 import { receiveReport, type Report } from "./report.ts";
 
@@ -138,19 +146,13 @@ function tellingOf(input: RecordInput, author: CharacterState, heardAt: FactId):
   if (fact === undefined || tellerCopy === undefined || !hasFactDetails(tellerCopy)) {
     throw new RangeError("a TELL of a fact needs the fact and the teller's copy: validate first");
   }
-  const { blamed, isFalse } = label;
-  const offenders = isFalse
-    ? blamed === undefined
-      ? []
-      : [blamed]
-    : (tellerCopy.falseOffenders ?? fact.offenders);
-  const believers = isFalse ? input.appraisal?.believers : undefined;
+  const believers = label.isFalse ? input.appraisal?.believers : undefined;
   const report = {
     episode: fact,
     speaker: author.id,
     source: tellerCopy,
     heardAt,
-    offenders,
+    offenders: toldOffenders(label, fact, tellerCopy),
     topic: topic.type,
   };
   return believers === undefined ? { report } : { report, believers };
@@ -174,7 +176,7 @@ function recorderFor(input: RecordInput, fact: ActFact, telling: Telling | null)
       return [...character.memories];
     }
     const own = createCopy(fact.id, { perspective }, importanceFor(input, fact, character.id));
-    const told = telling === null ? [] : toldOrRefreshed(character, telling, isAuthor, perspective);
+    const told = telling === null ? [] : toldOrRefreshed(character, telling, own, isAuthor);
     return [...told, own].reduce(withCopy, [...character.memories]);
   };
 }
@@ -182,20 +184,23 @@ function recorderFor(input: RecordInput, fact: ActFact, telling: Telling | null)
 function toldOrRefreshed(
   character: CharacterState,
   telling: Telling,
+  own: FactCopy,
   isAuthor: boolean,
-  perspective: ActPerspective,
 ): FactCopy[] {
   if (isAuthor) {
     return [retell(telling.report.source)];
   }
-  if (perspective !== "DIRECT" || telling.believers?.includes(character.id) === false) return [];
+  if (own.perspective !== "DIRECT" || telling.believers?.includes(character.id) === false)
+    return [];
   const { report } = telling;
   return [
     receiveReport(
       report,
       character,
       copyOf(character.memories, report.episode.id),
-      neutralImportance(involvedIn(report.episode, character.id, [])),
+      isLasting(own)
+        ? own.importance
+        : neutralImportance(involvedIn(report.episode, character.id, [])),
     ),
   ];
 }

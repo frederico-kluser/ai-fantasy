@@ -11,6 +11,7 @@ import {
 import { aCharacter } from "../../test/support/character.ts";
 import { idOf } from "../../test/support/space.ts";
 import type { Perceived } from "../acts/perspectives.ts";
+import { carryOver } from "../continuity/gap.ts";
 import { toBp } from "../domain/bp.ts";
 import type { CharacterState } from "../character/state.ts";
 import { createCopy, type FactCopy } from "./copy.ts";
@@ -283,7 +284,10 @@ describe("recordAct: what the appraisal adds (SOC-03)", () => {
   });
 
   it("given two listeners when a correction reaches just one then only that listener revises the same episode", () => {
-    const first = recordAct(recording(LIE, HEARD, { 1: [aCopy(0, 10000)] }));
+    const first = recordAct({
+      ...recording(LIE, HEARD, { 1: [aCopy(0, 10000)] }),
+      appraisal: { importances: [2, 3].map((id) => ({ id: idOf(id), importance: toBp(6800) })) },
+    });
     const after = speak(first, 1, 2);
     expect(memoriesOf(after.characters, 2)[0]).toMatchObject({
       fact: 0,
@@ -291,6 +295,13 @@ describe("recordAct: what the appraisal adds (SOC-03)", () => {
       belief: { standing: "ACCEPTED", offenders: ids(3), evidence: [{ heardAt: 2 }] },
     });
     expect(memoriesOf(after.characters, 3)[0]).toBe(memoriesOf(first.characters, 3)[0]);
+    const remembered = after.characters
+      .slice(1, 3)
+      .map(
+        (character) =>
+          carryOver(character, { days: 3, together: [] }).memories[0]?.belief?.offenders,
+      );
+    expect(remembered).toEqual([ids(3), ids(4)]);
   });
 
   it("given believers for an honest TELL when recording then they change nothing", () => {

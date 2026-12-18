@@ -108,8 +108,17 @@ export function hasFactDetails(copy: FactCopy | undefined): boolean {
 
 /** Keeps the impression and discards the claim or witness details. */
 export function fadeFactDetails(copy: FactCopy): FactCopy {
-  const { belief: _belief, falseOffenders: _offenders, ...impression } = copy;
-  return { ...impression, falseOffenders: null, detailsFaded: true };
+  const { fact, perspective, reportedBy, fidelity, peakFidelity, importance } = copy;
+  return {
+    fact,
+    perspective,
+    fidelity,
+    peakFidelity,
+    importance,
+    ...(reportedBy === undefined ? {} : { reportedBy }),
+    falseOffenders: null,
+    detailsFaded: true,
+  };
 }
 
 /**

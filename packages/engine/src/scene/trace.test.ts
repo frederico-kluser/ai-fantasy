@@ -2,9 +2,18 @@ import assert from "node:assert/strict";
 
 import { describe, expect, it } from "vitest";
 
+import { aboutFact, aLabel, factIdOf } from "../../test/support/acts.ts";
 import { valueOf } from "../../test/support/cast.ts";
-import { aSceneSetup, aSceneState, idOf, PRESETS } from "../../test/support/scene.ts";
+import {
+  aSceneSetup,
+  aSceneState,
+  idOf,
+  PRESETS,
+  withCharacter,
+} from "../../test/support/scene.ts";
+import { toBp } from "../domain/bp.ts";
 import { itemAt } from "../domain/lookup.ts";
+import { createCopy } from "../memory/copy.ts";
 import { advanceObservedSession, advanceSession, startSession } from "../session/index.ts";
 import { takeTurn } from "../turns/index.ts";
 import { step, stepWithTrace, traceFor } from "./index.ts";
@@ -44,6 +53,53 @@ describe("passive decision trace", () => {
   it("given a different witness when projecting the trace then the candidate choice stays private", () => {
     const { observed } = traceChoice();
     expect(traceFor(observed, idOf(2)).choice).toBeNull();
+  });
+
+  it("given a newly retained account when projecting a report then only the hearer sees its standing", () => {
+    const { observed } = traceChoice();
+    const fact = factIdOf(8);
+    const episode = factIdOf(5);
+    const event = {
+      kind: "ActResolved",
+      tick: 0,
+      fact,
+      author: idOf(1),
+      label: aLabel({ act: "TELL", topic: aboutFact("EVENT", episode) }),
+      band: null,
+      ticks: 2,
+      interruption: false,
+      listeners: [{ id: idOf(2), perspective: "DIRECT", tone: "NEUTRAL" }],
+    } as const;
+    const copy = createCopy(episode, { perspective: "TOLD", tellerFidelity: toBp(8000) }, toBp(0));
+    const evidence = {
+      origin: idOf(1),
+      version: fact,
+      heardAt: fact,
+      heardFrom: idOf(1),
+      strength: toBp(4400),
+      offenders: [],
+    };
+    const state = withCharacter(observed.result.state, 2, (character) => ({
+      ...character,
+      memories: [
+        {
+          ...copy,
+          belief: {
+            standing: "ACCEPTED",
+            strength: toBp(4400),
+            offenders: [],
+            evidence: [evidence],
+          },
+        },
+      ],
+    }));
+    const reported = { ...observed, result: { ...observed.result, state, events: [event] } };
+    expect(traceFor(reported, idOf(2)).perceived[0]?.report).toEqual({
+      episode,
+      standing: "ACCEPTED",
+      heardAt: [fact],
+    });
+    expect(traceFor(reported, idOf(0)).perceived).toEqual([]);
   });
 
   it("given a session when recording with diagnostics then its replay log is identical", () => {
