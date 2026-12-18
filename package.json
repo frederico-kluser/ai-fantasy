@@ -21,6 +21,8 @@
     "eval:legacy": "node scripts/eval/legacy.ts",
     "eval:live": "node scripts/eval/live.ts",
     "eval:social": "node scripts/eval/social-cli.ts",
+    "eval:reconstruction": "node scripts/eval/reconstruction/cli.ts",
+    "eval:reconstruction:write": "node scripts/eval/reconstruction/cli.ts --write",
     "coverage": "vitest run --coverage",
     "coverage:diff": "node scripts/diff-coverage.ts",
     "licenses": "node scripts/check-licenses.ts",
