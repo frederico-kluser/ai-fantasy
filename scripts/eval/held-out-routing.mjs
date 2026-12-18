@@ -4,10 +4,12 @@ import { createHash } from "node:crypto";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import process from "node:process";
+import { URL } from "node:url";
 
 import { z } from "zod";
 
 import { SOCIAL_DECISION_PROFILE } from "../../apps/server/src/config.ts";
+import { interval, scoreModel, sum } from "./held-out-metrics.mjs";
 import {
   attitudeCue,
   exactBoundary,
@@ -70,6 +72,12 @@ const receipts = z.array(
 
 async function json(path) {
   return JSON.parse(await readFile(path, "utf8"));
+}
+
+async function reviewedHoldout() {
+  return z
+    .object({ cases: z.array(reviewed).length(25) })
+    .parse(await json(new URL("holdout.json", directory))).cases;
 }
 
 function familyOf(id) {
@@ -136,119 +144,6 @@ async function freeze() {
   };
 }
 
-function matrix(rows, expected, predicted) {
-  const counts = new Map();
-  for (const row of rows) {
-    const key = `${expected(row)}:${predicted(row)}`;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return Object.fromEntries([...counts.entries()].sort(([a], [b]) => a.localeCompare(b)));
-}
-
-function interval(hits, n) {
-  if (n === 0) return null;
-  const z = 1.96;
-  const p = hits / n;
-  const denominator = 1 + z ** 2 / n;
-  const center = (p + z ** 2 / (2 * n)) / denominator;
-  const half = (z * Math.sqrt((p * (1 - p)) / n + z ** 2 / (4 * n ** 2))) / denominator;
-  return [Math.max(0, center - half), Math.min(1, center + half)].map((value) =>
-    Number(value.toFixed(4)),
-  );
-}
-
-function sum(items, read) {
-  return items.reduce((acc, item) => acc + read(item), 0);
-}
-
-function calibration(rows) {
-  const points = rows.flatMap(({ truth, cell }) => {
-    const { choice, probabilities } = cell.answers.atitude;
-    const confidence = probabilities?.[choice];
-    return confidence === undefined
-      ? []
-      : [{ confidence, correct: Number(choice === truth.atitude) }];
-  });
-  const bins = [0, 1, 2, 3, 4].map((index) => {
-    const members = points.filter(
-      ({ confidence }) => Math.min(4, Math.floor(confidence * 5)) === index,
-    );
-    const n = members.length;
-    return {
-      lower: index / 5,
-      n,
-      accuracy: n ? sum(members, ({ correct }) => correct) / n : null,
-      meanConfidence: n ? sum(members, ({ confidence }) => confidence) / n : null,
-    };
-  });
-  return {
-    recorded: points.length,
-    missing: rows.length - points.length,
-    ece: points.length
-      ? sum(bins, (bin) => bin.n * Math.abs(bin.accuracy - bin.meanConfidence)) / points.length
-      : null,
-    bins,
-  };
-}
-
-function macroF1(rows, key, labels) {
-  const f1 = labels.flatMap((label) => {
-    const expected = rows.filter(({ truth }) => truth[key] === label);
-    const predicted = rows.filter(({ cell }) =>
-      key === "atitude"
-        ? cell.answers.atitude.choice === label
-        : cell.answers.limite_explicito.noul >= 0.5 === label,
-    );
-    const denominator = expected.length + predicted.length;
-    return denominator
-      ? [(2 * expected.filter((row) => predicted.includes(row)).length) / denominator]
-      : [];
-  });
-  return f1.length ? sum(f1, (value) => value) / f1.length : null;
-}
-
-function ordinalLoss(weights, score) {
-  const buckets = Array.from({ length: 9 }, (_, i) => weights[String(i)]);
-  if (buckets.some((value) => value === undefined)) return null;
-  let cumulative = 0;
-  let error = 0;
-  for (let i = 0; i < 8; i += 1) {
-    cumulative += buckets[i];
-    error += (cumulative - Number(score <= i)) ** 2;
-  }
-  return error / 8;
-}
-
-function averageLoss(values) {
-  const measured = values.filter((value) => value !== null);
-  return {
-    recorded: measured.length,
-    mean: measured.length ? sum(measured, (value) => value) / measured.length : null,
-  };
-}
-
-function modelLosses(rows) {
-  const categorical = rows.map(({ cell, truth }) => {
-    const weights = cell.answers.atitude.probabilities;
-    if (!weights) return null;
-    return (
-      sum(SOCIAL_ATTITUDES, (label) => (weights[label] - Number(truth.atitude === label)) ** 2) / 2
-    );
-  });
-  const ordinal = rows.map(({ cell, truth }) => {
-    const weights = cell.answers.tensao_observavel.probabilities;
-    return weights ? ordinalLoss(weights, truth.tensao_observavel) : null;
-  });
-  const binary = rows.map(
-    ({ cell, truth }) => (cell.answers.limite_explicito.noul - Number(truth.limite_explicito)) ** 2,
-  );
-  return {
-    attitudeBrier: averageLoss(categorical),
-    boundaryBrier: averageLoss(binary),
-    ordinal: averageLoss(ordinal),
-  };
-}
-
 function repeatAgreement(cases, cells) {
   const pairs = cases
     .map(({ id }) => cells.filter(({ caseId }) => caseId === id))
@@ -271,33 +166,6 @@ function compareRules(predictions, truth) {
     cue: { applicable: cue.length, correct: matching, interval: interval(matching, cue.length) },
     exploratoryTable: predictions.filter((prediction) => prediction.exploratoryTable).length,
     physicalCallsAvoidable: predictions.filter(({ bundle }) => bundle !== "consult").length * 2,
-  };
-}
-
-function scoreModel(primary) {
-  const hits = primary.filter(
-    ({ cell, truth }) => cell.answers.atitude.choice === truth.atitude,
-  ).length;
-  const boundary = (row) => row.cell.answers.limite_explicito.noul >= 0.5;
-  return {
-    primaryScored: primary.length,
-    primaryAttitudeCorrect: hits,
-    primaryAttitudeInterval: interval(hits, primary.length),
-    attitudeMacroF1: macroF1(primary, "atitude", SOCIAL_ATTITUDES),
-    boundaryMacroF1: macroF1(primary, "limite_explicito", [true, false]),
-    attitudeConfusion: matrix(
-      primary,
-      ({ truth: expected }) => expected.atitude,
-      ({ cell }) => cell.answers.atitude.choice,
-    ),
-    boundaryConfusion: matrix(primary, ({ truth }) => truth.limite_explicito, boundary),
-    meanAbsoluteTensionError: primary.length
-      ? sum(primary, ({ cell, truth: expected }) =>
-          Math.abs(cell.answers.tensao_observavel.score - expected.tensao_observavel),
-        ) / primary.length
-      : null,
-    calibration: calibration(primary),
-    losses: modelLosses(primary),
   };
 }
 
@@ -342,7 +210,7 @@ async function readCollection(folder) {
     .filter(({ status, answers }) => status === "ok" && answers !== null)
     .flatMap((cell) => {
       const receipt = tracked.get(cell.generationId);
-      if (receipt?.costUsd == null || !cell.answers) return [];
+      if (typeof receipt?.costUsd !== "number" || !cell.answers) return [];
       assert(
         SOCIAL_DECISION_PROFILE.revisions.includes(receipt.resolved),
         "unexpected decision revision",
@@ -358,7 +226,7 @@ async function readCollection(folder) {
 }
 
 function accounting(log) {
-  const confirmed = log.filter(({ costUsd }) => costUsd != null);
+  const confirmed = log.filter(({ costUsd }) => typeof costUsd === "number");
   return {
     attempts: log.length,
     confirmed: confirmed.length,
@@ -400,9 +268,7 @@ function auditControls() {
 async function assess(folder, frozen) {
   assert.deepEqual(await freeze(), frozen, "predictions or policy changed after freezing");
   const { run, log, normalized } = await readCollection(folder);
-  const cases = z
-    .object({ cases: z.array(reviewed).length(25) })
-    .parse(await json(new URL("holdout.json", directory))).cases;
+  const cases = await reviewedHoldout();
   assert(normalized.every(({ caseId }) => cases.some(({ id }) => id === caseId)));
   const totals = summarize(cases, frozen.predictions, normalized);
   const families = summarizeFamilies(cases, frozen.predictions, normalized);
@@ -427,10 +293,29 @@ async function assess(folder, frozen) {
   };
 }
 
+async function verifyArchive(path) {
+  const archive = await json(path);
+  const { predictions, ...frozen } = await freeze();
+  const cases = await reviewedHoldout();
+  const cells = archive.cells;
+  assert.equal(archive.format, "social-decision-holdout@1");
+  assert.deepEqual(archive.freeze, frozen);
+  assert.deepEqual(archive.predictions, predictions);
+  assert.deepEqual(archive.totals, summarize(cases, predictions, cells));
+  assert.deepEqual(archive.families, summarizeFamilies(cases, predictions, cells));
+  assert.deepEqual(archive.mismatches, mismatches(cases, cells));
+  if (archive.accounting.uncertainReceipts === 0 && archive.accounting.confirmed === cells.length) {
+    assert.equal(archive.accounting.confirmedUsd, archive.totals.confirmedCellUsd);
+  }
+  process.stdout.write(`${cases.length} archived stories, ${cells.length} reconciled cells.\n`);
+}
+
 const [phase, path] = process.argv.slice(2);
 if (phase === "freeze") {
   auditControls();
   await writeFile(path, JSON.stringify(await freeze(), null, 2) + "\n", { flag: "wx" });
+} else if (phase === "verify") {
+  await verifyArchive(path);
 } else {
   assert.equal(phase, "assess");
   const report = await assess(path, await json(resolve(path, "freeze.json")));

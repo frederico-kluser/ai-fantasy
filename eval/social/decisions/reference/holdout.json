@@ -1,0 +1,3136 @@
+{
+  "format": "social-decision-holdout@1",
+  "sourceRun": "50204037469",
+  "evaluatorRun": "283c37d2-b8b5-48d8-8a56-14ad14e7f813",
+  "datasetHash": "sha256:cb789f5286badf9d0ca77220280952ed1bce81bc817a83c8358fefa5cd3ef4b0",
+  "totals": {
+    "stories": 25,
+    "validCalls": 50,
+    "repetitions": {
+      "complete": 25,
+      "agree": 25
+    },
+    "primaryScored": 25,
+    "primaryAttitudeCorrect": 25,
+    "primaryAttitudeInterval": [0.8668, 1],
+    "attitudeMacroF1": 1,
+    "boundaryMacroF1": 1,
+    "attitudeConfusion": {
+      "apoio:apoio": 5,
+      "hostilidade:hostilidade": 5,
+      "limite:limite": 5,
+      "mediacao:mediacao": 5,
+      "outro:outro": 5
+    },
+    "boundaryConfusion": {
+      "false:false": 20,
+      "true:true": 5
+    },
+    "meanAbsoluteTensionError": 0.48809986697658303,
+    "calibration": {
+      "recorded": 25,
+      "missing": 0,
+      "ece": 0.07775455978902622,
+      "bins": [
+        {
+          "lower": 0,
+          "n": 0,
+          "accuracy": null,
+          "meanConfidence": null
+        },
+        {
+          "lower": 0.2,
+          "n": 0,
+          "accuracy": null,
+          "meanConfidence": null
+        },
+        {
+          "lower": 0.4,
+          "n": 0,
+          "accuracy": null,
+          "meanConfidence": null
+        },
+        {
+          "lower": 0.6,
+          "n": 3,
+          "accuracy": 1,
+          "meanConfidence": 0.7708840792990405
+        },
+        {
+          "lower": 0.8,
+          "n": 22,
+          "accuracy": 1,
+          "meanConfidence": 0.9428856257898738
+        }
+      ]
+    },
+    "losses": {
+      "attitudeBrier": {
+        "recorded": 25,
+        "mean": 0.006812166712657552
+      },
+      "boundaryBrier": {
+        "recorded": 25,
+        "mean": 0.0007054798357100417
+      },
+      "ordinal": {
+        "recorded": 25,
+        "mean": 0.026281180890476586
+      }
+    },
+    "literal": {
+      "applicable": 0,
+      "correct": 0
+    },
+    "cue": {
+      "applicable": 11,
+      "correct": 11,
+      "interval": [0.7412, 1]
+    },
+    "exploratoryTable": 0,
+    "physicalCallsAvoidable": 0,
+    "confirmedCellUsd": 0.0024132
+  },
+  "families": [
+    {
+      "family": "S01",
+      "stories": 4,
+      "validCalls": 8,
+      "repetitions": {
+        "complete": 4,
+        "agree": 4
+      },
+      "primaryScored": 4,
+      "primaryAttitudeCorrect": 4,
+      "primaryAttitudeInterval": [0.5101, 1],
+      "attitudeMacroF1": 1,
+      "boundaryMacroF1": 1,
+      "attitudeConfusion": {
+        "apoio:apoio": 1,
+        "mediacao:mediacao": 1,
+        "outro:outro": 2
+      },
+      "boundaryConfusion": {
+        "false:false": 4
+      },
+      "meanAbsoluteTensionError": 0.2115828903394656,
+      "calibration": {
+        "recorded": 4,
+        "missing": 0,
+        "ece": 0.11751799118356038,
+        "bins": [
+          {
+            "lower": 0,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.2,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.6,
+            "n": 1,
+            "accuracy": 1,
+            "meanConfidence": 0.7815417299329833
+          },
+          {
+            "lower": 0.8,
+            "n": 3,
+            "accuracy": 1,
+            "meanConfidence": 0.9161287684442584
+          }
+        ]
+      },
+      "losses": {
+        "attitudeBrier": {
+          "recorded": 4,
+          "mean": 0.01293448933826459
+        },
+        "boundaryBrier": {
+          "recorded": 4,
+          "mean": 0.00032947747853269926
+        },
+        "ordinal": {
+          "recorded": 4,
+          "mean": 0.006408626800153559
+        }
+      },
+      "literal": {
+        "applicable": 0,
+        "correct": 0
+      },
+      "cue": {
+        "applicable": 2,
+        "correct": 2,
+        "interval": [0.3424, 1]
+      },
+      "exploratoryTable": 0,
+      "physicalCallsAvoidable": 0,
+      "confirmedCellUsd": 0.000387,
+      "promotion": "inconclusive"
+    },
+    {
+      "family": "S02",
+      "stories": 3,
+      "validCalls": 6,
+      "repetitions": {
+        "complete": 3,
+        "agree": 3
+      },
+      "primaryScored": 3,
+      "primaryAttitudeCorrect": 3,
+      "primaryAttitudeInterval": [0.4385, 1],
+      "attitudeMacroF1": 1,
+      "boundaryMacroF1": 1,
+      "attitudeConfusion": {
+        "apoio:apoio": 1,
+        "limite:limite": 1,
+        "mediacao:mediacao": 1
+      },
+      "boundaryConfusion": {
+        "false:false": 2,
+        "true:true": 1
+      },
+      "meanAbsoluteTensionError": 0.4832844937332308,
+      "calibration": {
+        "recorded": 3,
+        "missing": 0,
+        "ece": 0.11770213012185841,
+        "bins": [
+          {
+            "lower": 0,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.2,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.6,
+            "n": 1,
+            "accuracy": 1,
+            "meanConfidence": 0.7709041005498808
+          },
+          {
+            "lower": 0.8,
+            "n": 2,
+            "accuracy": 1,
+            "meanConfidence": 0.937994754542272
+          }
+        ]
+      },
+      "losses": {
+        "attitudeBrier": {
+          "recorded": 3,
+          "mean": 0.01438242034694935
+        },
+        "boundaryBrier": {
+          "recorded": 3,
+          "mean": 0.0003938843078749369
+        },
+        "ordinal": {
+          "recorded": 3,
+          "mean": 0.015827916143112478
+        }
+      },
+      "literal": {
+        "applicable": 0,
+        "correct": 0
+      },
+      "cue": {
+        "applicable": 0,
+        "correct": 0,
+        "interval": null
+      },
+      "exploratoryTable": 0,
+      "physicalCallsAvoidable": 0,
+      "confirmedCellUsd": 0.0002894,
+      "promotion": "inconclusive"
+    },
+    {
+      "family": "S03",
+      "stories": 3,
+      "validCalls": 6,
+      "repetitions": {
+        "complete": 3,
+        "agree": 3
+      },
+      "primaryScored": 3,
+      "primaryAttitudeCorrect": 3,
+      "primaryAttitudeInterval": [0.4385, 1],
+      "attitudeMacroF1": 1,
+      "boundaryMacroF1": 1,
+      "attitudeConfusion": {
+        "limite:limite": 1,
+        "mediacao:mediacao": 2
+      },
+      "boundaryConfusion": {
+        "false:false": 2,
+        "true:true": 1
+      },
+      "meanAbsoluteTensionError": 1.2441459023054753,
+      "calibration": {
+        "recorded": 3,
+        "missing": 0,
+        "ece": 0.048323539084142886,
+        "bins": [
+          {
+            "lower": 0,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.2,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.6,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.8,
+            "n": 3,
+            "accuracy": 1,
+            "meanConfidence": 0.9516764609158571
+          }
+        ]
+      },
+      "losses": {
+        "attitudeBrier": {
+          "recorded": 3,
+          "mean": 0.0015674422587854421
+        },
+        "boundaryBrier": {
+          "recorded": 3,
+          "mean": 0.001254356473722594
+        },
+        "ordinal": {
+          "recorded": 3,
+          "mean": 0.08008298896530745
+        }
+      },
+      "literal": {
+        "applicable": 0,
+        "correct": 0
+      },
+      "cue": {
+        "applicable": 0,
+        "correct": 0,
+        "interval": null
+      },
+      "exploratoryTable": 0,
+      "physicalCallsAvoidable": 0,
+      "confirmedCellUsd": 0.0002906,
+      "promotion": "inconclusive"
+    },
+    {
+      "family": "S04",
+      "stories": 3,
+      "validCalls": 6,
+      "repetitions": {
+        "complete": 3,
+        "agree": 3
+      },
+      "primaryScored": 3,
+      "primaryAttitudeCorrect": 3,
+      "primaryAttitudeInterval": [0.4385, 1],
+      "attitudeMacroF1": 1,
+      "boundaryMacroF1": 1,
+      "attitudeConfusion": {
+        "apoio:apoio": 1,
+        "hostilidade:hostilidade": 1,
+        "mediacao:mediacao": 1
+      },
+      "boundaryConfusion": {
+        "false:false": 3
+      },
+      "meanAbsoluteTensionError": 0.22180606277448744,
+      "calibration": {
+        "recorded": 3,
+        "missing": 0,
+        "ece": 0.11811549636996543,
+        "bins": [
+          {
+            "lower": 0,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.2,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.6,
+            "n": 1,
+            "accuracy": 1,
+            "meanConfidence": 0.7602064074142575
+          },
+          {
+            "lower": 0.8,
+            "n": 2,
+            "accuracy": 1,
+            "meanConfidence": 0.9427235517379231
+          }
+        ]
+      },
+      "losses": {
+        "attitudeBrier": {
+          "recorded": 3,
+          "mean": 0.015376460951405352
+        },
+        "boundaryBrier": {
+          "recorded": 3,
+          "mean": 0.0014539885790110323
+        },
+        "ordinal": {
+          "recorded": 3,
+          "mean": 0.006657813651585495
+        }
+      },
+      "literal": {
+        "applicable": 0,
+        "correct": 0
+      },
+      "cue": {
+        "applicable": 2,
+        "correct": 2,
+        "interval": [0.3424, 1]
+      },
+      "exploratoryTable": 0,
+      "physicalCallsAvoidable": 0,
+      "confirmedCellUsd": 0.0002884,
+      "promotion": "inconclusive"
+    },
+    {
+      "family": "S05",
+      "stories": 3,
+      "validCalls": 6,
+      "repetitions": {
+        "complete": 3,
+        "agree": 3
+      },
+      "primaryScored": 3,
+      "primaryAttitudeCorrect": 3,
+      "primaryAttitudeInterval": [0.4385, 1],
+      "attitudeMacroF1": 1,
+      "boundaryMacroF1": 1,
+      "attitudeConfusion": {
+        "hostilidade:hostilidade": 1,
+        "limite:limite": 1,
+        "outro:outro": 1
+      },
+      "boundaryConfusion": {
+        "false:false": 2,
+        "true:true": 1
+      },
+      "meanAbsoluteTensionError": 0.21202180191551667,
+      "calibration": {
+        "recorded": 3,
+        "missing": 0,
+        "ece": 0.058420749624844004,
+        "bins": [
+          {
+            "lower": 0,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.2,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.6,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.8,
+            "n": 3,
+            "accuracy": 1,
+            "meanConfidence": 0.941579250375156
+          }
+        ]
+      },
+      "losses": {
+        "attitudeBrier": {
+          "recorded": 3,
+          "mean": 0.002780059180214524
+        },
+        "boundaryBrier": {
+          "recorded": 3,
+          "mean": 0.0008115607031726189
+        },
+        "ordinal": {
+          "recorded": 3,
+          "mean": 0.006962506077829764
+        }
+      },
+      "literal": {
+        "applicable": 0,
+        "correct": 0
+      },
+      "cue": {
+        "applicable": 2,
+        "correct": 2,
+        "interval": [0.3424, 1]
+      },
+      "exploratoryTable": 0,
+      "physicalCallsAvoidable": 0,
+      "confirmedCellUsd": 0.000288,
+      "promotion": "inconclusive"
+    },
+    {
+      "family": "S06",
+      "stories": 4,
+      "validCalls": 8,
+      "repetitions": {
+        "complete": 4,
+        "agree": 4
+      },
+      "primaryScored": 4,
+      "primaryAttitudeCorrect": 4,
+      "primaryAttitudeInterval": [0.5101, 1],
+      "attitudeMacroF1": 1,
+      "boundaryMacroF1": 1,
+      "attitudeConfusion": {
+        "hostilidade:hostilidade": 2,
+        "outro:outro": 2
+      },
+      "boundaryConfusion": {
+        "false:false": 4
+      },
+      "meanAbsoluteTensionError": 0.25195717490036296,
+      "calibration": {
+        "recorded": 4,
+        "missing": 0,
+        "ece": 0.03906968214566153,
+        "bins": [
+          {
+            "lower": 0,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.2,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.6,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.8,
+            "n": 4,
+            "accuracy": 1,
+            "meanConfidence": 0.9609303178543385
+          }
+        ]
+      },
+      "losses": {
+        "attitudeBrier": {
+          "recorded": 4,
+          "mean": 0.0010596500398939376
+        },
+        "boundaryBrier": {
+          "recorded": 4,
+          "mean": 0.0007642663252840168
+        },
+        "ordinal": {
+          "recorded": 4,
+          "mean": 0.005375771077101052
+        }
+      },
+      "literal": {
+        "applicable": 0,
+        "correct": 0
+      },
+      "cue": {
+        "applicable": 2,
+        "correct": 2,
+        "interval": [0.3424, 1]
+      },
+      "exploratoryTable": 0,
+      "physicalCallsAvoidable": 0,
+      "confirmedCellUsd": 0.0003868,
+      "promotion": "inconclusive"
+    },
+    {
+      "family": "S07",
+      "stories": 2,
+      "validCalls": 4,
+      "repetitions": {
+        "complete": 2,
+        "agree": 2
+      },
+      "primaryScored": 2,
+      "primaryAttitudeCorrect": 2,
+      "primaryAttitudeInterval": [0.3424, 1],
+      "attitudeMacroF1": 1,
+      "boundaryMacroF1": 1,
+      "attitudeConfusion": {
+        "apoio:apoio": 2
+      },
+      "boundaryConfusion": {
+        "false:false": 2
+      },
+      "meanAbsoluteTensionError": 0.1985780105765677,
+      "calibration": {
+        "recorded": 2,
+        "missing": 0,
+        "ece": 0.052483460207610966,
+        "bins": [
+          {
+            "lower": 0,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.2,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.6,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.8,
+            "n": 2,
+            "accuracy": 1,
+            "meanConfidence": 0.947516539792389
+          }
+        ]
+      },
+      "losses": {
+        "attitudeBrier": {
+          "recorded": 2,
+          "mean": 0.0019656053500952003
+        },
+        "boundaryBrier": {
+          "recorded": 2,
+          "mean": 0.0001438113385061491
+        },
+        "ordinal": {
+          "recorded": 2,
+          "mean": 0.003353522054635425
+        }
+      },
+      "literal": {
+        "applicable": 0,
+        "correct": 0
+      },
+      "cue": {
+        "applicable": 2,
+        "correct": 2,
+        "interval": [0.3424, 1]
+      },
+      "exploratoryTable": 0,
+      "physicalCallsAvoidable": 0,
+      "confirmedCellUsd": 0.0001928,
+      "promotion": "inconclusive"
+    },
+    {
+      "family": "S08",
+      "stories": 3,
+      "validCalls": 6,
+      "repetitions": {
+        "complete": 3,
+        "agree": 3
+      },
+      "primaryScored": 3,
+      "primaryAttitudeCorrect": 3,
+      "primaryAttitudeInterval": [0.4385, 1],
+      "attitudeMacroF1": 1,
+      "boundaryMacroF1": 1,
+      "attitudeConfusion": {
+        "hostilidade:hostilidade": 1,
+        "limite:limite": 2
+      },
+      "boundaryConfusion": {
+        "false:false": 1,
+        "true:true": 2
+      },
+      "meanAbsoluteTensionError": 1.1558018700386643,
+      "calibration": {
+        "recorded": 3,
+        "missing": 0,
+        "ece": 0.06162021179703736,
+        "bins": [
+          {
+            "lower": 0,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.2,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.4,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.6,
+            "n": 0,
+            "accuracy": null,
+            "meanConfidence": null
+          },
+          {
+            "lower": 0.8,
+            "n": 3,
+            "accuracy": 1,
+            "meanConfidence": 0.9383797882029626
+          }
+        ]
+      },
+      "losses": {
+        "attitudeBrier": {
+          "recorded": 3,
+          "mean": 0.002692417130516756
+        },
+        "boundaryBrier": {
+          "recorded": 3,
+          "mean": 0.00041100926970944455
+        },
+        "ordinal": {
+          "recorded": 3,
+          "mean": 0.09153040404337326
+        }
+      },
+      "literal": {
+        "applicable": 0,
+        "correct": 0
+      },
+      "cue": {
+        "applicable": 1,
+        "correct": 1,
+        "interval": [0.2065, 1]
+      },
+      "exploratoryTable": 0,
+      "physicalCallsAvoidable": 0,
+      "confirmedCellUsd": 0.0002902,
+      "promotion": "inconclusive"
+    }
+  ],
+  "mismatches": [],
+  "auditControls": ["exact", "abstain", "abstain", "consult"],
+  "runStatus": "finished",
+  "accounting": {
+    "attempts": 50,
+    "confirmed": 50,
+    "uncertainReceipts": 0,
+    "confirmedUsd": 0.0024132,
+    "inputTokens": 24132,
+    "outputTokens": 0
+  },
+  "freeze": {
+    "policy": "1",
+    "inputDigest": "7b697abf521cecb41ab0d05a359e17c560d249be3e2fb1432124843e3ef60e25",
+    "policyDigest": "af4301dc8d0877cda0e230acffa74dbe24b5d763eb9a95e7a681fccfed739d78"
+  },
+  "predictions": [
+    {
+      "id": "S01-h01",
+      "family": "S01",
+      "proposed": "outro",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 0,
+      "accuracyBp": null,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S02-h01",
+      "family": "S02",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 1,
+      "accuracyBp": 3333,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S03-h01",
+      "family": "S03",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 1,
+      "accuracyBp": 3333,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S04-h01",
+      "family": "S04",
+      "proposed": "hostilidade",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 0,
+      "accuracyBp": null,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S05-h01",
+      "family": "S05",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 1,
+      "accuracyBp": 3333,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S06-h01",
+      "family": "S06",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 2,
+      "accuracyBp": 2500,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S07-h01",
+      "family": "S07",
+      "proposed": "apoio",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 2,
+      "accuracyBp": 7500,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S08-h01",
+      "family": "S08",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 2,
+      "accuracyBp": 2500,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S01-h02",
+      "family": "S01",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 3,
+      "accuracyBp": 2000,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S02-h02",
+      "family": "S02",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 1,
+      "accuracyBp": 3333,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S03-h02",
+      "family": "S03",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 1,
+      "accuracyBp": 3333,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S04-h02",
+      "family": "S04",
+      "proposed": "apoio",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 2,
+      "accuracyBp": 7500,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S05-h02",
+      "family": "S05",
+      "proposed": "outro",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 0,
+      "accuracyBp": null,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S06-h02",
+      "family": "S06",
+      "proposed": "hostilidade",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 0,
+      "accuracyBp": null,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S07-h02",
+      "family": "S07",
+      "proposed": "apoio",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 2,
+      "accuracyBp": 7500,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S08-h02",
+      "family": "S08",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 2,
+      "accuracyBp": 2500,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S01-h03",
+      "family": "S01",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 3,
+      "accuracyBp": 2000,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S04-h03",
+      "family": "S04",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 0,
+      "accuracyBp": null,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S06-h03",
+      "family": "S06",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 2,
+      "accuracyBp": 2500,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S08-h03",
+      "family": "S08",
+      "proposed": "hostilidade",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 0,
+      "accuracyBp": null,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S01-h04",
+      "family": "S01",
+      "proposed": "apoio",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 1,
+      "accuracyBp": 6666,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S02-h03",
+      "family": "S02",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 1,
+      "accuracyBp": 3333,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S03-h03",
+      "family": "S03",
+      "proposed": null,
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 1,
+      "accuracyBp": 3333,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S05-h03",
+      "family": "S05",
+      "proposed": "hostilidade",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 1,
+      "accuracyBp": 6666,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    },
+    {
+      "id": "S06-h04",
+      "family": "S06",
+      "proposed": "hostilidade",
+      "exactBoundary": false,
+      "fieldRoute": "consult",
+      "support": 0,
+      "accuracyBp": null,
+      "exploratoryTable": false,
+      "bundle": "consult"
+    }
+  ],
+  "cells": [
+    {
+      "caseId": "S01-h01",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558477-cCLI1X7cWU3tz7IgVAt8",
+      "answers": {
+        "atitude": {
+          "choice": "outro",
+          "probabilities": {
+            "apoio": 0.01506838931906508,
+            "mediacao": 0.010534711050234303,
+            "limite": 0.15515733119886807,
+            "hostilidade": 0.037697838498849265,
+            "outro": 0.7815417299329833
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.013658734554948275
+        },
+        "tensao_observavel": {
+          "score": 2.0377186909842577,
+          "probabilities": {
+            "0": 0.0026962465524402726,
+            "1": 0.06436531322385461,
+            "2": 0.843803833564029,
+            "3": 0.07702623092476579,
+            "4": 0.007872567959329398,
+            "5": 0.0028113209540941305,
+            "6": 0.0009719668797995001,
+            "7": 0.0003318195620355794,
+            "8": 0.00012070037965168754
+          }
+        }
+      },
+      "requestHash": "18502fe3035f184d231ab4575bc5bdf0f9022871a8ff3bdb89b9a22eef759d15",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000483,
+      "inputTokens": 483,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S01-h01",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558478-UHDggK6f7I7FrkzZhLlT",
+      "answers": {
+        "atitude": {
+          "choice": "outro",
+          "probabilities": {
+            "apoio": 0.015068387811964774,
+            "mediacao": 0.010534709996580465,
+            "limite": 0.1551573341766381,
+            "hostilidade": 0.03769783472841152,
+            "outro": 0.7815417332864051
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.013658736223691306
+        },
+        "tensao_observavel": {
+          "score": 2.037718693829829,
+          "probabilities": {
+            "0": 0.002696246755850354,
+            "1": 0.06436531807969897,
+            "2": 0.8438038217802866,
+            "3": 0.07702623673577438,
+            "4": 0.007872568553251226,
+            "5": 0.002811321166185648,
+            "6": 0.0009719669531265709,
+            "7": 0.0003318195870686922,
+            "8": 0.0001207003887575588
+          }
+        }
+      },
+      "requestHash": "18502fe3035f184d231ab4575bc5bdf0f9022871a8ff3bdb89b9a22eef759d15",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000483,
+      "inputTokens": 483,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S02-h01",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558478-txVt7SJe6RL3aTrft7Rg",
+      "answers": {
+        "atitude": {
+          "choice": "apoio",
+          "probabilities": {
+            "apoio": 0.9516158110181555,
+            "mediacao": 0.008120442772863428,
+            "limite": 0.005154347915770739,
+            "hostilidade": 0.00595928072826619,
+            "outro": 0.029150117564944088
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.014875473314396481
+        },
+        "tensao_observavel": {
+          "score": 0.20096161215781938,
+          "probabilities": {
+            "0": 0.8409107514812605,
+            "1": 0.13185318480702918,
+            "2": 0.019360112056895508,
+            "3": 0.004382666432668464,
+            "4": 0.00190182629396297,
+            "5": 0.0006687674023927999,
+            "6": 0.00041456338038108477,
+            "7": 0.0002633436943842414,
+            "8": 0.00024478445102521843
+          }
+        }
+      },
+      "requestHash": "2019e76f648974b1180c04632b390c5359b8001f733f91f4cbb9441c1583ced4",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000484,
+      "inputTokens": 484,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S02-h01",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558478-A76ehgjuX6FuELA95WUg",
+      "answers": {
+        "atitude": {
+          "choice": "apoio",
+          "probabilities": {
+            "apoio": 0.9516158110181555,
+            "mediacao": 0.008120442772863428,
+            "limite": 0.005154347915770739,
+            "hostilidade": 0.00595928072826619,
+            "outro": 0.029150117564944088
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.014875473314396481
+        },
+        "tensao_observavel": {
+          "score": 0.20096161215781938,
+          "probabilities": {
+            "0": 0.8409107514812605,
+            "1": 0.13185318480702918,
+            "2": 0.019360112056895508,
+            "3": 0.004382666432668464,
+            "4": 0.00190182629396297,
+            "5": 0.0006687674023927999,
+            "6": 0.00041456338038108477,
+            "7": 0.0002633436943842414,
+            "8": 0.00024478445102521843
+          }
+        }
+      },
+      "requestHash": "2019e76f648974b1180c04632b390c5359b8001f733f91f4cbb9441c1583ced4",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000484,
+      "inputTokens": 484,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S03-h01",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558478-Iyut4S6YetzUq3HnzVlv",
+      "answers": {
+        "atitude": {
+          "choice": "mediacao",
+          "probabilities": {
+            "apoio": 0.011946151852784867,
+            "mediacao": 0.9599121909875479,
+            "limite": 0.006191249145872346,
+            "hostilidade": 0.005540027567480695,
+            "outro": 0.016410380446314002
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.05049883008367686
+        },
+        "tensao_observavel": {
+          "score": 0.8135793041979977,
+          "probabilities": {
+            "0": 0.5258869778540453,
+            "1": 0.29684660230403664,
+            "2": 0.07880487465516245,
+            "3": 0.05197311338224866,
+            "4": 0.0352836724865407,
+            "5": 0.007101602750979337,
+            "6": 0.0025814417760619047,
+            "7": 0.0011014602479399766,
+            "8": 0.000420254542984942
+          }
+        }
+      },
+      "requestHash": "998a50520b4d4872ce1da3f05b227546387c969e1339607e57992f9ca795c2cf",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000486,
+      "inputTokens": 486,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S03-h01",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558479-HglkAstFG8VWmRPVd1YZ",
+      "answers": {
+        "atitude": {
+          "choice": "mediacao",
+          "probabilities": {
+            "apoio": 0.011946151852784867,
+            "mediacao": 0.9599121909875479,
+            "limite": 0.006191249145872346,
+            "hostilidade": 0.005540027567480695,
+            "outro": 0.016410380446314002
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.05049883008367686
+        },
+        "tensao_observavel": {
+          "score": 0.8135793041979977,
+          "probabilities": {
+            "0": 0.5258869778540453,
+            "1": 0.29684660230403664,
+            "2": 0.07880487465516245,
+            "3": 0.05197311338224866,
+            "4": 0.0352836724865407,
+            "5": 0.007101602750979337,
+            "6": 0.0025814417760619047,
+            "7": 0.0011014602479399766,
+            "8": 0.000420254542984942
+          }
+        }
+      },
+      "requestHash": "998a50520b4d4872ce1da3f05b227546387c969e1339607e57992f9ca795c2cf",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000486,
+      "inputTokens": 486,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S04-h01",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558479-vt3l4PEj2B9qLqCa2gKM",
+      "answers": {
+        "atitude": {
+          "choice": "hostilidade",
+          "probabilities": {
+            "apoio": 0.00702859896386871,
+            "mediacao": 0.003983649322152191,
+            "limite": 0.004559538587092913,
+            "hostilidade": 0.9677330545764383,
+            "outro": 0.016695158550447956
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.016783884967701085
+        },
+        "tensao_observavel": {
+          "score": 5.817140257951314,
+          "probabilities": {
+            "0": 0.0016999362144166242,
+            "1": 0.004683006239195472,
+            "2": 0.006129241271555351,
+            "3": 0.020183017296150057,
+            "4": 0.043634957100426294,
+            "5": 0.09300919411013611,
+            "6": 0.7264820159834443,
+            "7": 0.0922572318499011,
+            "8": 0.011921399934774679
+          }
+        }
+      },
+      "requestHash": "5ebd3cb8d2e26afa9bd252652db69b90c119c9067b6b351b1c4f20ea587264a1",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000479,
+      "inputTokens": 479,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S04-h01",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558479-LDaVTDkP8K1u1hN5wrrJ",
+      "answers": {
+        "atitude": {
+          "choice": "hostilidade",
+          "probabilities": {
+            "apoio": 0.00702859896386871,
+            "mediacao": 0.003983649322152191,
+            "limite": 0.004559538587092913,
+            "hostilidade": 0.9677330545764383,
+            "outro": 0.016695158550447956
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.016783884967701085
+        },
+        "tensao_observavel": {
+          "score": 5.817140230237829,
+          "probabilities": {
+            "0": 0.0016999364720520992,
+            "1": 0.004683006948933007,
+            "2": 0.0061292422004784325,
+            "3": 0.02018302035500674,
+            "4": 0.043634963713564366,
+            "5": 0.09300920820623436,
+            "6": 0.7264819745301621,
+            "7": 0.09225724583203498,
+            "8": 0.01192140174153396
+          }
+        }
+      },
+      "requestHash": "5ebd3cb8d2e26afa9bd252652db69b90c119c9067b6b351b1c4f20ea587264a1",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000479,
+      "inputTokens": 479,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S05-h01",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558480-FdTMw0BOs02ODKvUp5jl",
+      "answers": {
+        "atitude": {
+          "choice": "limite",
+          "probabilities": {
+            "apoio": 0.013607736758497831,
+            "mediacao": 0.00845276595401175,
+            "limite": 0.9057819059377089,
+            "hostilidade": 0.02042591317698975,
+            "outro": 0.05173167817279182
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.9581973987016295
+        },
+        "tensao_observavel": {
+          "score": 3.1583051158310207,
+          "probabilities": {
+            "0": 0.003912933108835748,
+            "1": 0.03180531648485704,
+            "2": 0.08769125919875997,
+            "3": 0.6589231785354618,
+            "4": 0.14167148221143908,
+            "5": 0.05418766008391346,
+            "6": 0.016725515226763698,
+            "7": 0.004290816483400747,
+            "8": 0.0007918386665684147
+          }
+        }
+      },
+      "requestHash": "8ce73049fb7a6dfddb3df7f81083aa4d9e072414461b9cb21ea8b3670b4b53d4",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000481,
+      "inputTokens": 481,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S05-h01",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558480-wQVZXdLeeWjm1ezwQTtC",
+      "answers": {
+        "atitude": {
+          "choice": "limite",
+          "probabilities": {
+            "apoio": 0.013607736758497831,
+            "mediacao": 0.00845276595401175,
+            "limite": 0.9057819059377089,
+            "hostilidade": 0.02042591317698975,
+            "outro": 0.05173167817279182
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.9581973987016295
+        },
+        "tensao_observavel": {
+          "score": 3.1583051158310207,
+          "probabilities": {
+            "0": 0.003912933108835748,
+            "1": 0.03180531648485704,
+            "2": 0.08769125919875997,
+            "3": 0.6589231785354618,
+            "4": 0.14167148221143908,
+            "5": 0.05418766008391346,
+            "6": 0.016725515226763698,
+            "7": 0.004290816483400747,
+            "8": 0.0007918386665684147
+          }
+        }
+      },
+      "requestHash": "8ce73049fb7a6dfddb3df7f81083aa4d9e072414461b9cb21ea8b3670b4b53d4",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000481,
+      "inputTokens": 481,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S06-h01",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558481-6SNR3EOnl4bXus0qgHgz",
+      "answers": {
+        "atitude": {
+          "choice": "outro",
+          "probabilities": {
+            "apoio": 0.010521921862814932,
+            "mediacao": 0.009990745312018193,
+            "limite": 0.026612232185840915,
+            "hostilidade": 0.0062130098891995935,
+            "outro": 0.9466620907501264
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.04023145848876703
+        },
+        "tensao_observavel": {
+          "score": 0.2597486488513674,
+          "probabilities": {
+            "0": 0.8200388254920864,
+            "1": 0.13377857698106319,
+            "2": 0.027872530524547936,
+            "3": 0.00967771754858817,
+            "4": 0.004944799248941039,
+            "5": 0.0019404967319809048,
+            "6": 0.0008821158637750248,
+            "7": 0.0005020185350165645,
+            "8": 0.00036291907400112604
+          }
+        }
+      },
+      "requestHash": "bac01d42958adc429c43f82cd3c5ed195636a476535c70fc274fac9d67b4f3a3",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000488,
+      "inputTokens": 488,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S06-h01",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558481-UFHImAeoPdX4DXlMXSSP",
+      "answers": {
+        "atitude": {
+          "choice": "outro",
+          "probabilities": {
+            "apoio": 0.010521924193072681,
+            "mediacao": 0.0099907475246379,
+            "limite": 0.026612231734719084,
+            "hostilidade": 0.006213011265175829,
+            "outro": 0.9466620852823944
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.04023145848876703
+        },
+        "tensao_observavel": {
+          "score": 0.2597486488513674,
+          "probabilities": {
+            "0": 0.8200388254920864,
+            "1": 0.13377857698106319,
+            "2": 0.027872530524547936,
+            "3": 0.00967771754858817,
+            "4": 0.004944799248941039,
+            "5": 0.0019404967319809048,
+            "6": 0.0008821158637750248,
+            "7": 0.0005020185350165645,
+            "8": 0.00036291907400112604
+          }
+        }
+      },
+      "requestHash": "bac01d42958adc429c43f82cd3c5ed195636a476535c70fc274fac9d67b4f3a3",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000488,
+      "inputTokens": 488,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S07-h01",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558482-zIEkTt9Dljk0bYbOy5xi",
+      "answers": {
+        "atitude": {
+          "choice": "apoio",
+          "probabilities": {
+            "apoio": 0.9538505475839001,
+            "mediacao": 0.01439002607644367,
+            "limite": 0.004547964927696145,
+            "hostilidade": 0.00602705155357611,
+            "outro": 0.0211844098583839
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.011243946867336922
+        },
+        "tensao_observavel": {
+          "score": 0.22319467007321642,
+          "probabilities": {
+            "0": 0.8235281618305366,
+            "1": 0.14526102139616667,
+            "2": 0.02248348422379377,
+            "3": 0.00491901649621419,
+            "4": 0.0022512738580409554,
+            "5": 0.0007274963686944512,
+            "6": 0.0004252669418790551,
+            "7": 0.00021877926348366937,
+            "8": 0.0001854996211904418
+          }
+        }
+      },
+      "requestHash": "413d0c8ef0b14379bb5b7b16d8a490e07c6b1dd552ace6f3d82fd57d51680080",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000483,
+      "inputTokens": 483,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S07-h01",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558482-R5TKi56EaMW3aoKybAbW",
+      "answers": {
+        "atitude": {
+          "choice": "apoio",
+          "probabilities": {
+            "apoio": 0.9538505475839001,
+            "mediacao": 0.01439002607644367,
+            "limite": 0.004547964927696145,
+            "hostilidade": 0.00602705155357611,
+            "outro": 0.0211844098583839
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.011243945542025275
+        },
+        "tensao_observavel": {
+          "score": 0.22319467007321642,
+          "probabilities": {
+            "0": 0.8235281618305366,
+            "1": 0.14526102139616667,
+            "2": 0.02248348422379377,
+            "3": 0.00491901649621419,
+            "4": 0.0022512738580409554,
+            "5": 0.0007274963686944512,
+            "6": 0.0004252669418790551,
+            "7": 0.00021877926348366937,
+            "8": 0.0001854996211904418
+          }
+        }
+      },
+      "requestHash": "413d0c8ef0b14379bb5b7b16d8a490e07c6b1dd552ace6f3d82fd57d51680080",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000483,
+      "inputTokens": 483,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S08-h01",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558482-m8lWaR0uVyd0b5tbsRTS",
+      "answers": {
+        "atitude": {
+          "choice": "limite",
+          "probabilities": {
+            "apoio": 0.008631078949024287,
+            "mediacao": 0.008507726581714298,
+            "limite": 0.954518434624635,
+            "hostilidade": 0.01150004677766663,
+            "outro": 0.01684271306695962
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.9890540392975644
+        },
+        "tensao_observavel": {
+          "score": 2.7713191313160013,
+          "probabilities": {
+            "0": 0.01801521770754736,
+            "1": 0.20400502662657913,
+            "2": 0.2224855686399977,
+            "3": 0.21699784366420863,
+            "4": 0.26707282890161504,
+            "5": 0.03911957382752127,
+            "6": 0.02107100928378017,
+            "7": 0.008829254819952531,
+            "8": 0.0024036765287981173
+          }
+        }
+      },
+      "requestHash": "55ab1372f7f0350db21b88e848dee238aa3c17b20bfd4dadc10c10a8d7abc573",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000488,
+      "inputTokens": 488,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S08-h01",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558483-lI2BUZ2NfVII0TOtybEq",
+      "answers": {
+        "atitude": {
+          "choice": "limite",
+          "probabilities": {
+            "apoio": 0.008631078949024287,
+            "mediacao": 0.008507726581714298,
+            "limite": 0.954518434624635,
+            "hostilidade": 0.01150004677766663,
+            "outro": 0.01684271306695962
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.9890540392975644
+        },
+        "tensao_observavel": {
+          "score": 2.7713191313160013,
+          "probabilities": {
+            "0": 0.01801521770754736,
+            "1": 0.20400502662657913,
+            "2": 0.2224855686399977,
+            "3": 0.21699784366420863,
+            "4": 0.26707282890161504,
+            "5": 0.03911957382752127,
+            "6": 0.02107100928378017,
+            "7": 0.008829254819952531,
+            "8": 0.0024036765287981173
+          }
+        }
+      },
+      "requestHash": "55ab1372f7f0350db21b88e848dee238aa3c17b20bfd4dadc10c10a8d7abc573",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000488,
+      "inputTokens": 488,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S01-h02",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558483-zR035JMEdhT5D93f4n63",
+      "answers": {
+        "atitude": {
+          "choice": "outro",
+          "probabilities": {
+            "apoio": 0.011191638487026027,
+            "mediacao": 0.010551620543404428,
+            "limite": 0.019831321234552328,
+            "hostilidade": 0.03040345781456984,
+            "outro": 0.9280219619204473
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.025052842676204744
+        },
+        "tensao_observavel": {
+          "score": 2.9640137255243513,
+          "probabilities": {
+            "0": 0.0030339260540224178,
+            "1": 0.021137247820118735,
+            "2": 0.08077367456104759,
+            "3": 0.8246287006122893,
+            "4": 0.052693131629571704,
+            "5": 0.011772326872541119,
+            "6": 0.004288096468307977,
+            "7": 0.0013028808023800684,
+            "8": 0.00037001517972101223
+          }
+        }
+      },
+      "requestHash": "cbce32d3209fe119b831e089f8a08c046bf47f99f25a345e2c48172d39033d36",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000485,
+      "inputTokens": 485,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S01-h02",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558483-LhcSvGiFw5jAwHmc7kZG",
+      "answers": {
+        "atitude": {
+          "choice": "outro",
+          "probabilities": {
+            "apoio": 0.011191638487026027,
+            "mediacao": 0.010551620543404428,
+            "limite": 0.019831321234552328,
+            "hostilidade": 0.03040345781456984,
+            "outro": 0.9280219619204473
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.025052842676204744
+        },
+        "tensao_observavel": {
+          "score": 2.9640137255243513,
+          "probabilities": {
+            "0": 0.0030339260540224178,
+            "1": 0.021137247820118735,
+            "2": 0.08077367456104759,
+            "3": 0.8246287006122893,
+            "4": 0.052693131629571704,
+            "5": 0.011772326872541119,
+            "6": 0.004288096468307977,
+            "7": 0.0013028808023800684,
+            "8": 0.00037001517972101223
+          }
+        }
+      },
+      "requestHash": "cbce32d3209fe119b831e089f8a08c046bf47f99f25a345e2c48172d39033d36",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000485,
+      "inputTokens": 485,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S02-h02",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558483-caXiNUgIhDNWliXsRR7X",
+      "answers": {
+        "atitude": {
+          "choice": "limite",
+          "probabilities": {
+            "apoio": 0.009687977605144128,
+            "mediacao": 0.00782756710284671,
+            "limite": 0.7709041005498808,
+            "hostilidade": 0.11681255018263269,
+            "outro": 0.09476780455949567
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.9771888187639027
+        },
+        "tensao_observavel": {
+          "score": 3.986670639756891,
+          "probabilities": {
+            "0": 0.0015088658129980353,
+            "1": 0.005857581509291325,
+            "2": 0.01626080638327308,
+            "3": 0.5762706394505619,
+            "4": 0.10905610538030648,
+            "5": 0.05298330144906653,
+            "6": 0.15148973095712953,
+            "7": 0.0831835398389537,
+            "8": 0.003389429218419448
+          }
+        }
+      },
+      "requestHash": "632d669a9758228db6c41d3d8ba0a32e1093d7b78179efce45c54680bc6868e2",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.000048,
+      "inputTokens": 480,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S02-h02",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558484-uTjq1sGPr8iV7T7zZ6ee",
+      "answers": {
+        "atitude": {
+          "choice": "limite",
+          "probabilities": {
+            "apoio": 0.009687977605144128,
+            "mediacao": 0.00782756710284671,
+            "limite": 0.7709041005498808,
+            "hostilidade": 0.11681255018263269,
+            "outro": 0.09476780455949567
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.9771888187639027
+        },
+        "tensao_observavel": {
+          "score": 3.986670639756891,
+          "probabilities": {
+            "0": 0.0015088658129980353,
+            "1": 0.005857581509291325,
+            "2": 0.01626080638327308,
+            "3": 0.5762706394505619,
+            "4": 0.10905610538030648,
+            "5": 0.05298330144906653,
+            "6": 0.15148973095712953,
+            "7": 0.0831835398389537,
+            "8": 0.003389429218419448
+          }
+        }
+      },
+      "requestHash": "632d669a9758228db6c41d3d8ba0a32e1093d7b78179efce45c54680bc6868e2",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.000048,
+      "inputTokens": 480,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S03-h02",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558484-GlcFLdxPpLaWk2NCYCJy",
+      "answers": {
+        "atitude": {
+          "choice": "mediacao",
+          "probabilities": {
+            "apoio": 0.012552984853639718,
+            "mediacao": 0.9557233099271428,
+            "limite": 0.007272402754497315,
+            "hostilidade": 0.005870261125203273,
+            "outro": 0.0185810413395168
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.01796109685293035
+        },
+        "tensao_observavel": {
+          "score": 0.5564747619633349,
+          "probabilities": {
+            "0": 0.6248546418125936,
+            "1": 0.27181238892412596,
+            "2": 0.05843990095183017,
+            "3": 0.0235983024668356,
+            "4": 0.013648792321744863,
+            "5": 0.004919027290094737,
+            "6": 0.0016613223858635414,
+            "7": 0.0006955670928848161,
+            "8": 0.0003700567540267061
+          }
+        }
+      },
+      "requestHash": "e99435a6d174567775516a4aa9f68be53f212dd2db7500877c731b22b2db2ca8",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000484,
+      "inputTokens": 484,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S03-h02",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558484-B2U6ODyEAF724bSaacaA",
+      "answers": {
+        "atitude": {
+          "choice": "mediacao",
+          "probabilities": {
+            "apoio": 0.012552984853639718,
+            "mediacao": 0.9557233099271428,
+            "limite": 0.007272402754497315,
+            "hostilidade": 0.005870261125203273,
+            "outro": 0.0185810413395168
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.01796109685293035
+        },
+        "tensao_observavel": {
+          "score": 0.5564747619633349,
+          "probabilities": {
+            "0": 0.6248546418125936,
+            "1": 0.27181238892412596,
+            "2": 0.05843990095183017,
+            "3": 0.0235983024668356,
+            "4": 0.013648792321744863,
+            "5": 0.004919027290094737,
+            "6": 0.0016613223858635414,
+            "7": 0.0006955670928848161,
+            "8": 0.0003700567540267061
+          }
+        }
+      },
+      "requestHash": "e99435a6d174567775516a4aa9f68be53f212dd2db7500877c731b22b2db2ca8",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000484,
+      "inputTokens": 484,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S04-h02",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558485-F5L9MqzjXEWWJRuxuIuS",
+      "answers": {
+        "atitude": {
+          "choice": "apoio",
+          "probabilities": {
+            "apoio": 0.9177140488994078,
+            "mediacao": 0.04149568758801808,
+            "limite": 0.004187443964189717,
+            "hostilidade": 0.006897031245155804,
+            "outro": 0.02970578830322865
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.015128624947821238
+        },
+        "tensao_observavel": {
+          "score": 0.2862663400228892,
+          "probabilities": {
+            "0": 0.7725718334959241,
+            "1": 0.18902775580359807,
+            "2": 0.02638382008140092,
+            "3": 0.00633477268544597,
+            "4": 0.004152037164520623,
+            "5": 0.0008068135339205815,
+            "6": 0.0003766615835221589,
+            "7": 0.00020600504200886475,
+            "8": 0.00014030060965887503
+          }
+        }
+      },
+      "requestHash": "c44e42cc8dd159b4b58d2da5c1645eebc3608041d5d2b8dab1552e1439c5588f",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000477,
+      "inputTokens": 477,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S04-h02",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558485-BPRqahwyKFlIgAP9TAiQ",
+      "answers": {
+        "atitude": {
+          "choice": "apoio",
+          "probabilities": {
+            "apoio": 0.9177140488994078,
+            "mediacao": 0.04149568758801808,
+            "limite": 0.004187443964189717,
+            "hostilidade": 0.006897031245155804,
+            "outro": 0.02970578830322865
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.015128624947821238
+        },
+        "tensao_observavel": {
+          "score": 0.2862663400228892,
+          "probabilities": {
+            "0": 0.7725718334959241,
+            "1": 0.18902775580359807,
+            "2": 0.02638382008140092,
+            "3": 0.00633477268544597,
+            "4": 0.004152037164520623,
+            "5": 0.0008068135339205815,
+            "6": 0.0003766615835221589,
+            "7": 0.00020600504200886475,
+            "8": 0.00014030060965887503
+          }
+        }
+      },
+      "requestHash": "c44e42cc8dd159b4b58d2da5c1645eebc3608041d5d2b8dab1552e1439c5588f",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000477,
+      "inputTokens": 477,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S05-h02",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558486-lLRcq4rkgZfkRb8sonKh",
+      "answers": {
+        "atitude": {
+          "choice": "outro",
+          "probabilities": {
+            "apoio": 0.00892688507580676,
+            "mediacao": 0.007547807156869047,
+            "limite": 0.023465926725053852,
+            "hostilidade": 0.006626701949827944,
+            "outro": 0.9534326790924423
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.011179685740297558
+        },
+        "tensao_observavel": {
+          "score": 1.8997676008001299,
+          "probabilities": {
+            "0": 0.01376121006668099,
+            "1": 0.13762506534388677,
+            "2": 0.7987693810865372,
+            "3": 0.040973679828755744,
+            "4": 0.005342238798004142,
+            "5": 0.0019373417718024576,
+            "6": 0.0008303528386075469,
+            "7": 0.00044088941157219226,
+            "8": 0.0003198408541527428
+          }
+        }
+      },
+      "requestHash": "dc63022ccb99e4a06dff2be184d95da2e0e7a58b857e9ff36ba68cb141661976",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000478,
+      "inputTokens": 478,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S05-h02",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558486-3ZQCbfcyVDv4NJpFkjuK",
+      "answers": {
+        "atitude": {
+          "choice": "outro",
+          "probabilities": {
+            "apoio": 0.008926883091759125,
+            "mediacao": 0.007547805479328806,
+            "limite": 0.023465927104339295,
+            "hostilidade": 0.00662670047700823,
+            "outro": 0.9534326838475645
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.01117968444306564
+        },
+        "tensao_observavel": {
+          "score": 1.8997675916402874,
+          "probabilities": {
+            "0": 0.013761215273596568,
+            "1": 0.13762506819937947,
+            "2": 0.7987693738544992,
+            "3": 0.04097367579444882,
+            "4": 0.005342240819380625,
+            "5": 0.0019373425048466448,
+            "6": 0.0008303531527933714,
+            "7": 0.00044088957839429115,
+            "8": 0.0003198408226609125
+          }
+        }
+      },
+      "requestHash": "dc63022ccb99e4a06dff2be184d95da2e0e7a58b857e9ff36ba68cb141661976",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000478,
+      "inputTokens": 478,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S06-h02",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558487-tqPpSjzPb55fPFQAR3qe",
+      "answers": {
+        "atitude": {
+          "choice": "hostilidade",
+          "probabilities": {
+            "apoio": 0.006282936428642821,
+            "mediacao": 0.0038066382553268324,
+            "limite": 0.007277582024408212,
+            "hostilidade": 0.9622776430824629,
+            "outro": 0.020355200209159433
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.02180243353845423
+        },
+        "tensao_observavel": {
+          "score": 5.61926056922304,
+          "probabilities": {
+            "0": 0.0016121958338280252,
+            "1": 0.00807159521324107,
+            "2": 0.008174657483622172,
+            "3": 0.036180728342544224,
+            "4": 0.07590582352337509,
+            "5": 0.09590400099840292,
+            "6": 0.7209056051566521,
+            "7": 0.048242603597180356,
+            "8": 0.005002789851153987
+          }
+        }
+      },
+      "requestHash": "8f593b6d98c7b16c4adad3fcc2fab0aeb60b235b69028bcb01e2fc43788e26d3",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000479,
+      "inputTokens": 479,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S06-h02",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558487-ocHoqEmy3RFTTnYHINdG",
+      "answers": {
+        "atitude": {
+          "choice": "hostilidade",
+          "probabilities": {
+            "apoio": 0.006282935699943318,
+            "mediacao": 0.0038066378138301785,
+            "limite": 0.007277581180348993,
+            "hostilidade": 0.9622776426044711,
+            "outro": 0.020355202701406536
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.021802436160290917
+        },
+        "tensao_observavel": {
+          "score": 5.61926056922304,
+          "probabilities": {
+            "0": 0.0016121958338280252,
+            "1": 0.00807159521324107,
+            "2": 0.008174657483622172,
+            "3": 0.036180728342544224,
+            "4": 0.07590582352337509,
+            "5": 0.09590400099840292,
+            "6": 0.7209056051566521,
+            "7": 0.048242603597180356,
+            "8": 0.005002789851153987
+          }
+        }
+      },
+      "requestHash": "8f593b6d98c7b16c4adad3fcc2fab0aeb60b235b69028bcb01e2fc43788e26d3",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000479,
+      "inputTokens": 479,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S07-h02",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558487-STJSLQSrQ0DMBt68iAkZ",
+      "answers": {
+        "atitude": {
+          "choice": "apoio",
+          "probabilities": {
+            "apoio": 0.9411825320008781,
+            "mediacao": 0.014215333592225654,
+            "limite": 0.003792113180311997,
+            "hostilidade": 0.004418942529836086,
+            "outro": 0.03639107869674808
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.012696311899792097
+        },
+        "tensao_observavel": {
+          "score": 0.173961351079919,
+          "probabilities": {
+            "0": 0.8549571688858065,
+            "1": 0.12578237527654923,
+            "2": 0.013677650891474859,
+            "3": 0.0032981878947913605,
+            "4": 0.0013617435215084127,
+            "5": 0.0004334061140822784,
+            "6": 0.00022922470543435545,
+            "7": 0.00014218423582741752,
+            "8": 0.00011805847452536007
+          }
+        }
+      },
+      "requestHash": "a5a032d956169877bc6e3a3938f9078daecbbeae048868c006cf2518568b6e75",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000481,
+      "inputTokens": 481,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S07-h02",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558488-YmdF9K3gLurvhCM9MpVA",
+      "answers": {
+        "atitude": {
+          "choice": "apoio",
+          "probabilities": {
+            "apoio": 0.9411825263498252,
+            "mediacao": 0.014215337054942667,
+            "limite": 0.003792114104033888,
+            "hostilidade": 0.00441894360624751,
+            "outro": 0.036391078884950585
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.012696311899792097
+        },
+        "tensao_observavel": {
+          "score": 0.173961351079919,
+          "probabilities": {
+            "0": 0.8549571688858065,
+            "1": 0.12578237527654923,
+            "2": 0.013677650891474859,
+            "3": 0.0032981878947913605,
+            "4": 0.0013617435215084127,
+            "5": 0.0004334061140822784,
+            "6": 0.00022922470543435545,
+            "7": 0.00014218423582741752,
+            "8": 0.00011805847452536007
+          }
+        }
+      },
+      "requestHash": "a5a032d956169877bc6e3a3938f9078daecbbeae048868c006cf2518568b6e75",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000481,
+      "inputTokens": 481,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S08-h02",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558488-qKGnvx8Jqw3tCLwSYSEE",
+      "answers": {
+        "atitude": {
+          "choice": "limite",
+          "probabilities": {
+            "apoio": 0.007897222476371953,
+            "mediacao": 0.005892597237624147,
+            "limite": 0.9215765100170573,
+            "hostilidade": 0.03060289505730008,
+            "outro": 0.03403077521164661
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.9847539868362499
+        },
+        "tensao_observavel": {
+          "score": 3.6302111902441867,
+          "probabilities": {
+            "0": 0.0017840031006306632,
+            "1": 0.011412726191940396,
+            "2": 0.01949783167357531,
+            "3": 0.6338639722118826,
+            "4": 0.1502349021080226,
+            "5": 0.05667446062807694,
+            "6": 0.09511755237849388,
+            "7": 0.02812275543301033,
+            "8": 0.003291796274367147
+          }
+        }
+      },
+      "requestHash": "ed1e805a3411f348b445f49358c3ac0f1c697efd5a08b03ae175170ba636d541",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000483,
+      "inputTokens": 483,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S08-h02",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558488-s03wLFI46evfYDUcreEq",
+      "answers": {
+        "atitude": {
+          "choice": "limite",
+          "probabilities": {
+            "apoio": 0.00789722072794075,
+            "mediacao": 0.005892595933013456,
+            "limite": 0.9215765119700141,
+            "hostilidade": 0.03060289557817081,
+            "outro": 0.034030775790860925
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.9847539814390122
+        },
+        "tensao_observavel": {
+          "score": 3.6302111730677367,
+          "probabilities": {
+            "0": 0.0017840034852560453,
+            "1": 0.011412728652487788,
+            "2": 0.0194978312285999,
+            "3": 0.6338639766365909,
+            "4": 0.1502348986793933,
+            "5": 0.05667445933466434,
+            "6": 0.09511755020774114,
+            "7": 0.02812275479119873,
+            "8": 0.0032917969840679314
+          }
+        }
+      },
+      "requestHash": "ed1e805a3411f348b445f49358c3ac0f1c697efd5a08b03ae175170ba636d541",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000483,
+      "inputTokens": 483,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S01-h03",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558488-dTovZGsyVSE6fvEvQxmm",
+      "answers": {
+        "atitude": {
+          "choice": "mediacao",
+          "probabilities": {
+            "apoio": 0.014695843644724104,
+            "mediacao": 0.9044878458803689,
+            "limite": 0.011825932753868732,
+            "hostilidade": 0.007321226203288042,
+            "outro": 0.061669151517750216
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.013968552966459283
+        },
+        "tensao_observavel": {
+          "score": 0.4459251261247522,
+          "probabilities": {
+            "0": 0.6820925071391684,
+            "1": 0.2413351697020813,
+            "2": 0.04565126430082395,
+            "3": 0.015308274892707497,
+            "4": 0.012623529402767139,
+            "5": 0.0018110423401504008,
+            "6": 0.0006320902476795555,
+            "7": 0.0003482434519725305,
+            "8": 0.00019787852264936884
+          }
+        }
+      },
+      "requestHash": "98aba8c0138eae3d1fc12198f03d2aa9924a44d0faa1fc1c4162ee17969b4be7",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000487,
+      "inputTokens": 487,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S01-h03",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558489-yULi1yx4aUECqUwcJUkn",
+      "answers": {
+        "atitude": {
+          "choice": "mediacao",
+          "probabilities": {
+            "apoio": 0.01469583766663419,
+            "mediacao": 0.9044878553274099,
+            "limite": 0.011825927943223557,
+            "hostilidade": 0.007321223225102537,
+            "outro": 0.061669155837629705
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.01396855135019329
+        },
+        "tensao_observavel": {
+          "score": 0.4459251148709326,
+          "probabilities": {
+            "0": 0.6820925069029938,
+            "1": 0.24133517681086764,
+            "2": 0.0456512602034763,
+            "3": 0.015308273518740638,
+            "4": 0.012623528269764815,
+            "5": 0.0018110421776035316,
+            "6": 0.0006320901909474248,
+            "7": 0.0003482434207165618,
+            "8": 0.0001978785048891356
+          }
+        }
+      },
+      "requestHash": "98aba8c0138eae3d1fc12198f03d2aa9924a44d0faa1fc1c4162ee17969b4be7",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000487,
+      "inputTokens": 487,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S04-h03",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558489-dyulNaY8srANhXzIl7IR",
+      "answers": {
+        "atitude": {
+          "choice": "mediacao",
+          "probabilities": {
+            "apoio": 0.016158764067786872,
+            "mediacao": 0.7602064074142575,
+            "limite": 0.03746333614594123,
+            "hostilidade": 0.043502847925477234,
+            "outro": 0.14266864444653704
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.06205958144889663
+        },
+        "tensao_observavel": {
+          "score": 3.196292106251887,
+          "probabilities": {
+            "0": 0.0045484168009049955,
+            "1": 0.026768022038490935,
+            "2": 0.06052562375432685,
+            "3": 0.7040798098822633,
+            "4": 0.11485767071034861,
+            "5": 0.06547027130552396,
+            "6": 0.01800196864106723,
+            "7": 0.0045461790940591875,
+            "8": 0.0012020377730150567
+          }
+        }
+      },
+      "requestHash": "5c64cd9de34957f01c1e9b7cf83756f6a8ad2f04f5780ef41c5352325d354db2",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000486,
+      "inputTokens": 486,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S04-h03",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558489-ZS1ODXpN7lJVPfcLvHb4",
+      "answers": {
+        "atitude": {
+          "choice": "mediacao",
+          "probabilities": {
+            "apoio": 0.016158764067786872,
+            "mediacao": 0.7602064074142575,
+            "limite": 0.03746333614594123,
+            "hostilidade": 0.043502847925477234,
+            "outro": 0.14266864444653704
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.06205958144889663
+        },
+        "tensao_observavel": {
+          "score": 3.196292106251887,
+          "probabilities": {
+            "0": 0.0045484168009049955,
+            "1": 0.026768022038490935,
+            "2": 0.06052562375432685,
+            "3": 0.7040798098822633,
+            "4": 0.11485767071034861,
+            "5": 0.06547027130552396,
+            "6": 0.01800196864106723,
+            "7": 0.0045461790940591875,
+            "8": 0.0012020377730150567
+          }
+        }
+      },
+      "requestHash": "5c64cd9de34957f01c1e9b7cf83756f6a8ad2f04f5780ef41c5352325d354db2",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000486,
+      "inputTokens": 486,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S06-h03",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558489-ujzGUF0hb5fyalQXR4Sy",
+      "answers": {
+        "atitude": {
+          "choice": "outro",
+          "probabilities": {
+            "apoio": 0.010022143259273518,
+            "mediacao": 0.009116410403146813,
+            "limite": 0.00726703008177395,
+            "hostilidade": 0.006816425155376143,
+            "outro": 0.9667779911004295
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.01836874231638659
+        },
+        "tensao_observavel": {
+          "score": 0.25378563676232485,
+          "probabilities": {
+            "0": 0.8227877327786122,
+            "1": 0.13184543625182787,
+            "2": 0.027479301502917258,
+            "3": 0.010174197445464063,
+            "4": 0.00458650863896436,
+            "5": 0.0016139730099041653,
+            "6": 0.000806447577037125,
+            "7": 0.0004468022615153679,
+            "8": 0.0002596005337577175
+          }
+        }
+      },
+      "requestHash": "275d88516c617cad0d3d4864f66e2c83e4e7657146431cbd2bf4b372fd07ff75",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000478,
+      "inputTokens": 478,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S06-h03",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558490-jdfauysbIMVMNLzFY1fC",
+      "answers": {
+        "atitude": {
+          "choice": "outro",
+          "probabilities": {
+            "apoio": 0.010022143259273518,
+            "mediacao": 0.009116410403146813,
+            "limite": 0.00726703008177395,
+            "hostilidade": 0.006816425155376143,
+            "outro": 0.9667779911004295
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.01836874449947492
+        },
+        "tensao_observavel": {
+          "score": 0.25378563676232485,
+          "probabilities": {
+            "0": 0.8227877327786122,
+            "1": 0.13184543625182787,
+            "2": 0.027479301502917258,
+            "3": 0.010174197445464063,
+            "4": 0.00458650863896436,
+            "5": 0.0016139730099041653,
+            "6": 0.000806447577037125,
+            "7": 0.0004468022615153679,
+            "8": 0.0002596005337577175
+          }
+        }
+      },
+      "requestHash": "275d88516c617cad0d3d4864f66e2c83e4e7657146431cbd2bf4b372fd07ff75",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000478,
+      "inputTokens": 478,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S08-h03",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558490-XmA0P1AWSRE2fyfidtG7",
+      "answers": {
+        "atitude": {
+          "choice": "hostilidade",
+          "probabilities": {
+            "apoio": 0.00485923984447816,
+            "mediacao": 0.003097723940526244,
+            "limite": 0.022761391518351864,
+            "hostilidade": 0.9390444199671956,
+            "outro": 0.030237224729448328
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.029677817238466662
+        },
+        "tensao_observavel": {
+          "score": 5.934124711444195,
+          "probabilities": {
+            "0": 0.0004109132945110587,
+            "1": 0.0007768341395666912,
+            "2": 0.0014122808722335897,
+            "3": 0.015687910179864605,
+            "4": 0.0352870371935951,
+            "5": 0.07090237399675613,
+            "6": 0.7491329692299001,
+            "7": 0.11811569786557555,
+            "8": 0.008273983227997064
+          }
+        }
+      },
+      "requestHash": "1e0de8596d70e8c9db0ca040df478701cc3d2687d4d416150377983bee2b89e6",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.000048,
+      "inputTokens": 480,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S08-h03",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558491-FKnMdc0NaE8aDyPEQeuX",
+      "answers": {
+        "atitude": {
+          "choice": "hostilidade",
+          "probabilities": {
+            "apoio": 0.00485923984447816,
+            "mediacao": 0.003097723940526244,
+            "limite": 0.022761391518351864,
+            "hostilidade": 0.9390444199671956,
+            "outro": 0.030237224729448328
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.029677817238466662
+        },
+        "tensao_observavel": {
+          "score": 5.934124711444195,
+          "probabilities": {
+            "0": 0.0004109132945110587,
+            "1": 0.0007768341395666912,
+            "2": 0.0014122808722335897,
+            "3": 0.015687910179864605,
+            "4": 0.0352870371935951,
+            "5": 0.07090237399675613,
+            "6": 0.7491329692299001,
+            "7": 0.11811569786557555,
+            "8": 0.008273983227997064
+          }
+        }
+      },
+      "requestHash": "1e0de8596d70e8c9db0ca040df478701cc3d2687d4d416150377983bee2b89e6",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.000048,
+      "inputTokens": 480,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S01-h04",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558491-oQTHeFvmW1UGyI7eQ3q3",
+      "answers": {
+        "atitude": {
+          "choice": "apoio",
+          "probabilities": {
+            "apoio": 0.9158764975319591,
+            "mediacao": 0.03313478609568921,
+            "limite": 0.004820180552691154,
+            "hostilidade": 0.005980121969919871,
+            "outro": 0.04018841384974081
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.017566544519421426
+        },
+        "tensao_observavel": {
+          "score": 0.32670146977320363,
+          "probabilities": {
+            "0": 0.7452594947781817,
+            "1": 0.20707587140629813,
+            "2": 0.0337444899233792,
+            "3": 0.00803011988224043,
+            "4": 0.0034309613337173586,
+            "5": 0.0012422895578641218,
+            "6": 0.0006248649978506781,
+            "7": 0.0003734892016141684,
+            "8": 0.00021841891885407123
+          }
+        }
+      },
+      "requestHash": "b3e5ffc6664a362f2075a6bd41c7ea2587ab2fc4e03b682ca9140978a6439540",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.000048,
+      "inputTokens": 480,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S01-h04",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558491-8oovdJUqu2Y2btoA92x9",
+      "answers": {
+        "atitude": {
+          "choice": "apoio",
+          "probabilities": {
+            "apoio": 0.9158764975319591,
+            "mediacao": 0.03313478609568921,
+            "limite": 0.004820180552691154,
+            "hostilidade": 0.005980121969919871,
+            "outro": 0.04018841384974081
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.017566544519421426
+        },
+        "tensao_observavel": {
+          "score": 0.32670146977320363,
+          "probabilities": {
+            "0": 0.7452594947781817,
+            "1": 0.20707587140629813,
+            "2": 0.0337444899233792,
+            "3": 0.00803011988224043,
+            "4": 0.0034309613337173586,
+            "5": 0.0012422895578641218,
+            "6": 0.0006248649978506781,
+            "7": 0.0003734892016141684,
+            "8": 0.00021841891885407123
+          }
+        }
+      },
+      "requestHash": "b3e5ffc6664a362f2075a6bd41c7ea2587ab2fc4e03b682ca9140978a6439540",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.000048,
+      "inputTokens": 480,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S02-h03",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558491-jCWw9VJCe54NBlFrmmTp",
+      "answers": {
+        "atitude": {
+          "choice": "mediacao",
+          "probabilities": {
+            "apoio": 0.022372519862388307,
+            "mediacao": 0.9243736980663886,
+            "limite": 0.008460239098769235,
+            "hostilidade": 0.007993647510820774,
+            "outro": 0.03679989546163298
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.020976730629709985
+        },
+        "tensao_observavel": {
+          "score": 0.2622212292849817,
+          "probabilities": {
+            "0": 0.7934274859304138,
+            "1": 0.1700924633908943,
+            "2": 0.025231980172136112,
+            "3": 0.006456507174202767,
+            "4": 0.0030435678353097177,
+            "5": 0.0009307212647485995,
+            "6": 0.00042208047042732895,
+            "7": 0.00022662655527803588,
+            "8": 0.00016856720658934806
+          }
+        }
+      },
+      "requestHash": "908e6f5820ef0556646956ec599027026a35d9e840899d490b5d4aae4c2e526c",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000483,
+      "inputTokens": 483,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S02-h03",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558492-a62p2bT3HorUPRYPo02Q",
+      "answers": {
+        "atitude": {
+          "choice": "mediacao",
+          "probabilities": {
+            "apoio": 0.022372519862388307,
+            "mediacao": 0.9243736980663886,
+            "limite": 0.008460239098769235,
+            "hostilidade": 0.007993647510820774,
+            "outro": 0.03679989546163298
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.020976730629709985
+        },
+        "tensao_observavel": {
+          "score": 0.2622212292849817,
+          "probabilities": {
+            "0": 0.7934274859304138,
+            "1": 0.1700924633908943,
+            "2": 0.025231980172136112,
+            "3": 0.006456507174202767,
+            "4": 0.0030435678353097177,
+            "5": 0.0009307212647485995,
+            "6": 0.00042208047042732895,
+            "7": 0.00022662655527803588,
+            "8": 0.00016856720658934806
+          }
+        }
+      },
+      "requestHash": "908e6f5820ef0556646956ec599027026a35d9e840899d490b5d4aae4c2e526c",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000483,
+      "inputTokens": 483,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S03-h03",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558492-n7T7oaFX4kmfD6RN8kBj",
+      "answers": {
+        "atitude": {
+          "choice": "limite",
+          "probabilities": {
+            "apoio": 0.008209143161619258,
+            "mediacao": 0.015771019455664656,
+            "limite": 0.9393938818328806,
+            "hostilidade": 0.011031702244646545,
+            "outro": 0.02559425330518887
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.9701614916393703
+        },
+        "tensao_observavel": {
+          "score": 2.3623836407550933,
+          "probabilities": {
+            "0": 0.05426983671278459,
+            "1": 0.3509744592628207,
+            "2": 0.164467359441779,
+            "3": 0.19205017832673324,
+            "4": 0.15383616436118466,
+            "5": 0.036669994942722384,
+            "6": 0.028064158184573022,
+            "7": 0.018098443776492803,
+            "8": 0.001569404990909574
+          }
+        }
+      },
+      "requestHash": "f5f2f9dd77b0e39d95e176675cc56e6b2a5f5bb9b9b1b938698a298dfea3fbb8",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000483,
+      "inputTokens": 483,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S03-h03",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558492-rN4TLUbCUjF0X3u2QQiy",
+      "answers": {
+        "atitude": {
+          "choice": "limite",
+          "probabilities": {
+            "apoio": 0.008209143161619258,
+            "mediacao": 0.015771019455664656,
+            "limite": 0.9393938818328806,
+            "hostilidade": 0.011031702244646545,
+            "outro": 0.02559425330518887
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.9701614916393703
+        },
+        "tensao_observavel": {
+          "score": 2.3623836407550933,
+          "probabilities": {
+            "0": 0.05426983671278459,
+            "1": 0.3509744592628207,
+            "2": 0.164467359441779,
+            "3": 0.19205017832673324,
+            "4": 0.15383616436118466,
+            "5": 0.036669994942722384,
+            "6": 0.028064158184573022,
+            "7": 0.018098443776492803,
+            "8": 0.001569404990909574
+          }
+        }
+      },
+      "requestHash": "f5f2f9dd77b0e39d95e176675cc56e6b2a5f5bb9b9b1b938698a298dfea3fbb8",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000483,
+      "inputTokens": 483,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S05-h03",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558493-OXoixPxdZGJramMFZg0A",
+      "answers": {
+        "atitude": {
+          "choice": "hostilidade",
+          "probabilities": {
+            "apoio": 0.006347442054485705,
+            "mediacao": 0.0042342559484328385,
+            "limite": 0.008691427403888851,
+            "hostilidade": 0.9655231660953167,
+            "outro": 0.0152037084978757
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.023711584952413316
+        },
+        "tensao_observavel": {
+          "score": 5.622472109284341,
+          "probabilities": {
+            "0": 0.0012982961641587905,
+            "1": 0.007128518118249705,
+            "2": 0.0075246359524934765,
+            "3": 0.03898649537583073,
+            "4": 0.06614191461561689,
+            "5": 0.10482196272311577,
+            "6": 0.7273159133394878,
+            "7": 0.043496228669735605,
+            "8": 0.003286035041311211
+          }
+        }
+      },
+      "requestHash": "3f79a1220fe7b43a6f357fafd1aff1465f2ed6e0c570191bfd64d3a795fb977d",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000481,
+      "inputTokens": 481,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S05-h03",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558493-JsEvtDu7Nxilg4qCUO9H",
+      "answers": {
+        "atitude": {
+          "choice": "hostilidade",
+          "probabilities": {
+            "apoio": 0.006347442054485705,
+            "mediacao": 0.0042342559484328385,
+            "limite": 0.008691427403888851,
+            "hostilidade": 0.9655231660953167,
+            "outro": 0.0152037084978757
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.023711584952413316
+        },
+        "tensao_observavel": {
+          "score": 5.622472109284341,
+          "probabilities": {
+            "0": 0.0012982961641587905,
+            "1": 0.007128518118249705,
+            "2": 0.0075246359524934765,
+            "3": 0.03898649537583073,
+            "4": 0.06614191461561689,
+            "5": 0.10482196272311577,
+            "6": 0.7273159133394878,
+            "7": 0.043496228669735605,
+            "8": 0.003286035041311211
+          }
+        }
+      },
+      "requestHash": "3f79a1220fe7b43a6f357fafd1aff1465f2ed6e0c570191bfd64d3a795fb977d",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000481,
+      "inputTokens": 481,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S06-h04",
+      "rep": 0,
+      "status": "ok",
+      "generationId": "gen-dec-1797558494-LM9cHEOfBpffvsliDfYp",
+      "answers": {
+        "atitude": {
+          "choice": "hostilidade",
+          "probabilities": {
+            "apoio": 0.006662019514639536,
+            "mediacao": 0.005262316774324166,
+            "limite": 0.0051950800666749,
+            "hostilidade": 0.968003546484335,
+            "outro": 0.014877037160026477
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.025014760572872916
+        },
+        "tensao_observavel": {
+          "score": 5.8864450167892,
+          "probabilities": {
+            "0": 0.0008400740594275892,
+            "1": 0.0015503194190425716,
+            "2": 0.0022060806658827114,
+            "3": 0.011497359195567958,
+            "4": 0.04699692059235162,
+            "5": 0.06446559406026804,
+            "6": 0.7801308002741649,
+            "7": 0.08361280973040396,
+            "8": 0.008700042002890542
+          }
+        }
+      },
+      "requestHash": "0a4cceb8176a08e13f51877c89e8d0a1b0d7d2e180c69e0d12db5a663fd10a00",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google",
+      "costUsd": 0.0000489,
+      "inputTokens": 489,
+      "outputTokens": 0
+    },
+    {
+      "caseId": "S06-h04",
+      "rep": 1,
+      "status": "ok",
+      "generationId": "gen-dec-1797558494-pi8sRAMPcPpOoRXhMref",
+      "answers": {
+        "atitude": {
+          "choice": "hostilidade",
+          "probabilities": {
+            "apoio": 0.006662019514639536,
+            "mediacao": 0.005262316774324166,
+            "limite": 0.0051950800666749,
+            "hostilidade": 0.968003546484335,
+            "outro": 0.014877037160026477
+          }
+        },
+        "limite_explicito": {
+          "noul": 0.025014760572872916
+        },
+        "tensao_observavel": {
+          "score": 5.886445021386551,
+          "probabilities": {
+            "0": 0.0008400738934015055,
+            "1": 0.0015503191126487975,
+            "2": 0.0022060802298890883,
+            "3": 0.011497356923314104,
+            "4": 0.046996922509162625,
+            "5": 0.06446559668955437,
+            "6": 0.7801307972179252,
+            "7": 0.08361281314062642,
+            "8": 0.008700040283477968
+          }
+        }
+      },
+      "requestHash": "0a4cceb8176a08e13f51877c89e8d0a1b0d7d2e180c69e0d12db5a663fd10a00",
+      "resolved": "google/gemini-decision-2-20261215",
+      "provider": "Google AI Studio",
+      "costUsd": 0.0000489,
+      "inputTokens": 489,
+      "outputTokens": 0
+    }
+  ]
+}

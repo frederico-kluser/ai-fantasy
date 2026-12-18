@@ -15,7 +15,7 @@ import {
   type EvaluationAttempt,
 } from "../../apps/server/src/social-evaluation.ts";
 
-export const COLLECTION_DATASET = z.enum(["development", "calibration", "holdout"]);
+export const COLLECTION_DATASET = z.enum(["development", "calibration"]);
 const MODEL_URL = "https://openrouter.ai/api/v1/models?output_modalities=decisions";
 const model = z.looseObject({
   id: z.literal(SOCIAL_DECISION_PROFILE.model),

@@ -7,7 +7,7 @@ on:
         description: Coorte simbólica ou lote tipado autorizado
         required: true
         type: choice
-        options: [symbolic, development, calibration, routing, observation, holdout]
+        options: [symbolic, development, calibration, routing, observation]
         default: symbolic
       seeds:
         description: Sementes de cena por família
@@ -71,6 +71,8 @@ jobs:
           node-version-file: .node-version
       - run: npm ci
       - run: node scripts/eval/social-routing-report-cli.ts > social-routing.json
+      - name: Verify the archived holdout without inference
+        run: node scripts/eval/held-out-routing.mjs verify eval/social/decisions/reference/holdout.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: social-routing
@@ -79,11 +81,7 @@ jobs:
           if-no-files-found: error
 
   collect:
-    if: >-
-      github.run_attempt == 1 &&
-      (((inputs.dataset == 'development' || inputs.dataset == 'calibration') &&
-      github.ref == 'refs/heads/main') ||
-      (inputs.dataset == 'holdout' && github.ref == 'refs/heads/test/held-out-decision-routing'))
+    if: (inputs.dataset == 'development' || inputs.dataset == 'calibration') && github.run_attempt == 1 && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: social-decision-evaluation
@@ -104,11 +102,6 @@ jobs:
         with:
           node-version-file: .node-version
       - run: npm ci
-      - name: Freeze holdout input and predictions
-        if: inputs.dataset == 'holdout'
-        run: |
-          mkdir -p reports/social-decisions
-          node scripts/eval/held-out-routing.mjs freeze reports/social-decisions/freeze.json
       - name: Prepare the pinned evaluator
         working-directory: .work/prompt-builder
         run: |
@@ -124,33 +117,15 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_SOCIAL_EVAL_KEY }}
           DATASET: ${{ inputs.dataset }}
-          BUDGET: ${{ inputs.dataset == 'holdout' && '0.04' || '0.115' }}
         run: |
           mkdir -p reports/social-decisions
-          node scripts/eval/social-decision-live.ts --cli .work/prompt-builder/dist/cli/index.js --dataset "$DATASET" --out "reports/social-decisions/$DATASET" --budget "$BUDGET"
-      - name: Verify the frozen policy against collected receipts
-        if: always() && inputs.dataset == 'holdout' && !inputs.preflight_only
-        run: |
-          if test -f reports/social-decisions/holdout/attempts.json; then
-            cp reports/social-decisions/freeze.json reports/social-decisions/holdout/freeze.json
-            node scripts/eval/held-out-routing.mjs assess reports/social-decisions/holdout > reports/social-decisions/assessment.json
-          fi
-      - name: Store pre-call freeze
-        if: always() && inputs.dataset == 'holdout'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: social-holdout-freeze
-          path: reports/social-decisions/freeze.json
-          retention-days: 7
-          if-no-files-found: error
+          node scripts/eval/social-decision-live.ts --cli .work/prompt-builder/dist/cli/index.js --dataset "$DATASET" --out "reports/social-decisions/$DATASET" --budget 0.115
       - name: Store preflight, evidence and accounting
         if: always() && !inputs.preflight_only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: social-decision-${{ inputs.dataset }}
           path: |
-            reports/social-decisions/assessment.json
-            reports/social-decisions/*/freeze.json
             reports/social-decisions/*/preview.json
             reports/social-decisions/*/run.ndjson
             reports/social-decisions/*/ledger.json
