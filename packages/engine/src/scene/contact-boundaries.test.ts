@@ -1,6 +1,13 @@
 import { expect, it } from "vitest";
 
-import { aDrawer, aLabel, codeOrOk, defaultObjects, ids } from "../../test/support/acts.ts";
+import {
+  aDrawer,
+  aLabel,
+  aboutFact,
+  codeOrOk,
+  defaultObjects,
+  ids,
+} from "../../test/support/acts.ts";
 import { aBond, aCharacter } from "../../test/support/character.ts";
 import { aDecisionScene } from "../../test/support/decision.ts";
 import { appraiseAct } from "../acts/appraisal.ts";
@@ -8,6 +15,7 @@ import { validateAct } from "../acts/validate.ts";
 import { generateCandidates } from "../decision/candidates.ts";
 import { toBp } from "../domain/bp.ts";
 import { idOf } from "../../test/support/space.ts";
+import { recordAct } from "../memory/record.ts";
 import type { ToneId } from "../presets/tones.ts";
 
 const author = aCharacter(1, 0);
@@ -55,4 +63,28 @@ it("given the same adjacent people when the perceived tone changes then the reci
   expect(warm.valences).toEqual([{ id, valence: 2 }]);
   expect(aggressive.valences).toEqual([{ id, valence: -3 }]);
   expect(aggressive.deltas.some(({ who }) => who === witness.id)).toBe(false);
+});
+
+it("given someone who arrives after a contact when a participant recounts it then the late arrival holds a report", () => {
+  const contact = recordAct({
+    facts: [],
+    tick: 0,
+    author: author.id,
+    label: hostile,
+    perceived: [{ id, perspective: "DIRECT" }],
+    characters: [author, aCharacter(2, 1)],
+    appraisal: { offenders: ids(1) },
+  });
+  const report = recordAct({
+    facts: contact.facts,
+    tick: 5,
+    author: id,
+    label: aLabel({ act: "TELL", targets: ids(3), topic: aboutFact("EVENT", contact.fact.id) }),
+    perceived: [{ id: witness.id, perspective: "DIRECT" }],
+    characters: [...contact.characters, witness],
+  });
+  expect(report.characters.find(({ id: who }) => who === witness.id)?.memories[0]).toMatchObject({
+    perspective: "TOLD",
+    reportedBy: id,
+  });
 });

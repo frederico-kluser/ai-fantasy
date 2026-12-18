@@ -61,6 +61,11 @@ A chave de uma história reúne as duas variantes e toda transformação que pre
 | Contato | Presença, alcance, tom, admissibilidade, contato observado, recuo e reação das testemunhas. | Contato a uma célula pode ser admissível. O tom, a situação e a percepção sustentam efeitos sociais distintos. |
 | Desempenho | Média e p95 por passo, bytes de registro e memória, por tamanho de elenco. | Medição isolada do motor. O limite de 16 ms na média com oito presentes orienta PERF-01. |
 
+O diagnóstico de contato conta quantos candidatos `TOUCH` chegaram à
+classificação, incluindo os de tom `AGGRESSIVE`. A lista final registra a
+entrada no sorteio e o evento resolvido confirma autor, alvo e percepção.
+Relatos posteriores conservam a proveniência da pessoa que os ouviu.
+
 A elegibilidade forma o denominador da política de dispensa. Calcule cobertura e erros tanto sobre o total elegível quanto sobre as respostas efetivamente classificadas. Em cada família, separe ausência de probabilidade, recusa do modelo, falha técnica, abstenção da regra e erro de classificação. Registre custo ausente como **desconhecido**. Registre zero somente quando houver ausência de chamada ou valor confirmado.
 
 As metas quantitativas de dispensa vêm da seção 7 do [ROADMAP](<../../ROADMAP.md#7-cálculo-e-dispensa-de-consultas>). Conte resultados por história, compare os mesmos casos entre braços e apresente incerteza por classe. Uma família com evidência insuficiente permanece inconclusiva. Qualquer quebra de perspectiva, validade ou replay reprova a regra naquele conjunto.
