@@ -11,7 +11,9 @@
 > [D-36 a D-43](<../planning/decisions.md>) e no
 > [ADR 0033](<adr/0033-village-and-world.md>). A linha de base reproduzível está em
 > [linha de base da vila](<../engineering/village-baseline.md>). O protocolo de medição e
-> orçamento está em [village-performance](<../engineering/village-performance.md>) (BASE-03).
+> orçamento está em [village-performance](<../engineering/village-performance.md>) (BASE-03);
+> o oráculo finito de reconstrução, em
+> [reconstruction-oracle](<../engineering/reconstruction-oracle.md>) (RET-00).
 
 ## 1. Escopo e vocabulário
 
@@ -37,7 +39,8 @@ parâmetros da vila. Onde um número é hipótese de um ensaio, ele aparece como
 como resultado. A especificação de medição fica em
 [village-performance](<../engineering/village-performance.md>) (BASE-03); as hipóteses e os
 controles históricos, em [validação histórica](<../engineering/historical-validation.md>)
-(BASE-04).
+(BASE-04); o oráculo finito de suporte e massas, em
+[reconstruction-oracle](<../engineering/reconstruction-oracle.md>) (RET-00).
 
 ### 1.2 O que fica fora e o que se preserva
 
@@ -589,6 +592,9 @@ admitir **várias histórias possíveis**. O contrato exige que:
    possível, nem sempre a modal, nem por testemunha única. A escolha é proporcional à massa
    condicionada; massas podem ser representadas em inteiros exatos nos casos pequenos, com
    resíduos e precisão controlados nos demais.
+   O caso finito que verifica suporte, massas e direções independentes está em
+   [reconstruction-oracle](<../engineering/reconstruction-oracle.md>) e nos
+   [artefatos de RET-00](<../../eval/reconstruction/oracle/README.md>).
 2. **Nada exija a história oculta.** Uma reconstrução válida pode divergir da trajetória
    selada em campos nunca comprometidos. Uma trajetória testemunha prova existência, não a lei
    condicionada. A escolha condicionada entra no registro com finalidade, evento, suporte, massa,
@@ -802,6 +808,9 @@ regra.
 - [Protocolo de medição e orçamento](<../engineering/village-performance.md>) (BASE-03) e a
   [ficha de orçamento](<../../eval/village/performance/budget-sheet.json>), com as hipóteses de
   R16/R05 e as regras de reporte, censura e reserva.
+- [Oráculo finito de reconstrução](<../engineering/reconstruction-oracle.md>) (RET-00) e os
+  [artefatos em eval/reconstruction/oracle](<../../eval/reconstruction/oracle/README.md>), com
+  o [contrato para APR-01](<../../eval/reconstruction/oracle/apr-01-contract.md>).
 - [Síntese da pesquisa](<../planning/research-findings.md>) e as seções
   [R04](<../studies/AI-Fantasy-Pesquisa.md#r04--como-avançar-o-tempo-e-resolver-disputas>),
   [R14](<../studies/AI-Fantasy-Pesquisa.md#r14--é-possível-voltar-dez-anos-depois-e-descobrir-o-que-cada-pessoa-fez>)
@@ -822,8 +831,9 @@ regra.
 - **Limites:** este documento fixa o contrato observável, não a implementação nem resultados de
   cinquenta anos. O protocolo e a ficha de orçamento estão em
   [village-performance](<../engineering/village-performance.md>) (BASE-03); formatos de arquivo,
-  esquemas definitivos e calibração pertencem às tarefas de P01 a P17. O parecer de viabilidade
-  de longo prazo continua aberto; a vila ainda não foi implementada.
+  esquemas definitivos e calibração pertencem às tarefas de P01 a P17. O oráculo de RET-00
+  cobre apenas domínios pequenos e não antecipa a vila nem cinquenta anos. O parecer de
+  viabilidade de longo prazo continua aberto; a vila ainda não foi implementada.
 - **Reversão:** reverter o PR que introduziu este contrato restaura os documentos anteriores sem
   dados migrados, sem alteração de código e sem perda de campanha. Se uma escolha futura alterar
   sessões antigas ou exigir narrador para avançar, a aplicação é bloqueada: separam-se as
