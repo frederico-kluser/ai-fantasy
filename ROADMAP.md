@@ -262,10 +262,10 @@ Distinguir o simulador que já existe da vila e tornar a comparação reproduzí
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [BASE-01](<docs/planning/prompts/BASE-01.md>) | [Fixar o contrato observável da vila](#base-01) | — | Disponível |
-| [BASE-02](<docs/planning/prompts/BASE-02.md>) | [Preservar a referência das conversas](#base-02) | [BASE-01](#base-01) | Aguarda |
-| [BASE-03](<docs/planning/prompts/BASE-03.md>) | [Definir o protocolo de medição antes de otimizar](#base-03) | [BASE-01](#base-01) | Aguarda |
-| [BASE-04](<docs/planning/prompts/BASE-04.md>) | [Escolher as hipóteses históricas e os controles](#base-04) | [BASE-01](#base-01) | Aguarda |
+| [BASE-01](<docs/planning/prompts/BASE-01.md>) | [Fixar o contrato observável da vila](#base-01) | — | ✅ contrato observável em docs/architecture/village.md no PR #89 |
+| [BASE-02](<docs/planning/prompts/BASE-02.md>) | [Preservar a referência das conversas](#base-02) | [BASE-01](#base-01) | Disponível |
+| [BASE-03](<docs/planning/prompts/BASE-03.md>) | [Definir o protocolo de medição antes de otimizar](#base-03) | [BASE-01](#base-01) | Disponível |
+| [BASE-04](<docs/planning/prompts/BASE-04.md>) | [Escolher as hipóteses históricas e os controles](#base-04) | [BASE-01](#base-01) | Disponível |
 | [BASE-05](<docs/planning/prompts/BASE-05.md>) | [Isolar o núcleo de toda inferência narrativa](#base-05) | [BASE-02](#base-02) | Aguarda |
 
 ```mermaid
