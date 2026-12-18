@@ -2,6 +2,9 @@
 
 **18/12/2026 · Síntese para decisão.** [ROADMAP](<../../ROADMAP.md>) · [Relatório integral](<../studies/AI-Fantasy-Pesquisa.md>) · [Caderno de ensaios original](<../studies/AI-Fantasy-Ensaios.zip>) · [Concepção da vila](<village-vision.md>)
 
+> A [revisão independente de 2026-12-18](<research-audit-2026-12-18.md>) está no fim deste
+> documento. A síntese original foi preservada.
+
 ## O que já se pode decidir
 
 A vila de 50 anos continua sendo o primeiro produto. Ela também será a referência para descobrir quais simplificações são defensáveis nas escalas superiores. O retorno a uma cidade precisa conservar os fatos que a ligam ao resto do mundo. O motor poderá escolher entre vários passados possíveis para os intervalos que permaneceram abertos. Uma vez confirmada, uma história fica estável.
@@ -121,3 +124,61 @@ Foram mantidas as 232 dependências anteriores. As três novas são PES-01 → R
 - **P1 · Percepção, economia e aceitação da vila.** [PSI-01](<prompts/PSI-01.md>), [PSI-02](<prompts/PSI-02.md>), [PSI-03](<prompts/PSI-03.md>), [PSI-05](<prompts/PSI-05.md>), [VID-07](<prompts/VID-07.md>), [MEN-06](<prompts/MEN-06.md>), [ECO-04](<prompts/ECO-04.md>), [ECO-09](<prompts/ECO-09.md>), [VIL-03](<prompts/VIL-03.md>), [VIL-05](<prompts/VIL-05.md>), [VIL-06](<prompts/VIL-06.md>), [VIL-07](<prompts/VIL-07.md>), [HIS-02](<prompts/HIS-02.md>).
 - **P2 · Previsão, compromissos regionais e retorno.** [HIS-05](<prompts/HIS-05.md>), [APR-01](<prompts/APR-01.md>), [APR-03](<prompts/APR-03.md>), [REG-02](<prompts/REG-02.md>), [REG-03](<prompts/REG-03.md>), [REG-04](<prompts/REG-04.md>), [RET-01](<prompts/RET-01.md>), [RET-02](<prompts/RET-02.md>), [RET-03](<prompts/RET-03.md>), [RET-04](<prompts/RET-04.md>), [RET-05](<prompts/RET-05.md>), [RET-07](<prompts/RET-07.md>), [PAI-04](<prompts/PAI-04.md>).
 - **P3 · Leitura sob demanda e isolamento.** [NAR-02](<prompts/NAR-02.md>), [NAR-03](<prompts/NAR-03.md>), [NAR-07](<prompts/NAR-07.md>).
+
+## Revisão independente — 2026-12-18
+
+A [auditoria de fontes](<research-audit-2026-12-18.md>) conferiu as referências que sustentam as
+decisões de alto custo em R01, R02, R03 e R14. **Resultado:** as decisões de planejamento
+continuam sustentadas no escopo que o relatório lhes atribui; nenhuma regra, parâmetro, prompt,
+aresta ou nível mudou. O [ADR 0033](<../architecture/adr/0033-village-and-world.md>) segue
+proposto. As conclusões valem como evidência de planejamento até uma proposta separada de
+calibração.
+
+**Conferência local.** Os 19 arquivos do ZIP conferem com o manifesto; a cópia publicada do
+relatório conserva o conteúdo recebido depois de normalizar espaços e cercas; os 241 registros de
+`fontes.csv` e as 125 tarefas de `roadmap.csv` fecham as contagens; os ensaios de R14 foram
+reexecutados com os mesmos hashes; o DAG tem 125 tarefas, 235 arestas, 53 níveis, duas entradas,
+uma saída e nenhum ciclo. O anexo compacto de
+[deep-research.md](<deep-research.md>) é idêntico ao DAG vigente.
+
+### Decisões de alto custo e testes que as refutam
+
+| Proposta | Decisão mantida e tarefas | Força após a conferência | Alternativa mais barata | Teste que pode refutar |
+| --- | --- | --- | --- | --- |
+| P-01 | RET-00 antecipado e prova conjunta antes de efeitos externos; RET-00, REG-03, RET-05, APR-01. | Alta no domínio finito e na aritmética; baixa em custo e cobertura de 50 anos. | Guardar tudo e reexecutar direto, ou rejeição simples sem verificador. | Oráculo de seis alternativas e de 30 dias, massas pelos dois sentidos e teste cego E3. |
+| P-02 | Oferta, disponibilidade, ação, reserva e consentimento separados; LAR-02, LAR-06, MEN-04, PSI-07, TEM-04. | Alta nas peças estruturais; baixa na regra final de seleção comercial. | Maior utilidade imediata com desempate fixo e fila FIFO sem reserva. | Cama e turno (18, 25,5, 33 e 23), 100 disputas simétricas, troca de IDs e ordem. |
+| P-03 | Continuidade seletiva, sem prometer reconstrução; ARQ-01, REG-02, REG-04, RET-01 a RET-07. | Alta em que não há demo pública; alta nas advertências; baixa em qualquer algoritmo interno. | Simular tudo em detalhe e reexecutar, ou não oferecer modo comprimido. | E3/RET-07 cego e uma demonstração pública validada pelo mesmo simulador direto. |
+| P-04 | Comparadores abertos servem de princípio e de teste, não do jogo original; TEM-03, ECO-04, USO-01. | Alta no fato documentado da revisão; baixa na transferência. | Heap mínimo e busca linear próprios, sem código externo. | Inserção invertida, cancelamento, empate, fim do dia e paridade com a referência. |
+| P-05 | Análise externa, manuais e notas vivas são pistas e limites, não fórmulas; MEN-04, TEM-05, REG-02, LAR-06. | Baixa para a LifeSim; alta para efeitos específicos de patch notes; nenhuma para fórmula comercial. | Usar apenas notas oficiais da EA e testes locais. | Recuperar cópia datada da fonte; contrastar políticas de finalistas no mesmo caso local. |
+
+### Hipóteses refutáveis
+
+| Hipótese | O que a refutaria |
+| --- | --- |
+| H1: as duas vias exatas de R14 concordam e separam existência, distribuição, esgotamento e inviabilidade no domínio de RET-00. | Divergência entre enumeração e cálculo retrospectivo, massa errada ou exclusão de história válida no oráculo pequeno. |
+| H2: a distinção entre oferta, acesso, reserva e consentimento altera decisões de forma observável em relação a uma política imediata. | Uma política mais simples cumprir E1/LAR-07 sem fome, bloqueio, alternância infinita ou perda de trabalho. |
+| H3: não há demonstração pública de reconstrução integral validada pelo mesmo simulador direto. | Uma demonstração pública e reproduzível desse tipo, com cobertura e custo. |
+| H4: os comparadores abertos sustentam propriedades delimitadas, não a função de decisão do jogo comercial original. | Acesso à implementação original correspondente ou demonstração de que o comparador reproduz a regra comercial. |
+| H5: notas de patch, relatos de memória e análises externas não fixam a regra de seleção da IA de The Sims. | Fonte primária da regra de seleção ou teste direto que identifique a lei do jogo lançado. |
+| H6: as páginas de 0.40.01 e 0.44.01 reproduzem o anúncio do desenvolvedor e não provam comportamento de reconstrução. | Texto original diferente do reproduzido ou teste em execução que estabeleça a reconstrução integral. |
+
+### Correções e dependências
+
+- **C-01.** R14 cita os algoritmos 2 a 4 de Hobolth e Stone; o correto é 2, 3 e 5, com a equação
+  (2.9). A conclusão matemática não muda. Afeta a leitura de RET-00, RET-04 e REG-03.
+- **C-02.** O e-mail de 1998 trata de prioridade e interrupção, não de “duração de certas
+  interações”. Os relatos de seleção de The Sims não concordam entre si: Forbus e Wright (2001)
+  falam em maximizar, Hopkins (2006) em sortear entre poucos finalistas e a análise externa de
+  Sims 4 em dez ponderados. Nenhum número vira parâmetro; isso alcança LAR-06 e MEN-04.
+- **C-03.** As páginas da wiki de 0.40.01 e 0.44.01 declaram GFDL & MIT; o repositório de Hopkins
+  tem licença MIT; Motive.c continua com permissão de publicação e sem licença de reutilização.
+- **C-04.** Revisões móveis foram fixadas ou delimitadas: FreeSO em `2cf94cc…`; OpenTTD mudou de
+  `20261216-master-g2ca63d67b7` para `20261218-master-g237f71bc54` na consulta; Mesa, mas também
+  NetLogo, Repast e MASON, exigem fixar versão e licença antes de portar.
+- **C-05.** A URL citada da LifeSim retornou 404 em 2026-12-18 e o artigo saiu do índice de
+  pesquisa; a alegação fica no máximo como hipótese de baixa confiança. Afeta MEN-04, TEM-05 e
+  REG-02.
+- **Dependências.** Nenhuma correção foi proposta. PES-01 tem APR-03 e RET-00 como sucessores
+  diretos e 34 descendentes; RET-00 tem APR-01 e 33 descendentes. RET-00 continua “Aguarda”
+  porque BASE-03 segue pendente; APR-03 continua “Aguarda” porque APR-02 segue pendente. Os
+  candidatos de aresta examinados e recusados estão na [auditoria](<research-audit-2026-12-18.md>).

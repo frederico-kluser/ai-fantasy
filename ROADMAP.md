@@ -22,7 +22,7 @@ A [pesquisa recebida](<docs/studies/AI-Fantasy-Pesquisa.md>) e os [ensaios origi
 
 ### Por onde começar quando houver autorização
 
-1. [BASE-01](#base-01) fixa o contrato da vila. Em paralelo, [PES-01](#pes-01) confere as fontes primárias das decisões de maior risco. O relatório entregue já orienta os prompts. A conferência independente permanece planejada.
+1. [BASE-01](#base-01) fixa o contrato da vila. Em paralelo, [PES-01](#pes-01) confere as fontes primárias das decisões de maior risco. O relatório entregue já orienta os prompts. A [conferência independente de 2026-12-18](<docs/planning/research-audit-2026-12-18.md>) registra o resultado.
 2. Com BASE-01 integrado, prepare a referência histórica das conversas em [BASE-02](#base-02), o desenho dos ensaios em [BASE-03](#base-03) e as comparações da história humana em [BASE-04](#base-04).
 3. [RET-00](#ret-00) usa apenas PES-01 e BASE-03. [BASE-05](#base-05) comprova o isolamento das portas de inferência disponíveis antes do calendário. [HIS-01](#his-01) cataloga fontes. As três tarefas podem evoluir em paralelo.
 4. O primeiro resultado visível é [um mês de dois lares](#lar-07). A entrega de produto continua em [VIL-07](#vil-07). A prova de reconstrução bloqueia [APR-01](#apr-01) e seus sucessores enquanto estiver pendente.
@@ -225,7 +225,7 @@ Para cada ausência, compare **G + p × R + F** ao custo direto **D** na mesma u
 - **Gates.** Lint, tipos, testes, E2E, cobertura, licenças, documentação, governança e varredura de segredos conforme o repositório. Linhas/ramos mínimos de 80%/70%, no motor 85%/75%, linhas novas 60%. A mutação publica evidência. Enquanto vigorar a suspensão de execução local de testes, simulações, smoke e benchmarks da rodada anterior, use o CI remoto para as execuções autorizadas. Não invente comandos para módulos futuros.
 - **Segurança.** Nenhum teste de PR depende de chave, rede de inferência, modelo real ou relógio real. A demonstração opcional com modelos usa somente o servidor local em 127.0.0.1, chave no ambiente do servidor, limites explícitos e autorização própria. O código usa os papéis `systemOne` e `textModel`. Nunca grave conteúdo privado em relatório público.
 - **Reversão.** Conserve a versão anterior, a semente, o perfil e o último marco verificado. Use PR de reversão para a menor mudança causal confirmada. Versão incompatível não ganha leitura permissiva. Dados de treinamento, perfis candidatos e relatos ficam separados do estado autorizado.
-- **Pesquisa.** O [pedido de pesquisa](<docs/planning/deep-research.md>) contém um índice atualizado para futuras consultas. O relatório mantém o retrato anterior. O DAG desta página rege a execução. Cada prompt informa quais seções R01 a R16 sustentam seus controles. A revisão das fontes em [PES-01](#pes-01) e a vila podem avançar em paralelo. Uma falha no teste ou no critério complementar também bloqueia a tarefa. Documente a divergência e refaça o controle antes de liberar os dependentes.
+- **Pesquisa.** O [pedido de pesquisa](<docs/planning/deep-research.md>) contém um índice atualizado para futuras consultas. O relatório mantém o retrato anterior. O DAG desta página rege a execução. Cada prompt informa quais seções R01 a R16 sustentam seus controles. A revisão de fontes de [PES-01](#pes-01) está na [auditoria de 2026-12-18](<docs/planning/research-audit-2026-12-18.md>); a vila pode avançar em paralelo. Uma falha no teste ou no critério complementar também bloqueia a tarefa. Documente a divergência e refaça o controle antes de liberar os dependentes.
 
 ## DAG
 
