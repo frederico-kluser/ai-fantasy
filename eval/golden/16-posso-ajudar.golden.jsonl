@@ -1,4 +1,4 @@
-{"slice":0,"kind":"header","engineVersion":"0.6.0","presetsVersion":"0.1.0","worldHash":"2600204c44474a89","hash":"481095ba21bd8e93"}
+{"slice":0,"kind":"header","engineVersion":"0.7.0","presetsVersion":"0.1.0","worldHash":"2600204c44474a89","hash":"481095ba21bd8e93"}
 {"slice":0,"kind":"step","step":1,"input":{"kind":"TAKE_TURN","characterId":0},"hash":"7cd7569903b10f00"}
 {"slice":0,"kind":"step","step":2,"input":{"kind":"FORCE_DRAW","selector":{"kind":"PURPOSE","purpose":"TONE_MISREAD","target":1},"outcome":0},"hash":"0182931dbc96b057"}
 {"slice":0,"kind":"step","step":3,"input":{"kind":"PLAYER_ACT","act":{"act":"OFFER","tone":"WARM","targets":[1],"topic":{"type":"PERSON","person":1},"intensity":4000,"volume":"NORMAL","isFalse":false,"object":"HELP"}},"hash":"b62d8bfa18680cdf"}
@@ -39,7 +39,7 @@
 {"slice":0,"kind":"draw","step":7,"draw":{"seq":172,"tick":7,"stream":"turn","kind":"WEIGHTED","purpose":"TURN_ACTOR","bound":20881,"value":8914,"outcome":1}}
 {"slice":0,"kind":"draw","step":7,"draw":{"seq":173,"tick":7,"stream":"resolution","kind":"WEIGHTED","purpose":"REQUEST_BAND","bound":10000,"value":4403,"outcome":1,"target":1}}
 {"slice":0,"kind":"draw","step":7,"draw":{"seq":174,"tick":7,"stream":"resolution","kind":"WEIGHTED","purpose":"REQUEST_BAND","bound":10000,"value":4299,"outcome":2,"target":1}}
-{"slice":0,"kind":"draw","step":7,"draw":{"seq":175,"tick":7,"stream":"choice","kind":"WEIGHTED","purpose":"ACT_CHOICE","bound":7757,"value":1645,"outcome":0,"target":1}}
+{"slice":0,"kind":"draw","step":7,"draw":{"seq":175,"tick":7,"stream":"choice","kind":"WEIGHTED","purpose":"ACT_CHOICE","bound":7800,"value":2459,"outcome":0,"target":1}}
 {"slice":0,"kind":"draw","step":7,"draw":{"seq":176,"tick":7,"stream":"perception","kind":"CHANCE","purpose":"TONE_MISREAD","bound":10000,"value":7802,"outcome":0,"target":0,"p":0}}
 {"slice":0,"kind":"draw","step":7,"draw":{"seq":177,"tick":7,"stream":"perception","kind":"CHANCE","purpose":"TONE_MISREAD","bound":10000,"value":6955,"outcome":0,"target":2,"p":532}}
 {"slice":0,"kind":"event","step":7,"event":{"kind":"ActResolved","tick":7,"fact":5,"band":"ACCEPT","label":{"act":"ACCEPT","tone":"NEUTRAL","targets":[0],"topic":{"type":"PERSON","person":1},"intensity":3000,"volume":"NORMAL","isFalse":false},"author":1,"ticks":1,"interruption":false,"listeners":[{"id":0,"perspective":"DIRECT","tone":"NEUTRAL"},{"id":2,"perspective":"DIRECT","tone":"NEUTRAL"}]}}

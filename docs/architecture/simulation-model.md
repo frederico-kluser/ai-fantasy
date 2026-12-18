@@ -511,6 +511,11 @@ p = clamp(mulBp(clamp((i − 5000) × 2, 0, 10000), 10000 − selfControl / 2), 
 por mais de uma causa no mesmo tick sai uma vez só, com a causa de maior intensidade como causa
 verdadeira (empate: a primeira da lista do sinal).
 
+Sob urgência, o autocontrole positivo disponível para emissão diminui em
+`max(0, truncar((maior necessidade − 7500) / 4))`, com piso zero. O fator conserva o sinal
+original e o sorteio. O observador continua a interpretar a aparência com a evidência que
+percebeu. [ADR 0027](<adr/0027-body-and-directed-reaction.md>).
+
 **Notar** (stream `perception`). Sinais visuais exigem linha de visão e alcance visual; vocais
 exigem estar no alcance da fala normal (8.2). Chance:
 
@@ -774,6 +779,7 @@ Quando um personagem em modo `AUTO` ganha a vez:
      − 1500 × repetições do mesmo ato e tópico entre os últimos 6 atos do próprio personagem
      + ajuste da intenção em curso
      + ajuste de eco da notícia
+     + pressão física + reação emocional dirigida
    ```
 
    - Nas vontades dirigidas, `deficit(v)` é o déficit dirigido ao alvo do candidato (0 em
@@ -785,6 +791,9 @@ Quando um personagem em modo `AUTO` ganha a vez:
      prazo. A intenção integra o rastro privado da decisão.
    - O [ajuste de eco](<adr/0026-observed-report-echoes.md>) pesa a fração dos ouvintes
      aos quais o autor já dirigiu aquele relato recente.
+   - A [pressão física](<adr/0027-body-and-directed-reaction.md>) desestimula novos assuntos
+     e favorece encerrar uma pendência antes do limite crítico. A reação dirigida decai pelo
+     tempo e usa somente o episódio que o próprio personagem percebeu com aquele interlocutor.
 4. **Escolha** (stream `choice`). Rótulos iguais ocupam uma posição e preservam a maior
    utilidade. Os 5 melhores candidatos distintos (`TOP_K`; empate pela ordem de geração)
    entram num sorteio ponderado:
