@@ -1,0 +1,52 @@
+# MUN-02 — Fechar fluxos internacionais e efeitos comuns
+
+Execute apenas MUN-02 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
+
+- **Etapa** — P15 · Mundo populacional e foco móvel
+- **Dependências diretas** — MUN-01
+- **Branch** — `feat/mun-02-coordinate-population-and-resource-flows`
+- **Título do PR** — `feat(world): coordinate population and resource flows`
+
+## Objetivo
+
+Fechar fluxos internacionais e efeitos comuns. Operar o planeta a partir de regiões validadas e descer de escala sem perder a coerência entre países e moradores.
+
+## Leia antes
+
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+
+## Escopo
+
+Defina calendários de países, transferências internacionais, migrações, circulação de inovação e choques compartilhados. Resolva simultaneidade por regras estáveis. Preserve saldo de mercadorias em viagem.
+
+Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
+
+## Entregáveis
+
+Livro mundial com importações, exportações e população por período. Área prevista — packages/engine/src/, eval/scales/world/ e apps/web/. Documente no PR as decisões locais e a evidência de cada critério.
+
+## Lista de testes
+
+Escreva primeiro o teste que falha para o comportamento principal e as invariantes. Registre os demais cenários no backlog conforme D-32.
+
+- Países trocam simultaneamente.
+- Travessia na virada do ano.
+- Mesmo choque atinge três regiões.
+
+## Critérios de aceite
+
+- [ ] Fluxos internos se cancelam ao somar o planeta.
+- [ ] Execuções com partições diferentes convergem à mesma história para a mesma configuração.
+
+## Bloqueios e retomada
+
+- **Sinal de bloqueio** — Sequência de execução decide distribuição de recursos.
+- **Retomada** — Separar propostas e liquidação por barreira temporal. Repita o caso afetado e anexe a evidência.
+
+## Cuidados
+
+Cada população pertence a uma escala de cálculo por intervalo. Não somar uma cidade detalhada ao agregado que já a contém.
+
+## Encerramento
+
+Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos no guia, com dados sintéticos ou gravações no CI. Atualize o estado no ROADMAP, as especificações e o ADR aplicável. Informe evidências, limites e reversão. Mantenha bloqueados os dependentes dos critérios ainda pendentes.

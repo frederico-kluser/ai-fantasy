@@ -94,16 +94,33 @@ O revisor confere:
 ## 6. Paralelismo
 
 - Toda tarefa cujas dependências estão concluídas pode correr em paralelo, cada uma na sua
-  worktree e na sua branch. A ordem sugerida está no ROADMAP, seção 5.
+  worktree e na sua branch. Consulte o [paralelismo do DAG](<../../../ROADMAP.md#paralelismo>).
 - Conflitos (por exemplo, na tabela de estado do ROADMAP) se resolvem por merge da `main` na
   branch, mantendo as duas mudanças. Nunca rebase nem force-push.
 - Se duas tarefas mexerem no mesmo módulo sem esperar, o PR que entrar depois se adapta.
 
 ## 7. Índice das tarefas
 
+### Vila, regiões e mundo
+
+O [índice do DAG](<../../../ROADMAP.md#dag>) organiza os prompts por frente. Cada linha contém o
+arquivo da tarefa e a [cópia completa no roteiro](<../../../ROADMAP.md#prompts-completos>).
+Ao alterar um prompt, mantenha as duas versões iguais. A tabela da frente é a fonte de estado.
+
+- [BASE-01](<BASE-01.md>) inicia o contrato da vila.
+- [PES-01](<PES-01.md>) encaminha o [prompt de pesquisa](<../deep-research.md>) e a revisão das referências.
+- [VIL-07](<VIL-07.md>) reúne as evidências da primeira entrega de 50 anos.
+- [ENT-06](<ENT-06.md>) fecha o parecer do produto completo.
+
+A solicitação do roteiro não autoriza implementar o DAG. Leia o [contrato de execução](<../../../ROADMAP.md#contrato-de-execução>),
+inclusive o procedimento para dependência bloqueada. Parecer inconclusivo não equivale a domínio validado.
+
 ### Simulação social assistida
 
-O [plano de simulação social](<../../../ROADMAP.md>) contém o DAG, as dependências, o protocolo de avaliação e os 25 prompts completos. O maintainer autorizou a rodada de execução. Enquanto a suspensão local estiver vigente, use o CI remoto para as verificações e siga as dependências do DAG. DEC-03 e MAT-03 são as etapas de coleta com inferência do plano e compartilham o limite global de gasto.
+Estas 25 tarefas pertencem à rodada encerrada em 17/12/2026. Os arquivos preservam o contexto
+daquela execução. Para referências às seções do roteiro anterior, consulte `git show 0e047c5:ROADMAP.md`.
+O [protocolo da rodada](<../../engineering/social-simulation.md>) e o [parecer técnico](<../../evaluation/2026-12-17-social-engine-evidence.md>)
+registram os critérios e os resultados. A autorização de gasto daquela rodada era específica dela.
 
 | Id | Tarefa | Frente | Depende de |
 | --- | --- | --- | --- |
@@ -166,4 +183,4 @@ O [plano de simulação social](<../../../ROADMAP.md>) contém o DAG, as depend�
 
 Uma tarefa nova entra primeiro no ROADMAP e ganha um prompt com estas seções: cabeçalho (fase,
 dependências, branch, título do PR), Objetivo, Leia antes, Escopo (inclui e não inclui),
-Entregáveis, Lista de testes, Critérios de aceite e Cuidados.
+Entregáveis, Lista de testes, Critérios de aceite, Bloqueios e retomada, Cuidados e Encerramento.

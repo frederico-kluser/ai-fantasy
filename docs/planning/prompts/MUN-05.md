@@ -1,0 +1,52 @@
+# MUN-05 — Avaliar múltiplas histórias do planeta
+
+Execute apenas MUN-05 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
+
+- **Etapa** — P15 · Mundo populacional e foco móvel
+- **Dependências diretas** — MUN-04, HIS-05
+- **Branch** — `test/mun-05-validate-ensembles-across-scales-and-horizons`
+- **Título do PR** — `test(world): validate ensembles across scales and horizons`
+
+## Objetivo
+
+Avaliar múltiplas histórias do planeta. Operar o planeta a partir de regiões validadas e descer de escala sem perder a coerência entre países e moradores.
+
+## Leia antes
+
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+
+## Escopo
+
+Compare muitas sementes, choques, períodos e estruturas econômicas. Examine taxas, ordem de grandeza, correlações, duração de instituições, eventos raros e efeitos sobre grupos. Registre o custo de descer à cidade.
+
+Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
+
+## Entregáveis
+
+Parecer por escala e mapa de validade com explicações de falhas e incerteza. Área prevista — packages/engine/src/, eval/scales/world/ e apps/web/. Documente no PR as decisões locais e a evidência de cada critério.
+
+## Lista de testes
+
+Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e versões.
+
+- História sem guerra na data real.
+- Evolução tecnológica desigual.
+- Retorno após longo intervalo.
+
+## Critérios de aceite
+
+- [ ] Critérios e denominadores foram fixados antes da reserva.
+- [ ] Somente domínios com balanços íntegros, custo e qualidade sustentados são recomendados.
+
+## Bloqueios e retomada
+
+- **Sinal de bloqueio** — Um exemplo convincente substitui a distribuição ou um erro se acumula sem limite.
+- **Retomada** — Retirar a conclusão e medir a origem. Repita o caso afetado e anexe a evidência.
+
+## Cuidados
+
+Cada população pertence a uma escala de cálculo por intervalo. Não somar uma cidade detalhada ao agregado que já a contém.
+
+## Encerramento
+
+Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos no guia, com dados sintéticos ou gravações no CI. Atualize o estado no ROADMAP, as especificações e o ADR aplicável. Informe evidências, limites e reversão. Mantenha bloqueados os dependentes dos critérios ainda pendentes.

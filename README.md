@@ -13,6 +13,11 @@
 > a chave do OpenRouter para jogar com fala livre e encenação. O andamento está no
 > [ROADMAP](<ROADMAP.md>) e no [relatório de validação](<docs/evaluation/2026-12-17.md>).
 
+**Próxima entrega planejada.** Simular uma vila de 100 a 300 habitantes durante 50 anos.
+O [roteiro completo](<ROADMAP.md#dag>) liga as [20 decisões de produto](<docs/planning/village-vision.md>)
+aos prompts de execução. O [prompt de Deep Research](<docs/planning/deep-research.md>) orienta
+a revisão dos algoritmos e das referências. A descrição abaixo cobre o simulador disponível hoje.
+
 ## O que é
 
 O **AI Fantasy** é um simulador de conversas em que cada personagem se comporta como gente. A

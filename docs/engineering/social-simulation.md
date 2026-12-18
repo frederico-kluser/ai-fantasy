@@ -68,7 +68,20 @@ Relatos posteriores conservam a proveniência da pessoa que os ouviu.
 
 A elegibilidade forma o denominador da política de dispensa. Calcule cobertura e erros tanto sobre o total elegível quanto sobre as respostas efetivamente classificadas. Em cada família, separe ausência de probabilidade, recusa do modelo, falha técnica, abstenção da regra e erro de classificação. Registre custo ausente como **desconhecido**. Registre zero somente quando houver ausência de chamada ou valor confirmado.
 
-As metas quantitativas de dispensa vêm da seção 7 do [ROADMAP](<../../ROADMAP.md#7-cálculo-e-dispensa-de-consultas>). Conte resultados por história, compare os mesmos casos entre braços e apresente incerteza por classe. Uma família com evidência insuficiente permanece inconclusiva. Qualquer quebra de perspectiva, validade ou replay reprova a regra naquele conjunto.
+As metas quantitativas de dispensa vêm dos [critérios da rodada de 17/12](#critérios-históricos-de-dispensa). Conte resultados por história, compare os mesmos casos entre braços e apresente incerteza por classe. Uma família com evidência insuficiente permanece inconclusiva. Qualquer quebra de perspectiva, validade ou replay reprova a regra naquele conjunto.
+
+### Critérios históricos de dispensa
+
+Referência histórica da seção 7.4 do roteiro em `0e047c5`. A comparação dizia respeito ao
+classificador de avaliação da rodada anterior. Não autorizava uma saída de modelo a mudar o motor.
+
+- Comparar nos mesmos casos a consulta integral, a regra com abstenção e o encaminhamento seletivo. Congelar o gabarito antes de ver as respostas.
+- Exigir ao menos 100 histórias independentes por família na reserva e 20 por classe necessária. Repetições e variações da mesma história não ampliam o suporte.
+- Macro-F1 categórico de pelo menos 0,90. Para a diferença entre seletivo e integral, limite inferior de 95% em macro-F1 de pelo menos −0,02 e limite superior de 95% em perda de Brier de até +0,02. Perda ordinal com margem de +0,02 para escores.
+- Calcular 2.000 reamostragens pareadas por história com semente registrada e percentis 2,5 e 97,5. Relatar cobertura, qualidade condicional, recusas e dados ausentes.
+- Zero violações críticas de perspectiva, validade, replay e reconhecimento de limites explícitos. Meta de 50% de consultas evitadas e economia líquida positiva, com auditoria estratificada de 10% das dispensas probabilísticas e todas as exceções críticas.
+
+O [parecer de classificação](<../evaluation/2026-12-17-social-decision-policy.md>) informa o resultado e as condições de revisão.
 
 ## Cenários obrigatórios
 

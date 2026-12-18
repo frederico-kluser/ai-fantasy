@@ -1,6 +1,6 @@
 # Piloto de avaliação tipada
 
-O [arquivo piloto](<pilot.json>) conserva os oito exemplos do anexo B do [ROADMAP](<../../../ROADMAP.md>). Os lotes abaixo usam o Gemini Decision 2 com duas repetições por caso. Os textos da versão inicial permanecem no piloto para referência.
+O [arquivo piloto](<pilot.json>) conserva os oito exemplos do anexo B do roteiro histórico em `0e047c5`. Consulte o [índice da rodada](<../../../docs/planning/prompts/README.md#simulação-social-assistida>). Os lotes abaixo usam o Gemini Decision 2 com duas repetições por caso. Os textos da versão inicial permanecem no piloto para referência.
 
 | Lote | Histórias sintéticas | Finalidade |
 | --- | --- | --- |
