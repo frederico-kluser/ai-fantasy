@@ -106,6 +106,7 @@ precisa dizer que os NPCs parecem pessoas.
 | Que presets existem e como a premissa vira presets | [presets](<architecture/presets.md>) |
 | Como o SOM e o modelo de texto são usados | [integração de IA](<architecture/ai-integration.md>) |
 | Como o código se organiza | [arquitetura](<architecture/overview.md>) |
+| Como a vila funciona e se compara | [contrato observável da vila](<architecture/village.md>) |
 | Em que ordem se constrói | [ROADMAP](<../ROADMAP.md>) |
 | Por que cada decisão foi tomada | [decisões](<planning/decisions.md>) e [ADRs](<architecture/adr/README.md>) |
 
@@ -130,5 +131,7 @@ registrados. O histórico aceito permanece estável em visitas futuras. A
 As entregas posteriores abrangem estado, país e planeta, reconstrução do cotidiano ao
 voltar a uma cidade, integração com NPCs e autoria de histórias. A referência histórica
 serve para testar plausibilidade em várias trajetórias. A viabilidade desses horizontes
-ainda precisa ser demonstrada. Acompanhe as [20 decisões](<planning/village-vision.md>),
-o [ADR proposto](<architecture/adr/0033-village-and-world.md>) e os [marcos](<../ROADMAP.md#marcos>).
+ainda precisa ser demonstrada. O [contrato observável da vila](<architecture/village.md>) fixa as
+autoridades de escrita, as camadas de informação, a demografia e quando a repetição exige
+igualdade exata. Acompanhe as [20 decisões](<planning/village-vision.md>), o
+[ADR proposto](<architecture/adr/0033-village-and-world.md>) e os [marcos](<../ROADMAP.md#marcos>).

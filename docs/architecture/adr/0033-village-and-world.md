@@ -1,9 +1,11 @@
 # ADR 0033 — Coordenar a vida de uma vila e separar sua narração
 
-- **Status** — Proposto. A direção de produto foi escolhida. A implementação ainda depende dos contratos e dos ensaios do roteiro.
+- **Status** — Proposto. A direção de produto foi escolhida. O contrato observável está em
+  [village.md](<../village.md>) (BASE-01, 2026-12-18); a implementação e os ensaios seguem nas
+  tarefas do roteiro.
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, ADRs 0013 a 0017, 0019, 0022 e 0028
+- **Relacionado** — D-36 a D-43, BASE-01, ADRs 0013 a 0017, 0019, 0022 e 0028
 
 ## Contexto
 
