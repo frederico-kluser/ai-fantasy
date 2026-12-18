@@ -157,7 +157,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 | [MAT-02](<docs/planning/prompts/MAT-02.md>) | [Calibrar quando uma regra basta](#mat-02) | Decisão | MAT-01, DEC-03 | ✅ [política candidata sem promoção](<docs/evaluation/2026-12-17-social-routing.md>) · PR #72 |
 | [INT-01](<docs/planning/prompts/INT-01.md>) | [Manter intenções e mudar de estratégia](#int-01) | Social | MAT-01 | ✅ [comparação de reparação](<docs/evaluation/2026-12-17-social-intentions.md>) · PR #71 |
 | [MEM-01](<docs/planning/prompts/MEM-01.md>) | [Limitar o conhecimento ao que cada NPC percebeu](#mem-01) | Social | OBS-02 | ✅ [comparação de memória](<docs/evaluation/2026-12-17-social-memory.md>) · PR #70 |
-| [MEM-02](<docs/planning/prompts/MEM-02.md>) | [Distinguir dúvida, engano, mentira e retratação](#mem-02) | Social | MEM-01 | Planejada |
+| [MEM-02](<docs/planning/prompts/MEM-02.md>) | [Distinguir dúvida, engano, mentira e retratação](#mem-02) | Social | MEM-01 | ✅ [Avaliação](<docs/evaluation/2026-12-17-belief-revision.md>) |
 | [DIA-01](<docs/planning/prompts/DIA-01.md>) | [Reduzir ecos sem perder avisos úteis](#dia-01) | Social | INT-01, MEM-01 | ✅ [comparação de ecos e diversidade](<docs/evaluation/2026-12-17-report-echoes.md>) · PR #74 |
 | [GRP-01](<docs/planning/prompts/GRP-01.md>) | [Modelar a oportunidade de falar e o silêncio](#grp-01) | Social | OBS-02 | ✅ [comparação de turnos](<docs/evaluation/2026-12-17-speaking-opportunities.md>) · PR #73 |
 | [COR-01](<docs/planning/prompts/COR-01.md>) | [Antecipar a urgência e localizar a emoção](#cor-01) | Social | MAT-01 | ✅ [Avaliação](<docs/evaluation/2026-12-17-social-urgency.md>) |

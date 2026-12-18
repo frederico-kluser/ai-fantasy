@@ -13,7 +13,7 @@ import {
 import { lastHash, leavingOnExit, logText, replayText } from "../../test/support/session.ts";
 import { directedDeficit } from "../character/drives.ts";
 import { toBp } from "../domain/bp.ts";
-import { historyCopy } from "../memory/copy.ts";
+import { hasFactDetails, historyCopy } from "../memory/copy.ts";
 import { sceneHash, type SceneState } from "../scene/state.ts";
 import { step } from "../scene/step.ts";
 import { advanceSession, startSliceSession } from "../session/record.ts";
@@ -87,6 +87,19 @@ describe("continuity between slices (simulation-model §14)", () => {
 
     expect(characterIn(result, 0).memories[0]?.fidelity).toBe(8000);
     expect(characterIn(state, 0).memories[0]?.fidelity).toBeLessThan(8000);
+  });
+
+  it("given a lasting but weak recollection when its details fade then the impression can still be persisted", () => {
+    const scene = withCharacter(withFacts(aSceneState(), 1), 0, (character) => ({
+      ...character,
+      memories: character.memories.map((copy) => ({ ...copy, fidelity: toBp(2900) })),
+    }));
+    const campaign = valueOf(endSlice(scene, THREE_DAYS));
+    const reloaded = campaignSchema.parse(JSON.parse(JSON.stringify(campaign)) as unknown);
+    const { state } = valueOf(createSlice(PRESETS, reloaded, NEXT, SEED));
+    const held = characterIn(state, 0).memories[0];
+    expect(held).toMatchObject({ fact: 0, importance: 6000, detailsFaded: true });
+    expect(hasFactDetails(held)).toBe(false);
   });
 
   it("given a character who left when reopening a saved campaign then its bonds and lasting memories survive", () => {

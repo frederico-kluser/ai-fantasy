@@ -171,14 +171,15 @@ describe("rowContext (dialogue-acts §7.1)", () => {
     ).toBe(false);
   });
 
-  it("given an ASK about a fact the subject offended in when building the context then it is bad for the subject by the record", () => {
-    expect(contextOf(aLabel({ act: "ASK", topic: aboutFact("EVENT", 0) })).badFact).toBe(true);
+  it("given an ASK about an unknown fact when building the context then the reader has no private details", () => {
+    expect(contextOf(aLabel({ act: "ASK", topic: aboutFact("EVENT", 0) })).badFact).toBe(false);
   });
 
-  it("given an ACCUSE of the offender when building the context then the accusation is true", () => {
-    expect(contextOf(aLabel({ act: "ACCUSE", topic: aboutFact("EVENT", 0) })).accusationTrue).toBe(
-      true,
-    );
+  it("given an ACCUSE of the offender when only one reader witnessed it then only that reader can confirm it", () => {
+    const label = aLabel({ act: "ACCUSE", topic: aboutFact("EVENT", 0) });
+    const witness = aCharacter(2, 0, { memories: author.memories });
+    expect(contextOf(label, null, witness).accusationTrue).toBe(true);
+    expect(contextOf(label).accusationTrue).toBe(false);
   });
 
   it("given a TELL of a SECRET when building the context then it is a secret told", () => {
@@ -215,7 +216,7 @@ describe("rowContext (dialogue-acts §7.1)", () => {
     expect([context.newFact, context.badFact]).toEqual([true, true]);
   });
 
-  it("given an ASK about a fact the asker holds in a false version when building the context then the record decides", () => {
+  it("given an ASK about an unknown version when building the context then the reader cannot consult the speaker's copy", () => {
     const teller = aCharacter(1, 0, {
       memories: [createCopy(factIdOf(0), { perspective: "DIRECT" }, toBp(0), [three])],
     });
@@ -231,7 +232,7 @@ describe("rowContext (dialogue-acts §7.1)", () => {
       believers: null,
     });
 
-    expect([context.badFact, context.accusationTrue]).toEqual([true, false]);
+    expect([context.badFact, context.accusationTrue]).toEqual([false, false]);
   });
 
   it.each([

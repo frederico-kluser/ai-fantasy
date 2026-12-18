@@ -9,7 +9,6 @@ import {
   anActFact,
   defaultObjects,
   factIdOf,
-  forcing,
   ids,
 } from "../../test/support/acts.ts";
 import {
@@ -102,7 +101,10 @@ describe("appraiseAct: targets (dialogue-acts §7.1 and §7.2, simulation-model 
     const author = aCharacter(1, 0, {
       memories: [createCopy(factIdOf(0), { perspective: "DIRECT" }, toBp(0))],
     });
-    const friend = aCharacter(2, 1, { bonds: [aBond(1, { affection: 6000 })] });
+    const friend = aCharacter(2, 1, {
+      bonds: [aBond(1, { affection: 6000 })],
+      memories: [createCopy(factIdOf(0), { perspective: "DIRECT" }, toBp(0))],
+    });
     const input = anInput(
       { act: "ACCUSE", tone: "PLAYFUL", targets: [y], topic: aboutFact("EVENT", 0) },
       [heard(2, "DIRECT", "PLAYFUL")],
@@ -631,7 +633,7 @@ describe("appraiseAct: lies (dialogue-acts §5, simulation-model §12)", () => {
       [liar, aCharacter(2, 1), aCharacter(4, 9)],
       { facts },
     );
-    const appraisal = appraiseAct(aDrawer([forcing("LIE_BELIEF", 1, 2)]), input);
+    const appraisal = appraiseAct(aDrawer(), input);
     const recorded = recordAct({
       facts,
       tick: 1,
@@ -647,22 +649,34 @@ describe("appraiseAct: lies (dialogue-acts §5, simulation-model §12)", () => {
       perspective: "TOLD",
       falseOffenders: [v],
     });
-    expect(appraisal.lies).toEqual([{ listener: y, kind: "BELIEVED" }]);
+    expect(appraisal.lies).toEqual([]);
     expect(amount(appraisal.deltas, y, "surprise")).toBe(U);
   });
 
-  it("given a doubted lie when appraising then the listener finds the liar less sincere and learns nothing new", () => {
+  it("given the same declared account when only the speaker's intent changes then the hearer's deltas agree", () => {
     const input = anInput(lie, [heard(2, "DIRECT", "NEUTRAL")], [liar, aCharacter(2, 1)], {
       facts,
     });
-    const appraisal = appraiseAct(aDrawer([forcing("LIE_BELIEF", 0, 2)]), input);
-
-    expect(appraisal.record.believers).toEqual([]);
-    expect(amount(appraisal.deltas, y, "perceivedSincerity")).toBe(-1500);
-    expect(amount(appraisal.deltas, y, "surprise")).toBeUndefined();
+    const mistaken = aCharacter(1, 0, {
+      memories: [
+        {
+          ...createCopy(factIdOf(0), { perspective: "DIRECT" }, toBp(0)),
+          falseOffenders: [v],
+        },
+      ],
+    });
+    const sincere = anInput(
+      { act: "TELL", targets: [y], topic: aboutFact("EVENT", 0) },
+      [heard(2, "DIRECT", "NEUTRAL")],
+      [mistaken, aCharacter(2, 1)],
+      { facts },
+    );
+    expect(deltasOf(input).filter(({ who }) => who === y)).toEqual(
+      deltasOf(sincere).filter(({ who }) => who === y),
+    );
   });
 
-  it("given a lie detected by a witness when appraising then trust drops 1500 and the new fact matters 3000 more to it", () => {
+  it("given a competing witness account when listening then the hidden intent does not produce a detection bonus", () => {
     const witness = aCharacter(2, 1, {
       memories: [createCopy(factIdOf(0), { perspective: "DIRECT" }, toBp(0))],
     });
@@ -675,12 +689,12 @@ describe("appraiseAct: lies (dialogue-acts §5, simulation-model §12)", () => {
         facts,
       },
     );
-    const appraisal = appraiseAct(aDrawer([forcing("LIE_DETECT", 1, 2)]), input);
+    const appraisal = appraiseAct(aDrawer(), input);
     const importance = appraisal.record.importances?.find((entry) => entry.id === y)?.importance;
 
-    expect(appraisal.lies).toEqual([{ listener: y, kind: "DETECTED" }]);
-    expect(amount(appraisal.deltas, y, "trust")).toBe(-1500);
-    expect(importance).toBe(2 * (1500 + 1000) + 3000);
+    expect(appraisal.lies).toEqual([]);
+    expect(amount(appraisal.deltas, y, "trust")).toBeUndefined();
+    expect(importance).toBe(0);
   });
 
   it("given a truth when appraising then nobody is asked to believe it", () => {
@@ -1110,7 +1124,7 @@ describe("appraiseAct: edges (mutation review)", () => {
     expect([...new Set(deltasOf(input).map((delta) => delta.who))]).toEqual([y]);
   });
 
-  it("given a lie denying an accusation when appraising then the accuser settles it", () => {
+  it("given a denial of an accusation when appraising then the accuser cannot read the hidden intent", () => {
     const facts: Fact[] = [
       { ...anActFact(0, 1, aLabel()), offenders: [z] },
       anActFact(1, 2, aLabel({ act: "ACCUSE", topic: aboutFact("EVENT", 0) })),
@@ -1133,9 +1147,7 @@ describe("appraiseAct: edges (mutation review)", () => {
       { facts, obligations: [owed] },
     );
 
-    expect(appraiseAct(aDrawer([forcing("LIE_DETECT", 1, 2)]), input).lies).toEqual([
-      { listener: y, kind: "DETECTED" },
-    ]);
+    expect(appraiseAct(aDrawer(), input).lies).toEqual([]);
   });
 
   it("given listeners out of order and a topic about someone who only saw the act when appraising then importances follow id order and the topic person is involved", () => {
@@ -1161,7 +1173,7 @@ describe("appraiseAct: edges (mutation review)", () => {
       [liar, aCharacter(2, 1)],
       { facts },
     );
-    const appraisal = appraiseAct(aDrawer([forcing("LIE_BELIEF", 1, 2)]), input);
+    const appraisal = appraiseAct(aDrawer(), input);
 
     expect(appraisal.record.importances?.find((entry) => entry.id === y)?.importance).toBe(0);
   });

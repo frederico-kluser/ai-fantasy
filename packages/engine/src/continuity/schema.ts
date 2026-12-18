@@ -45,6 +45,31 @@ const bond = z.strictObject({
   labels: z.array(z.enum(BOND_LABEL_IDS)),
 });
 
+const claim = z
+  .strictObject({
+    origin: characterIdSchema.nullable(),
+    version: factIdSchema,
+    heardFrom: characterIdSchema,
+    heardAt: factIdSchema,
+    offenders: z.array(characterIdSchema).max(CAST_MAX).refine(increasing),
+    strength: bpSchema,
+  })
+  .refine(({ version, heardAt }) => version <= heardAt);
+
+const belief = z.strictObject({
+  evidence: z
+    .array(claim)
+    .min(1)
+    .max(8)
+    .refine((list) => {
+      if (list.length === 1) return true;
+      return increasing(list.map(({ origin }) => (origin ?? -1) + 1));
+    }),
+  standing: z.enum(["DOUBT", "ACCEPTED"]),
+  offenders: z.array(characterIdSchema).max(CAST_MAX).refine(increasing),
+  strength: bpSchema,
+});
+
 const memory = z
   .strictObject({
     fact: factIdSchema,
@@ -54,12 +79,24 @@ const memory = z
     importance: bpSchema.refine((value) => value >= MEMORY_IMPORTANCE),
     falseOffenders: z.array(characterIdSchema).nullable(),
     reportedBy: characterIdSchema.optional(),
+    belief: belief.optional(),
+    detailsFaded: z.literal(true).optional(),
   })
   .refine((copy) => copy.fidelity <= copy.peakFidelity)
-  .refine((copy) => copy.perspective === "TOLD" || copy.reportedBy === undefined)
-  .transform(({ reportedBy, ...copy }) =>
-    reportedBy === undefined ? copy : { ...copy, reportedBy },
-  );
+  .refine(
+    (copy) =>
+      copy.perspective === "TOLD" || (copy.reportedBy === undefined && copy.belief === undefined),
+  )
+  .refine(
+    (copy) =>
+      copy.detailsFaded !== true || (copy.falseOffenders === null && copy.belief === undefined),
+  )
+  .transform(({ reportedBy, belief: ownBelief, detailsFaded, ...copy }) => ({
+    ...copy,
+    ...(reportedBy === undefined ? {} : { reportedBy }),
+    ...(ownBelief === undefined ? {} : { belief: ownBelief }),
+    ...(detailsFaded === undefined ? {} : { detailsFaded }),
+  }));
 
 function increasing(values: readonly number[]): boolean {
   return values.every((value, index) => value > (values[index - 1] ?? -1));
