@@ -201,7 +201,7 @@ function chooseFor(drawer: Drawer, state: SceneState, actor: CharacterId, trace?
   const candidates = generateCandidates(scene);
   const choice = chooseAct(drawer, scene, candidates);
   if (trace !== undefined) {
-    captureChoice(trace, scene, choice, candidates.length);
+    captureChoice(trace, scene, choice, candidates);
   }
   const { label } = choice.chosen.candidate;
   const answered = answeredObligation(state.obligations, actor, label);

@@ -11,12 +11,14 @@ import {
   PRESETS,
   withCharacter,
 } from "../../test/support/scene.ts";
+import { generateCandidates } from "../decision/candidates.ts";
 import { toBp } from "../domain/bp.ts";
 import { itemAt } from "../domain/lookup.ts";
 import { createCopy } from "../memory/copy.ts";
 import { advanceObservedSession, advanceSession, startSession } from "../session/index.ts";
 import { takeTurn } from "../turns/index.ts";
 import { step, stepWithTrace, traceFor } from "./index.ts";
+import { decisionSceneOf } from "./view.ts";
 
 function observedTurn() {
   const scene = aSceneState({ player: null, control: "AUTO" });
@@ -53,6 +55,18 @@ describe("passive decision trace", () => {
   it("given a different witness when projecting the trace then the candidate choice stays private", () => {
     const { observed } = traceChoice();
     expect(traceFor(observed, idOf(2)).choice).toBeNull();
+  });
+
+  it("given the candidates of an automatic choice when tracing then every admissible contact is counted before ranking", () => {
+    const { state, observed } = observedTurn();
+    const choice = observed.trace.choice;
+    assert(choice !== null);
+    const scene = decisionSceneOf(state, choice.actor, []);
+    const contacts = generateCandidates(scene).filter(({ label }) => label.act === "TOUCH");
+    expect(choice.contactCandidates).toEqual({
+      total: contacts.length,
+      aggressive: contacts.filter(({ label }) => label.tone === "AGGRESSIVE").length,
+    });
   });
 
   it("given a newly retained account when projecting a report then only the hearer sees its standing", () => {

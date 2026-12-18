@@ -7,7 +7,7 @@ import type { WitnessMediation } from "../decision/mediation-evidence.ts";
 import type { DecisionScene } from "../decision/scene.ts";
 import { pressureOf, type SocialPressure } from "../decision/social-pressure.ts";
 import { topicProgress, type TopicProgress } from "../decision/topic-progress.ts";
-import { explainUtility, type UtilityTerms } from "../decision/utility.ts";
+import { explainUtility, type Candidate, type UtilityTerms } from "../decision/utility.ts";
 import { URGE_THRESHOLD } from "../domain/constants.ts";
 import type { CharacterId } from "../domain/ids.ts";
 import { itemAt } from "../domain/lookup.ts";
@@ -38,6 +38,8 @@ export interface ChoiceTrace {
   readonly actor: CharacterId;
   readonly chosen: ActLabel;
   readonly candidateCount: number;
+  /** Contact labels admitted before the choice ranks its finalists. */
+  readonly contactCandidates: { readonly total: number; readonly aggressive: number };
   /** The deciding character's own repair context at this decision. */
   readonly repair: RepairIntention | null;
   /** Body load and the actor's own episode when choosing the act. */
@@ -105,12 +107,17 @@ export function captureChoice(
   trace: Capture,
   scene: DecisionScene,
   picked: Choice,
-  candidateCount: number,
+  candidates: readonly Candidate[],
 ): void {
+  const contacts = candidates.filter(({ label }) => label.act === "TOUCH");
   trace.choice = {
     actor: scene.author.id,
     chosen: picked.chosen.candidate.label,
-    candidateCount,
+    candidateCount: candidates.length,
+    contactCandidates: {
+      total: contacts.length,
+      aggressive: contacts.filter(({ label }) => label.tone === "AGGRESSIVE").length,
+    },
     repair: scene.tick === undefined ? null : repairIntention(scene, scene.tick),
     pressure: pressureOf(scene, picked.chosen.candidate),
     topicProgress: topicProgress(scene, picked.chosen.candidate.label),
