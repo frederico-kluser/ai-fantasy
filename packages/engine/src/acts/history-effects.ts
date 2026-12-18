@@ -11,6 +11,7 @@ import { effectiveTrait } from "../character/traits.ts";
 import { isDirected } from "../character/drives.ts";
 import { toBipolarBp } from "../domain/bp.ts";
 import type { FactId } from "../domain/ids.ts";
+import { hasFactDetails, type FactCopy } from "../memory/copy.ts";
 import type { Fact, HistoryFact } from "../memory/fact.ts";
 import type { Presets } from "../presets/catalogs.ts";
 import type { EmotionId } from "../presets/emotions.ts";
@@ -104,13 +105,20 @@ export function applyDeferredHistory(
     if (old === undefined) {
       return character;
     }
-    const known = new Set<FactId>(old.memories.map((copy) => copy.fact));
+    const known = new Set<FactId>(old.memories.filter(knowsHistory).map((copy) => copy.fact));
     // The record is in increasing id order, so the events apply in that order.
     return facts
       .filter(
-        (fact) => !known.has(fact.id) && character.memories.some((copy) => copy.fact === fact.id),
+        (fact) =>
+          !known.has(fact.id) &&
+          character.memories.some((copy) => copy.fact === fact.id && knowsHistory(copy)),
       )
       .flatMap((fact) => deferredFor(character, fact, events))
       .reduce(applyEvent, character);
   });
+}
+
+/** The original deferred effect only follows a detailed, concordant account. */
+function knowsHistory(copy: FactCopy): boolean {
+  return hasFactDetails(copy) && copy.falseOffenders === null;
 }

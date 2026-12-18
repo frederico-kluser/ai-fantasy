@@ -8,6 +8,7 @@ import { toBp, type Bp } from "../domain/bp.ts";
 import { HISTORY_FIDELITY, MEMORY_IMPORTANCE, TOLD_FIDELITY } from "../domain/constants.ts";
 import type { CharacterId, FactId } from "../domain/ids.ts";
 import { BP_SCALE, mulBp } from "../domain/math.ts";
+import type { Belief } from "./beliefs.ts";
 
 /** How a character came to know a fact (simulation-model §8.2 and §12). */
 export type Perspective = "DIRECT" | "FRAGMENT" | "SEEN" | "TOLD";
@@ -30,6 +31,10 @@ export interface FactCopy {
   readonly perspective: Perspective;
   /** Immediate source the hearer can name. The fact id stays the original episode. */
   readonly reportedBy?: CharacterId;
+  /** Evidence and standing belong exclusively to this hearer. */
+  readonly belief?: Belief;
+  /** The impression survived the loss of the episode's details. */
+  readonly detailsFaded?: true;
   /** How faithful the copy is now. */
   readonly fidelity: Bp;
   /** The highest fidelity the copy ever had: retelling the fact brings it back. */
@@ -94,7 +99,17 @@ export function createCopy(
 
 /** Whether the copy supports a claim about the episode's details. A report can be mistaken. */
 export function hasFactDetails(copy: FactCopy | undefined): boolean {
-  return copy?.perspective === "DIRECT" || copy?.perspective === "TOLD";
+  if (copy?.detailsFaded === true) return false;
+  return (
+    copy?.perspective === "DIRECT" ||
+    (copy?.perspective === "TOLD" && copy.belief?.standing !== "DOUBT")
+  );
+}
+
+/** Keeps the impression and discards the claim or witness details. */
+export function fadeFactDetails(copy: FactCopy): FactCopy {
+  const { belief: _belief, falseOffenders: _offenders, ...impression } = copy;
+  return { ...impression, falseOffenders: null, detailsFaded: true };
 }
 
 /**

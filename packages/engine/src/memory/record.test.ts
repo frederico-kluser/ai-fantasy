@@ -124,7 +124,7 @@ describe("recordAct: TOLD copies (simulation-model §12)", () => {
   it("given a TELL about a fact when a hearer has no copy then the hearer gets a TOLD copy with 80% of the teller's fidelity", () => {
     const { characters } = recordAct(recording(TELL, HEARD, { 1: [aCopy(0, 6000, 9000)] }));
 
-    expect(memoriesOf(characters, 2)[0]).toStrictEqual(
+    expect(memoriesOf(characters, 2)[0]).toMatchObject(
       createCopy(
         factIdOf(0),
         { perspective: "TOLD", tellerFidelity: toBp(6000), reportedBy: idOf(1) },
@@ -276,10 +276,21 @@ describe("recordAct: what the appraisal adds (SOC-03)", () => {
     expect(memoriesOf(characters, 3)[0]?.falseOffenders).toStrictEqual([]);
   });
 
-  it("given a lie without decided belief when recording then the TOLD copy carries the teller's version", () => {
+  it("given an altered claim when recording then the TOLD copy carries the version that was said", () => {
     const { characters } = recordAct(recording(LIE, HEARD, { 1: [aCopy(0, 10000)] }));
 
-    expect(memoriesOf(characters, 2)[0]?.falseOffenders).toBeNull();
+    expect(memoriesOf(characters, 2)[0]?.falseOffenders).toEqual(ids(4));
+  });
+
+  it("given two listeners when a correction reaches just one then only that listener revises the same episode", () => {
+    const first = recordAct(recording(LIE, HEARD, { 1: [aCopy(0, 10000)] }));
+    const after = speak(first, 1, 2);
+    expect(memoriesOf(after.characters, 2)[0]).toMatchObject({
+      fact: 0,
+      falseOffenders: null,
+      belief: { standing: "ACCEPTED", offenders: ids(3), evidence: [{ heardAt: 2 }] },
+    });
+    expect(memoriesOf(after.characters, 3)[0]).toBe(memoriesOf(first.characters, 3)[0]);
   });
 
   it("given believers for an honest TELL when recording then they change nothing", () => {
