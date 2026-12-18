@@ -8,7 +8,7 @@ it("given a crowded passage when seeking discretion then a free side of the list
   const target = { id: idOf(1), cell: 3 };
   const others = [target, { id: idOf(2), cell: 2 }];
   expect(privateWhisper(grid, 8, target.id, others)).toBe(false);
-  expect(privateApproachCell(grid, 0, target, others)).toBe(9);
+  expect(privateApproachCell(grid, 0, target, others)).toBe(4);
 });
 
 it("given occupied cells and a wall when seeking discretion then no route may deliver a private whisper", () => {

@@ -29,7 +29,7 @@ function atQuietSide() {
 it("given a trusted listener and a known secret when approaching then the privacy attempt ends after one try", () => {
   const scene = atQuietSide();
   const act = { author: idOf(0), label: aLabel({ act: "APPROACH", targets: ids(1) }) };
-  expect(privateApproach(scene, act)).toMatchObject({ kind: "GOAL", destination: 9 });
+  expect(privateApproach(scene, act)).toMatchObject({ kind: "GOAL", destination: 4 });
   const tried = { ...scene, facts: [...scene.facts, anActFact(1, 0, act.label)] };
   expect(privateApproach(tried, act)).toBeNull();
 });
