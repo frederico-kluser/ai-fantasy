@@ -28,5 +28,10 @@ procura fica encerrado para o par naquela fatia. Os dados de S06 medem
 principalmente atenção. A escolha da posição reservada e a saída alternativa
 têm evidência dos controles geométricos.
 
+A [rodada composta](https://github.com/frederico-kluser/ai-fantasy/actions/runs/50192779616)
+repetiu os 400 pares após a integração da revisão de crenças, com zero inferências.
+Os replays de referência foram regravados e conferidos no
+[GitHub Actions](https://github.com/frederico-kluser/ai-fantasy/actions/runs/50192775338/job/154794120147).
+
 Os limites, os custos de espaço e o procedimento de reversão estão na
 [ADR 0029](<../architecture/adr/0029-selective-conversation-attention.md>).
