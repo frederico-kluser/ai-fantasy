@@ -165,7 +165,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 | [VIN-01](<docs/planning/prompts/VIN-01.md>) | [Separar reparação, perdão e confiança](#vin-01) | Social | INT-01, MEM-02 | ✅ [Avaliação](<docs/evaluation/2026-12-17-forgiveness-and-promises.md>) |
 | [VIN-02](<docs/planning/prompts/VIN-02.md>) | [Avaliar saudade, reputação e mudança de personalidade](#vin-02) | Social | VIN-01, GRP-01 | Planejada |
 | [MED-01](<docs/planning/prompts/MED-01.md>) | [Mediar um conflito sem conhecer intenções privadas](#med-01) | Social | DIA-01, GRP-02, VIN-01 | ✅ [Avaliação](<docs/evaluation/2026-12-17-witness-mediation.md>) |
-| [LIM-01](<docs/planning/prompts/LIM-01.md>) | [Observar o limite entre hostilidade e contato físico](#lim-01) | Social | MED-01 | Planejada |
+| [LIM-01](<docs/planning/prompts/LIM-01.md>) | [Observar o limite entre hostilidade e contato físico](#lim-01) | Social | MED-01 | ✅ [Avaliação](<docs/evaluation/2026-12-17-contact-boundaries.md>) |
 | [OBS-03](<docs/planning/prompts/OBS-03.md>) | [Comparar versões e procurar regressões em cenas longas](#obs-03) | Síntese | LIM-01, VIN-02 | Planejada |
 | [REL-01](<docs/planning/prompts/REL-01.md>) | [Emitir o parecer independente do motor](#rel-01) | Síntese | OBS-03 | Planejada |
 | [MAT-03](<docs/planning/prompts/MAT-03.md>) | [Verificar a dispensa de consultas em dados inéditos](#mat-03) | Decisão | MAT-02, OBS-03 | Com teto · pendente |
