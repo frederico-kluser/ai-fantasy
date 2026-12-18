@@ -1,0 +1,16 @@
+{
+  "oracle": "reconstruction-oracle-v1",
+  "task": "RET-00",
+  "date": "2026-12-18",
+  "seeds": {
+    "reflection": "0x9e3779b97f4a7c15"
+  },
+  "files": {
+    "decade-cases.json": "238f36fb4fb6dabdef718cf198f51ad64498b41942bcc634f7395c41a1f65313",
+    "reflection.json": "779e83330c35af88d3f59dff7f099d60eb6b4cba5e9784da2a754b2676c23626",
+    "thirty-day-bridge.json": "9f6a5f9a2242fcb7f5928d33f875145aa29b901cab5ce4e1bb6d623a15cdf074",
+    "two-cities.json": "85369b62a3279d9254d32b491b29969e4f3b2e62870e2158f51e7dc4a2f8d1c7",
+    "minimal-restrictions.json": "d041f2a8f4f6bafcbad13d62548b4048513703a226865b4d8dfd9e6a69544607",
+    "attempts.json": "6f6985214c3b9851c5255f6740eb273b45fd35a3de29e6cc72d650d1b92909a2"
+  }
+}
