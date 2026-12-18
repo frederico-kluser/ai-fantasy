@@ -252,6 +252,18 @@ _(a preencher pela tarefa)_
 - Reabrir termos e versões de Pop-72, IBGE, RAIS, IPUMS, HMD, UCDP e Seshat no ponto de uso antes de baixar qualquer agregado real.
 - Conferir que o manifesto e os exemplos de `eval/history` não contêm microdados, valores reais ou deflator inventado apresentado como histórico.
 
+## BASE-05 — Isolar o núcleo de toda inferência narrativa
+
+### Automatizar depois
+
+- **B** given a session log with a `cache`, `prose` or `narration` entry kind when loading then it is refused with `MALFORMED_LINE` — `parseSessionLog` (`packages/engine/src/session/log.ts`)
+- **C** given a simulation source importing a `reading` or `narration` module relative to the engine when scanning then the forbidden dependency is reported — `findForbiddenDependencies` (`scripts/eval/independence-scan.ts`)
+- **C** given a manifest whose case seeds differ from the frozen scene when running the control then the case is refused — `runSceneControl` (`scripts/eval/independence-control.ts`)
+
+### Verificar à mão
+
+- Conferir que VIL-05 e RET-05 liguem a agenda real e o próximo sorteio à mesma assinatura de `scripts/eval/independence-signature.ts`, sem incluir prosa ou cache.
+
 ## RET-00 — Verificar a existência e a distribuição dos passados em domínios pequenos
 
 ### Automatizar depois

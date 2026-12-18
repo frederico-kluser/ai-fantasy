@@ -266,7 +266,7 @@ Distinguir o simulador que já existe da vila e tornar a comparação reproduzí
 | [BASE-02](<docs/planning/prompts/BASE-02.md>) | [Preservar a referência das conversas](#base-02) | [BASE-01](#base-01) | ✅ manifesto em eval/legacy/manifest.json e conferência em npm run eval:legacy no PR #93 |
 | [BASE-03](<docs/planning/prompts/BASE-03.md>) | [Definir o protocolo de medição antes de otimizar](#base-03) | [BASE-01](#base-01) | ✅ protocolo em docs/engineering/village-performance.md no PR #92 |
 | [BASE-04](<docs/planning/prompts/BASE-04.md>) | [Escolher as hipóteses históricas e os controles](#base-04) | [BASE-01](#base-01) | ✅ [Hipóteses históricas e critérios de inconclusão](<docs/engineering/historical-validation.md>) no PR #91 |
-| [BASE-05](<docs/planning/prompts/BASE-05.md>) | [Isolar o núcleo de toda inferência narrativa](#base-05) | [BASE-02](#base-02) | Disponível |
+| [BASE-05](<docs/planning/prompts/BASE-05.md>) | [Isolar o núcleo de toda inferência narrativa](#base-05) | [BASE-02](#base-02) | ✅ controle de fronteira em eval/independence/manifest.json e scripts/eval/independence.test.ts no PR #96 |
 
 ```mermaid
 flowchart LR
@@ -289,7 +289,7 @@ Fazer duas histórias simultâneas caberem na mesma campanha, com pausas e retom
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [TEM-01](<docs/planning/prompts/TEM-01.md>) | [Criar identidade persistente e calendário civil](#tem-01) | [BASE-05](#base-05) | Aguarda |
+| [TEM-01](<docs/planning/prompts/TEM-01.md>) | [Criar identidade persistente e calendário civil](#tem-01) | [BASE-05](#base-05) | Disponível |
 | [TEM-02](<docs/planning/prompts/TEM-02.md>) | [Separar sorteios por propósito e entidade](#tem-02) | [TEM-01](#tem-01) | Aguarda |
 | [TEM-03](<docs/planning/prompts/TEM-03.md>) | [Ordenar, cancelar e reagendar eventos](#tem-03) | [TEM-01](#tem-01) | Aguarda |
 | [TEM-04](<docs/planning/prompts/TEM-04.md>) | [Resolver disputas no mesmo instante](#tem-04) | [TEM-02](#tem-02), [TEM-03](#tem-03) | Aguarda |
