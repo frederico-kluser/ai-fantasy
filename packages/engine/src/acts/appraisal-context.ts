@@ -172,26 +172,34 @@ function factView(input: ContextInput) {
   if (fact === undefined) {
     return null;
   }
-  const tellerCopy = input.author.memories.find((copy) => copy.fact === fact.id);
-  const stated = label.act === "TELL" ? toldOffenders(label, fact, tellerCopy) : fact.offenders;
-  return { fact, bad: badSubjects(fact, stated, topic.type) };
+  const readerCopy = input.reader.memories.find((copy) => copy.fact === fact.id);
+  const known = hasFactDetails(readerCopy);
+  if (label.act === "TELL") {
+    const tellerCopy = input.author.memories.find((copy) => copy.fact === fact.id);
+    return {
+      known,
+      bad: badSubjects(fact, toldOffenders(label, fact, tellerCopy), topic.type),
+      offenders: [],
+    };
+  }
+  const offenders = known ? (readerCopy?.falseOffenders ?? fact.offenders) : [];
+  return { known, bad: known ? badSubjects(fact, offenders, topic.type) : [], offenders };
 }
 
 /** The context of the rows for one reader (dialogue-acts §7.1). */
 export function rowContext(input: ContextInput): RowContext {
   const { label, reader, subject, believers } = input;
   const view = factView(input);
-  const known = reader.memories.some((copy) => copy.fact === view?.fact.id && hasFactDetails(copy));
   const holds = believers === null || believers.includes(reader.id);
   return {
     tone: input.tone,
     bond: bondToward(reader.bonds, input.author.id).axes,
     sincerity: sincerityOf(reader, input.author.id),
     topicInterests: topicInterests(reader, label.topic, input.present),
-    newFact: label.act === "TELL" && view !== null && !known && holds,
+    newFact: label.act === "TELL" && view !== null && !view.known && holds,
     secret: label.topic.type === "SECRET",
     badFact: view?.bad.includes(subject) ?? false,
-    accusationTrue: label.act === "ACCUSE" && (view?.fact.offenders.includes(subject) ?? false),
+    accusationTrue: label.act === "ACCUSE" && (view?.offenders.includes(subject) ?? false),
     answer: input.answer,
   };
 }
