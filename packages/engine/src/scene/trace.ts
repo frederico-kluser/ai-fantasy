@@ -2,6 +2,7 @@
 import type { ActLabel } from "../acts/label.ts";
 import type { Choice } from "../decision/choice.ts";
 import { repairIntention, type RepairIntention } from "../decision/intentions.ts";
+import type { WitnessMediation } from "../decision/mediation-evidence.ts";
 import type { DecisionScene } from "../decision/scene.ts";
 import { pressureOf, type SocialPressure } from "../decision/social-pressure.ts";
 import { topicProgress, type TopicProgress } from "../decision/topic-progress.ts";
@@ -42,6 +43,8 @@ export interface ChoiceTrace {
   readonly pressure: SocialPressure;
   /** What the speaker could establish about the chosen report's audience. */
   readonly topicProgress: TopicProgress;
+  /** The witness's evidence and available audience for a possible intervention. */
+  readonly mediation: WitnessMediation | null;
   readonly finalists: readonly CandidateTrace[];
 }
 
@@ -108,6 +111,7 @@ export function captureChoice(
     repair: scene.tick === undefined ? null : repairIntention(scene, scene.tick),
     pressure: pressureOf(scene, picked.chosen.candidate),
     topicProgress: topicProgress(scene, picked.chosen.candidate.label),
+    mediation: scene.mediation ?? null,
     finalists: picked.top.map(({ candidate, utility }, index) => ({
       label: candidate.label,
       utility,

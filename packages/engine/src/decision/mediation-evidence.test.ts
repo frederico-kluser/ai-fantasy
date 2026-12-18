@@ -36,3 +36,19 @@ it("given the same heard confrontation when a witness has a stronger bond then s
   const close = mediationContext(witness("DIRECT", 8000));
   expect(mediationTerm(close, offer)).toBeGreaterThan(mediationTerm(acquainted, offer));
 });
+
+it("given a recent intervention when the same conflict flares again then repeated support receives no added score", () => {
+  const initial = witness("DIRECT", 8000);
+  const again = { ...quarrel, id: factIdOf(2), tick: 6 };
+  const author = {
+    ...initial.author,
+    memories: [
+      ...initial.author.memories,
+      createCopy(again.id, { perspective: "DIRECT" }, toBp(0)),
+    ],
+  };
+  const alreadyTried = anActFact(1, 1, offer);
+  const context = mediationContext({ ...initial, author, facts: [quarrel, alreadyTried, again] });
+  expect(context?.coolingDown).toBe(true);
+  expect(mediationTerm(context, offer)).toBe(0);
+});
