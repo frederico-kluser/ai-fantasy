@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { aHistoryFact, aLabel, aboutFact, ids } from "../../test/support/acts.ts";
 import { valueOf } from "../../test/support/cast.ts";
-import { someDrives } from "../../test/support/character.ts";
+import { aBond, someDrives } from "../../test/support/character.ts";
 import {
   aSceneState,
   characterIn,
@@ -58,6 +58,29 @@ describe("continuity between slices (simulation-model §14)", () => {
     const opened = valueOf(createSlice(PRESETS, campaign, NEXT, SEED));
 
     expect(directedDeficit(characterIn(opened.state, 0).drives, "intimacy", idOf(1))).toBe(0);
+  });
+
+  it("given a reunion with a third person when the close pair spends the gap apart then only their directed longing differs", () => {
+    const scene = withCharacter(lovedPair(), 0, (actor) => ({
+      ...actor,
+      bonds: [aBond(1, { closeness: 6000 }), aBond(2, { closeness: 0 })],
+    }));
+    const apart = valueOf(endSlice(scene, THREE_DAYS));
+    const together = valueOf(endSlice(scene, { hours: 72, together: [[0, 1]] }));
+    const opened = [apart, together].map(
+      (campaign) => valueOf(createSlice(PRESETS, campaign, NEXT, SEED)).state,
+    );
+    const measured = opened.map((state) => {
+      const { drives } = characterIn(state, 0);
+      return [
+        directedDeficit(drives, "intimacy", idOf(1)),
+        directedDeficit(drives, "intimacy", idOf(2)),
+      ];
+    });
+    expect(measured).toEqual([
+      [1500, 0],
+      [0, 0],
+    ]);
   });
 
   it("given 51 important memories when ending then the oldest at the lowest importance is forgotten", () => {

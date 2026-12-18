@@ -24,6 +24,7 @@ import type { EngineInput } from "./input.ts";
 import { sceneHash, type SceneState } from "./state.ts";
 import { advanceTicks } from "./ticks.ts";
 import { captureChoice, captureTurn, type Capture, type ObservedStep } from "./trace.ts";
+import { directedHistory } from "../decision/directed-history.ts";
 import { decisionSceneOf, departureInputOf, drawerAt, isPresent, turnInputOf } from "./view.ts";
 
 /** Why `step` refused an input; the state given stays as it was. */
@@ -195,7 +196,8 @@ function chooseFor(drawer: Drawer, state: SceneState, actor: CharacterId, trace?
     privacy: state.world.privacy,
     drawn: state.bands,
   });
-  const scene = decisionSceneOf(state, actor, bands);
+  const context = decisionSceneOf(state, actor, bands);
+  const scene = { ...context, directedHistory: directedHistory(context) };
   const candidates = generateCandidates(scene);
   const choice = chooseAct(drawer, scene, candidates);
   if (trace !== undefined) {
