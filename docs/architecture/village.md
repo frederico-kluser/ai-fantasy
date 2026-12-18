@@ -687,8 +687,9 @@ Considere agora uma variante ilustrativa em que o intervalo ficou **fora de foco
 evidência externa fixa os totais da janela: o contrato de 7, o salário de 9, o recibo do
 pagamento de 7, o saldo final 2 e nenhum outro fluxo. O instante exato do salário em relação ao
 vencimento não foi observado. Para A4, há **duas histórias possíveis** com suporte positivo: em
-H1, o salário foi liquidado antes da apuração e não houve mora; em H2, a apuração veio um segundo
-antes e registrou a mora, que o pagamento posterior não apagou. Suponha, apenas para o exemplo,
+H1, o salário foi liquidado antes da apuração e não houve mora; em H2, o salário chegou um
+segundo depois da apuração, que registrou a mora; o pagamento posterior não apagou esse fato.
+Suponha, apenas para o exemplo,
 que as massas condicionadas sejam 3/4 para H1 e 1/4 para H2. A escolha não é uniforme, não é
 sempre a modal e não é decidida pela primeira testemunha; é um sorteio condicionado às âncoras,
 registrado como suporte {H1, H2}, massas 3/4 e 1/4, finalidade, versão e resultado.
@@ -717,7 +718,7 @@ revisão aceita, corte do pedido, observador, autorização, idioma e rubrica:
   sorteio continuam iguais.
 - **Vizinha que só ouviu um relato.** A projeção contém apenas o que ela recebeu e sua fonte.
   O relato pode dizer “Damião me disse que pagou”, mas não certifica o pagamento nem mostra a
-  mora ou a cláusula que ela nunca recebeu. Se ela perguntar se Damião “realmente pagou”, a
+  mora que ela nunca recebeu. Se ela perguntar se Damião “realmente pagou”, a
   leitura devolve a lacuna ou a atribuição, nunca um fato novo.
 - **Damião, anos depois.** Sua leitura usa o que ele viveu e recebeu, e o corte do pedido; pode
   contrastar o que sabia antes com o que soube depois, mas não pode inserir no ano do vencimento
