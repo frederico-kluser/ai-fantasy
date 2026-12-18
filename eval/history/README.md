@@ -1,10 +1,11 @@
 # Referências históricas e exemplos sintéticos
 
-> **HIS-01 · 2026-12-18.** Pasta de apoio ao catálogo de
+> **HIS-01 e HIS-02 · 2026-12-18.** Pasta de apoio ao catálogo de
 > [fontes históricas](<../../docs/engineering/historical-sources.md>), às hipóteses de
 > [validação histórica](<../../docs/engineering/historical-validation.md>) (BASE-04) e à
-> harmonização de HIS-02. Não há dados reais nesta pasta: só ponteiros documentais e um exemplo
-> **sintético**. Nenhuma conclusão daqui vira regra ativa, parâmetro ou reserva.
+> [harmonização histórica](<../../docs/engineering/historical-harmonization.md>) (HIS-02).
+> Não há dados reais nesta pasta: só ponteiros documentais, metadados e exemplos **sintéticos**.
+> Nenhuma conclusão daqui vira regra ativa, parâmetro ou reserva.
 
 ## 1. Regras da pasta
 
@@ -19,9 +20,9 @@
    catálogo.
 4. **Origem e unidade preservadas.** Unidade de observação, denominador, cobertura, tipo de
    ausência e motivo de exclusão acompanham qualquer recorte, mesmo agregado.
-5. **Conclusões fora das regras ativas.** Ajuste, validação e reserva seguem BASE-04 e só
-   existem depois de suas tarefas próprias; este diretório não calibra, não valida e não fecha
-   partições.
+5. **Conclusões fora das regras ativas.** Ajuste, validação e abertura de reserva seguem BASE-04
+   e só existem depois de suas tarefas próprias; este diretório não calibra nem valida. O
+   manifesto de HIS-02 declara partições e mantém as reservas lacradas.
 
 ## 2. Ponteiros por fonte
 
@@ -60,7 +61,30 @@ corresponde a uma fonte real. Ele testa apenas os campos que um artefato futuro 
 | **Incerteza** | Exemplo ilustrativo; não é estimativa nem observação |
 | **Uso permitido** | Testar o formato do manifesto de HIS-02; não usar como evidência, não calibrar, não citar como história |
 
-## 4. O que HIS-02 deve confirmar
+## 4. Manifesto de harmonização (HIS-02)
+
+O [manifesto de harmonização](<harmonization.json>) é a forma legível por máquina da
+[especificação HIS-02](<../../docs/engineering/historical-harmonization.md>): períodos, faixas
+etárias, categorias de trabalho, uma máscara para cada uma das 43 variáveis, partições de três
+blocos de escala e exemplos marcados `synthetic: true`. Ele declara `activeRules: false` e
+`calibration: "not-run"`; cada bloco tem a própria reserva selada.
+
+Os conversores versionados vivem em
+[scripts/eval/history-convert.ts](<../../scripts/eval/history-convert.ts>), os esquemas em
+[history-model.ts](<../../scripts/eval/history-model.ts>) e a validação de partições em
+[history-validate.ts](<../../scripts/eval/history-validate.ts>). Nenhum deles usa rede, relógio,
+chave ou IA. Para repetir os testes sintéticos na raiz do projeto:
+
+```bash
+npx vitest run scripts/eval/history-harmonization.test.ts
+```
+
+Os exemplos do manifesto são inventados e servem para testar recusa e proveniência: lacuna
+contra zero observado, moedas incomparáveis, deflator sintético, dois nomes da mesma região e
+categoria incompatível. A verificação da rodada está em
+[2026-12-18-historical-harmonization.md](<../../docs/evaluation/2026-12-18-historical-harmonization.md>).
+
+## 5. Pendências de licença e versão
 
 - A licença do recurso concreto de Pop-72, IBGE e RAIS, repetindo os termos da fonte na data do
   uso; o status atual é "a verificar".
@@ -73,6 +97,11 @@ corresponde a uma fonte real. Ele testa apenas os campos que um artefato futuro 
 - Que nenhum microdado pessoal, tabela restrita ou dado privado entrou no repositório ou em
   treino sem autorização específica.
 
+Em HIS-02 nenhum recurso real foi baixado nem usado: os status "a verificar" de Pop-72, IBGE e
+RAIS e as versões a fixar de IPUMS, HMD, UCDP e Seshat continuam pendentes no ponto de uso. O
+manifesto registra os rótulos P1 a P7 e as restrições de HIS-01, sem afirmar permissão nova.
+
 O catálogo principal, os rótulos de permissão e a lista de exclusões com alternativas estão em
 [fontes históricas](<../../docs/engineering/historical-sources.md>). As regras de partição e
-reserva permanecem em [validação histórica](<../../docs/engineering/historical-validation.md>).
+reserva permanecem em [validação histórica](<../../docs/engineering/historical-validation.md>) e
+em [harmonização histórica](<../../docs/engineering/historical-harmonization.md>).
