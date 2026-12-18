@@ -1,4 +1,4 @@
-{"slice":0,"kind":"header","engineVersion":"0.5.0","presetsVersion":"0.1.0","worldHash":"2020e6d46c1ded2e","hash":"d2c32edc10be9bd4"}
+{"slice":0,"kind":"header","engineVersion":"0.6.0","presetsVersion":"0.1.0","worldHash":"2020e6d46c1ded2e","hash":"d2c32edc10be9bd4"}
 {"slice":0,"kind":"step","step":1,"input":{"kind":"TAKE_TURN","characterId":1},"hash":"f6bdaf3918457785"}
 {"slice":0,"kind":"step","step":2,"input":{"kind":"FORCE_DRAW","selector":{"kind":"PURPOSE","purpose":"TONE_MISREAD","target":0},"outcome":0},"hash":"8a49f54561da8ed5"}
 {"slice":0,"kind":"step","step":3,"input":{"kind":"PLAYER_ACT","act":{"act":"ACCUSE","tone":"NEUTRAL","targets":[0],"topic":{"type":"EVENT","fact":0},"intensity":4000,"volume":"NORMAL","isFalse":false}},"hash":"020e08deef720d73"}
