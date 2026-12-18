@@ -212,7 +212,7 @@ ou quando é um segredo de Y (`SECRET` em que Y é autor ou ofensor).
     positivo ao candidato (0 se nenhuma); `ENTHUSIASTIC` usa 8000.
 - **Volume:**
   - Do jogador: lido pelo SOM.
-  - De um NPC: `WHISPER` em `TELL` de `SECRET` (só com todos os alvos a 1 célula); `SHOUT` se o
+  - De um NPC: `WHISPER` em `TELL` de `SECRET` com um ouvinte reservado; `SHOUT` se o
     alvo só ouviria gritando, ou com raiva ≥ 7000 em tom `AGGRESSIVE`; senão `NORMAL`.
 - **Mentira (`isFalse`):** afirmar como verdadeiro algo falso.
   - **Versão falsa:** uma mentira sobre um fato (`TELL` de `EVENT`, `SECRET` ou `RUMOR`, ou
@@ -533,7 +533,7 @@ Fixados na SOC-03 (`packages/engine/src/acts/requests.ts` e `request-answers.ts`
 | Ato | Só entra se |
 | --- | --- |
 | `GREET` | o autor ainda não cumprimentou o alvo nesta fatia |
-| `TELL` de `SECRET` | todos os alvos estão a 1 célula (vai em `WHISPER`) e o autor tem cópia do fato |
+| `TELL` de `SECRET` | uma pessoa pode ouvir o sussurro e o autor tem cópia detalhada do fato |
 | `ACCUSE` | o autor tem cópia de um fato em que o alvo é o ofensor |
 | `REQUEST`, `OFFER` | há objeto pela regra da seção 5 |
 | `APOLOGIZE` | `guilt` ≥ 2000, ou o alvo acusou o autor nesta fatia |

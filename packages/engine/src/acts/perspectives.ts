@@ -57,6 +57,13 @@ function seenOrNothing(input: PerspectiveInput, listener: Listener): ActPerspect
   return sees ? "SEEN" : null;
 }
 
+function comprehension(where: Earshot, attention: Attention | undefined): Earshot {
+  if (attention?.reason === "OTHER_PARTNER" || attention?.reason === "PRIVATE") {
+    return "FRAGMENT_RANGE";
+  }
+  return where;
+}
+
 /** The perspective of a listener on a speech act, drawing the fragment when in its range. */
 function heardAs(drawer: Drawer, input: PerspectiveInput, listener: Listener): Perceived[] {
   const { volume } = input.label;
@@ -67,12 +74,12 @@ function heardAs(drawer: Drawer, input: PerspectiveInput, listener: Listener): P
     listener.cell,
   );
   const attention = where === "DIRECT" ? input.attention?.(listener.id) : undefined;
-  const distracted = attention?.reason === "OTHER_PARTNER" || attention?.reason === "PRIVATE";
-  if (where === "DIRECT" && !distracted) {
+  const range = comprehension(where, attention);
+  if (range === "DIRECT") {
     return [hearingOf(listener.id, "DIRECT", attention)];
   }
   const fragment =
-    (where === "FRAGMENT_RANGE" || distracted) &&
+    range === "FRAGMENT_RANGE" &&
     drawer.drawChance("perception", FRAGMENT_CHANCE[volume], "HEAR_FRAGMENT", listener.id);
   const perspective = fragment ? "FRAGMENT" : seenOrNothing(input, listener);
   return perspective === null ? [] : [hearingOf(listener.id, perspective, attention)];

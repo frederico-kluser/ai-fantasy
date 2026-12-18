@@ -9,7 +9,7 @@ import type { SceneState } from "./state.ts";
 import { characterOf, gridOf } from "./view.ts";
 
 function shouldSeekPrivacy(state: SceneState, act: SceneAct, target: CharacterId): boolean {
-  if (state.player?.id === act.author && state.player.control === "MANUAL") return false;
+  if (state.world.player === act.author && state.control === "MANUAL") return false;
   const speaker = characterOf(state, act.author);
   if (bondToward(speaker.bonds, target).axes.trust < 6500) return false;
   const detailed = new Set(speaker.memories.filter(hasFactDetails).map(({ fact }) => fact));

@@ -669,8 +669,8 @@ Cada presente recebe uma **perspectiva** do ato:
 
 | Perspectiva | Quando | O que sabe |
 | --- | --- | --- |
-| `DIRECT` | dentro do alcance | tudo |
-| `FRAGMENT` | além do alcance, até o dobro dele, com chance 3000 (5000 para sussurro a 2 células), stream `perception` | que houve o ato, quem fez e para quem; não o tópico |
+| `DIRECT` | dentro do alcance, com atenção suficiente | o conteúdo da fala e os participantes |
+| `FRAGMENT` | fala ao alcance de alguém distraído ou até o dobro do alcance físico, com chance 3000 (5000 para sussurro), stream `perception` | ocorrência e participantes percebidos |
 | `SEEN` | não ouviu, mas vê quem agiu | quem fez e para quem; num ato sem fala, o ato inteiro |
 | nenhuma | o resto | nada |
 
@@ -678,6 +678,12 @@ Em **atos sem fala**, recebem `DIRECT` os alvos e todo presente que vê o autor;
 percebem o ato. Só quem recebe `DIRECT` sofre as consequências completas do ato (seção 9). `FRAGMENT` e `SEEN`
 geram cópia do fato (seção 12) e, num ato de valência ≤ −2, `perceivedHostility` +500 sobre o
 autor.
+
+Uma pessoa ao alcance pode prestar atenção a um interlocutor com quem trocou um ato dirigido
+nos últimos 24 ticks. A regra examina até 12 atos e exige que o interlocutor ainda esteja
+presente. Uma fala dirigida à pessoa ou ao grupo, volume alto, afeto ou temor pelo falante
+podem chamar a atenção. O detalhe do episódio só é registrado quando a percepção for
+`DIRECT`. [ADR 0029](<adr/0029-selective-conversation-attention.md>).
 
 Em detalhe (`perceiveAct`, em `packages/engine/src/acts/perspectives.ts`): os presentes são
 tratados em ordem de id; quem está entre o alcance e o dobro dele sorteia o fragmento na stream
