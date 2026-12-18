@@ -872,7 +872,7 @@ Distinguir uma história admissível de uma história provável e recuperar o co
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [RET-00](<docs/planning/prompts/RET-00.md>) | [Verificar a existência e a distribuição dos passados em domínios pequenos](#ret-00) | [PES-01](#pes-01), [BASE-03](#base-03) | Disponível |
+| [RET-00](<docs/planning/prompts/RET-00.md>) | [Verificar a existência e a distribuição dos passados em domínios pequenos](#ret-00) | [PES-01](#pes-01), [BASE-03](#base-03) | ✅ [Oráculo finito de reconstrução](<docs/engineering/reconstruction-oracle.md>) no PR #95 |
 | [RET-01](<docs/planning/prompts/RET-01.md>) | [Classificar fatos fixos e variáveis do intervalo](#ret-01) | [REG-04](#reg-04) | Aguarda |
 | [RET-02](<docs/planning/prompts/RET-02.md>) | [Atribuir eventos de vida à população elegível](#ret-02) | [RET-01](#ret-01), [VID-07](#vid-07) | Aguarda |
 | [RET-03](<docs/planning/prompts/RET-03.md>) | [Reconstruir empregos, moradias e circulação de bens](#ret-03) | [RET-02](#ret-02), [ECO-08](#eco-08) | Aguarda |
