@@ -28,7 +28,9 @@ it("given an observed threat when reacting then the adjustment follows the speak
     memories: [createCopy(factIdOf(0), { perspective: "DIRECT" }, toBp(7000))],
   });
   const scene = aDecisionScene(self, {
-    tick: 2, facts: [threat], others: [aCharacter(2, 1), aCharacter(3, 2)],
+    tick: 2,
+    facts: [threat],
+    others: [aCharacter(2, 1), aCharacter(3, 2)],
   });
   const speaker = aCandidate({ act: "CHAT", targets: ids(2) });
   const other = aCandidate({ act: "CHAT", targets: ids(3) });
@@ -46,7 +48,12 @@ it("given the same self-control when a need becomes urgent then available concea
 
 it("given an exit goal when the next cell is occupied then the character remains on its cell", () => {
   const grid = gridOf(["..."], { exits: [2] });
-  const leaving = { id: aCharacter(1, 0).id, cell: 0, progress: 0, goal: { kind: "EXIT" } } as const;
+  const leaving = {
+    id: aCharacter(1, 0).id,
+    cell: 0,
+    progress: 0,
+    goal: { kind: "EXIT" },
+  } as const;
   const blocking = { id: aCharacter(2, 1).id, cell: 1, progress: 0 };
 
   expect(moveTick(grid, [leaving, blocking])[0]).toEqual(leaving);
