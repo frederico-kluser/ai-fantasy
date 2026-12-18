@@ -787,6 +787,7 @@ Quando um personagem em modo `AUTO` ganha a vez:
      + ajuste de eco da notícia
      + pressão física + reação emocional dirigida
      + ajuste por histórico dirigido
+     + ajuste de intervenção da testemunha
    ```
 
    - Nas vontades dirigidas, `deficit(v)` é o déficit dirigido ao alvo do candidato (0 em
@@ -803,6 +804,9 @@ Quando um personagem em modo `AUTO` ganha a vez:
      tempo e usa somente o episódio que o próprio personagem percebeu com aquele interlocutor.
    - O [histórico dirigido](<adr/0032-directed-history-and-reunions.md>) pondera a procura pelo
      interlocutor, a confiança necessária para contar um segredo e a expectativa de cooperação.
+   - A [testemunha](<adr/0031-evidence-based-witness-mediation.md>) pode ponderar apoio,
+     esclarecimento e distância diante de conflito que percebeu e ainda pode acompanhar.
+     Quem foi envolvido conserva sua própria vez e seu próprio julgamento.
 4. **Escolha** (stream `choice`). Rótulos iguais ocupam uma posição e preservam a maior
    utilidade. Os 5 melhores candidatos distintos (`TOP_K`; empate pela ordem de geração)
    entram num sorteio ponderado:

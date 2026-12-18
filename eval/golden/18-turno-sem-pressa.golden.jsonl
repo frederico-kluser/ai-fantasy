@@ -1,4 +1,4 @@
-{"slice":0,"kind":"header","engineVersion":"0.10.0","presetsVersion":"0.1.0","worldHash":"c6ffd4e74fc32487","hash":"e2d7237d1b28a528"}
+{"slice":0,"kind":"header","engineVersion":"0.11.0","presetsVersion":"0.1.0","worldHash":"c6ffd4e74fc32487","hash":"e2d7237d1b28a528"}
 {"slice":0,"kind":"step","step":1,"input":null,"hash":"912768702aade97f"}
 {"slice":0,"kind":"draw","step":1,"draw":{"seq":106,"tick":0,"stream":"turn","kind":"WEIGHTED","purpose":"TURN_ACTOR","bound":10630,"value":509,"outcome":0}}
 {"slice":0,"kind":"draw","step":1,"draw":{"seq":107,"tick":0,"stream":"choice","kind":"WEIGHTED","purpose":"ACT_CHOICE","bound":9441,"value":9100,"outcome":3,"target":0}}

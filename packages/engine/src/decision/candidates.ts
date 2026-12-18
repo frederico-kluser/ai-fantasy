@@ -14,6 +14,7 @@ import { canSharePrivately } from "./privacy.ts";
 import { answerCandidates, silence } from "./answers.ts";
 import { makeLabel, rankTones, toOne, withLie, type TargetOption } from "./build.ts";
 import { isDirectedTo, sliceActs } from "./facts.ts";
+import { canOfferSupport, clarificationTopic } from "./mediation-evidence.ts";
 import { distanceTo, groupListeners, othersById, needsShout, type DecisionScene } from "./scene.ts";
 import { candidateTopics } from "./topics.ts";
 import type { Candidate } from "./utility.ts";
@@ -61,6 +62,13 @@ const apologetic: Precondition = (scene, option) =>
 const askObjects: ObjectRule = (scene, option) =>
   option.listeners.flatMap((listener) => requestObjects(scene, listener.id));
 
+const offers: ObjectRule = (scene, option) => {
+  const objects = offerObjects(scene);
+  return canOfferSupport(scene.mediation, option.target?.id) && !objects.includes("HELP")
+    ? [...objects, "HELP"]
+    : objects;
+};
+
 /** The candidate acts and their rules (simulation-model §10 item 2; dialogue-acts §9.1). */
 const PLANS: Readonly<Partial<Record<ActId, ActPlan>>> = {
   GREET: { targets: "HEARERS_OR_GROUP", precondition: notGreeted },
@@ -71,7 +79,7 @@ const PLANS: Readonly<Partial<Record<ActId, ActPlan>>> = {
   TEASE: { targets: "HEARERS" },
   ACCUSE: { targets: "HEARERS" },
   REQUEST: { targets: "HEARERS", objects: askObjects },
-  OFFER: { targets: "HEARERS", objects: offerObjects },
+  OFFER: { targets: "HEARERS", objects: offers },
   APOLOGIZE: { targets: "HEARERS", precondition: apologetic },
   THREATEN: { targets: "HEARERS" },
   APPROACH: { targets: "VISIBLE_FAR" },
@@ -119,7 +127,7 @@ const NO_OBJECT: ObjectRule = () => [undefined];
 function optionCandidates(scene: DecisionScene, act: ActId, plan: ActPlan, option: TargetOption) {
   const enters = plan.precondition ?? (() => true);
   const objects = (plan.objects ?? NO_OBJECT)(scene, option);
-  const topics = candidateTopics(scene, act, option.target);
+  const topics = topicsOf(scene, act, option);
   return rankTones(scene, act, option).flatMap((tone) =>
     topics
       .filter((topic) => enters(scene, option, topic))
@@ -129,6 +137,17 @@ function optionCandidates(scene: DecisionScene, act: ActId, plan: ActPlan, optio
         ),
       ),
   );
+}
+
+function topicsOf(scene: DecisionScene, act: ActId, option: TargetOption): Topic[] {
+  const usual = candidateTopics(scene, act, option.target);
+  const extra = clarificationTopic(scene.mediation, act, option.target?.id);
+  if (
+    extra?.type !== "EVENT" ||
+    usual.some((topic) => topic.type === "EVENT" && topic.fact === extra.fact)
+  )
+    return usual;
+  return [...usual, extra];
 }
 
 function actCandidates(scene: DecisionScene, act: ActId): Candidate[] {
