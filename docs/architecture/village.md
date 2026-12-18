@@ -552,8 +552,9 @@ continua na revisão anterior e o limite vira diagnóstico para a decisão de pr
 
 A repetição exige **igualdade exata** quando se repete uma trajetória com entradas fixadas: mesma
 campanha ou ramo, mesma revisão de origem, mesmas versões de regras, presets, esquema e
-calendário, mesmas sementes, mesmas entradas fixadas e comandos em ordem e as mesmas escolhas
-confirmadas. São iguais o estado canônico, o hash, a agenda, o próximo sorteio, os fatos
+calendário, mesmas sementes, mesmas entradas fixadas e comandos com as mesmas chaves causais e
+instantes (a ordem de inserção não altera o resultado) e as mesmas escolhas confirmadas. São
+iguais o estado canônico, o hash, a agenda, o próximo sorteio, os fatos
 públicos, o conhecimento privado, os direitos, os compromissos, os saldos, os recibos e o diário
 de fronteira.
 
@@ -672,8 +673,8 @@ Um segundo contraste mostra por que a ordem importa. Se o salário fosse fixado 
 seguinte, não para o fechamento do dia 15, a obrigação vencida seria apurada antes do recebimento
 e a mora já estaria registrada; o pagamento posterior não apagaria esse fato, ainda que os saldos
 finais fossem 2 e 7. As duas campanhas têm os mesmos totais, mas histórias diferentes: cada uma
-só é reproduzida com igualdade exata quando suas entradas fixadas e sua ordem são as mesmas
-(§8.2).
+só é reproduzida com igualdade exata quando suas entradas fixadas e a ordem das fases são as
+mesmas (§8.2).
 
 O fechamento demográfico do primeiro ano registra seis nascimentos, dois óbitos e uma entrada,
 todos com fato, identidade e causa. O saldo de residentes passa de 300 a 305: `300 + 6 − 2 + 1
