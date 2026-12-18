@@ -1,0 +1,136 @@
+{
+  "oracle": "reconstruction-oracle-v1",
+  "task": "RET-00",
+  "date": "2026-12-18",
+  "asset": "F7",
+  "ledger": {
+    "initialHolder": "E",
+    "transferYear": 4,
+    "transferFrom": "E",
+    "transferTo": "B",
+    "returnYear": 6,
+    "holderYear9": "B",
+    "holderYear10": "B",
+    "singleHolderAtEveryStep": true,
+    "receiptsOrdered": true,
+    "events": [
+      "year 0: E holds F7 in Porto",
+      "year 3: B leaves Vale for Porto",
+      "year 4: B is seen in Porto and E transfers F7 to B",
+      "year 6: B returns to Vale with F7",
+      "year 9: F7 remains with B",
+      "year 10: F7 remains with B"
+    ]
+  },
+  "secondSale": {
+    "outcome": {
+      "kind": "contract-error",
+      "published": false,
+      "code": "ASSET_NOT_HELD",
+      "detail": "E não possui F7 no ano 9: houve uma única transferência a B no ano 4, sem reaquisição"
+    },
+    "populationBalanced": true,
+    "note": "The second alienation passes a population balance and is still refused as a contract error."
+  },
+  "join": {
+    "incompatible": {
+      "kind": "proved-impossible",
+      "published": false,
+      "core": ["window-1-end:F7=C", "window-2-start:F7=D", "single-holder-at-instant"]
+    },
+    "incompatibleRemovals": [
+      {
+        "removed": "window-1-end:F7=C",
+        "satisfiable": true
+      },
+      {
+        "removed": "window-2-start:F7=D",
+        "satisfiable": true
+      },
+      {
+        "removed": "single-holder-at-instant",
+        "satisfiable": true
+      }
+    ],
+    "compatible": {
+      "kind": "valid-candidate",
+      "published": true,
+      "candidate": {
+        "windows": ["w1", "w2"],
+        "startHolder": "B",
+        "endHolder": "B"
+      }
+    }
+  },
+  "queryOrder": {
+    "vale-then-porto": {
+      "projection": {
+        "facts": [
+          "year 1: union of A with B, C or D",
+          "year 2: birth of N",
+          "year 3: B arrives in Porto",
+          "year 3: B leaves Vale for Porto",
+          "year 4: B is seen in Porto",
+          "year 4: E transfers F7 to B",
+          "year 5: separation in Vale",
+          "year 6: B returns to Vale",
+          "year 8: death of C or D"
+        ],
+        "support": ["CC", "CD", "DC", "DD"],
+        "rawMasses": {
+          "BC": "1/8",
+          "BD": "3/8",
+          "CC": "3/32",
+          "CD": "9/32",
+          "DC": "1/32",
+          "DD": "3/32"
+        },
+        "conditionedMasses": {
+          "CC": "3/16",
+          "CD": "9/16",
+          "DC": "1/16",
+          "DD": "3/16"
+        },
+        "finalVale": 4,
+        "finalBoth": 5,
+        "finalF7Holder": "B"
+      },
+      "hash": "98a8e634ee5295f9c9589737b36ee6aef8bdbd3d458cdc3b13e63fdbb75da89a"
+    },
+    "porto-then-vale": {
+      "projection": {
+        "facts": [
+          "year 1: union of A with B, C or D",
+          "year 2: birth of N",
+          "year 3: B arrives in Porto",
+          "year 3: B leaves Vale for Porto",
+          "year 4: B is seen in Porto",
+          "year 4: E transfers F7 to B",
+          "year 5: separation in Vale",
+          "year 6: B returns to Vale",
+          "year 8: death of C or D"
+        ],
+        "support": ["CC", "CD", "DC", "DD"],
+        "rawMasses": {
+          "BC": "1/8",
+          "BD": "3/8",
+          "CC": "3/32",
+          "CD": "9/32",
+          "DC": "1/32",
+          "DD": "3/32"
+        },
+        "conditionedMasses": {
+          "CC": "3/16",
+          "CD": "9/16",
+          "DC": "1/16",
+          "DD": "3/16"
+        },
+        "finalVale": 4,
+        "finalBoth": 5,
+        "finalF7Holder": "B"
+      },
+      "hash": "98a8e634ee5295f9c9589737b36ee6aef8bdbd3d458cdc3b13e63fdbb75da89a"
+    },
+    "identical": true
+  }
+}

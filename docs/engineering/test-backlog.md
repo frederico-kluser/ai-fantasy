@@ -251,3 +251,20 @@ _(a preencher pela tarefa)_
 
 - Reabrir termos e versões de Pop-72, IBGE, RAIS, IPUMS, HMD, UCDP e Seshat no ponto de uso antes de baixar qualquer agregado real.
 - Conferir que o manifesto e os exemplos de `eval/history` não contêm microdados, valores reais ou deflator inventado apresentado como histórico.
+
+## RET-00 — Verificar a existência e a distribuição dos passados em domínios pequenos
+
+### Automatizar depois
+
+- **B** given the published R14 sampling table when repeating 16,384 trials per method with the fixed seed then acceptance and empirical TV match the published frequencies — decade sampler (future RET-01/integration).
+- **B** given three or more adjacent asset windows when joining then boundary states propagate as sets and any incompatible holder stops the join — `joinAssetWindows` (future RET-01).
+- **C** given an unknown holder or window version when joining then the request is a contract error instead of an impossibility — `joinAssetWindows`.
+- **C** given a short reflection schedule when running the direct rejection sampler then its empirical acceptance matches the exact 0.013206 per attempt and the ten-person simultaneous value — reflection sampler (future integration).
+- **B** given a bridge budget equal to the explored state count when exhausting the impossible margins then the result is still proved-impossible, not inconclusive — `attemptBridge30`.
+- **C** given an artifact or contract version unknown to the reader when checking then the file is refused rather than read permissively — oracle artifacts.
+
+### Verificar à mão
+
+- Conferir que as massas, contagens e condicionais de `eval/reconstruction/oracle/` continuam iguais às publicadas em R14 e E3 antes de aceitar uma mudança de oráculo.
+- Revisar com quem implementar APR-01 o contrato de âncoras, classes, suporte e proveniência antes de montar o conjunto de treino.
+- Confirmar que os hashes de `manifest.json` correspondem aos JSON versionados e que nenhum artefato contém prosa histórica, segredo ou fração de intervalo.

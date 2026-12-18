@@ -1,0 +1,115 @@
+{
+  "oracle": "reconstruction-oracle-v1",
+  "task": "RET-00",
+  "date": "2026-12-18",
+  "source": "R14 (AI-Fantasy-Pesquisa.md) and ROADMAP E3",
+  "parameters": {
+    "days": 30,
+    "travelDays": [10, 11, 12],
+    "homeDays": 27,
+    "reportBeforeDay": 6,
+    "retractionBeforeDay": 16,
+    "careTotal": 12,
+    "minWorkThroughDay20": 8,
+    "homeDaysThroughDay20": 17,
+    "denominator": "4^30",
+    "denominatorValue": "1152921504606846976",
+    "careWeight": "1/4 if cared yesterday or rumor persists without retraction; 3/4 otherwise",
+    "travelWeight": "4/4",
+    "workWeight": "complement over four",
+    "state": "day, care count and yesterday's choice"
+  },
+  "support": {
+    "patterns": "16378752",
+    "day16CarePatterns": "7126912",
+    "formula": "sum_{c=2}^{9} C(17,c) * C(10,12-c)",
+    "day16Formula": "sum_{c=2}^{9} C(16,c-1) * C(10,12-c)",
+    "variantsAcceptedCount": {
+      "no-retraction": "16378752",
+      "retraction": "16378752",
+      "uniform": "16378752"
+    }
+  },
+  "variants": {
+    "no-retraction": {
+      "acceptedNumerator": "40703631919100928",
+      "acceptedCount": "16378752",
+      "acceptedProbability": "39749640545997/1125899906842624",
+      "acceptedPercent": "3.5305%",
+      "day16CareNumerator": "15931614326658048",
+      "day16CareCount": "7126912",
+      "day16Conditional": "263479773/673163653",
+      "day16Percent": "39.1405%",
+      "forward": {
+        "acceptedNumerator": "40703631919100928",
+        "acceptedCount": "16378752",
+        "day16CareNumerator": "15931614326658048",
+        "day16CareCount": "7126912",
+        "visitedStates": 370
+      },
+      "backward": {
+        "acceptedNumerator": "40703631919100928",
+        "acceptedCount": "16378752",
+        "day16CareNumerator": "15931614326658048",
+        "day16CareCount": "7126912",
+        "visitedStates": 368
+      },
+      "directionsAgree": true
+    },
+    "retraction": {
+      "acceptedNumerator": "263193393090714624",
+      "acceptedCount": "16378752",
+      "acceptedProbability": "257024797940151/1125899906842624",
+      "acceptedPercent": "22.8284%",
+      "day16CareNumerator": "166822573841717760",
+      "day16CareCount": "7126912",
+      "day16Conditional": "36202815503845/57116621764478",
+      "day16Percent": "63.3840%",
+      "forward": {
+        "acceptedNumerator": "263193393090714624",
+        "acceptedCount": "16378752",
+        "day16CareNumerator": "166822573841717760",
+        "day16CareCount": "7126912",
+        "visitedStates": 370
+      },
+      "backward": {
+        "acceptedNumerator": "263193393090714624",
+        "acceptedCount": "16378752",
+        "day16CareNumerator": "166822573841717760",
+        "day16CareCount": "7126912",
+        "visitedStates": 368
+      },
+      "directionsAgree": true
+    },
+    "uniform": {
+      "acceptedNumerator": "140692408378589184",
+      "acceptedCount": "16378752",
+      "acceptedProbability": "127959/1048576",
+      "acceptedPercent": "12.2031%",
+      "day16CareNumerator": "61219707922939904",
+      "day16CareCount": "7126912",
+      "day16Conditional": "4283/9843",
+      "day16Percent": "43.5132%",
+      "forward": {
+        "acceptedNumerator": "140692408378589184",
+        "acceptedCount": "16378752",
+        "day16CareNumerator": "61219707922939904",
+        "day16CareCount": "7126912",
+        "visitedStates": 370
+      },
+      "backward": {
+        "acceptedNumerator": "140692408378589184",
+        "acceptedCount": "16378752",
+        "day16CareNumerator": "61219707922939904",
+        "day16CareCount": "7126912",
+        "visitedStates": 368
+      },
+      "directionsAgree": true
+    }
+  },
+  "directions": {
+    "forward": "independent forward propagation over the state space",
+    "backward": "memoized reverse recurrence h(day, care, yesterday)",
+    "exactAgreement": true
+  }
+}

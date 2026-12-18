@@ -1,0 +1,216 @@
+{
+  "oracle": "reconstruction-oracle-v1",
+  "task": "RET-00",
+  "date": "2026-12-18",
+  "publicationRule": "published=true only for a valid-candidate, always the whole interval",
+  "outcomes": [
+    {
+      "case": "decade free",
+      "request": "six fixed alternatives, budget 6",
+      "kind": "valid-candidate",
+      "published": true,
+      "candidate": {
+        "label": "CC",
+        "union": "AC",
+        "death": "C",
+        "years": [
+          {
+            "year": 0,
+            "populationVale": 4,
+            "events": ["foundation:Vale=A,B,C,D;Porto=E;F7=E"]
+          },
+          {
+            "year": 1,
+            "populationVale": 4,
+            "events": ["union:A-C"]
+          },
+          {
+            "year": 2,
+            "populationVale": 5,
+            "events": ["birth:N"]
+          },
+          {
+            "year": 3,
+            "populationVale": 4,
+            "events": ["departure:B:Vale->Porto"]
+          },
+          {
+            "year": 4,
+            "populationVale": 4,
+            "events": ["seen:B:Porto", "transfer:F7:E->B"]
+          },
+          {
+            "year": 5,
+            "populationVale": 4,
+            "events": ["separation:A-C"]
+          },
+          {
+            "year": 6,
+            "populationVale": 5,
+            "events": ["return:B:Porto->Vale", "F7:follows:B"]
+          },
+          {
+            "year": 7,
+            "populationVale": 5,
+            "events": []
+          },
+          {
+            "year": 8,
+            "populationVale": 4,
+            "events": ["death:C"]
+          },
+          {
+            "year": 9,
+            "populationVale": 4,
+            "events": []
+          },
+          {
+            "year": 10,
+            "populationVale": 4,
+            "events": []
+          }
+        ],
+        "finalVale": 4,
+        "finalBoth": 5
+      },
+      "witnessLabel": "CC"
+    },
+    {
+      "case": "decade union A-B fixed",
+      "request": "six fixed alternatives, budget 6",
+      "kind": "proved-impossible",
+      "published": false,
+      "core": [
+        "union-certificate:AB",
+        "unique-union-year1",
+        "separation-year5",
+        "separation-requires-both-present-in-Vale",
+        "B-absent-from-Vale-year5"
+      ]
+    },
+    {
+      "case": "decade union A-B fixed, short budget",
+      "request": "scan two alternatives, budget 2",
+      "kind": "inconclusive",
+      "published": false,
+      "explored": 2,
+      "budget": 2
+    },
+    {
+      "case": "decade malformed certificate",
+      "request": "unknown union certificate",
+      "kind": "contract-error",
+      "published": false,
+      "code": "INVALID_CERTIFICATE",
+      "detail": "certificado de década desconhecido"
+    },
+    {
+      "case": "bridge standard margins",
+      "request": "retraction, margins 12/8, budget 10000",
+      "kind": "valid-candidate",
+      "published": true,
+      "candidate": {
+        "routine": [
+          "care",
+          "care",
+          "care",
+          "care",
+          "care",
+          "care",
+          "care",
+          "care",
+          "care",
+          "travel",
+          "travel",
+          "travel",
+          "work",
+          "work",
+          "work",
+          "work",
+          "work",
+          "work",
+          "work",
+          "work",
+          "care",
+          "care",
+          "care",
+          "work",
+          "work",
+          "work",
+          "work",
+          "work",
+          "work",
+          "work"
+        ],
+        "careTotal": 12,
+        "workThroughDay20": 8,
+        "weightNumerator": "46656"
+      },
+      "day16Conditional": "36202815503845/57116621764478"
+    },
+    {
+      "case": "bridge impossible margins",
+      "request": "no-retraction, margins 20/8, budget 10000",
+      "kind": "proved-impossible",
+      "published": false,
+      "core": ["care-total:20", "min-work-through-day-20:8"]
+    },
+    {
+      "case": "bridge impossible margins, short budget",
+      "request": "no-retraction, margins 20/8, budget 3",
+      "kind": "inconclusive",
+      "published": false,
+      "explored": 3,
+      "budget": 3
+    },
+    {
+      "case": "bridge malformed margins",
+      "request": "care total 31",
+      "kind": "contract-error",
+      "published": false,
+      "code": "INVALID_MARGINS",
+      "detail": "variante, margens ou orçamento inválidos"
+    },
+    {
+      "case": "reflection r/n with permutable days",
+      "request": "remaining 1 of 2 days",
+      "kind": "valid-candidate",
+      "published": true,
+      "candidate": "1/2"
+    },
+    {
+      "case": "reflection r/n with non-permutable days",
+      "request": "remaining 1 of 2 days, days not permutable",
+      "kind": "contract-error",
+      "published": false,
+      "code": "NON_PERMUTABLE_DAYS",
+      "detail": "r/n exige dias permutáveis; a decisão de hoje altera a distribuição de amanhã"
+    },
+    {
+      "case": "F7 second sale",
+      "request": "E sells F7 again at year 9",
+      "kind": "contract-error",
+      "published": false,
+      "code": "ASSET_NOT_HELD",
+      "detail": "E não possui F7 no ano 9: houve uma única transferência a B no ano 4, sem reaquisição"
+    },
+    {
+      "case": "incompatible windows",
+      "request": "window ending with C, window starting with D",
+      "kind": "proved-impossible",
+      "published": false,
+      "core": ["window-1-end:F7=C", "window-2-start:F7=D", "single-holder-at-instant"]
+    },
+    {
+      "case": "compatible windows",
+      "request": "window ending with B, window starting with B",
+      "kind": "valid-candidate",
+      "published": true,
+      "candidate": {
+        "windows": ["w1", "w2"],
+        "startHolder": "B",
+        "endHolder": "B"
+      }
+    }
+  ]
+}
