@@ -5,6 +5,9 @@ experiências guardadas pelo próprio personagem para ponderar pedidos e
 relatos dirigidos. A
 [coorte isolada](https://github.com/frederico-kluser/ai-fantasy/actions/runs/50197278674)
 executou 400 pares com replay e zero inferências.
+A [rodada composta com mediação](https://github.com/frederico-kluser/ai-fantasy/actions/runs/50198264009)
+repetiu as contagens de S02 abaixo. Os replays foram atualizados no
+[GitHub Actions](https://github.com/frederico-kluser/ai-fantasy/actions/runs/50198260568/job/154812742981).
 
 ## S02 após três dias
 
