@@ -18,6 +18,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tsconfig.json",
     "test": "vitest run",
     "eval:fake": "vitest run --project scripts scripts/eval",
+    "eval:legacy": "node scripts/eval/legacy.ts",
     "eval:live": "node scripts/eval/live.ts",
     "eval:social": "node scripts/eval/social-cli.ts",
     "coverage": "vitest run --coverage",

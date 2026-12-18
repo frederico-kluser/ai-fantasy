@@ -1,0 +1,1403 @@
+{
+  "format": 1,
+  "task": "BASE-02",
+  "date": "2026-12-18",
+  "reference": {
+    "name": "Hermeneutic Core — modalidade de conversa",
+    "revision": "1c1a951",
+    "engineVersion": "0.12.0",
+    "presetsVersion": "0.1.0",
+    "sessionFormatVersion": 1,
+    "campaignFormatVersion": 1,
+    "presentationFormatVersion": 1,
+    "streams": [
+      "generation",
+      "setup",
+      "turn",
+      "choice",
+      "signal",
+      "perception",
+      "resolution",
+      "leave"
+    ],
+    "clock": {
+      "step": "ponto de decisão; um passo pode consumir vários intervalos de cinco segundos",
+      "tickSeconds": 5
+    }
+  },
+  "tolerance": {
+    "sameVersion": {
+      "stateHashPerStep": "exact",
+      "finalHash": "exact",
+      "typedCommands": "exact",
+      "privateCopies": "exact",
+      "streams": "exact",
+      "tick": "exact",
+      "presentation": "outside-hash",
+      "aiCalls": "recorded-never-replayed"
+    },
+    "otherVersion": {
+      "reading": "refuse-before-write",
+      "stateTolerance": "none",
+      "receipts": "independent-per-version"
+    },
+    "stepVsTick": "O passo é um ponto de decisão e pode avançar vários ticks; cada tick vale cinco segundos de ficção. Os dois contadores ficam separados e conferidos sem tolerância."
+  },
+  "versions": [
+    {
+      "engineVersion": "0.12.0",
+      "presetsVersion": "0.1.0",
+      "formatVersion": 1,
+      "status": "supported",
+      "reader": "session-log-v1"
+    },
+    {
+      "engineVersion": "0.2.0",
+      "presetsVersion": "0.1.0",
+      "formatVersion": 1,
+      "status": "frozen-previous",
+      "reader": "previous-reader-0.2.0"
+    }
+  ],
+  "readers": [
+    {
+      "id": "session-log-v1",
+      "format": "session-log-jsonl",
+      "status": "supported",
+      "engineVersion": "0.12.0",
+      "presetsVersion": "0.1.0",
+      "cases": ["manual", "secret-parts", "retraction", "promise"],
+      "refuses": ["ENGINE_VERSION:0.2.0", "ENGINE_VERSION:9.9.9", "FORMAT_VERSION:2"]
+    },
+    {
+      "id": "golden-symbolic-v1",
+      "format": "golden-symbolic-transcript",
+      "status": "supported",
+      "engineVersion": "0.12.0",
+      "presetsVersion": "0.1.0",
+      "cases": [
+        "01-convite-no-balcao",
+        "02-brinde-atravessado",
+        "03-ultima-moeda",
+        "04-mesa-sem-jogador",
+        "05-tres-dias-fora",
+        "06-mesmo-teto",
+        "07-carta-em-voz-baixa",
+        "08-promessa-quebrada",
+        "09-sombra-entre-arvores",
+        "10-meu-pai-esta-aqui",
+        "11-clareira-junto-a-agua",
+        "12-escuta-na-trilha",
+        "13-reuniao-mal-resolvida",
+        "14-prazo-trocado",
+        "15-mesma-piada",
+        "16-posso-ajudar",
+        "17-saida-da-cabine",
+        "18-turno-sem-pressa",
+        "19-turno-de-navegacao",
+        "20-mudar-de-cabine"
+      ],
+      "refuses": ["ENGINE_VERSION:0.2.0", "PRESETS_VERSION:0.2.0"]
+    },
+    {
+      "id": "previous-reader-0.2.0",
+      "format": "session-log-jsonl",
+      "status": "frozen-previous",
+      "engineVersion": "0.2.0",
+      "presetsVersion": "0.1.0",
+      "cases": ["previous-version-0.2.0"],
+      "refuses": []
+    }
+  ],
+  "controls": [
+    {
+      "id": "golden-scenes",
+      "paths": ["eval/scenes", "eval/golden"],
+      "note": "Entradas e transcrições simbólicas versionadas, reproduzidas sem rede por npm run eval:fake; os hashes são controles determinísticos."
+    },
+    {
+      "id": "session-cases",
+      "paths": [
+        "packages/engine/test/replay/fixtures/three-characters.session.jsonl",
+        "eval/legacy/fixtures",
+        "eval/legacy/receipts"
+      ],
+      "note": "Gravações com comandos tipados, sementes, cópias privadas, oito fluxos e recibos por passo; a mesma versão repete exatamente."
+    }
+  ],
+  "exploratoryMetrics": [
+    {
+      "id": "social-observation",
+      "paths": [
+        "eval/social/observations/composed-2026-12-17.json",
+        "eval/social/scenes",
+        "docs/evaluation/2026-12-17-composed-social-cohorts.md"
+      ],
+      "note": "Coortes sociais comparam 0.2.0 e 0.12.0 e descrevem trajetórias; não são oráculo de naturalidade nem de uma vila.",
+      "status": "measured"
+    },
+    {
+      "id": "social-benchmark",
+      "paths": ["eval/social/observations/2026-12-17-benchmark.json"],
+      "note": "Tempo, p95, heap e tamanho de log dependem da máquina e do perfil da rodada.",
+      "status": "measured"
+    },
+    {
+      "id": "decision-reference",
+      "paths": ["eval/social/decisions"],
+      "note": "Respostas de referência de classificação tipada são evidência exploratória, fora do estado e do replay do motor.",
+      "status": "measured"
+    },
+    {
+      "id": "human-rubric",
+      "paths": ["docs/evaluation/2026-12-17.md"],
+      "note": "A rubrica humana de naturalidade, coerência e fatos inventados continua pendente.",
+      "status": "pending"
+    }
+  ],
+  "cases": [
+    {
+      "id": "manual",
+      "title": "Atuação manual com entradas tipadas",
+      "themes": ["manual", "recorded"],
+      "supported": true,
+      "reader": "session-log-v1",
+      "fixture": "packages/engine/test/replay/fixtures/three-characters.session.jsonl",
+      "fixtureSha256": "46d5332485c6dc4cfe2eb539374fee9cf9900588eedd789a60249a89c4c2dcfd",
+      "receipt": "eval/legacy/receipts/manual.json",
+      "receiptSha256": "c7f97bd02d9f58ac8dfcdc241ae3071aafb3918b776b4519ddb19eca4add91b2",
+      "version": {
+        "formatVersion": 1,
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "steps": 12,
+      "finalTick": 13,
+      "tickSeconds": 5
+    },
+    {
+      "id": "secret-parts",
+      "title": "Segredo ouvido por partes",
+      "themes": ["secret", "perspective"],
+      "supported": true,
+      "reader": "session-log-v1",
+      "fixture": "eval/legacy/fixtures/secret-parts.session.jsonl",
+      "fixtureSha256": "f5714e415a7bb2e587a806b800006e9af445c7baa6c7eaf76c7a7caf736c9636",
+      "receipt": "eval/legacy/receipts/secret-parts.json",
+      "receiptSha256": "a2eeef14292bfa4f459d648b4f557b61a5a6aba94f46d09ff11955193bda3ae0",
+      "version": {
+        "formatVersion": 1,
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "steps": 3,
+      "finalTick": 6,
+      "tickSeconds": 5
+    },
+    {
+      "id": "retraction",
+      "title": "Retratação ouvida por só um ouvinte",
+      "themes": ["retraction", "perspective"],
+      "supported": true,
+      "reader": "session-log-v1",
+      "fixture": "eval/legacy/fixtures/retraction.session.jsonl",
+      "fixtureSha256": "35eb891d605bc2ff1a079aa60222457ad8f9eab83a610241a0b31cebb92994a4",
+      "receipt": "eval/legacy/receipts/retraction.json",
+      "receiptSha256": "1136d72dbb3cf3eadfb6a9defc67c6da03bbf20882af747dc66e13d96abb1311",
+      "version": {
+        "formatVersion": 1,
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "steps": 4,
+      "finalTick": 6,
+      "tickSeconds": 5
+    },
+    {
+      "id": "promise",
+      "title": "Promessa aceita com compromisso ativo",
+      "themes": ["promise"],
+      "supported": true,
+      "reader": "session-log-v1",
+      "fixture": "eval/legacy/fixtures/promise.session.jsonl",
+      "fixtureSha256": "1d05ddcc7cf35c3c7163970cf37314ee42b85bc36c8c615bb7f7cfb73771f67d",
+      "receipt": "eval/legacy/receipts/promise.json",
+      "receiptSha256": "4bcd207972bb1d90f0d1cf372f378b7f9d3b6d23b5a780138f0b28be439412e7",
+      "version": {
+        "formatVersion": 1,
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "steps": 5,
+      "finalTick": 3,
+      "tickSeconds": 5
+    },
+    {
+      "id": "previous-version-0.2.0",
+      "title": "Gravação da referência anterior (0.2.0)",
+      "themes": ["version", "previous-reader"],
+      "supported": false,
+      "reader": "previous-reader-0.2.0",
+      "fixture": "eval/legacy/fixtures/engine-0.2.0/three-characters.session.jsonl",
+      "fixtureSha256": "8e7d9f7165a23d389645d23851f8aa20eb4adac6d3e78d06d1b45ab637225f55",
+      "receipt": "eval/legacy/receipts/previous-version-0.2.0.json",
+      "receiptSha256": "f0d44673acbd259758aae8f5d1fae50cc22c703779e0ca70910ea93c2856d049",
+      "version": {
+        "formatVersion": 1,
+        "engineVersion": "0.2.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "steps": 12,
+      "finalTick": 14,
+      "tickSeconds": 5,
+      "refusal": {
+        "code": "ENGINE_VERSION",
+        "recorded": "0.2.0",
+        "current": "0.12.0"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "path": "eval/scenes/01-convite-no-balcao.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "8a5241b1ef86128097b6202462c95dd432bbeac54fd3d38feb17a864e66649e3"
+    },
+    {
+      "path": "eval/scenes/02-brinde-atravessado.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "98e4de1ccd1e39524715636c92884aec9c6dbc9e3ae926c1ef691455034efa58"
+    },
+    {
+      "path": "eval/scenes/03-ultima-moeda.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "9ad02fc6a46f3d0e9bc390b622fd74b195992c89f0a7fe5198fc29470cf4a4ea"
+    },
+    {
+      "path": "eval/scenes/04-mesa-sem-jogador.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "2c038c1a130249d0eb7ce08b6ef57ccf871cabac9c16bae4ffe7cb8a3bee973f"
+    },
+    {
+      "path": "eval/scenes/05-tres-dias-fora.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23,
+        "nextSceneSeed": 66
+      },
+      "sha256": "aa8894b931c1ea211e6126b2dcd07e2236bb685972091e3f4e4f0c8aa42e8fc5"
+    },
+    {
+      "path": "eval/scenes/06-mesmo-teto.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23,
+        "nextSceneSeed": 66
+      },
+      "sha256": "d2561fd095a0d8c13015e5018e3ba5d55357f79781666a5099abd2c890608617"
+    },
+    {
+      "path": "eval/scenes/07-carta-em-voz-baixa.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "31134470094faa087d978ee63270f0efd8c43c34cf13c695ba3c25e6eb92000c"
+    },
+    {
+      "path": "eval/scenes/08-promessa-quebrada.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "e982fb91324306bf570b022d9905e0877b1d4f264ddb3b1fb593c504e922749e"
+    },
+    {
+      "path": "eval/scenes/09-sombra-entre-arvores.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "a467e8335916653ec8e7e937f39ac3082b89d2abd742cf8e316b0a4f163a3ab0"
+    },
+    {
+      "path": "eval/scenes/10-meu-pai-esta-aqui.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "2899e6856d6e3d34b2e338bf7996b8079882597edee630b589bb4c37514d48ef"
+    },
+    {
+      "path": "eval/scenes/11-clareira-junto-a-agua.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "9226e58d7ce7d50aa2652838d96a39417c4d28c133b99140ef05503698d1a3e6"
+    },
+    {
+      "path": "eval/scenes/12-escuta-na-trilha.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "a66c94809063f9b2c693ee88410c7fc5847e2fbda3fd08e904ae0aaed0f63733"
+    },
+    {
+      "path": "eval/scenes/13-reuniao-mal-resolvida.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "375624f5aacb5852a024e0cec423c83652506e1e229a0691d7c9066bcf248aed"
+    },
+    {
+      "path": "eval/scenes/14-prazo-trocado.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "27676ad2019751bb7418a2dd7bc9a9539edd0096e8b87853c9f204dc8e86a377"
+    },
+    {
+      "path": "eval/scenes/15-mesma-piada.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "c05dab216ea30d9de3b295770ed1e439d139b0687c62d30a1e9c2d1524cf097a"
+    },
+    {
+      "path": "eval/scenes/16-posso-ajudar.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "bccaec82501f4288443005e6997d9e970567e5234df51f15660bbb32ef194580"
+    },
+    {
+      "path": "eval/scenes/17-saida-da-cabine.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 21
+      },
+      "sha256": "0a81c460db7497edc59ca59d95773939af6cdcd4d231909188f7cf30d8eb5b89"
+    },
+    {
+      "path": "eval/scenes/18-turno-sem-pressa.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 21
+      },
+      "sha256": "5d77b43ce4282dcd40dc17250ef7f3321771e36750993d1280c1cfcc8dc17e7f"
+    },
+    {
+      "path": "eval/scenes/19-turno-de-navegacao.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "d5f04fab4bdce1763692d348c1f1231e54c9bac8140e018c25f375b146a73a2a"
+    },
+    {
+      "path": "eval/scenes/20-mudar-de-cabine.json",
+      "kind": "golden-scene",
+      "format": "golden-scene",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "d9f5267880f03efc4b942cc1c43150e6bd16ba5acc18bfd650bb5411bc820b54"
+    },
+    {
+      "path": "eval/golden/01-convite-no-balcao.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "209131a244b4c89466acb429b86509af10666fca34c2cdc2300173e0904b7f49",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "0722b28976fc486c",
+            "hash": "305e99f7b316a096",
+            "steps": 10,
+            "finalHash": "c4b102a0267eb797"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 10
+      }
+    },
+    {
+      "path": "eval/golden/02-brinde-atravessado.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "b97215a2062df398d8ca03bf4f20d3eaf737645f9c6f271359a522e9d9662430",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "0722b28976fc486c",
+            "hash": "9194e47744c0fc35",
+            "steps": 6,
+            "finalHash": "d497b992bcf8968e"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 6
+      }
+    },
+    {
+      "path": "eval/golden/03-ultima-moeda.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "15266290a3244f46bbcc1779fcf6e5eb3eb762f95bb1d8abd67aa0469e171c01",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "0722b28976fc486c",
+            "hash": "07a2d5f5c804687c",
+            "steps": 7,
+            "finalHash": "12d9f76544c9b92b"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 7
+      }
+    },
+    {
+      "path": "eval/golden/04-mesa-sem-jogador.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "55bc8ff68eff433801d3aee02a4c4c856c34bc2acf90ffa19356a3a39b8bae0b",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "82bbb93f2cb042d9",
+            "hash": "9194e47744c0fc35",
+            "steps": 12,
+            "finalHash": "c2c00cc98bbb6cd2"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 12
+      }
+    },
+    {
+      "path": "eval/golden/05-tres-dias-fora.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23,
+        "nextSceneSeed": 66
+      },
+      "sha256": "b51814df7e812e2a89ccb5e61a0b03f1b576d034a0d95af4e08005a2ec062d14",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "c0723a0a517c88af",
+            "hash": "fa1c02018152f828",
+            "steps": 2,
+            "finalHash": "aec3d2d260db4999"
+          },
+          {
+            "slice": 1,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "58e0630505debeab",
+            "hash": "6f0b75a41b49822e",
+            "steps": 2,
+            "finalHash": "f9e14a8283a66d83"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 2,
+        "steps": 4
+      }
+    },
+    {
+      "path": "eval/golden/06-mesmo-teto.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23,
+        "nextSceneSeed": 66
+      },
+      "sha256": "7682ca4a41588c3f6d863fd4eba1d206bd823d58fee1784983e338b213dd5e99",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "c0723a0a517c88af",
+            "hash": "fa1c02018152f828",
+            "steps": 2,
+            "finalHash": "aec3d2d260db4999"
+          },
+          {
+            "slice": 1,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "58e0630505debeab",
+            "hash": "8c3b3dd54ed91ab1",
+            "steps": 2,
+            "finalHash": "a8daa3a8206fec03"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 2,
+        "steps": 4
+      }
+    },
+    {
+      "path": "eval/golden/07-carta-em-voz-baixa.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "40f4e6ae6df45f787624e81dc4d7a0ee5ca8fafdeac087c2d37c0d36c8abda03",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "c0723a0a517c88af",
+            "hash": "827e76673fb48d4f",
+            "steps": 3,
+            "finalHash": "4291a79092461358"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 3
+      }
+    },
+    {
+      "path": "eval/golden/08-promessa-quebrada.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "0bc256e7553556adc0d3e050704f93c3e6eed9a1382074c1bf179d66300ea442",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "c07d3a0a51869034",
+            "hash": "52d4bd8caff6db7f",
+            "steps": 11,
+            "finalHash": "acbe952cc09f41bb"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 11
+      }
+    },
+    {
+      "path": "eval/golden/09-sombra-entre-arvores.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "919c1b59ee5bda43aa5c18e8f134f8c880e03ddaabaf2fd599d743f286035360",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "19b934ac8729bf6c",
+            "hash": "1e91a9c17fa031d1",
+            "steps": 1,
+            "finalHash": "bc77ee71a97a3976"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 1
+      }
+    },
+    {
+      "path": "eval/golden/10-meu-pai-esta-aqui.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "bb89386d7e2d973cdc6834015472c72c64cf702448b02a2bfd9be1e69474d07f",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "19b934ac8729bf6c",
+            "hash": "fb9039fe6bd23fde",
+            "steps": 1,
+            "finalHash": "4157b587747ae1bf"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 1
+      }
+    },
+    {
+      "path": "eval/golden/11-clareira-junto-a-agua.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "85041e79d70ac89f7e3819408e523113c2ef2a52ce3aa297776a39ae3deab8d8",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "806ca9da8f8d3c9c",
+            "hash": "1e91a9c17fa031d1",
+            "steps": 1,
+            "finalHash": "416093c3238b1ef2"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 1
+      }
+    },
+    {
+      "path": "eval/golden/12-escuta-na-trilha.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "b9b82e7da1fdc0788537f015cfaa2f1ed4c6e291b0db6ff19654ab29bd4fd34a",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "1f2a2bae75d7c1bc",
+            "hash": "c57debae5a49277f",
+            "steps": 12,
+            "finalHash": "a48a6555cbcb38c0"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 12
+      }
+    },
+    {
+      "path": "eval/golden/13-reuniao-mal-resolvida.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "ab9b91a8716a051f6e689b93f0175361aac54fd039820ea1b49f7a064390351a",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "2020e6d46c1ded2e",
+            "hash": "d2c32edc10be9bd4",
+            "steps": 5,
+            "finalHash": "61af805c59832213"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 5
+      }
+    },
+    {
+      "path": "eval/golden/14-prazo-trocado.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "c3e5d1a56283cb54cc44391c3866cde6bcbf698a5f708cec9565ce555feb04dd",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "2600204c44474a89",
+            "hash": "481095ba21bd8e93",
+            "steps": 11,
+            "finalHash": "d93d2b493f0abd4b"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 11
+      }
+    },
+    {
+      "path": "eval/golden/15-mesma-piada.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "9727f0059ed665c2e6999c1a504df1d6329bca0d45d3c65722d091bf596ee5a3",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "26031c4c44497994",
+            "hash": "16fc64e0db785d73",
+            "steps": 6,
+            "finalHash": "29c664812665bb2f"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 6
+      }
+    },
+    {
+      "path": "eval/golden/16-posso-ajudar.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "64a54ebb19614b372f9a8d6ae80bfddb7b391400bfb4c42669069551b47889e5",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "2600204c44474a89",
+            "hash": "481095ba21bd8e93",
+            "steps": 10,
+            "finalHash": "7362d3a09bf80e42"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 10
+      }
+    },
+    {
+      "path": "eval/golden/17-saida-da-cabine.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 21
+      },
+      "sha256": "22e2c448130dcc06a7cc8dfec2227ac411538d05d1cee293813d48156022d8b2",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "c6ffd4e74fc32487",
+            "hash": "29f3f4af60e9c058",
+            "steps": 33,
+            "finalHash": "69bcd06736115eec"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 33
+      }
+    },
+    {
+      "path": "eval/golden/18-turno-sem-pressa.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 21
+      },
+      "sha256": "735e0575e00641db5f0f6c0ecf3affbbeacbe64cdd3f1b346ad5b9ad19309e2a",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "c6ffd4e74fc32487",
+            "hash": "e2d7237d1b28a528",
+            "steps": 34,
+            "finalHash": "a830ea1e5a720d7a"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 34
+      }
+    },
+    {
+      "path": "eval/golden/19-turno-de-navegacao.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "38f5ae162dc4d5a833981cc920ce9c59a8314df91a1e4a69622b31d7c9cc4e70",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "c706d8e74fc94a01",
+            "hash": "4ed56cf074225e38",
+            "steps": 12,
+            "finalHash": "55e08f4eeada7fac"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 12
+      }
+    },
+    {
+      "path": "eval/golden/20-mudar-de-cabine.golden.jsonl",
+      "kind": "golden-transcript",
+      "format": "golden-symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "8536ccb3b7d4964b49105188a8451e965fa1e02e222f271d5abb4e8b33ec555c",
+      "golden": {
+        "slices": [
+          {
+            "slice": 0,
+            "engineVersion": "0.12.0",
+            "presetsVersion": "0.1.0",
+            "worldHash": "8cfce2fadfaaafb4",
+            "hash": "940472699212dd3a",
+            "steps": 26,
+            "finalHash": "b6feded55655daff"
+          }
+        ]
+      },
+      "counts": {
+        "slices": 1,
+        "steps": 26
+      }
+    },
+    {
+      "path": "eval/social/scenes/pairs.json",
+      "kind": "social-catalog",
+      "format": "social-pair-catalog@1",
+      "versions": {
+        "version": 1,
+        "base": "618de4c"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeeds": [
+          1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+          26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
+          48, 49, 50
+        ]
+      },
+      "sha256": "a4c78649e722520b430ad897159e632ce5ed734422c8d6ad7febb9ca71882dc8",
+      "counts": {
+        "scenarios": 8
+      }
+    },
+    {
+      "path": "eval/social/scenes/openings.json",
+      "kind": "social-openings",
+      "format": "social-openings@1",
+      "versions": {
+        "version": 1
+      },
+      "sha256": "dfbfc6606eb8354bda163c05653caa87fa172d84993f053c41b70c5f83d3bb0a",
+      "counts": {
+        "pairs": 8
+      }
+    },
+    {
+      "path": "eval/social/observations/composed-2026-12-17.json",
+      "kind": "social-observation",
+      "format": "social-composed-observation@1",
+      "versions": {
+        "formatVersion": 1,
+        "baselineRevision": "e0613dbad83672d92829e5bcc53121b4524575bb",
+        "composedRevision": "b41ea3da3eff56814e11f41001b82621f1ec89a0",
+        "baselineEngine": "0.2.0",
+        "composedEngine": "0.12.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeeds": [
+          1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 3,
+          30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 4, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 5, 50,
+          6, 7, 8, 9
+        ]
+      },
+      "sha256": "e239f869d490efcc5bac6486142fbcd9bab499d0f135d0ddcbd7fb924d7191e9",
+      "counts": {
+        "families": 8,
+        "cases": 400
+      }
+    },
+    {
+      "path": "eval/social/observations/2026-12-17-benchmark.json",
+      "kind": "social-benchmark",
+      "format": "social-observation-benchmark",
+      "versions": {
+        "engines": ["0.12.0", "0.2.0"],
+        "node": ["v24.24.0"]
+      },
+      "seeds": {
+        "castSeed": 101,
+        "sceneSeed": 202
+      },
+      "sha256": "660a04306b3a5531ae34b2dc46edf5c342e30587893df401b4906c6914b289d9",
+      "counts": {
+        "performance": 40,
+        "long": 6
+      }
+    },
+    {
+      "path": "eval/social/decisions/pilot.json",
+      "kind": "decision-set",
+      "format": "jev-config@1",
+      "versions": {
+        "format": "jev-config@1"
+      },
+      "sha256": "bce679261a4920cf62d3eb49c8b105d8dd8c5e43338a19bd5b3ac1ba59ef3348",
+      "counts": {
+        "cases": 8
+      }
+    },
+    {
+      "path": "eval/social/decisions/development.json",
+      "kind": "decision-set",
+      "format": "jev-config@1",
+      "versions": {
+        "format": "jev-config@1"
+      },
+      "sha256": "0e99b1dbfdcbc20728d6f9a5fc27f9340574ac26cd83f45aad1e143aff1f000a",
+      "counts": {
+        "cases": 29
+      }
+    },
+    {
+      "path": "eval/social/decisions/calibration.json",
+      "kind": "decision-set",
+      "format": "jev-config@1",
+      "versions": {
+        "format": "jev-config@1"
+      },
+      "sha256": "439aca679ff8ad22875645719d6517747e5cd8b05a24e1bc58040b03a30a0264",
+      "counts": {
+        "cases": 27
+      }
+    },
+    {
+      "path": "eval/social/decisions/holdout.json",
+      "kind": "decision-set",
+      "format": "jev-config@1",
+      "versions": {
+        "format": "jev-config@1"
+      },
+      "sha256": "4ebb4c7c12c6e015d8a5d1bdd71397a0fe044e7304c873d41e33a8060d20cc4b",
+      "counts": {
+        "cases": 25
+      }
+    },
+    {
+      "path": "eval/social/decisions/reference/calibration.json",
+      "kind": "decision-reference",
+      "format": "social-decision-reference@1",
+      "versions": {
+        "format": "social-decision-reference@1",
+        "datasetHash": "sha256:200a7aefd0f3fcfe3a544a004e128901c46f1b1d45537418572099f3ff730259"
+      },
+      "sha256": "d57d79ad31c1372240c6b0e5649170cb239ba0ec3c6623d8c96afb68396da3c9",
+      "counts": {
+        "cells": 54
+      }
+    },
+    {
+      "path": "eval/social/decisions/reference/development.json",
+      "kind": "decision-reference",
+      "format": "social-decision-reference@1",
+      "versions": {
+        "format": "social-decision-reference@1",
+        "datasetHash": "sha256:0db102880729c0a20905b8b7cc7d8e4324e5804a98fb1625a0feecacbc356d32"
+      },
+      "sha256": "06b4f5b741339574f2cd96184461b3a3d2b9a9f2271d8d8ddd3aa5b95e682b71",
+      "counts": {
+        "cells": 58
+      }
+    },
+    {
+      "path": "eval/social/decisions/reference/holdout.json",
+      "kind": "decision-reference",
+      "format": "social-decision-holdout@1",
+      "versions": {
+        "format": "social-decision-holdout@1",
+        "datasetHash": "sha256:cb789f5286badf9d0ca77220280952ed1bce81bc817a83c8358fefa5cd3ef4b0"
+      },
+      "sha256": "ab5eaefd79b446f72e861d082c7b7a83b5b968b0816db2bdea37eb24e7568283",
+      "counts": {
+        "cells": 50
+      }
+    },
+    {
+      "path": "packages/engine/test/replay/fixtures/three-characters.session.jsonl",
+      "kind": "engine-session-fixture",
+      "format": "session-log-jsonl",
+      "versions": {
+        "formatVersion": 1,
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "46d5332485c6dc4cfe2eb539374fee9cf9900588eedd789a60249a89c4c2dcfd",
+      "counts": {
+        "steps": 12,
+        "finalTick": 13
+      }
+    },
+    {
+      "path": "packages/engine/test/replay/fixtures/three-characters.golden.jsonl",
+      "kind": "engine-golden-fixture",
+      "format": "symbolic-transcript",
+      "versions": {
+        "engineVersion": "0.12.0",
+        "presetsVersion": "0.1.0"
+      },
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "sha256": "67b24fc54511ad0948189573d565de2cab53ceaeae57fa746e761e92a458058c",
+      "counts": {
+        "lines": 106
+      }
+    }
+  ]
+}

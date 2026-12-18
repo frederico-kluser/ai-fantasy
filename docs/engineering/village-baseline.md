@@ -15,6 +15,7 @@ Os artefatos abaixo são dados publicados; nenhum deles é reescrito por BASE-01
 | Referência | Identidade e local | O que fixa | Limite |
 | --- | --- | --- | --- |
 | Núcleo de conversa | `ENGINE_VERSION = 0.12.0`, `PRESETS_VERSION = 0.1.0` em `packages/engine/src/` | Estado, eventos, sorteios e replay da fatia; especificação em [modelo de simulação](<../architecture/simulation-model.md>) v1.13. | Não cobre calendário persistente, vida entre encontros nem escala de vila. |
+| Manifesto da referência de conversa | [`eval/legacy/manifest.json`](<../../eval/legacy/manifest.json>), recibos e fixtures | Formatos, versões, hashes, sementes, oito fluxos, casos e leitores congelados; especificação em [referência legada](<legacy-reference.md>). | Congela o acervo e a recusa de versão; não transforma a conversa em vila nem substitui a rubrica humana. |
 | Cenas douradas | `eval/scenes/` (20 roteiros) e `eval/golden/` (20 gravações) | Entradas, versões, hashes e eventos simbólicos das cenas. | Dependem das versões gravadas; não são oráculo de naturalidade. |
 | Execução sem rede das cenas | `npm run eval:fake` e os testes de `scripts/eval` | Replay das vinte cenas com IA falsa, sem chave e sem rede. | Usa respostas falsas ou gravações; não chama modelo real. |
 | Coortes sociais | `eval/social/observations/composed-2026-12-17.json` e [relatório](<../evaluation/2026-12-17-composed-social-cohorts.md>) | 800 execuções e 900 fatias por versão, 400 pares, zero divergências de replay e zero inferências. | Mede o motor de conversa da rodada, não uma vila de 50 anos. |
@@ -63,9 +64,11 @@ comparação de estado, agenda e próximo sorteio.
   publicada; migrar campanha antiga para um formato novo; usar o resultado de uma leitura ou de
   um modelo como referência de reprodução.
 
-O manifesto executável da referência de conversa, com seus comandos e leitores congelados, é
-entrega de BASE-02 em `eval/legacy/`. Até ele existir, a referência é a identificada no §1 e o
-`npm run eval:fake` continua sendo o controle disponível para as cenas douradas.
+O manifesto executável da referência de conversa, com seus comandos e leitores congelados, está
+em [`eval/legacy/manifest.json`](<../../eval/legacy/manifest.json>) e é conferido por
+`npm run eval:legacy`; a especificação e o roteiro de conferência estão em
+[referência legada](<legacy-reference.md>). O `npm run eval:fake` continua sendo o controle das
+cenas douradas.
 
 ## 4. Limites da referência
 

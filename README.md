@@ -98,6 +98,7 @@ npm run check                    # os gates do CI, na mesma ordem (ver abaixo)
 | `npm run mutation:changed` | mutação só dos arquivos de produção mudados |
 | `npm run bench` | benchmark do passo com oito personagens em `reports/bench.md` |
 | `npm run eval:fake` | verifica as 20 transcrições de ouro com IA falsa |
+| `npm run eval:legacy` | confere o manifesto e os recibos congelados da referência de conversa |
 | `npm run eval:live` | grava as cenas com IA real (manual, exige chave e tem custo). Veja os roteiros e as opções no [guia das cenas douradas](<eval/README.md>) |
 | `npm run smoke:live` | teste ao vivo dos modelos configurados (manual, exige `OPENROUTER_API_KEY` e tem custo). Use `-- --text-only` para o modelo de texto ou `-- --record` para regravar as gravações do SOM |
 | `npm run build` | compila o site em `apps/web/dist` |
