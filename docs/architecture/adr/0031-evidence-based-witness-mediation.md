@@ -27,12 +27,13 @@ percebida pela testemunha e autocontrole vem do próprio traço efetivo.
 
 | Estratégia do observador | Ato existente | Parcela na utilidade |
 | --- | --- | --- |
-| Apoiar a pessoa afetada | `OFFER HELP` dirigido a ela | `truncar((nota − 5000) / 5)` |
-| Esclarecer | `ASK` em tom sem agressão, dirigido a uma das partes | Metade do termo de apoio |
-| Preservar distância | `WITHDRAW` com o autor da ameaça como alvo | O oposto do termo de apoio quando a nota é baixa |
+| Apoiar a pessoa afetada | `OFFER HELP` dirigido a ela | Termo da MAT-01, acrescido de 1200 quando positivo |
+| Esclarecer | `ASK` ou `CHAT` sobre o episódio, sem agressão | 850 mais metade do termo da MAT-01 quando positivo |
+| Preservar distância | `WITHDRAW` com o autor da ameaça como alvo | O oposto do termo da MAT-01 quando negativo |
 | Aguardar | Escolha ordinária do motor | Zero |
 
-Cada intervenção precisa ser candidata válida e concorre no sorteio.
+Uma nota positiva habilita propor ajuda ou mencionar o episódio. Cada
+intervenção precisa ser candidata válida e concorre no sorteio.
 Nos 12 ticks seguintes a uma pergunta ou oferta dirigida às mesmas partes,
 o termo de nova intervenção é zero. O intervalo protege a oportunidade de
 resposta dos demais. O diagnóstico da própria testemunha conserva a pista e

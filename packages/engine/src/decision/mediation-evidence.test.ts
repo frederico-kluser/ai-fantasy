@@ -5,6 +5,7 @@ import { aBond, aCharacter } from "../../test/support/character.ts";
 import { aDecisionScene } from "../../test/support/decision.ts";
 import { toBp } from "../domain/bp.ts";
 import { createCopy, type Perspective } from "../memory/copy.ts";
+import { generateCandidates } from "./candidates.ts";
 import { mediationContext, mediationTerm } from "./mediation-evidence.ts";
 
 const quarrel = anActFact(0, 2, aLabel({ act: "THREATEN", targets: ids(3), tone: "AGGRESSIVE" }));
@@ -51,4 +52,19 @@ it("given a recent intervention when the same conflict flares again then repeate
   const context = mediationContext({ ...initial, author, facts: [quarrel, alreadyTried, again] });
   expect(context?.coolingDown).toBe(true);
   expect(mediationTerm(context, offer)).toBe(0);
+});
+
+it("given a heard threat and room to intervene when generating then help and a question can compete with ordinary acts", () => {
+  const scene = witness("DIRECT", 8000);
+  const options = generateCandidates({ ...scene, mediation: mediationContext(scene) });
+  expect(options).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        label: expect.objectContaining({ act: "OFFER", object: "HELP", targets: ids(3) }),
+      }),
+      expect.objectContaining({
+        label: expect.objectContaining({ act: "ASK", topic: { type: "EVENT", fact: 0 } }),
+      }),
+    ]),
+  );
 });

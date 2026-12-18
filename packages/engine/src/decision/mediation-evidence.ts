@@ -1,11 +1,12 @@
 /** A witness considers intervention only after personally hearing a conflict. */
-import type { ActLabel } from "../acts/label.ts";
+import type { ActLabel, Topic } from "../acts/label.ts";
 import { bondToward } from "../character/bonds.ts";
 import { effectiveTrait } from "../character/traits.ts";
 import { toBp } from "../domain/bp.ts";
 import type { CharacterId, FactId } from "../domain/ids.ts";
 import { div } from "../domain/math.ts";
 import type { ActFact } from "../memory/fact.ts";
+import type { ActId } from "../presets/acts.ts";
 import { mediationAdjustment, type MediationEvidence } from "./mediation.ts";
 import { hearsAt, presentOther, type DecisionScene } from "./scene.ts";
 
@@ -116,6 +117,45 @@ export function mediationContext(scene: DecisionScene): WitnessMediation | null 
   };
 }
 
+function verbalTerm(context: WitnessMediation, label: ActLabel, target: CharacterId): number {
+  if (label.act === "OFFER" && label.object === "HELP" && target === context.recipient)
+    return context.adjustment > 0 ? 1200 + context.adjustment : context.adjustment;
+  if (!isClarification(label.act, label.topic, context) || label.tone === "AGGRESSIVE") return 0;
+  if (context.adjustment > 0) return 850 + div(context.adjustment, 2);
+  return context.adjustment;
+}
+
+function isClarification(act: ActId, topic: Topic, context: WitnessMediation): boolean {
+  return canClarify(act) && topic.type === "EVENT" && topic.fact === context.fact;
+}
+
+function canClarify(act: ActId): boolean {
+  return act === "ASK" || act === "CHAT";
+}
+
+/** The observed incident may become a concrete topic for an admissible question. */
+export function clarificationTopic(
+  context: WitnessMediation | null | undefined,
+  act: ActId,
+  target: CharacterId | undefined,
+): Topic | null {
+  if (context == null || target === undefined || !canClarify(act)) return null;
+  return readyToAddress(context, target) ? { type: "EVENT", fact: context.fact } : null;
+}
+
+/** A willing witness can offer help to the participant whose conflict it heard. */
+export function canOfferSupport(
+  context: WitnessMediation | null | undefined,
+  target: CharacterId | undefined,
+): boolean {
+  if (context == null || target === undefined) return false;
+  return target === context.recipient && readyToAddress(context, target);
+}
+
+function readyToAddress(context: WitnessMediation, target: CharacterId): boolean {
+  return !context.coolingDown && context.adjustment > 0 && context.canAddress.includes(target);
+}
+
 /** Applies a bounded preference among existing acts without forcing a witness turn. */
 export function mediationTerm(context: WitnessMediation | null, label: ActLabel): number {
   if (context === null || label.targets === "GROUP") return 0;
@@ -123,8 +163,5 @@ export function mediationTerm(context: WitnessMediation | null, label: ActLabel)
   if (label.act === "WITHDRAW" && target === context.source)
     return Math.max(0, -context.adjustment);
   if (context.coolingDown || target === undefined || !context.canAddress.includes(target)) return 0;
-  if (label.act === "OFFER" && label.object === "HELP" && target === context.recipient)
-    return context.adjustment;
-  if (label.act === "ASK" && label.tone !== "AGGRESSIVE") return div(context.adjustment, 2);
-  return 0;
+  return verbalTerm(context, label, target);
 }
