@@ -108,7 +108,7 @@ arquivo da tarefa e a [cópia completa no roteiro](<../../../ROADMAP.md#prompts-
 Ao alterar um prompt, mantenha as duas versões iguais. A tabela da frente é a fonte de estado.
 
 - [BASE-01](<BASE-01.md>) inicia o contrato da vila.
-- [PES-01](<PES-01.md>) confere as fontes da [pesquisa recebida](<../../studies/AI-Fantasy-Pesquisa.md>) a partir da [síntese](<../research-findings.md>).
+- [PES-01](<PES-01.md>) confere as fontes da [pesquisa recebida](<../../studies/AI-Fantasy-Pesquisa.md>) a partir da [síntese](<../research-findings.md>). A [revisão independente de 2026-12-18](<../research-audit-2026-12-18.md>) registra o resultado.
 - [RET-00](<RET-00.md>) isola a prova finita depois de PES-01 e BASE-03. A prova cega com o produto permanece em [RET-07](<RET-07.md>).
 - [VIL-07](<VIL-07.md>) reúne as evidências da primeira entrega de 50 anos.
 - [ENT-06](<ENT-06.md>) fecha o parecer do produto completo.
