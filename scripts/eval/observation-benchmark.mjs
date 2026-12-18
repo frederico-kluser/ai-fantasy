@@ -58,7 +58,7 @@ function measure(loaded, traced, seed, count, requireEight) {
     const result = traced ? step.value.result : step.value;
     if (result.ended || (requireEight && result.state.characters.length < 8)) {
       resets += 1;
-      scene = open(requireEight ? seed + resets : seed);
+      scene = open(seed + resets * Number(requireEight));
     } else {
       scene = result.state;
     }
@@ -69,6 +69,7 @@ function measure(loaded, traced, seed, count, requireEight) {
 function report(loaded, traced, trial, requireEight) {
   measure(loaded, traced, 1, warmup, requireEight);
   const { times, minimumPresent, resets } = measure(loaded, traced, 202, steps, requireEight);
+  assert(!requireEight || minimumPresent === 8, "the fixed-cast trials require eight present");
   const ordered = times.toSorted((left, right) => left - right);
   return {
     version: loaded.target.version,
