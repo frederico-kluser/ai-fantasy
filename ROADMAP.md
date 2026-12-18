@@ -263,10 +263,10 @@ Distinguir o simulador que já existe da vila e tornar a comparação reproduzí
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
 | [BASE-01](<docs/planning/prompts/BASE-01.md>) | [Fixar o contrato observável da vila](#base-01) | — | ✅ contrato observável em docs/architecture/village.md no PR #89 |
-| [BASE-02](<docs/planning/prompts/BASE-02.md>) | [Preservar a referência das conversas](#base-02) | [BASE-01](#base-01) | Disponível |
+| [BASE-02](<docs/planning/prompts/BASE-02.md>) | [Preservar a referência das conversas](#base-02) | [BASE-01](#base-01) | ✅ manifesto em eval/legacy/manifest.json e conferência em npm run eval:legacy no PR #93 |
 | [BASE-03](<docs/planning/prompts/BASE-03.md>) | [Definir o protocolo de medição antes de otimizar](#base-03) | [BASE-01](#base-01) | ✅ protocolo em docs/engineering/village-performance.md no PR #92 |
 | [BASE-04](<docs/planning/prompts/BASE-04.md>) | [Escolher as hipóteses históricas e os controles](#base-04) | [BASE-01](#base-01) | ✅ [Hipóteses históricas e critérios de inconclusão](<docs/engineering/historical-validation.md>) no PR #91 |
-| [BASE-05](<docs/planning/prompts/BASE-05.md>) | [Isolar o núcleo de toda inferência narrativa](#base-05) | [BASE-02](#base-02) | Aguarda |
+| [BASE-05](<docs/planning/prompts/BASE-05.md>) | [Isolar o núcleo de toda inferência narrativa](#base-05) | [BASE-02](#base-02) | Disponível |
 
 ```mermaid
 flowchart LR
@@ -763,8 +763,8 @@ Distinguir explicações plausíveis de resultados ajustados ao próprio conjunt
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
 | [PES-01](<docs/planning/prompts/PES-01.md>) | [Revisar a pesquisa e mapear mudanças no plano](#pes-01) | — | ✅ [Auditoria de fontes e revisão da matriz](<docs/planning/research-audit-2026-12-18.md>) no PR #90 |
-| [HIS-01](<docs/planning/prompts/HIS-01.md>) | [Catalogar referências históricas utilizáveis](#his-01) | [BASE-04](#base-04) | Disponível |
-| [HIS-02](<docs/planning/prompts/HIS-02.md>) | [Harmonizar observações sem misturar sociedades](#his-02) | [HIS-01](#his-01) | Aguarda |
+| [HIS-01](<docs/planning/prompts/HIS-01.md>) | [Catalogar referências históricas utilizáveis](#his-01) | [BASE-04](#base-04) | ✅ [Fontes históricas, licenças e lacunas](<docs/engineering/historical-sources.md>) no PR #94 |
+| [HIS-02](<docs/planning/prompts/HIS-02.md>) | [Harmonizar observações sem misturar sociedades](#his-02) | [HIS-01](#his-01) | Disponível |
 | [HIS-03](<docs/planning/prompts/HIS-03.md>) | [Construir réplicas e controles históricos](#his-03) | [HIS-02](#his-02), [VIL-04](#vil-04) | Aguarda |
 | [HIS-04](<docs/planning/prompts/HIS-04.md>) | [Calibrar parâmetros e medir sensibilidade](#his-04) | [HIS-03](#his-03), [VIL-06](#vil-06) | Aguarda |
 | [HIS-05](<docs/planning/prompts/HIS-05.md>) | [Validar plausibilidade fora da calibração](#his-05) | [HIS-04](#his-04) | Aguarda |

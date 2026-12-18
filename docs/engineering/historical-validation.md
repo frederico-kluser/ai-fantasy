@@ -8,9 +8,9 @@
 > do ajuste, explicações rivais e critérios de inconclusão. A rubrica humana permanece pendente.
 
 R04, R09, R10, R12 e R15 remetem às seções do [estudo da pesquisa](<../studies/AI-Fantasy-Pesquisa.md>).
-As fontes citadas como candidatas vêm de R12 e serão catalogadas, com versão, licença e uso
-permitido, em [HIS-01](<../planning/prompts/HIS-01.md>). Nenhuma delas é dada como disponível por
-estar citada aqui.
+As fontes citadas como candidatas vêm de R12; versão, licença, uso permitido e lacunas estão no
+catálogo de [fontes históricas](<historical-sources.md>) (HIS-01, 2026-12-18). Nenhuma delas é
+dada como disponível por estar citada aqui.
 
 ## 1. Escopo, autoridade e preservação
 
@@ -53,8 +53,9 @@ comparação em parâmetro.
 
 ### 1.3 Relação com as tarefas
 
-- **HIS-01** fica disponível com BASE-04: cataloga séries demográficas, econômicas, políticas e de
-  tempo de trabalho, além de suas versões, licenças, unidades, denominações e lacunas.
+- **HIS-01** ficou disponível com BASE-04 e catalogou séries demográficas, econômicas, políticas e
+  de tempo de trabalho em [fontes históricas](<historical-sources.md>) (2026-12-18), com versões,
+  licenças, unidades, denominações, lacunas e populações omitidas.
 - **HIS-02, HIS-03, HIS-04 e HIS-05** seguem na cadeia de dependências. Este documento não
   harmoniza dados, não constrói réplicas, não calibra e não abre reserva.
 - **VIL-06** continua dependendo também de VIL-05; o desenho de E2 e a comparação de vilas gêmeas
@@ -295,9 +296,10 @@ O tratamento distingue exposição zero de exposição desconhecida.
 
 ### 2.8 Procedência, fontes e licenças
 
-HIS-01 confere versão, licença, direito de redistribuição e termos de uso de cada fonte antes de
-qualquer dado ser usado; até lá, só exemplos sintéticos (HIS-01, R12 e a revisão independente).
-As fontes candidatas abaixo são pistas de R12, não permissões:
+HIS-01 conferiu versão, licença, direito de redistribuição e termos de uso de cada fonte no
+catálogo de [fontes históricas](<historical-sources.md>) (2026-12-18); o uso concreto continua
+dependendo da confirmação registrada lá e, quando pendente, só exemplos sintéticos. As fontes
+candidatas abaixo são pistas de R12, não permissões:
 
 - **Maddison Project Database 2023** (renda agregada; ordem de grandeza; não determina
   concentração, tecnologia ou jornada de vila).
@@ -314,8 +316,8 @@ As fontes candidatas abaixo são pistas de R12, não permissões:
   vínculos).
 - **Seshat** e outras bases de instituições: termos reabertos antes do uso; códigos ausentes não
   viram zero.
-- **Acervos regionais** (inventários, registros paroquiais, séries locais) que HIS-01 catalogar;
-  nenhum microdado pessoal entra no repositório.
+- **Acervos regionais** (inventários, registros paroquiais, séries locais) catalogados em
+  [fontes históricas](<historical-sources.md>); nenhum microdado pessoal entra no repositório.
 
 Licença de documentação não concede direito a dados. Fonte que saiu do ar ou cuja revisão se move
 — como a LifeSim, indisponível em 2026-12-18, e as revisões móveis de código aberto apontadas na
@@ -822,8 +824,9 @@ substitui o desfecho histórico não observado.
   tem resultado da comparação histórica e não demonstra que qualquer hipótese se sustenta. A
   validade de 50 anos e o custo da reconstrução continuam em aberto.
 - **Fontes são candidatas, não disponíveis.** Versão, licença, cobertura e termos de cada fonte
-  são definidos em HIS-01; a revisão independente mostrou uma fonte indisponível (LifeSim) e
-  revisões móveis de código aberto. Sem fonte, a hipótese fica fora do universo ou inconclusiva.
+  estão em [fontes históricas](<historical-sources.md>) (HIS-01, 2026-12-18); a revisão
+  independente mostrou uma fonte indisponível (LifeSim) e revisões móveis de código aberto. Sem
+  fonte, a hipótese fica fora do universo ou inconclusiva.
 - **A comparação mede plausibilidade, não prova a regra** (village §10, escolha 07). Um padrão
   compatível com o registro não identifica o mecanismo nem valida uma regra do motor; uma
   hipótese refutada não autoriza mudar parâmetro sem proposta separada.

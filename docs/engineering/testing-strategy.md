@@ -95,6 +95,10 @@ propriedades com fast-check (seed fixa no CI para reproduzir falhas):
 - A primeira sessão gravada, `three-characters.session.jsonl`, vem do roteiro de
   `packages/engine/test/replay/script.ts` (o jogador em `MANUAL`, uma entrada de cada tipo e uma
   chamada falsa ao modelo de texto); o mesmo `-u` da seção 6 a regrava.
+- O acervo congelado e os recibos da referência ficam em
+  [`eval/legacy/`](<../../eval/legacy/README.md>); `npm run eval:legacy` repete os casos sem rede,
+  confere o primeiro hash divergente e testa a recusa de versão incompatível sem alterar o original
+  (BASE-02).
 
 ## 8. Contrato das portas de IA
 

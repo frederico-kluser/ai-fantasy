@@ -205,6 +205,20 @@ _(a preencher pela tarefa)_
 
 _(a preencher pela tarefa)_
 
+## BASE-02 — Preservar a referência das conversas
+
+### Automatizar depois
+
+- **B** given a recording with `formatVersion: 2` when opening then the reader refuses with `FORMAT_VERSION` without reading the body or writing the file.
+- **B** given a golden transcript with a missing header or out-of-order steps when reading then it fails with `MALFORMED_LINE`.
+- **B** given an inventory file with a changed `sha256` when verifying then the report carries `INVENTORY_HASH`.
+- **B** given a supported recording with an altered step hash when verifying then the report carries `HASH_MISMATCH` with the step, expected and actual.
+- **C** given a receipt whose reader or case disagrees with the manifest when reading then the verification reports `RECEIPT_MISMATCH`.
+
+### Verificar à mão
+
+- Conferir que uma regra nova não foi acomodada reescrevendo `eval/legacy`: ela exige versão, caso e recibo novos.
+
 ## BASE-03 — Definir o protocolo de medição antes de otimizar
 
 ### Automatizar depois
