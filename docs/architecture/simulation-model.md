@@ -1067,6 +1067,11 @@ O usuário escolhe o intervalo até a próxima fatia: um número inteiro de hora
 (`TimeGap = { hours, together }`), em que `together` lista os grupos de personagens que passaram o
 intervalo juntos. `endSlice` não sorteia nada.
 
+Os compromissos aceitos são mantidos no registro privado de cada uma das
+duas partes. A validade é contada em fatias. Se venceu, o compromisso
+passa a expirado na continuidade. A aceitação, a quitação e a retirada
+referenciam atos praticados em cena. [ADR 0030](<adr/0030-forgiveness-and-social-commitments.md>).
+
 **Uma vez por intervalo**, de qualquer duração:
 
 - **Emoções:** voltam à linha de base.

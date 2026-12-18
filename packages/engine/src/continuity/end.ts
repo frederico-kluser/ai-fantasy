@@ -18,23 +18,20 @@ export interface ContinuityError {
 
 const HOURS_PER_DAY = 24;
 
+function rememberedIds(character: CampaignCharacter): FactId[] {
+  const memories = character.memories.flatMap(({ fact, belief }) => [
+    fact,
+    ...(belief?.evidence.flatMap(({ version, heardAt }) => [version, heardAt]) ?? []),
+  ]);
+  const agreements = character.commitments?.flatMap(({ offer, accepted, resolved }) =>
+    resolved === null ? [offer, accepted] : [offer, accepted, resolved],
+  );
+  return [...memories, ...(agreements ?? [])];
+}
+
 /** Earlier facts still named by a remembered fact belong to its context. */
 function retainedFacts(facts: readonly Fact[], characters: readonly CampaignCharacter[]): Fact[] {
-  const named = new Set<FactId>(
-    characters.flatMap(({ memories }) =>
-      memories.flatMap(({ fact, belief }) => [
-        fact,
-        ...(belief?.evidence.flatMap(({ version, heardAt }) => [version, heardAt]) ?? []),
-      ]),
-    ),
-  );
-  for (const { commitments } of characters) {
-    for (const record of commitments ?? []) {
-      named.add(record.offer);
-      named.add(record.accepted);
-      if (record.resolved !== null) named.add(record.resolved);
-    }
-  }
+  const named = new Set(characters.flatMap(rememberedIds));
   const retained: Fact[] = [];
   for (const fact of [...facts].reverse()) {
     if (fact.kind !== "HISTORY" && !named.has(fact.id)) {
