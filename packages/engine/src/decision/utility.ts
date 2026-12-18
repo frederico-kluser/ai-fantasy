@@ -35,6 +35,7 @@ import { associationBias, bondBias, emotionBias, perceptionBias, traitBias } fro
 import { intentionAdjustment } from "./intentions.ts";
 import { satisfaction, type SatisfactionContext } from "./satisfaction.ts";
 import { groupListeners, otherIds, presentOther, type DecisionScene } from "./scene.ts";
+import { pressureOf } from "./social-pressure.ts";
 import { topicProgress } from "./topic-progress.ts";
 
 /** A candidate act (simulation-model §10 item 2). */
@@ -194,6 +195,8 @@ export function scoreCandidate(scene: DecisionScene, candidate: Candidate): numb
     terms.repeated +
     terms.obligation +
     terms.intention +
+    terms.physical +
+    terms.directedEmotion +
     terms.topicProgress
   );
 }
@@ -208,6 +211,8 @@ export type UtilityTerms = {
   readonly repeated: number;
   readonly obligation: number;
   readonly intention: number;
+  readonly physical: number;
+  readonly directedEmotion: number;
   readonly topicProgress: number;
 };
 
@@ -215,6 +220,7 @@ export type UtilityTerms = {
 export function explainUtility(scene: DecisionScene, candidate: Candidate): UtilityTerms {
   const { label } = candidate;
   const { author } = scene;
+  const pressure = pressureOf(scene, candidate);
   return {
     drives: driveTerms(scene, label, satisfactionContext(scene, label)),
     emotion: emotionBias(author.emotions, label.act, label.tone),
@@ -224,6 +230,8 @@ export function explainUtility(scene: DecisionScene, candidate: Candidate): Util
     repeated: 0 - REPEAT_PENALTY * repetitions(scene, label),
     obligation: candidate.answers ? OBLIGATION_BONUS : 0,
     intention: intentionAdjustment(scene, label),
+    physical: pressure.physical,
+    directedEmotion: pressure.emotion,
     topicProgress: topicProgress(scene, label).adjustment,
   };
 }

@@ -21,6 +21,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0024](<0024-short-social-repair-intentions.md>) | Retomar reparação conforme a oportunidade observada | Proposto |
 | [0025](<0025-speaking-opportunities.md>) | Pesar oportunidades observadas de falar | Proposto |
 | [0026](<0026-observed-report-echoes.md>) | Pesar ecos com a evidência do autor | Proposto |
+| [0027](<0027-body-and-directed-reaction.md>) | Antecipar a urgência e recuperar reações dirigidas | Proposto |
 
 ## Substituídos (histórico)
 
@@ -40,7 +41,7 @@ removidas em 2026-11-09. Continuam no histórico do git.
 
 ## Como escrever um ADR
 
-1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre: 0027).
+1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre: 0028).
 2. Preencha contexto, decisão, consequências (positivas e negativas), alternativas e critérios
    de verificação.
 3. Abra um PR `docs(adr): ...`; a discussão acontece no PR.

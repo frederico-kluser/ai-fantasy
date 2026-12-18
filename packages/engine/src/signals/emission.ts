@@ -3,8 +3,9 @@
  * in each of its signals, less with self-control, drawn on the `signal` stream.
  * A signal shown by several causes in the same tick comes out once.
  */
+import { greatestNeed, type Body } from "../character/body.ts";
 import { toBp, type Bp } from "../domain/bp.ts";
-import { DISCOMFORT } from "../domain/constants.ts";
+import { DISCOMFORT, URGENT } from "../domain/constants.ts";
 import type { CharacterId } from "../domain/ids.ts";
 import { BP_SCALE, clampInt, div, mulBp } from "../domain/math.ts";
 import type { SignalCauseId, SignalId } from "../presets/signals.ts";
@@ -17,6 +18,13 @@ export const EMISSION_THRESHOLD = DISCOMFORT;
 const EMISSION_SLOPE = 2;
 /** `selfControl / 2` comes off the emission factor. */
 const SELF_CONTROL_DIVISOR = 2;
+
+/** Bodily urgency reduces the effort available for concealing a signal. */
+export function concealmentControl(selfControl: number, body: Body): number {
+  if (selfControl <= 0) return selfControl;
+  const load = Math.max(0, div(greatestNeed(body) - URGENT, 4));
+  return Math.max(0, selfControl - load);
+}
 
 /** A signal that came out this tick. */
 export interface EmittedSignal {
