@@ -294,8 +294,11 @@ leitura (observador + Decision 2 + modelo de texto)
   o modelo de texto pode dar voz ou narrar; nenhum dos dois gera parâmetro cultural, ideia, preço,
   cotação, evolução coletiva, passado, sucessão ou legitimidade.
 - A demonstração observável é a do quadro de repetição (§8.5): com narração ligada, desligada,
-  lenta, recusada ou trocada, o mesmo ramo mantém estado, agenda e próximo sorteio. BASE-05 e
-  NAR-07 são as evidências futuras principais; o contrato já exige zero inferência no motor.
+  lenta, recusada ou trocada, o mesmo ramo mantém estado, agenda e próximo sorteio. O controle
+  das portas disponíveis nesta etapa está em
+  [independência da narração](<../engineering/independence-control.md>) (BASE-05); VIL-05 e
+  RET-05 repetem a mesma comparação com a campanha e a reconstrução, e NAR-07 completa a matriz
+  de leitura. O contrato já exige zero inferência no motor.
 
 ### 4.4 Estado canônico e dados narrativos
 
@@ -808,6 +811,9 @@ regra.
 - [Protocolo de medição e orçamento](<../engineering/village-performance.md>) (BASE-03) e a
   [ficha de orçamento](<../../eval/village/performance/budget-sheet.json>), com as hipóteses de
   R16/R05 e as regras de reporte, censura e reserva.
+- [Independência da narração](<../engineering/independence-control.md>) (BASE-05) e o
+  [manifesto do controle](<../../eval/independence/manifest.json>), com a mesma comparação para
+  a saída e a volta.
 - [Oráculo finito de reconstrução](<../engineering/reconstruction-oracle.md>) (RET-00) e os
   [artefatos em eval/reconstruction/oracle](<../../eval/reconstruction/oracle/README.md>), com
   o [contrato para APR-01](<../../eval/reconstruction/oracle/apr-01-contract.md>).

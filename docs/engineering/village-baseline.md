@@ -27,7 +27,9 @@ o passo de oito presentes em 16 ms, os 32 MiB de transporte e a duração de uma
 orçamento de cinquenta anos. O protocolo de medição e orçamento está em
 [village-performance](<village-performance.md>) (BASE-03); BASE-04 escolhe as
 [hipóteses históricas](<historical-validation.md>); BASE-02 congela o manifesto e os leitores da
-referência. Este documento não antecipa nenhum desses entregáveis.
+referência; BASE-05 fixa a fronteira da inferência e a assinatura de hashes, agenda lógica e
+próximo sorteio em [independência da narração](<independence-control.md>). Este documento não
+antecipa nenhum desses entregáveis.
 
 ## 2. Contrato de comparação
 

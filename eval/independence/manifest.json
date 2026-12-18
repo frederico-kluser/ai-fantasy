@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "task": "BASE-05",
+  "date": "2026-12-18",
+  "reference": {
+    "name": "Hermeneutic Core — modalidade de conversa",
+    "revision": "1c1a951",
+    "engineVersion": "0.12.0",
+    "presetsVersion": "0.1.0",
+    "sessionFormatVersion": 1,
+    "campaignFormatVersion": 1,
+    "presentationFormatVersion": 1,
+    "streams": [
+      "generation",
+      "setup",
+      "turn",
+      "choice",
+      "signal",
+      "perception",
+      "resolution",
+      "leave"
+    ],
+    "clock": {
+      "tickSeconds": 5
+    }
+  },
+  "cases": [
+    {
+      "id": "manual",
+      "kind": "legacy-session",
+      "fixture": "packages/engine/test/replay/fixtures/three-characters.session.jsonl",
+      "receipt": "eval/legacy/receipts/manual.json",
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      }
+    },
+    {
+      "id": "scene-05",
+      "kind": "scene-continuation",
+      "scene": "eval/scenes/05-tres-dias-fora.json",
+      "golden": "eval/golden/05-tres-dias-fora.golden.jsonl",
+      "seeds": {
+        "castSeed": 11,
+        "sceneSeed": 23
+      },
+      "nextSceneSeed": 66
+    }
+  ],
+  "controls": {
+    "modelPorts": "fail-if-consulted",
+    "narrator": "swap-fakes-during-replay",
+    "caption": "reject-as-action",
+    "providerKey": ["absent", "imposed"],
+    "observer": {
+      "modes": ["absent", "active", "failing"],
+      "frequencies": [1, 2, 3]
+    }
+  },
+  "metrics": {
+    "modelCalls": {
+      "expected": 0,
+      "scope": ["creation", "evolution", "reproduction", "write"]
+    },
+    "comparison": {
+      "hashes": "exact",
+      "logicalAgenda": "exact",
+      "nextDraw": "exact"
+    },
+    "legacyRecordings": "accepted",
+    "forbiddenDependency": "detected"
+  }
+}
