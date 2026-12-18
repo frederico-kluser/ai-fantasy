@@ -61,7 +61,7 @@ No mesmo executor Ubuntu e com Node 24.24.0, cada modo recebeu cinco
 rodadas em ordem alternada, com 50 passos de aquecimento e 200 medidos.
 O ensaio padrão começa com oito NPCs e pode chegar a quatro.
 O ensaio de presença fixa reabre a cena com a próxima semente quando alguém
-sai. A abertura é medida à parte do passo, com duas reaberturas por rodada
+sai. A duração do passo exclui a abertura, com duas reaberturas por rodada
 na versão integrada e três na referência. Os valores da tabela são
 medianas das cinco médias e dos cinco p95.
 
