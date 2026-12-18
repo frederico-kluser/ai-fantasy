@@ -10,7 +10,8 @@
 > em [produto, §9](<../product.md#9-direção-de-produto-para-a-vila>), em
 > [D-36 a D-43](<../planning/decisions.md>) e no
 > [ADR 0033](<adr/0033-village-and-world.md>). A linha de base reproduzível está em
-> [linha de base da vila](<../engineering/village-baseline.md>).
+> [linha de base da vila](<../engineering/village-baseline.md>). O protocolo de medição e
+> orçamento está em [village-performance](<../engineering/village-performance.md>) (BASE-03).
 
 ## 1. Escopo e vocabulário
 
@@ -33,7 +34,9 @@ O contrato fixa cinco coisas verificáveis:
 **Não são objeto desta especificação** a escolha de algoritmo, os números de desempenho, os
 orçamentos de máquina, os formatos de arquivo, os esquemas definitivos nem a calibração dos
 parâmetros da vila. Onde um número é hipótese de um ensaio, ele aparece como referência, não
-como resultado. A especificação de medição fica em BASE-03; os controles históricos, em BASE-04.
+como resultado. A especificação de medição fica em
+[village-performance](<../engineering/village-performance.md>) (BASE-03); os controles
+históricos, em BASE-04.
 
 ### 1.2 O que fica fora e o que se preserva
 
@@ -450,7 +453,7 @@ registra o motivo.
 | Entradas externas | Choques, certificados, âncoras, totais e comandos tipados e validados. | A2; o efeito no estado ocorre pela fase de A3. Não escolhe resultado interno. |
 | Demografia posterior | Nascimentos, óbitos, fluxos e trânsito explícitos (§7.2 e §7.3). | Não há teto de população depois da fundação; 305 é válido. |
 | Conhecimento inicial | Cópias estruturadas com fonte, perspectiva, fidelidade e tempo. | Produzido na fundação ou por evento; nunca por premissa textual. |
-| Limite técnico | Orçamento por perfil e operação, declarado por BASE-03. | Não é número deste contrato nem motivo para apagar morador (§7.5). |
+| Limite técnico | Orçamento por perfil e operação, declarado em [village-performance](<../engineering/village-performance.md>) (BASE-03). | Não é número deste contrato nem motivo para apagar morador (§7.5). |
 | Campanhas publicadas | Mantidas em suas versões e formatos originais. | Preservação das campanhas, sessões e evidências da modalidade de conversa; sem migração destrutiva. |
 
 ### 7.2 Fundação, nascimentos, óbitos e fluxos
@@ -515,7 +518,8 @@ há fato, a resposta é lacuna, ficha local ou intervalo pendente.
 
 Cada execução declara seus limites por perfil e operação — operações processadas, bytes de
 registro e transporte, memória, disco, latência de retomada e custo — conforme a ficha que BASE-03
-congelar. O limite é um orçamento de **operações**, não um relógio de parede que decide o
+congela em [village-performance](<../engineering/village-performance.md#10-ficha-de-orçamento>).
+O limite é um orçamento de **operações**, não um relógio de parede que decide o
 resultado; o instante de parede só interrompe a execução entre instantes fechados.
 
 Ao atingir o limite:
@@ -794,6 +798,9 @@ regra.
 - [Produto, §9](<../product.md#9-direção-de-produto-para-a-vila>), [decisões D-36 a D-43](<../planning/decisions.md>),
   [ADR 0033](<adr/0033-village-and-world.md>) e [ROADMAP](<../../ROADMAP.md>), incluindo o
   [contrato de execução](<../../ROADMAP.md#contrato-de-execução>) e [P00](<../../ROADMAP.md#p00>).
+- [Protocolo de medição e orçamento](<../engineering/village-performance.md>) (BASE-03) e a
+  [ficha de orçamento](<../../eval/village/performance/budget-sheet.json>), com as hipóteses de
+  R16/R05 e as regras de reporte, censura e reserva.
 - [Síntese da pesquisa](<../planning/research-findings.md>) e as seções
   [R04](<../studies/AI-Fantasy-Pesquisa.md#r04--como-avançar-o-tempo-e-resolver-disputas>),
   [R14](<../studies/AI-Fantasy-Pesquisa.md#r14--é-possível-voltar-dez-anos-depois-e-descobrir-o-que-cada-pessoa-fez>)
@@ -812,9 +819,10 @@ regra.
   as evidências de 17/12/2026, os números de referência e a rubrica humana pendente. Nenhuma
   campanha publicada é migrada, reescrita ou reinterpretada por este contrato.
 - **Limites:** este documento fixa o contrato observável, não a implementação nem resultados de
-  cinquenta anos. Orçamentos, formatos de arquivo, esquemas definitivos e calibração pertencem
-  às tarefas de P01 a P17. O parecer de viabilidade de longo prazo continua aberto; a vila ainda
-  não foi implementada.
+  cinquenta anos. O protocolo e a ficha de orçamento estão em
+  [village-performance](<../engineering/village-performance.md>) (BASE-03); formatos de arquivo,
+  esquemas definitivos e calibração pertencem às tarefas de P01 a P17. O parecer de viabilidade
+  de longo prazo continua aberto; a vila ainda não foi implementada.
 - **Reversão:** reverter o PR que introduziu este contrato restaura os documentos anteriores sem
   dados migrados, sem alteração de código e sem perda de campanha. Se uma escolha futura alterar
   sessões antigas ou exigir narrador para avançar, a aplicação é bloqueada: separam-se as

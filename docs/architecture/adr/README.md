@@ -27,7 +27,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0030](<0030-forgiveness-and-social-commitments.md>) | Separar perdão, confiança e compromisso | Proposto |
 | [0031](<0031-evidence-based-witness-mediation.md>) | Pesar intervenções por testemunhas | Proposto |
 | [0032](<0032-directed-history-and-reunions.md>) | Usar histórico por interlocutor no reencontro | Proposto |
-| [0033](<0033-village-and-world.md>) | Coordenar a vida de uma vila e separar sua narração | Proposto; contrato em [village.md](<../village.md>) |
+| [0033](<0033-village-and-world.md>) | Coordenar a vida de uma vila e separar sua narração | Proposto; contrato em [village.md](<../village.md>) e medição em [village-performance.md](<../../engineering/village-performance.md>) |
 
 ## Substituídos (histórico)
 
