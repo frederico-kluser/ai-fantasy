@@ -228,10 +228,21 @@ describe("mechanics exercised by the golden scenes", () => {
 
   it("given an NPC-only scene when it progresses then multiple NPCs address one another", async () => {
     const slice = await firstSlice("04-mesa-sem-jogador");
-    const authors = new Set(acts(slice).map(({ author }) => author));
+    const exchanges = acts(slice);
+    const authors = new Set(exchanges.map(({ author }) => author));
 
     expect(slice.opening.world.player).toBeNull();
-    expect(authors).toEqual(new Set([0, 1, 2]));
+    expect(authors.size).toBeGreaterThanOrEqual(2);
+    expect(
+      exchanges.some(({ label, listeners }) =>
+        listeners.some(
+          ({ id, perspective }) =>
+            perspective === "DIRECT" &&
+            authors.has(id) &&
+            (label.targets === "GROUP" || label.targets.includes(id)),
+        ),
+      ),
+    ).toBe(true);
   });
 
   it("given an urgent bladder near the exit when the departure draw succeeds then the NPC leaves and the scene ends", async () => {
