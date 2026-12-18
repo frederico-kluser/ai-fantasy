@@ -7,7 +7,7 @@ on:
         description: Coorte simbólica ou lote tipado autorizado
         required: true
         type: choice
-        options: [symbolic, development, calibration, routing]
+        options: [symbolic, development, calibration, routing, observation]
         default: symbolic
       seeds:
         description: Sementes de cena por família
@@ -131,3 +131,85 @@ jobs:
             reports/social-decisions/*/jev-runs/*.json
           retention-days: 7
           if-no-files-found: warn
+
+  reference-cohort:
+    if: inputs.dataset == 'observation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e0613dbad83672d92829e5bcc53121b4524575bb
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - name: Rebuild the frozen autonomous reference
+        run: |
+          mkdir -p reports/reference
+          revision=$(git rev-parse HEAD)
+          npm run --silent eval:social -- --revision "$revision" --seeds 50 --workers 2 --out reports/reference > reports/reference/manifest.json
+          node scripts/eval/social-report-cli.ts --folder "reports/reference/$revision" --manifest reports/reference/manifest.json > reports/reference/summary.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: social-reference-rebuilt
+          path: reports/reference
+          retention-days: 7
+          if-no-files-found: error
+
+  worker-parity:
+    if: inputs.dataset == 'observation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - name: Verify equal receipts with one and two workers
+        run: |
+          mkdir -p reports/worker-parity
+          for workers in 1 2; do
+            npm run --silent eval:social -- --revision "$GITHUB_SHA" --seeds 5 --workers "$workers" --out "reports/workers-$workers" > "reports/worker-parity/worker-$workers.json"
+          done
+          node scripts/eval/compare-worker-manifests.mjs reports/worker-parity/worker-{1,2}.json > reports/worker-parity/summary.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: social-worker-parity
+          path: reports/worker-parity
+          retention-days: 7
+          if-no-files-found: error
+
+  observation-benchmark:
+    if: inputs.dataset == 'observation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e0613dbad83672d92829e5bcc53121b4524575bb
+          path: .work/reference
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - run: npm ci
+        working-directory: .work/reference
+      - name: Measure both engines serially with and without diagnostics
+        run: |
+          mkdir -p reports/observation
+          node scripts/eval/observation-benchmark.mjs .work/reference . > reports/observation/benchmark.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: social-composed-benchmark
+          path: reports/observation
+          retention-days: 7
+          if-no-files-found: error
