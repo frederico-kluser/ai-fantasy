@@ -249,3 +249,5 @@ do passo com oito NPCs permaneceu abaixo do gatilho de PERF-01.
 ## 11. Planejamento da vila e pesquisa em 2026-12-18
 
 O [PR #87](<https://github.com/frederico-kluser/ai-fantasy/pull/87>) reuniu as 20 escolhas e a primeira versão do DAG da vila. A [pesquisa recebida](<research-findings.md>) antecipou a verificação de histórias condicionadas em RET-00, conservou o retorno integrado em RET-07 e estabeleceu quatro protocolos para orientar o planejamento. O DAG foi revisto em 125 tarefas e 235 dependências. A revisão é documental. Os programas do caderno de pesquisa não foram usados para executar a simulação do produto.
+
+A [revisão independente da pesquisa](<research-audit-2026-12-18.md>) conferiu, no [PR #90](<https://github.com/frederico-kluser/ai-fantasy/pull/90>), as referências de R01, R02, R03 e R14 que sustentam as decisões de alto custo. Confirmou as decisões do maintainer, corrigiu citações e licenças de fontes, registrou a indisponibilidade da análise LifeSim e não alterou regras, prompts, níveis ou arestas. RET-00 e APR-03 continuam “Aguarda”, dependentes de BASE-03 e APR-02. A linha PES-01 passa a concluída.
