@@ -139,7 +139,8 @@ export function clarificationTopic(
   act: ActId,
   target: CharacterId | undefined,
 ): Topic | null {
-  if (context == null || target === undefined || !canClarify(act)) return null;
+  if (context === null || context === undefined || target === undefined || !canClarify(act))
+    return null;
   return readyToAddress(context, target) ? { type: "EVENT", fact: context.fact } : null;
 }
 
@@ -148,7 +149,7 @@ export function canOfferSupport(
   context: WitnessMediation | null | undefined,
   target: CharacterId | undefined,
 ): boolean {
-  if (context == null || target === undefined) return false;
+  if (context === null || context === undefined || target === undefined) return false;
   return target === context.recipient && readyToAddress(context, target);
 }
 

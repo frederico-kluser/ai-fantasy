@@ -57,14 +57,8 @@ it("given a recent intervention when the same conflict flares again then repeate
 it("given a heard threat and room to intervene when generating then help and a question can compete with ordinary acts", () => {
   const scene = witness("DIRECT", 8000);
   const options = generateCandidates({ ...scene, mediation: mediationContext(scene) });
-  expect(options).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({
-        label: expect.objectContaining({ act: "OFFER", object: "HELP", targets: ids(3) }),
-      }),
-      expect.objectContaining({
-        label: expect.objectContaining({ act: "ASK", topic: { type: "EVENT", fact: 0 } }),
-      }),
-    ]),
-  );
+  const help = options.filter(({ label }) => label.act === "OFFER" && label.object === "HELP");
+  const questions = options.filter(({ label }) => label.act === "ASK");
+  expect(help.map(({ label }) => label.targets)).toContainEqual(ids(3));
+  expect(questions.map(({ label }) => label.topic)).toContainEqual({ type: "EVENT", fact: 0 });
 });
