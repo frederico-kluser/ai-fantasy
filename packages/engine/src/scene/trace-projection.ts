@@ -1,5 +1,6 @@
 /** An observer's own decision trace and sensations, without the global act label. */
-import type { CharacterId } from "../domain/ids.ts";
+import type { CharacterId, FactId } from "../domain/ids.ts";
+import type { Belief } from "../memory/beliefs.ts";
 import type { ActListener, ActResolved } from "./events.ts";
 import type { ChoiceTrace, ObservedStep, TurnTrace } from "./trace.ts";
 
@@ -7,6 +8,11 @@ import type { ChoiceTrace, ObservedStep, TurnTrace } from "./trace.ts";
 export interface ObservedAct extends ActListener {
   readonly fact: ActResolved["fact"];
   readonly tick: number;
+  readonly report?: {
+    readonly episode: FactId;
+    readonly standing: Belief["standing"];
+    readonly heardAt: readonly FactId[];
+  };
 }
 
 /** A projection that omits all other characters' motives and hidden choices. */
@@ -25,7 +31,9 @@ export function traceFor(observed: ObservedStep, observer: CharacterId): Perspec
       return [];
     }
     const listener = event.listeners.find(({ id }) => id === observer);
-    return listener === undefined ? [] : [{ ...listener, fact: event.fact, tick: event.tick }];
+    if (listener === undefined) return [];
+    const report = reportIn(observed, observer, event);
+    return [{ ...listener, fact: event.fact, tick: event.tick, ...report }];
   });
   return {
     tick: trace.tick,
@@ -33,4 +41,16 @@ export function traceFor(observed: ObservedStep, observer: CharacterId): Perspec
     choice: trace.choice?.actor === observer ? trace.choice : null,
     perceived,
   };
+}
+
+/** Exposes retained evidence references without disclosing the technical lineage. */
+function reportIn(observed: ObservedStep, observer: CharacterId, event: ActResolved) {
+  const { act, topic } = event.label;
+  if (act !== "TELL" || !("fact" in topic)) return {};
+  const belief = observed.result.state.characters
+    .find(({ id }) => id === observer)
+    ?.memories.find(({ fact }) => fact === topic.fact)?.belief;
+  const heardAt = belief?.evidence.map((claim) => claim.heardAt).sort((a, b) => a - b);
+  if (belief === undefined || heardAt?.includes(event.fact) !== true) return {};
+  return { report: { episode: topic.fact, standing: belief.standing, heardAt } };
 }

@@ -5,7 +5,7 @@ import { toBipolarBp, toBp } from "../domain/bp.ts";
 import { BP_SCALE, div, mulBp } from "../domain/math.ts";
 import type { CharacterId } from "../domain/ids.ts";
 import { MEMORIES_MAX } from "../domain/constants.ts";
-import { isLasting, type FactCopy } from "../memory/copy.ts";
+import { fadeFactDetails, isLasting, type FactCopy } from "../memory/copy.ts";
 import { TRAIT_IDS } from "../presets/traits.ts";
 import { crystallize } from "../personality/crystallization.ts";
 import { rememberCharacter, type CampaignCharacter } from "./character.ts";
@@ -21,6 +21,7 @@ const LONGING_PER_DAY = 500;
 const JUSTICE_DECAY = 1000;
 const MEMORY_DECAY = 100;
 const MEMORY_APTITUDE_DIVISOR = 200;
+const DETAILS_FIDELITY_MIN = 3000;
 const TENDENCY_DECAY = 1000;
 
 /** Repeats integer decay exactly; after a zero delta further days preserve the value. */
@@ -63,7 +64,11 @@ function survivingMemories(character: CharacterState, days: number): FactCopy[] 
     .sort((a, b) => b.importance - a.importance || b.fact - a.fact)
     .slice(0, MEMORIES_MAX)
     .sort((a, b) => a.fact - b.fact)
-    .map((copy) => ({ ...copy, fidelity: toBp(fade(copy.fidelity, rate, days)) }));
+    .map((copy) => {
+      const fidelity = toBp(fade(copy.fidelity, rate, days));
+      const surviving = days > 0 && fidelity < DETAILS_FIDELITY_MIN ? fadeFactDetails(copy) : copy;
+      return { ...surviving, fidelity };
+    });
 }
 
 /** Crystallizes first, then applies the interval to the persistent parts of a character. */

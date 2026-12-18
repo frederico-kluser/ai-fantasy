@@ -226,18 +226,12 @@ ou quando é um segredo de Y (`SECRET` em que Y é autor ou ofensor).
     é o próprio autor ou alguém por quem ele tem afeto ≥ 6000, a versão falsa nega; senão, culpa
     o presente por quem o autor tem maior ressentimento (≥ 3000; sem ninguém assim, não há
     variante). Negar uma acusação verdadeira (`REFUSE`) é sempre mentira e nega.
-  - **Detecção** (stream `perception`): quem tem cópia própria do fato com fidelidade ≥ 5000 e
-    verdadeira detecta com chance `clamp(4000 + perceptiveness / 2 − eloquence(autor) / 4, 0,
-    9500)`; quem não detecta, ou tem cópia falsa, fica com a própria cópia.
-  - **Crença:** quem não tem cópia do fato acredita com chance
-    `clamp((trust + perceivedSincerity)(ouvinte→autor) / 2, 500, 9500)`. Quem acredita recebe a
-    cópia `TOLD` da versão falsa; quem não acredita faz `perceivedSincerity` −1500.
-  - **Mentira sem fato** (desculpa ou promessa falsa): é descoberta quando um ouvinte `DIRECT`
-    interpreta um sinal `lying` do autor durante os ticks do ato; fora disso, interpretar
-    `lying` só reduz a sinceridade percebida (simulação §7).
-  - **Mentira descoberta:** `trust` −1500 (o teto por ato), `resentment` +1000,
-    `perceivedSincerity` −3000, `predictability` +2000, e a cópia do fato da mentira ganha +3000
-    de importância.
+  - **Crença:** o ouvinte `DIRECT` do `TELL` pondera a versão enunciada junto das próprias
+    evidências. Uma testemunha conserva a sua cópia. O relato pode criar dúvida, apoiar uma
+    versão ou substituir a contribuição anterior da mesma fonte.
+    [ADR 0028](<adr/0028-private-claim-revision.md>).
+  - **Sinais:** interpretar `lying` ajusta a sinceridade percebida pela regra de sinais.
+    A marca privada `isFalse` informa os efeitos do próprio autor e a versão que ele enuncia.
 - **Objeto** de um NPC: em `REQUEST`, cada objeto cuja "vontade de quem recebe" está entre as
   duas vontades de maior `mulBp(effectiveWeight, deficit)` do autor (nas dirigidas, o déficit
   dirigido ao alvo do candidato); em `OFFER`, cada objeto cuja "vontade de quem dá" é dominante no
@@ -427,13 +421,9 @@ Fixados na SOC-03 (`packages/engine/src/acts/appraisal*.ts`, `deltas.ts`, `lies.
   valência que ele leu ≥ 1; nunca abaixo de 0. É um delta de emoção do ato (conta na importância).
 - **Percepção** (simulação §9, item 4) muda só pelos números de lá; ignorar uma obrigação aplica
   só a linha de `STAY_SILENT` devido (intensidade 5000, sem tom e sem mudar a percepção).
-- **Mentiras:** a detecção (`LIE_DETECT`, stream `perception`) e a crença (`LIE_BELIEF`, stream
-  `resolution`) sorteiam por ouvinte `DIRECT`, em ordem de id, com ele como alvo; a cópia própria
-  "verdadeira" é a sem versão falsa, de qualquer perspectiva. O limite `0..9500` da detecção nunca
-  age (aptidões em `0..10000` dão `1500..9000`). Numa negação mentirosa (`REFUSE`), quem acredita
-  não ganha cópia (só o `TELL` dá cópia `TOLD`); quem duvida perde sinceridade. "A cópia do fato da
-  mentira", que ganha +3000 de importância, é a cópia do fato do próprio ato mentiroso, com ou sem
-  fato contado.
+- **Relatos e negações:** os efeitos imediatos no ouvinte seguem a versão enunciada e o
+  que foi percebido. A gravação de um `TELL` registra a evidência por ouvinte.
+  Uma resposta `REFUSE` encerra a obrigação breve pelas regras da seção 8.
 - **Importância** (simulação §12): para o autor e para cada um que percebeu o ato, com os deltas
   dele no ato (os de laço contam em dobro) e +3000 para quem está no fato (autor, alvos que ouviram
   e a pessoa do tópico).

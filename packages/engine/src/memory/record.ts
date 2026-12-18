@@ -10,13 +10,22 @@
  * and a copy has the neutral importance of {@link neutralImportance}: 3000 for
  * whoever is in the fact (author, target or topic), 0 for the others.
  */
+import { toldOffenders } from "../acts/appraisal-context.ts";
 import type { ActLabel, ActTargets, OutcomeBand } from "../acts/label.ts";
-import type { ActPerspective, Perceived } from "../acts/perspectives.ts";
+import type { Perceived } from "../acts/perspectives.ts";
 import type { CharacterState } from "../character/state.ts";
 import type { Bp } from "../domain/bp.ts";
 import type { CharacterId, FactId } from "../domain/ids.ts";
-import { createCopy, factImportance, hasFactDetails, retell, type FactCopy } from "./copy.ts";
+import {
+  createCopy,
+  factImportance,
+  hasFactDetails,
+  isLasting,
+  retell,
+  type FactCopy,
+} from "./copy.ts";
 import type { ActFact, Fact } from "./fact.ts";
+import { receiveReport, type Report } from "./report.ts";
 
 /** An act to record. */
 export interface RecordInput {
@@ -121,27 +130,12 @@ function copyOf(memories: readonly FactCopy[], fact: FactId): FactCopy | undefin
 
 /** The fact a `TELL` is about, with the teller's copy, or `null` when it tells no fact. */
 interface Telling {
-  readonly fact: Fact;
-  readonly teller: CharacterId;
-  readonly tellerCopy: FactCopy;
-  /** Who believed the lie and its false offenders, or `null` when belief is not decided. */
-  readonly lie: {
-    readonly believers: readonly CharacterId[];
-    readonly offenders: CharacterId[];
-  } | null;
+  readonly report: Report;
+  /** Optional appraisal supplied by a legacy caller. */
+  readonly believers?: readonly CharacterId[];
 }
 
-/** The lie part of a telling: only for a `TELL` with `isFalse` whose believers were decided. */
-function lieOf(input: RecordInput): Telling["lie"] {
-  const believers = input.appraisal?.believers;
-  if (!input.label.isFalse || believers === undefined) {
-    return null;
-  }
-  const { blamed } = input.label;
-  return { believers, offenders: blamed === undefined ? [] : [blamed] };
-}
-
-function tellingOf(input: RecordInput, author: CharacterState): Telling | null {
+function tellingOf(input: RecordInput, author: CharacterState, heardAt: FactId): Telling | null {
   const { label } = input;
   const { topic } = label;
   if (label.act !== "TELL" || !("fact" in topic)) {
@@ -152,26 +146,16 @@ function tellingOf(input: RecordInput, author: CharacterState): Telling | null {
   if (fact === undefined || tellerCopy === undefined || !hasFactDetails(tellerCopy)) {
     throw new RangeError("a TELL of a fact needs the fact and the teller's copy: validate first");
   }
-  return { fact, teller: author.id, tellerCopy, lie: lieOf(input) };
-}
-
-/**
- * The `TOLD` copy of a hearer without one (simulation-model §12): fidelity
- * `mulBp(teller's current fidelity, 8000)`, measured before the teller's copy
- * is refreshed, and the teller's version, false or true.
- */
-function toldCopy(telling: Telling, hearer: CharacterId): FactCopy[] {
-  const { tellerCopy, lie } = telling;
-  if (lie !== null && !lie.believers.includes(hearer)) {
-    return [];
-  }
-  const copy = createCopy(
-    tellerCopy.fact,
-    { perspective: "TOLD", tellerFidelity: tellerCopy.fidelity, reportedBy: telling.teller },
-    neutralImportance(involvedIn(telling.fact, hearer, [])),
-    lie === null ? tellerCopy.falseOffenders : lie.offenders,
-  );
-  return [copy];
+  const believers = label.isFalse ? input.appraisal?.believers : undefined;
+  const report = {
+    episode: fact,
+    speaker: author.id,
+    source: tellerCopy,
+    heardAt,
+    offenders: toldOffenders(label, fact, tellerCopy),
+    topic: topic.type,
+  };
+  return believers === undefined ? { report } : { report, believers };
 }
 
 /** The importance of the new fact for `id`: the appraisal's, or the neutral one. */
@@ -192,7 +176,7 @@ function recorderFor(input: RecordInput, fact: ActFact, telling: Telling | null)
       return [...character.memories];
     }
     const own = createCopy(fact.id, { perspective }, importanceFor(input, fact, character.id));
-    const told = telling === null ? [] : toldOrRefreshed(character, telling, isAuthor, perspective);
+    const told = telling === null ? [] : toldOrRefreshed(character, telling, own, isAuthor);
     return [...told, own].reduce(withCopy, [...character.memories]);
   };
 }
@@ -200,14 +184,25 @@ function recorderFor(input: RecordInput, fact: ActFact, telling: Telling | null)
 function toldOrRefreshed(
   character: CharacterState,
   telling: Telling,
+  own: FactCopy,
   isAuthor: boolean,
-  perspective: ActPerspective,
 ): FactCopy[] {
   if (isAuthor) {
-    return [retell(telling.tellerCopy)];
+    return [retell(telling.report.source)];
   }
-  const known = hasFactDetails(copyOf(character.memories, telling.tellerCopy.fact));
-  return perspective === "DIRECT" && !known ? toldCopy(telling, character.id) : [];
+  if (own.perspective !== "DIRECT" || telling.believers?.includes(character.id) === false)
+    return [];
+  const { report } = telling;
+  return [
+    receiveReport(
+      report,
+      character,
+      copyOf(character.memories, report.episode.id),
+      isLasting(own)
+        ? own.importance
+        : neutralImportance(involvedIn(report.episode, character.id, [])),
+    ),
+  ];
 }
 
 /**
@@ -232,7 +227,7 @@ export function recordAct(input: RecordInput): Recorded {
     secret: false,
   };
   const author = input.characters.find((character) => character.id === input.author);
-  const telling = author === undefined ? null : tellingOf(input, author);
+  const telling = author === undefined ? null : tellingOf(input, author, fact.id);
   const record = recorderFor(input, fact, telling);
   return {
     fact,

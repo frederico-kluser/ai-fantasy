@@ -1000,13 +1000,10 @@ Em cada **ponto de decisão** (fim de um ato ou de um tick de silêncio), na ord
   registram a ocorrência e os participantes percebidos. O tópico e os ofensores ficam
   indisponíveis para o personagem. Acusações e relatos exigem uma cópia `DIRECT` ou `TOLD`.
 - **`TOLD`:** quando um `TELL` tem como tópico um fato (`EVENT`, `SECRET` ou `RUMOR`), cada
-  ouvinte `DIRECT` sem uma cópia detalhada pode receber os detalhes transmitidos em uma cópia
-  `TOLD`. Ela conserva o id do episódio como raiz técnica e guarda apenas o informante imediato
-  em `reportedBy`. Uma testemunha direta conserva sua própria cópia ao ouvir o relato de volta.
-  Se o `TELL` for mentira e
-  o ouvinte acreditar, a cópia guarda a **versão falsa**: o mesmo fato com outro ofensor
-  (ninguém, ou a pessoa culpada pela mentira; [atos de conversa](<dialogue-acts.md>), seção 5),
-  marcada no estado e invisível para o personagem. Recontada, a falsidade se espalha.
+  ouvinte `DIRECT` recebe a versão comunicada. A cópia guarda o id do episódio e o informante
+  imediato em `reportedBy`. Uma testemunha direta que ainda guarda os detalhes conserva a
+  própria cópia. O ouvinte guarda até duas versões e só pode usar os detalhes de uma versão
+  aceita. Relatos novos podem reabrir a dúvida. [ADR 0028](<adr/0028-private-claim-revision.md>).
 - **Importância** de um fato para um personagem:
 
   ```text
@@ -1018,6 +1015,8 @@ Em cada **ponto de decisão** (fim de um ato ou de um tick de silêncio), na ord
   Cópias com importância ≥ 6000 (`MEMORY_IMPORTANCE`) são **memórias marcantes**: só elas
   persistem entre fatias, até 50 por personagem (`MEMORIES_MAX`; sai a de menor importância,
   empate pelo fato mais antigo).
+- Após um intervalo positivo, fidelidade inferior a 3000 conserva apenas a impressão.
+  A perda de detalhes elimina a lista de ofensores disponível e as evidências desta cópia.
 - Contar de novo um fato devolve a cópia de quem conta à maior fidelidade que ela já teve.
 - **Modelo de dados.** Os ids de fato são inteiros em sequência (0, 1, 2…), na ordem de criação:
   maior id, fato mais recente. Um fato de ato guarda id, tick, autor, o rótulo do ato inteiro
@@ -1033,11 +1032,9 @@ Em cada **ponto de decisão** (fim de um ato ou de um tick de silêncio), na ord
   5.4): o fato ganha o próximo id e guarda o rótulo real (o tom real, não o lido). O autor guarda
   uma cópia `DIRECT`; cada um que percebeu o ato, uma cópia com a sua perspectiva. Num `TELL`
   sobre um fato, a cópia `TOLD` usa a fidelidade **atual** da cópia de quem conta (antes de ela
-  voltar ao pico por contar de novo) e leva a versão de quem conta, falsa ou não. Num `TELL` com
-  `isFalse`, a avaliação (`appraiseAct`, seção 9) decide quem acreditou: só esses recebem a cópia
-  `TOLD`, com a versão falsa (`blamed` como ofensor, ou ninguém). A avaliação passa também os
-  ofensores do fato, a importância de cada cópia e a faixa de uma resposta a pedido. Sem ela
-  (gravação avulsa), um `TELL` com `isFalse` dá a cada ouvinte sem cópia a versão de quem conta, o
+  voltar ao pico por contar de novo) e registra a versão comunicada junto das evidências
+  privadas do ouvinte. A avaliação passa os ofensores do fato, a importância de cada cópia
+  e a faixa de uma resposta a pedido. Sem ela, em gravação avulsa, o
   fato não tem ofensores nem faixa, e a importância de cada cópia é a sem deltas: 3000 para quem
   está no fato (o autor, um alvo — no `GROUP`, quem ouviu `DIRECT` — ou a pessoa do tópico; num
   fato de história, A e B) e 0 para os demais. Um fato de ato nunca é segredo.
