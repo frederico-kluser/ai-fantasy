@@ -35,8 +35,9 @@ O contrato fixa cinco coisas verificáveis:
 orçamentos de máquina, os formatos de arquivo, os esquemas definitivos nem a calibração dos
 parâmetros da vila. Onde um número é hipótese de um ensaio, ele aparece como referência, não
 como resultado. A especificação de medição fica em
-[village-performance](<../engineering/village-performance.md>) (BASE-03); os controles
-históricos, em BASE-04.
+[village-performance](<../engineering/village-performance.md>) (BASE-03); as hipóteses e os
+controles históricos, em [validação histórica](<../engineering/historical-validation.md>)
+(BASE-04).
 
 ### 1.2 O que fica fora e o que se preserva
 
