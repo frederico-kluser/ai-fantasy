@@ -1,0 +1,202 @@
+{
+  "oracle": "reconstruction-oracle-v1",
+  "task": "RET-00",
+  "date": "2026-12-18",
+  "source": "R14 (AI-Fantasy-Pesquisa.md) and ROADMAP E3",
+  "domain": {
+    "vale": ["A", "B", "C", "D"],
+    "porto": ["E"],
+    "asset": "F7",
+    "unionWeights": {
+      "AB": 4,
+      "AC": 3,
+      "AD": 1
+    },
+    "deathWeights": {
+      "C": 1,
+      "D": 3
+    },
+    "rawTotal": 32,
+    "birth": "N in year 2",
+    "absence": "B leaves Vale in year 3 and returns in year 6; absent in year 5",
+    "separationYear": 5
+  },
+  "free": {
+    "alternatives": [
+      {
+        "label": "BC",
+        "union": "AB",
+        "death": "C",
+        "unionWeight": 4,
+        "deathWeight": 1,
+        "weight": 4,
+        "valid": false,
+        "reasons": ["B absent from Vale in year 5; separation requires both present in Vale"]
+      },
+      {
+        "label": "BD",
+        "union": "AB",
+        "death": "D",
+        "unionWeight": 4,
+        "deathWeight": 3,
+        "weight": 12,
+        "valid": false,
+        "reasons": ["B absent from Vale in year 5; separation requires both present in Vale"]
+      },
+      {
+        "label": "CC",
+        "union": "AC",
+        "death": "C",
+        "unionWeight": 3,
+        "deathWeight": 1,
+        "weight": 3,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "label": "CD",
+        "union": "AC",
+        "death": "D",
+        "unionWeight": 3,
+        "deathWeight": 3,
+        "weight": 9,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "label": "DC",
+        "union": "AD",
+        "death": "C",
+        "unionWeight": 1,
+        "deathWeight": 1,
+        "weight": 1,
+        "valid": true,
+        "reasons": []
+      },
+      {
+        "label": "DD",
+        "union": "AD",
+        "death": "D",
+        "unionWeight": 1,
+        "deathWeight": 3,
+        "weight": 3,
+        "valid": true,
+        "reasons": []
+      }
+    ],
+    "support": ["CC", "CD", "DC", "DD"],
+    "supportCount": 4,
+    "validWeight": 16,
+    "rawTotal": 32,
+    "rawMasses": {
+      "CC": "3/32",
+      "CD": "9/32",
+      "DC": "1/32",
+      "DD": "3/32"
+    },
+    "conditionedMasses": {
+      "CC": "3/16",
+      "CD": "9/16",
+      "DC": "1/16",
+      "DD": "3/16"
+    },
+    "populationValeByYear": [4, 4, 5, 4, 4, 4, 5, 5, 4, 4, 4],
+    "finalVale": 4,
+    "finalBoth": 5
+  },
+  "scenarios": {
+    "free": {
+      "support": ["CC", "CD", "DC", "DD"],
+      "supportCount": 4,
+      "validWeight": 16,
+      "rawTotal": 32,
+      "rawMasses": {
+        "CC": "3/32",
+        "CD": "9/32",
+        "DC": "1/32",
+        "DD": "3/32"
+      },
+      "conditionedMasses": {
+        "CC": "3/16",
+        "CD": "9/16",
+        "DC": "1/16",
+        "DD": "3/16"
+      }
+    },
+    "unionACDeathD": {
+      "support": ["CD"],
+      "supportCount": 1,
+      "validWeight": 9,
+      "rawTotal": 32,
+      "rawMasses": {
+        "CD": "9/32"
+      },
+      "conditionedMasses": {
+        "CD": "1"
+      }
+    },
+    "unionABFixed": {
+      "support": [],
+      "supportCount": 0,
+      "rawTotal": 32,
+      "provedImpossible": true,
+      "minimalCore": [
+        "union-certificate:AB",
+        "unique-union-year1",
+        "separation-year5",
+        "separation-requires-both-present-in-Vale",
+        "B-absent-from-Vale-year5"
+      ],
+      "minimal": true,
+      "removals": [
+        {
+          "removed": "union-certificate:AB",
+          "satisfiable": true
+        },
+        {
+          "removed": "unique-union-year1",
+          "satisfiable": true
+        },
+        {
+          "removed": "separation-year5",
+          "satisfiable": true
+        },
+        {
+          "removed": "separation-requires-both-present-in-Vale",
+          "satisfiable": true
+        },
+        {
+          "removed": "B-absent-from-Vale-year5",
+          "satisfiable": true
+        }
+      ]
+    }
+  },
+  "policies": {
+    "target": {
+      "CC": "3/16",
+      "CD": "9/16",
+      "DC": "1/16",
+      "DD": "3/16"
+    },
+    "uniform": {
+      "masses": {
+        "CC": "1/4",
+        "CD": "1/4",
+        "DC": "1/4",
+        "DD": "1/4"
+      },
+      "totalVariation": "5/16"
+    },
+    "alwaysModal": {
+      "masses": {
+        "CC": "0",
+        "CD": "1",
+        "DC": "0",
+        "DD": "0"
+      },
+      "totalVariation": "7/16"
+    },
+    "sampleCollision": "25/64"
+  }
+}

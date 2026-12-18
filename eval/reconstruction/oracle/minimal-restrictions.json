@@ -1,0 +1,101 @@
+{
+  "oracle": "reconstruction-oracle-v1",
+  "task": "RET-00",
+  "date": "2026-12-18",
+  "restrictions": [
+    {
+      "case": "decade union A-B fixed with separation in Vale in year 5",
+      "satisfiable": false,
+      "core": [
+        "union-certificate:AB",
+        "unique-union-year1",
+        "separation-year5",
+        "separation-requires-both-present-in-Vale",
+        "B-absent-from-Vale-year5"
+      ],
+      "minimal": true,
+      "removals": [
+        {
+          "removed": "union-certificate:AB",
+          "satisfiable": true
+        },
+        {
+          "removed": "unique-union-year1",
+          "satisfiable": true
+        },
+        {
+          "removed": "separation-year5",
+          "satisfiable": true
+        },
+        {
+          "removed": "separation-requires-both-present-in-Vale",
+          "satisfiable": true
+        },
+        {
+          "removed": "B-absent-from-Vale-year5",
+          "satisfiable": true
+        }
+      ]
+    },
+    {
+      "case": "join windows with F7 ending with C and starting with D",
+      "satisfiable": false,
+      "core": ["window-1-end:F7=C", "window-2-start:F7=D", "single-holder-at-instant"],
+      "minimal": true,
+      "removals": [
+        {
+          "removed": "window-1-end:F7=C",
+          "satisfiable": true
+        },
+        {
+          "removed": "window-2-start:F7=D",
+          "satisfiable": true
+        },
+        {
+          "removed": "single-holder-at-instant",
+          "satisfiable": true
+        }
+      ]
+    },
+    {
+      "case": "30-day bridge with twenty care days and at least eight workdays through day 20",
+      "satisfiable": false,
+      "margins": {
+        "careTotal": 20,
+        "minWorkThroughDay20": 8
+      },
+      "core": ["care-total:20", "min-work-through-day-20:8"],
+      "minimal": true,
+      "removals": [
+        {
+          "removed": "care-total:20",
+          "satisfiable": true
+        },
+        {
+          "removed": "min-work-through-day-20:8",
+          "satisfiable": true
+        }
+      ]
+    }
+  ],
+  "contractErrorsNotAnchorConflicts": [
+    {
+      "case": "second sale of F7 by E without reacquisition",
+      "outcome": {
+        "kind": "contract-error",
+        "published": false,
+        "code": "ASSET_NOT_HELD",
+        "detail": "E não possui F7 no ano 9: houve uma única transferência a B no ano 4, sem reaquisição"
+      }
+    },
+    {
+      "case": "r/n rule used with non-permutable days",
+      "outcome": {
+        "kind": "contract-error",
+        "published": false,
+        "code": "NON_PERMUTABLE_DAYS",
+        "detail": "r/n exige dias permutáveis; a decisão de hoje altera a distribuição de amanhã"
+      }
+    }
+  ]
+}

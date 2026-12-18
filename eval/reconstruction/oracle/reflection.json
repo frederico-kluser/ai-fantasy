@@ -1,0 +1,430 @@
+{
+  "oracle": "reconstruction-oracle-v1",
+  "task": "RET-00",
+  "date": "2026-12-18",
+  "model": {
+    "opportunityProbability": "1/2",
+    "conditionalRule": "r/n only while the remaining days are interchangeable",
+    "totalPaths": 1022,
+    "pathsSha256": "4f496b9314112089cf8e6d6cbc5130436288522a44f9d361bc4ea933352a5502",
+    "perDay": [
+      {
+        "days": 1,
+        "paths": 2
+      },
+      {
+        "days": 2,
+        "paths": 4
+      },
+      {
+        "days": 3,
+        "paths": 8
+      },
+      {
+        "days": 4,
+        "paths": 16
+      },
+      {
+        "days": 5,
+        "paths": 32
+      },
+      {
+        "days": 6,
+        "paths": 64
+      },
+      {
+        "days": 7,
+        "paths": 128
+      },
+      {
+        "days": 8,
+        "paths": 256
+      },
+      {
+        "days": 9,
+        "paths": 512
+      }
+    ],
+    "classCount": 54,
+    "classes": [
+      {
+        "days": 1,
+        "required": 0,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 1,
+        "required": 1,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 2,
+        "required": 0,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 2,
+        "required": 1,
+        "paths": 2,
+        "pathProbability": "1/2"
+      },
+      {
+        "days": 2,
+        "required": 2,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 3,
+        "required": 0,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 3,
+        "required": 1,
+        "paths": 3,
+        "pathProbability": "1/3"
+      },
+      {
+        "days": 3,
+        "required": 2,
+        "paths": 3,
+        "pathProbability": "1/3"
+      },
+      {
+        "days": 3,
+        "required": 3,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 4,
+        "required": 0,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 4,
+        "required": 1,
+        "paths": 4,
+        "pathProbability": "1/4"
+      },
+      {
+        "days": 4,
+        "required": 2,
+        "paths": 6,
+        "pathProbability": "1/6"
+      },
+      {
+        "days": 4,
+        "required": 3,
+        "paths": 4,
+        "pathProbability": "1/4"
+      },
+      {
+        "days": 4,
+        "required": 4,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 5,
+        "required": 0,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 5,
+        "required": 1,
+        "paths": 5,
+        "pathProbability": "1/5"
+      },
+      {
+        "days": 5,
+        "required": 2,
+        "paths": 10,
+        "pathProbability": "1/10"
+      },
+      {
+        "days": 5,
+        "required": 3,
+        "paths": 10,
+        "pathProbability": "1/10"
+      },
+      {
+        "days": 5,
+        "required": 4,
+        "paths": 5,
+        "pathProbability": "1/5"
+      },
+      {
+        "days": 5,
+        "required": 5,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 6,
+        "required": 0,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 6,
+        "required": 1,
+        "paths": 6,
+        "pathProbability": "1/6"
+      },
+      {
+        "days": 6,
+        "required": 2,
+        "paths": 15,
+        "pathProbability": "1/15"
+      },
+      {
+        "days": 6,
+        "required": 3,
+        "paths": 20,
+        "pathProbability": "1/20"
+      },
+      {
+        "days": 6,
+        "required": 4,
+        "paths": 15,
+        "pathProbability": "1/15"
+      },
+      {
+        "days": 6,
+        "required": 5,
+        "paths": 6,
+        "pathProbability": "1/6"
+      },
+      {
+        "days": 6,
+        "required": 6,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 7,
+        "required": 0,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 7,
+        "required": 1,
+        "paths": 7,
+        "pathProbability": "1/7"
+      },
+      {
+        "days": 7,
+        "required": 2,
+        "paths": 21,
+        "pathProbability": "1/21"
+      },
+      {
+        "days": 7,
+        "required": 3,
+        "paths": 35,
+        "pathProbability": "1/35"
+      },
+      {
+        "days": 7,
+        "required": 4,
+        "paths": 35,
+        "pathProbability": "1/35"
+      },
+      {
+        "days": 7,
+        "required": 5,
+        "paths": 21,
+        "pathProbability": "1/21"
+      },
+      {
+        "days": 7,
+        "required": 6,
+        "paths": 7,
+        "pathProbability": "1/7"
+      },
+      {
+        "days": 7,
+        "required": 7,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 8,
+        "required": 0,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 8,
+        "required": 1,
+        "paths": 8,
+        "pathProbability": "1/8"
+      },
+      {
+        "days": 8,
+        "required": 2,
+        "paths": 28,
+        "pathProbability": "1/28"
+      },
+      {
+        "days": 8,
+        "required": 3,
+        "paths": 56,
+        "pathProbability": "1/56"
+      },
+      {
+        "days": 8,
+        "required": 4,
+        "paths": 70,
+        "pathProbability": "1/70"
+      },
+      {
+        "days": 8,
+        "required": 5,
+        "paths": 56,
+        "pathProbability": "1/56"
+      },
+      {
+        "days": 8,
+        "required": 6,
+        "paths": 28,
+        "pathProbability": "1/28"
+      },
+      {
+        "days": 8,
+        "required": 7,
+        "paths": 8,
+        "pathProbability": "1/8"
+      },
+      {
+        "days": 8,
+        "required": 8,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 9,
+        "required": 0,
+        "paths": 1,
+        "pathProbability": "1"
+      },
+      {
+        "days": 9,
+        "required": 1,
+        "paths": 9,
+        "pathProbability": "1/9"
+      },
+      {
+        "days": 9,
+        "required": 2,
+        "paths": 36,
+        "pathProbability": "1/36"
+      },
+      {
+        "days": 9,
+        "required": 3,
+        "paths": 84,
+        "pathProbability": "1/84"
+      },
+      {
+        "days": 9,
+        "required": 4,
+        "paths": 126,
+        "pathProbability": "1/126"
+      },
+      {
+        "days": 9,
+        "required": 5,
+        "paths": 126,
+        "pathProbability": "1/126"
+      },
+      {
+        "days": 9,
+        "required": 6,
+        "paths": 84,
+        "pathProbability": "1/84"
+      },
+      {
+        "days": 9,
+        "required": 7,
+        "paths": 36,
+        "pathProbability": "1/36"
+      },
+      {
+        "days": 9,
+        "required": 8,
+        "paths": 9,
+        "pathProbability": "1/9"
+      },
+      {
+        "days": 9,
+        "required": 9,
+        "paths": 1,
+        "pathProbability": "1"
+      }
+    ],
+    "allPathsInverseBinomial": true,
+    "allClassSumsOne": true
+  },
+  "target": {
+    "days": 3650,
+    "required": 1825,
+    "binomialDigits": 1097,
+    "binomial": "75901097661285459447199430383720584250136823319597487601742660599668548806781959863022675298047681226739734554799012929531383864641929359303888046734837753162182020157574912240842604286559096062836003653933590818566035423511316413285981574808153028931210859141336259923767327427978851004595256891963969379118610808809266828387079012978286394582086277687670946042956550280100881396453436680271879481941271943648738614532705775825689576297567007062206312366846201578289083514161695935941051762504938898617598613976743275144098877735089999709276174817832105443785763902876177107130537558336757442520031202394833181149446240136284134691465428970971073439852941770447128241421403070623512243663265366835349969954866766957465877750228586274638170614324893055928775411636601058707632834138034766634591716117476583693641461596953545169750158687137888878423019913648584924088193046964168101000407659535622142295186169528371405046263188076781989820752318463768744135651969644131881971070399808234746465520944340382560181037595123734104018369183067568674222345273856834738823613164817419585045769621473828000",
+    "directRejection": "2371909301915170607724982199491268257816775728737421487554458143739642150211936245719458603063990038335616704837469154047855745770060292478246501460463679786318188129924216007526331383954971751963625114185424713080188606984728637915186924212754782154100339348166758122617728982124339093893601777873874043097456587775289588387096219155571449830690196177739717063842392196253152543639169896258496233810664748239023081704147055494552799259298968970693947261463943799321533859817552997998157867578279340581799956686773227348253089929221562490914880463057253295118305121964880534597829298698023670078750975074838536910920195004258879209108294655342846044995404430326472757544418845956984757614477042713604686561089586467420808679694643321082442831697652907997774231613643783084613526066813586457330991128671143240426295674904798286554692458973059027450719372301518278877756032717630253156262739360488191946724567797761606407695724627399437181898509951992773254239124051379121311595949994007335827047529510636955005657424847616690750574036970861521069448289808026085588237911400544362032680300671057125/179611522904425851069353743000270388901845088543345792963990463859920307658626266183427798054547563078033306988835358891590857217262747367835329396984309513513031495221402451621655309838912118334843403645106062462821874155817303457137963492456707350851168308764154941109168698122118912369459502787555624362170318394983388486097550489545968368097768612595174956668237477850694368434450523983311428360913171917958333189131867786801851022131789012453225948358572868652856079431933778834914907211106587786926865214810834047132886010261142390980528392246182881096770992438847729133941715713118194797465206462673880485027955042593049730501595549442946581879626812594381868018531736028173976995368542459443789238110556500068922761984870532832346714836541179834451194593651101604018429690843065729925259328841618965535171116392687685920913974020841041347833487146166850641099006207099366417033507647297008818319983790198175103193126060739628315019600620215303683847947425993268495638159373461050712926427951543532021140153677805256076615689240813341914941560179247133940457623579615327222013197073967480832",
+    "directRejectionDecimal": "0.013206",
+    "modes": [
+      {
+        "mode": "seeded",
+        "days": 3650,
+        "required": 1825,
+        "totalReflections": 1825,
+        "remaining": 0,
+        "supportGuardOk": true,
+        "lastDecisionInSupport": true,
+        "lastDecision": "failure",
+        "forcedDecisions": 4,
+        "seed": "0x9e3779b97f4a7c15"
+      },
+      {
+        "mode": "zero",
+        "days": 3650,
+        "required": 1825,
+        "totalReflections": 1825,
+        "remaining": 0,
+        "supportGuardOk": true,
+        "lastDecisionInSupport": true,
+        "lastDecision": "failure",
+        "forcedDecisions": 1825,
+        "seed": "deterministic-zero"
+      },
+      {
+        "mode": "max",
+        "days": 3650,
+        "required": 1825,
+        "totalReflections": 1825,
+        "remaining": 0,
+        "supportGuardOk": true,
+        "lastDecisionInSupport": true,
+        "lastDecision": "success",
+        "forcedDecisions": 1825,
+        "seed": "deterministic-max"
+      }
+    ]
+  },
+  "nonPermutableRefusal": {
+    "kind": "contract-error",
+    "published": false,
+    "code": "NON_PERMUTABLE_DAYS",
+    "detail": "r/n exige dias permutáveis; a decisão de hoje altera a distribuição de amanhã"
+  }
+}
