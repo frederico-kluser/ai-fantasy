@@ -16,7 +16,7 @@ e o planejamento do AI Fantasy. O [README raiz](<../README.md>) apresenta o proj
 | vai executar uma tarefa | [ROADMAP](<../ROADMAP.md>) → [guia dos agentes](<planning/prompts/README.md>) |
 | quer entender a vila e a evolução até o mundo | [Caderno das 20 decisões](<planning/village-vision.md>) · [ADR 0033](<architecture/adr/0033-village-and-world.md>) |
 | quer entender como a pesquisa mudou o plano | [Síntese](<planning/research-findings.md>) · [Relatório integral](<studies/AI-Fantasy-Pesquisa.md>) · [Ensaios recebidos](<studies/AI-Fantasy-Ensaios.zip>) |
-| vai conferir as referências e os controles | [Prompt de pesquisa](<planning/deep-research.md>) · [PES-01](<planning/prompts/PES-01.md>) · [RET-00](<planning/prompts/RET-00.md>) |
+| vai conferir as referências e os controles | [Revisão independente](<planning/research-audit-2026-12-18.md>) · [Prompt de pesquisa](<planning/deep-research.md>) · [PES-01](<planning/prompts/PES-01.md>) · [RET-00](<planning/prompts/RET-00.md>) |
 | vai validar o produto | [avaliação](<engineering/evaluation.md>) |
 | quer saber por quê | [decisões](<planning/decisions.md>) → [ADRs](<architecture/adr/README.md>) |
 | vai revisar um PR | [checklist de revisão](<engineering/development-rules.md#14-checklist-rápido-de-revisão>) |
@@ -44,6 +44,10 @@ docs/
 │   └── evaluation.md             ← métricas e rodada de validação
 ├── planning/
 │   ├── decisions.md              ← decisões do maintainer (D-09 em diante)
+│   ├── deep-research.md          ← pedido de pesquisa e dependências do plano
+│   ├── research-findings.md      ← síntese da pesquisa incorporada
+│   ├── research-audit-2026-12-18.md ← conferência de fontes da PES-01
+│   ├── village-vision.md         ← as 20 decisões da vila
 │   └── prompts/                  ← guia dos agentes e um prompt por tarefa
 └── studies/                      ← pesquisas que alimentaram a mudança (histórico)
 ```
