@@ -1,9 +1,8 @@
 # Decisões do maintainer
 
-> Registro das decisões de produto e de direção do AI Fantasy. As decisões vigentes (D-09 em
-> diante) foram tomadas por @frederico-kluser em 2026-11-09: primeiro num formulário de 46
-> itens, depois numa conversa no terminal, uma pergunta por vez. Decisões estruturais também
-> têm ADR. O produto que resulta delas está em [`docs/product.md`](<../product.md>).
+> Registro das decisões do maintainer a partir de 09/11/2026. A direção da vila foi definida
+> em 18/12/2026. Decisões estruturais também têm ADR. O produto que resulta delas está em
+> [`docs/product.md`](<../product.md>).
 
 ## Como ler
 
@@ -43,6 +42,17 @@
 | D-33 | **Retomada da segunda rodada em 2026-12-17.** O maintainer delegou as decisões operacionais e pediu subagentes, conclusão do ROADMAP e revisão das worktrees existentes. As tarefas seguem D-30 e D-32. Os PRs dependentes foram publicados depois dos squashes de suas dependências. | pedido do maintainer em 2026-12-17 | `ROADMAP.md`, `planning/build-log.md` §8 |
 | D-34 | **Calibrar e repetir a EVAL-03.** O Flash com fala breve e o limiar de gasto observado de US$ 0,0089 atingiu p95 de 3,846 s e custo máximo de US$ 0,009257 ante a meta de US$ 0,01. Uma de 12 leituras seguiu sem correção. O Pro segue como padrão, e o Flash será usado na próxima avaliação. Faltam as notas do maintainer e o teste cego depois das metas. O motor mediu média de 8,47 a 9,02 ms e a PERF-01 segue condicional. | rodada técnica de 2026-12-17 | [Relatório](<../evaluation/2026-12-17.md>) |
 | D-35 | **Gemini Decision 2 no SOM e DeepSeek V4.1 Flash 1214 na encenação.** A configuração usa `google/gemini-decision-2` pela Decisions API v1 e `deepseek/deepseek-v4.1-flash-1214` pela Chat Completions API. A nova avaliação roda sem limiar de interrupção por gasto e mede o custo real das fatias. Esta escolha atualiza os modelos de D-19, D-32 e D-34. | pedido do maintainer em 2026-12-17 | [Integração](<../architecture/ai-integration.md#3-modelos-e-configuração>), [relatório](<../evaluation/2026-12-17.md>) |
+
+### Direção da vila em 18/12/2026
+
+| Id | Decisão | Origem | Onde está |
+| --- | --- | --- | --- |
+| D-36 | O Hermeneutic Core passa a ter como meta uma vila de 100 a 300 habitantes por 50 anos. Vida individual contínua, cognição limitada, biologia por sistemas, economia, bens com história e instituições emergentes ampliam o escopo. D-09 a D-16 continuam descrevendo o modo de conversa anterior. | Conversa do maintainer, escolhas 01, 03, 09 e 11 a 20 | [Caderno](<village-vision.md>) e [ADR 0033](<../architecture/adr/0033-village-and-world.md>) |
+| D-37 | Na vila o Decision 2 apoia apenas a apresentação sob demanda, com reaproveitamento da interpretação. A LLM narra. Nenhum deles interfere em criação, cognição, evolução, reconstrução ou reprodução. As entradas livres de D-20 e D-21 permanecem delimitadas à experiência de conversa. | Escolhas 02, 09 e 10 e esclarecimento posterior do maintainer | [Produto](<../product.md#9-direção-de-produto-para-a-vila>) |
+| D-38 | A cidade observada simula cada pessoa. Estados e países aprendem com cidades e o planeta aprende com regiões. Os totais fora de foco condicionam a reconstrução completa na volta. Treino e atualização são separados da campanha. O histórico da Terra orienta plausibilidade em várias trajetórias. | Escolhas 03 a 08 | [Escalas](<village-vision.md#como-ampliar-a-escala>) |
+
+Essas decisões definem a direção. O pedido foi de planejamento e pesquisa preparatória. O
+[novo DAG](<../../ROADMAP.md#dag>) não herda autorização de execução das rodadas anteriores.
 
 ## O que aconteceu com cada item do formulário
 

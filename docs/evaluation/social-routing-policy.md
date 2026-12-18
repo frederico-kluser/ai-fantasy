@@ -24,7 +24,7 @@ distribuição do modelo aparece como dado ausente.
 
 A tabela permanece condicionada a revisão independente e à validação com a reserva.
 Os limiares de 20 histórias e 9.000 pontos-base servem à exploração da tabela.
-O [gate de promoção](<../../ROADMAP.md#74-critérios-propostos-para-dispensar-consultas>)
+O [gate de promoção da rodada](<../engineering/social-simulation.md#critérios-históricos-de-dispensa>)
 exige 100 histórias por família, além dos limites de qualidade comparada.
 
 ## Rotas e custos

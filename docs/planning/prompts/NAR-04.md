@@ -1,0 +1,52 @@
+# NAR-04 — Transformar atos e pensamentos em diálogos
+
+Execute apenas NAR-04 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
+
+- **Etapa** — P09 · Interpretação e narrativa sob demanda
+- **Dependências diretas** — NAR-03
+- **Branch** — `feat/nar-04-render-grounded-dialogue-from-recorded-acts`
+- **Título do PR** — `feat(ai): render grounded dialogue from recorded acts`
+
+## Objetivo
+
+Transformar atos e pensamentos em diálogos. Contar o mesmo mundo de perspectivas diferentes sem conceder nenhuma autoridade de simulação aos modelos.
+
+## Leia antes
+
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+
+## Escopo
+
+Dê ao modelo de texto apenas a projeção permitida, a leitura disponível e a voz. Preserve gesto registrado, mentira deliberada, incerteza, quantidade e prazo. Disponibilize fala pronta quando falhar.
+
+Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
+
+## Entregáveis
+
+Formato de encenação e validador de consistência com a versão dita. Área prevista — packages/ai/, apps/server/, apps/web/ e eval/. Documente no PR as decisões locais e a evidência de cada critério.
+
+## Lista de testes
+
+Escreva primeiro o teste que falha para o comportamento principal e as invariantes. Registre os demais cenários no backlog conforme D-32.
+
+- Mentira registrada de propósito.
+- Troca de 100 moedas por 10.
+- Silêncio que o modelo tenta preencher.
+
+## Critérios de aceite
+
+- [ ] A fala respeita o sentido do ato e pode reproduzir uma crença errada.
+- [ ] Falha preserva o fato e usa saída previsível sem inventar consequência.
+
+## Bloqueios e retomada
+
+- **Sinal de bloqueio** — Texto cria promessa ou revela informação exclusiva.
+- **Retomada** — Descartar a encenação e apresentar leitura segura. Repita o caso afetado e anexe a evidência.
+
+## Cuidados
+
+Decision 2 classifica fatos já consolidados para apresentação. A LLM encena. Use falsos ou gravações, com qualquer ensaio pago separado e autorizado.
+
+## Encerramento
+
+Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos no guia, com dados sintéticos ou gravações no CI. Atualize o estado no ROADMAP, as especificações e o ADR aplicável. Informe evidências, limites e reversão. Mantenha bloqueados os dependentes dos critérios ainda pendentes.

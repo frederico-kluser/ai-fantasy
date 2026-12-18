@@ -231,7 +231,7 @@ em **Sessões**. A avaliação mantém a rubrica do maintainer e o teste cego pe
 
 ## 10. Rodada de simulação social assistida em 2026-12-17
 
-O [ROADMAP](<../../ROADMAP.md>) registra as 25 tarefas da rodada, os prompts
+O [índice histórico](<prompts/README.md#simulação-social-assistida>) preserva as 25 tarefas da rodada, os prompts
 completos e os critérios de aceite. Foram integradas regras de memória por
 perspectiva, reparação, atenção e audição, participação, urgência, vínculos
 e mediação de testemunhas. O ciclo dos NPCs e o replay seguem determinísticos.

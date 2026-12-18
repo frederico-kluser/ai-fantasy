@@ -1,9 +1,8 @@
 # Produto — AI Fantasy
 
-> **Definição canônica.** Este documento diz o que o AI Fantasy é, para que serve e o que fica de
-> fora. Ele vence qualquer outro documento em caso de conflito de produto. As decisões que o
-> formam estão em [decisões](<planning/decisions.md>) (D-09 em diante), tomadas pelo maintainer em
-> 2026-11-09.
+> **Definição canônica.** As seções 1 a 7 descrevem a experiência de conversa existente. A seção 9
+> registra a nova direção de produto, escolhida em 18/12/2026. As [decisões](<planning/decisions.md>)
+> distinguem os dois escopos.
 
 ## 1. Em uma frase
 
@@ -69,7 +68,7 @@ guardando a chave fora do navegador (D-19). Detalhes em
 
 ## 6. O que fica de fora
 
-Fora do produto atual, por decisão do maintainer (D-09):
+Fora do modo de conversa, por decisão do maintainer (D-09):
 
 - mundo contínuo, região com várias localidades, viagem e agenda de NPCs fora da conversa;
 - visual 2D isométrico, silhuetas e campo de visão do plano antigo;
@@ -78,7 +77,8 @@ Fora do produto atual, por decisão do maintainer (D-09):
 - economia, itens, combate e regras emergentes inventadas por modelo;
 - o processo antigo de 46 cartões com ondas, juiz e manifesto com hash.
 
-Qualquer item desta lista só volta com uma decisão nova registrada.
+As decisões D-36 a D-38 reabrem tempo contínuo, localidades, vida individual, economia,
+bens e gerações para a vila. As demais exclusões continuam valendo.
 
 ## 7. Quando o produto está validado
 
@@ -108,3 +108,21 @@ precisa dizer que os NPCs parecem pessoas.
 | Como o código se organiza | [arquitetura](<architecture/overview.md>) |
 | Em que ordem se constrói | [ROADMAP](<../ROADMAP.md>) |
 | Por que cada decisão foi tomada | [decisões](<planning/decisions.md>) e [ADRs](<architecture/adr/README.md>) |
+
+## 9. Direção de produto para a vila
+
+A primeira entrega planejada acompanha uma vila com **100 a 300 habitantes por 50 anos**.
+Cada morador tem experiências, necessidades, desejos, relações, compromissos e condições
+materiais. O tempo anda entre as conversas. Lugares indicam presença e acesso sem exigir
+um mapa contínuo. As regras e os sorteios resolvem a história mesmo sem jogador ou rede.
+
+O Decision 2 interpreta o registro a pedido de quem vai narrar. A LLM escreve falas e
+histórias a partir do que cada observador pode saber. O motor não usa essas saídas para
+iniciar, alterar ou reconstruir a vila. A entrada livre descrita nas seções 3 a 5 pertence
+à modalidade anterior.
+
+As entregas posteriores abrangem estado, país e planeta, reconstrução do cotidiano ao
+voltar a uma cidade, integração com NPCs e autoria de histórias. A referência histórica
+serve para testar plausibilidade em várias trajetórias. A viabilidade desses horizontes
+ainda precisa ser demonstrada. Acompanhe as [20 decisões](<planning/village-vision.md>),
+o [ADR proposto](<architecture/adr/0033-village-and-world.md>) e os [marcos](<../ROADMAP.md#marcos>).
