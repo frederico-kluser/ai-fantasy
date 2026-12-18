@@ -29,7 +29,7 @@ Trabalhe só no escopo da tarefa, em TDD, e termine com um PR revisável.
 4. Recupere o contexto do projeto:
 
    ```bash
-   python3 .agents/ai-fantasy-coala-agent-skill/scripts/coala.py recall "<ID> <título>" --budget 1500
+   python3 .agents/ai-fantasy-coala-agent-skill/scripts/coala.py recall "<ID> <título>" --phase analyze --budget 1500
    ```
 
 5. Leia os documentos de "Leia antes" do prompt, nas seções indicadas.
@@ -66,8 +66,10 @@ Trabalhe só no escopo da tarefa, em TDD, e termine com um PR revisável.
    revisão (seção 5) pelo maintainer ou por um agente revisor.
 5. Com checks verdes e revisão aprovada: `gh pr merge --squash --delete-branch`. Se o maintainer
    pediu para revisar antes, espere.
-6. Registre na memória CoALA só o que for durável e não estiver no código nem nos documentos
-   (`coala.py add --type … --key …`). Nunca segredos.
+6. Proponha na memória CoALA apenas conhecimento durável que esteja ausente do código e dos documentos.
+   Use `coala.py propose` com chave e evidência. Para procedimentos, inclua o teste em `--check`.
+   Consulte `review` e registre o resultado verificado em `promote <id> --result "…"`.
+   Mantenha segredos fora da memória.
 7. Se usou worktree, remova-a depois do merge (`git worktree remove ../ai-fantasy-<id>`).
 
 ## 5. Prompt do revisor

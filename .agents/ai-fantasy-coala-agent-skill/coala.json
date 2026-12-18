@@ -5,18 +5,18 @@
   "db": "memory/coala.sqlite",
   "engine": {
     "file": "scripts/coala.py",
-    "version": "3.0.0",
-    "sha256": "8ee504ae0b9df23a9b0d062cd7acb8c7767da63b5681771bfeccb66720281c81"
+    "version": "4.0.0",
+    "sha256": "07f1bb86ae4a4a871f6c2188b77a54a526de47e979de222a4c369e629abe9017"
   },
-  "schema_version": 4,
+  "schema_version": 5,
   "git_policy": "ignore",
   "installer": "coala-agent-skill/scripts/coala-install.py",
   "installed_at": "2026-11-08T06:25:48+00:00",
-  "updated_at": "2026-11-09T19:03:40+00:00",
+  "updated_at": "2026-12-18T02:13:21+00:00",
   "managed": {
-    "SKILL.md": "8ecd95e9e0d23bb348f7623ffc51dad3a119d7d14175d1609ab6a447a7afd2da",
+    "SKILL.md": "adeb6fd61acd705ecad1e17a1888eb4bf2ea1037d70f79e154ee85dc91dadea4",
     "memory/.gitignore": "5941079484623004d0493eda784610b14f22d89d4a7473df50f514a8a3b044d4",
-    "references/schema.md": "b9160e5d205a47cf3987e58e402a4f4b3fa41f187573aae4a23a9ec398c22cc1",
-    "scripts/coala.py": "8ee504ae0b9df23a9b0d062cd7acb8c7767da63b5681771bfeccb66720281c81"
+    "references/schema.md": "b47f60f998c07ee18be8162a9a211033fdcb7ac4bc1e4974d6640a0037fa5dc4",
+    "scripts/coala.py": "07f1bb86ae4a4a871f6c2188b77a54a526de47e979de222a4c369e629abe9017"
   }
 }
