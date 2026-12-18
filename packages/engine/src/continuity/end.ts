@@ -28,6 +28,13 @@ function retainedFacts(facts: readonly Fact[], characters: readonly CampaignChar
       ]),
     ),
   );
+  for (const { commitments } of characters) {
+    for (const record of commitments ?? []) {
+      named.add(record.offer);
+      named.add(record.accepted);
+      if (record.resolved !== null) named.add(record.resolved);
+    }
+  }
   const retained: Fact[] = [];
   for (const fact of [...facts].reverse()) {
     if (fact.kind !== "HISTORY" && !named.has(fact.id)) {
@@ -53,7 +60,11 @@ export function endSlice(state: SceneState, gap: unknown): Result<CampaignState,
     const issues = [{ path: "together", message: `unknown character ${String(absent)}` }];
     return err({ code: "INVALID_GAP", issues });
   }
-  const interval = { days: div(parsed.data.hours, HOURS_PER_DAY), together: parsed.data.together };
+  const interval = {
+    days: div(parsed.data.hours, HOURS_PER_DAY),
+    together: parsed.data.together,
+    nextSlice: state.world.slice + 1,
+  };
   const characters = cast
     .sort((a, b) => compareIds(a.id, b.id))
     .map((who) => carryOver(who, interval));

@@ -111,6 +111,7 @@ export function decisionSceneOf(
     facts: state.facts,
     sliceStart: state.world.sliceStart,
     tick: state.tick,
+    slice: state.world.slice,
     obligations: state.obligations,
     bands,
   };

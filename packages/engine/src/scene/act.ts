@@ -9,10 +9,13 @@
  */
 import { appraiseAct, type Appraisal } from "../acts/appraisal.ts";
 import { actInterests } from "../acts/appraisal-context.ts";
+import { trackCommitments } from "../acts/commitments.ts";
+import type { StateDelta } from "../acts/deltas.ts";
 import { applyDeferredHistory } from "../acts/history-effects.ts";
 import type { ActLabel, OutcomeBand } from "../acts/label.ts";
 import { movementOf, type MovementOutcome } from "../acts/movement.ts";
 import {
+  answeredObligation,
   createObligations,
   isInterruption,
   settleObligations,
@@ -63,7 +66,7 @@ interface Outcome {
   readonly hearing: Hearing;
   readonly appraisal: Appraisal;
   /** The fact, the record and the characters after the copies, the history and the tendencies. */
-  readonly recorded: Recorded;
+  readonly recorded: Recorded & { readonly commitmentDeltas: readonly StateDelta[] };
   readonly obligations: readonly Obligation[];
 }
 
@@ -108,6 +111,15 @@ function hear(drawer: Drawer, state: SceneState, act: SceneAct, now: TickContext
   return { perceived, listeners };
 }
 
+function noteCommitment(state: SceneState, recorded: Recorded, heard: readonly Perceived[]) {
+  const reply = recorded.fact;
+  const owed = answeredObligation(state.obligations, reply.author, reply.label);
+  if (owed === undefined) return { characters: recorded.characters, deltas: [] };
+  const source = state.facts.find(({ id }) => id === owed.fact);
+  if (source?.kind !== "ACT") return { characters: recorded.characters, deltas: [] };
+  return trackCommitments(recorded.characters, { source, reply, heard, slice: state.world.slice });
+}
+
 /** The fact and the copies (5.4), the deferred history and the tendencies (5.5). */
 function record(state: SceneState, act: SceneAct, hearing: Hearing, appraisal: Appraisal) {
   const recorded = recordAct({
@@ -120,9 +132,10 @@ function record(state: SceneState, act: SceneAct, hearing: Hearing, appraisal: A
     characters: appraisal.characters,
     appraisal: appraisal.record,
   });
+  const tracked = noteCommitment(state, recorded, hearing.perceived);
   const informed = applyDeferredHistory(
     appraisal.characters,
-    recorded.characters,
+    tracked.characters,
     recorded.facts,
     state.world.presets.historyEvents,
   );
@@ -133,7 +146,7 @@ function record(state: SceneState, act: SceneAct, hearing: Hearing, appraisal: A
     label: act.label,
     appraisal,
   });
-  return { ...recorded, characters };
+  return { ...recorded, characters, commitmentDeltas: tracked.deltas };
 }
 
 /** Sub-steps 5.2 to 5.5: hearing, consequences, obligations, record and tendencies. */
@@ -270,7 +283,10 @@ function eventsOf(state: SceneState, act: SceneAct, outcome: Outcome): EngineEve
     listeners: listenersOf(outcome.hearing),
   };
   const cause = { tick: state.tick, fact: fact.id, cause: "ACT" } as const;
-  const changes = statusChanges(cause, outcome.appraisal.deltas);
+  const changes = statusChanges(cause, [
+    ...outcome.appraisal.deltas,
+    ...outcome.recorded.commitmentDeltas,
+  ]);
   if (!actEntry(rules, act.label.act).speech) {
     return [resolved, ...changes];
   }

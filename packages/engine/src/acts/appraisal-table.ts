@@ -157,12 +157,7 @@ const TALK_ROWS: readonly AppraisalRow[] = [
     act: "APOLOGIZE",
     when: (c) => c.sincerity >= SINCERE,
     valence: 1,
-    effects: [
-      emotion("anger", -2),
-      emotion("sadness", -1),
-      bond("resentment", -2),
-      bond("trust", 1),
-    ],
+    effects: [emotion("anger", -2), emotion("sadness", -1), bond("resentment", -2)],
   },
   {
     act: "APOLOGIZE",

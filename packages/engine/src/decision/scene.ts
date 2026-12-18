@@ -44,6 +44,8 @@ export interface DecisionScene {
   readonly sliceStart: number;
   /** Current tick when built from a live scene. */
   readonly tick?: number;
+  /** Current slice for persistent commitments. */
+  readonly slice?: number;
   /** The obligations pending in the scene. */
   readonly obligations: readonly Obligation[];
   /** The bands drawn for request obligations (see `owedBands`). */

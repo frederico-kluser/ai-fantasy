@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 
 import { aLabel, anActFact, ids } from "../../test/support/acts.ts";
 import { aCharacter } from "../../test/support/character.ts";
+import { carryOver } from "../continuity/gap.ts";
 import { idOf } from "../../test/support/space.ts";
 import { trackCommitments, type CommitmentContext } from "./commitments.ts";
 import type { ActFact } from "../memory/fact.ts";
@@ -49,4 +50,46 @@ it("given an accepted promise when help is accepted then it is honored once", ()
   });
   expect(honored.deltas).toMatchObject([{ kind: "BOND", who: 2, toward: 1, axis: "trust" }]);
   expect(later.deltas).toEqual([]);
+});
+
+it("given an open commitment when its beneficiary hears a refusal then both parties record the withdrawal", () => {
+  const opened = trackCommitments(participants, exchange(0, "PROMISE"));
+  const source = anActFact(
+    2,
+    2,
+    aLabel({
+      act: "REQUEST",
+      object: "PROMISE",
+      targets: ids(1),
+      topic: { type: "PERSON", person: idOf(1) },
+    }),
+  );
+  const reply: ActFact = {
+    ...anActFact(3, 1, aLabel({ act: "REFUSE", targets: ids(2), topic: source.label.topic })),
+    band: "REFUSE",
+  };
+  const withdrawn = trackCommitments(opened.characters, {
+    source,
+    reply,
+    heard: [{ id: idOf(2), perspective: "DIRECT" }],
+    slice: 0,
+  });
+  expect(withdrawn.characters.map(({ commitments }) => commitments?.[0]?.status)).toEqual([
+    "WITHDRAWN",
+    "WITHDRAWN",
+    undefined,
+  ]);
+});
+
+it("given an open commitment when the next slice is past the agreed validity then it expires without a new act", () => {
+  const opened = trackCommitments(participants, exchange(0, "PROMISE"));
+  const records = opened.characters.map((who) =>
+    carryOver(who, { days: 3, together: [], nextSlice: 3 }),
+  );
+  expect(records.map(({ commitments }) => commitments?.[0]?.status)).toEqual([
+    "EXPIRED",
+    "EXPIRED",
+    undefined,
+  ]);
+  expect(records[0]?.commitments?.[0]?.resolved).toBeNull();
 });
