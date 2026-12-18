@@ -33,7 +33,8 @@ O contrato fixa cinco coisas verificáveis:
 **Não são objeto desta especificação** a escolha de algoritmo, os números de desempenho, os
 orçamentos de máquina, os formatos de arquivo, os esquemas definitivos nem a calibração dos
 parâmetros da vila. Onde um número é hipótese de um ensaio, ele aparece como referência, não
-como resultado. A especificação de medição fica em BASE-03; os controles históricos, em BASE-04.
+como resultado. A especificação de medição fica em BASE-03; as hipóteses e os controles
+históricos, em [validação histórica](<../engineering/historical-validation.md>) (BASE-04).
 
 ### 1.2 O que fica fora e o que se preserva
 
