@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
+import { performance } from "node:perf_hooks";
+import process from "node:process";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -86,9 +89,17 @@ function castSetup(modules, count) {
   };
 }
 
+function verifiedHash(modules, presets, session) {
+  const rec = modules.session.replay(presets, session.log);
+  assert(rec.ok, "failed to replay the long autonomous slice");
+  const finalHash = modules.state.sceneHash(session.state);
+  assert.equal(modules.state.sceneHash(rec.value.state), finalHash);
+  return finalHash;
+}
+
 function longSlice(loaded, count) {
   const { modules, presets } = loaded;
-  const { startSession, advanceObservedSession, replay } = modules.session;
+  const { startSession, advanceObservedSession } = modules.session;
   const opened = startSession(presets, castSetup(modules, count));
   assert(opened.ok, "cannot open the long autonomous slice");
   let session = opened.value;
@@ -108,10 +119,7 @@ function longSlice(loaded, count) {
     }
   }
   const durationMs = performance.now() - start;
-  const rec = replay(presets, session.log);
-  assert(rec.ok, "failed to replay the long autonomous slice");
-  const finalHash = modules.state.sceneHash(session.state);
-  assert.equal(modules.state.sceneHash(rec.value.state), finalHash);
+  const finalHash = verifiedHash(modules, presets, session);
   return {
     version: loaded.target.version,
     engine: modules.meta.ENGINE_VERSION,
@@ -136,4 +144,4 @@ for (let trial = 1; trial <= repetitions; trial += 1) {
   for (const { loaded, trace } of order) rows.push(report(loaded, trace, trial));
 }
 const long = engines.flatMap((loaded) => [2, 4, 8].map((count) => longSlice(loaded, count)));
-console.log(JSON.stringify({ performance: rows, long }, null, 2));
+process.stdout.write(JSON.stringify({ performance: rows, long }, null, 2) + "\n");

@@ -1,6 +1,7 @@
 /** Compares each scheduled pair and decoded artifact receipt across worker counts. */
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import process from "node:process";
 
 import { z } from "zod";
 
@@ -22,6 +23,6 @@ async function readManifest(path) {
 
 const [one, two] = await Promise.all(paths.map(readManifest));
 assert.deepEqual(one, two);
-console.log(
-  JSON.stringify({ workers: [1, 2], pairs: one.length, identicalReceipts: true }, null, 2),
+process.stdout.write(
+  JSON.stringify({ workers: [1, 2], pairs: one.length, identicalReceipts: true }, null, 2) + "\n",
 );
