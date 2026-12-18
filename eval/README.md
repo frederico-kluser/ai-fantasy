@@ -4,6 +4,11 @@ Vinte roteiros fictícios em cinco cenários para a [avaliação do produto](<..
 Cada configuração guarda o elenco, o lugar, os laços, a história, a premissa, as duas seeds e as
 entradas do roteiro. Os passos automáticos usam as escolhas do motor com a seed da cena.
 
+As referências históricas ficam fora das cenas: o catálogo está em
+[fontes históricas](<../docs/engineering/historical-sources.md>) e os ponteiros e exemplos
+sintéticos, em [eval/history](<history/README.md>). Nenhum dado real de fonte histórica é
+versionado no repositório.
+
 ## Executar com IA falsa
 
 Com Node 24 e `npm ci`, execute `npm run eval:fake`. O executor valida os arquivos, usa as APIs
