@@ -223,7 +223,7 @@ Ocultar o período intermediário de histórias completas e tentar recompô-las.
 
 ### O papel da história humana
 
-Reservar períodos e sociedades para comparação independente. Avaliar dispersão, frequência, duração e relações entre indicadores. Uma trajetória histórica meramente possível pode ser extremamente improvável no modelo. Reconhecer também as lacunas dos registros, sobretudo sob coerção e escravidão.
+Reservar períodos e sociedades para comparação independente. Avaliar dispersão, frequência, duração e relações entre indicadores. As hipóteses e os controles escolhidos estão em [hipóteses históricas](<../engineering/historical-validation.md>) (BASE-04). Uma trajetória histórica meramente possível pode ser extremamente improvável no modelo. Reconhecer também as lacunas dos registros, sobretudo sob coerção e escravidão.
 
 ### Fronteira de implementação proposta
 
