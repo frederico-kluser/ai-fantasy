@@ -62,3 +62,12 @@ O manifesto [eval/legacy](<legacy/README.md>) congela os formatos, as versões, 
 oito fluxos e os recibos do leitor anterior da modalidade de conversa. Execute
 `npm run eval:legacy` para repetir os casos sem rede e sem modelo. A especificação e o roteiro de
 conferência estão em [referência legada](<../docs/engineering/legacy-reference.md>).
+
+## Independência da narração
+
+O manifesto [eval/independence](<independence/README.md>) pré-registra, para BASE-05, os casos,
+as sementes, as versões, os controles e as métricas da independência entre simulação e
+narração. Execute `npx vitest run --project scripts scripts/eval/independence.test.ts` para
+repetir o adaptador que falha se consultado, o narrador falso alternado, o observador passivo e
+a comparação de saída e volta. A especificação está em
+[independência da narração](<../docs/engineering/independence-control.md>).

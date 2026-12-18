@@ -99,6 +99,10 @@ propriedades com fast-check (seed fixa no CI para reproduzir falhas):
   [`eval/legacy/`](<../../eval/legacy/README.md>); `npm run eval:legacy` repete os casos sem rede,
   confere o primeiro hash divergente e testa a recusa de versão incompatível sem alterar o original
   (BASE-02).
+- A fronteira de independência da narração é conferida por
+  [`scripts/eval/independence.test.ts`](<../../scripts/eval/independence.test.ts>): adaptador que
+  falha se consultado, narrador falso alternado, observador passivo e a mesma comparação de saída e
+  volta, descrita em [independência da narração](<independence-control.md>).
 
 ## 8. Contrato das portas de IA
 

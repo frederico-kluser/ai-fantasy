@@ -232,3 +232,15 @@ _(a preencher pela tarefa)_
 
 - Revisar a ordem de datas de uma futura reserva de VIL-03 e o hash do plano antes da abertura.
 - Conferir que o relatório do piloto inclui censura, falhas e cobertura e não usa p95 só entre sucessos.
+
+## BASE-05 — Isolar o núcleo de toda inferência narrativa
+
+### Automatizar depois
+
+- **B** given a session log with a `cache`, `prose` or `narration` entry kind when loading then it is refused with `MALFORMED_LINE` — `parseSessionLog` (`packages/engine/src/session/log.ts`)
+- **C** given a simulation source importing a `reading` or `narration` module relative to the engine when scanning then the forbidden dependency is reported — `findForbiddenDependencies` (`scripts/eval/independence-scan.ts`)
+- **C** given a manifest whose case seeds differ from the frozen scene when running the control then the case is refused — `runSceneControl` (`scripts/eval/independence-control.ts`)
+
+### Verificar à mão
+
+- Conferir que VIL-05 e RET-05 liguem a agenda real e o próximo sorteio à mesma assinatura de `scripts/eval/independence-signature.ts`, sem incluir prosa ou cache.
