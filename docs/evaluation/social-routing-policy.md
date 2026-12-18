@@ -4,7 +4,7 @@
 | --- | --- |
 | Camada | Avaliação remota e análise de respostas gravadas |
 | Lotes de ajuste | Desenvolvimento e calibração |
-| Reserva | Fechada até MAT-03 |
+| Reserva | Usada uma vez em MAT-03 e arquivada como evidência histórica |
 | Evidência literal | Enunciado direto e inteiro de limite físico, com gramática restrita |
 | Evidência por faixas | Classe de pista observável, família de cenário e concordância no desenvolvimento |
 | Suporte mínimo exploratório | 20 histórias na faixa |
@@ -43,5 +43,8 @@ requisição estiverem resolvidas. O custo de perder uma fronteira física decla
 é maior que o de conservar uma consulta de avaliação. Uma regra estreita permite
 medir os dois erros sem aplicar a classificação ao estado.
 
-A política ainda é candidata. Para reverter a análise, use a referência gravada
-em DEC-03. O modelo e os presets do motor seguem seu fluxo determinístico.
+A política continua candidata, com zero famílias promovidas. Consulte a
+[avaliação da reserva](<2026-12-17-held-out-routing.md>) e o
+[parecer de uso e reversão](<2026-12-17-social-decision-policy.md>).
+Para reverter a análise, use a referência gravada em DEC-03. O motor
+segue seu fluxo determinístico.
