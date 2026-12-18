@@ -13,11 +13,13 @@ Emitir o parecer de entrega do produto completo. Fechar o produto completo com e
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Revise as 20 decisões e todos os marcos. Vincule PR, revisão, testes, replays, limitações, custo, rubricas e reversão. Separe capacidade entregue, hipótese reprovada e domínio sem evidência. Planeje o próximo ciclo de revisão.
+
+Vincule cada alegação à combinação de escala, horizonte, perfil, população e reserva aprovada. Mostre os resultados negativos, as condições de recusa e a rota de recuperação.
 
 Não envie o candidato a terceiros nem o publique como efeito da verificação.
 

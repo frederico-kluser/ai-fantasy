@@ -13,11 +13,13 @@ Persistir campanhas longas sem um único envio gigante. Fazer duas histórias si
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R05, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Implemente gravação local em blocos com tamanho verificado, índice atômico, revisão esperada e confirmação. Diferencie arquivo histórico, projeção privada e cache de apresentação.
+
+Meça bytes do pedido e da carga descomprimida. Encadeie blocos canônicos por digest e mantenha a revisão anterior visível até confirmar juntos manifesto, recibo e ponteiro. Repetir a chave e o corpo recupera a resposta. Reusar a chave com corpo diferente gera conflito. Compare tamanhos com dados repetidos e variáveis.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Queda entre bloco e índice.
 - Dois escritores na mesma revisão.
 - Carga que supera 32 MiB no total.
+- Interromper entre o envio dos dados e a troca do manifesto, ou depois da troca e antes da resposta. Tentar transmitir a campanha como um único corpo excessivo.
 
 ## Critérios de aceite
 
 - [ ] Leitor sempre encontra a última revisão completa.
 - [ ] Retomar envio evita duplicatas e respeita limite por requisição sem registrar conteúdo sensível.
+- [ ] Todos os pedidos respeitam a configuração e só há leitura integral da versão antiga ou da nova. Reenviar após resposta perdida publica uma vez.
 
 ## Bloqueios e retomada
 

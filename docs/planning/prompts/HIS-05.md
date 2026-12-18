@@ -13,11 +13,13 @@ Validar plausibilidade fora da calibração. Distinguir explicações plausívei
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R11, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Aplique o perfil congelado à reserva histórica. Compare distribuições, durações, taxas condicionais e dependência entre séries. Registre eventos plausíveis mas raros e exemplos em que a hipótese falha.
+
+Compare previsões da vila após aplicar a máscara documental do conjunto municipal. Liste os mecanismos já implementados e os padrões que permanecem indistinguíveis. Conserve lacrados os blocos nacionais e mundiais.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 
@@ -32,11 +34,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Período inédito.
 - Sociedade com costume alternativo.
 - Série curta com alta incerteza.
+- Usar ajuste de jornadas ou renda municipal para validar coerção ou guerra ainda ausentes.
 
 ## Critérios de aceite
 
 - [ ] Parecer informa desempenho e incerteza contra a referência sem exigir datas idênticas.
 - [ ] Uma hipótese negativa ou inconclusiva não vira parâmetro promovido.
+- [ ] Cada afirmação tem mecanismo implementado e reserva de vila correspondente. Os demais resultados ficam expressamente em aberto.
 
 ## Bloqueios e retomada
 

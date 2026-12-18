@@ -13,11 +13,13 @@ Transformar atos e pensamentos em diálogos. Contar o mesmo mundo de perspectiva
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Dê ao modelo de texto apenas a projeção permitida, a leitura disponível e a voz. Preserve gesto registrado, mentira deliberada, incerteza, quantidade e prazo. Disponibilize fala pronta quando falhar.
+
+Vincule cada afirmação verificável ao ato ou à crença autorizada. Uma fala de quem ouviu um rumor conserva a incerteza e a fonte acessível.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 

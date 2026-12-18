@@ -13,11 +13,13 @@ Criar pessoas, domicílios e locais funcionais. Entregar uma história auditáve
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R01, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Inicialize parentes, casas, oficina e praça com vínculos explicitamente declarados. Distinga estar presente, residir, ser proprietário e poder entrar. Use IDs estáveis para conhecidos ausentes.
+
+Declare no local a capacidade simultânea, o que pode ser oferecido, quem conhece a oferta e quando a ocupação termina. Um lugar vazio pode continuar inacessível.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 

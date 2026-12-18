@@ -9,21 +9,23 @@ Execute apenas RET-07 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Medir fidelidade com histórias ocultadas. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Medir fidelidade com histórias ocultadas. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
-Oculte dias, anos e décadas de vilas executadas diretamente. Entregue somente dados permitidos. Avalie invariantes, perfis individuais, redes, sequências de eventos, custo e divergências frente a uma atribuição simples.
+Separe a reprodução exata de uma campanha gravada da reconstrução com escolhas em aberto. Reserve as vidas diretas como referência cega. A demonstração finita pertence a RET-00.
+
+Mantenha a avaliação cega de E3 e complete E4 com margens previstas. Oculte decisões livres e suas chaves. Compare a década seguinte por estrato de crise, duração e intercâmbio. Separe retorno sob orçamento de repetição para estimar diversidade.
 
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Relatório cego por duração, grupo, custo e tipo de incompatibilidade. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Relatório cego por duração, grupo, custo e tipo de incompatibilidade. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -32,11 +34,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Memórias antigas.
 - Período de crise e migração.
 - Dois passados diferentes igualmente válidos.
+- Reprovar um passado admissível por não copiar a vida selada, omitir buscas expiradas ou passar a fita oculta ao candidato.
 
 ## Critérios de aceite
 
 - [ ] Zero violação de fatos fixos ou de conservação e toda história aceita é reproduzível.
 - [ ] Qualidade distribucional e cobertura são avaliadas sem exigir recuperar um único passado oculto.
+- [ ] Há cobertura, diversidade, qualidade probabilística e custo por duração, inclusive fracassos. Só se promove o domínio que satisfaz E3 e a comparação integrada de E4.
 
 ## Bloqueios e retomada
 

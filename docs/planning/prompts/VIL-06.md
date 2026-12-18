@@ -13,11 +13,13 @@ Comparar vilas gêmeas com e sem inovação. Operar uma vila sem chave, inspecio
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R10, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Copie o mesmo início. No ano 10 disponibilize somente a um ramo uma nova técnica de moagem. Use sementes pareadas e choques externos equivalentes. Analise adoção, preços, horas, moradia e concentração patrimonial.
+
+Aplique E2. Para cada fundação, use um par com controle privado do moinho e outro com controle comum. Varie só a oferta da técnica dentro do par. Meça lazer semanal dos lares trabalhadores nos anos 11 a 15 e acompanhe composição e distribuição até o ano 50.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -32,11 +34,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Controle sem inovação.
 - Técnica recusada.
 - Repetição com moinho comunitário.
+- Comparar apenas quem adotou com quem recusou, descartar vilas sem vendas ou romper o prefixo de um par antes da oferta.
 
 ## Critérios de aceite
 
 - [ ] Antes da intervenção não há divergência causal.
 - [ ] Cada conclusão separa acesso, adoção e impacto com incerteza e admite resultado nulo.
+- [ ] A comparação principal é por oferta. O prefixo coincide dentro de cada par. Há incerteza por grupo e contraste entre regimes, com efeito nulo ou inconclusivo publicável.
 
 ## Bloqueios e retomada
 

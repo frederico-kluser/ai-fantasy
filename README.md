@@ -13,10 +13,11 @@
 > a chave do OpenRouter para jogar com fala livre e encenação. O andamento está no
 > [ROADMAP](<ROADMAP.md>) e no [relatório de validação](<docs/evaluation/2026-12-17.md>).
 
-**Próxima entrega planejada.** Simular uma vila de 100 a 300 habitantes durante 50 anos.
-O [roteiro completo](<ROADMAP.md#dag>) liga as [20 decisões de produto](<docs/planning/village-vision.md>)
-aos prompts de execução. O [prompt de Deep Research](<docs/planning/deep-research.md>) orienta
-a revisão dos algoritmos e das referências. A descrição abaixo cobre o simulador disponível hoje.
+**Próxima entrega planejada.** Acompanhar 50 anos de uma vila fundada com 100 a 300 pessoas.
+O [ROADMAP](<ROADMAP.md#dag>) liga as [20 decisões de produto](<docs/planning/village-vision.md>)
+a 125 tarefas. A [síntese da pesquisa](<docs/planning/research-findings.md>) explica como
+testar a reconstrução de vidas, a economia e as mudanças de escala. A descrição abaixo
+cobre o simulador disponível hoje.
 
 ## O que é
 

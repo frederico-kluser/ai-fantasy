@@ -13,11 +13,13 @@ Preservar a referência das conversas. Distinguir o simulador que já existe da 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Leia docs/planning/research-findings.md e as seções R04, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Inventarie formatos, versões, hashes e sementes do acervo. Separe os controles determinísticos das métricas exploratórias e escolha casos de retratação, promessa e atuação manual.
+
+Congele por versão os comandos tipados da gravação, as cópias privadas, os oito fluxos e os recibos do leitor anterior. Diferencie tolerância entre versões de reprodução dentro da mesma versão. Guarde a distinção entre passo e intervalo de cinco segundos.
 
 Preserve o escopo das campanhas publicadas e limite a mudança ao contrato e aos controles da referência.
 
@@ -32,11 +34,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Repetir uma sessão gravada.
 - Abrir registro de outra versão.
 - Conferir segredo ouvido por partes.
+- Trocar o sorteador da sessão antiga e tentar reabrir a mesma gravação com versão desconhecida.
 
 ## Critérios de aceite
 
 - [ ] Mesma versão reproduz todos os casos catalogados sem rede.
 - [ ] Versão incompatível produz diagnóstico sem sobrescrever o original.
+- [ ] Cada leitor suportado repete exatamente seus recibos. O outro recusa a versão antes de alterar o arquivo.
 
 ## Bloqueios e retomada
 

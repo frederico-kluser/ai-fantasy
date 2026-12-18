@@ -13,11 +13,13 @@ Disputar tempo entre jornada, descanso e lazer. Entregar uma história auditáve
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R01, R04, R06 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Monte alternativas compatíveis com renda, horários, cansaço, presença dos amigos e preferências. Defina as primeiras rotinas de trabalho, refeição e lazer sem prescrever uma ocupação universal.
+
+No controle de dois blocos, A ganha 8 ao dormir e 15 no turno seguinte se descansou. B ganha 10 ao dormir. Cada descanso rende uma vez. Cama e oficina admitem usos paralelos. Compare escolha imediata, sorteio entre os dois e reserva com prazo, respeitando a informação que cada um possui.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Dia livre com amigos ausentes.
 - Hora extra contra descanso.
 - Entrada proibida em local de lazer.
+- Usar um bloqueio global que limita o máximo a 23 e permitir renovação sem uso. Repetir 100 disputas simétricas com prioridade de espera.
 
 ## Critérios de aceite
 
 - [ ] Tempo disponível fecha por dia e renda exige atividade ou origem prevista.
 - [ ] O diário permite identificar o custo da alternativa preterida.
+- [ ] O controle imediato dá 18, o aleatório tem esperança 25,5 e a enumeração legal permite 33. A alternância dá 50 usos por pessoa neste par fechado e nenhuma sobreposição exclusiva.
 
 ## Bloqueios e retomada
 

@@ -13,11 +13,13 @@ Encerrar a vida e cancelar compromissos futuros. Tornar a idade uma causa e veri
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina riscos condicionais por estado e intervalo. Consolide o instante da morte uma vez, encerre ações, mantenha memórias de terceiros e encaminhe bens e dependentes a pendências identificadas.
+
+Encerre a exposição ao risco e as ofertas futuras na data do óbito. Conserve vínculos passados e identifique o responsável por obrigações pendentes.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 

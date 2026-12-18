@@ -13,11 +13,13 @@ Separar a história da memória dos moradores. Dar a cada pessoa uma versão pr�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Mantenha fatos íntegros no arquivo. Dê a cada pessoa cópias parciais com fonte, fidelidade, importância e esquecimento. Preserve referências antigas necessárias a obrigações.
+
+Conserve o registro causal e dê a cada morador cópias com alcance, precisão, tempo e procedência próprios. A lembrança pode perder o detalhe de uma quitação ou o nome da fonte. O arquivo e os direitos continuam íntegros.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Ultrapassar as 50 lembranças de transição antigas.
 - Esquecer detalhe de uma dívida.
 - Reabrir episódio de infância.
+- Ocultar a origem numa cópia fraca, esquecer um empréstimo e consultar o saldo em separado.
 
 ## Critérios de aceite
 
 - [ ] Esquecimento individual preserva arquivo e dívida.
 - [ ] Resumo de memória não revela autor oculto nem outras versões privadas.
+- [ ] A conta preserva a obrigação. Nenhum detalhe esquecido reaparece por acesso à cópia de outro morador.
 
 ## Bloqueios e retomada
 

@@ -13,11 +13,13 @@ Dar preferências, amizades e custo ao lazer. Dar a cada pessoa uma versão pró
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R06, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Relacione interesse adquirido, tédio, disponibilidade, renda e companhia. Inclua atividades gratuitas, hobbies a sós e convites. Defina como surgem gostos e quando se perde o interesse.
+
+Uma caminhada gratuita consome tempo. Um encontro consome tempo de todos os participantes e requer aceite. Só credite ganho de habilidade quando houver prática.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 

@@ -13,11 +13,13 @@ Sustentar confiança, conflito e reparação no tempo. Seguir um raciocínio fal
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Relacione versões, dívida moral, promessas e reputação com duração em calendário. Modele testemunhas, mediação, recusa e perdão sem restaurar confiança automaticamente. Preserve limites de contato.
+
+Corrigir uma crença não desfaz o dano anterior. A recuperação da confiança depende de evidências e oportunidades posteriores de reparação.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 

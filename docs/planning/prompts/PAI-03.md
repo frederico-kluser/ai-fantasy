@@ -13,11 +13,13 @@ Representar diplomacia, guerra e paz em escala social. Explicar efeitos polític
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele disputas, negociação, mobilização agregada, perda de trabalho, deslocamento, acordos e efeitos sobre famílias e instituições. Compare choque externo imposto e conflito gerado por decisões. Mantenha o escopo em consequências sociais.
+
+Distinga ocorrência, exposição de cada grupo, deslocamento e reconstrução posterior. O limiar documental de um conflito registrado pode ocultar danos em episódios menores.
 
 O escopo é histórico, social e agregado. Não introduza um sistema de combate tático.
 

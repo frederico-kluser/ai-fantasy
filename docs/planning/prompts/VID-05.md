@@ -13,11 +13,13 @@ Acompanhar fertilidade, gestação, nascimento e cuidado. Tornar a idade uma cau
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Use parâmetros abstratos por estágio e contexto. Registre início, curso, desfecho e demandas de cuidado. Atribua identidade, responsáveis e lar à criança sem depender de um único arranjo familiar.
+
+Transfira o caso em curso junto da pessoa. Um corte antes e outro depois do nascimento devem produzir uma única identidade por recém-nascido.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 

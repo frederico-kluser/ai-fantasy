@@ -13,11 +13,13 @@ Comparar regras, tabelas e modelos aprendidos. Aprender com vilas observadas dir
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
-Compare a referência com alternativas justificadas pela pesquisa, inclusive perceptron multicamadas se houver evidência e dados. Avalie erros conjuntos, caudas, velocidade, memória e deriva em horizontes compostos. Admita manter a regra simples.
+Selecione alternativas justificadas pela pesquisa. Compare erros conjuntos, caudas, custo, memória e deriva ao compor as transições.
+
+Na parte prospectiva de E4 compare persistência, coortes, tabela com e sem rede, regressão e árvore. Um MLP local quantizado só entra com suporte e falha explicada das alternativas simples. Use o controle da cadeia de ensino de quatro pessoas e vários horizontes. O custo integrado será revisto em REG-06 e RET-07.
 
 Esta frente não autoriza um novo provedor, nova dependência estrutural ou treino dentro de campanha.
 
@@ -32,11 +34,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Mesmos dados para todos os candidatos.
 - Choque raro na reserva.
 - Queda de precisão ao repetir janelas.
+- Promover uma previsão porque acertou a difusão final em 50 janelas apesar de errar a décima.
 
 ## Critérios de aceite
 
 - [ ] O vencedor respeita restrições duras e orçamento medido.
 - [ ] Relatório explica ganhos frente à referência ou recomenda conservá-la.
+- [ ] A recomendação de candidato usa os critérios prospectivos de E4 fora do ajuste. Sem ganho demonstrado mantém-se o controle. A adoção regional espera o custo com retorno.
 
 ## Bloqueios e retomada
 

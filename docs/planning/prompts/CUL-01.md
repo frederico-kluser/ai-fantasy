@@ -13,11 +13,13 @@ Transmitir e contestar costumes. Observar novas formas de poder e cooperação a
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R08, R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Ligue práticas a grupos, cuidadores e exemplos observados. Modele adesão privada, conformidade pública, prestígio, medo de sanção e dissenso. Permita grupos com normas conflitantes.
+
+Distinga aprovação íntima, sanção percebida, prestígio observado e conduta pública. A adesão visível pode cessar quando a sanção desaparece.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 

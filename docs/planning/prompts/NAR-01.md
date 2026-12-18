@@ -13,11 +13,13 @@ Selecionar evidência por época e observador. Contar o mesmo mundo de perspecti
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R02, R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina narrador histórico, biografia individual e fala no instante do fato. Filtre causa, intenção, lembrança e segredo antes de montar qualquer pedido. Permita escolher a data de corte.
+
+Compare três projeções da venda no ano 32. Arquivista, testemunha e vizinha recebem evidências distintas. A descoberta no ano 33 não pode vazar para nenhuma fala anterior.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 

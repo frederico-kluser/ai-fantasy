@@ -13,11 +13,13 @@ Integrar crescimento, migração e ciclos coletivos. Operar uma vila sem chave, 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R04, R09, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Resolva entrada, saída, visitas longas e retorno entre vila e exterior delimitado. Integre sucessão, reprodução, emprego, inovação e vida familiar. Use fluxos explícitos para o exterior inicial.
+
+Reconcilie entradas e saídas brutas mesmo quando o saldo for zero. Uma extinção natural e um encerramento por limite de recursos são resultados distintos.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 

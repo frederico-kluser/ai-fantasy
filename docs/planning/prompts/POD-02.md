@@ -13,11 +13,13 @@ Simular sucessão, perda de poder e transformação institucional. Observar nova
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R11, R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele designação, herança de funções, eleição, apoio, vazio de autoridade e mudança de norma. Permita interpretação posterior como dinastia, conselho ou outro arranjo sem consultar o SOM.
+
+Aplique a regra da vacância no instante correto. Duas pretensões podem resultar em impasse. Só classifique a forma de governo depois de observar como o poder mudou.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 

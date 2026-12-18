@@ -13,11 +13,13 @@ Revisar crenças, rumores e correções. Dar a cada pessoa uma versão própria 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R07, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Estenda a revisão por fonte a eventos da vila, distinguindo mentira, equívoco, observação e rumor. Propague a origem de um relato sem expor identidades desconhecidas ao ouvinte.
+
+Agrupe relatos por origem reconhecível. Quando a independência for incerta, trate ecos anônimos compatíveis como um bloco de evidência incerta. Registre a origem real no diagnóstico e apenas pistas acessíveis na cópia pessoal. Reavalie a retratação de E1 por destinatário.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Notícia volta à origem.
 - Só um irmão recebe a correção.
 - Duas fontes de força equivalente.
+- Fazer circular dez versões do mesmo relato e entregar a correção só a B.
 
 ## Critérios de aceite
 
 - [ ] Eco não multiplica evidência independente.
 - [ ] Correção afeta apenas quem teve acesso e o empate preserva dúvida.
+- [ ] Permanece uma raiz independente. Só B revê sua cópia até a próxima comunicação autorizada. A correção não altera o ocorrido.
 
 ## Bloqueios e retomada
 

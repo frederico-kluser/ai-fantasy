@@ -13,11 +13,13 @@ Transferir patrimônio preservando vínculos e direitos. Fechar as contas de uma
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele venda, doação, aluguel, deterioração e disputa. Permita que uma pessoa conserve o uso enquanto outra herda ou compra. Preserve proveniência e afeto individual.
+
+Uma mudança de titularidade tem revisão esperada e efeitos recíprocos. Transporte, posse, propriedade e uso podem mudar em datas diferentes.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 

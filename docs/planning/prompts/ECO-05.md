@@ -13,11 +13,13 @@ Disputar orçamento entre moradia, consumo e lazer. Fechar as contas de uma econ
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Ligue objetivos materiais à renda, à poupança e à distribuição dentro da casa. Admita desacordo sobre prioridades, bens compartilhados e sacrifício por dependentes.
+
+Diferencie crédito recebido, poupança, amortização e consumo. Projete o custo de moradia antes de tratar a renda inteira como disponível para lazer.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 

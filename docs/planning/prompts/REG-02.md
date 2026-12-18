@@ -13,11 +13,13 @@ Reduzir uma cidade ao sair do foco. Projetar resultados nas cidades afastadas e 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R02, R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Feche o calendário até a data de saída. Grave estado detalhado recuperável, distribuições condicionais, elegibilidade inicial, acordos e fatos conhecidos externamente. Reserve pendências que cruzam a data.
+
+Ao mudar o foco, feche apenas instantes completos. Persista o estado de saída, versão civil, direitos em vigor, compromissos, sorteios já fixados, escolhas ainda livres e diário de fatos entre cidades. Ler uma ficha não constitui mudança de foco.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Trocar foco no vencimento.
 - Sair durante uma gestação.
 - Cidade sem habitantes.
+- Comprometer o mesmo bem em dois acordos durante a mesma janela e consultar uma biografia ainda aberta.
 
 ## Critérios de aceite
 
 - [ ] Resumo confere com o arquivo detalhado e a saída não sorteia biografias futuras.
 - [ ] Pendências continuam identificáveis fora do foco.
+- [ ] A saída é reversível, detecta obrigações incompatíveis e mantém livre o interior não determinado. Uma consulta passiva não escolhe uma vida.
 
 ## Bloqueios e retomada
 

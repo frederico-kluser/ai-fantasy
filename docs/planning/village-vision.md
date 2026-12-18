@@ -1,6 +1,6 @@
 # AI Fantasy — uma vila por 50 anos
 
-**18 de dezembro de 2026** · Hermeneutic Core · [Roteiro de entrega](<../../ROADMAP.md>) · [Prompt de pesquisa](<deep-research.md>) · [ADR 0033](<../architecture/adr/0033-village-and-world.md>)
+**18 de dezembro de 2026** · Hermeneutic Core · [Roteiro de entrega](<../../ROADMAP.md>) · [Pesquisa incorporada](<research-findings.md>) · [ADR 0033](<../architecture/adr/0033-village-and-world.md>)
 
 Este caderno reúne as escolhas da conversa com o maintainer. As decisões 01 a 20 definem a direção. As análises, os experimentos e a ordem sugerida para desenvolvê-la são propostas. Os números de desempenho se referem à revisão `0e047c5`.
 
@@ -173,7 +173,7 @@ Começar pelo primeiro evento que mudou entre as cópias. Seguir seus efeitos no
 
 ### Uma hipótese rival
 
-Se o resultado depender de quem controla o moinho, repetir o ensaio com propriedade compartilhada nas duas vilas. Uma mudança por comparação ajuda a separar o efeito técnico do efeito da propriedade.
+Planejar desde o início dois pares por fundação, sob propriedade privada e compartilhada. Dentro de cada par varia só a oferta da técnica. Acompanhar como resultado principal o lazer semanal dos lares trabalhadores nos anos 11 a 15. Comparar as diferenças entre os regimes conforme [E2](<../../ROADMAP.md#e2>).
 
 ## Quando avançar de etapa
 
@@ -201,13 +201,17 @@ Consulte [Escopo vigente](<../../docs/product.md>) · [Decisões anteriores](<..
 
 O aprendizado segue da cidade para o estado ou país e daí para o mundo. Uma simulação mais rápida precisa conservar as relações relevantes mesmo quando a história individual fica temporariamente em aberto.
 
+### Provar que os compromissos podem coexistir
+
+Antes da expansão, [RET-00](<prompts/RET-00.md>) separa três questões. Existe algum passado possível? Qual é o peso de cada alternativa? Quanto custa encontrá-la? Um município pode fechar um ano com um único bem nas mãos de Caio e projetar o seguinte com Dora como titular. Sem transferência, os dois anos não formam uma história. O motor deve provar a continuação conjunta ou simular em detalhe o componente antes de produzir efeitos externos.
+
 ### Projetar um intervalo
 
-Coletar histórias produzidas diretamente pela vila. Medir distribuições de nascimentos, mortes, migração, dívida e concentração de bens em conjunto. Se as regras explícitas forem insuficientes, comparar uma rede neural, como um perceptron multicamadas, com uma referência simples. A escolha do algoritmo permanece aberta.
+Coletar histórias produzidas diretamente pela vila. Medir distribuições de nascimentos, mortes, migração, dívida e concentração de bens em conjunto. Se as regras explícitas forem insuficientes, comparar uma rede neural, como um perceptron multicamadas, com uma referência simples. Começar por persistência, coortes e tabelas condicionadas. Um resumo que sabe quantas pessoas dominam uma técnica também pode precisar saber quem consegue ensiná-la. O [protocolo E4](<../../ROADMAP.md#e4>) decide a promoção por domínio.
 
 ### Recompor a vida individual ao voltar
 
-Guardar o estado inicial, os totais do período e os fatos que tiveram efeitos fora da localidade. Ao voltar, construir um histórico compatível com idade, parentesco, encontros, compromissos e recursos. Uma morte registrada fora da vila já restringe a história local. Validar o percurso em ordem cronológica e fixar a versão aceita.
+Guardar o estado inicial, os totais do período e os fatos que tiveram efeitos fora da localidade. Ao voltar, construir um histórico compatível com idade, parentesco, encontros, compromissos e recursos. Uma morte registrada fora da vila já restringe a história local. Para as decisões em aberto, usar probabilidades condicionadas às restrições. Cada morador continua limitado ao que sabia na ocasião. Validar o percurso em ordem cronológica e fixar a versão aceita. Repetir uma história confirmada exige reproduzir inclusive as escolhas condicionadas. Esgotar o orçamento de busca deixa a resposta inconclusiva.
 
 ### O caso que pode inviabilizar a reconstrução
 
@@ -235,7 +239,7 @@ Conferi o código e os relatórios da revisão 0e047c5. As medições foram real
 
 ### Hipóteses adotadas no plano
 
-Tratei a faixa de 100 a 300 como população inicial, permitindo crescimento, morte e migração. Adotei o moinho, o ano 10 e os dois domicílios como exemplos de experimento. O orçamento de tempo e armazenamento da vila ainda precisa de medição. O treinamento de redes neurais é uma possibilidade futura.
+A faixa de 100 a 300 define a população inicial. O plano inclui crescimento, morte e migração. O moinho, o ano 10 e os dois domicílios são controles dos ensaios E1 e E2. O orçamento de tempo e armazenamento da vila ainda precisa de medição. O treinamento de redes neurais é uma possibilidade futura.
 
 ### Como proteger a separação entre história e IA
 

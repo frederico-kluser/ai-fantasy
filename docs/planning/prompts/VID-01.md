@@ -13,11 +13,13 @@ Representar infância, maturidade e envelhecimento. Tornar a idade uma causa e v
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Associe nascimento, idade e capacidades funcionais à evolução do morador. Preserve o rótulo estético das campanhas históricas. Defina dependência de cuidados e mudanças graduais por idade.
+
+Mantenha instante de nascimento e incerteza de origem no novo estado. Faixa de apresentação legada não fornece uma data individual retroativa.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 

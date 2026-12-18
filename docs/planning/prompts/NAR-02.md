@@ -13,11 +13,13 @@ Classificar fenômenos com o Decision 2. Contar o mesmo mundo de perspectivas di
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Prepare perguntas fechadas sobre sucessão, legitimidade, trabalho, rito e relações. Valide rótulo, distribuição e insuficiência de evidência. Mantenha papéis genéricos no código e identificadores de modelo na configuração.
+
+Prefira descrever sucessão, veto, revogação e tributo antes de sugerir rótulos como monarquia. Compare regra local e classificação sob demanda. Valide o esquema da porta efetivamente usada com gravações. Distingua chance de resposta afirmativa, opção vencedora e concentração de escore.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Conselho limita herança.
 - Regime desconhecido.
 - Resposta incompleta ou com probabilidade inválida.
+- Ler confiança de 0,92 na resposta negativa como 92% de chance de ocorrência, omitir uma recusa parcial ou inventar uma classe.
 
 ## Critérios de aceite
 
 - [ ] O classificador devolve rótulo justificado por referências ou abstenção.
 - [ ] Nenhum resultado altera direitos, atos, sorteios ou parâmetros culturais.
+- [ ] Para p afirmativo de 0,08 a leitura negativa continua explícita. Recusas e ambiguidades permitem abstenção sem fato novo nem chamada durante o avanço.
 
 ## Bloqueios e retomada
 

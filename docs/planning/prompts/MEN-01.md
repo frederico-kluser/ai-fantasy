@@ -13,11 +13,13 @@ Limitar o raciocínio sobre a mente alheia. Seguir um raciocínio falível até 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Implemente hipóteses sobre crenças alheias com profundidade e confiança variáveis. Separe perspicácia, inteligência e autoconfiança. Defina limite de nós, descarte e incerteza ao atingir o limite.
+
+Compartilhe o orçamento de inferência entre estimar crenças alheias e imaginar planos. No limite, volte ao que a pessoa observou e registre a incerteza.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 

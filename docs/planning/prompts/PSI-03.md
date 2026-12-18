@@ -13,11 +13,13 @@ Fazer emoções e estresse persistirem pelo tempo certo. Dar a cada pessoa uma v
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R04, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Conecte emoção a causa, pessoa ou situação. Defina acúmulo, recuperação, expressão observável e sobrecarga. Recalibre as taxas breves da cena para intervalos longos.
+
+Ancore cada emoção na última mudança efetiva. Calcule a evolução pelo tempo acumulado, com arredondamento definido e sem reinicializar o corpo ao mudar de cena. Para conferir o transporte de restos, use a tendência de justiça do legado como controle separado das curvas emocionais.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Medo antes de dormir.
 - Conflito com uma pessoa entre três.
 - Segunda ofensa durante recuperação.
+- Aplicar a queda diária de 10% sobre 1.000 em 24 horas e em duas janelas de 12 horas.
 
 ## Critérios de aceite
 
 - [ ] Decaimento preserva limites e equivalência temporal.
 - [ ] Quem nota tensão não recebe a lembrança privada associada.
+- [ ] Na campanha o controle termina em 900 nos dois cortes. A reprodução antiga preserva inclusive o resultado 1.000 da divisão legada em duas janelas.
 
 ## Bloqueios e retomada
 

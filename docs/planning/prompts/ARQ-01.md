@@ -13,11 +13,13 @@ Versionar fatos, evidências e registros privados. Fazer duas histórias simult�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R05, R07, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele fato ocorrido, autoria, participantes, causas, direitos de leitura e projeções privadas. Separe os diagnósticos técnicos. Garanta encadeamento temporal com vínculos entre gerações.
+
+Separe ocorrência, percepção, recebimento, versão alegada e linhagem da notícia. Registre por campo a origem, o sujeito, a causa, os direitos de acesso e o instante de visibilidade. Preserve no arquivo privado a diferença entre histórico direto, reconstituído e hipótese de apresentação.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Fato sem testemunha.
 - Mesma causa em dois desfechos.
 - Referência circular malformada.
+- Fazer dez cópias de uma notícia privada e consultar a venda antes da entrega da cláusula.
 
 ## Critérios de aceite
 
 - [ ] Toda referência aponta para evento já consolidado.
 - [ ] Um observador parcial recebe somente atributos autorizados.
+- [ ] Nenhuma referência ao futuro e nenhum dado privado em cópia proibida. Uma raiz factual sustenta os dez ecos.
 
 ## Bloqueios e retomada
 

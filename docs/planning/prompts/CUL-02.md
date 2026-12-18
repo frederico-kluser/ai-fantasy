@@ -13,11 +13,13 @@ Formar, manter e dissolver relações domésticas. Observar novas formas de pode
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R08, R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Separe afeto, convivência, acordo, parentesco e direito de ocupação. Modele compromisso, união, separação, cuidado compartilhado e retorno segundo disponibilidade e regras do cenário.
+
+Conte uniões por vínculo. Coabitação, consentimento, endereço, separação e dever de cuidado podem ter intervalos de validade diferentes.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 

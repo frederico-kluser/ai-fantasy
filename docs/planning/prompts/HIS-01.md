@@ -13,11 +13,13 @@ Catalogar referências históricas utilizáveis. Distinguir explicações plaus�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Identifique séries demográficas, econômicas, políticas e de tempo de trabalho por sociedade e época. Registre origem, cobertura, incerteza, direitos de uso e termos de redistribuição. Identifique populações omitidas.
+
+Comece por inventário, população e trabalho. Catalogue versões, unidade de observação, omissões e restrições de cada fonte. Só use exemplos sintéticos até confirmar o direito de uso.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 

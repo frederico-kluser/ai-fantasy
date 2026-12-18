@@ -13,11 +13,13 @@ Configurar regras de fantasia por dados. Oferecer o mesmo histórico a jogos, mo
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Leia docs/planning/research-findings.md e as seções R03, R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Implemente um pacote declarativo com requisitos, custos, capacidades, transmissão e limites. Use magia de produção de alimento como exemplo original. Registre fontes explícitas e consequências sem dispor de texto executável.
+
+Use regras declarativas com unidades, versão e limites. Um nome de fantasia pode mudar a apresentação sem introduzir comportamento ou privilégio oculto.
 
 Use a API validada. Nenhum consumidor externo escreve diretamente na memória do motor.
 

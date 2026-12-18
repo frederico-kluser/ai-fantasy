@@ -13,11 +13,13 @@ Permitir reflexão espontânea e ruminação. Dar a cada pessoa uma versão pró
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R06, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Agende lembranças por saliência, pendência, estresse e intervalo. Dê à reflexão custo e possibilidade de terminar sem mudança. Separe recordar uma hipótese e receber nova evidência.
+
+Compare reflexão escolhida e lembrança espontânea. Uma pendência repetida sem novidade pode perder saliência. Guarde a próxima oportunidade mesmo ao avançar em lote.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 

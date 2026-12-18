@@ -13,11 +13,13 @@ Conciliar cidade, região e planeta no mesmo relógio. Operar o planeta a partir
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Retire a parte detalhada da base agregada antes do avanço. Sincronize fronteiras em marcos, desça restrições mundiais para regiões e consolide a recomposição local antes de trocar o foco.
+
+Feche cada janela com uma autoridade por habitante e intervalo. Compare ordens de consulta e recuse janelas individualmente válidas que não possam compor o mesmo mundo.
 
 Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
 

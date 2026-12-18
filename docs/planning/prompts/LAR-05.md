@@ -13,11 +13,13 @@ Separar propriedade, uso, posse e moradia. Entregar uma história auditável de 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Dê a uma casa proprietário, ocupantes, direitos vigentes, custos e capacidade. Permita convite, coabitação, mudança, saída voluntária e expulsão segundo regras locais explícitas.
+
+Represente cada direito por titular, escopo, vigência, autorização de transferência e causa de encerramento. A venda do título pode conservar uma cláusula de uso ou ocupação. Separe a data de efeito da data em que alguém soube dela.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Vender casa ocupada.
 - Expulsão solicitada sem poder para isso.
 - Mudança com dependentes.
+- Vender o título enquanto vigora um direito de uso e tentar revogá-lo na transferência sem causa contratual.
 
 ## Critérios de aceite
 
 - [ ] Transferência preserva os direitos ainda válidos.
 - [ ] Quem perde moradia continua existindo com situação e alternativas observáveis.
+- [ ] Existe um titular exclusivo no caso simples e todos os demais direitos vigentes persistem até a causa válida de encerramento.
 
 ## Bloqueios e retomada
 

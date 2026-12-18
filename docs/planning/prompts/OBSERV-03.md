@@ -13,11 +13,13 @@ Comparar indicadores coletivos com histórias individuais. Operar uma vila sem c
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Mostre população, renda, riqueza, preços, trabalho, lazer e moradia com denominadores, lacunas e filtros temporais. Permita investigar famílias participantes de um agregado. Exporte um resumo sem dados privados.
+
+Exiba população em risco, unidade, censura e intervalo de incerteza. Ofereça a tabela acessível e a cadeia de causas de um caso selecionado.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 

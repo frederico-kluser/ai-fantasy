@@ -13,11 +13,13 @@ Fundar uma população por parâmetros explícitos. Operar uma vila sem chave, i
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R04, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Gere pessoas, famílias, moradias, idades, ocupações e recursos a partir de parâmetros validados. Produza configurações de 100 e 300 habitantes iniciais. A população seguinte decorre de eventos.
+
+Gere fundações independentes e preserve todos os descendentes de uma mesma condição inicial no mesmo bloco de avaliação. Registre pico e pessoa-dias efetivos.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 

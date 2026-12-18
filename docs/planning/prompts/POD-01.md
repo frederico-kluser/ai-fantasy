@@ -13,11 +13,13 @@ Representar autoridade, delegação e contestação. Observar novas formas de po
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Crie papéis, jurisdição, obrigações, representação, apoio e recursos para fazer cumprir decisões. Registre obediência, contestação e custo. Permita que uma ordem falhe.
+
+Compare validade do mandato, recursos para execução, capacidade de recusar e consentimento livre. Uma ordem obedecida sob ameaça não demonstra legitimidade.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 

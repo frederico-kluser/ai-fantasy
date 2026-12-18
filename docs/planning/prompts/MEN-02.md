@@ -13,11 +13,13 @@ Organizar projetos de vida e objetivos conflitantes. Seguir um raciocínio falí
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R01, R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Combine necessidades, sonhos, compromissos e prazos. Defina como iniciar, suspender, substituir e abandonar um objetivo. Registre o custo de adiar ou não agir.
+
+Conserve o conjunto de opções, inclusive esperar, e registre por que cada uma saiu da disputa. Podar uma opção de baixa pontuação pode alterar os pesos das demais.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 

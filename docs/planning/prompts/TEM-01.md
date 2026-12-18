@@ -13,11 +13,13 @@ Criar identidade persistente e calendário civil. Fazer duas histórias simultâ
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R04, R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Dê IDs estáveis a pessoas, domicílios, lugares e fatos. Converta datas em instantes inteiros com calendário declarado. Separe idade cronológica de rótulo de apresentação.
+
+Use segundos inteiros a partir de uma época da campanha. Converta para datas por versão do calendário civil. Associe cada aniversário ao nascimento original e cada vencimento à regra vigente na contratação. Fixe o tratamento de uma data suprimida.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Virada de ano.
 - Aniversário na fronteira do dia.
 - Dois homônimos em famílias diferentes.
+- Reformar o calendário no dia de aniversário e retomar imediatamente antes e depois.
 
 ## Critérios de aceite
 
 - [ ] Conversão de ida e volta preserva a data em todo o horizonte.
 - [ ] IDs nunca são reaproveitados e instantes inválidos retornam erro tipado.
+- [ ] A identidade permanece, cada aniversário e prazo é processado uma vez e a conversão não reescreve fatos.
 
 ## Bloqueios e retomada
 

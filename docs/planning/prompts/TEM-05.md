@@ -13,11 +13,13 @@ Executar até uma data sem varrer segundos vazios. Fazer duas histórias simult�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R04, R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Integre agenda, decisões e horizontes. Separe pausa do operador, término do intervalo, ausência de eventos e falha. Compare saltos com uma implementação de referência de passos curtos.
+
+Carregue o resto da divisão por unidade de tempo e acorde no primeiro limiar pertinente. Para taxa constante represente o nível por z = escala × nível + resto e avance z antes de dividir. Prove equivalência ao dividir o intervalo. Mantenha os passos locais quando o arredondamento a cada passo alterar o desfecho.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Um dia em quatro avanços.
 - Ano vazio.
 - Interrupção no meio de eventos simultâneos.
+- Cortar em 7, 43.200, 86.399 e 86.400 segundos, com cobrança no limite e uma transferência futura.
 
 ## Critérios de aceite
 
 - [ ] Avanço integral e dividido produzem o mesmo estado e histórico causal.
 - [ ] Nenhum evento posterior ao limite é consumido.
+- [ ] Execução contínua e particionada têm o mesmo histórico, restos, agenda e próxima chave. O evento futuro continua pendente.
 
 ## Bloqueios e retomada
 

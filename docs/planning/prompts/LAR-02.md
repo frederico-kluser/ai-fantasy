@@ -13,11 +13,13 @@ Simular saídas, encontros e retorno a casa. Entregar uma história auditável d
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R01, R04, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Agende jornada, visita, descanso e lazer. Separe autorização de entrada, presença e atenção. Modele mudança de local como evento lógico com tempo de indisponibilidade configurável.
+
+Exija interseção comum de horário e lugar para o grupo inteiro. Casa e praça, praça e moinho, moinho e casa permitem cada dupla sem permitir o trio.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 

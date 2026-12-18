@@ -13,11 +13,13 @@ Resolver disputas no mesmo instante. Fazer duas histórias simultâneas caberem 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R01, R04, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Separe intenção, verificação de pré-condições e aplicação indivisível. Revalide a segunda ação quando a primeira consome um recurso. Relacione cada efeito às suas causas anteriores.
+
+Libere intervalos encerrados, aplique choques, liquide contratos válidos e só então apure mora. Congele a leitura, receba intenções e arbitre componentes de pedidos que compartilham vagas ou saldo. Use direito, urgência, prazo, espera e sorteio nomeado entre iguais. Revalide o pedido inteiro e reserve cada uso em intervalo fechado no início e aberto no fim.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Duas reservas do último quarto.
 - Reapresentar uma compra.
 - Falha no último efeito da transação.
+- Inverter a entrada de duas famílias que querem a mesma vaga e injetar falha no último lançamento de uma operação com duas contrapartes.
 
 ## Critérios de aceite
 
 - [ ] Cada recurso exclusivo tem no máximo um novo titular por operação válida.
 - [ ] Falha mantém o estado anterior e informa o conflito sem consumir efeitos duplicados.
+- [ ] A mesma vaga tem um só ocupante. A permutação preserva resultados e uma falha não deixa reserva, saldo, evento ou sorteio parcial.
 
 ## Bloqueios e retomada
 

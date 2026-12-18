@@ -13,11 +13,13 @@ Transformar necessidades em desejos de moradia e posses. Dar a cada pessoa uma v
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R06, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele abrigo, privacidade, estabilidade, autonomia, prestígio e comparação com conhecidos. Permita desejar comprar, alugar, dividir ou abandonar uma casa. Separe preferência duradoura da carência atual.
+
+Uma casa alugada já pode prover abrigo. Avalie privacidade, autonomia, segurança de permanência e apego separadamente antes de atribuir vantagem à compra.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 

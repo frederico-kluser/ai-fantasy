@@ -13,11 +13,13 @@ Derivar transições planetárias de histórias regionais. Operar o planeta a pa
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele coortes populacionais, produção, recursos, difusão técnica e regimes de incerteza com dados de países certificados. Compare perfis explícitos e aprendidos com horizontes encadeados. Separe erro regional de erro mundial.
+
+Aprenda apenas com regiões já comparadas ao detalhe. Transporte o erro medido na escala anterior e retenha uma região e uma época inteiras para a nova avaliação.
 
 Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
 

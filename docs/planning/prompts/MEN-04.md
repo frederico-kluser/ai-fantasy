@@ -13,11 +13,13 @@ Ponderar ganho, risco, coragem e estresse. Seguir um raciocínio falível até a
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Estime probabilidades percebidas com inteligência e experiência. Pondere efeitos sobre pessoas e bens valorizados. Modele tolerância, coragem, pressão, paralisia e impulsividade separadamente. Registre pesos e sorteio.
+
+Use como controle o ganho esperado incluindo inação. Compare tolerância ao risco e aversão assimétrica em variantes separadas para evitar penalizar a mesma perda duas vezes.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 

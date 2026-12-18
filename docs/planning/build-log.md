@@ -245,3 +245,7 @@ O estudo da reserva conservou todos os pedidos, com suporte insuficiente
 para dispensa por família. A anotação humana continua pendente. A média
 do passo com oito NPCs permaneceu abaixo do gatilho de PERF-01.
 [Política de avaliação e reversão](<../evaluation/2026-12-17-social-decision-policy.md>).
+
+## 11. Planejamento da vila e pesquisa em 2026-12-18
+
+O [PR #87](<https://github.com/frederico-kluser/ai-fantasy/pull/87>) reuniu as 20 escolhas e a primeira versão do DAG da vila. A [pesquisa recebida](<research-findings.md>) antecipou a verificação de histórias condicionadas em RET-00, conservou o retorno integrado em RET-07 e estabeleceu quatro protocolos para orientar o planejamento. O DAG foi revisto em 125 tarefas e 235 dependências. A revisão é documental. Os programas do caderno de pesquisa não foram usados para executar a simulação do produto.

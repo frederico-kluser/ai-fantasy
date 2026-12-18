@@ -13,11 +13,13 @@ Verificar a mesma história nos três usos. Oferecer o mesmo histórico a jogos,
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Leia docs/planning/research-findings.md e as seções R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Use uma promessa, uma herança e uma mudança de regime como fio comum. Compare o NPC, a crônica e o explorador de mundo antes e depois de uma troca de foco. Preserve liberdade de voz sem mudar o ocorrido.
+
+Compare no mesmo ramo a decisão de um NPC, a linha do tempo e uma crônica. A autorização muda quanto se vê. Os identificadores de fatos compartilhados continuam coerentes.
 
 Use a API validada. Nenhum consumidor externo escreve diretamente na memória do motor.
 

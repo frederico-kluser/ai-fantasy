@@ -13,11 +13,13 @@ Navegar do planeta à vida de uma pessoa. Operar o planeta a partir de regiões 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Apresente população, período, procedência e incerteza de cada escala. Separe consultar um agregado e pedir reconstrução. Dê progresso, custo estimado quando disponível e cancelamento seguro.
+
+Diferencie navegação passiva, nova solicitação de foco e retorno confirmado. Uma região sem prova de continuação mantém a última versão íntegra e uma indicação de pendência.
 
 Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
 

@@ -111,7 +111,7 @@ precisa dizer que os NPCs parecem pessoas.
 
 ## 9. Direção de produto para a vila
 
-A primeira entrega planejada acompanha uma vila com **100 a 300 habitantes por 50 anos**.
+A primeira entrega planejada acompanha por **50 anos** uma vila fundada com **100 a 300 habitantes**.
 Cada morador tem experiências, necessidades, desejos, relações, compromissos e condições
 materiais. O tempo anda entre as conversas. Lugares indicam presença e acesso sem exigir
 um mapa contínuo. As regras e os sorteios resolvem a história mesmo sem jogador ou rede.
@@ -120,6 +120,12 @@ O Decision 2 interpreta o registro a pedido de quem vai narrar. A LLM escreve fa
 histórias a partir do que cada observador pode saber. O motor não usa essas saídas para
 iniciar, alterar ou reconstruir a vila. A entrada livre descrita nas seções 3 a 5 pertence
 à modalidade anterior.
+
+A população pode crescer ou diminuir. Ao mudar de foco, os acontecimentos com efeito
+em outras localidades só podem ser confirmados quando o conjunto admitir uma história
+individual compatível. As escolhas ainda abertas são condicionadas aos compromissos
+registrados. O histórico aceito permanece estável em visitas futuras. A
+[síntese da pesquisa](<planning/research-findings.md>) detalha a prova necessária.
 
 As entregas posteriores abrangem estado, país e planeta, reconstrução do cotidiano ao
 voltar a uma cidade, integração com NPCs e autoria de histórias. A referência histórica

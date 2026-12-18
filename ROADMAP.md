@@ -1,10 +1,48 @@
 # ROADMAP — AI Fantasy · Hermeneutic Core
 
-**Plano de 18 de dezembro de 2026** · 124 tarefas · 18 frentes · 232 dependências diretas. O plano começa no simulador de conversas da revisão `0e047c5` e termina em [ENT-06](#ent-06), com a verificação do produto completo. Os números e os testes descritos adiante são metas futuras, salvo as medições identificadas como históricas.
+**Revisão após a pesquisa de 18 de dezembro de 2026** · 125 tarefas · 18 frentes · 235 dependências diretas · 53 níveis. O plano parte do motor de conversas e termina em [ENT-06](#ent-06). As 424 situações de teste e os 299 critérios de aceite são compromissos para futuras tarefas. Nenhuma tarefa do novo DAG foi iniciada.
 
-[Começar pelo contrato](#base-01) · [Iniciar a pesquisa](#pes-01) · [Decisões](#decisões) · [Marcos](#marcos) · [DAG](#dag) · [Paralelismo](#paralelismo) · [Prompts completos](#prompts-completos) · [Histórico](#histórico)
+[Começar pelo contrato](#base-01) · [O que mudou](#o-que-a-pesquisa-mudou) · [Ensaios](#protocolos-de-decisão) · [Fontes e decisões](<docs/planning/research-findings.md>) · [Decisões](#decisões) · [Marcos](#marcos) · [DAG](#dag) · [Paralelismo](#paralelismo) · [Prompts completos](#prompts-completos) · [Histórico](#histórico)
 
-> **Primeira entrega escolhida — uma vila de 100 a 300 habitantes durante 50 anos.** Qualquer pessoa pode ser acompanhada desde a infância, ter uma ideia, formar relações, poupar para comprar uma casa, falhar, mudar de opinião e deixar bens ou costumes para a próxima geração. A vila inteira evolui sem jogador, Decision 2 ou LLM. A família serve de ensaio. O primeiro parecer de entrega é [VIL-07](#vil-07).
+> **Primeira entrega escolhida — uma vila com 100 a 300 habitantes iniciais durante 50 anos.** Qualquer pessoa pode ser acompanhada desde a infância, ter uma ideia, formar relações, poupar para comprar uma casa, falhar, mudar de opinião e deixar bens ou costumes para a próxima geração. A vila inteira evolui sem jogador, Decision 2 ou LLM. A família serve de ensaio. O primeiro parecer de entrega é [VIL-07](#vil-07).
+
+## O que a pesquisa mudou
+
+A simulação precisa conseguir responder a uma pergunta antes de publicar o resultado de uma cidade ausente. **Existe pelo menos uma sequência de vidas que produz todos esses números e respeita o que as outras cidades já viram?** A resposta precisa valer para o período inteiro. Uma peça única que termina o primeiro ano com Caio não pode começar o segundo com Dora sem uma transferência entre os dois.
+
+A [pesquisa recebida](<docs/studies/AI-Fantasy-Pesquisa.md>) e os [ensaios originais](<docs/studies/AI-Fantasy-Ensaios.zip>) fundamentam esta revisão. A [síntese por mecanismo](<docs/planning/research-findings.md>) relaciona R01 a R16 às tarefas e às evidências disponíveis. O relato de um jogo comercial inspira alternativas. Um teste aritmético pode eliminar uma delas. A validade de uma vila durante 50 anos continua em aberto.
+
+| Mudança adotada | Como verificar no plano |
+| --- | --- |
+| Antecipar a prova de que um passado é possível e de que suas probabilidades estão corretas | [RET-00](#ret-00) entra no nível 3. A prova cega integrada continua em [RET-07](#ret-07). A vila progride independentemente. |
+| Distinguir fatos já fixados, escolhas abertas e tentativas de busca | [BASE-01](#base-01), [TEM-02](#tem-02) e [RET-05](#ret-05) exigem registros separados. A inspeção não consome sorteios. |
+| Tratar o tempo como parte das regras | [TEM-03](#tem-03) a [TEM-05](#tem-05) comparam agendas, resolvem conflitos e preservam frações de tempo. A conversa continua com intervalos locais de cinco segundos. |
+| Testar cedo dinheiro, ocupação, consentimento e informação | [E1](#e1) combina as quatro dimensões com recuperação no dia 15. [E2](#e2) separa a notícia da venda do efeito da tecnologia. |
+| Cobrar evidência antes de aumentar a complexidade | [E3](#e3) separa reconstrução e reprodução. [E4](#e4) mede perda de informação, ganho sobre uma referência simples e custo total da mudança de escala. |
+
+### Por onde começar quando houver autorização
+
+1. [BASE-01](#base-01) fixa o contrato da vila. Em paralelo, [PES-01](#pes-01) confere as fontes primárias das decisões de maior risco. O relatório entregue já orienta os prompts. A conferência independente permanece planejada.
+2. Com BASE-01 integrado, prepare a referência histórica das conversas em [BASE-02](#base-02), o desenho dos ensaios em [BASE-03](#base-03) e as comparações da história humana em [BASE-04](#base-04).
+3. [RET-00](#ret-00) usa apenas PES-01 e BASE-03. [BASE-05](#base-05) comprova o isolamento das portas de inferência disponíveis antes do calendário. [HIS-01](#his-01) cataloga fontes. As três tarefas podem evoluir em paralelo.
+4. O primeiro resultado visível é [um mês de dois lares](#lar-07). A entrega de produto continua em [VIL-07](#vil-07). A prova de reconstrução bloqueia [APR-01](#apr-01) e seus sucessores enquanto estiver pendente.
+
+### O que fica comprometido ao sair de uma cidade
+
+| Classe | Regra de execução | Exemplo de falha |
+| --- | --- | --- |
+| Fato ou escolha já registrados | Reaplicar a entrada e sua versão. Preservar agenda, sorteios seguintes, origem e efeitos. | Mudar o dono de F7 depois que a outra cidade recebeu o recibo. |
+| Escolha individual ainda livre | Sortear entre continuações de probabilidade positiva, condicionadas a todas as restrições. Registrar suporte, massa, finalidade, versão e escolha confirmada. | Impor o mesmo peso a todos os passados só porque são possíveis. |
+| Tentativa interna de busca | Usar sorteios isolados e orçamento por operação. Abandonar o candidato sem alterar o mundo. | Uma tentativa fracassada muda a próxima chuva ou o saldo de alguém. |
+| Testemunho, rumor ou lembrança | Fixar a emissão ou o recebimento ocorrido. Preservar a versão conhecida em cada data. | Tratar uma acusação ou a classificação do narrador como prova do que aconteceu. |
+
+Na saída, fechar o último instante completo e guardar o estado individual recuperável, o calendário, o perfil, compromissos e um diário de fatos entre localidades. **Antes de qualquer efeito externo**, [REG-03](#reg-03) precisa apresentar uma construção que admita extensão conjunta ou uma trajetória completa reexecutável que satisfaça todas as janelas. Uma trajetória usada para provar existência permanece privada. Sua distribuição pode ser inadequada para escolher a história definitiva.
+
+Se faltar garantia, simular diretamente o componente inteiro afetado antes de comprometer o resultado. Se o componente abranger toda a cidade, registrar o custo do detalhe integral. Sem alternativa válida no orçamento, a proposta permanece provisória e sem efeitos externos. Preservar a última revisão íntegra e a possibilidade de retomada. Nunca fabricar um parente, uma transação ou uma emoção para fechar o saldo.
+
+Ao voltar, o mecanismo de busca pode usar o destino para testar uma hipótese. O morador em cada instante só conhece o que recebeu até ali. Reaplicar as regras diretas a cada escolha, confirmar em conjunto as localidades implicadas e tornar a história aceita estável nas visitas seguintes. A existência de uma semente antiga capaz de produzir espontaneamente a mesma sequência fica fora do contrato. O registro das escolhas condicionadas passa a integrar as entradas de reprodução.
+
+**A fundação define a população inicial.** Começar com 300, registrar seis nascimentos, duas mortes e uma entrada resulta em 305. Medir o pico e o tempo de exposição de cada grupo. Um limite de máquina interrompe e identifica a observação incompleta. Apenas regras sociais explícitas podem alterar migração ou permanência.
 
 ## Direção
 
@@ -31,11 +69,11 @@ A estratégia proposta é manter o núcleo em TypeScript enquanto se mede a carg
 - Uma ação sugerida por um jogo externo passa por elegibilidade e validação. Um usuário pode inspecionar ou ramificar uma campanha. Escrever uma história, trocar narrador ou desligar a IA conserva as decisões e os próximos sorteios.
 - Na vila, o Decision 2 classifica evidências já estabelecidas para a apresentação. A LLM dá voz ou narra. Não se usa nenhum dos dois para gerar parâmetros culturais, ideias, cotações, evolução coletiva ou passados. A aplicação de conversa existente mantém seu contrato de entrada livre até uma migração própria.
 - Algoritmos estatísticos aprendidos para as escalas superiores são uma linha separada. Podem incluir redes do tipo perceptron multicamadas se passarem nos controles e na decisão arquitetural correspondente. O perfil ativo deve ser local, versionado, reprodutível e independente dos serviços de linguagem.
-- Veja o [caderno de decisões e análise](<docs/planning/village-vision.md>), a [proposta arquitetural](<docs/architecture/adr/0033-village-and-world.md>) e o [guia dos prompts](<docs/planning/prompts/README.md>). Os nomes das tarefas, arranjos de código, sequência de experimentos e orçamentos são propostas de execução. O tamanho inicial da vila pode variar naturalmente depois da fundação.
+- Veja o [caderno de decisões e análise](<docs/planning/village-vision.md>), a [proposta arquitetural](<docs/architecture/adr/0033-village-and-world.md>) e o [guia dos prompts](<docs/planning/prompts/README.md>). Os nomes das tarefas, arranjos de código, sequência de experimentos e orçamentos são propostas de execução. A população evolui naturalmente depois da fundação.
 
 ## Decisões
 
-A numeração acompanha a conversa de produto. As letras aparecem somente quando a opção foi escolhida. As decisões posteriores sobre o narrador substituem a ideia inicial de deixar o SOM intervir na evolução.
+As 20 escolhas de produto permanecem. A numeração acompanha a conversa de produto. As letras aparecem somente quando a opção foi escolhida. As decisões posteriores sobre o narrador substituem a ideia inicial de deixar o SOM intervir na evolução.
 
 | Escolha | Comportamento a demonstrar | Evidência principal |
 | --- | --- | --- |
@@ -43,7 +81,7 @@ A numeração acompanha a conversa de produto. As letras aparecem somente quando
 | 02 · autoridade | A simulação evolui sem qualquer porta de modelo narrativo. | [BASE-05](#base-05), [NAR-07](#nar-07) |
 | 03 · escalas | Cidade por pessoa, estado e país por transições reduzidas, planeta por populações. | [MUN-03](#mun-03) |
 | 04 · B | Totais fora de foco. Atribuição individual em aberto até o retorno. | [REG-03](#reg-03), [RET-02](#ret-02) |
-| 05 · C | Reconstruir todo o cotidiano e conferir o caminho até o estado conhecido. | [RET-04](#ret-04), [RET-07](#ret-07) |
+| 05 · C | Reconstruir todo o cotidiano e conferir o caminho até o estado conhecido. | [RET-00](#ret-00), [RET-04](#ret-04), [RET-07](#ret-07) |
 | 06 · C | Aprender de baixo para cima, coletar experiências, revalidar e fixar versão por campanha. | [APR-05](#apr-05), [MUN-01](#mun-01) |
 | 07 · calibração | Usar referências históricas de renda, população, poder, guerra, coerção e escravidão com suas lacunas. | [HIS-01](#his-01), [PAI-02](#pai-02), [PAI-03](#pai-03) |
 | 08 · C | Medir distribuições de histórias plausíveis e consequências de mudanças técnicas. | [VIL-06](#vil-06), [HIS-05](#his-05), [MUN-05](#mun-05) |
@@ -64,6 +102,7 @@ A numeração acompanha a conversa de produto. As letras aparecem somente quando
 
 | Resultado verificável | Tarefa de saída | Evidência para avançar |
 | --- | --- | --- |
+| Prova inicial da reconstrução | [RET-00](#ret-00) | Quatro, um e zero passados possíveis conforme a evidência, com massas exatas e diagnóstico de esgotamento. Resultado independente da aceitação da vila. |
 | Primeiro mês | [LAR-07](#lar-07) | Dois lares, um empréstimo, tempo para trabalho e lazer, um encontro, retomada no dia 15 sem divergência. |
 | Vida familiar | [VID-07](#vid-07), [DIL-03](#dil-03), [ECO-09](#eco-09) | Uma década com balanço demográfico, sucessão, memórias e obrigações auditáveis. |
 | **Vila de 50 anos** | [VIL-07](#vil-07) | Concluir as 72 tarefas da cadeia de dependências da vila, incluindo o parecer. Acompanhar os dois extremos de população inicial e casos individuais. |
@@ -76,11 +115,93 @@ A numeração acompanha a conversa de produto. As letras aparecem somente quando
 
 ### Experimento da vila
 
-1. Congele cenário, versão, métrica e sementes. Faça uma comparação de controle com dois ramos sem intervenção. Verifique igualdade de prefixo, inclusive antes de cada intervenção do estudo principal.
-2. Proposta inicial — no ano 10, ofereça em apenas um ramo uma técnica que reduz as horas necessárias à moagem. A escolha de aprender, comprar ou rejeitar continua com as pessoas. Preserve choques externos e custos exógenos comparáveis.
-3. Acompanhe, por ano e por família, grãos processados por hora, adoção, preço realizado da farinha, renda, trabalho, lazer, consumo, dívida, expulsões, mobilidade e concentração do patrimônio. Separe ausência de negócio de preço zero.
-4. Compare várias sementes. Registre distribuições, tamanho do efeito, incerteza, casos raros, censura por interrupção e a primeira divergência. Analise separadamente proprietários, trabalhadores e compradores. Publique resultados nulos. Repita mudando o regime de propriedade em um segundo par.
-5. Audite a venda do moinho, uma família beneficiada e outra sem melhoria, se existirem. Resista à tentação de criar um caso ausente. Um evento dirigido valida a regra. O conjunto de execuções autônomas mede frequência.
+A venda do moinho tem duas leituras experimentais. [E1](#e1) estabelece a sequência de prazos e direitos entre lares. [E2](#e2) usa essa base para separar conhecimento privado, mudança técnica e distribuição de renda. [E3](#e3) e [E4](#e4) avaliam o custo e as consequências de sair de uma cidade e voltar a ela.
+
+## Protocolos de decisão
+
+Os quatro protocolos são futuros. O [caderno de pesquisa](<docs/planning/research-findings.md>) distingue os números de ensaio recebidos das hipóteses de orçamento. O capítulo [Protocolos do relatório](<docs/studies/AI-Fantasy-Pesquisa.md#protocolos-que-permitem-refutar-as-propostas>) contém as derivações e os desenhos de comparação.
+
+Em BASE-03, definir o que registrar. Antes da validação de cada etapa, congelar o cenário, versões, exposição, hipótese rival, efeito mínimo, unidades, hardware, limites de operações, custo e regras de parada. Sortear a ordem das variantes. Separar piloto, ajuste e reserva por história inteira, incluindo descendentes e ramificações. Divulgar a contagem de todas as tentativas, interrupções e recusas por grupo. A unidade de comparação é a fundação ou o bloco independente de choques.
+
+### E1
+
+**Um mês com dois lares.** [LAR-07](#lar-07) reúne casa alugada, credora, trabalho, lazer combinado e um encontro com retratação. Caixa inicial zero, salário contratado de 9 e obrigação de 7. O recebimento no segundo final do dia 15 precede a apuração de mora e deixa saldo 2. Um segundo mais tarde, a mora já foi registrada. O pagamento posterior não apaga esse fato. O efeito sobre a moradia depende das regras e das decisões dos envolvidos.
+
+| Dimensão | Variações do caso dirigido |
+| --- | --- |
+| Calendário | Grade de referência e fila de eventos |
+| Salário | No prazo ou um segundo depois |
+| Informação | Retratação entregue ou ausente |
+| Continuidade | Sem parada ou restauração após o dia 15 |
+| Leitura | Ausente, frequente ou com falha simulada |
+| Entrada | Duas ordens de inserção dos mesmos eventos |
+
+São **96 combinações por cenário**. Compare somente variantes equivalentes ao exigir igualdade de fatos, recibos, crenças visíveis, agenda e próximos sorteios. Nas intervenções compare o prefixo até a mudança e a cadeia de consequências. Uma fala de 15 segundos interrompida no sétimo segundo preserva o primeiro intervalo de cinco e os dois segundos restantes. Uma falha no instante impede a publicação parcial.
+
+O caso dirigido isola a regra. Execute em outra série o mês autônomo, no qual ajuda e renegociação podem ocorrer. Aguarde as tarefas de percepção e releia o caso com o repertório ampliado. A ausência espontânea de uma conduta é informação sobre a série observada.
+
+### E2
+
+**Uma venda e uma inovação.** No caso de [ECO-09](#eco-09), fixe dívida, transferência e cláusula que preserva o emprego. Varie a notícia recebida por Tomás. Até a informação chegar, a sua avaliação privada é a mesma. Saber da cláusula permite rever o conflito sem impor perdão. No ensaio autônomo, preserve também as histórias sem venda.
+
+Em [VIL-06](#vil-06), compare por fundação a disponibilidade da técnica de moagem no ano 10. Faça primeiro uma repetição idêntica A/A. Depois forme um par sob controle privado e outro sob controle comum. Dentro de cada par, só a oferta varia. Garanta igualdade de prefixo e enderece choques comuns por ocasião. Adoção é uma escolha posterior.
+
+- **Medida principal.** Horas semanais de lazer por pessoa exposta nos lares trabalhadores entre os anos 11 e 15. Acompanhe separadamente a coorte inicial, sobreviventes, saídas, entrantes e pessoa-tempo. Compare oferta menos controle no mesmo regime. Subtraia as diferenças dos regimes para investigar a partilha do ganho.
+- **Até o ano 50.** Acompanhe aprendizagem, produtividade, preço nas trocas realizadas, renda líquida, jornada e cuidado, dívida, consumo, moradia, concentração, mobilidade e efeitos sobre compradores. Registre o primeiro desvio e a incerteza por grupo.
+- **Decisão.** Dimensione pelo piloto e pela variância pareada de cada contraste. Um desvio de 4 horas para efeito de 2 sugere cerca de 32 pares na comparação simples, antes de ajustes. É uma hipótese de dimensionamento. Conserve os resultados sem adoção ou efeito. Se o intervalo comportar danos e benefícios relevantes, classifique a conclusão como inconclusiva.
+
+### E3
+
+**A vida fora do foco.** A etapa exata cabe a [RET-00](#ret-00). A avaliação cega da integração cabe a [RET-07](#ret-07). As duas respondem a perguntas diferentes.
+
+#### Referência finita
+
+1. **Uma década em Vale e Porto.** A, B, C e D vivem no Vale. E possui F7 em Porto. No ano 1, A forma união com B, C ou D com pesos 4, 3 e 1. N nasce no ano 2. B sai no 3, recebe F7 em Porto no 4 e volta no 6. A separação exige presença dos dois no Vale no 5. No ano 8 morre C ou D com pesos 1 e 3. No fim há quatro residentes no Vale e cinco nas duas localidades. Uma certidão de união com C e óbito de D fixa CD. Uma união obrigatória com B torna a sequência impossível.
+2. **Reflexão binária.** Para oportunidades independentes e permutáveis de probabilidade inicial de metade, com r reflexões ainda requeridas em n dias, use r/n. Confira os 1.022 caminhos de um a nove dias e a meta de 1.825 reflexões em 3.650. Se a decisão de hoje alterar a distribuição de amanhã, substitua esse controle por um modelo que retenha o estado relevante.
+3. **Trinta dias de trabalho e cuidado.** Viagem nos dias 10 a 12, oito ou mais dias trabalhados até o dia 20 e doze dias de cuidado ao todo. O rumor chega antes da decisão do dia 6. A retratação, quando presente, chega antes da decisão do dia 16. No Vale, o peso de cuidar é 1/4 se houve cuidado ontem ou se persiste o rumor, e 3/4 nos demais casos. A viagem interrompe a sequência de cuidado. Confira a massa por duas somas independentes.
+
+| Caminho livre na década | CC | CD | DC | DD |
+| --- | --- | --- | --- | --- |
+| Par de A e pessoa falecida, após excluir B | 3/16 | 9/16 | 1/16 | 3/16 |
+
+A variação total, metade da soma das diferenças absolutas entre probabilidades, é 5/16 para a escolha uniforme e 7/16 para a escolha sempre modal. Duas amostras corretas só coincidem com probabilidade 25/64. Nos trinta dias, cada variante aceita 16.378.752 padrões de rotina. As [massas de referência](<docs/planning/research-findings.md#controles-exatos>) distinguem o efeito da informação mesmo quando as contagens coincidem.
+
+#### Validação cega
+
+O avaliador sela vidas diretas e entrega ao reconstrutor apenas o início, os totais verdadeiros e as restrições externas. Separe o controle com a sequência completa de sorteios. O candidato não recebe chaves que revelem escolhas ocultas. Compare atribuição gulosa, rejeição limitada e método híbrido em um mês, um ano e dez anos. Cruze relações externas escassas ou densas com períodos comuns e crises. Aumente o horizonte até 50 anos só quando o anterior demonstrar validade, diversidade e custo.
+
+- **Integridade.** Nenhuma violação de identidade, elegibilidade, causalidade, saldo ou perspectiva. Justifique os intervalos de cada dia vivo, inclusive inatividade. Confira a próxima decisão e repita a leitura nas duas ordens de visita. Inviabilidade provada, busca inconclusiva, erro de versão e sucesso são resultados distintos.
+- **Qualidade.** Meça suporte perdido, diversidade, variação total, calibração, parentesco, cuidado, renda, durações e comportamento posterior. Para evento binário, a perda de Brier é a média dos quadrados de probabilidade prevista menos resultado. A avaliação inclui fracassos. Várias amostras do mesmo marco estimam diversidade, sem aumentar o número de fundações independentes.
+- **Custo e evidência.** Compare curvas por orçamento de operações, CPU, pico de memória, disco, p95 da volta fria, interrupções e uso do detalhe. Como hipótese inicial, use limite superior unilateral de 95% abaixo de 1% de falha técnica entre casos viáveis. Com zero falhas são necessárias 299 histórias independentes para uma afirmação pontual. Corrija para vários grupos. Comece com limite superior de variação total de 0,05 e piora de Brier de até 0,01 frente ao controle válido. Congele a decisão antes da reserva. Um único erro de integridade bloqueia o domínio.
+
+### E4
+
+**Da vila ao planeta.** Trabalhe com dois municípios, viajantes e trocas. Inclua a referência toda detalhada, as mesmas entradas autorizadas e os mesmos choques. Use 1, 2, 5, 10 e 50 janelas de duração declarada. Meça também quando surgiram as diferenças, inclusive se desapareceram ao fim.
+
+| Pergunta | Entrada do candidato | Onde decidir |
+| --- | --- | --- |
+| O resumo prevê bem a próxima janela? | Estado disponível na saída, sem os totais futuros | [APR-02](#apr-02), [APR-03](#apr-03) e [REG-06](#reg-06) comparam previsão, caudas e custo de certificação. |
+| O passado pode ser reconstituído quando os totais estão certos? | Totais verdadeiros e contatos externos do braço detalhado | [RET-07](#ret-07) aplica E3 em uma reserva cega. |
+| A combinação funciona melhor que manter tudo detalhado? | Totais efetivamente previstos e restrições confirmadas | [RET-07](#ret-07) mede a primeira volta e a década posterior. [PAI-05](#pai-05) restringe o que segue para o mundo. [MUN-05](#mun-05) repete a comparação em outra reserva. |
+
+Um agregado ruim continua enviesado mesmo com uma reconstrução perfeita. Na linha de ensino de quatro pessoas de R13, os inícios 1100 e 1010 têm dois conhecedores, mas a adoção completa na décima janela tem probabilidades diretas de aproximadamente 51,55% e 82,21%. A tabela por contagem prevê 82,68% em ambos. Use esse par para detectar a informação que a redução perdeu. Repita por estrato, duração de exposição, laços e direitos.
+
+Comece com persistência, coortes e tabelas condicionais. Compare regressão, árvore e, se justificado, perceptron multicamadas quantizado. Preserve as transições impossíveis com probabilidade zero. Congele versões e use detalhe ou recusa explícita em todos os controles fora do suporte. O treino é separado da campanha. Somente histórias diretas elegíveis e suas agregações verificadas entram como referência. O planeta aprende de histórias regionais.
+
+**Critérios propostos para o piloto.** Compare o candidato complexo à melhor referência simples viável. Exija redução de perda de pelo menos 10% com intervalo pareado excluindo ganho zero, variação total primária até 0,05 e piora por grupo até 0,02. Registre quantis, extinção, adoção, fluxos brutos, rejeições e abstenções. Para substituir detalhe por agregação, exija que o limite inferior do intervalo para a economia total ultrapasse 20%, mantendo a espera fria no orçamento. Congele esses valores por perfil antes de abrir a reserva. A aprovação prospectiva autoriza a comparação integrada, sem antecipar sua conclusão.
+
+### Capacidade e interrupção
+
+[BASE-03](#base-03) especifica as medições. [VIL-03](#vil-03) mede o ano piloto com 100, 200 e 300 iniciais, por atividade e perfil, e congela o orçamento. [VIL-05](#vil-05) valida as duas pontas. [ENT-04](#ent-04) repete com os usos finais. As faixas abaixo são **hipóteses da pesquisa**, sujeitas ao piloto. Elas não descrevem velocidade já observada.
+
+| Perfil com SSD | 100 iniciais, ano e 50 anos | 300 iniciais, ano e 50 anos | Pico total | p95 para retomar e para consultar ano antigo |
+| --- | --- | --- | --- | --- |
+| Portátil, 4 núcleos, 8 GiB | 120 s e 100 min | 360 s e 300 min | 1,5 GiB | 5 s e 30 s |
+| Desenvolvimento, 8 núcleos, 16 GiB | 60 s e 50 min | 180 s e 150 min | 3 GiB | 2 s e 15 s |
+
+O ensaio de capacidade começa com 16 GB para 100 e 48 GB para 300, além de cópia e migração. Com 300 constantes por 50 anos de 365 dias, 24 registros de 256 bytes por pessoa-dia gerariam 33.638.400.000 bytes brutos. Medir conteúdo variável, índices, instantâneos, transmissão, compressão, manutenção e recuperação. Um passo de conversa não mede o custo de uma rotina de vida.
+
+Para cada ausência, compare **G + p × R + F** ao custo direto **D** na mesma unidade. G inclui projeção e prova de continuidade, p é a chance de ao menos uma volta, R é o custo da primeira volta e F reúne falhas ainda não contabilizadas. Releituras usam o trecho consolidado. Se o detalhe integral for mais barato, mantenha-o no domínio afetado.
 
 ### O que bloqueia a execução ou a promoção
 
@@ -96,7 +217,7 @@ A numeração acompanha a conversa de produto. As letras aparecem somente quando
 
 ## Contrato de execução
 
-- **Pedido e escopo.** Este documento planeja. Ele não autoriza iniciar as 124 tarefas, enviar dados a terceiros, gastar em inferência ou publicar versões. Comece pelo [guia de agentes](<docs/planning/prompts/README.md>) e pela memória local. O produto histórico e o novo modo têm fronteiras diferentes. Uma mudança de regra exige especificação e ADR.
+- **Pedido e escopo.** Este documento planeja. Ele não autoriza iniciar as 125 tarefas, enviar dados a terceiros, gastar em inferência ou publicar versões. Comece pelo [guia de agentes](<docs/planning/prompts/README.md>) e pela memória local. O produto histórico e o novo modo têm fronteiras diferentes. Uma mudança de regra exige especificação e ADR.
 - **Estados.** “Disponível” significa sem dependência de implementação pendente. “Aguarda” traz os IDs diretos. Quando começar, anote “Em andamento” e a branch. Para “Bloqueada”, registre motivo, responsável, evidência e ação para retomar. “Concluída” exige critérios satisfeitos, prova e PR integrado. No mesmo PR atualize a linha, a evidência do marco e a disponibilidade imediata dos sucessores. Não numere de novo as tarefas existentes.
 - **Um PR por tarefa.** Branch própria e mensagem convencional. Integração por squash após verificações verdes. Sincronização por merge. Os arquivos em `docs/planning/prompts/` e as cópias abaixo devem ter o mesmo conteúdo. Modificar as duas cópias, o índice e as arestas afetadas na mesma revisão.
 - **Teste primeiro e enxuto.** Antes da implementação liste os casos. Para código, guarde o teste vermelho do comportamento central e das invariantes, depois verde e refatoração. Cenários extras vão para o [backlog](<docs/engineering/test-backlog.md>). Para documentação, valide exemplos e links. Uma alteração em uma hipótese exige identificar a amostra que já foi vista. As [regras](<docs/engineering/development-rules.md>) e a [estratégia de testes](<docs/engineering/testing-strategy.md>) continuam valendo.
@@ -104,7 +225,7 @@ A numeração acompanha a conversa de produto. As letras aparecem somente quando
 - **Gates.** Lint, tipos, testes, E2E, cobertura, licenças, documentação, governança e varredura de segredos conforme o repositório. Linhas/ramos mínimos de 80%/70%, no motor 85%/75%, linhas novas 60%. A mutação publica evidência. Enquanto vigorar a suspensão de execução local de testes, simulações, smoke e benchmarks da rodada anterior, use o CI remoto para as execuções autorizadas. Não invente comandos para módulos futuros.
 - **Segurança.** Nenhum teste de PR depende de chave, rede de inferência, modelo real ou relógio real. A demonstração opcional com modelos usa somente o servidor local em 127.0.0.1, chave no ambiente do servidor, limites explícitos e autorização própria. O código usa os papéis `systemOne` e `textModel`. Nunca grave conteúdo privado em relatório público.
 - **Reversão.** Conserve a versão anterior, a semente, o perfil e o último marco verificado. Use PR de reversão para a menor mudança causal confirmada. Versão incompatível não ganha leitura permissiva. Dados de treinamento, perfis candidatos e relatos ficam separados do estado autorizado.
-- **Pesquisa.** [PES-01](#pes-01) é a entrada independente para a [pesquisa aprofundada](<docs/planning/deep-research.md>). Use o retorno para sugerir alterações identificadas e verificáveis. A comparação de métodos de aprendizado consome essa revisão. O calendário e a primeira vila podem avançar em paralelo à pesquisa.
+- **Pesquisa.** O [pedido de pesquisa](<docs/planning/deep-research.md>) contém um índice atualizado para futuras consultas. O relatório mantém o retrato anterior. O DAG desta página rege a execução. Cada prompt informa quais seções R01 a R16 sustentam seus controles. A revisão das fontes em [PES-01](#pes-01) e a vila podem avançar em paralelo. Uma falha no teste ou no critério complementar também bloqueia a tarefa. Documente a divergência e refaça o controle antes de liberar os dependentes.
 
 ## DAG
 
@@ -127,7 +248,7 @@ Cada seta parte de um pré-requisito e chega à tarefa consumidora. As tabelas s
 | [P10](#p10) · Pesquisa, história e calibração | Distinguir explicações plausíveis de resultados ajustados ao próprio conjunto de exemplos. | 6 | [Abrir](#prompts-p10) |
 | [P11](#p11) · Aprendizado entre escalas | Aprender com vilas observadas diretamente e definir quando uma aproximação pode entrar numa campanha. | 5 | [Abrir](#prompts-p11) |
 | [P12](#p12) · Estado, país e localidades fora de foco | Projetar resultados nas cidades afastadas e conciliar trocas com a localidade acompanhada. | 6 | [Abrir](#prompts-p12) |
-| [P13](#p13) · Volta ao foco e reconstrução completa | Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano. | 7 | [Abrir](#prompts-p13) |
+| [P13](#p13) · Volta ao foco e reconstrução completa | Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado. | 8 | [Abrir](#prompts-p13) |
 | [P14](#p14) · Países, poder e conflitos históricos | Explicar efeitos políticos, econômicos e humanos em várias localidades sem escrever um enredo predeterminado. | 5 | [Abrir](#prompts-p14) |
 | [P15](#p15) · Mundo populacional e foco móvel | Operar o planeta a partir de regiões validadas e descer de escala sem perder a coerência entre países e moradores. | 5 | [Abrir](#prompts-p15) |
 | [P16](#p16) · NPCs, fantasia e autoria | Oferecer o mesmo histórico a jogos, mods e narrativas por contratos pequenos, com acesso por perspectiva. | 5 | [Abrir](#prompts-p16) |
@@ -676,7 +797,7 @@ Aprender com vilas observadas diretamente e definir quando uma aproximação pod
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [APR-01](<docs/planning/prompts/APR-01.md>) | [Extrair pares entre estado inicial e resultado municipal](#apr-01) | [VIL-07](#vil-07), [HIS-05](#his-05) | Aguarda |
+| [APR-01](<docs/planning/prompts/APR-01.md>) | [Extrair pares entre estado inicial e resultado municipal](#apr-01) | [VIL-07](#vil-07), [HIS-05](#his-05), [RET-00](#ret-00) | Aguarda |
 | [APR-02](<docs/planning/prompts/APR-02.md>) | [Montar uma referência matemática para transições agregadas](#apr-02) | [APR-01](#apr-01) | Aguarda |
 | [APR-03](<docs/planning/prompts/APR-03.md>) | [Comparar regras, tabelas e modelos aprendidos](#apr-03) | [APR-02](#apr-02), [PES-01](#pes-01) | Aguarda |
 | [APR-04](<docs/planning/prompts/APR-04.md>) | [Congelar e carregar uma política de transição](#apr-04) | [APR-03](#apr-03) | Aguarda |
@@ -686,6 +807,7 @@ Aprender com vilas observadas diretamente e definir quando uma aproximação pod
 flowchart LR
   VIL07["VIL-07"]
   HIS05["HIS-05"]
+  RET00["RET-00"]
   APR01["APR-01"]
   APR02["APR-02"]
   PES01["PES-01"]
@@ -694,6 +816,7 @@ flowchart LR
   APR05["APR-05"]
   VIL07 --> APR01
   HIS05 --> APR01
+  RET00 --> APR01
   APR01 --> APR02
   APR02 --> APR03
   PES01 --> APR03
@@ -745,10 +868,11 @@ flowchart LR
 
 Volta ao foco e reconstrução completa · [Prompts da frente](#prompts-p13) · [Índice](#dag)
 
-Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano. O passado observado é imutável. Conserve o trecho anterior até o novo histórico inteiro passar pelas verificações e ser consolidado.
+Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado. O passado observado é imutável. Conserve o trecho anterior até o novo histórico inteiro passar pelas verificações e ser consolidado.
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
+| [RET-00](<docs/planning/prompts/RET-00.md>) | [Verificar a existência e a distribuição dos passados em domínios pequenos](#ret-00) | [PES-01](#pes-01), [BASE-03](#base-03) | Aguarda |
 | [RET-01](<docs/planning/prompts/RET-01.md>) | [Classificar fatos fixos e variáveis do intervalo](#ret-01) | [REG-04](#reg-04) | Aguarda |
 | [RET-02](<docs/planning/prompts/RET-02.md>) | [Atribuir eventos de vida à população elegível](#ret-02) | [RET-01](#ret-01), [VID-07](#vid-07) | Aguarda |
 | [RET-03](<docs/planning/prompts/RET-03.md>) | [Reconstruir empregos, moradias e circulação de bens](#ret-03) | [RET-02](#ret-02), [ECO-08](#eco-08) | Aguarda |
@@ -759,6 +883,9 @@ Preencher vidas individuais compatíveis com o início, os totais e o que já fo
 
 ```mermaid
 flowchart LR
+  PES01["PES-01"]
+  BASE03["BASE-03"]
+  RET00["RET-00"]
   REG04["REG-04"]
   RET01["RET-01"]
   VID07["VID-07"]
@@ -772,6 +899,8 @@ flowchart LR
   OBSERV02["OBSERV-02"]
   RET06["RET-06"]
   RET07["RET-07"]
+  PES01 --> RET00
+  BASE03 --> RET00
   REG04 --> RET01
   RET01 --> RET02
   VID07 --> RET02
@@ -957,7 +1086,7 @@ Uma sequência de profundidade máxima passa por [BASE-01](#base-01) → [BASE-0
 | --- | --- |
 | 1 | [BASE-01](#base-01) · [PES-01](#pes-01) |
 | 2 | [BASE-02](#base-02) · [BASE-03](#base-03) · [BASE-04](#base-04) |
-| 3 | [BASE-05](#base-05) · [HIS-01](#his-01) |
+| 3 | [BASE-05](#base-05) · [HIS-01](#his-01) · [RET-00](#ret-00) |
 | 4 | [TEM-01](#tem-01) · [HIS-02](#his-02) |
 | 5 | [TEM-02](#tem-02) · [TEM-03](#tem-03) |
 | 6 | [TEM-04](#tem-04) |
@@ -1040,11 +1169,13 @@ Fixar o contrato observável da vila. Distinguir o simulador que já existe da v
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Leia docs/planning/research-findings.md e as seções R04, R14, R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Descreva campanha, morador persistente, instituição, época e observador. Compare as regras D-09 a D-21 nas duas modalidades e separe fato público, conhecimento privado e relato. Explicite os parâmetros iniciais da vila.
+
+Separe a trajetória com entradas fixadas, a reconstrução com escolhas ainda livres e a leitura por observador. A fundação admite de 100 a 300 moradores. Depois valem nascimentos, óbitos e fluxos, com população em trânsito explícita. Um limite técnico registra interrupção e a última revisão íntegra.
 
 Preserve o escopo das campanhas publicadas e limite a mudança ao contrato e aos controles da referência.
 
@@ -1059,11 +1190,13 @@ Revise os casos no documento e aponte a seção que resolve cada um.
 - Cobrança sem jogador.
 - Relato pedido dez anos depois.
 - Premissa textual tentando fixar um resultado.
+- Fundar com 300 pessoas, registrar seis nascimentos, dois óbitos e uma entrada. Tentar cortar o excedente e usar uma legenda para criar um evento.
 
 ## Critérios de aceite
 
 - [ ] Cada autoridade de escrita aparece uma vez e o mundo progride sem modelos.
 - [ ] Cada uma das 20 escolhas aponta a uma evidência futura e a um limite.
+- [ ] O resultado é 305 e nenhum dado narrativo entra no estado. O contrato especifica quando a repetição exige igualdade exata e quando há várias histórias possíveis.
 
 ## Bloqueios e retomada
 
@@ -1104,11 +1237,13 @@ Preservar a referência das conversas. Distinguir o simulador que já existe da 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Leia docs/planning/research-findings.md e as seções R04, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Inventarie formatos, versões, hashes e sementes do acervo. Separe os controles determinísticos das métricas exploratórias e escolha casos de retratação, promessa e atuação manual.
+
+Congele por versão os comandos tipados da gravação, as cópias privadas, os oito fluxos e os recibos do leitor anterior. Diferencie tolerância entre versões de reprodução dentro da mesma versão. Guarde a distinção entre passo e intervalo de cinco segundos.
 
 Preserve o escopo das campanhas publicadas e limite a mudança ao contrato e aos controles da referência.
 
@@ -1123,11 +1258,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Repetir uma sessão gravada.
 - Abrir registro de outra versão.
 - Conferir segredo ouvido por partes.
+- Trocar o sorteador da sessão antiga e tentar reabrir a mesma gravação com versão desconhecida.
 
 ## Critérios de aceite
 
 - [ ] Mesma versão reproduz todos os casos catalogados sem rede.
 - [ ] Versão incompatível produz diagnóstico sem sobrescrever o original.
+- [ ] Cada leitor suportado repete exatamente seus recibos. O outro recusa a versão antes de alterar o arquivo.
 
 ## Bloqueios e retomada
 
@@ -1168,11 +1305,13 @@ Definir o protocolo de medição antes de otimizar. Distinguir o simulador que j
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Leia docs/planning/research-findings.md e as seções R04, R05, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
-Defina máquina de referência, aquecimento, repetições, perfis de densidade e horizontes. Separe tempo do motor, diagnóstico, persistência e apresentação. Meça limites por campanha em vez de extrapolar os 16 ms da cena.
+Defina máquina de referência, aquecimento, repetições, perfis de densidade e horizontes. Separe tempo do motor, diagnóstico, persistência e apresentação. Planeje como medir limites por campanha em vez de extrapolar os 16 ms da cena.
+
+Especifique como registrar E1 a E4 antes das amostras de confirmação. Defina a unidade independente, controles, efeitos mínimos, perfis de máquina, aleatorização, custos de busca, picos, classes de falha e proteção das amostras. VIL-03 medirá o piloto. As hipóteses de R16 servem ao dimensionamento inicial.
 
 Preserve o escopo das campanhas publicadas e limite a mudança ao contrato e aos controles da referência.
 
@@ -1187,11 +1326,13 @@ Revise os casos no documento e aponte a seção que resolve cada um.
 - Vila ociosa e dia de feira.
 - Reabertura após dez anos.
 - Execução interrompida por memória.
+- Remover da planilha uma volta que excedeu o prazo e recalcular o p95 só entre sucessos.
 
 ## Critérios de aceite
 
 - [ ] Ficha distingue média, p95, pico de memória, bytes por ano e tempo de retomada.
 - [ ] Define como congelar os limites com o piloto antes do ensaio final.
+- [ ] O relatório reconcilia todas as tentativas, mostra censura e taxa de conclusão. Datas de congelamento e revisão precedem o acesso a cada reserva.
 
 ## Bloqueios e retomada
 
@@ -1232,11 +1373,13 @@ Escolher as hipóteses históricas e os controles. Distinguir o simulador que j�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Leia docs/planning/research-findings.md e as seções R04, R12, R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Formule hipóteses sobre trabalho, riqueza, moradia, população e tecnologia. Delimite períodos, denominadores, mecanismos rivais, separação de dados e desfechos que enfraqueceriam cada hipótese.
+
+Para cada padrão, declare população exposta, período, unidade e regra de observação. Registre pelo menos duas explicações compatíveis e a medida que as separaria.
 
 Preserve o escopo das campanhas publicadas e limite a mudança ao contrato e aos controles da referência.
 
@@ -1296,11 +1439,13 @@ Isolar o núcleo de toda inferência narrativa. Distinguir o simulador que já e
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Leia docs/planning/research-findings.md e as seções R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Mapeie todas as importações e entradas de campanha. Impeça que o novo ciclo consuma a porta de IA, a prosa ou o cache. Preserve a entrada textual do ambiente histórico sob seu contrato anterior.
+
+Use um adaptador que acusa qualquer chamada e um observador passivo que consulta em toda oportunidade. Exercite as portas que existem nesta etapa. Defina a mesma comparação para a saída e a volta, a ser repetida com a campanha em VIL-05 e a reconstrução em RET-05, sem depender delas agora.
 
 Preserve o escopo das campanhas publicadas e limite a mudança ao contrato e aos controles da referência.
 
@@ -1315,11 +1460,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Rodar sem chave.
 - Alternar narrador falso durante replay.
 - Tentar aplicar legenda como ação.
+- Tentar impor chave de provedor ao avanço ou à reexecução e trocar a frequência de inspeção.
 
 ## Critérios de aceite
 
 - [ ] Zero chamadas de modelo em criação programada, evolução e reprodução da vila.
 - [ ] O modo histórico ainda aceita suas gravações e o teste detecta uma dependência proibida.
+- [ ] Nenhuma chamada na escrita. Agendas lógicas, hashes e próximos sorteios permanecem iguais com o leitor ausente, ativo ou em falha.
 
 ## Bloqueios e retomada
 
@@ -1364,11 +1511,13 @@ Criar identidade persistente e calendário civil. Fazer duas histórias simultâ
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R04, R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Dê IDs estáveis a pessoas, domicílios, lugares e fatos. Converta datas em instantes inteiros com calendário declarado. Separe idade cronológica de rótulo de apresentação.
+
+Use segundos inteiros a partir de uma época da campanha. Converta para datas por versão do calendário civil. Associe cada aniversário ao nascimento original e cada vencimento à regra vigente na contratação. Fixe o tratamento de uma data suprimida.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -1383,11 +1532,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Virada de ano.
 - Aniversário na fronteira do dia.
 - Dois homônimos em famílias diferentes.
+- Reformar o calendário no dia de aniversário e retomar imediatamente antes e depois.
 
 ## Critérios de aceite
 
 - [ ] Conversão de ida e volta preserva a data em todo o horizonte.
 - [ ] IDs nunca são reaproveitados e instantes inválidos retornam erro tipado.
+- [ ] A identidade permanece, cada aniversário e prazo é processado uma vez e a conversão não reescreve fatos.
 
 ## Bloqueios e retomada
 
@@ -1428,11 +1579,13 @@ Separar sorteios por propósito e entidade. Fazer duas histórias simultâneas c
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R04, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina subfluxos reprodutíveis por campanha, domínio e evento estável. Registre propósito, intervalo e resultado. Isole choques externos de decisões individuais em experimentos pareados.
+
+Distinga choque compartilhado, escolha direta, escolha condicionada e tentativa privada de busca. Enderece cada ocasião por versão, domínio, finalidade, causa estável, entidade, instante e posição. Registre suporte e massa, limite de rejeição e próximo endereço. Compare um gerador por contador com a referência por vetores conhecidos. Recuse estouro antes de truncar.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -1447,11 +1600,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Mudar ordem de cadastro.
 - Inserir observação passiva.
 - Alterar só uma decisão mantendo a chuva.
+- Incluir leitura, ramificação e proposta de retorno rejeitada. Comparar a chuva da mesma bacia e os sorteios ainda comuns.
 
 ## Critérios de aceite
 
 - [ ] Nada observacional consome sorteios.
 - [ ] Mesmo conjunto independente gera as mesmas sequências em ordem de iteração oposta.
+- [ ] Zero colisão nos casos de limite, desvio nas ocasiões comuns ou resultado fora do suporte. Repetir uma tentativa descartada não avança o mundo.
 
 ## Bloqueios e retomada
 
@@ -1492,11 +1647,13 @@ Ordenar, cancelar e reagendar eventos. Fazer duas histórias simultâneas cabere
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R04 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
-Defina prioridade explícita, desempate por identidade e revisão da agenda. Pule intervalos sem mudança observável. Controle cascatas no mesmo instante com diagnóstico da origem.
+Defina a agenda lógica e sua ordem de processamento. Controle cancelamento, reagendamento e cascatas com diagnóstico da origem.
+
+Ordene por segundo, onda causal, fase, identidade do evento e revisão. A identidade estabiliza a fila. A disputa por direitos cabe a TEM-04. Compare busca linear e heap mínimo em carga dinâmica. Para lotes conhecidos, inclua grade e ordenação. Invalide revisões superadas e limite eventos e filhos por instante.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -1511,11 +1668,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Vencimento simultâneo a uma transferência.
 - Cancelar alarme duas vezes.
 - Evento que se agenda sem avançar.
+- Agendar no segundo 86.399, cancelar a revisão anterior, inverter a inserção e disparar um ciclo instantâneo.
 
 ## Critérios de aceite
 
 - [ ] Reagendamento invalida a entrada antiga.
 - [ ] Toda cascata termina ou devolve erro reproduzível antes de publicar estado parcial.
+- [ ] As agendas válidas coincidem até o último segundo incluído. O ciclo devolve a cadeia de causas e a revisão anterior sem adiar artificialmente o evento.
 
 ## Bloqueios e retomada
 
@@ -1556,11 +1715,13 @@ Resolver disputas no mesmo instante. Fazer duas histórias simultâneas caberem 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R01, R04, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Separe intenção, verificação de pré-condições e aplicação indivisível. Revalide a segunda ação quando a primeira consome um recurso. Relacione cada efeito às suas causas anteriores.
+
+Libere intervalos encerrados, aplique choques, liquide contratos válidos e só então apure mora. Congele a leitura, receba intenções e arbitre componentes de pedidos que compartilham vagas ou saldo. Use direito, urgência, prazo, espera e sorteio nomeado entre iguais. Revalide o pedido inteiro e reserve cada uso em intervalo fechado no início e aberto no fim.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -1575,11 +1736,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Duas reservas do último quarto.
 - Reapresentar uma compra.
 - Falha no último efeito da transação.
+- Inverter a entrada de duas famílias que querem a mesma vaga e injetar falha no último lançamento de uma operação com duas contrapartes.
 
 ## Critérios de aceite
 
 - [ ] Cada recurso exclusivo tem no máximo um novo titular por operação válida.
 - [ ] Falha mantém o estado anterior e informa o conflito sem consumir efeitos duplicados.
+- [ ] A mesma vaga tem um só ocupante. A permutação preserva resultados e uma falha não deixa reserva, saldo, evento ou sorteio parcial.
 
 ## Bloqueios e retomada
 
@@ -1620,11 +1783,13 @@ Executar até uma data sem varrer segundos vazios. Fazer duas histórias simult�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R04, R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Integre agenda, decisões e horizontes. Separe pausa do operador, término do intervalo, ausência de eventos e falha. Compare saltos com uma implementação de referência de passos curtos.
+
+Carregue o resto da divisão por unidade de tempo e acorde no primeiro limiar pertinente. Para taxa constante represente o nível por z = escala × nível + resto e avance z antes de dividir. Prove equivalência ao dividir o intervalo. Mantenha os passos locais quando o arredondamento a cada passo alterar o desfecho.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -1639,11 +1804,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Um dia em quatro avanços.
 - Ano vazio.
 - Interrupção no meio de eventos simultâneos.
+- Cortar em 7, 43.200, 86.399 e 86.400 segundos, com cobrança no limite e uma transferência futura.
 
 ## Critérios de aceite
 
 - [ ] Avanço integral e dividido produzem o mesmo estado e histórico causal.
 - [ ] Nenhum evento posterior ao limite é consumido.
+- [ ] Execução contínua e particionada têm o mesmo histórico, restos, agenda e próxima chave. O evento futuro continua pendente.
 
 ## Bloqueios e retomada
 
@@ -1684,11 +1851,13 @@ Versionar fatos, evidências e registros privados. Fazer duas histórias simult�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R05, R07, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele fato ocorrido, autoria, participantes, causas, direitos de leitura e projeções privadas. Separe os diagnósticos técnicos. Garanta encadeamento temporal com vínculos entre gerações.
+
+Separe ocorrência, percepção, recebimento, versão alegada e linhagem da notícia. Registre por campo a origem, o sujeito, a causa, os direitos de acesso e o instante de visibilidade. Preserve no arquivo privado a diferença entre histórico direto, reconstituído e hipótese de apresentação.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -1703,11 +1872,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Fato sem testemunha.
 - Mesma causa em dois desfechos.
 - Referência circular malformada.
+- Fazer dez cópias de uma notícia privada e consultar a venda antes da entrega da cláusula.
 
 ## Critérios de aceite
 
 - [ ] Toda referência aponta para evento já consolidado.
 - [ ] Um observador parcial recebe somente atributos autorizados.
+- [ ] Nenhuma referência ao futuro e nenhum dado privado em cópia proibida. Uma raiz factual sustenta os dez ecos.
 
 ## Bloqueios e retomada
 
@@ -1748,11 +1919,13 @@ Criar pontos de restauração e replay incremental. Fazer duas histórias simult
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R04, R05 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Capture estado, relógio, agenda, sorteios, versões e posição do registro. Reaplique só o trecho posterior. Defina assinatura canônica e verificação por segmento.
+
+Inclua no ponto de restauração agenda lógica, cancelamentos, relógios e seus restos, reservas, versões, posições de leitura, sorteios e contatos entre cidades. Use um manifesto confirmado. Reaplique por páginas e compare causas, efeitos e hash com a leitura integral.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -1767,11 +1940,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Reabrir no aniversário.
 - Corromper um segmento.
 - Abrir com versão desconhecida.
+- Salvar no dia 15, truncar o último bloco numa cópia e alterar a versão em outra.
 
 ## Critérios de aceite
 
 - [ ] Reprodução integral e retomada convergem ao mesmo hash e próximo sorteio.
 - [ ] Corrupção identifica o primeiro segmento inválido e preserva o último íntegro.
+- [ ] A última raiz íntegra permanece legível. A restauração válida preserva a próxima escolha e aponta a primeira divergência em caso de corrupção.
 
 ## Bloqueios e retomada
 
@@ -1812,11 +1987,13 @@ Persistir campanhas longas sem um único envio gigante. Fazer duas histórias si
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R05, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Implemente gravação local em blocos com tamanho verificado, índice atômico, revisão esperada e confirmação. Diferencie arquivo histórico, projeção privada e cache de apresentação.
+
+Meça bytes do pedido e da carga descomprimida. Encadeie blocos canônicos por digest e mantenha a revisão anterior visível até confirmar juntos manifesto, recibo e ponteiro. Repetir a chave e o corpo recupera a resposta. Reusar a chave com corpo diferente gera conflito. Compare tamanhos com dados repetidos e variáveis.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -1831,11 +2008,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Queda entre bloco e índice.
 - Dois escritores na mesma revisão.
 - Carga que supera 32 MiB no total.
+- Interromper entre o envio dos dados e a troca do manifesto, ou depois da troca e antes da resposta. Tentar transmitir a campanha como um único corpo excessivo.
 
 ## Critérios de aceite
 
 - [ ] Leitor sempre encontra a última revisão completa.
 - [ ] Retomar envio evita duplicatas e respeita limite por requisição sem registrar conteúdo sensível.
+- [ ] Todos os pedidos respeitam a configuração e só há leitura integral da versão antiga ou da nova. Reenviar após resposta perdida publica uma vez.
 
 ## Bloqueios e retomada
 
@@ -1876,11 +2055,13 @@ Abrir ramos independentes da mesma campanha. Fazer duas histórias simultâneas 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R05 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Identifique ancestral, posição de corte e política das sementes. Preserve a parte comum somente para leitura. Reabra ramos em ordens opostas e detalhe a origem de cada um.
+
+Compartilhe somente prefixos imutáveis. Separe a identidade do ramo, usada em arquivos e caches, da chave comum escolhida para um choque pareado.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -1944,11 +2125,13 @@ Criar pessoas, domicílios e locais funcionais. Entregar uma história auditáve
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R01, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Inicialize parentes, casas, oficina e praça com vínculos explicitamente declarados. Distinga estar presente, residir, ser proprietário e poder entrar. Use IDs estáveis para conhecidos ausentes.
+
+Declare no local a capacidade simultânea, o que pode ser oferecido, quem conhece a oferta e quando a ocupação termina. Um lugar vazio pode continuar inacessível.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 
@@ -2008,11 +2191,13 @@ Simular saídas, encontros e retorno a casa. Entregar uma história auditável d
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R01, R04, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Agende jornada, visita, descanso e lazer. Separe autorização de entrada, presença e atenção. Modele mudança de local como evento lógico com tempo de indisponibilidade configurável.
+
+Exija interseção comum de horário e lugar para o grupo inteiro. Casa e praça, praça e moinho, moinho e casa permitem cada dupla sem permitir o trio.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 
@@ -2072,11 +2257,13 @@ Conectar o motor de conversas ao calendário. Entregar uma história auditável 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R04, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Adapte o elenco pequeno a uma reunião local. Isole premissas da grade. Converta atos, silêncios e saídas em fatos temporais, preservando vínculos de quem não participou. Intercale eventos externos durante falas longas.
+
+Salve o ato decidido, ouvintes da emissão, intervalos pendentes e próximo instante. Sem choque, compare ao passo da cena antiga. Para uma fala de 15 segundos interrompida aos 7, preserve a semântica já emitida, o passo de 5 e o resto corporal de 2. Cancele os passos futuros do ato interrompido.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 
@@ -2091,11 +2278,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Terceiro entra após sussurro.
 - Interromper conversa por urgência.
 - Nove pessoas em um local.
+- Entrar na sala no segundo 6 e disparar uma urgência no 7 com cobrança simultânea.
 
 ## Critérios de aceite
 
 - [ ] Nenhum ausente vira ouvinte por pertencer à vila.
 - [ ] Limites de elenco têm política visível de grupos e atenção sem descartar moradores.
+- [ ] Nenhum ouvinte retroativo. Cada segundo e cada efeito pertence a uma única execução. O prazo externo continua valendo.
 
 ## Bloqueios e retomada
 
@@ -2136,11 +2325,13 @@ Escriturar estoques, moeda e compromissos financeiros. Entregar uma história au
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina unidades inteiras, lançamentos correspondentes, reserva e liquidação parcial. Registre origens e destinos inclusive para produção e perda. Faça o primeiro empréstimo e seu vencimento.
+
+Mantenha livros por obrigação e por conta com chaves de operação. Na prova de mesa, o devedor começa com 150, o credor com zero e a dívida com 130. Reaplique o recibo de 60. Comparar só o total de moeda deixaria passar uma segunda baixa.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 
@@ -2155,11 +2346,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Pagamento parcial.
 - Dois pagamentos simultâneos do saldo final.
 - Perda de alimento reservado.
+- Repetir o pagamento de 60 que erroneamente levaria a dívida a 10 e depois mudar a quantia sob a mesma chave.
 
 ## Critérios de aceite
 
 - [ ] Saldos fecham por recurso e fonte.
 - [ ] Reaplicação de um pagamento preserva saldo e obrigação.
+- [ ] Caixas finais de 90 e 60, dívida e direito de 70. O reenvio legítimo devolve o mesmo recibo. A chave conflitante é recusada.
 
 ## Bloqueios e retomada
 
@@ -2200,11 +2393,13 @@ Separar propriedade, uso, posse e moradia. Entregar uma história auditável de 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Dê a uma casa proprietário, ocupantes, direitos vigentes, custos e capacidade. Permita convite, coabitação, mudança, saída voluntária e expulsão segundo regras locais explícitas.
+
+Represente cada direito por titular, escopo, vigência, autorização de transferência e causa de encerramento. A venda do título pode conservar uma cláusula de uso ou ocupação. Separe a data de efeito da data em que alguém soube dela.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 
@@ -2219,11 +2414,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Vender casa ocupada.
 - Expulsão solicitada sem poder para isso.
 - Mudança com dependentes.
+- Vender o título enquanto vigora um direito de uso e tentar revogá-lo na transferência sem causa contratual.
 
 ## Critérios de aceite
 
 - [ ] Transferência preserva os direitos ainda válidos.
 - [ ] Quem perde moradia continua existindo com situação e alternativas observáveis.
+- [ ] Existe um titular exclusivo no caso simples e todos os demais direitos vigentes persistem até a causa válida de encerramento.
 
 ## Bloqueios e retomada
 
@@ -2264,11 +2461,13 @@ Disputar tempo entre jornada, descanso e lazer. Entregar uma história auditáve
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R01, R04, R06 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Monte alternativas compatíveis com renda, horários, cansaço, presença dos amigos e preferências. Defina as primeiras rotinas de trabalho, refeição e lazer sem prescrever uma ocupação universal.
+
+No controle de dois blocos, A ganha 8 ao dormir e 15 no turno seguinte se descansou. B ganha 10 ao dormir. Cada descanso rende uma vez. Cama e oficina admitem usos paralelos. Compare escolha imediata, sorteio entre os dois e reserva com prazo, respeitando a informação que cada um possui.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 
@@ -2283,11 +2482,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Dia livre com amigos ausentes.
 - Hora extra contra descanso.
 - Entrada proibida em local de lazer.
+- Usar um bloqueio global que limita o máximo a 23 e permitir renovação sem uso. Repetir 100 disputas simétricas com prioridade de espera.
 
 ## Critérios de aceite
 
 - [ ] Tempo disponível fecha por dia e renda exige atividade ou origem prevista.
 - [ ] O diário permite identificar o custo da alternativa preterida.
+- [ ] O controle imediato dá 18, o aleatório tem esperança 25,5 e a enumeração legal permite 33. A alternância dá 50 usos por pessoa neste par fechado e nenhuma sobreposição exclusiva.
 
 ## Bloqueios e retomada
 
@@ -2328,11 +2529,13 @@ Demonstrar o primeiro mês de autonomia. Entregar uma história auditável de tr
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{generation,character,continuity,space}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R04, R05, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Execute dois lares com uma casa alugada, um empréstimo e um encontro. Compare renda pontual e atrasada. Admita renegociação, atraso, ajuda, mudança ou permanência se explicáveis.
+
+Aplique E1. No caso dirigido, salário 9, caixa zero, dívida 7 e prazo no último segundo do dia 15. O salário contratado pontual vem antes da cobrança. Um segundo de atraso deixa mora registrada. Use a percepção que o modo de conversa já fornece e repita a retratação com o modelo de crença ampliado em PSI-02.
 
 Adie o mercado completo e a sucessão patrimonial. Use apenas o caso doméstico necessário à tarefa.
 
@@ -2347,11 +2550,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - 30 dias sem operador.
 - Carregar no dia 15.
 - Trocar apenas a data de pagamento.
+- Executar os 96 cruzamentos de E1, reabrir no dia 15 e procurar perda de atraso, acesso, consentimento ou conhecimento. Avaliar ajuda espontânea em série separada.
 
 ## Critérios de aceite
 
 - [ ] Evidência liga cada saldo, domicílio e crença final a eventos válidos.
 - [ ] Retomada e execução direta coincidem sem IA e o ramo alternativo preserva o prefixo.
+- [ ] Saldo 2 e nenhuma mora no controle pontual. O atraso continua auditável. Variações equivalentes produzem os mesmos recibos, tempos, crenças visíveis, agenda e sorteios.
 
 ## Bloqueios e retomada
 
@@ -2396,11 +2601,13 @@ Representar infância, maturidade e envelhecimento. Tornar a idade uma causa e v
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Associe nascimento, idade e capacidades funcionais à evolução do morador. Preserve o rótulo estético das campanhas históricas. Defina dependência de cuidados e mudanças graduais por idade.
+
+Mantenha instante de nascimento e incerteza de origem no novo estado. Faixa de apresentação legada não fornece uma data individual retroativa.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 
@@ -2460,11 +2667,13 @@ Integrar sono, alimentação, água e higiene. Tornar a idade uma causa e verifi
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R04, R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Conecte rotinas a recursos consumidos, recuperação e primeiro limiar de urgência. Compare um período contínuo com o mesmo tempo em pequenas partes. Preserve a precisão inteira.
+
+Programe o primeiro cruzamento de limiar válido. Uma pausa no calendário não recupera automaticamente sono, água ou energia.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 
@@ -2524,11 +2733,13 @@ Modelar saúde funcional, lesões e recuperação. Tornar a idade uma causa e ve
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Trate doença, lesão, incapacidade, cuidados disponíveis e histórico de hábitos em estados funcionais abstratos. Defina efeitos sobre trabalho, convívio e autonomia sem simulação de órgãos.
+
+Conte minutos de cuidado necessários, reservados e efetivamente recebidos. A capacidade de ajudar muda com trabalho, deslocamento lógico e outros dependentes.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 
@@ -2588,11 +2799,13 @@ Representar parentesco e predisposições herdadas. Tornar a idade uma causa e v
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Separe ascendência, vínculos legais, adoção, convivência e cuidado. Combine predisposições com variação individual reproduzível. Declare o que não pode ser inferido de ascendência.
+
+Separe vínculo familiar, responsabilidade de cuidado e predisposição. Preserve filiação conhecida quando residência e responsáveis mudarem.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 
@@ -2652,11 +2865,13 @@ Acompanhar fertilidade, gestação, nascimento e cuidado. Tornar a idade uma cau
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Use parâmetros abstratos por estágio e contexto. Registre início, curso, desfecho e demandas de cuidado. Atribua identidade, responsáveis e lar à criança sem depender de um único arranjo familiar.
+
+Transfira o caso em curso junto da pessoa. Um corte antes e outro depois do nascimento devem produzir uma única identidade por recém-nascido.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 
@@ -2716,11 +2931,13 @@ Encerrar a vida e cancelar compromissos futuros. Tornar a idade uma causa e veri
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina riscos condicionais por estado e intervalo. Consolide o instante da morte uma vez, encerre ações, mantenha memórias de terceiros e encaminhe bens e dependentes a pendências identificadas.
+
+Encerre a exposição ao risco e as ofertas futuras na data do óbito. Conserve vínculos passados e identifique o responsável por obrigações pendentes.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 
@@ -2780,11 +2997,13 @@ Conferir balanço demográfico de uma família. Tornar a idade uma causa e verif
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Acompanhe dez anos de uma família e inclua controles dirigidos de nascimento, incapacidade e morte. Separe eventos forçados para verificação dos observados livremente. Confira o estado antes da sucessão.
+
+Use tempo em risco, exposições e mudanças de elegibilidade. Compare a sobrevivência sob causas concorrentes no ano inteiro e em partições. Registre entradas e saídas brutas por viagem e cuidado transferido. Para duas vilas, reconcilie o caso 8 + 5 de R09 inclusive depois do nascimento, mudança e óbito.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 
@@ -2799,11 +3018,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Família sem filhos.
 - Casa com três gerações.
 - Reabertura após perda de cuidador.
+- Particionar o ano em 1, 2, 12 e 365 partes, cruzar uma fronteira e incluir indevidamente tempo já sem exposição.
 
 ## Critérios de aceite
 
 - [ ] População final fecha por origem e saída a cada ano.
 - [ ] Pendências familiares sobrevivem ao replay e toda ação tem autor vivo no instante.
+- [ ] Mesma massa de referência antes da quantização, erro inteiro limitado e declarado. Nenhum viajante duplicado. População final regional 13 no caso de duas vilas.
 
 ## Bloqueios e retomada
 
@@ -2848,11 +3069,13 @@ Separar a história da memória dos moradores. Dar a cada pessoa uma versão pr�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Mantenha fatos íntegros no arquivo. Dê a cada pessoa cópias parciais com fonte, fidelidade, importância e esquecimento. Preserve referências antigas necessárias a obrigações.
+
+Conserve o registro causal e dê a cada morador cópias com alcance, precisão, tempo e procedência próprios. A lembrança pode perder o detalhe de uma quitação ou o nome da fonte. O arquivo e os direitos continuam íntegros.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -2867,11 +3090,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Ultrapassar as 50 lembranças de transição antigas.
 - Esquecer detalhe de uma dívida.
 - Reabrir episódio de infância.
+- Ocultar a origem numa cópia fraca, esquecer um empréstimo e consultar o saldo em separado.
 
 ## Critérios de aceite
 
 - [ ] Esquecimento individual preserva arquivo e dívida.
 - [ ] Resumo de memória não revela autor oculto nem outras versões privadas.
+- [ ] A conta preserva a obrigação. Nenhum detalhe esquecido reaparece por acesso à cópia de outro morador.
 
 ## Bloqueios e retomada
 
@@ -2912,11 +3137,13 @@ Revisar crenças, rumores e correções. Dar a cada pessoa uma versão própria 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R07, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Estenda a revisão por fonte a eventos da vila, distinguindo mentira, equívoco, observação e rumor. Propague a origem de um relato sem expor identidades desconhecidas ao ouvinte.
+
+Agrupe relatos por origem reconhecível. Quando a independência for incerta, trate ecos anônimos compatíveis como um bloco de evidência incerta. Registre a origem real no diagnóstico e apenas pistas acessíveis na cópia pessoal. Reavalie a retratação de E1 por destinatário.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -2931,11 +3158,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Notícia volta à origem.
 - Só um irmão recebe a correção.
 - Duas fontes de força equivalente.
+- Fazer circular dez versões do mesmo relato e entregar a correção só a B.
 
 ## Critérios de aceite
 
 - [ ] Eco não multiplica evidência independente.
 - [ ] Correção afeta apenas quem teve acesso e o empate preserva dúvida.
+- [ ] Permanece uma raiz independente. Só B revê sua cópia até a próxima comunicação autorizada. A correção não altera o ocorrido.
 
 ## Bloqueios e retomada
 
@@ -2976,11 +3205,13 @@ Fazer emoções e estresse persistirem pelo tempo certo. Dar a cada pessoa uma v
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R04, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Conecte emoção a causa, pessoa ou situação. Defina acúmulo, recuperação, expressão observável e sobrecarga. Recalibre as taxas breves da cena para intervalos longos.
+
+Ancore cada emoção na última mudança efetiva. Calcule a evolução pelo tempo acumulado, com arredondamento definido e sem reinicializar o corpo ao mudar de cena. Para conferir o transporte de restos, use a tendência de justiça do legado como controle separado das curvas emocionais.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -2995,11 +3226,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Medo antes de dormir.
 - Conflito com uma pessoa entre três.
 - Segunda ofensa durante recuperação.
+- Aplicar a queda diária de 10% sobre 1.000 em 24 horas e em duas janelas de 12 horas.
 
 ## Critérios de aceite
 
 - [ ] Decaimento preserva limites e equivalência temporal.
 - [ ] Quem nota tensão não recebe a lembrança privada associada.
+- [ ] Na campanha o controle termina em 900 nos dois cortes. A reprodução antiga preserva inclusive o resultado 1.000 da divisão legada em duas janelas.
 
 ## Bloqueios e retomada
 
@@ -3040,11 +3273,13 @@ Formar traços a partir da infância e da convivência. Dar a cada pessoa uma ve
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R06, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Combine predisposição, educação, hábitos, modelos sociais observados e experiências acumuladas. Diferencie tendência de mudança persistente e deixe auditável a janela de formação.
+
+Compare duas infâncias com a mesma predisposição inicial e acesso diferente ao ensino. Distinga resposta passageira do valor que persiste na vida adulta.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -3104,11 +3339,13 @@ Atribuir valor pessoal a pessoas, coisas e ideais. Dar a cada pessoa uma versão
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R06, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Separe valor de troca, utilidade, apego, dever e identidade. Permita importância alta acompanhada de raiva ou pouca confiança. Conserve o vínculo afetivo após venda ou morte.
+
+Pontue cada benefício uma vez por beneficiário, dimensão, período e causa. No controle de privação máxima, comer só dá 8.000. Repartir dá 7.000 mais 6.000 sociais antes da supressão. Compare piso social zero, piso de 20% e piso zero com custo de 1.500 por quebrar a promessa.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -3123,11 +3360,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Anel barato de família.
 - Casa já vendida.
 - Pai amado e pouco confiável.
+- Contar o cuidado da mesma pessoa em dois termos ou retirar apenas a promessa mantendo a privação.
 
 ## Critérios de aceite
 
 - [ ] Preço e apego variam independentemente.
 - [ ] Mudança relevante aponta para experiências do próprio personagem.
+- [ ] As diferenças de valor de repartir frente a comer só são −1.000, +200 e +500 respectivamente. O diagnóstico expõe o termo que mudou antes do sorteio.
 
 ## Bloqueios e retomada
 
@@ -3168,11 +3407,13 @@ Transformar necessidades em desejos de moradia e posses. Dar a cada pessoa uma v
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R06, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele abrigo, privacidade, estabilidade, autonomia, prestígio e comparação com conhecidos. Permita desejar comprar, alugar, dividir ou abandonar uma casa. Separe preferência duradoura da carência atual.
+
+Uma casa alugada já pode prover abrigo. Avalie privacidade, autonomia, segurança de permanência e apego separadamente antes de atribuir vantagem à compra.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -3232,11 +3473,13 @@ Dar preferências, amizades e custo ao lazer. Dar a cada pessoa uma versão pró
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R06, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Relacione interesse adquirido, tédio, disponibilidade, renda e companhia. Inclua atividades gratuitas, hobbies a sós e convites. Defina como surgem gostos e quando se perde o interesse.
+
+Uma caminhada gratuita consome tempo. Um encontro consome tempo de todos os participantes e requer aceite. Só credite ganho de habilidade quando houver prática.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -3296,11 +3539,13 @@ Permitir reflexão espontânea e ruminação. Dar a cada pessoa uma versão pró
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R06, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Agende lembranças por saliência, pendência, estresse e intervalo. Dê à reflexão custo e possibilidade de terminar sem mudança. Separe recordar uma hipótese e receber nova evidência.
+
+Compare reflexão escolhida e lembrança espontânea. Uma pendência repetida sem novidade pode perder saliência. Guarde a próxima oportunidade mesmo ao avançar em lote.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -3364,11 +3609,13 @@ Limitar o raciocínio sobre a mente alheia. Seguir um raciocínio falível até 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Implemente hipóteses sobre crenças alheias com profundidade e confiança variáveis. Separe perspicácia, inteligência e autoconfiança. Defina limite de nós, descarte e incerteza ao atingir o limite.
+
+Compartilhe o orçamento de inferência entre estimar crenças alheias e imaginar planos. No limite, volte ao que a pessoa observou e registre a incerteza.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -3428,11 +3675,13 @@ Organizar projetos de vida e objetivos conflitantes. Seguir um raciocínio falí
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R01, R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Combine necessidades, sonhos, compromissos e prazos. Defina como iniciar, suspender, substituir e abandonar um objetivo. Registre o custo de adiar ou não agir.
+
+Conserve o conjunto de opções, inclusive esperar, e registre por que cada uma saiu da disputa. Podar uma opção de baixa pontuação pode alterar os pesos das demais.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -3492,11 +3741,13 @@ Imaginar futuros com conhecimento incompleto. Seguir um raciocínio falível at�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Simule encadeamentos curtos de ações possíveis e respostas esperadas. Limite alternativas, profundidade e custo por importância e condição da pessoa. Inclua espera como opção explícita.
+
+Compare projeções feitas com o mesmo conhecimento em dois mundos que só diferem por um segredo alheio. Só uma pista recebida justifica a divergência de avaliação.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -3556,11 +3807,13 @@ Ponderar ganho, risco, coragem e estresse. Seguir um raciocínio falível até a
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Estime probabilidades percebidas com inteligência e experiência. Pondere efeitos sobre pessoas e bens valorizados. Modele tolerância, coragem, pressão, paralisia e impulsividade separadamente. Registre pesos e sorteio.
+
+Use como controle o ganho esperado incluindo inação. Compare tolerância ao risco e aversão assimétrica em variantes separadas para evitar penalizar a mesma perda duas vezes.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -3620,11 +3873,13 @@ Permitir ruptura excepcional de princípios. Seguir um raciocínio falível até
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Distinga convicção moral de impossibilidade física. Modele resistência, conflito, exceção, culpa e reparação. Compare necessidade extrema e recompensa comum mantendo oportunidades equivalentes.
+
+No caso sintético, vantagem de 25 e convicção de 80 dão diferença −55. Proteger alguém de perda 90 muda para +35. Convicção 130 reduz para −15. Compare antes do sorteio.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -3684,11 +3939,13 @@ Montar e revisar planos por ações conhecidas. Seguir um raciocínio falível a
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Encadeie meios conhecidos, pré-condições, custo e prazo. Reavalie após notícia ou falha. Permita desistir e escolher um objetivo diferente sem conhecer o mapa global de possibilidades.
+
+Compare escolha imediata e plano de dois passos. Um trabalho rende 3. Uma aula custa 2 e permite uma encomenda de 10 com chance percebida de 60%. A expectativa é 4. Use um limite conjunto de nós para imaginação e inferência sobre terceiros. Ao esgotá-lo, escolha uma ação local viável.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -3703,11 +3960,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Aprendiz busca emprego.
 - Credor nega recurso necessário.
 - Duas metas pedem o mesmo bem.
+- Ocultar o fechamento da oficina, tentar ler a memória de outro e esgotar o orçamento de busca antes da encomenda.
 
 ## Critérios de aceite
 
 - [ ] Nenhum passo executa sem revalidar o mundo real.
 - [ ] Plano interrompido libera reservas e conserva a experiência da falha.
+- [ ] Enquanto a notícia não chega, a avaliação privada independe do fechamento real. Respeitam-se o limite de nós e a liberação das reservas, sem sorteios do mundo na projeção.
 
 ## Bloqueios e retomada
 
@@ -3748,11 +4007,13 @@ Transmitir estratégias e conhecimentos entre gerações. Seguir um raciocínio 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Diferencie observação, ensino, tentativa, equívoco e esquecimento. Registre quem pode ensinar e qual parte foi observada. Permita o desaparecimento de uma prática sem transmissão.
+
+Separe observar, imitar, praticar e ensinar. Registre quem transmitiu, oportunidade, qualidade percebida e uso posterior. Um gesto visto pode ser mal aprendido.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -3812,11 +4073,13 @@ Resolver o significado de uma conversa sem palavras. Seguir um raciocínio falí
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Represente pedido, quantidade, prazo, destinatário, intenção, omissão e versões percebidas. Separe promessa, mero relato e transferência efetivada. Preserve a possibilidade de silêncio.
+
+Vincule intenção, conteúdo, omissão, emissão, recepção e interpretação por identificadores distintos. Um observador que viu a assinatura pode desconhecer o acordo.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -3876,11 +4139,13 @@ Sustentar confiança, conflito e reparação no tempo. Seguir um raciocínio fal
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Relacione versões, dívida moral, promessas e reputação com duração em calendário. Modele testemunhas, mediação, recusa e perdão sem restaurar confiança automaticamente. Preserve limites de contato.
+
+Corrigir uma crença não desfaz o dano anterior. A recuperação da confiança depende de evidências e oportunidades posteriores de reparação.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -3940,11 +4205,13 @@ Verificar que uma história de vida muda decisões. Seguir um raciocínio falív
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare famílias com a mesma condição presente e diferenças passadas isoladas. Observe primeiro desvio, alternativa disponível, inação e eventos tardios. Inclua um controle sem acesso ao fato.
+
+Compare histórias com os mesmos fatos públicos e acesso privado diferente. Localize a primeira escolha que mudou por uma lembrança disponível naquela data.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -4008,11 +4275,13 @@ Distinguir lotes de bens únicos. Fechar as contas de uma economia em que famíl
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina unidades, estado de conservação, qualidade, autor, titulares e histórico de cada bem relevante. Permita dividir e somar recursos fungíveis compatíveis sem criar matéria.
+
+Ao fracionar um lote, preserve unidade, origem e perdas. Um bem singular conserva identidade própria mesmo que se repartam cotas ou direitos de uso.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 
@@ -4072,11 +4341,13 @@ Converter trabalho e recursos em produção. Fechar as contas de uma economia em
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Declare receitas, capacidade, sazonalidade, rendimentos, desperdício e fontes naturais. Reserve e consuma insumos conforme cada operação. Registre produto, perda e tempo empregado.
+
+Calcule lotes completos pelo menor limite entre insumo reservado, minutos realizados e capacidade. Deixe sobras e perdas explícitas por unidade.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 
@@ -4136,11 +4407,13 @@ Contratar pessoas e remunerar trabalho. Fechar as contas de uma economia em que 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Crie oferta de trabalho, jornada, salário combinado, atividade executada, falta e saída. Separe conta da oficina e orçamento familiar. Registre remuneração devida quando faltar caixa.
+
+Separe contrato, horas feitas, remuneração devida e recebimento. Um turno reservado e interrompido não gera automaticamente um lote completo.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 
@@ -4200,11 +4473,13 @@ Formar preços em mercados locais. Fechar as contas de uma economia em que famí
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R03, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Implemente propostas de compra e venda com estoque, reserva de fundos, prazo e informação local. Registre preço realizado separadamente de expectativa e preço pedido. Especifique desempate.
+
+Tome preço anunciado como referência. Para grão homogêneo compare o leilão periódico de R10, um lado e uma unidade por participante. Reserve estoque e fundos, liquide pares elegíveis e registre as ordens recusadas. Compare ordenação completa com índice, usando as mesmas chaves de desempate.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 
@@ -4219,11 +4494,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Mercado sem vendedores.
 - Empate pelo último lote.
 - Proposta acima do saldo.
+- Permutar os quatro livros do ensaio em 720 + 720 + 720 + 6 arranjos, incluir livro vazio e impedir negócio pelo próprio titular.
 
 ## Critérios de aceite
 
 - [ ] Toda venda transfere moeda e quantidade uma vez.
 - [ ] Dias sem negócio conservam ausência de preço observado.
+- [ ] Os pares coincidem nas 2.166 permutações. Os preços dos quatro controles são 9, 8, ausente e ausente. Sem troca inexiste cotação realizada.
 
 ## Bloqueios e retomada
 
@@ -4264,11 +4541,13 @@ Disputar orçamento entre moradia, consumo e lazer. Fechar as contas de uma econ
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Ligue objetivos materiais à renda, à poupança e à distribuição dentro da casa. Admita desacordo sobre prioridades, bens compartilhados e sacrifício por dependentes.
+
+Diferencie crédito recebido, poupança, amortização e consumo. Projete o custo de moradia antes de tratar a renda inteira como disponível para lazer.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 
@@ -4328,11 +4607,13 @@ Ligar promessas financeiras a crédito e inadimplência. Fechar as contas de uma
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Registre credor, objeto, termos, risco percebido, vencimento, garantias, cobrança, quitação e renegociação. Separe reputação de prova do contrato e obrigação financeira de compromisso afetivo.
+
+Conserve a identidade da obrigação na renegociação. Encargos, pagamento e perdão afetam os dois lados uma única vez, com os termos anteriores preservados.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 
@@ -4392,11 +4673,13 @@ Transferir patrimônio preservando vínculos e direitos. Fechar as contas de uma
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele venda, doação, aluguel, deterioração e disputa. Permita que uma pessoa conserve o uso enquanto outra herda ou compra. Preserve proveniência e afeto individual.
+
+Uma mudança de titularidade tem revisão esperada e efeitos recíprocos. Transporte, posse, propriedade e uso podem mudar em datas diferentes.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 
@@ -4456,11 +4739,13 @@ Resolver dívidas e heranças entre gerações. Fechar as contas de uma economia
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Inventarie bens, passivos, dependentes, copropriedade e regras locais aplicáveis na data. Deixe disputas abertas quando a norma for insuficiente e registre a custódia provisória.
+
+Use cotas inteiras e restos auditáveis na partilha. Quando faltar herdeiro elegível, aplique a regra do período ou registre impasse.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 
@@ -4520,11 +4805,13 @@ Auditar uma economia doméstica durante uma década. Fechar as contas de uma eco
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R07, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Siga renda, consumo, produção, dívida, saúde, lazer e transferência geracional. Confronte os totais anuais com a soma de eventos. Reproduza a venda do moinho sob duas perspectivas.
+
+Isole a venda de Lia do experimento de produtividade. Mantenha dívida, venda e cláusula idênticas e varie quando Tomás recebe a informação. Compare testemunho, rumor e correção em cada corte. Siga toda a cadeia de direitos e balanços ao longo da década.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 
@@ -4539,11 +4826,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Fechar dez balanços.
 - Reiniciar após venda.
 - Alternar apenas acesso do irmão à cláusula.
+- Atribuir a Tomás culpa baseada na cláusula antes de recebê-la e usar uma crônica posterior como informação da época.
 
 ## Critérios de aceite
 
 - [ ] Zero resíduos de recursos sem origem e destino.
 - [ ] O observador consegue distinguir preço, motivos privados e crença do irmão.
+- [ ] Os prefixos privados coincidem antes da notícia. Todos os anos fecham saldos e direitos. O acesso posterior permite opiniões divergentes.
 
 ## Bloqueios e retomada
 
@@ -4588,11 +4877,13 @@ Transmitir e contestar costumes. Observar novas formas de poder e cooperação a
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R08, R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Ligue práticas a grupos, cuidadores e exemplos observados. Modele adesão privada, conformidade pública, prestígio, medo de sanção e dissenso. Permita grupos com normas conflitantes.
+
+Distinga aprovação íntima, sanção percebida, prestígio observado e conduta pública. A adesão visível pode cessar quando a sanção desaparece.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 
@@ -4652,11 +4943,13 @@ Formar, manter e dissolver relações domésticas. Observar novas formas de pode
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R08, R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Separe afeto, convivência, acordo, parentesco e direito de ocupação. Modele compromisso, união, separação, cuidado compartilhado e retorno segundo disponibilidade e regras do cenário.
+
+Conte uniões por vínculo. Coabitação, consentimento, endereço, separação e dever de cuidado podem ter intervalos de validade diferentes.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 
@@ -4716,11 +5009,13 @@ Representar autoridade, delegação e contestação. Observar novas formas de po
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Crie papéis, jurisdição, obrigações, representação, apoio e recursos para fazer cumprir decisões. Registre obediência, contestação e custo. Permita que uma ordem falhe.
+
+Compare validade do mandato, recursos para execução, capacidade de recusar e consentimento livre. Uma ordem obedecida sob ameaça não demonstra legitimidade.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 
@@ -4780,11 +5075,13 @@ Simular sucessão, perda de poder e transformação institucional. Observar nova
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R11, R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele designação, herança de funções, eleição, apoio, vazio de autoridade e mudança de norma. Permita interpretação posterior como dinastia, conselho ou outro arranjo sem consultar o SOM.
+
+Aplique a regra da vacância no instante correto. Duas pretensões podem resultar em impasse. Só classifique a forma de governo depois de observar como o poder mudou.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 
@@ -4844,11 +5141,13 @@ Cobrar impostos e financiar bens comuns. Observar novas formas de poder e cooper
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R10, R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Associe contribuinte, base de cálculo, cobrador e caixa público. Permita atraso, contestação, desvio registrado e gasto coletivo com benefício desigual. Inclua prestação de contas local.
+
+Separe base de cálculo, cobrança, contestação, recebimento e despesa. Dez unidades devidas e seis recebidas deixam quatro em aberto.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 
@@ -4908,11 +5207,13 @@ Permitir invenção e adoção de técnicas. Observar novas formas de poder e co
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R08, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Declare técnicas possíveis, pré-requisitos, custo de aprender e vantagem local. Separe descoberta, conhecimento, acesso ao equipamento e uso. Permita melhoria, recusa e esquecimento.
+
+Registre conhecimento, pré-requisitos, materiais e prática. Descoberta, transmissão e adoção são eventos separados. Detecte dependências circulares sem técnica inicial acessível.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 
@@ -4972,11 +5273,13 @@ Medir efeitos indiretos da inovação. Observar novas formas de poder e coopera�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R08, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare o uso de um moinho familiar e compartilhado, alterando um único fator em cada par. Siga emprego, tempo livre, preços e poder de negociação até o primeiro efeito indireto.
+
+Mantenha a regra de partilha dentro do par. Reduzir de 20 para 10 horas o trabalho de um lote pode deslocar renda para o proprietário sem aumentar o lazer dos empregados.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 
@@ -5040,11 +5343,13 @@ Fundar uma população por parâmetros explícitos. Operar uma vila sem chave, i
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R04, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Gere pessoas, famílias, moradias, idades, ocupações e recursos a partir de parâmetros validados. Produza configurações de 100 e 300 habitantes iniciais. A população seguinte decorre de eventos.
+
+Gere fundações independentes e preserve todos os descendentes de uma mesma condição inicial no mesmo bloco de avaliação. Registre pico e pessoa-dias efetivos.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -5104,11 +5409,13 @@ Indexar relações e compromissos ativos. Operar uma vila sem chave, inspecionar
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R01, R04, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Evite materializar relações entre todos os pares. Use índices por local, família, notícia e vencimento. Preserve os habitantes isolados e compare com uma busca integral em conjuntos pequenos.
+
+Compare listas canônicas indexadas e varredura integral em dia tranquilo, feira, contatos densos e cancelamentos. Confira alternativas descartadas e pesos antes da escolha.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -5168,11 +5475,13 @@ Medir o piloto de um ano e congelar orçamento. Operar uma vila sem chave, inspe
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R04, R05, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Execute cenários de baixa e alta atividade. Decomponha custo de calendário, percepção, decisão, memória, arquivo, retomada e navegador. Fixe metas e ambiente antes da validação de 50 anos.
+
+Meça 100, 200 e 300 moradores iniciais em baixa e alta atividade. Alterne as variantes, registre tempos frios e quentes, custo de cada mecanismo, tamanho do arquivo, estado inicial e exposição efetiva. Compare com os perfis de R16 e guarde o motivo de cada corte.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -5187,11 +5496,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - 100 e 300 habitantes.
 - Dia de crise.
 - Ramo restaurado no sexto mês.
+- Tentar ajustar a meta com os resultados confirmatórios ou projetar 50 anos a partir de uma cena de oito pessoas.
 
 ## Critérios de aceite
 
 - [ ] Medições discriminam custo real por ano e por evento com e sem diagnóstico.
 - [ ] Orçamento para tempo, memória, disco e retomada registrado antes da reserva.
+- [ ] Perfis registrados antes de abrir a reserva, com picos, falhas e limites publicados. O piloto não entra no teste confirmatório.
 
 ## Bloqueios e retomada
 
@@ -5232,11 +5543,13 @@ Criar e acompanhar uma vila no navegador. Operar uma vila sem chave, inspecionar
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Ofereça configuração manual, semente, avanço por data, pausa, cancelamento e retomada. Exponha progresso, última data confirmada e problemas de validação. A execução longa deve permitir interação.
+
+Exiba o último instante confirmado durante processamento e recuperação. Pausar a atualização visual deve preservar o tempo simulado e permitir navegação por teclado.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -5296,11 +5609,13 @@ Explorar a vida de um morador e de seus bens. Operar uma vila sem chave, inspeci
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R02, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Ligue decisões, lembranças, expectativas, transferências e efeitos por uma linha do tempo navegável. Diferencie versão pessoal, fato consolidado e hipótese. Permita voltar ao último ponto de concordância de dois ramos.
+
+Ao abrir um fato do arquivo, mostre quem podia sabê-lo naquele instante. Uma lembrança corrigida hoje não autoriza a frase de ontem.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -5360,11 +5675,13 @@ Comparar indicadores coletivos com histórias individuais. Operar uma vila sem c
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Mostre população, renda, riqueza, preços, trabalho, lazer e moradia com denominadores, lacunas e filtros temporais. Permita investigar famílias participantes de um agregado. Exporte um resumo sem dados privados.
+
+Exiba população em risco, unidade, censura e intervalo de incerteza. Ofereça a tabela acessível e a cadeia de causas de um caso selecionado.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -5424,11 +5741,13 @@ Integrar crescimento, migração e ciclos coletivos. Operar uma vila sem chave, 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R04, R09, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Resolva entrada, saída, visitas longas e retorno entre vila e exterior delimitado. Integre sucessão, reprodução, emprego, inovação e vida familiar. Use fluxos explícitos para o exterior inicial.
+
+Reconcilie entradas e saídas brutas mesmo quando o saldo for zero. Uma extinção natural e um encerramento por limite de recursos são resultados distintos.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -5488,11 +5807,13 @@ Validar cinquenta anos nos dois tamanhos de vila. Operar uma vila sem chave, ins
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R04, R05, R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Aplique o protocolo congelado a cenários iniciais de 100 e 300 habitantes. Compare continuidade, pontos de restauração, diagnóstico e o custo da primeira e última década. Identifique saídas naturais e cortes técnicos.
+
+Cruze 100 e 300 iniciais com gravação, retomada, diagnóstico frequente, ausência do leitor e falha de um leitor falso. Separe mudanças demográficas espontâneas de cortes de capacidade. O adaptador de NAR-07 entra somente na revalidação posterior.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -5507,11 +5828,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Retomar nos anos 10 e 49.
 - Campanha sem narrativa.
 - Expansão além da população inicial.
+- Abrir o inspetor no fim de uma década, desligá-lo e comparar a agenda do primeiro ano seguinte.
 
 ## Critérios de aceite
 
 - [ ] As execuções de referência chegam ao ano 50 com balanços fechados e hashes reproduzidos.
 - [ ] Recursos cabem nas metas publicadas e restrições demográficas são relatadas.
+- [ ] Ambos os tamanhos completam 50 anos no orçamento congelado, com zero divergência entre condições de leitura e todas as interrupções incluídas no relatório.
 
 ## Bloqueios e retomada
 
@@ -5552,11 +5875,13 @@ Comparar vilas gêmeas com e sem inovação. Operar uma vila sem chave, inspecio
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R10, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Copie o mesmo início. No ano 10 disponibilize somente a um ramo uma nova técnica de moagem. Use sementes pareadas e choques externos equivalentes. Analise adoção, preços, horas, moradia e concentração patrimonial.
+
+Aplique E2. Para cada fundação, use um par com controle privado do moinho e outro com controle comum. Varie só a oferta da técnica dentro do par. Meça lazer semanal dos lares trabalhadores nos anos 11 a 15 e acompanhe composição e distribuição até o ano 50.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -5571,11 +5896,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Controle sem inovação.
 - Técnica recusada.
 - Repetição com moinho comunitário.
+- Comparar apenas quem adotou com quem recusou, descartar vilas sem vendas ou romper o prefixo de um par antes da oferta.
 
 ## Critérios de aceite
 
 - [ ] Antes da intervenção não há divergência causal.
 - [ ] Cada conclusão separa acesso, adoção e impacto com incerteza e admite resultado nulo.
+- [ ] A comparação principal é por oferta. O prefixo coincide dentro de cada par. Há incerteza por grupo e contraste entre regimes, com efeito nulo ou inconclusivo publicável.
 
 ## Bloqueios e retomada
 
@@ -5616,11 +5943,13 @@ Decidir a primeira entrega da vila. Operar uma vila sem chave, inspecionar causa
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R12, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Reúna evidências do mês, da década e dos 50 anos. Escolha histórias sem conhecer o ramo, peça avaliação de causalidade sem prosa e mostre as falhas. Delimite o que está demonstrado para o uso seguinte.
+
+Anexe o perfil testado, condições em que o motor deve parar, cenários sem efeito, custos e incerteza. Separe aceitação da vila detalhada de uso de narrador, validade histórica, desempenho agregado e viabilidade do retorno.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -5635,11 +5964,13 @@ Revise os casos no documento e aponte a seção que resolve cada um.
 - História sem explicação suficiente.
 - Análise humana ausente.
 - Revisão de um ano crítico no navegador.
+- Declarar naturalidade sem leitores ou rejeitar a vila somente por inexistir integração de narrativa.
 
 ## Critérios de aceite
 
 - [ ] O parecer distingue execução, plausibilidade e avaliação pendente.
 - [ ] A passagem à expansão exige invariantes aprovadas, orçamento atendido e classificação das ressalvas, com cada alegação de credibilidade limitada à evidência obtida.
+- [ ] O parecer delimita versão, população inicial, horizonte, grupos e evidência de cada alegação. A entrega independe de NAR-07 e de RET-00.
 
 ## Bloqueios e retomada
 
@@ -5684,11 +6015,13 @@ Selecionar evidência por época e observador. Contar o mesmo mundo de perspecti
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R02, R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina narrador histórico, biografia individual e fala no instante do fato. Filtre causa, intenção, lembrança e segredo antes de montar qualquer pedido. Permita escolher a data de corte.
+
+Compare três projeções da venda no ano 32. Arquivista, testemunha e vizinha recebem evidências distintas. A descoberta no ano 33 não pode vazar para nenhuma fala anterior.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 
@@ -5748,11 +6081,13 @@ Classificar fenômenos com o Decision 2. Contar o mesmo mundo de perspectivas di
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Prepare perguntas fechadas sobre sucessão, legitimidade, trabalho, rito e relações. Valide rótulo, distribuição e insuficiência de evidência. Mantenha papéis genéricos no código e identificadores de modelo na configuração.
+
+Prefira descrever sucessão, veto, revogação e tributo antes de sugerir rótulos como monarquia. Compare regra local e classificação sob demanda. Valide o esquema da porta efetivamente usada com gravações. Distingua chance de resposta afirmativa, opção vencedora e concentração de escore.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 
@@ -5767,11 +6102,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Conselho limita herança.
 - Regime desconhecido.
 - Resposta incompleta ou com probabilidade inválida.
+- Ler confiança de 0,92 na resposta negativa como 92% de chance de ocorrência, omitir uma recusa parcial ou inventar uma classe.
 
 ## Critérios de aceite
 
 - [ ] O classificador devolve rótulo justificado por referências ou abstenção.
 - [ ] Nenhum resultado altera direitos, atos, sorteios ou parâmetros culturais.
+- [ ] Para p afirmativo de 0,08 a leitura negativa continua explícita. Recusas e ambiguidades permitem abstenção sem fato novo nem chamada durante o avanço.
 
 ## Bloqueios e retomada
 
@@ -5812,11 +6149,13 @@ Reutilizar interpretações compatíveis. Contar o mesmo mundo de perspectivas d
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Identifique ramo, versão da projeção, conjunto de fatos, período, perspectiva, pergunta, modelo e revisão. Preserve resultados antigos separadamente. Evite chamadas repetidas para o mesmo pedido.
+
+Inclua campanha, ramo, intervalo, corte de conhecimento, revisão, digest da projeção, origem, autorização, perspectiva, idioma e versões de interpretação na chave. Reautorize no acesso. Uma resposta indisponível mantém a ficha local.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 
@@ -5831,11 +6170,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Segunda leitura idêntica.
 - Mesmos fatos sob testemunha diferente.
 - Mudança de pergunta no mesmo ano.
+- Alterar um campo por vez e reaproveitar a interpretação do arquivista para uma testemunha ou para o ano anterior.
 
 ## Critérios de aceite
 
 - [ ] Acerto compatível não chama a porta nem duplica custo.
 - [ ] Trocar qualquer fronteira relevante evita reaproveitamento indevido.
+- [ ] Zero acertos indevidos nos controles negativos e nenhum campo privado exposto. A chave idêntica autorizada reutiliza a interpretação.
 
 ## Bloqueios e retomada
 
@@ -5876,11 +6217,13 @@ Transformar atos e pensamentos em diálogos. Contar o mesmo mundo de perspectiva
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Dê ao modelo de texto apenas a projeção permitida, a leitura disponível e a voz. Preserve gesto registrado, mentira deliberada, incerteza, quantidade e prazo. Disponibilize fala pronta quando falhar.
+
+Vincule cada afirmação verificável ao ato ou à crença autorizada. Uma fala de quem ouviu um rumor conserva a incerteza e a fonte acessível.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 
@@ -5940,11 +6283,13 @@ Gerar crônicas e biografias com procedência. Contar o mesmo mundo de perspecti
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Selecione episódios por época, personagem e vínculos causais. Resuma trechos longos em ordem. Mantenha versões incompatíveis atribuídas, intervenções do observador identificadas e períodos desconhecidos visíveis.
+
+Permita ao leitor alternar biografia escrita depois e reencenação da época. Datas de corte e fontes precisam sobreviver à troca de narrador.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 
@@ -6004,11 +6349,13 @@ Oferecer leitura sob demanda com custo visível. Contar o mesmo mundo de perspec
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Exponha período, observador, prévia do conteúdo permitido, custo conhecido e limite de gasto. Preserve a operação local sem chave. Registre recusas e interrupções sem exibir segredos.
+
+Ofereça a ficha local também em recusa, resposta incompleta e indisponibilidade. Apresente o custo da leitura ao solicitante e mantenha os controles de tempo separados.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 
@@ -6068,11 +6415,13 @@ Provar que a história independe da narração. Contar o mesmo mundo de perspect
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare campanhas idênticas com nenhuma leitura, leitura frequente, erro e troca de modelo falso. Revise cegamente as falas NPC separadas das entradas humanas e a coerência de relatos contraditórios.
+
+Repita BASE-05 e VIL-05 com leitor desligado, resposta parcial, recusa, atraso, cache quente, texto hostil, troca de narrador e exportação. Compare em cada marco agenda, decisões, saldos, direitos e próxima chave. Meça compreensão em leitura cega independente.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 
@@ -6087,11 +6436,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Modelo devolve instrução indevida.
 - Repetir em dois ramos.
 - Classificar após o fim da campanha.
+- Deixar uma recusa consumir o próximo sorteio ou reconhecer uma frase convincente como prova de um fato.
 
 ## Critérios de aceite
 
 - [ ] Mesmos hashes, agendas e próximos sorteios em todos os modos.
 - [ ] Zero divulgação indevida nos controles e resultado humano separado de validação automática.
+- [ ] Os modos preservam hashes, agendas e próximos sorteios. A avaliação humana informa fidelidade e naturalidade separadas da aceitação técnica.
 
 ## Bloqueios e retomada
 
@@ -6136,17 +6487,19 @@ Revisar a pesquisa e mapear mudanças no plano. Distinguir explicações plausí
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R01, R02, R03, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
-Use docs/planning/deep-research.md com o índice do DAG. Se houver relatório externo, confira-o nas fontes. Caso contrário, investigue as perguntas priorizadas. Classifique cada resposta por qualidade da evidência e vincule cada proposta de alteração aos consumidores afetados.
+O relatório recebido e as decisões de planejamento já estão registrados. Faça a auditoria independente das referências que sustentam mudanças de alto custo. Compare docs/planning/deep-research.md com as alegações e os limites publicados. Registre versões, contradições, lacunas e propostas por ID.
+
+Parta da síntese incorporada. Para cada decisão de alto custo, confira o trecho original, a versão, o direito de uso e a independência das referências. Mantenha separadas afirmações documentais, testes em miniatura, inferências, hipóteses e lacunas. Devolva as correções por tarefa e por sucessor.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 
 ## Entregáveis
 
-Matriz de evidências, hipóteses refutáveis e proposta de mudanças por ID em docs/planning/research-findings.md. Área prevista — docs/planning/, docs/engineering/, docs/evaluation/ e eval/history/. Documente no PR as decisões locais e a evidência de cada critério.
+Revisão datada da matriz de docs/planning/research-findings.md, com resultados de conferência, hipóteses refutáveis e eventuais correções de dependências. Área prevista — docs/planning/, docs/engineering/, docs/evaluation/ e eval/history/. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -6155,11 +6508,13 @@ Revise os casos no documento e aponte a seção que resolve cada um.
 - Fórmula só descrita em wiki.
 - Fonte contradiz relato de desenvolvedor.
 - Tarefa afetada já tem consumidores.
+- Usar o protótipo de 1997 como prova da implementação comercial ou a página de uma comunidade como fonte única da reconstrução.
 
 ## Critérios de aceite
 
 - [ ] Cada recomendação tem origem, confiança, alternativa barata e teste que pode refutá-la.
 - [ ] Mudanças sugeridas em dependências preservam DAG e decisões do maintainer.
+- [ ] Cada proposta identifica a evidência delimitada, o rival mais simples, a condição de abandono e a ação se a fonte ficar indisponível.
 
 ## Bloqueios e retomada
 
@@ -6200,11 +6555,13 @@ Catalogar referências históricas utilizáveis. Distinguir explicações plaus�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Identifique séries demográficas, econômicas, políticas e de tempo de trabalho por sociedade e época. Registre origem, cobertura, incerteza, direitos de uso e termos de redistribuição. Identifique populações omitidas.
+
+Comece por inventário, população e trabalho. Catalogue versões, unidade de observação, omissões e restrições de cada fonte. Só use exemplos sintéticos até confirmar o direito de uso.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 
@@ -6264,11 +6621,13 @@ Harmonizar observações sem misturar sociedades. Distinguir explicações plaus
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R11, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina períodos, deflatores quando pertinentes, faixas etárias, trabalho informal e incerteza documental. Separe treinamento, validação e reserva por grupos de histórias, locais e tempo antes do ajuste.
+
+Aplique uma máscara de observação a cada variável. Diferencie zero, lacuna, sub-registro, ausência estrutural e universo incompatível. Lacre blocos próprios para vila, poder e conflitos nacionais e planeta. Mantenha derivados e edições da mesma amostra no mesmo conjunto.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 
@@ -6283,11 +6642,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Moedas não comparáveis.
 - Dois nomes da mesma região.
 - Valor ausente contra valor zero.
+- Converter lacuna em zero ou deixar uma família de histórias atravessar calibração e reserva de outra escala.
 
 ## Critérios de aceite
 
 - [ ] Cada transformação é reproduzível e conserva a origem.
 - [ ] Histórias correlacionadas ficam na mesma partição e a reserva permanece fechada.
+- [ ] Nenhuma família vaza entre partições. Origem, unidade, exposição, direito de uso, tipo de falta e motivo de exclusão são recuperáveis.
 
 ## Bloqueios e retomada
 
@@ -6328,11 +6689,13 @@ Construir réplicas e controles históricos. Distinguir explicações plausívei
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare mecanismos de preços, estrutura familiar, saúde, trabalho, distribuição de riqueza e mobilidade em condições iniciais documentadas. Prepare controles simples, cenários sem mudança e limites físicos.
+
+Aplique à simulação o mesmo recorte que gerou a estatística. Vínculos de trabalho formal, pessoas empregadas e horas de cuidado pedem observações distintas.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 
@@ -6392,11 +6755,13 @@ Calibrar parâmetros e medir sensibilidade. Distinguir explicações plausíveis
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Priorize parâmetros por sensibilidade, teste interações e retire mecanismos isoladamente. Compare várias sementes e regiões. Registre conjuntos alternativos que explicam os mesmos dados e reserve hipóteses não identificáveis.
+
+Compare controle constante e perda por distância à faixa documental. Conserve perfis indistinguíveis, teste sensibilidade dos pesos e documente a parcela do erro causada pela falta de cobertura.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 
@@ -6456,11 +6821,13 @@ Validar plausibilidade fora da calibração. Distinguir explicações plausívei
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R11, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Aplique o perfil congelado à reserva histórica. Compare distribuições, durações, taxas condicionais e dependência entre séries. Registre eventos plausíveis mas raros e exemplos em que a hipótese falha.
+
+Compare previsões da vila após aplicar a máscara documental do conjunto municipal. Liste os mecanismos já implementados e os padrões que permanecem indistinguíveis. Conserve lacrados os blocos nacionais e mundiais.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 
@@ -6475,11 +6842,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Período inédito.
 - Sociedade com costume alternativo.
 - Série curta com alta incerteza.
+- Usar ajuste de jornadas ou renda municipal para validar coerção ou guerra ainda ausentes.
 
 ## Critérios de aceite
 
 - [ ] Parecer informa desempenho e incerteza contra a referência sem exigir datas idênticas.
 - [ ] Uma hipótese negativa ou inconclusiva não vira parâmetro promovido.
+- [ ] Cada afirmação tem mecanismo implementado e reserva de vila correspondente. Os demais resultados ficam expressamente em aberto.
 
 ## Bloqueios e retomada
 
@@ -6503,7 +6872,7 @@ Aprendizado entre escalas · [Dependências e estado](#p11) · [Índice geral](#
 
 #### APR-01
 
-[Extrair pares entre estado inicial e resultado municipal](<docs/planning/prompts/APR-01.md>) · [Voltar a P11](#p11) · Depende de [VIL-07](#vil-07), [HIS-05](#his-05)
+[Extrair pares entre estado inicial e resultado municipal](<docs/planning/prompts/APR-01.md>) · [Voltar a P11](#p11) · Depende de [VIL-07](#vil-07), [HIS-05](#his-05), [RET-00](#ret-00)
 
 <details>
 <summary>Abrir o prompt de APR-01 com escopo, testes, aceite e bloqueios</summary>
@@ -6514,7 +6883,7 @@ Aprendizado entre escalas · [Dependências e estado](#p11) · [Índice geral](#
 Execute apenas APR-01 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
 
 - **Etapa** — P11 · Aprendizado entre escalas
-- **Dependências diretas** — VIL-07, HIS-05
+- **Dependências diretas** — VIL-07, HIS-05, RET-00
 - **Branch** — `feat/apr-01-derive-multiscale-learning-examples`
 - **Título do PR** — `feat(eval): derive multiscale learning examples`
 
@@ -6524,11 +6893,13 @@ Extrair pares entre estado inicial e resultado municipal. Aprender com vilas obs
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina janelas, episódios completos e resumos com estoques, fluxos, redes, choques e direitos. Diferencie histórico direto e reconstruído. Separe famílias de sementes, incluindo ramificações e derivados.
+
+Use os contratos de âncora e os exemplos negativos de RET-00 ao definir o que cada janela retém. Preserve origens, obrigações, identidades expostas e distribuição conjunta de recursos e vínculos. Treine transições somente sobre histórias diretas independentes. Separe retornos para diagnóstico.
 
 Esta frente não autoriza um novo provedor, nova dependência estrutural ou treino dentro de campanha.
 
@@ -6543,11 +6914,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Duas cópias do mesmo ramo.
 - Fim de período incompleto.
 - História reconstruída marcada como direta.
+- Misturar um ramo reconstruído ao treino direto, perder um prazo de fronteira ou colocar irmãos de ramo em treino e reserva.
 
 ## Critérios de aceite
 
 - [ ] Cada exemplo aponta à execução que o originou.
 - [ ] Nenhum derivado da reserva aparece em treino e os históricos reconstruídos são identificáveis.
+- [ ] A origem de cada janela é demonstrável. Nenhum derivado cruza partições. Cada restrição ligada à janela é recuperável.
 
 ## Bloqueios e retomada
 
@@ -6588,11 +6961,13 @@ Montar uma referência matemática para transições agregadas. Aprender com vil
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare persistência, taxas por grupo e distribuições condicionais simples. Respeite população exposta, capacidade, saldos, dependência entre eventos e transições impossíveis. Defina incerteza fora do suporte.
+
+Procure duas cidades que o resumo confunde. Na linha de ensino de R13 compare 1100 com 1010, tempo até adoção e classes por reflexão. Estime transições conjuntas admissíveis.
 
 Esta frente não autoriza um novo provedor, nova dependência estrutural ou treino dentro de campanha.
 
@@ -6652,11 +7027,13 @@ Comparar regras, tabelas e modelos aprendidos. Aprender com vilas observadas dir
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
-Compare a referência com alternativas justificadas pela pesquisa, inclusive perceptron multicamadas se houver evidência e dados. Avalie erros conjuntos, caudas, velocidade, memória e deriva em horizontes compostos. Admita manter a regra simples.
+Selecione alternativas justificadas pela pesquisa. Compare erros conjuntos, caudas, custo, memória e deriva ao compor as transições.
+
+Na parte prospectiva de E4 compare persistência, coortes, tabela com e sem rede, regressão e árvore. Um MLP local quantizado só entra com suporte e falha explicada das alternativas simples. Use o controle da cadeia de ensino de quatro pessoas e vários horizontes. O custo integrado será revisto em REG-06 e RET-07.
 
 Esta frente não autoriza um novo provedor, nova dependência estrutural ou treino dentro de campanha.
 
@@ -6671,11 +7048,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Mesmos dados para todos os candidatos.
 - Choque raro na reserva.
 - Queda de precisão ao repetir janelas.
+- Promover uma previsão porque acertou a difusão final em 50 janelas apesar de errar a décima.
 
 ## Critérios de aceite
 
 - [ ] O vencedor respeita restrições duras e orçamento medido.
 - [ ] Relatório explica ganhos frente à referência ou recomenda conservá-la.
+- [ ] A recomendação de candidato usa os critérios prospectivos de E4 fora do ajuste. Sem ganho demonstrado mantém-se o controle. A adoção regional espera o custo com retorno.
 
 ## Bloqueios e retomada
 
@@ -6716,11 +7095,13 @@ Congelar e carregar uma política de transição. Aprender com vilas observadas 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina formato e assinatura de versão, domínio de validade, algoritmo de amostragem, limites numéricos e retorno seguro. Para rede candidata, avaliar representação inteira e paridade antes de permitir uso. Mantenha pesos externos fora do Git.
+
+Confronte os vetores de saída antes e depois da representação inteira. Registre largura do acumulador, arredondamento, versão de inferência e política de recusa por falta de suporte.
 
 Esta frente não autoriza um novo provedor, nova dependência estrutural ou treino dentro de campanha.
 
@@ -6780,11 +7161,13 @@ Gerir novas experiências, versões e reversão. Aprender com vilas observadas d
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Recolha local opcional, treino periódico fora da campanha e ensaio de candidato em cópia independente. Registre versões, diferenças por grupo, regressões, decisão de promoção e caminho para restauração.
+
+A coleta periódica usa consentimento e não altera a campanha aberta. Separe geração, validação, seleção e promoção. Repita o controle simples em toda revisão.
 
 Esta frente não autoriza um novo provedor, nova dependência estrutural ou treino dentro de campanha.
 
@@ -6848,11 +7231,13 @@ Definir a contabilidade de uma região. Projetar resultados nas cidades afastada
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Relacione localidades, unidades políticas e direitos sem exigir coordenadas. Modele residência, presença temporária, moeda, bens e obrigações intermunicipais. Defina o que é contado uma única vez.
+
+Declare quem contabiliza o viajante e o bem em trânsito. Elimine transferências internas apenas do saldo consolidado, preservando os fluxos brutos por contraparte.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 
@@ -6912,11 +7297,13 @@ Reduzir uma cidade ao sair do foco. Projetar resultados nas cidades afastadas e 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R02, R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Feche o calendário até a data de saída. Grave estado detalhado recuperável, distribuições condicionais, elegibilidade inicial, acordos e fatos conhecidos externamente. Reserve pendências que cruzam a data.
+
+Ao mudar o foco, feche apenas instantes completos. Persista o estado de saída, versão civil, direitos em vigor, compromissos, sorteios já fixados, escolhas ainda livres e diário de fatos entre cidades. Ler uma ficha não constitui mudança de foco.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 
@@ -6931,11 +7318,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Trocar foco no vencimento.
 - Sair durante uma gestação.
 - Cidade sem habitantes.
+- Comprometer o mesmo bem em dois acordos durante a mesma janela e consultar uma biografia ainda aberta.
 
 ## Critérios de aceite
 
 - [ ] Resumo confere com o arquivo detalhado e a saída não sorteia biografias futuras.
 - [ ] Pendências continuam identificáveis fora do foco.
+- [ ] A saída é reversível, detecta obrigações incompatíveis e mantém livre o interior não determinado. Uma consulta passiva não escolhe uma vida.
 
 ## Bloqueios e retomada
 
@@ -6976,11 +7365,13 @@ Avançar períodos com totais condicionados. Projetar resultados nas cidades afa
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Aplique a política congelada a nascimentos, mortes, uniões, produção, consumo e mudanças sociais. Construa restrições de viabilidade por período, grupo e saldo. Reserve margens para fatos já comprometidos.
+
+Antes de expor um total, prove que as restrições de todos os períodos e cidades têm continuação comum. Use uma construção com estado residual, uma trajetória testemunha completa reexecutável ou detalhe direto no componente. Sem garantia, retenha a proposta sem efeito e a última revisão íntegra. Registre rejeições por classe.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 
@@ -6995,11 +7386,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Mais divórcios que uniões disponíveis.
 - Falta generalizada de alimento.
 - Choque durante janela curta.
+- Fechar F7 em posse de C e abrir a janela seguinte em D sem transferência. Ambos os balanços isolados fecham.
 
 ## Critérios de aceite
 
 - [ ] Resultados incompatíveis são recusados antes de se tornarem fatos.
 - [ ] Uma janela sem interação externa deixa os envolvidos individuais em aberto até o retorno.
+- [ ] Nenhum total vinculante carece de prova conjunta. A demonstração de existência permanece separada da escolha probabilística do passado.
 
 ## Bloqueios e retomada
 
@@ -7040,11 +7433,13 @@ Conciliar comércio, migração e notícias entre cidades. Projetar resultados n
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R10, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Consolide expedição, trânsito e recebimento por um mesmo identificador. Preserve cidadãos que passaram ao foco, bens únicos e compromissos externos. Separe notícia falsa de fato real e de soma regional.
+
+Conecte Vale e Porto pelo diário de fronteira. Uma viagem liga saída, trânsito e chegada de B. A transferência de F7 tem um só título e um recibo conjunto. Uma mensagem tem tempos distintos de envio e recebimento. Revalide a continuação das duas cidades a cada compromisso.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 
@@ -7059,11 +7454,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Migrante chega antes da notícia.
 - Venda de bem único à distância.
 - Mercadoria perdida em trânsito.
+- Permitir a E revender F7 sem readquirir o título ou registrar B nas duas cidades durante a viagem.
 
 ## Critérios de aceite
 
 - [ ] Cada fluxo tem origem, destino, tempo e saldo conciliados.
 - [ ] Somente fatos cruzados que exigem identidade são fixados sem inventar a biografia ausente.
+- [ ] Cada viagem e cada transferência gera um par conciliado de efeitos. Não há presença incompatível, entrega antecipada ou segundo título.
 
 ## Bloqueios e retomada
 
@@ -7104,11 +7501,13 @@ Delegar decisões a instituições regionais. Projetar resultados nas cidades af
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Ligue tributos, serviços, recursos, autoridade e decisões de construção de novas localidades. Distribua custos entre participantes e permita fracasso, dissenso ou abandono. Registre quem recebeu notícias dessas ações.
+
+Antes de comprometer tributos ou obras, concilie trabalho, direitos, meios de execução e prazos de cada localidade. Uma autoridade declarada pode falhar na execução.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 
@@ -7168,11 +7567,13 @@ Comparar a região com municípios totalmente simulados. Projetar resultados nas
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Construa região pequena toda detalhada e uma réplica com parte agregada. Use mesmos choques e várias durações. Compare margens, distribuições conjuntas, caudas, raridade e custo do modo reduzido.
+
+Execute a etapa prospectiva de E4 sem entregar totais verdadeiros à previsão. Publique cobertura e custo de certificação. Reserve o parecer de economia total com retornos para RET-07.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 
@@ -7213,6 +7614,74 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 Volta ao foco e reconstrução completa · [Dependências e estado](#p13) · [Índice geral](#dag)
 
+#### RET-00
+
+[Verificar a existência e a distribuição dos passados em domínios pequenos](<docs/planning/prompts/RET-00.md>) · [Voltar a P13](#p13) · Depende de [PES-01](#pes-01), [BASE-03](#base-03)
+
+<details>
+<summary>Abrir o prompt de RET-00 com escopo, testes, aceite e bloqueios</summary>
+
+```markdown
+# RET-00 — Verificar a existência e a distribuição dos passados em domínios pequenos
+
+Execute apenas RET-00 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
+
+- **Etapa** — P13 · Volta ao foco e reconstrução completa
+- **Dependências diretas** — PES-01, BASE-03
+- **Branch** — `test/ret-00-check-conditional-histories`
+- **Título do PR** — `test(return): check exact support and weights of hidden histories`
+
+## Objetivo
+
+Verificar a existência e a distribuição dos passados em domínios pequenos. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
+
+## Leia antes
+
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
+
+## Escopo
+
+Construa uma referência finita independente do motor regional. Use as três provas de E3 no ROADMAP e os dados publicados em R14. Enumere os pares de união e óbito no Vale, verifique o modelo de reflexão binária e derive as massas do caso de 30 dias em duas direções com inteiros exatos. Distinga encontrar um passado de amostrar a distribuição correta. Não implemente a vila, o aprendizado ou a interface de retorno.
+
+Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
+
+## Entregáveis
+
+Casos fechados, enumerador, verificador independente, tabelas de massa, restrições mínimas e relatório de limites em eval/reconstruction/oracle/. Entregue a APR-01 o contrato de âncoras, classes, suporte, proveniência e exemplos impossíveis. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
+
+## Lista de testes
+
+Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e versões.
+
+- Enumerar os seis pares livres e repetir com união A–C e morte de D documentadas, depois com união A–B fixada e B ausente no ano 5.
+- Tentar segunda venda de F7 sem reaquisição, unir janelas com titulares incompatíveis e inverter a ordem de consulta de Vale e Porto.
+- Comparar distribuição proporcional, uniforme e escolha sempre modal. Calcular a distância de variação total em frações.
+- Conferir os 1.022 caminhos binários de 1 a 9 dias e a restrição de 1.825 reflexões em 3.650 dias. Usar r/n apenas com dias permutáveis.
+- Comparar as três versões de 30 dias por soma direta e recorrência reversa. Esgotar deliberadamente a busca antes de uma prova.
+
+## Critérios de aceite
+
+- [ ] Há 4, 1 e 0 caminhos nos três cenários. As massas de CC, CD, DC e DD são 3/16, 9/16, 1/16 e 3/16. A venda duplicada é recusada.
+- [ ] A distância de variação total é 5/16 para o uniforme e 7/16 para a moda. O controle binário fecha o total sem forçar a última decisão fora do suporte.
+- [ ] As duas direções concordam nas massas exatas dos 16.378.752 padrões de 30 dias e nas probabilidades condicionais do dia 16 em cada variante.
+- [ ] Impossibilidade provada, candidato válido, esgotamento inconclusivo e erro de contrato permanecem distintos. Nenhuma tentativa publica uma fração do intervalo.
+
+## Bloqueios e retomada
+
+- **Sinal de bloqueio** — O controle confunde existência, peso e falta de tempo, ou depende de resultados ainda indisponíveis da vila.
+- **Retomada** — Reduzir o modelo, enumerar o suporte e conferir os dois sentidos da soma. Documentar inviabilidade pode encerrar a pesquisa sobre uma hipótese, mas não dispensa demonstrar a correção da referência. Repita o caso afetado e anexe a evidência.
+
+## Cuidados
+
+O passado observado é imutável. Conserve o trecho anterior até o novo histórico inteiro passar pelas verificações e ser consolidado.
+
+## Encerramento
+
+Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos no guia, com dados sintéticos ou gravações no CI. Atualize o estado no ROADMAP, as especificações e o ADR aplicável. Informe evidências, limites e reversão. Mantenha bloqueados os dependentes dos critérios ainda pendentes.
+```
+
+</details>
+
 #### RET-01
 
 [Classificar fatos fixos e variáveis do intervalo](<docs/planning/prompts/RET-01.md>) · [Voltar a P13](#p13) · Depende de [REG-04](#reg-04)
@@ -7232,21 +7701,23 @@ Execute apenas RET-01 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Classificar fatos fixos e variáveis do intervalo. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Classificar fatos fixos e variáveis do intervalo. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Reúna marco de saída, compromissos, saldos por janela, pessoas conhecidas, eventos externos e limites físicos. Separe fato, alegação, estimativa e campo ainda livre. Ordene restrições pela data em que passam a valer.
 
+Classifique cada entrada por origem, data de vigência, versão e suporte. Separe a prova de que um rumor circulou da verdade alegada. Aplique o contrato de RET-00 ao histórico conjunto, incluindo intervalos e mudanças de calendário.
+
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Grafo de restrições por intervalo e relatório de incompatibilidades mínimas. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Grafo de restrições por intervalo e relatório de incompatibilidades mínimas. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -7255,11 +7726,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Dois relatos incompatíveis.
 - Pessoa comprovadamente em outro lugar.
 - Óbito registrado antes de uma compra.
+- Exigir como verdade duas versões opostas de uma venda ou fixar união com B e separação presencial durante sua ausência.
 
 ## Critérios de aceite
 
 - [ ] Alegações contraditórias podem coexistir sem transformar ambas em verdade.
 - [ ] Um fato fixo só admite trajetórias compatíveis.
+- [ ] Conservam-se relatos incompatíveis como relatos. A impossibilidade do caso B aponta a menor combinação conflitante em vez de apagar uma âncora.
 
 ## Bloqueios e retomada
 
@@ -7296,21 +7769,23 @@ Execute apenas RET-02 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Atribuir eventos de vida à população elegível. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Atribuir eventos de vida à população elegível. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R09, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Distribua eventos entre pessoas respeitando cronologia, vínculos, períodos de exposição, nascimentos, migrações e dissoluções de uniões. Pondere por experiências e registre a amostragem condicionada.
 
+Mantenha a alocação provisória e reversível até considerar emprego, bens, memória e cuidado. Registre suporte, peso direto e chance de completar o restante. Uma escolha demográfica inviável adiante precisa permitir retrocesso.
+
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Reconstrução demográfica com prova de compatibilidade por indivíduo e período. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Reconstrução demográfica com prova de compatibilidade por indivíduo e período. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -7319,11 +7794,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - 120 divórcios com elegibilidade suficiente.
 - Mesma cota impossível.
 - Pessoa conhecida reaparece viva em outra cidade.
+- Escolher B para a união que exige separação no Vale no ano 5, ou sortear uniformemente os quatro caminhos permitidos.
 
 ## Critérios de aceite
 
 - [ ] Todos os totais válidos fecham e toda mudança tem participante elegível.
 - [ ] Caso impossível conserva o estado de saída sem fabricar habitantes.
+- [ ] No caso aberto restam CC, CD, DC e DD com pesos 3, 9, 1 e 3 sobre 16. No caso B fixado não há caminho. Uma busca incompleta informa incerteza.
 
 ## Bloqueios e retomada
 
@@ -7360,21 +7837,23 @@ Execute apenas RET-03 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Reconstruir empregos, moradias e circulação de bens. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Reconstruir empregos, moradias e circulação de bens. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R10, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Ligue jornadas, produção, contratos, empréstimos, sucessões e transferências aos moradores válidos de cada período. Mantenha recursos agrupados e bens singulares sob rastreio individual.
 
+Una componentes ligados por tempo exclusivo, lastro, titularidade ou obrigações. Volte às alocações de RET-02 se o único turno colidir com a separação presencial. Trate dependências circulares de compra e crédito numa liquidação simultânea solvente ou rejeite o ciclo.
+
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Histórico patrimonial e conciliação de fluxos por lar. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Histórico patrimonial e conciliação de fluxos por lar. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -7383,11 +7862,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Casa ocupada vendida durante ausência.
 - Ferramenta enviada à cidade observada.
 - Herança entre dois nascimentos.
+- Exigir turno e separação simultâneos em locais diferentes ou vender F7 duas vezes após uma transferência.
 
 ## Critérios de aceite
 
 - [ ] Toda operação preserva direitos, tempo e origem dos recursos.
 - [ ] A soma de operações fecha com os totais publicados para cada janela.
+- [ ] Nenhum recurso exclusivo se sobrepõe e nenhum patrimônio se duplica. O algoritmo pode desfazer escolhas provisórias sem alterar fatos já públicos.
 
 ## Bloqueios e retomada
 
@@ -7424,21 +7905,23 @@ Execute apenas RET-04 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Recompor o cotidiano e a vida mental. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Recompor o cotidiano e a vida mental. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R07, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Preencha rotinas, encontros, lazer, repouso, conflitos, pensamentos, afetos e aprendizagem com o mesmo repertório da cidade direta. Respeite o que era conhecido no instante e as oportunidades anteriores aos grandes eventos.
 
+Use a prova de 30 dias de RET-00. A busca enxerga as restrições futuras. Para avaliar cada escolha, entregue ao morador só suas próprias pistas no instante. Inclua a massa de espera e de inatividade, fadiga e efeitos de cuidado. Retroceda se uma ação perder suporte.
+
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Cronologia diária e memórias reconstruídas com origem identificável pelo diagnóstico. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Cronologia diária e memórias reconstruídas com origem identificável pelo diagnóstico. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -7447,11 +7930,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Separação precedida de convivência.
 - Discussão sem testemunha.
 - Longo período sem crise.
+- Uniformizar caminhos de margens iguais ou revelar a retratação do dia 16 nas escolhas do dia 15.
 
 ## Critérios de aceite
 
 - [ ] Cada dia de cada pessoa viva é recuperável com atividades e intervalos justificados.
 - [ ] Consequências mentais seguem experiências anteriores e a projeção pessoal não recebe o futuro.
+- [ ] A massa de cada variante coincide com a conta exata no domínio finito. No integrado há cobertura de todo dia vivo e zero consulta ao destino pela decisão individual.
 
 ## Bloqueios e retomada
 
@@ -7488,21 +7973,23 @@ Execute apenas RET-05 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Reexecutar e consolidar o retorno de forma atômica. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Reexecutar e consolidar o retorno de forma atômica. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R05, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Reaplique a sequência candidata com entradas condicionadas registradas e verificações das regras originais. Confira estados intermediários, totais, direitos e fatos fixados. Limite a busca e guarde rastros de conflito.
 
+Classifique os resultados em candidato verificado, inviabilidade provada, orçamento esgotado e erro de versão ou integridade. Reexecute escolhas confirmadas em cópia sem IA. Publique em uma única revisão as cidades envolvidas, seus recibos, agenda e próxima chave.
+
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Validador cronológico, arquivo aceito e protocolo de falha recuperável. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Validador cronológico, arquivo aceito e protocolo de falha recuperável. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -7511,11 +7998,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Queda a um evento do fim.
 - Mesmos saldos com ato proibido.
 - Candidato válido só após subdividir.
+- Forçar expiração após um candidato parcial, trocar versão e interromper entre gravação e confirmação.
 
 ## Critérios de aceite
 
 - [ ] Uma única versão aceita torna-se história e permite reprodução exata.
 - [ ] Exceder orçamento não publica versão parcial nem muda fatos conhecidos.
+- [ ] Expiração retorna inconclusivo. A raiz anterior permanece acessível a cada falha. Uma confirmação bem-sucedida reproduz exatamente a mesma continuação.
 
 ## Bloqueios e retomada
 
@@ -7552,21 +8041,23 @@ Execute apenas RET-06 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Permitir trocar de cidade e investigar a ausência. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Permitir trocar de cidade e investigar a ausência. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R02, R14, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Exiba data de saída, duração ausente, resultados agregados e progresso da reconstrução. Permita cancelar antes da consolidação. Marque procedência para o inspetor e restrinja a narrativa ao conhecimento cabível.
 
+Consultar Porto e Vale em ordem inversa preserva a mesma história consolidada. Uma troca explícita de foco exige um comando próprio. Cancelar a prévia preserva a última revisão.
+
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Fluxo local de ida, retorno, reabertura e inspeção de um dia antigo. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Fluxo local de ida, retorno, reabertura e inspeção de um dia antigo. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -7616,21 +8107,23 @@ Execute apenas RET-07 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Medir fidelidade com histórias ocultadas. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Medir fidelidade com histórias ocultadas. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
-Oculte dias, anos e décadas de vilas executadas diretamente. Entregue somente dados permitidos. Avalie invariantes, perfis individuais, redes, sequências de eventos, custo e divergências frente a uma atribuição simples.
+Separe a reprodução exata de uma campanha gravada da reconstrução com escolhas em aberto. Reserve as vidas diretas como referência cega. A demonstração finita pertence a RET-00.
+
+Mantenha a avaliação cega de E3 e complete E4 com margens previstas. Oculte decisões livres e suas chaves. Compare a década seguinte por estrato de crise, duração e intercâmbio. Separe retorno sob orçamento de repetição para estimar diversidade.
 
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Relatório cego por duração, grupo, custo e tipo de incompatibilidade. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Relatório cego por duração, grupo, custo e tipo de incompatibilidade. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -7639,11 +8132,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Memórias antigas.
 - Período de crise e migração.
 - Dois passados diferentes igualmente válidos.
+- Reprovar um passado admissível por não copiar a vida selada, omitir buscas expiradas ou passar a fita oculta ao candidato.
 
 ## Critérios de aceite
 
 - [ ] Zero violação de fatos fixos ou de conservação e toda história aceita é reproduzível.
 - [ ] Qualidade distribucional e cobertura são avaliadas sem exigir recuperar um único passado oculto.
+- [ ] Há cobertura, diversidade, qualidade probabilística e custo por duração, inclusive fracassos. Só se promove o domínio que satisfaz E3 e a comparação integrada de E4.
 
 ## Bloqueios e retomada
 
@@ -7688,11 +8183,13 @@ Representar países e jurisdições sobrepostas. Explicar efeitos políticos, ec
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele competências locais e regionais, territórios lógicos, alianças, mudança de fronteiras e dissoluções. Separe autoridade reivindicada de capacidade efetiva. Versione a atribuição dos indicadores históricos.
+
+Atribua vigência e competência a cada jurisdição. Mudanças de limite territorial devem preservar pessoas, bens e a ligação entre as séries anteriores e posteriores.
 
 O escopo é histórico, social e agregado. Não introduza um sistema de combate tático.
 
@@ -7752,11 +8249,13 @@ Modelar coerção, escravidão e emancipação como processos históricos. Expli
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Separe decisão pessoal, restrição de liberdade, imposição institucional, apropriação de trabalho e resistência. Conserve vínculos familiares, agência e diferentes experiências. Represente pessoas por identidades próprias. Documente fontes incompletas e mudanças de regime.
+
+Represente separadamente restrição imposta, trabalho apropriado, resistência, família, reivindicação de liberdade e exercício efetivo de direitos. Um registro incompleto conserva a lacuna.
 
 O escopo é histórico, social e agregado. Não introduza um sistema de combate tático.
 
@@ -7816,11 +8315,13 @@ Representar diplomacia, guerra e paz em escala social. Explicar efeitos polític
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele disputas, negociação, mobilização agregada, perda de trabalho, deslocamento, acordos e efeitos sobre famílias e instituições. Compare choque externo imposto e conflito gerado por decisões. Mantenha o escopo em consequências sociais.
+
+Distinga ocorrência, exposição de cada grupo, deslocamento e reconstrução posterior. O limiar documental de um conflito registrado pode ocultar danos em episódios menores.
 
 O escopo é histórico, social e agregado. Não introduza um sistema de combate tático.
 
@@ -7880,11 +8381,13 @@ Verificar mudança institucional sob pressão material. Explicar efeitos políti
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R11, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Varie acesso à tecnologia, concentração de terra, coerção, legitimidade e choques separadamente. Observe sucessão, cooperação, resistência, desigualdade e queda de instituições com os rótulos narrativos desligados.
+
+Congele primeiro as regras de autoridade, coerção, emancipação e conflito. Abra então a reserva nacional separada em HIS-02. Contraste territórios e trajetórias de pessoas afetadas, mantendo diferenças de registro e subnotificação.
 
 O escopo é histórico, social e agregado. Não introduza um sistema de combate tático.
 
@@ -7899,11 +8402,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Tecnologia sob controle exclusivo.
 - Autoridade perde apoio sem cair.
 - Mesmo choque sob direitos distintos.
+- Usar ajuste municipal para certificar guerra, tomar obediência por consentimento ou confundir emancipação formal com exercício de direitos.
 
 ## Critérios de aceite
 
 - [ ] Relatório separa condições iniciais e desfechos emergentes.
 - [ ] Conclusões registram resultados negativos e sobrevivência de formas políticas diferentes.
+- [ ] Cada hipótese rival informa universo, cobertura, desfecho, incerteza por grupo e limite de transferência. A reserva mundial permanece fechada.
 
 ## Bloqueios e retomada
 
@@ -7944,11 +8449,13 @@ Validar países antes de aprender o nível mundial. Explicar efeitos políticos,
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Acompanhe trocas, conflitos, deslocamentos, mudança tecnológica e retornos de foco numa reserva de países. Exclua histórias reconstruídas da referência direta. Compare com série simples e limiares registrados.
+
+Exija evidência nacional específica para cada mecanismo. Se o controle histórico só cobrir uma época, limite a afirmação e reserve dados distintos para o ensaio planetário.
 
 O escopo é histórico, social e agregado. Não introduza um sistema de combate tático.
 
@@ -8012,11 +8519,13 @@ Derivar transições planetárias de histórias regionais. Operar o planeta a pa
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele coortes populacionais, produção, recursos, difusão técnica e regimes de incerteza com dados de países certificados. Compare perfis explícitos e aprendidos com horizontes encadeados. Separe erro regional de erro mundial.
+
+Aprenda apenas com regiões já comparadas ao detalhe. Transporte o erro medido na escala anterior e retenha uma região e uma época inteiras para a nova avaliação.
 
 Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
 
@@ -8076,11 +8585,13 @@ Fechar fluxos internacionais e efeitos comuns. Operar o planeta a partir de regi
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina calendários de países, transferências internacionais, migrações, circulação de inovação e choques compartilhados. Resolva simultaneidade por regras estáveis. Preserve saldo de mercadorias em viagem.
+
+Use uma única realização por choque compartilhado e um recibo por fluxo entre países. Registre também as contrapartes de obrigações que persistem por várias janelas.
 
 Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
 
@@ -8140,11 +8651,13 @@ Conciliar cidade, região e planeta no mesmo relógio. Operar o planeta a partir
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Retire a parte detalhada da base agregada antes do avanço. Sincronize fronteiras em marcos, desça restrições mundiais para regiões e consolide a recomposição local antes de trocar o foco.
+
+Feche cada janela com uma autoridade por habitante e intervalo. Compare ordens de consulta e recuse janelas individualmente válidas que não possam compor o mesmo mundo.
 
 Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
 
@@ -8204,11 +8717,13 @@ Navegar do planeta à vida de uma pessoa. Operar o planeta a partir de regiões 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Apresente população, período, procedência e incerteza de cada escala. Separe consultar um agregado e pedir reconstrução. Dê progresso, custo estimado quando disponível e cancelamento seguro.
+
+Diferencie navegação passiva, nova solicitação de foco e retorno confirmado. Uma região sem prova de continuação mantém a última versão íntegra e uma indicação de pendência.
 
 Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
 
@@ -8268,11 +8783,13 @@ Avaliar múltiplas histórias do planeta. Operar o planeta a partir de regiões 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R12, R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare muitas sementes, choques, períodos e estruturas econômicas. Examine taxas, ordem de grandeza, correlações, duração de instituições, eventos raros e efeitos sobre grupos. Registre o custo de descer à cidade.
+
+Repita E4 com outra reserva. Avalie caudas, extinção, distribuição de adoção e custo das visitas. Uma média global aceitável pode ocultar erro em um país.
 
 Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
 
@@ -8336,11 +8853,13 @@ Publicar um contrato de integração independente da interface. Oferecer o mesmo
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Leia docs/planning/research-findings.md e as seções R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina criar, observar, avançar, propor uma ação tipada, restaurar e ramificar. Especifique relógio, limites, idempotência, erro e política de autoridade entre jogo hospedeiro e motor. Diferencie observador e participante.
+
+Separe comandos com chave e revisão esperada das consultas paginadas por corte e perspectiva. Reenvios de um pagamento de 20 sobre dívida de 60 devem deixar saldo 40.
 
 Use a API validada. Nenhum consumidor externo escreve diretamente na memória do motor.
 
@@ -8400,11 +8919,13 @@ Integrar um NPC em um cenário original. Oferecer o mesmo histórico a jogos, mo
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Leia docs/planning/research-findings.md e as seções R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Monte uma pequena interação em que um jogo hospedeiro consulta um NPC, propõe uma ação e volta após dias. Ofereça texto pronto ou narração opcional a partir do mesmo ato. Documente o caminho de integração para mods.
+
+Teste o NPC sem rede, com comando duplicado e com oferta que deixou de existir. O cliente externo só recebe os fatos acessíveis e as consequências confirmadas.
 
 Use a API validada. Nenhum consumidor externo escreve diretamente na memória do motor.
 
@@ -8464,11 +8985,13 @@ Configurar regras de fantasia por dados. Oferecer o mesmo histórico a jogos, mo
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Leia docs/planning/research-findings.md e as seções R03, R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Implemente um pacote declarativo com requisitos, custos, capacidades, transmissão e limites. Use magia de produção de alimento como exemplo original. Registre fontes explícitas e consequências sem dispor de texto executável.
+
+Use regras declarativas com unidades, versão e limites. Um nome de fantasia pode mudar a apresentação sem introduzir comportamento ou privilégio oculto.
 
 Use a API validada. Nenhum consumidor externo escreve diretamente na memória do motor.
 
@@ -8528,11 +9051,13 @@ Preparar um caderno de histórias de fantasia. Oferecer o mesmo histórico a jog
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Leia docs/planning/research-findings.md e as seções R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Permita escolher período, núcleo familiar e perspectiva. Exporte cronologia, relações, capítulos e falas com fontes, hipóteses e licença do conteúdo fornecido. Permita edição autoral em cópia separada.
+
+Anote cada trecho com sua fonte local, época e grau de certeza. A autoria pode alternar testemunhas e registrar versões discordantes sem alterar os acontecimentos.
 
 Use a API validada. Nenhum consumidor externo escreve diretamente na memória do motor.
 
@@ -8592,11 +9117,13 @@ Verificar a mesma história nos três usos. Oferecer o mesmo histórico a jogos,
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Leia docs/planning/research-findings.md e as seções R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Use uma promessa, uma herança e uma mudança de regime como fio comum. Compare o NPC, a crônica e o explorador de mundo antes e depois de uma troca de foco. Preserve liberdade de voz sem mudar o ocorrido.
+
+Compare no mesmo ramo a decisão de um NPC, a linha do tempo e uma crônica. A autorização muda quanto se vê. Os identificadores de fatos compartilhados continuam coerentes.
 
 Use a API validada. Nenhum consumidor externo escreve diretamente na memória do motor.
 
@@ -8660,11 +9187,13 @@ Ensaiar migração, cópia e recuperação de campanhas. Fechar o produto comple
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Leia docs/planning/research-findings.md e as seções R05, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Implemente cópia local verificável, inspeção prévia, restauração em destino novo, migrações versionadas e compatibilidade entre campanha de conversa e vila. Preserve o original e documente limites de cada leitor.
+
+Migre em cópia e simule interrupção antes da troca de manifesto. Mantenha legíveis a versão anterior e a última revisão confirmada.
 
 Não envie o candidato a terceiros nem o publique como efeito da verificação.
 
@@ -8724,11 +9253,13 @@ Revisar privacidade e limites das integrações. Fechar o produto completo com e
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Liste dados locais, saídas autorizadas e superfícies de importação. Valide Host, Origin, esquemas, limites de tamanho e remoção de informações sensíveis dos registros. Inspecione o conteúdo enviado ao provedor apenas com uma porta falsa controlada.
+
+Confirme autorização de leitura a cada consulta e acesso ao cache. Verifique exportações, origem local e diagnósticos para que o texto nunca revele dado privado de outro recorte.
 
 Não envie o candidato a terceiros nem o publique como efeito da verificação.
 
@@ -8788,11 +9319,13 @@ Validar uso humano e acessibilidade de ponta a ponta. Fechar o produto completo 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare experiências de acompanhar uma família, localizar causas, trocar foco e exportar. Separe avaliação de naturalidade, fidelidade factual, entendimento dos limites e uso por teclado. Não substituir a avaliação pendente do produto antigo.
+
+Separe facilidade de navegação, compreensão de causa, origem da informação e naturalidade. Garanta teclado, foco visível e alternativa textual aos gráficos.
 
 Não envie o candidato a terceiros nem o publique como efeito da verificação.
 
@@ -8852,11 +9385,13 @@ Medir uma campanha completa e sua recuperação. Fechar o produto completo com e
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Leia docs/planning/research-findings.md e as seções R14, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Repita os perfis de 100 e 300 habitantes e o maior domínio regional validado com alternância de foco. Injete interrupção, retome um ramo e repita com diagnóstico e narrativa falsa. Verifique escalada de custo por década.
+
+Inclua no custo a criação, os intervalos fora de foco, a certificação, as tentativas frustradas e a volta fria. Informe CPU, tempo de parede, memória e disco em unidades próprias.
 
 Não envie o candidato a terceiros nem o publique como efeito da verificação.
 
@@ -8916,11 +9451,13 @@ Preparar distribuição local e contratos de evolução. Fechar o produto comple
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Prepare instalação limpa, guia de atualização, manifesto de dependências, licenças de dados, perfis opcionais e configurações sem segredos. Descreva versões incompatíveis, migração, suporte e retorno. Separe o pacote de exemplos do acervo privado.
+
+Identifique no manifesto versões do motor, API, regras, perfis e codec. A distribuição local precisa abrir sem chave nem descarga implícita de modelos.
 
 Não envie o candidato a terceiros nem o publique como efeito da verificação.
 
@@ -8980,11 +9517,13 @@ Emitir o parecer de entrega do produto completo. Fechar o produto completo com e
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Revise as 20 decisões e todos os marcos. Vincule PR, revisão, testes, replays, limitações, custo, rubricas e reversão. Separe capacidade entregue, hipótese reprovada e domínio sem evidência. Planeje o próximo ciclo de revisão.
+
+Vincule cada alegação à combinação de escala, horizonte, perfil, população e reserva aprovada. Mostre os resultados negativos, as condições de recusa e a rota de recuperação.
 
 Não envie o candidato a terceiros nem o publique como efeito da verificação.
 

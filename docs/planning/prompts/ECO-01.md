@@ -13,11 +13,13 @@ Distinguir lotes de bens únicos. Fechar as contas de uma economia em que famíl
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina unidades, estado de conservação, qualidade, autor, titulares e histórico de cada bem relevante. Permita dividir e somar recursos fungíveis compatíveis sem criar matéria.
+
+Ao fracionar um lote, preserve unidade, origem e perdas. Um bem singular conserva identidade própria mesmo que se repartam cotas ou direitos de uso.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 

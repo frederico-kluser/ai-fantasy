@@ -9,21 +9,23 @@ Execute apenas RET-02 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Atribuir eventos de vida à população elegível. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Atribuir eventos de vida à população elegível. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R09, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Distribua eventos entre pessoas respeitando cronologia, vínculos, períodos de exposição, nascimentos, migrações e dissoluções de uniões. Pondere por experiências e registre a amostragem condicionada.
 
+Mantenha a alocação provisória e reversível até considerar emprego, bens, memória e cuidado. Registre suporte, peso direto e chance de completar o restante. Uma escolha demográfica inviável adiante precisa permitir retrocesso.
+
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Reconstrução demográfica com prova de compatibilidade por indivíduo e período. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Reconstrução demográfica com prova de compatibilidade por indivíduo e período. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - 120 divórcios com elegibilidade suficiente.
 - Mesma cota impossível.
 - Pessoa conhecida reaparece viva em outra cidade.
+- Escolher B para a união que exige separação no Vale no ano 5, ou sortear uniformemente os quatro caminhos permitidos.
 
 ## Critérios de aceite
 
 - [ ] Todos os totais válidos fecham e toda mudança tem participante elegível.
 - [ ] Caso impossível conserva o estado de saída sem fabricar habitantes.
+- [ ] No caso aberto restam CC, CD, DC e DD com pesos 3, 9, 1 e 3 sobre 16. No caso B fixado não há caminho. Uma busca incompleta informa incerteza.
 
 ## Bloqueios e retomada
 

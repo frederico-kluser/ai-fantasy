@@ -13,11 +13,13 @@ Indexar relações e compromissos ativos. Operar uma vila sem chave, inspecionar
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R01, R04, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Evite materializar relações entre todos os pares. Use índices por local, família, notícia e vencimento. Preserve os habitantes isolados e compare com uma busca integral em conjuntos pequenos.
+
+Compare listas canônicas indexadas e varredura integral em dia tranquilo, feira, contatos densos e cancelamentos. Confira alternativas descartadas e pesos antes da escolha.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 

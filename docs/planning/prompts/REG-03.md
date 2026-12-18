@@ -13,11 +13,13 @@ Avançar períodos com totais condicionados. Projetar resultados nas cidades afa
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Aplique a política congelada a nascimentos, mortes, uniões, produção, consumo e mudanças sociais. Construa restrições de viabilidade por período, grupo e saldo. Reserve margens para fatos já comprometidos.
+
+Antes de expor um total, prove que as restrições de todos os períodos e cidades têm continuação comum. Use uma construção com estado residual, uma trajetória testemunha completa reexecutável ou detalhe direto no componente. Sem garantia, retenha a proposta sem efeito e a última revisão íntegra. Registre rejeições por classe.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Mais divórcios que uniões disponíveis.
 - Falta generalizada de alimento.
 - Choque durante janela curta.
+- Fechar F7 em posse de C e abrir a janela seguinte em D sem transferência. Ambos os balanços isolados fecham.
 
 ## Critérios de aceite
 
 - [ ] Resultados incompatíveis são recusados antes de se tornarem fatos.
 - [ ] Uma janela sem interação externa deixa os envolvidos individuais em aberto até o retorno.
+- [ ] Nenhum total vinculante carece de prova conjunta. A demonstração de existência permanece separada da escolha probabilística do passado.
 
 ## Bloqueios e retomada
 

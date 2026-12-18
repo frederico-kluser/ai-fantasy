@@ -13,11 +13,13 @@ Ordenar, cancelar e reagendar eventos. Fazer duas histórias simultâneas cabere
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R04 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
-Defina prioridade explícita, desempate por identidade e revisão da agenda. Pule intervalos sem mudança observável. Controle cascatas no mesmo instante com diagnóstico da origem.
+Defina a agenda lógica e sua ordem de processamento. Controle cancelamento, reagendamento e cascatas com diagnóstico da origem.
+
+Ordene por segundo, onda causal, fase, identidade do evento e revisão. A identidade estabiliza a fila. A disputa por direitos cabe a TEM-04. Compare busca linear e heap mínimo em carga dinâmica. Para lotes conhecidos, inclua grade e ordenação. Invalide revisões superadas e limite eventos e filhos por instante.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Vencimento simultâneo a uma transferência.
 - Cancelar alarme duas vezes.
 - Evento que se agenda sem avançar.
+- Agendar no segundo 86.399, cancelar a revisão anterior, inverter a inserção e disparar um ciclo instantâneo.
 
 ## Critérios de aceite
 
 - [ ] Reagendamento invalida a entrada antiga.
 - [ ] Toda cascata termina ou devolve erro reproduzível antes de publicar estado parcial.
+- [ ] As agendas válidas coincidem até o último segundo incluído. O ciclo devolve a cadeia de causas e a revisão anterior sem adiar artificialmente o evento.
 
 ## Bloqueios e retomada
 

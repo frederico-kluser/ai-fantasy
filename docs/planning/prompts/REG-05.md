@@ -13,11 +13,13 @@ Delegar decisões a instituições regionais. Projetar resultados nas cidades af
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Ligue tributos, serviços, recursos, autoridade e decisões de construção de novas localidades. Distribua custos entre participantes e permita fracasso, dissenso ou abandono. Registre quem recebeu notícias dessas ações.
+
+Antes de comprometer tributos ou obras, concilie trabalho, direitos, meios de execução e prazos de cada localidade. Uma autoridade declarada pode falhar na execução.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 

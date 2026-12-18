@@ -13,11 +13,13 @@ Permitir invenção e adoção de técnicas. Observar novas formas de poder e co
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R08, R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Declare técnicas possíveis, pré-requisitos, custo de aprender e vantagem local. Separe descoberta, conhecimento, acesso ao equipamento e uso. Permita melhoria, recusa e esquecimento.
+
+Registre conhecimento, pré-requisitos, materiais e prática. Descoberta, transmissão e adoção são eventos separados. Detecte dependências circulares sem técnica inicial acessível.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 

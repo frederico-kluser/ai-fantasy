@@ -13,11 +13,13 @@ Gerir novas experiências, versões e reversão. Aprender com vilas observadas d
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Recolha local opcional, treino periódico fora da campanha e ensaio de candidato em cópia independente. Registre versões, diferenças por grupo, regressões, decisão de promoção e caminho para restauração.
+
+A coleta periódica usa consentimento e não altera a campanha aberta. Separe geração, validação, seleção e promoção. Repita o controle simples em toda revisão.
 
 Esta frente não autoriza um novo provedor, nova dependência estrutural ou treino dentro de campanha.
 

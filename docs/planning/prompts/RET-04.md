@@ -9,21 +9,23 @@ Execute apenas RET-04 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Recompor o cotidiano e a vida mental. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Recompor o cotidiano e a vida mental. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R07, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Preencha rotinas, encontros, lazer, repouso, conflitos, pensamentos, afetos e aprendizagem com o mesmo repertório da cidade direta. Respeite o que era conhecido no instante e as oportunidades anteriores aos grandes eventos.
 
+Use a prova de 30 dias de RET-00. A busca enxerga as restrições futuras. Para avaliar cada escolha, entregue ao morador só suas próprias pistas no instante. Inclua a massa de espera e de inatividade, fadiga e efeitos de cuidado. Retroceda se uma ação perder suporte.
+
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Cronologia diária e memórias reconstruídas com origem identificável pelo diagnóstico. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Cronologia diária e memórias reconstruídas com origem identificável pelo diagnóstico. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Separação precedida de convivência.
 - Discussão sem testemunha.
 - Longo período sem crise.
+- Uniformizar caminhos de margens iguais ou revelar a retratação do dia 16 nas escolhas do dia 15.
 
 ## Critérios de aceite
 
 - [ ] Cada dia de cada pessoa viva é recuperável com atividades e intervalos justificados.
 - [ ] Consequências mentais seguem experiências anteriores e a projeção pessoal não recebe o futuro.
+- [ ] A massa de cada variante coincide com a conta exata no domínio finito. No integrado há cobertura de todo dia vivo e zero consulta ao destino pela decisão individual.
 
 ## Bloqueios e retomada
 

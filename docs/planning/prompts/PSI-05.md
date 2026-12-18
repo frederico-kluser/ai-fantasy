@@ -13,11 +13,13 @@ Atribuir valor pessoal a pessoas, coisas e ideais. Dar a cada pessoa uma versão
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R06, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Separe valor de troca, utilidade, apego, dever e identidade. Permita importância alta acompanhada de raiva ou pouca confiança. Conserve o vínculo afetivo após venda ou morte.
+
+Pontue cada benefício uma vez por beneficiário, dimensão, período e causa. No controle de privação máxima, comer só dá 8.000. Repartir dá 7.000 mais 6.000 sociais antes da supressão. Compare piso social zero, piso de 20% e piso zero com custo de 1.500 por quebrar a promessa.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Anel barato de família.
 - Casa já vendida.
 - Pai amado e pouco confiável.
+- Contar o cuidado da mesma pessoa em dois termos ou retirar apenas a promessa mantendo a privação.
 
 ## Critérios de aceite
 
 - [ ] Preço e apego variam independentemente.
 - [ ] Mudança relevante aponta para experiências do próprio personagem.
+- [ ] As diferenças de valor de repartir frente a comer só são −1.000, +200 e +500 respectivamente. O diagnóstico expõe o termo que mudou antes do sorteio.
 
 ## Bloqueios e retomada
 

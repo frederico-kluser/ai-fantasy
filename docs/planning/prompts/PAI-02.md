@@ -13,11 +13,13 @@ Modelar coerção, escravidão e emancipação como processos históricos. Expli
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Separe decisão pessoal, restrição de liberdade, imposição institucional, apropriação de trabalho e resistência. Conserve vínculos familiares, agência e diferentes experiências. Represente pessoas por identidades próprias. Documente fontes incompletas e mudanças de regime.
+
+Represente separadamente restrição imposta, trabalho apropriado, resistência, família, reivindicação de liberdade e exercício efetivo de direitos. Um registro incompleto conserva a lacuna.
 
 O escopo é histórico, social e agregado. Não introduza um sistema de combate tático.
 
