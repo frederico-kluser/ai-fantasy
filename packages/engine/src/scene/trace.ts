@@ -1,6 +1,7 @@
 /** Optional detail from a decision point, outside the simulation's events and hash. */
 import type { ActLabel } from "../acts/label.ts";
 import type { Choice } from "../decision/choice.ts";
+import type { DirectedHistory } from "../decision/directed-history.ts";
 import { repairIntention, type RepairIntention } from "../decision/intentions.ts";
 import type { DecisionScene } from "../decision/scene.ts";
 import { pressureOf, type SocialPressure } from "../decision/social-pressure.ts";
@@ -42,6 +43,8 @@ export interface ChoiceTrace {
   readonly pressure: SocialPressure;
   /** What the speaker could establish about the chosen report's audience. */
   readonly topicProgress: TopicProgress;
+  /** The actor's own evidence and directed longing at this opportunity. */
+  readonly directedHistory: readonly DirectedHistory[];
   readonly finalists: readonly CandidateTrace[];
 }
 
@@ -108,6 +111,7 @@ export function captureChoice(
     repair: scene.tick === undefined ? null : repairIntention(scene, scene.tick),
     pressure: pressureOf(scene, picked.chosen.candidate),
     topicProgress: topicProgress(scene, picked.chosen.candidate.label),
+    directedHistory: scene.directedHistory ?? [],
     finalists: picked.top.map(({ candidate, utility }, index) => ({
       label: candidate.label,
       utility,

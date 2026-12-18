@@ -34,6 +34,7 @@ import { canonicalize } from "../session/canonical.ts";
 import { associationBias, bondBias, emotionBias, perceptionBias, traitBias } from "./biases.ts";
 import { intentionAdjustment } from "./intentions.ts";
 import { commitmentBias } from "./commitment-bias.ts";
+import { directedHistoryTerm } from "./directed-history.ts";
 import { satisfaction, type SatisfactionContext } from "./satisfaction.ts";
 import { groupListeners, otherIds, presentOther, type DecisionScene } from "./scene.ts";
 import { pressureOf } from "./social-pressure.ts";
@@ -199,7 +200,8 @@ export function scoreCandidate(scene: DecisionScene, candidate: Candidate): numb
     terms.physical +
     terms.directedEmotion +
     terms.topicProgress +
-    terms.commitment
+    terms.commitment +
+    terms.directedHistory
   );
 }
 
@@ -217,6 +219,7 @@ export type UtilityTerms = {
   readonly directedEmotion: number;
   readonly topicProgress: number;
   readonly commitment: number;
+  readonly directedHistory: number;
 };
 
 /** Decomposes the exact score using the same references as candidate ranking. */
@@ -237,5 +240,6 @@ export function explainUtility(scene: DecisionScene, candidate: Candidate): Util
     directedEmotion: pressure.emotion,
     topicProgress: topicProgress(scene, label).adjustment,
     commitment: commitmentBias(scene, label),
+    directedHistory: directedHistoryTerm(scene.directedHistory ?? [], label),
   };
 }
