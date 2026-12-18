@@ -7,6 +7,7 @@
 import type { StateDelta } from "../acts/deltas.ts";
 import type { ActLabel, OutcomeBand } from "../acts/label.ts";
 import type { ActPerspective } from "../acts/perspectives.ts";
+import type { Attention } from "../acts/attention.ts";
 import type { CharacterState } from "../character/state.ts";
 import type { Bp } from "../domain/bp.ts";
 import { compareIds, type CharacterId, type FactId } from "../domain/ids.ts";
@@ -23,6 +24,7 @@ export interface ActListener {
   readonly id: CharacterId;
   readonly perspective: ActPerspective;
   readonly tone: ToneId | null;
+  readonly attention?: Attention;
 }
 
 /** An act was resolved (simulation-model §16 step 5): the real act, whatever the listeners read. */
