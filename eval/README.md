@@ -60,3 +60,10 @@ A rodada com avaliação humana segue a [rubrica](<../docs/engineering/evaluatio
 | Nave | [18 · Turno sem pressa](<scenes/18-turno-sem-pressa.json>) | Os dois NPCs descansados ficam no mesmo intervalo de passos da cena anterior. |
 | Nave | [19 · Turno de navegação](<scenes/19-turno-de-navegacao.json>) | A tripulação conversa a partir de laços profissionais e história compartilhada. |
 | Nave | [20 · Mudar de cabine](<scenes/20-mudar-de-cabine.json>) | Iara caminha até ficar ao alcance de uma fala direta. |
+
+## Referência legada
+
+O manifesto [eval/legacy](<legacy/README.md>) congela os formatos, as versões, as sementes, os
+oito fluxos e os recibos do leitor anterior da modalidade de conversa. Execute
+`npm run eval:legacy` para repetir os casos sem rede e sem modelo. A especificação e o roteiro de
+conferência estão em [referência legada](<../docs/engineering/legacy-reference.md>).

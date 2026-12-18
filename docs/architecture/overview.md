@@ -545,6 +545,10 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
   diferentes andam ao mesmo tempo.
 - **Listagem:** campanhas e fatias em ordem lexicográfica, comparando caracteres (`"1"`, `"10"`,
   `"2"`); entradas que não seguem o padrão (temporários, outros arquivos) ficam de fora.
+- **Referência histórica:** [`eval/legacy/manifest.json`](<../../eval/legacy/manifest.json>)
+  congela formatos, versões, hashes, sementes, os oito fluxos, comandos tipados, cópias privadas e
+  recibos da modalidade de conversa. O leitor atual recusa versão desconhecida antes de alterar o
+  arquivo; a conferência sem rede está em [referência legada](<../engineering/legacy-reference.md>).
 
 ## 9. Determinismo e fronteiras
 

@@ -1,0 +1,168 @@
+{
+  "protocol": "village-performance-v1",
+  "date": "2026-12-18",
+  "profiles": [
+    {
+      "id": "dev-8c-16g",
+      "role": "referência",
+      "hardware": "8 núcleos lógicos, 16 GiB de RAM, SSD local, Node 24 do .node-version"
+    },
+    {
+      "id": "portable-4c-8g",
+      "role": "mínimo publicado",
+      "hardware": "4 núcleos lógicos, 8 GiB de RAM, SSD local, Node 24 do .node-version"
+    }
+  ],
+  "rows": [
+    {
+      "id": "engine-mean",
+      "dimension": "Tempo do motor — média por ano simulado",
+      "unit": "s por ano simulado",
+      "owner": "VIL-03 · motor",
+      "reviewer": "VIL-05 / VIL-07",
+      "hypothesis": "Envelope R16: 60 s/ano para 100 iniciais e 180 s/ano para 300 no perfil dev; 120 s/ano e 360 s/ano no portátil. O envelope inclui decisões e persistência amortizada; a parcela do motor e a média congelam em VIL-03.",
+      "source": "R16; ROADMAP (Capacidade e interrupção)",
+      "frozen": null
+    },
+    {
+      "id": "engine-p95",
+      "dimension": "Tempo do motor — p95 por ano simulado",
+      "unit": "s por ano simulado",
+      "owner": "VIL-03 · motor",
+      "reviewer": "VIL-05 / VIL-07",
+      "hypothesis": "R16 não fixa p95 separado do tempo do motor; o envelope anual é a referência provisória. VIL-03 congela o p95 com o piloto; uma afirmação de cauda exige amostra própria (59 tentativas independentes sem exceder o teto para limite superior de 95% abaixo de 5%).",
+      "source": "R16; R12",
+      "frozen": null
+    },
+    {
+      "id": "campaign-mean",
+      "dimension": "Tempo do motor — campanha de 50 anos (média)",
+      "unit": "min por campanha de 50 anos",
+      "owner": "VIL-03 · VIL-05 · motor",
+      "reviewer": "VIL-07",
+      "hypothesis": "50 min (100 iniciais) e 150 min (300) no perfil dev; 100 min e 300 min no portátil (R16). Medir a primeira e a última década em VIL-05; não extrapolar de um ano.",
+      "source": "R16",
+      "frozen": null
+    },
+    {
+      "id": "campaign-p95",
+      "dimension": "Tempo do motor — campanha de 50 anos (p95)",
+      "unit": "min por campanha de 50 anos",
+      "owner": "VIL-05 · motor",
+      "reviewer": "VIL-07",
+      "hypothesis": "O prazo de campanha de R16 (50/150 min no dev; 100/300 min no portátil) é o teto provisório; o p95 separado será congelado em VIL-03 a partir do piloto e verificado em VIL-05.",
+      "source": "R16",
+      "frozen": null
+    },
+    {
+      "id": "diagnostic",
+      "dimension": "Diagnóstico — custo adicional com o rastro ligado",
+      "unit": "s por ano simulado (com − sem) e % do tempo do motor",
+      "owner": "VIL-03 · VIL-05 · instrumentação",
+      "reviewer": "VIL-07",
+      "hypothesis": "Ligar o diagnóstico não muda estado, hash, agenda nem próximo sorteio. O custo é medido separadamente e incluído no envelope anual quando ligado; sem número em R16, congelar em VIL-03.",
+      "source": "R05; E1; VIL-05",
+      "frozen": null
+    },
+    {
+      "id": "persistence",
+      "dimension": "Persistência — codificação, compressão, índice, commit e fotos",
+      "unit": "s por ano simulado (p50 e p95) e MiB/s",
+      "owner": "ARQ-03 · VIL-03 · persistência",
+      "reviewer": "VIL-05 / VIL-07",
+      "hypothesis": "Parcela do envelope R16 de 180 s/ano para 300 iniciais a 24 registros/pessoa-dia (cerca de 68,5 µs por registro, incluindo decisões e persistência amortizada). Medir cada etapa e congelar a parcela em VIL-03.",
+      "source": "R16; R05",
+      "frozen": null
+    },
+    {
+      "id": "memory-peak",
+      "dimension": "Pico de memória",
+      "unit": "MiB (pico somado, sem dupla contagem de páginas compartilhadas)",
+      "owner": "VIL-03 · VIL-05 · runtime",
+      "reviewer": "VIL-07",
+      "hypothesis": "1,5 GiB no portátil e 3 GiB no perfil dev (R16). Incluir heap, buffers externos, workers e páginas compartilhadas uma vez; amostrar durante toda a campanha e reportar o máximo observado.",
+      "source": "R16",
+      "frozen": null
+    },
+    {
+      "id": "bytes-year",
+      "dimension": "Bytes por ano simulado",
+      "unit": "bytes por ano simulado (GB decimais no relatório)",
+      "owner": "ARQ-03 · VIL-03 · persistência",
+      "reviewer": "VIL-05 / VIL-07",
+      "hypothesis": "Dimensionamento R05, cenário central de 24 registros/pessoa-dia e 256 B: 0,224 GB/ano (100) e 0,673 GB/ano (300) brutos, sem fotos, índices, cópia ou compressão. Não é meta nem percentil; medir conteúdo real, separar lógico e físico, reportar p95 e congelar em VIL-03.",
+      "source": "R05",
+      "frozen": null
+    },
+    {
+      "id": "storage-campaign",
+      "dimension": "Espaço de uma campanha ativa de 50 anos",
+      "unit": "GB por campanha de 50 anos",
+      "owner": "ARQ-03 · VIL-05 · persistência",
+      "reviewer": "VIL-07",
+      "hypothesis": "16 GB para 100 iniciais e 48 GB para 300 (R16), incluindo conteúdo, índices, instantâneos e diário. Cópia de segurança e migração são orçadas à parte; medir o volume real antes de publicar o limite.",
+      "source": "R16; R05",
+      "frozen": null
+    },
+    {
+      "id": "restore-latest",
+      "dimension": "Tempo de retomada — última revisão íntegra",
+      "unit": "s (p95 frio)",
+      "owner": "ARQ-03 · VIL-03 · persistência",
+      "reviewer": "VIL-05 / VIL-07",
+      "hypothesis": "p95 ≤ 2 s no perfil dev e ≤ 5 s no portátil, em processo novo e cache frio (R16). Verificar hashes e próximo sorteio depois de restaurar; 59 tentativas independentes sem exceder o teto dão limite superior de 95% abaixo de 5%.",
+      "source": "R16",
+      "frozen": null
+    },
+    {
+      "id": "restore-old",
+      "dimension": "Tempo de retomada — abrir ano antigo de dez anos",
+      "unit": "s (p95 frio)",
+      "owner": "ARQ-03 · VIL-03 · persistência",
+      "reviewer": "VIL-05 / VIL-07",
+      "hypothesis": "p95 ≤ 15 s no perfil dev e ≤ 30 s no portátil para reabrir uma revisão de dez anos atrás, em cache frio (R16). A reconstrução de um intervalo oculto é outro custo (E3/RET-07) e não entra neste tempo.",
+      "source": "R16",
+      "frozen": null
+    },
+    {
+      "id": "presentation",
+      "dimension": "Apresentação — abertura, renderização e leitura",
+      "unit": "ms por abertura ou renderização (p95)",
+      "owner": "OBSERV-01 · ENT-04 · site",
+      "reviewer": "VIL-07 / avaliação humana",
+      "hypothesis": "Fora do envelope da campanha. Medir no navegador sobre uma revisão fechada, sem alterar estado, agenda nem sorteios; sem número em R16, congelar com a avaliação de uso. Narração e inferência não entram no avanço da vila.",
+      "source": "R16; ADR 0033",
+      "frozen": null
+    },
+    {
+      "id": "operations",
+      "dimension": "Limite técnico determinístico — operações por instante e por lote",
+      "unit": "operações por instante e operações por lote",
+      "owner": "TEM-05 · VIL-03 · motor",
+      "reviewer": "VIL-07",
+      "hypothesis": "O limite é declarado por perfil e por operação antes da execução; R04 usa 64 ondas e 65.536 entradas por instante como parâmetros iniciais de teste. O relógio de parede interrompe apenas entre instantes fechados; VIL-03 congela os números.",
+      "source": "R04; contrato da vila §7.5",
+      "frozen": null
+    },
+    {
+      "id": "completion",
+      "dimension": "Conclusão e censura das tentativas",
+      "unit": "% de tentativas, com contagens por classe",
+      "owner": "VIL-03 · VIL-05",
+      "reviewer": "VIL-07",
+      "hypothesis": "Relatar todas as tentativas planejadas, iniciadas, concluídas, censuradas e falhas. Limite atendido exige ausência de tentativa técnica não concluída no conjunto planejado. E3 usa 299 histórias independentes sem falha para limite superior de 95% abaixo de 1%; a retomada usa 59 sem exceder o teto.",
+      "source": "R12; R16; ROADMAP (E3)",
+      "frozen": null
+    },
+    {
+      "id": "search",
+      "dimension": "Custo de busca de E3 e E4",
+      "unit": "operações e tentativas por história; MiB de pico",
+      "owner": "RET-07 · APR-03 · REG-06",
+      "reviewer": "VIL-07 / revisão dos protocolos",
+      "hypothesis": "Bancada inicial de E3: até 64 tentativas, 128 partículas quando aplicável e 10.000 retrocessos por componente. Ajustar na bancada e congelar antes da validação; reportar custo, pico de memória, cobertura e tentativas com falha.",
+      "source": "R14; ROADMAP (E3)",
+      "frozen": null
+    }
+  ]
+}

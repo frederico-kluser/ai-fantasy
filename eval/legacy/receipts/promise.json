@@ -1,0 +1,245 @@
+{
+  "case": "promise",
+  "reader": "session-log-v1",
+  "tickSeconds": 5,
+  "receipt": {
+    "version": {
+      "formatVersion": 1,
+      "engineVersion": "0.12.0",
+      "presetsVersion": "0.1.0"
+    },
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "steps": 5,
+    "finalTick": 3,
+    "typedCommands": [
+      {
+        "step": 1,
+        "input": {
+          "kind": "TAKE_TURN",
+          "characterId": 0
+        },
+        "tick": 0
+      },
+      {
+        "step": 2,
+        "input": {
+          "kind": "FORCE_DRAW",
+          "selector": {
+            "kind": "PURPOSE",
+            "purpose": "TURN_ACTOR"
+          },
+          "outcome": 1
+        },
+        "tick": 0
+      },
+      {
+        "step": 3,
+        "input": {
+          "kind": "FORCE_DRAW",
+          "selector": {
+            "kind": "PURPOSE",
+            "purpose": "REQUEST_BAND",
+            "target": 1
+          },
+          "outcome": 0
+        },
+        "tick": 0
+      },
+      {
+        "step": 4,
+        "input": {
+          "kind": "PLAYER_ACT",
+          "act": {
+            "act": "OFFER",
+            "tone": "WARM",
+            "targets": [1],
+            "topic": {
+              "type": "PERSON",
+              "person": 1
+            },
+            "intensity": 5000,
+            "volume": "NORMAL",
+            "isFalse": false,
+            "object": "PROMISE"
+          }
+        },
+        "tick": 2
+      },
+      {
+        "step": 5,
+        "input": null,
+        "tick": 3
+      }
+    ],
+    "streams": {
+      "initial": {
+        "generation": [1062499620, 3901326026, 2360047262, 2736011795],
+        "setup": [1310662667, 1717671524, 2545322298, 3236505315],
+        "turn": [1915539314, 716414144, 2198559964, 1071685299],
+        "choice": [2179849962, 2331446357, 2326172409, 2014601470],
+        "signal": [2820495808, 4281767529, 441416881, 2276409644],
+        "perception": [572504998, 2992320847, 1546322122, 3024193035],
+        "resolution": [3598644093, 4202932114, 3202109017, 1140345232],
+        "leave": [648055261, 2739021775, 3824958360, 196888129]
+      },
+      "final": {
+        "generation": [2684831985, 1660363905, 3662278876, 2736011933],
+        "setup": [650620781, 1974934505, 1719848970, 3236505333],
+        "turn": [715572494, 2607170492, 2018602064, 1071685300],
+        "choice": [2326951891, 3755682497, 3827998991, 2014601471],
+        "signal": [2820495808, 4281767529, 441416881, 2276409644],
+        "perception": [782572541, 564469371, 24303943, 3024193039],
+        "resolution": [4211009089, 3049177377, 3761422376, 1140345233],
+        "leave": [648055261, 2739021775, 3824958360, 196888129]
+      }
+    },
+    "receipts": {
+      "headerHash": "52d4bd8caff6db7f",
+      "worldHash": "c07d3a0a51869034",
+      "stepHashes": [
+        "a070151f7d5c8d2c",
+        "195b153a7d77a2a1",
+        "5d21484c9385f559",
+        "37e1a0f7093f4ed9",
+        "92982eeedcda7a40"
+      ],
+      "finalHash": "92982eeedcda7a40",
+      "privateCopies": [
+        {
+          "id": 0,
+          "memories": [
+            {
+              "fact": 0,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 8000,
+              "peakFidelity": 8000,
+              "importance": 3500
+            },
+            {
+              "fact": 1,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 8000,
+              "peakFidelity": 8000,
+              "importance": 3500
+            },
+            {
+              "fact": 2,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3000
+            },
+            {
+              "fact": 3,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 4536
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "memories": [
+            {
+              "fact": 0,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 8000,
+              "peakFidelity": 8000,
+              "importance": 10000
+            },
+            {
+              "fact": 1,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 8000,
+              "peakFidelity": 8000,
+              "importance": 10000
+            },
+            {
+              "fact": 2,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3400
+            },
+            {
+              "fact": 3,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3000
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "memories": [
+            {
+              "fact": 2,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 0
+            },
+            {
+              "fact": 3,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 768
+            }
+          ]
+        }
+      ],
+      "commitments": [
+        {
+          "id": 0,
+          "commitments": [
+            {
+              "offer": 2,
+              "accepted": 3,
+              "promisor": 0,
+              "beneficiary": 1,
+              "object": "PROMISE",
+              "dueSlice": 2,
+              "status": "ACTIVE",
+              "resolved": null
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "commitments": [
+            {
+              "offer": 2,
+              "accepted": 3,
+              "promisor": 0,
+              "beneficiary": 1,
+              "object": "PROMISE",
+              "dueSlice": 2,
+              "status": "ACTIVE",
+              "resolved": null
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "commitments": []
+        }
+      ]
+    }
+  }
+}

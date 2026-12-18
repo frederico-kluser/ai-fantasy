@@ -1,0 +1,242 @@
+{
+  "case": "retraction",
+  "reader": "session-log-v1",
+  "tickSeconds": 5,
+  "receipt": {
+    "version": {
+      "formatVersion": 1,
+      "engineVersion": "0.12.0",
+      "presetsVersion": "0.1.0"
+    },
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "steps": 4,
+    "finalTick": 6,
+    "typedCommands": [
+      {
+        "step": 1,
+        "input": {
+          "kind": "TAKE_TURN",
+          "characterId": 0
+        },
+        "tick": 0
+      },
+      {
+        "step": 2,
+        "input": {
+          "kind": "PLAYER_ACT",
+          "act": {
+            "act": "TELL",
+            "tone": "NEUTRAL",
+            "targets": [1, 2],
+            "topic": {
+              "type": "EVENT",
+              "fact": 0
+            },
+            "intensity": 4000,
+            "volume": "NORMAL",
+            "isFalse": true
+          }
+        },
+        "tick": 3
+      },
+      {
+        "step": 3,
+        "input": {
+          "kind": "TAKE_TURN",
+          "characterId": 0
+        },
+        "tick": 3
+      },
+      {
+        "step": 4,
+        "input": {
+          "kind": "PLAYER_ACT",
+          "act": {
+            "act": "TELL",
+            "tone": "NEUTRAL",
+            "targets": [1],
+            "topic": {
+              "type": "EVENT",
+              "fact": 0
+            },
+            "intensity": 4000,
+            "volume": "WHISPER",
+            "isFalse": false
+          }
+        },
+        "tick": 6
+      }
+    ],
+    "streams": {
+      "initial": {
+        "generation": [1062499620, 3901326026, 2360047262, 2736011795],
+        "setup": [1310662667, 1717671524, 2545322298, 3236505315],
+        "turn": [1915539314, 716414144, 2198559964, 1071685299],
+        "choice": [2179849962, 2331446357, 2326172409, 2014601470],
+        "signal": [2820495808, 4281767529, 441416881, 2276409644],
+        "perception": [572504998, 2992320847, 1546322122, 3024193035],
+        "resolution": [3598644093, 4202932114, 3202109017, 1140345232],
+        "leave": [648055261, 2739021775, 3824958360, 196888129]
+      },
+      "final": {
+        "generation": [714557904, 3220726267, 776116544, 2736011931],
+        "setup": [650620781, 1974934505, 1719848970, 3236505333],
+        "turn": [1915539314, 716414144, 2198559964, 1071685299],
+        "choice": [2179849962, 2331446357, 2326172409, 2014601470],
+        "signal": [2081626688, 718094188, 1015634579, 2276409665],
+        "perception": [3106372066, 2882789549, 2533331153, 3024193043],
+        "resolution": [3598644093, 4202932114, 3202109017, 1140345232],
+        "leave": [648055261, 2739021775, 3824958360, 196888129]
+      }
+    },
+    "receipts": {
+      "headerHash": "827e76673fb48d4f",
+      "worldHash": "c0723a0a517c88af",
+      "stepHashes": [
+        "2a6e905b29e541cc",
+        "c6010188c9dba4b5",
+        "017e6804c0619252",
+        "e4ffe89e8e4e8ed1"
+      ],
+      "finalHash": "e4ffe89e8e4e8ed1",
+      "privateCopies": [
+        {
+          "id": 0,
+          "memories": [
+            {
+              "fact": 0,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 8000,
+              "peakFidelity": 8000,
+              "importance": 3000
+            },
+            {
+              "fact": 1,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3000
+            },
+            {
+              "fact": 2,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3000
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "memories": [
+            {
+              "fact": 0,
+              "perspective": "TOLD",
+              "reportedBy": 0,
+              "belief": {
+                "evidence": [
+                  {
+                    "origin": 0,
+                    "version": 2,
+                    "heardAt": 2,
+                    "heardFrom": 0,
+                    "offenders": [0],
+                    "strength": 6233
+                  }
+                ],
+                "standing": "ACCEPTED",
+                "offenders": [0],
+                "strength": 6233
+              },
+              "falseOffenders": null,
+              "fidelity": 6400,
+              "peakFidelity": 6400,
+              "importance": 3000
+            },
+            {
+              "fact": 1,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3640
+            },
+            {
+              "fact": 2,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3640
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "memories": [
+            {
+              "fact": 0,
+              "perspective": "TOLD",
+              "reportedBy": 0,
+              "belief": {
+                "evidence": [
+                  {
+                    "origin": 0,
+                    "version": 1,
+                    "heardAt": 1,
+                    "heardFrom": 0,
+                    "offenders": [],
+                    "strength": 5232
+                  }
+                ],
+                "standing": "ACCEPTED",
+                "offenders": [],
+                "strength": 5232
+              },
+              "falseOffenders": [],
+              "fidelity": 6400,
+              "peakFidelity": 6400,
+              "importance": 0
+            },
+            {
+              "fact": 1,
+              "perspective": "DIRECT",
+              "falseOffenders": null,
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3640
+            },
+            {
+              "fact": 2,
+              "perspective": "SEEN",
+              "falseOffenders": null,
+              "fidelity": 3000,
+              "peakFidelity": 3000,
+              "importance": 0
+            }
+          ]
+        }
+      ],
+      "commitments": [
+        {
+          "id": 0,
+          "commitments": []
+        },
+        {
+          "id": 1,
+          "commitments": []
+        },
+        {
+          "id": 2,
+          "commitments": []
+        }
+      ]
+    }
+  }
+}
