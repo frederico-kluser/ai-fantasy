@@ -7,6 +7,7 @@ import type { ActRules } from "../acts/rules.ts";
 import type { CharacterState } from "../character/state.ts";
 import { tickContext, type TickContext } from "../context/scene.ts";
 import type { DecisionScene, OwedBand } from "../decision/scene.ts";
+import { mediationContext } from "../decision/mediation-evidence.ts";
 import type { CharacterId } from "../domain/ids.ts";
 import type { Drawer } from "../rng/drawer.ts";
 import { createDrawer } from "../rng/drawer.ts";
@@ -101,7 +102,7 @@ export function decisionSceneOf(
   bands: readonly OwedBand[],
 ): DecisionScene {
   const now = nowAt(state, state.tick);
-  return {
+  const scene: DecisionScene = {
     rules: rulesOf(state),
     objects: state.world.presets.requestObjects,
     grid: gridOf(state),
@@ -115,4 +116,5 @@ export function decisionSceneOf(
     obligations: state.obligations,
     bands,
   };
+  return { ...scene, mediation: mediationContext(scene) };
 }

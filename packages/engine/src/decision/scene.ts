@@ -14,6 +14,7 @@ import type { Fact } from "../memory/fact.ts";
 import type { AssociationTagId } from "../presets/tags.ts";
 import { cellDistance, type Grid } from "../space/grid.ts";
 import { earshot, type Volume } from "../space/hearing.ts";
+import type { WitnessMediation } from "./mediation-evidence.ts";
 
 /** The band drawn for one request obligation (dialogue-acts §8.2), kept until it ends. */
 export interface OwedBand {
@@ -46,6 +47,8 @@ export interface DecisionScene {
   readonly tick?: number;
   /** Current slice for persistent commitments. */
   readonly slice?: number;
+  /** A witness's current option to intervene, derived once per turn. */
+  readonly mediation?: WitnessMediation | null;
   /** The obligations pending in the scene. */
   readonly obligations: readonly Obligation[];
   /** The bands drawn for request obligations (see `owedBands`). */
