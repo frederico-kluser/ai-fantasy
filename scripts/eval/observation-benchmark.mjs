@@ -42,25 +42,33 @@ async function load(target) {
   return { target, open, modules, presets: presets.value };
 }
 
-function measure(loaded, traced, seed, count) {
+function measure(loaded, traced, seed, count, requireEight) {
   const { open, modules } = loaded;
   let scene = open(seed);
   const advance = traced ? modules.step.stepWithTrace : modules.step.step;
   const times = [];
+  let minimumPresent = scene.characters.length;
+  let resets = 0;
   for (let index = 0; index < count; index += 1) {
+    minimumPresent = Math.min(minimumPresent, scene.characters.length);
     const start = performance.now();
     const step = advance(scene);
     times.push(performance.now() - start);
     assert(step.ok, "the autonomous benchmark state must allow its next step");
     const result = traced ? step.value.result : step.value;
-    scene = result.ended ? open(seed) : result.state;
+    if (result.ended || (requireEight && result.state.characters.length < 8)) {
+      resets += 1;
+      scene = open(requireEight ? seed + resets : seed);
+    } else {
+      scene = result.state;
+    }
   }
-  return { times, present: scene.characters.length };
+  return { times, minimumPresent, resets };
 }
 
-function report(loaded, traced, trial) {
-  measure(loaded, traced, 1, warmup);
-  const { times, present } = measure(loaded, traced, 202, steps);
+function report(loaded, traced, trial, requireEight) {
+  measure(loaded, traced, 1, warmup, requireEight);
+  const { times, minimumPresent, resets } = measure(loaded, traced, 202, steps, requireEight);
   const ordered = times.toSorted((left, right) => left - right);
   return {
     version: loaded.target.version,
@@ -70,7 +78,9 @@ function report(loaded, traced, trial) {
     steps,
     warmup,
     initialCharacters: 8,
-    present,
+    requireEight,
+    minimumPresent,
+    resets,
     meanMs: times.reduce((sum, time) => sum + time, 0) / times.length,
     p95Ms: ordered[Math.ceil(ordered.length * 0.95) - 1],
     node: process.version,
@@ -97,6 +107,16 @@ function verifiedHash(modules, presets, session) {
   return finalHash;
 }
 
+function observedLongStep(next, start, diagnosticBytes) {
+  const { session } = next.value;
+  return {
+    step: session.steps,
+    tick: session.state.tick,
+    elapsedMs: performance.now() - start,
+    diagnosticBytes,
+  };
+}
+
 function longSlice(loaded, count) {
   const { modules, presets } = loaded;
   const { startSession, advanceObservedSession } = modules.session;
@@ -115,10 +135,11 @@ function longSlice(loaded, count) {
     session = next.value.session;
     if (session.steps % 50 === 0) {
       peakHeap = Math.max(peakHeap, process.memoryUsage().heapUsed);
-      checkpoints.push({ step: session.steps, tick: session.state.tick, diagnosticBytes });
+      checkpoints.push(observedLongStep(next, start, diagnosticBytes));
     }
   }
   const durationMs = performance.now() - start;
+  const heapBeforeReplay = Math.max(peakHeap, process.memoryUsage().heapUsed);
   const finalHash = verifiedHash(modules, presets, session);
   return {
     version: loaded.target.version,
@@ -131,17 +152,23 @@ function longSlice(loaded, count) {
     durationMs,
     logBytes: Buffer.byteLength(JSON.stringify(session.log)),
     diagnosticBytes,
-    peakHeap: Math.max(peakHeap, process.memoryUsage().heapUsed),
+    peakHeap: heapBeforeReplay,
     checkpoints,
   };
 }
 
 const engines = await Promise.all(comparison.map(load));
-const modes = engines.flatMap((loaded) => [false, true].map((trace) => ({ loaded, trace })));
+const modes = engines.flatMap((loaded) =>
+  [false, true].flatMap((requireEight) =>
+    [false, true].map((trace) => ({ loaded, trace, requireEight })),
+  ),
+);
 const rows = [];
 for (let trial = 1; trial <= repetitions; trial += 1) {
   const order = trial % 2 === 0 ? modes.toReversed() : modes;
-  for (const { loaded, trace } of order) rows.push(report(loaded, trace, trial));
+  for (const { loaded, trace, requireEight } of order) {
+    rows.push(report(loaded, trace, trial, requireEight));
+  }
 }
 const long = engines.flatMap((loaded) => [2, 4, 8].map((count) => longSlice(loaded, count)));
 process.stdout.write(JSON.stringify({ performance: rows, long }, null, 2) + "\n");
