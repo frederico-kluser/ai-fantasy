@@ -1,5 +1,6 @@
 /** Daily changes between slices, in whole basis points (simulation-model §14). */
 import { directedDeficit, withDirectedDeficit, type DirectedDeficit } from "../character/drives.ts";
+import { expireCommitments } from "../character/commitments.ts";
 import type { CharacterState } from "../character/state.ts";
 import { toBipolarBp, toBp } from "../domain/bp.ts";
 import { BP_SCALE, div, mulBp } from "../domain/math.ts";
@@ -14,6 +15,7 @@ import { rememberCharacter, type CampaignCharacter } from "./character.ts";
 export interface Gap {
   readonly days: number;
   readonly together: readonly (readonly CharacterId[])[];
+  readonly nextSlice?: number;
 }
 
 const CLOSENESS = 6000;
@@ -75,6 +77,7 @@ function survivingMemories(character: CharacterState, days: number): FactCopy[] 
 export function carryOver(character: CharacterState, gap: Gap): CampaignCharacter {
   const fixed = crystallize(character);
   const persistent = rememberCharacter(fixed);
+  const { commitments } = persistent;
   const { drives } = fixed;
   const directed = {
     ...drives.directed,
@@ -93,5 +96,10 @@ export function carryOver(character: CharacterState, gap: Gap): CampaignCharacte
     drives: { ...drives, directed },
     tendencies,
     memories: survivingMemories(fixed, gap.days),
+    ...(commitments === undefined
+      ? {}
+      : {
+          commitments: expireCommitments(commitments, gap.nextSlice ?? 0),
+        }),
   };
 }

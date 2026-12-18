@@ -154,7 +154,7 @@ const RESPONDER_ROWS: readonly {
   { when: answers(["OFFER"], ACCEPTED), effects: [drive("RECEIVER", -3)] },
   {
     when: answers(["APOLOGIZE"], ACCEPTED),
-    effects: [drive("justice", -2), bond("resentment", -2)],
+    effects: [drive("justice", -2), bond("resentment", -2), bond("closeness", 1)],
   },
   {
     when: answers(["THREATEN"], ACCEPTED),

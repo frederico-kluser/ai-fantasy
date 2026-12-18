@@ -70,6 +70,7 @@ describe("responderTerms (dialogue-acts §8.3, in the one who answers)", () => {
       [
         { kind: "DRIVE", drive: "justice", k: -2 },
         { kind: "BOND", axis: "resentment", k: -2 },
+        { kind: "BOND", axis: "closeness", k: 1 },
       ],
     ],
     [

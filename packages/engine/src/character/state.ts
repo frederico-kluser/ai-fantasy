@@ -7,6 +7,7 @@
 import type { Bp, BipolarBp } from "../domain/bp.ts";
 import type { CharacterId, FactId, ThingId } from "../domain/ids.ts";
 import type { FactCopy } from "../memory/copy.ts";
+import type { Commitment } from "./commitments.ts";
 import type { Crystallization } from "../personality/crystallization.ts";
 import type { CharacterArchetypeId } from "../presets/character-archetypes.ts";
 import type { AssociationTagId } from "../presets/tags.ts";
@@ -64,6 +65,8 @@ export interface CharacterState {
   readonly perceptions: readonly Perception[];
   /** Copies of the facts the character knows, sorted by fact id (simulation-model §12). */
   readonly memories: readonly FactCopy[];
+  /** Agreements accepted by this person or owed to them. */
+  readonly commitments?: readonly Commitment[];
   /**
    * The history facts whose effects on this character as side B were applied
    * after it learned of them (presets §7: "esperam até B receber uma cópia do

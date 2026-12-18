@@ -16,6 +16,7 @@ export interface CampaignCharacter extends Pick<
   | "bonds"
   | "associations"
   | "memories"
+  | "commitments"
   | "historyApplied"
 > {
   readonly crystallization: Crystallization;
@@ -33,6 +34,7 @@ export function rememberCharacter(character: CharacterState): CampaignCharacter 
     bonds,
     associations,
     memories,
+    commitments,
     historyApplied,
   } = character;
   return {
@@ -45,6 +47,7 @@ export function rememberCharacter(character: CharacterState): CampaignCharacter 
     bonds,
     associations,
     memories,
+    ...(commitments === undefined ? {} : { commitments }),
     historyApplied,
     crystallization: character.crystallization ?? {},
   };

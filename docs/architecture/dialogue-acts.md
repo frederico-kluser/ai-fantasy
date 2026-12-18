@@ -287,7 +287,7 @@ segredo que também é fato novo), os efeitos se somam e a valência é a de mai
 | `REQUEST` | 0 | — | — | — (efeitos na resposta, 8.3) |
 | `OFFER`, sinceridade percebida ≥ 5000 | +2 | `joy` +2 | `trust` +1, `affection` +1 | — (efeitos na resposta) |
 | `OFFER`, sinceridade percebida < 5000 | 0 | — | `trust` −1 | `predictability` +1 |
-| `APOLOGIZE`, sinceridade percebida ≥ 5000 | +1 | `anger` −2, `sadness` −1 | `resentment` −2, `trust` +1 | — (perdão na resposta) |
+| `APOLOGIZE`, sinceridade percebida ≥ 5000 | +1 | `anger` −2, `sadness` −1 | `resentment` −2 | — (perdão na resposta) |
 | `APOLOGIZE`, sinceridade percebida < 5000 | −1 | `anger` +1 | `resentment` +1 | — |
 | `THREATEN` | −3 | `fear` +3 (também `× (10000 + fearOf) / 10000`), `anger` +2 | `fearOf` +2, `resentment` +2, `trust` −3 | `physical_safety` +3, `dignity` +2, `justice` (ao autor) +2 |
 | `ACCEPT` (resposta a pedido) | `ENTHUSIASTIC` +3; `ACCEPT` +2; `PARTIAL` +1 | ver 8.3 | ver 8.3 | ver 8.3 |
@@ -491,7 +491,7 @@ A unidade é a da resposta. "Autor" é quem fez o pedido; "alvo", quem responde.
 | --- | --- | --- |
 | `REQUEST` aceito | vontade de quem recebe o objeto −3, `influence` −2, `joy` +2 (+3 se `ENTHUSIASTIC`), `affection` +1 pelo alvo, `dependence` +1 pelo alvo | vontade de quem dá o objeto −1; com `MONEY` ou `ITEM`, `material_security` +1 |
 | `OFFER` aceita | vontade de quem dá o objeto −3, `purpose` −2, `joy` +2 | vontade de quem recebe o objeto −3; com `MONEY` ou `ITEM`, o autor faz `material_security` +1 |
-| `APOLOGIZE` aceita | `guilt` −2, `intimacy` (ao alvo) −1 | `justice` (ao autor) −2, `resentment` pelo autor −2 |
+| `APOLOGIZE` aceita | `guilt` −2, `intimacy` (ao alvo) −1 | `justice` (ao autor) −2, `resentment` pelo autor −2, `closeness` +1 |
 | `THREATEN` aceita (ceder) | `influence` −3 | `fear` +1, `resentment` pelo autor +2, `dignity` +2 |
 | qualquer pedido recusado | `influence` +2, a vontade do pedido +1, `anger` +1, `sadness` +1; `purpose` +1 se era `OFFER` | `dignity` −1 se era `THREATEN` |
 | `HARD_REFUSE` (além da linha acima) | `resentment` pelo alvo +2, `dignity` +1 | — |

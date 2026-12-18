@@ -18,16 +18,20 @@ export interface ContinuityError {
 
 const HOURS_PER_DAY = 24;
 
+function rememberedIds(character: CampaignCharacter): FactId[] {
+  const memories = character.memories.flatMap(({ fact, belief }) => [
+    fact,
+    ...(belief?.evidence.flatMap(({ version, heardAt }) => [version, heardAt]) ?? []),
+  ]);
+  const agreements = character.commitments?.flatMap(({ offer, accepted, resolved }) =>
+    resolved === null ? [offer, accepted] : [offer, accepted, resolved],
+  );
+  return [...memories, ...(agreements ?? [])];
+}
+
 /** Earlier facts still named by a remembered fact belong to its context. */
 function retainedFacts(facts: readonly Fact[], characters: readonly CampaignCharacter[]): Fact[] {
-  const named = new Set<FactId>(
-    characters.flatMap(({ memories }) =>
-      memories.flatMap(({ fact, belief }) => [
-        fact,
-        ...(belief?.evidence.flatMap(({ version, heardAt }) => [version, heardAt]) ?? []),
-      ]),
-    ),
-  );
+  const named = new Set(characters.flatMap(rememberedIds));
   const retained: Fact[] = [];
   for (const fact of [...facts].reverse()) {
     if (fact.kind !== "HISTORY" && !named.has(fact.id)) {
@@ -53,7 +57,11 @@ export function endSlice(state: SceneState, gap: unknown): Result<CampaignState,
     const issues = [{ path: "together", message: `unknown character ${String(absent)}` }];
     return err({ code: "INVALID_GAP", issues });
   }
-  const interval = { days: div(parsed.data.hours, HOURS_PER_DAY), together: parsed.data.together };
+  const interval = {
+    days: div(parsed.data.hours, HOURS_PER_DAY),
+    together: parsed.data.together,
+    nextSlice: state.world.slice + 1,
+  };
   const characters = cast
     .sort((a, b) => compareIds(a.id, b.id))
     .map((who) => carryOver(who, interval));

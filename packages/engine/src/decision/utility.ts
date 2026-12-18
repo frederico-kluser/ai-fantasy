@@ -33,6 +33,7 @@ import { DRIVE_IDS, type DriveId } from "../presets/drives.ts";
 import { canonicalize } from "../session/canonical.ts";
 import { associationBias, bondBias, emotionBias, perceptionBias, traitBias } from "./biases.ts";
 import { intentionAdjustment } from "./intentions.ts";
+import { commitmentBias } from "./commitment-bias.ts";
 import { satisfaction, type SatisfactionContext } from "./satisfaction.ts";
 import { groupListeners, otherIds, presentOther, type DecisionScene } from "./scene.ts";
 import { pressureOf } from "./social-pressure.ts";
@@ -197,7 +198,8 @@ export function scoreCandidate(scene: DecisionScene, candidate: Candidate): numb
     terms.intention +
     terms.physical +
     terms.directedEmotion +
-    terms.topicProgress
+    terms.topicProgress +
+    terms.commitment
   );
 }
 
@@ -214,6 +216,7 @@ export type UtilityTerms = {
   readonly physical: number;
   readonly directedEmotion: number;
   readonly topicProgress: number;
+  readonly commitment: number;
 };
 
 /** Decomposes the exact score using the same references as candidate ranking. */
@@ -233,5 +236,6 @@ export function explainUtility(scene: DecisionScene, candidate: Candidate): Util
     physical: pressure.physical,
     directedEmotion: pressure.emotion,
     topicProgress: topicProgress(scene, label).adjustment,
+    commitment: commitmentBias(scene, label),
   };
 }

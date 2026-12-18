@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 import { DIRECTED_DRIVE_IDS, isDirected } from "../character/drives.ts";
+import { MAX_COMMITMENTS } from "../character/commitments.ts";
 import { MEMORIES_MAX, MEMORY_IMPORTANCE } from "../domain/constants.ts";
 import { CAST_MAX } from "../generation/input.ts";
 import { BOND_AXIS_IDS, BOND_LABEL_IDS } from "../presets/bonds.ts";
@@ -107,22 +108,56 @@ const evidence = z.strictObject({
   slices: z.array(counter).min(1).refine(increasing),
 });
 
-const campaignCharacter: z.ZodType<CampaignCharacter> = z.strictObject({
-  id: characterIdSchema,
-  traits,
-  tendencies: traits,
-  crystallization: z.partialRecord(z.enum(TRAIT_IDS), evidence),
-  aptitudes: z.record(z.enum(APTITUDE_IDS), bpSchema),
-  baselineShifts: z.record(z.enum(EMOTION_IDS), bipolarSchema),
-  drives,
-  bonds: z.array(bond).refine((list) => increasing(list.map(({ target }) => target))),
-  associations: z.array(association),
-  memories: z
-    .array(memory)
-    .max(MEMORIES_MAX)
-    .refine((list) => increasing(list.map(({ fact }) => fact))),
-  historyApplied: z.array(factIdSchema).refine(increasing),
-});
+const commitment = z
+  .strictObject({
+    offer: factIdSchema,
+    accepted: factIdSchema,
+    promisor: characterIdSchema,
+    beneficiary: characterIdSchema,
+    object: z.literal("PROMISE"),
+    dueSlice: counter,
+    status: z.enum(["ACTIVE", "FULFILLED", "WITHDRAWN", "EXPIRED"]),
+    resolved: factIdSchema.nullable(),
+  })
+  .refine(
+    ({ offer, accepted, promisor, beneficiary, resolved, status }) =>
+      offer < accepted &&
+      promisor !== beneficiary &&
+      (status === "ACTIVE" || status === "EXPIRED"
+        ? resolved === null
+        : resolved !== null && resolved > accepted),
+  );
+
+const campaignCharacter: z.ZodType<CampaignCharacter> = z
+  .strictObject({
+    id: characterIdSchema,
+    traits,
+    tendencies: traits,
+    crystallization: z.partialRecord(z.enum(TRAIT_IDS), evidence),
+    aptitudes: z.record(z.enum(APTITUDE_IDS), bpSchema),
+    baselineShifts: z.record(z.enum(EMOTION_IDS), bipolarSchema),
+    drives,
+    bonds: z.array(bond).refine((list) => increasing(list.map(({ target }) => target))),
+    associations: z.array(association),
+    memories: z
+      .array(memory)
+      .max(MEMORIES_MAX)
+      .refine((list) => increasing(list.map(({ fact }) => fact))),
+    historyApplied: z.array(factIdSchema).refine(increasing),
+    commitments: z
+      .array(commitment)
+      .max(MAX_COMMITMENTS)
+      .refine((list) => increasing(list.map(({ accepted }) => accepted)))
+      .optional(),
+  })
+  .refine(
+    ({ id, commitments }) =>
+      commitments?.every(({ promisor, beneficiary }) => id === promisor || id === beneficiary) ??
+      true,
+  )
+  .transform(({ commitments, ...person }) =>
+    commitments === undefined ? person : { ...person, commitments },
+  );
 
 const factFields = {
   id: factIdSchema,
@@ -158,6 +193,23 @@ const campaignData = z.strictObject({
 
 type CampaignData = z.output<typeof campaignData>;
 
+function knownCommitments(
+  character: CampaignCharacter,
+  known: ReadonlySet<z.output<typeof factIdSchema>>,
+  castSize: number,
+): boolean {
+  return (
+    character.commitments?.every(
+      (record) =>
+        record.promisor < castSize &&
+        record.beneficiary < castSize &&
+        known.has(record.offer) &&
+        known.has(record.accepted) &&
+        (record.resolved === null || known.has(record.resolved)),
+    ) ?? true
+  );
+}
+
 function coherent(campaign: CampaignData): boolean {
   const { characters, facts, nextFact, nextSlice } = campaign;
   const known = new Set(facts.map(({ id }) => id));
@@ -167,6 +219,7 @@ function coherent(campaign: CampaignData): boolean {
       (character, id) =>
         character.id === id &&
         character.memories.every((copy) => known.has(copy.fact)) &&
+        knownCommitments(character, known, characters.length) &&
         Object.values(character.crystallization).every(
           (each) => (each.slices.at(-1) ?? -1) < nextSlice,
         ),
