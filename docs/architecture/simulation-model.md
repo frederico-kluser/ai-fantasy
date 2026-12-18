@@ -773,6 +773,7 @@ Quando um personagem em modo `AUTO` ganha a vez:
      + Σ vontades dominantes dirigidas ao alvo com satisfaction ≥ 6000:  mulBp(deficit(v, alvo), 2000)
      − 1500 × repetições do mesmo ato e tópico entre os últimos 6 atos do próprio personagem
      + ajuste da intenção em curso
+     + ajuste de eco da notícia
    ```
 
    - Nas vontades dirigidas, `deficit(v)` é o déficit dirigido ao alvo do candidato (0 em
@@ -782,8 +783,11 @@ Quando um personagem em modo `AUTO` ganha a vez:
    - A [intenção de reparação](<adr/0024-short-social-repair-intentions.md>) deriva da própria
      cópia direta de uma ofensa recente. O ajuste depende de privacidade, reação observada e
      prazo. A intenção integra o rastro privado da decisão.
-4. **Escolha** (stream `choice`). Os 5 melhores candidatos (`TOP_K`; empate pela ordem de
-   geração) entram num sorteio ponderado:
+   - O [ajuste de eco](<adr/0026-observed-report-echoes.md>) pesa a fração dos ouvintes
+     aos quais o autor já dirigiu aquele relato recente.
+4. **Escolha** (stream `choice`). Rótulos iguais ocupam uma posição e preservam a maior
+   utilidade. Os 5 melhores candidatos distintos (`TOP_K`; empate pela ordem de geração)
+   entram num sorteio ponderado:
 
    ```text
    w = min(U − U_min5 + 1, 10000)          // U_min5 = menor U entre os 5
@@ -916,18 +920,24 @@ Em cada **ponto de decisão** (fim de um ato ou de um tick de silêncio), na ord
         + mulBp(pressão social, 2000)
         + min(ticks de silêncio × 50, 3000) × (sociability + 10000) / 20000
         − max(0, fatigue − 5000) / 2
+        + oportunidade percebida
    ```
 
    **Pressão social** = maior `mulBp(effectiveWeight(v), deficit(v))` entre as vontades dos
    níveis 3 a 5 (nas dirigidas, o maior entre os alvos presentes).
+   A [oportunidade percebida](<adr/0025-speaking-opportunities.md>) soma abertura pública,
+   pausa e familiaridade. A ameaça percebida e a relação conhecida de autoridade reduzem
+   a pontuação de quem observa.
 3. **Quem age:** se o jogador pediu a vez (`TAKE_TURN`), é ele. Senão, entre quem tem
    `urge ≥ 4000` (`URGE_THRESHOLD`), sorteio ponderado pela vontade no stream `turn`. Se ninguém
    passa do limiar, há **um tick de silêncio**: o tédio sobe (5.2), a companhia sobe para os
    expansivos (5.3) e o contador de silêncio cresce. Qualquer ato zera o contador.
 4. **Interrupção:** se há uma obrigação pendente do último ato e quem age não é o devedor nem o
-   autor desse ato, o ato é marcado como interrupção: o devedor sofre raiva `+1u` (com o fator de
-   `temper`), `recognition` `+1u` e `respect` pelo interruptor `−1` meia unidade; o interruptor
-   recebe o sinal de traço `selfControl` − leve. A obrigação continua até vencer.
+   autor desse ato, o ato é marcado como interrupção. O devedor que percebe a intervenção
+   diretamente sofre raiva `+1u` (com o fator de `temper`), `recognition` `+1u` e perde meia
+   unidade de `respect` pelo interruptor. Se o relato menciona alguém que o devedor já percebe
+   como ameaçador a partir de 6.000 pontos-base, aplica-se apenas `recognition` `+1u`.
+   O interruptor recebe o sinal de traço `selfControl` − leve. A obrigação segue até vencer.
 5. **Jogador:** se quem age é o personagem do jogador em `MANUAL`, o motor **pausa e espera** a
    entrada (o mundo espera). Em qualquer ponto de decisão o jogador também pode tomar a vez; se
    alguém devia uma resposta, isso conta como interrupção.

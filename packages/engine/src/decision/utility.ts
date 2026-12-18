@@ -36,6 +36,7 @@ import { intentionAdjustment } from "./intentions.ts";
 import { satisfaction, type SatisfactionContext } from "./satisfaction.ts";
 import { groupListeners, otherIds, presentOther, type DecisionScene } from "./scene.ts";
 import { pressureOf } from "./social-pressure.ts";
+import { topicProgress } from "./topic-progress.ts";
 
 /** A candidate act (simulation-model §10 item 2). */
 export interface Candidate {
@@ -195,7 +196,8 @@ export function scoreCandidate(scene: DecisionScene, candidate: Candidate): numb
     terms.obligation +
     terms.intention +
     terms.physical +
-    terms.directedEmotion
+    terms.directedEmotion +
+    terms.topicProgress
   );
 }
 
@@ -211,6 +213,7 @@ export type UtilityTerms = {
   readonly intention: number;
   readonly physical: number;
   readonly directedEmotion: number;
+  readonly topicProgress: number;
 };
 
 /** Decomposes the exact score using the same references as candidate ranking. */
@@ -229,5 +232,6 @@ export function explainUtility(scene: DecisionScene, candidate: Candidate): Util
     intention: intentionAdjustment(scene, label),
     physical: pressure.physical,
     directedEmotion: pressure.emotion,
+    topicProgress: topicProgress(scene, label).adjustment,
   };
 }
