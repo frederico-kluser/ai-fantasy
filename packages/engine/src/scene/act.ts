@@ -35,6 +35,8 @@ import type { Drawer } from "../rng/drawer.ts";
 import { cellDistance } from "../space/grid.ts";
 import { afterAct, noteReachedGoals, startLeaving, type TurnState } from "../turns/state.ts";
 import { knownFactsOf, statusChanges, type ActListener, type EngineEvent } from "./events.ts";
+import { attentionFor } from "../acts/attention.ts";
+import { privateApproach } from "./private-approach.ts";
 import { withObligations, type SceneState, type Walker } from "./state.ts";
 import { updateTendencies } from "./tendencies.ts";
 import type { TickPlan } from "./ticks.ts";
@@ -97,6 +99,7 @@ function readListener(
 }
 
 function hear(drawer: Drawer, state: SceneState, act: SceneAct, now: TickContext): Hearing {
+  const attention = { ...state, sliceStart: state.world.sliceStart };
   const perceived = perceiveAct(drawer, {
     grid: gridOf(state),
     now: { noise: now.noise, vision: now.vision },
@@ -104,6 +107,7 @@ function hear(drawer: Drawer, state: SceneState, act: SceneAct, now: TickContext
     label: act.label,
     speech: actEntry(rulesOf(state), act.label.act).speech,
     others: othersOf(state, act.author),
+    attention: (who) => attentionFor(attention, act.author, act.label, characterOf(state, who)),
   });
   const listeners = perceived.map((seen) =>
     readListener(drawer, state, act, { seen, noise: now.noise }),
@@ -216,13 +220,15 @@ function turnsAfter(state: SceneState, turns: TurnState, characters: readonly Ch
 /** The state after the act (5.2 to 5.6), at the same tick. */
 function applyOutcome(state: SceneState, act: SceneAct, outcome: Outcome): SceneState {
   const { recorded, obligations } = outcome;
-  const movement = movementOf({
-    grid: gridOf(state),
-    label: act.label,
-    from: characterOf(state, act.author).cell,
-    leaving: state.turns.leaving.includes(act.author),
-    others: othersOf(state, act.author),
-  });
+  const movement =
+    privateApproach(state, act) ??
+    movementOf({
+      grid: gridOf(state),
+      label: act.label,
+      from: characterOf(state, act.author).cell,
+      leaving: state.turns.leaving.includes(act.author),
+      others: othersOf(state, act.author),
+    });
   const moved = moveAuthor(state, act.author, movement);
   const next: SceneState = {
     ...state,
@@ -262,11 +268,12 @@ function planOf(state: SceneState, act: SceneAct, perceived: readonly Perceived[
 }
 
 function listenersOf(hearing: Hearing): ActListener[] {
-  return hearing.listeners.map((view) => ({
-    id: view.id,
-    perspective: view.perspective,
-    tone: view.reading?.tone ?? null,
-  }));
+  return hearing.perceived.map(({ id, perspective, attention }, index) => {
+    const tone = hearing.listeners[index]?.reading?.tone ?? null;
+    return attention === undefined
+      ? { id, perspective, tone }
+      : { id, perspective, tone, attention };
+  });
 }
 
 /** `ActResolved`, the `StatusChanged` of its deltas and, for a speech act, `RenderRequested`. */

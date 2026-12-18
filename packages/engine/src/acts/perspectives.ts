@@ -11,6 +11,7 @@ import type { Drawer } from "../rng/drawer.ts";
 import type { Grid } from "../space/grid.ts";
 import { earshot, type Earshot, type Listener, type Volume } from "../space/hearing.ts";
 import { canSee } from "../space/sight.ts";
+import type { Attention } from "./attention.ts";
 import type { ActLabel } from "./label.ts";
 
 /** The perspective of someone who perceived the act: every one but `TOLD`. */
@@ -20,6 +21,7 @@ export type ActPerspective = Exclude<Perspective, "TOLD">;
 export interface Perceived {
   readonly id: CharacterId;
   readonly perspective: ActPerspective;
+  readonly attention?: Attention;
 }
 
 /** What the perspectives of an act depend on. */
@@ -34,6 +36,8 @@ export interface PerspectiveInput {
   readonly speech: boolean;
   /** The others present, where they stand (any order; the author excluded). */
   readonly others: readonly Listener[];
+  /** Live decisions may restrict comprehension while leaving acoustic range intact. */
+  readonly attention?: (listener: CharacterId) => Attention;
 }
 
 /**
@@ -53,12 +57,15 @@ function seenOrNothing(input: PerspectiveInput, listener: Listener): ActPerspect
   return sees ? "SEEN" : null;
 }
 
+function comprehension(where: Earshot, attention: Attention | undefined): Earshot {
+  if (attention?.reason === "OTHER_PARTNER" || attention?.reason === "PRIVATE") {
+    return "FRAGMENT_RANGE";
+  }
+  return where;
+}
+
 /** The perspective of a listener on a speech act, drawing the fragment when in its range. */
-function heardAs(
-  drawer: Drawer,
-  input: PerspectiveInput,
-  listener: Listener,
-): ActPerspective | null {
+function heardAs(drawer: Drawer, input: PerspectiveInput, listener: Listener): Perceived[] {
   const { volume } = input.label;
   const where: Earshot = earshot(
     input.grid,
@@ -66,13 +73,27 @@ function heardAs(
     input.author.cell,
     listener.cell,
   );
-  if (where === "DIRECT") {
-    return "DIRECT";
+  const attention = where === "DIRECT" ? input.attention?.(listener.id) : undefined;
+  const range = comprehension(where, attention);
+  if (range === "DIRECT") {
+    return [hearingOf(listener.id, "DIRECT", attention)];
   }
   const fragment =
-    where === "FRAGMENT_RANGE" &&
+    range === "FRAGMENT_RANGE" &&
     drawer.drawChance("perception", FRAGMENT_CHANCE[volume], "HEAR_FRAGMENT", listener.id);
-  return fragment ? "FRAGMENT" : seenOrNothing(input, listener);
+  const perspective = fragment ? "FRAGMENT" : seenOrNothing(input, listener);
+  return perspective === null ? [] : [hearingOf(listener.id, perspective, attention)];
+}
+
+function hearingOf(id: CharacterId, perspective: ActPerspective, attention?: Attention): Perceived {
+  if (
+    attention === undefined ||
+    perspective === "SEEN" ||
+    attention.reason === "OPEN" ||
+    (attention.reason === "ADDRESSED" && attention.partner === null)
+  )
+    return { id, perspective };
+  return { id, perspective, attention };
 }
 
 /** The perspective of a present character on an act without speech: `DIRECT` for targets and watchers. */
@@ -93,9 +114,8 @@ function watchedAs(input: PerspectiveInput, listener: Listener): ActPerspective 
 export function perceiveAct(drawer: Drawer, input: PerspectiveInput): Perceived[] {
   const ordered = [...input.others].sort((a, b) => compareIds(a.id, b.id));
   return ordered.flatMap((listener) => {
-    const perspective = input.speech
-      ? heardAs(drawer, input, listener)
-      : watchedAs(input, listener);
+    if (input.speech) return heardAs(drawer, input, listener);
+    const perspective = watchedAs(input, listener);
     return perspective === null ? [] : [{ id: listener.id, perspective }];
   });
 }

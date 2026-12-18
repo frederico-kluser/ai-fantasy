@@ -10,7 +10,8 @@ import { fixedReply } from "../acts/requests.ts";
 import type { CharacterState } from "../character/state.ts";
 import type { ActId } from "../presets/acts.ts";
 import { makeLabel, NOBODY, rankTones, toOne, withLie, type TargetOption } from "./build.ts";
-import { distanceTo, needsShout, presentOther, type DecisionScene } from "./scene.ts";
+import { canSharePrivately } from "./privacy.ts";
+import { needsShout, presentOther, type DecisionScene } from "./scene.ts";
 import { itemAt } from "../domain/lookup.ts";
 import { acceptsTopic, offenceBy } from "./topics.ts";
 import type { Candidate } from "./utility.ts";
@@ -33,8 +34,7 @@ function inTones(
 
 /** A whispered secret needs every target at 1 cell (dialogue-acts §9.1). */
 function canTell(scene: DecisionScene, option: TargetOption, topic: Topic): boolean {
-  const whispered =
-    topic.type !== "SECRET" || option.listeners.every((each) => distanceTo(scene, each) <= 1);
+  const whispered = topic.type !== "SECRET" || canSharePrivately(scene, option.target?.id);
   return acceptsTopic(scene, "TELL", topic) && whispered;
 }
 

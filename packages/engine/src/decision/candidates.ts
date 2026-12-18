@@ -10,6 +10,7 @@ import type { CharacterState } from "../character/state.ts";
 import { ACT_IDS, type ActId } from "../presets/acts.ts";
 import type { RequestObjectId } from "../presets/request-objects.ts";
 import { canSee } from "../space/sight.ts";
+import { canSharePrivately } from "./privacy.ts";
 import { answerCandidates, silence } from "./answers.ts";
 import { makeLabel, rankTones, toOne, withLie, type TargetOption } from "./build.ts";
 import { isDirectedTo, sliceActs } from "./facts.ts";
@@ -51,8 +52,7 @@ const notGreeted: Precondition = (scene, option) =>
   option.listeners.every((listener) => !didInSlice(scene, scene.author, "GREET", listener));
 
 const whisperable: Precondition = (scene, option, topic) =>
-  topic.type !== "SECRET" ||
-  option.listeners.every((listener) => distanceTo(scene, listener) <= TOUCH_DISTANCE);
+  topic.type !== "SECRET" || canSharePrivately(scene, option.target?.id);
 
 const apologetic: Precondition = (scene, option) =>
   scene.author.emotions.guilt >= APOLOGETIC_GUILT ||

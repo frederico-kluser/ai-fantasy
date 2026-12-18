@@ -643,20 +643,24 @@ describe("generateCandidates: details of targets and pre-conditions", () => {
   });
 
   it.each([
-    [[1, 26], 3],
-    [[1, 2], 0],
+    [[1, 26], 0],
+    [[1, 2], 3],
   ] as const)(
-    "given two listeners at cells %j and a secret when generating TELL to the GROUP then %i whispered candidates are offered",
+    "given two listeners at cells %j and a secret when generating TELL then %i private candidates are offered",
     (cells, expected) => {
       const scene = aDecisionScene(aCharacter(1, 0, { memories: [knows(0)] }), {
         others: cells.map((cell, index) => aCharacter(index + 2, cell)),
         facts: [aHistoryFact(0, 9, 9, { secret: true })],
       });
-      const whispered = ofAct(scene, "TELL").filter(
-        ({ label }) => label.targets === "GROUP" && label.topic.type === "SECRET",
-      );
+      const whispered = ofAct(scene, "TELL").filter(({ label }) => label.topic.type === "SECRET");
 
       expect(whispered.length).toBe(expected);
+      expect(
+        whispered.every(
+          ({ label }) =>
+            label.volume === "WHISPER" && JSON.stringify(label.targets) === JSON.stringify(ids(2)),
+        ),
+      ).toBe(true);
     },
   );
 

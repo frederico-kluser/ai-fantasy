@@ -212,21 +212,22 @@ export function costField(
 /**
  * The cell cheapest to reach from `source` (where a character stands) among
  * those `accept` takes, ties to the lowest index; NONE if none can be reached.
- * The search stops once the costs go past the best one found.
+ * The search stops once the costs go past the best one found or the budget.
  */
 export function nearestWhere(
   ground: Ground,
   source: number,
   accept: (cell: number) => boolean,
+  maxCost = Number.MAX_SAFE_INTEGER,
 ): number {
   const { cost, queue } = startSearch(ground, source);
   let best = NONE;
-  let bestCost = Number.MAX_SAFE_INTEGER;
+  let bestCost = maxCost;
   for (let cell = queue.pop(); cell !== NONE && queue.level <= bestCost; cell = queue.pop()) {
     const reached = itemAt(cost, cell);
     // No cell popped here costs more than bestCost, so this keeps the cheapest
     // and, among cells of the same cost (popped in any order), the lowest index.
-    if (accept(cell) && (reached < bestCost || cell < best)) {
+    if (accept(cell) && (best === NONE || reached < bestCost || cell < best)) {
       best = cell;
       bestCost = reached;
     }
