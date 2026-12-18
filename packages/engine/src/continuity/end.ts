@@ -21,7 +21,12 @@ const HOURS_PER_DAY = 24;
 /** Earlier facts still named by a remembered fact belong to its context. */
 function retainedFacts(facts: readonly Fact[], characters: readonly CampaignCharacter[]): Fact[] {
   const named = new Set<FactId>(
-    characters.flatMap(({ memories }) => memories.map(({ fact }) => fact)),
+    characters.flatMap(({ memories }) =>
+      memories.flatMap(({ fact, belief }) => [
+        fact,
+        ...(belief?.evidence.flatMap(({ version, heardAt }) => [version, heardAt]) ?? []),
+      ]),
+    ),
   );
   const retained: Fact[] = [];
   for (const fact of [...facts].reverse()) {

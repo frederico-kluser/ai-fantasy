@@ -101,7 +101,10 @@ describe("appraiseAct: targets (dialogue-acts §7.1 and §7.2, simulation-model 
     const author = aCharacter(1, 0, {
       memories: [createCopy(factIdOf(0), { perspective: "DIRECT" }, toBp(0))],
     });
-    const friend = aCharacter(2, 1, { bonds: [aBond(1, { affection: 6000 })] });
+    const friend = aCharacter(2, 1, {
+      bonds: [aBond(1, { affection: 6000 })],
+      memories: [createCopy(factIdOf(0), { perspective: "DIRECT" }, toBp(0))],
+    });
     const input = anInput(
       { act: "ACCUSE", tone: "PLAYFUL", targets: [y], topic: aboutFact("EVENT", 0) },
       [heard(2, "DIRECT", "PLAYFUL")],
