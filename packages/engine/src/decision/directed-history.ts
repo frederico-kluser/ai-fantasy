@@ -98,7 +98,16 @@ export function directedHistoryTerm(history: readonly DirectedHistory[], label: 
   if (label.targets === "GROUP" || label.targets.length !== 1) return 0;
   const known = history.find(({ target }) => target === label.targets[0]);
   if (known === undefined) return 0;
-  if (label.act === "TELL" && label.topic.type === "SECRET") return div(known.reputation, 2);
   if (label.act === "REQUEST") return known.cooperation;
+  const connection = Math.min(600, div(known.intimacy, 3));
+  if (label.act === "TELL" && label.topic.type === "SECRET")
+    return connection + div(known.reputation, 2);
+  if (
+    label.act === "APPROACH" ||
+    label.act === "GREET" ||
+    label.act === "TELL" ||
+    label.act === "CHAT"
+  )
+    return connection;
   return 0;
 }

@@ -24,8 +24,10 @@ por contraparte. Uma recusa vale −300, aceite parcial 100 e aceite
 integral 350. A soma limitada a ±900 ajusta os candidatos de pedido a essa
 pessoa. Experiências posteriores podem recuperar a expectativa pelo
 mesmo cálculo. O diagnóstico do turno oferece os ids da evidência e o
-déficit dirigido de intimidade. A saudade existente continua a derivar
-da separação, do tempo decorrido e do vínculo com aquela pessoa.
+déficit dirigido de intimidade. A saudade deriva da separação, do tempo
+decorrido e do vínculo com aquela pessoa. Aproximar, saudar ou conversar
+com ela usa um terço desse déficit, limitado a 600 unidades de utilidade,
+somado aos termos dos atos disponíveis.
 
 A reputação vem da própria versão aceita do fato. Uma terceira pessoa
 sem essa memória tem expectativa neutra sobre o episódio. A cristalização
