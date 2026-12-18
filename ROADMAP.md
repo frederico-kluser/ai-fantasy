@@ -162,7 +162,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 | [GRP-01](<docs/planning/prompts/GRP-01.md>) | [Modelar a oportunidade de falar e o silêncio](#grp-01) | Social | OBS-02 | ✅ [comparação de turnos](<docs/evaluation/2026-12-17-speaking-opportunities.md>) · PR #73 |
 | [COR-01](<docs/planning/prompts/COR-01.md>) | [Antecipar a urgência e localizar a emoção](#cor-01) | Social | MAT-01 | ✅ [Avaliação](<docs/evaluation/2026-12-17-social-urgency.md>) |
 | [GRP-02](<docs/planning/prompts/GRP-02.md>) | [Separar conversas, atenção e privacidade](#grp-02) | Social | GRP-01, MEM-01, COR-01 | ✅ [Avaliação](<docs/evaluation/2026-12-17-nearby-conversations.md>) |
-| [VIN-01](<docs/planning/prompts/VIN-01.md>) | [Separar reparação, perdão e confiança](#vin-01) | Social | INT-01, MEM-02 | Planejada |
+| [VIN-01](<docs/planning/prompts/VIN-01.md>) | [Separar reparação, perdão e confiança](#vin-01) | Social | INT-01, MEM-02 | ✅ [Avaliação](<docs/evaluation/2026-12-17-forgiveness-and-promises.md>) |
 | [VIN-02](<docs/planning/prompts/VIN-02.md>) | [Avaliar saudade, reputação e mudança de personalidade](#vin-02) | Social | VIN-01, GRP-01 | Planejada |
 | [MED-01](<docs/planning/prompts/MED-01.md>) | [Mediar um conflito sem conhecer intenções privadas](#med-01) | Social | DIA-01, GRP-02, VIN-01 | Planejada |
 | [LIM-01](<docs/planning/prompts/LIM-01.md>) | [Observar o limite entre hostilidade e contato físico](#lim-01) | Social | MED-01 | Planejada |

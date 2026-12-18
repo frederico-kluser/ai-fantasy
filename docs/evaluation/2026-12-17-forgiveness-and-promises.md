@@ -29,5 +29,8 @@ seis primeiros atos. O resultado mede o reencontro e deixa a ocorrência
 espontânea de compromissos como evidência em aberto. As fichas dirigidas
 medem a persistência sob condições conhecidas.
 
+O [GitHub Actions](https://github.com/frederico-kluser/ai-fantasy/actions/runs/50194247491/job/154799075817)
+regravou e conferiu os replays com as regras de atenção entre conversas.
+
 A validade é contada em fatias. Consulte o contrato e a reversão na
 [ADR 0030](<../architecture/adr/0030-forgiveness-and-social-commitments.md>).
