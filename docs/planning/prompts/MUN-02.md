@@ -13,11 +13,13 @@ Fechar fluxos internacionais e efeitos comuns. Operar o planeta a partir de regi
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina calendários de países, transferências internacionais, migrações, circulação de inovação e choques compartilhados. Resolva simultaneidade por regras estáveis. Preserve saldo de mercadorias em viagem.
+
+Use uma única realização por choque compartilhado e um recibo por fluxo entre países. Registre também as contrapartes de obrigações que persistem por várias janelas.
 
 Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
 

@@ -13,11 +13,13 @@ Congelar e carregar uma política de transição. Aprender com vilas observadas 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina formato e assinatura de versão, domínio de validade, algoritmo de amostragem, limites numéricos e retorno seguro. Para rede candidata, avaliar representação inteira e paridade antes de permitir uso. Mantenha pesos externos fora do Git.
+
+Confronte os vetores de saída antes e depois da representação inteira. Registre largura do acumulador, arredondamento, versão de inferência e política de recusa por falta de suporte.
 
 Esta frente não autoriza um novo provedor, nova dependência estrutural ou treino dentro de campanha.
 

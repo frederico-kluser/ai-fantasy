@@ -13,11 +13,13 @@ Abrir ramos independentes da mesma campanha. Fazer duas histórias simultâneas 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R05 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Identifique ancestral, posição de corte e política das sementes. Preserve a parte comum somente para leitura. Reabra ramos em ordens opostas e detalhe a origem de cada um.
+
+Compartilhe somente prefixos imutáveis. Separe a identidade do ramo, usada em arquivos e caches, da chave comum escolhida para um choque pareado.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 

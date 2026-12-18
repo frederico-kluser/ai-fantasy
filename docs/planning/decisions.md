@@ -51,7 +51,19 @@
 | D-37 | Na vila o Decision 2 apoia apenas a apresentação sob demanda, com reaproveitamento da interpretação. A LLM narra. Nenhum deles interfere em criação, cognição, evolução, reconstrução ou reprodução. As entradas livres de D-20 e D-21 permanecem delimitadas à experiência de conversa. | Escolhas 02, 09 e 10 e esclarecimento posterior do maintainer | [Produto](<../product.md#9-direção-de-produto-para-a-vila>) |
 | D-38 | A cidade observada simula cada pessoa. Estados e países aprendem com cidades e o planeta aprende com regiões. Os totais fora de foco condicionam a reconstrução completa na volta. Treino e atualização são separados da campanha. O histórico da Terra orienta plausibilidade em várias trajetórias. | Escolhas 03 a 08 | [Escalas](<village-vision.md#como-ampliar-a-escala>) |
 
-Essas decisões definem a direção. O pedido foi de planejamento e pesquisa preparatória. O
+### Integração da pesquisa de 18/12/2026
+
+As escolhas abaixo orientam o planejamento. Os limiares numéricos da pesquisa permanecem hipóteses até o piloto e o congelamento da amostra.
+
+| Id | Decisão de planejamento | Evidência e revisão |
+| --- | --- | --- |
+| D-39 | A faixa de 100 a 300 vale na fundação. Todo crescimento, declínio e trânsito fica no balanço. Um limite de capacidade marca interrupção. | [E1 e orçamentos](<../../ROADMAP.md#capacidade-e-interrupção>) |
+| D-40 | A reprodução usa entradas fixadas. Para escolhas em aberto, sortear condicionalmente e guardar o resultado. Cada efeito entre cidades exige uma continuação conjunta possível, ou detalhe direto antes de confirmar. | [R14 e controles exatos](<research-findings.md#controles-exatos>) |
+| D-41 | Antecipar RET-00 sem atrasar a vila. Manter o ensaio cego em RET-07. Avaliar separadamente previsão, reconstrução e custo integrado. | [E3](<../../ROADMAP.md#e3>) e [E4](<../../ROADMAP.md#e4>) |
+| D-42 | Testar primeiro contratos, ofertas e cálculos locais. Fases explícitas resolvem simultaneidade. Cada obrigação tem um registro próprio. A informação disponível limita cada avaliação pessoal. | [E1](<../../ROADMAP.md#e1>) e [E2](<../../ROADMAP.md#e2>) |
+| D-43 | Comparar redução de escala com detalhe direto e modelos complexos com referências simples. Condicionar a expansão ao ganho medido, respeitando suporte, composição social e reservas por escala. | [Síntese de R01 a R16](<research-findings.md#decisões-por-frente>) |
+
+Essas decisões definem a direção. O pedido foi de planejamento e integração de pesquisa. O
 [novo DAG](<../../ROADMAP.md#dag>) não herda autorização de execução das rodadas anteriores.
 
 ## O que aconteceu com cada item do formulário

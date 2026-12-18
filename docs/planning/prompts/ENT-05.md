@@ -13,11 +13,13 @@ Preparar distribuição local e contratos de evolução. Fechar o produto comple
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Prepare instalação limpa, guia de atualização, manifesto de dependências, licenças de dados, perfis opcionais e configurações sem segredos. Descreva versões incompatíveis, migração, suporte e retorno. Separe o pacote de exemplos do acervo privado.
+
+Identifique no manifesto versões do motor, API, regras, perfis e codec. A distribuição local precisa abrir sem chave nem descarga implícita de modelos.
 
 Não envie o candidato a terceiros nem o publique como efeito da verificação.
 

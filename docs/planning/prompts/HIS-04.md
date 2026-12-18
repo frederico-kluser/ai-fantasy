@@ -13,11 +13,13 @@ Calibrar parâmetros e medir sensibilidade. Distinguir explicações plausíveis
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Priorize parâmetros por sensibilidade, teste interações e retire mecanismos isoladamente. Compare várias sementes e regiões. Registre conjuntos alternativos que explicam os mesmos dados e reserve hipóteses não identificáveis.
+
+Compare controle constante e perda por distância à faixa documental. Conserve perfis indistinguíveis, teste sensibilidade dos pesos e documente a parcela do erro causada pela falta de cobertura.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 

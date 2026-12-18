@@ -13,11 +13,13 @@ Validar países antes de aprender o nível mundial. Explicar efeitos políticos,
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Acompanhe trocas, conflitos, deslocamentos, mudança tecnológica e retornos de foco numa reserva de países. Exclua histórias reconstruídas da referência direta. Compare com série simples e limiares registrados.
+
+Exija evidência nacional específica para cada mecanismo. Se o controle histórico só cobrir uma época, limite a afirmação e reserve dados distintos para o ensaio planetário.
 
 O escopo é histórico, social e agregado. Não introduza um sistema de combate tático.
 

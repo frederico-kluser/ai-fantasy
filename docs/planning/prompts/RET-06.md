@@ -9,21 +9,23 @@ Execute apenas RET-06 no AI Fantasy quando o maintainer pedir a tarefa. Confira 
 
 ## Objetivo
 
-Permitir trocar de cidade e investigar a ausência. Preencher vidas individuais compatíveis com o início, os totais e o que já foi observado, até o cotidiano.
+Permitir trocar de cidade e investigar a ausência. Distinguir uma história admissível de uma história provável e recuperar o cotidiano sem contrariar o que já foi observado.
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/planning/deep-research.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{continuity,session}/, docs/planning/village-vision.md, docs/architecture/adr/0033-village-and-world.md. Leia docs/planning/research-findings.md e as seções R02, R14, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Exiba data de saída, duração ausente, resultados agregados e progresso da reconstrução. Permita cancelar antes da consolidação. Marque procedência para o inspetor e restrinja a narrativa ao conhecimento cabível.
 
+Consultar Porto e Vale em ordem inversa preserva a mesma história consolidada. Uma troca explícita de foco exige um comando próprio. Cancelar a prévia preserva a última revisão.
+
 Não preencha uma lacuna com prosa ou com um ajuste direto no último estado.
 
 ## Entregáveis
 
-Fluxo local de ida, retorno, reabertura e inspeção de um dia antigo. Área prevista — packages/engine/src/ e eval/scales/return/. Documente no PR as decisões locais e a evidência de cada critério.
+Fluxo local de ida, retorno, reabertura e inspeção de um dia antigo. Área prevista — eval/reconstruction/oracle/ para RET-00 e packages/engine/src/ e eval/scales/return/ para a integração posterior. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 

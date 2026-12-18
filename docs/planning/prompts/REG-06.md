@@ -13,11 +13,13 @@ Comparar a região com municípios totalmente simulados. Projetar resultados nas
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Construa região pequena toda detalhada e uma réplica com parte agregada. Use mesmos choques e várias durações. Compare margens, distribuições conjuntas, caudas, raridade e custo do modo reduzido.
+
+Execute a etapa prospectiva de E4 sem entregar totais verdadeiros à previsão. Publique cobertura e custo de certificação. Reserve o parecer de economia total com retornos para RET-07.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 

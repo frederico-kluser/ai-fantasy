@@ -13,11 +13,13 @@ Isolar o núcleo de toda inferência narrativa. Distinguir o simulador que já e
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Leia docs/planning/research-findings.md e as seções R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Mapeie todas as importações e entradas de campanha. Impeça que o novo ciclo consuma a porta de IA, a prosa ou o cache. Preserve a entrada textual do ambiente histórico sob seu contrato anterior.
+
+Use um adaptador que acusa qualquer chamada e um observador passivo que consulta em toda oportunidade. Exercite as portas que existem nesta etapa. Defina a mesma comparação para a saída e a volta, a ser repetida com a campanha em VIL-05 e a reconstrução em RET-05, sem depender delas agora.
 
 Preserve o escopo das campanhas publicadas e limite a mudança ao contrato e aos controles da referência.
 
@@ -32,11 +34,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Rodar sem chave.
 - Alternar narrador falso durante replay.
 - Tentar aplicar legenda como ação.
+- Tentar impor chave de provedor ao avanço ou à reexecução e trocar a frequência de inspeção.
 
 ## Critérios de aceite
 
 - [ ] Zero chamadas de modelo em criação programada, evolução e reprodução da vila.
 - [ ] O modo histórico ainda aceita suas gravações e o teste detecta uma dependência proibida.
+- [ ] Nenhuma chamada na escrita. Agendas lógicas, hashes e próximos sorteios permanecem iguais com o leitor ausente, ativo ou em falha.
 
 ## Bloqueios e retomada
 

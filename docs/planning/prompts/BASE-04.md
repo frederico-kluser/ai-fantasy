@@ -13,11 +13,13 @@ Escolher as hipóteses históricas e os controles. Distinguir o simulador que j�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Leia docs/planning/research-findings.md e as seções R04, R12, R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Formule hipóteses sobre trabalho, riqueza, moradia, população e tecnologia. Delimite períodos, denominadores, mecanismos rivais, separação de dados e desfechos que enfraqueceriam cada hipótese.
+
+Para cada padrão, declare população exposta, período, unidade e regra de observação. Registre pelo menos duas explicações compatíveis e a medida que as separaria.
 
 Preserve o escopo das campanhas publicadas e limite a mudança ao contrato e aos controles da referência.
 

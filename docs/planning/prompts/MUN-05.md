@@ -13,11 +13,13 @@ Avaliar múltiplas histórias do planeta. Operar o planeta a partir de regiões 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R12, R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare muitas sementes, choques, períodos e estruturas econômicas. Examine taxas, ordem de grandeza, correlações, duração de instituições, eventos raros e efeitos sobre grupos. Registre o custo de descer à cidade.
+
+Repita E4 com outra reserva. Avalie caudas, extinção, distribuição de adoção e custo das visitas. Uma média global aceitável pode ocultar erro em um país.
 
 Mantenha o orçamento e a validade do treino separados das alegações de coerência histórica.
 

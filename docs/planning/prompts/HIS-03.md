@@ -13,11 +13,13 @@ Construir réplicas e controles históricos. Distinguir explicações plausívei
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare mecanismos de preços, estrutura familiar, saúde, trabalho, distribuição de riqueza e mobilidade em condições iniciais documentadas. Prepare controles simples, cenários sem mudança e limites físicos.
+
+Aplique à simulação o mesmo recorte que gerou a estatística. Vínculos de trabalho formal, pessoas empregadas e horas de cuidado pedem observações distintas.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 

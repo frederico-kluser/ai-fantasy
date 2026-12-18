@@ -13,11 +13,13 @@ Permitir ruptura excepcional de princípios. Seguir um raciocínio falível até
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Distinga convicção moral de impossibilidade física. Modele resistência, conflito, exceção, culpa e reparação. Compare necessidade extrema e recompensa comum mantendo oportunidades equivalentes.
+
+No caso sintético, vantagem de 25 e convicção de 80 dão diferença −55. Proteger alguém de perda 90 muda para +35. Convicção 130 reduz para −15. Compare antes do sorteio.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 

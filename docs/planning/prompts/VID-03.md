@@ -13,11 +13,13 @@ Modelar saúde funcional, lesões e recuperação. Tornar a idade uma causa e ve
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Trate doença, lesão, incapacidade, cuidados disponíveis e histórico de hábitos em estados funcionais abstratos. Defina efeitos sobre trabalho, convívio e autonomia sem simulação de órgãos.
+
+Conte minutos de cuidado necessários, reservados e efetivamente recebidos. A capacidade de ajudar muda com trabalho, deslocamento lógico e outros dependentes.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 

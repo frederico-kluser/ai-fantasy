@@ -13,11 +13,13 @@ Resolver o significado de uma conversa sem palavras. Seguir um raciocínio falí
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Represente pedido, quantidade, prazo, destinatário, intenção, omissão e versões percebidas. Separe promessa, mero relato e transferência efetivada. Preserve a possibilidade de silêncio.
+
+Vincule intenção, conteúdo, omissão, emissão, recepção e interpretação por identificadores distintos. Um observador que viu a assinatura pode desconhecer o acordo.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 

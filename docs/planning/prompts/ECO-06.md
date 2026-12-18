@@ -13,11 +13,13 @@ Ligar promessas financeiras a crédito e inadimplência. Fechar as contas de uma
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Registre credor, objeto, termos, risco percebido, vencimento, garantias, cobrança, quitação e renegociação. Separe reputação de prova do contrato e obrigação financeira de compromisso afetivo.
+
+Conserve a identidade da obrigação na renegociação. Encargos, pagamento e perdão afetam os dois lados uma única vez, com os termos anteriores preservados.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 

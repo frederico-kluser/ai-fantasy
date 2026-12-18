@@ -13,11 +13,13 @@ Representar países e jurisdições sobrepostas. Explicar efeitos políticos, ec
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Modele competências locais e regionais, territórios lógicos, alianças, mudança de fronteiras e dissoluções. Separe autoridade reivindicada de capacidade efetiva. Versione a atribuição dos indicadores históricos.
+
+Atribua vigência e competência a cada jurisdição. Mudanças de limite territorial devem preservar pessoas, bens e a ligação entre as séries anteriores e posteriores.
 
 O escopo é histórico, social e agregado. Não introduza um sistema de combate tático.
 

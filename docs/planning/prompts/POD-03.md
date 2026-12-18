@@ -13,11 +13,13 @@ Cobrar impostos e financiar bens comuns. Observar novas formas de poder e cooper
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/architecture/dialogue-acts.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R10, R11 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Associe contribuinte, base de cálculo, cobrador e caixa público. Permita atraso, contestação, desvio registrado e gasto coletivo com benefício desigual. Inclua prestação de contas local.
+
+Separe base de cálculo, cobrança, contestação, recebimento e despesa. Dez unidades devidas e seis recebidas deixam quatro em aberto.
 
 Não force adoção de costumes, queda de governo ou aumento de bem-estar para tornar o exemplo interessante.
 

@@ -13,11 +13,13 @@ Formar traços a partir da infância e da convivência. Dar a cada pessoa uma ve
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{memory,signals,acts,personality,character}/, docs/architecture/dialogue-acts.md. Leia docs/planning/research-findings.md e as seções R06, R07 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Combine predisposição, educação, hábitos, modelos sociais observados e experiências acumuladas. Diferencie tendência de mudança persistente e deixe auditável a janela de formação.
+
+Compare duas infâncias com a mesma predisposição inicial e acesso diferente ao ensino. Distinga resposta passageira do valor que persiste na vida adulta.
 
 Reserve decisões de planejamento e previsão para os consumidores deste estado.
 

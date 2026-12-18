@@ -13,11 +13,13 @@ Resolver dívidas e heranças entre gerações. Fechar as contas de uma economia
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Inventarie bens, passivos, dependentes, copropriedade e regras locais aplicáveis na data. Deixe disputas abertas quando a norma for insuficiente e registre a custódia provisória.
+
+Use cotas inteiras e restos auditáveis na partilha. Quando faltar herdeiro elegível, aplique a regra do período ou registre impasse.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 

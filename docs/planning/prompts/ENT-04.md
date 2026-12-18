@@ -13,11 +13,13 @@ Medir uma campanha completa e sua recuperação. Fechar o produto completo com e
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Leia docs/planning/research-findings.md e as seções R14, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Repita os perfis de 100 e 300 habitantes e o maior domínio regional validado com alternância de foco. Injete interrupção, retome um ramo e repita com diagnóstico e narrativa falsa. Verifique escalada de custo por década.
+
+Inclua no custo a criação, os intervalos fora de foco, a certificação, as tentativas frustradas e a volta fria. Informe CPU, tempo de parede, memória e disco em unidades próprias.
 
 Não envie o candidato a terceiros nem o publique como efeito da verificação.
 

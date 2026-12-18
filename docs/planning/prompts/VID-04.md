@@ -13,11 +13,13 @@ Representar parentesco e predisposições herdadas. Tornar a idade uma causa e v
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Separe ascendência, vínculos legais, adoção, convivência e cuidado. Combine predisposições com variação individual reproduzível. Declare o que não pode ser inferido de ascendência.
+
+Separe vínculo familiar, responsabilidade de cuidado e predisposição. Preserve filiação conhecida quando residência e responsáveis mudarem.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 

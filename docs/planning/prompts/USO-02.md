@@ -13,11 +13,13 @@ Integrar um NPC em um cenário original. Oferecer o mesmo histórico a jogos, mo
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Leia docs/planning/research-findings.md e as seções R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Monte uma pequena interação em que um jogo hospedeiro consulta um NPC, propõe uma ação e volta após dias. Ofereça texto pronto ou narração opcional a partir do mesmo ato. Documente o caminho de integração para mods.
+
+Teste o NPC sem rede, com comando duplicado e com oferta que deixou de existir. O cliente externo só recebe os fatos acessíveis e as consequências confirmadas.
 
 Use a API validada. Nenhum consumidor externo escreve diretamente na memória do motor.
 

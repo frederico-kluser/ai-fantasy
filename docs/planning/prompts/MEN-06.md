@@ -13,11 +13,13 @@ Montar e revisar planos por ações conhecidas. Seguir um raciocínio falível a
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Encadeie meios conhecidos, pré-condições, custo e prazo. Reavalie após notícia ou falha. Permita desistir e escolher um objetivo diferente sem conhecer o mapa global de possibilidades.
+
+Compare escolha imediata e plano de dois passos. Um trabalho rende 3. Uma aula custa 2 e permite uma encomenda de 10 com chance percebida de 60%. A expectativa é 4. Use um limite conjunto de nós para imaginação e inferência sobre terceiros. Ao esgotá-lo, escolha uma ação local viável.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Aprendiz busca emprego.
 - Credor nega recurso necessário.
 - Duas metas pedem o mesmo bem.
+- Ocultar o fechamento da oficina, tentar ler a memória de outro e esgotar o orçamento de busca antes da encomenda.
 
 ## Critérios de aceite
 
 - [ ] Nenhum passo executa sem revalidar o mundo real.
 - [ ] Plano interrompido libera reservas e conserva a experiência da falha.
+- [ ] Enquanto a notícia não chega, a avaliação privada independe do fechamento real. Respeitam-se o limite de nós e a liberação das reservas, sem sorteios do mundo na projeção.
 
 ## Bloqueios e retomada
 

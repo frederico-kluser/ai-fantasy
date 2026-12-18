@@ -3,11 +3,11 @@
 - **Status** — Proposto. A direção de produto foi escolhida. A implementação ainda depende dos contratos e dos ensaios do roteiro.
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-38, ADRs 0013 a 0017, 0019, 0022 e 0028
+- **Relacionado** — D-36 a D-43, ADRs 0013 a 0017, 0019, 0022 e 0028
 
 ## Contexto
 
-O motor atual resolve uma fatia, espera a ação manual e aplica regras de continuidade entre encontros. A primeira entrega escolhida exige acompanhar 100 a 300 moradores por 50 anos, inclusive quando ninguém está conversando. O elenco de oito pessoas e o limite de lembranças da cena não são limites pretendidos para a história da vila.
+O motor atual resolve uma fatia, espera a ação manual e aplica regras de continuidade entre encontros. A primeira entrega escolhida exige acompanhar por 50 anos uma vila fundada com 100 a 300 moradores, inclusive quando ninguém está conversando. O elenco de oito pessoas e o limite de lembranças da cena não são limites pretendidos para a história da vila.
 
 Os resultados históricos e o custo medido constam do [caderno de decisões](<../../planning/village-vision.md>). O alvo da vila amplia o escopo definido pelo ADR 0013. Os formatos antigos precisam continuar identificáveis.
 
@@ -18,6 +18,16 @@ Os resultados históricos e o custo medido constam do [caderno de decisões](<..
 3. Congelar por campanha as regras, perfis, sementes e formatos. Adotar aritmética inteira, ordem explícita e gravação segmentada com pontos de restauração. Toda entrada externa passa por validação.
 4. Permitir ao SOM classificar o que aconteceu, a pedido de um leitor. A LLM encena fatos e perspectivas autorizadas. Guardar a interpretação por período, ramo, fonte, versão e ponto de vista fora do estado histórico. Preservar o papel anterior do SOM somente na experiência histórica de conversa.
 5. Avaliar reduções de escala de baixo para cima. Ao retornar, consolidar apenas intervalos cronologicamente válidos. Uma aproximação aprendida precisa de evidência independente e de decisão específica sobre dependências, licença, distribuição e determinismo. Este ADR não seleciona modelo, banco, linguagem nova ou infraestrutura de treino.
+
+## Restrições adotadas no planejamento após a pesquisa
+
+A [revisão do estudo](<../../planning/research-findings.md>) fixa os critérios para avaliar esta proposta. Os ensaios de implementação permanecem futuros.
+
+- **Tempo.** A época monotônica usa segundos inteiros. O calendário civil tem versão. No mesmo instante, cada fase lê uma visão estável. Os pedidos que competem por bens, vagas ou saldo são arbitrados em conjunto. Um identificador usado para ordenar a fila não concede prioridade social.
+- **Reprodução.** O histórico inclui as escolhas condicionadas que já foram confirmadas. Choques fixados, decisões ainda livres e tentativas privadas de busca têm espaços de sorteio separados. Uma reconstituição válida pode divergir de uma trajetória selada em campos nunca comprometidos.
+- **Fronteira.** Para permitir efeito externo, exigir prova de que o prefixo inteiro ainda pode ser realizado em conjunto ou simular diretamente os participantes afetados. Uma trajetória testemunha prova existência. A escolha entre trajetórias continua sujeita aos pesos admissíveis e à validação cega.
+- **Recuperação.** Confirmar de uma só vez a revisão das cidades envolvidas, o diário de fronteira e os recibos. Distinguir esgotamento de recursos de inviabilidade provada. A revisão anterior prevalece até a confirmação.
+- **Perfil.** Conservar elegibilidade, identidades expostas e direitos fora do resumo aprendido. A troca de política depende de comparação com controles simples, custo dos retornos e reserva por escala. A campanha aberta conserva a versão com que foi iniciada.
 
 ## Consequências
 

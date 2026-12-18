@@ -13,11 +13,13 @@ Criar pontos de restauração e replay incremental. Fazer duas histórias simult
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,rng,session,scene}/, docs/architecture/simulation-model.md §§14–18. Leia docs/planning/research-findings.md e as seções R04, R05 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Capture estado, relógio, agenda, sorteios, versões e posição do registro. Reaplique só o trecho posterior. Defina assinatura canônica e verificação por segmento.
+
+Inclua no ponto de restauração agenda lógica, cancelamentos, relógios e seus restos, reservas, versões, posições de leitura, sorteios e contatos entre cidades. Use um manifesto confirmado. Reaplique por páginas e compare causas, efeitos e hash com a leitura integral.
 
 Deixe de fora a apresentação do navegador e as mecânicas econômicas que consomem esses contratos.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Reabrir no aniversário.
 - Corromper um segmento.
 - Abrir com versão desconhecida.
+- Salvar no dia 15, truncar o último bloco numa cópia e alterar a versão em outra.
 
 ## Critérios de aceite
 
 - [ ] Reprodução integral e retomada convergem ao mesmo hash e próximo sorteio.
 - [ ] Corrupção identifica o primeiro segmento inválido e preserva o último íntegro.
+- [ ] A última raiz íntegra permanece legível. A restauração válida preserva a próxima escolha e aponta a primeira divergência em caso de corrupção.
 
 ## Bloqueios e retomada
 

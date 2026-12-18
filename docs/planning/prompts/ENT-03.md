@@ -13,11 +13,13 @@ Validar uso humano e acessibilidade de ponta a ponta. Fechar o produto completo 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/{testing-strategy,code-quality,evaluation}.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md, SECURITY.md. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare experiências de acompanhar uma família, localizar causas, trocar foco e exportar. Separe avaliação de naturalidade, fidelidade factual, entendimento dos limites e uso por teclado. Não substituir a avaliação pendente do produto antigo.
+
+Separe facilidade de navegação, compreensão de causa, origem da informação e naturalidade. Garanta teclado, foco visível e alternativa textual aos gráficos.
 
 Não envie o candidato a terceiros nem o publique como efeito da verificação.
 

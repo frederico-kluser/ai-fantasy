@@ -13,17 +13,19 @@ Revisar a pesquisa e mapear mudanças no plano. Distinguir explicações plausí
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R01, R02, R03, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
-Use docs/planning/deep-research.md com o índice do DAG. Se houver relatório externo, confira-o nas fontes. Caso contrário, investigue as perguntas priorizadas. Classifique cada resposta por qualidade da evidência e vincule cada proposta de alteração aos consumidores afetados.
+O relatório recebido e as decisões de planejamento já estão registrados. Faça a auditoria independente das referências que sustentam mudanças de alto custo. Compare docs/planning/deep-research.md com as alegações e os limites publicados. Registre versões, contradições, lacunas e propostas por ID.
+
+Parta da síntese incorporada. Para cada decisão de alto custo, confira o trecho original, a versão, o direito de uso e a independência das referências. Mantenha separadas afirmações documentais, testes em miniatura, inferências, hipóteses e lacunas. Devolva as correções por tarefa e por sucessor.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 
 ## Entregáveis
 
-Matriz de evidências, hipóteses refutáveis e proposta de mudanças por ID em docs/planning/research-findings.md. Área prevista — docs/planning/, docs/engineering/, docs/evaluation/ e eval/history/. Documente no PR as decisões locais e a evidência de cada critério.
+Revisão datada da matriz de docs/planning/research-findings.md, com resultados de conferência, hipóteses refutáveis e eventuais correções de dependências. Área prevista — docs/planning/, docs/engineering/, docs/evaluation/ e eval/history/. Documente no PR as decisões locais e a evidência de cada critério.
 
 ## Lista de testes
 
@@ -32,11 +34,13 @@ Revise os casos no documento e aponte a seção que resolve cada um.
 - Fórmula só descrita em wiki.
 - Fonte contradiz relato de desenvolvedor.
 - Tarefa afetada já tem consumidores.
+- Usar o protótipo de 1997 como prova da implementação comercial ou a página de uma comunidade como fonte única da reconstrução.
 
 ## Critérios de aceite
 
 - [ ] Cada recomendação tem origem, confiança, alternativa barata e teste que pode refutá-la.
 - [ ] Mudanças sugeridas em dependências preservam DAG e decisões do maintainer.
+- [ ] Cada proposta identifica a evidência delimitada, o rival mais simples, a condição de abandono e a ação se a fonte ficar indisponível.
 
 ## Bloqueios e retomada
 

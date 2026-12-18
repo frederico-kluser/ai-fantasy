@@ -13,11 +13,13 @@ Definir a contabilidade de uma região. Projetar resultados nas cidades afastada
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Relacione localidades, unidades políticas e direitos sem exigir coordenadas. Modele residência, presença temporária, moeda, bens e obrigações intermunicipais. Defina o que é contado uma única vez.
+
+Declare quem contabiliza o viajante e o bem em trânsito. Elimine transferências internas apenas do saldo consolidado, preservando os fluxos brutos por contraparte.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 

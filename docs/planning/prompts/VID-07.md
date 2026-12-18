@@ -13,11 +13,13 @@ Conferir balanço demográfico de uma família. Tornar a idade uma causa e verif
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{character,presets,continuity}/, docs/architecture/simulation-model.md §5. Leia docs/planning/research-findings.md e as seções R09, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Acompanhe dez anos de uma família e inclua controles dirigidos de nascimento, incapacidade e morte. Separe eventos forçados para verificação dos observados livremente. Confira o estado antes da sucessão.
+
+Use tempo em risco, exposições e mudanças de elegibilidade. Compare a sobrevivência sob causas concorrentes no ano inteiro e em partições. Registre entradas e saídas brutas por viagem e cuidado transferido. Para duas vilas, reconcilie o caso 8 + 5 de R09 inclusive depois do nascimento, mudança e óbito.
 
 Separe os estados funcionais do corpo de parâmetros clínicos e da simulação de órgãos.
 
@@ -32,11 +34,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Família sem filhos.
 - Casa com três gerações.
 - Reabertura após perda de cuidador.
+- Particionar o ano em 1, 2, 12 e 365 partes, cruzar uma fronteira e incluir indevidamente tempo já sem exposição.
 
 ## Critérios de aceite
 
 - [ ] População final fecha por origem e saída a cada ano.
 - [ ] Pendências familiares sobrevivem ao replay e toda ação tem autor vivo no instante.
+- [ ] Mesma massa de referência antes da quantização, erro inteiro limitado e declarado. Nenhum viajante duplicado. População final regional 13 no caso de duas vilas.
 
 ## Bloqueios e retomada
 

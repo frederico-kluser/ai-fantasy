@@ -13,11 +13,13 @@ Verificar mudança institucional sob pressão material. Explicar efeitos políti
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/engineering/historical-validation.md, docs/planning/village-vision.md, docs/architecture/village.md. Leia docs/planning/research-findings.md e as seções R11, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Varie acesso à tecnologia, concentração de terra, coerção, legitimidade e choques separadamente. Observe sucessão, cooperação, resistência, desigualdade e queda de instituições com os rótulos narrativos desligados.
+
+Congele primeiro as regras de autoridade, coerção, emancipação e conflito. Abra então a reserva nacional separada em HIS-02. Contraste territórios e trajetórias de pessoas afetadas, mantendo diferenças de registro e subnotificação.
 
 O escopo é histórico, social e agregado. Não introduza um sistema de combate tático.
 
@@ -32,11 +34,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Tecnologia sob controle exclusivo.
 - Autoridade perde apoio sem cair.
 - Mesmo choque sob direitos distintos.
+- Usar ajuste municipal para certificar guerra, tomar obediência por consentimento ou confundir emancipação formal com exercício de direitos.
 
 ## Critérios de aceite
 
 - [ ] Relatório separa condições iniciais e desfechos emergentes.
 - [ ] Conclusões registram resultados negativos e sobrevivência de formas políticas diferentes.
+- [ ] Cada hipótese rival informa universo, cobertura, desfecho, incerteza por grupo e limite de transferência. A reserva mundial permanece fechada.
 
 ## Bloqueios e retomada
 

@@ -13,11 +13,13 @@ Harmonizar observações sem misturar sociedades. Distinguir explicações plaus
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/evaluation.md, docs/planning/village-vision.md. Leia docs/planning/research-findings.md e as seções R11, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina períodos, deflatores quando pertinentes, faixas etárias, trabalho informal e incerteza documental. Separe treinamento, validação e reserva por grupos de histórias, locais e tempo antes do ajuste.
+
+Aplique uma máscara de observação a cada variável. Diferencie zero, lacuna, sub-registro, ausência estrutural e universo incompatível. Lacre blocos próprios para vila, poder e conflitos nacionais e planeta. Mantenha derivados e edições da mesma amostra no mesmo conjunto.
 
 As conclusões ficam fora das regras ativas até uma proposta separada de calibração.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Moedas não comparáveis.
 - Dois nomes da mesma região.
 - Valor ausente contra valor zero.
+- Converter lacuna em zero ou deixar uma família de histórias atravessar calibração e reserva de outra escala.
 
 ## Critérios de aceite
 
 - [ ] Cada transformação é reproduzível e conserva a origem.
 - [ ] Histórias correlacionadas ficam na mesma partição e a reserva permanece fechada.
+- [ ] Nenhuma família vaza entre partições. Origem, unidade, exposição, direito de uso, tipo de falta e motivo de exclusão são recuperáveis.
 
 ## Bloqueios e retomada
 

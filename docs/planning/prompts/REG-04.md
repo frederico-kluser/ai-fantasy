@@ -13,11 +13,13 @@ Conciliar comércio, migração e notícias entre cidades. Projetar resultados n
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/village.md, docs/engineering/historical-validation.md, packages/engine/src/session/. Leia docs/planning/research-findings.md e as seções R10, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Consolide expedição, trânsito e recebimento por um mesmo identificador. Preserve cidadãos que passaram ao foco, bens únicos e compromissos externos. Separe notícia falsa de fato real e de soma regional.
+
+Conecte Vale e Porto pelo diário de fronteira. Uma viagem liga saída, trânsito e chegada de B. A transferência de F7 tem um só título e um recibo conjunto. Uma mensagem tem tempos distintos de envio e recebimento. Revalide a continuação das duas cidades a cada compromisso.
 
 Atribua somente as identidades já obrigatórias no intercâmbio entre localidades. Deixe o restante para a volta.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Migrante chega antes da notícia.
 - Venda de bem único à distância.
 - Mercadoria perdida em trânsito.
+- Permitir a E revender F7 sem readquirir o título ou registrar B nas duas cidades durante a viagem.
 
 ## Critérios de aceite
 
 - [ ] Cada fluxo tem origem, destino, tempo e saldo conciliados.
 - [ ] Somente fatos cruzados que exigem identidade são fixados sem inventar a biografia ausente.
+- [ ] Cada viagem e cada transferência gera um par conciliado de efeitos. Não há presença incompatível, entrega antecipada ou segundo título.
 
 ## Bloqueios e retomada
 

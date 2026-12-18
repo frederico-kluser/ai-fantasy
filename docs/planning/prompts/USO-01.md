@@ -13,11 +13,13 @@ Publicar um contrato de integração independente da interface. Oferecer o mesmo
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/architecture/ai-integration.md, packages/engine/src/index.ts. Leia docs/planning/research-findings.md e as seções R15, R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina criar, observar, avançar, propor uma ação tipada, restaurar e ramificar. Especifique relógio, limites, idempotência, erro e política de autoridade entre jogo hospedeiro e motor. Diferencie observador e participante.
+
+Separe comandos com chave e revisão esperada das consultas paginadas por corte e perspectiva. Reenvios de um pagamento de 20 sobre dívida de 60 devem deixar saldo 40.
 
 Use a API validada. Nenhum consumidor externo escreve diretamente na memória do motor.
 

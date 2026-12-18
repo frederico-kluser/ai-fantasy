@@ -108,9 +108,16 @@ arquivo da tarefa e a [cópia completa no roteiro](<../../../ROADMAP.md#prompts-
 Ao alterar um prompt, mantenha as duas versões iguais. A tabela da frente é a fonte de estado.
 
 - [BASE-01](<BASE-01.md>) inicia o contrato da vila.
-- [PES-01](<PES-01.md>) encaminha o [prompt de pesquisa](<../deep-research.md>) e a revisão das referências.
+- [PES-01](<PES-01.md>) confere as fontes da [pesquisa recebida](<../../studies/AI-Fantasy-Pesquisa.md>) a partir da [síntese](<../research-findings.md>).
+- [RET-00](<RET-00.md>) isola a prova finita depois de PES-01 e BASE-03. A prova cega com o produto permanece em [RET-07](<RET-07.md>).
 - [VIL-07](<VIL-07.md>) reúne as evidências da primeira entrega de 50 anos.
 - [ENT-06](<ENT-06.md>) fecha o parecer do produto completo.
+
+Os códigos R01 a R16 dos prompts remetem às seções do estudo. E1 a E4 remetem aos
+[protocolos do plano](<../../../ROADMAP.md#protocolos-de-decisão>). Ao mudar uma
+dependência ou título, sincronize também o [índice compacto](<../deep-research.md#anexo-de-trabalho--dependências-da-versão-em-revisão>).
+O relatório e o ZIP preservam a revisão original da pesquisa. Uma prioridade P0 a P3
+da matriz de pesquisa indica a ordem de revisão do plano.
 
 A solicitação do roteiro não autoriza implementar o DAG. Leia o [contrato de execução](<../../../ROADMAP.md#contrato-de-execução>),
 inclusive o procedimento para dependência bloqueada. Parecer inconclusivo não equivale a domínio validado.

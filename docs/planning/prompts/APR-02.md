@@ -13,11 +13,13 @@ Montar uma referência matemática para transições agregadas. Aprender com vil
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Leia docs/planning/research-findings.md e as seções R13 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Compare persistência, taxas por grupo e distribuições condicionais simples. Respeite população exposta, capacidade, saldos, dependência entre eventos e transições impossíveis. Defina incerteza fora do suporte.
+
+Procure duas cidades que o resumo confunde. Na linha de ensino de R13 compare 1100 com 1010, tempo até adoção e classes por reflexão. Estime transições conjuntas admissíveis.
 
 Esta frente não autoriza um novo provedor, nova dependência estrutural ou treino dentro de campanha.
 

@@ -13,11 +13,13 @@ Criar e acompanhar uma vila no navegador. Operar uma vila sem chave, inspecionar
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R16 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Ofereça configuração manual, semente, avanço por data, pausa, cancelamento e retomada. Exponha progresso, última data confirmada e problemas de validação. A execução longa deve permitir interação.
+
+Exiba o último instante confirmado durante processamento e recuperação. Pausar a atualização visual deve preservar o tempo simulado e permitir navegação por teclado.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 

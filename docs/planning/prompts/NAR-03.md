@@ -13,11 +13,13 @@ Reutilizar interpretações compatíveis. Contar o mesmo mundo de perspectivas d
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Identifique ramo, versão da projeção, conjunto de fatos, período, perspectiva, pergunta, modelo e revisão. Preserve resultados antigos separadamente. Evite chamadas repetidas para o mesmo pedido.
+
+Inclua campanha, ramo, intervalo, corte de conhecimento, revisão, digest da projeção, origem, autorização, perspectiva, idioma e versões de interpretação na chave. Reautorize no acesso. Uma resposta indisponível mantém a ficha local.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Segunda leitura idêntica.
 - Mesmos fatos sob testemunha diferente.
 - Mudança de pergunta no mesmo ano.
+- Alterar um campo por vez e reaproveitar a interpretação do arquivista para uma testemunha ou para o ano anterior.
 
 ## Critérios de aceite
 
 - [ ] Acerto compatível não chama a porta nem duplica custo.
 - [ ] Trocar qualquer fronteira relevante evita reaproveitamento indevido.
+- [ ] Zero acertos indevidos nos controles negativos e nenhum campo privado exposto. A chave idêntica autorizada reutiliza a interpretação.
 
 ## Bloqueios e retomada
 

@@ -13,11 +13,13 @@ Imaginar futuros com conhecimento incompleto. Seguir um raciocínio falível at�
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{decision,turns,acts,character}/, docs/architecture/simulation-model.md §§8–13. Leia docs/planning/research-findings.md e as seções R07, R08 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Simule encadeamentos curtos de ações possíveis e respostas esperadas. Limite alternativas, profundidade e custo por importância e condição da pessoa. Inclua espera como opção explícita.
+
+Compare projeções feitas com o mesmo conhecimento em dois mundos que só diferem por um segredo alheio. Só uma pista recebida justifica a divergência de avaliação.
 
 Não atribua a um personagem acesso às pontuações internas ou aos planos não observados de outra pessoa.
 

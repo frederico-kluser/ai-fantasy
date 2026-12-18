@@ -13,11 +13,13 @@ Contratar pessoas e remunerar trabalho. Fechar as contas de uma economia em que 
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Crie oferta de trabalho, jornada, salário combinado, atividade executada, falta e saída. Separe conta da oficina e orçamento familiar. Registre remuneração devida quando faltar caixa.
+
+Separe contrato, horas feitas, remuneração devida e recebimento. Um turno reservado e interrompido não gera automaticamente um lote completo.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 

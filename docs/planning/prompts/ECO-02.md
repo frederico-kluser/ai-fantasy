@@ -13,11 +13,13 @@ Converter trabalho e recursos em produção. Fechar as contas de uma economia em
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, packages/engine/src/{domain,acts,decision}/, docs/architecture/presets.md. Leia docs/planning/research-findings.md e as seções R10 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Declare receitas, capacidade, sazonalidade, rendimentos, desperdício e fontes naturais. Reserve e consuma insumos conforme cada operação. Registre produto, perda e tempo empregado.
+
+Calcule lotes completos pelo menor limite entre insumo reservado, minutos realizados e capacidade. Deixe sobras e perdas explícitas por unidade.
 
 A população e as instituições só entram pelas regras já disponíveis. Não fixe por roteiro quem deve enriquecer.
 

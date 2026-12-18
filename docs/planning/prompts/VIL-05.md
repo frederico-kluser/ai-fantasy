@@ -13,11 +13,13 @@ Validar cinquenta anos nos dois tamanhos de vila. Operar uma vila sem chave, ins
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/overview.md, docs/engineering/evaluation.md, docs/engineering/village-performance.md, apps/web/src/. Leia docs/planning/research-findings.md e as seções R04, R05, R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Aplique o protocolo congelado a cenários iniciais de 100 e 300 habitantes. Compare continuidade, pontos de restauração, diagnóstico e o custo da primeira e última década. Identifique saídas naturais e cortes técnicos.
+
+Cruze 100 e 300 iniciais com gravação, retomada, diagnóstico frequente, ausência do leitor e falha de um leitor falso. Separe mudanças demográficas espontâneas de cortes de capacidade. O adaptador de NAR-07 entra somente na revalidação posterior.
 
 Mantenha esta entrega independente de escala planetária, treino de redes e apresentação por modelos.
 
@@ -32,11 +34,13 @@ Fixe as entradas, o controle e a métrica antes da coleta. Preserve sementes e v
 - Retomar nos anos 10 e 49.
 - Campanha sem narrativa.
 - Expansão além da população inicial.
+- Abrir o inspetor no fim de uma década, desligá-lo e comparar a agenda do primeiro ano seguinte.
 
 ## Critérios de aceite
 
 - [ ] As execuções de referência chegam ao ano 50 com balanços fechados e hashes reproduzidos.
 - [ ] Recursos cabem nas metas publicadas e restrições demográficas são relatadas.
+- [ ] Ambos os tamanhos completam 50 anos no orçamento congelado, com zero divergência entre condições de leitura e todas as interrupções incluídas no relatório.
 
 ## Bloqueios e retomada
 

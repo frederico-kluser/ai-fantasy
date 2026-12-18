@@ -13,11 +13,13 @@ Gerar crônicas e biografias com procedência. Contar o mesmo mundo de perspecti
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/ai-integration.md, packages/ai/src/{ports.ts,staging/}, apps/server/src/config.ts. Leia docs/planning/research-findings.md e as seções R15 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Selecione episódios por época, personagem e vínculos causais. Resuma trechos longos em ordem. Mantenha versões incompatíveis atribuídas, intervenções do observador identificadas e períodos desconhecidos visíveis.
+
+Permita ao leitor alternar biografia escrita depois e reencenação da época. Datas de corte e fontes precisam sobreviver à troca de narrador.
 
 Não altere comportamento, relógio ou memória de um NPC para corrigir uma narração.
 

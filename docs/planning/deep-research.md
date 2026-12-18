@@ -1,6 +1,6 @@
 # Deep Research — fundamentos do Hermeneutic Core
 
-Copie a partir de “Missão” até o fim. Para pesquisa com acesso ao projeto, anexe o [ROADMAP](<../../ROADMAP.md>) e o [caderno de decisões](<village-vision.md>). A análise também deve funcionar apenas com o contexto abaixo. O relatório será usado em [PES-01](<prompts/PES-01.md>) para revisar tarefas, hipóteses, testes e dependências.
+Copie a partir de “Missão” até o fim. Para pesquisa com acesso ao projeto, anexe o [ROADMAP](<../../ROADMAP.md>) e o [caderno de decisões](<village-vision.md>). A análise também deve funcionar apenas com o contexto abaixo. A [primeira pesquisa entregue](<../studies/AI-Fantasy-Pesquisa.md>) já foi [incorporada ao plano](<research-findings.md>). Este pedido e o índice compacto foram atualizados para consultas posteriores. A auditoria de fontes prevista em [PES-01](<prompts/PES-01.md>) continua pendente.
 
 ## Missão
 
@@ -100,7 +100,9 @@ Use como pontos de partida [Grimm e colaboradores sobre modelagem por padrões](
 
 Estude acoplamento micro–macro, modelos baseados em coortes, aproximações por momentos, cadeias condicionais, regressões, modelos hierárquicos, árvores e MLP. Quais variáveis mínimas conservam os efeitos de vínculos e história? Demonstre um caso em que duas cidades com o mesmo resumo evoluam de forma diferente. Como detectar insuficiência do resumo e quando aumentar a granularidade? Quantifique erros de uma janela e de várias janelas encadeadas. Recomende política explícita para entradas fora da distribuição, quantização, custo, retorno a uma referência simples, versionamento por campanha e estabilidade numérica. Separe treinamento inicial, nova coleta, validação e promoção.
 
-### R14 · Reconstrução de um passado inteiro — RET-01 a RET-07 e REG-02 a REG-04
+### R14 · Reconstrução de um passado inteiro — RET-00 a RET-07 e REG-02 a REG-04
+
+A primeira revisão separou a prova em domínio finito de RET-00 do teste cego de RET-07. Procure contraexemplos ao certificado de viabilidade conjunta de REG-03. Compare o custo de guardar uma trajetória compatível com o de preservar apenas condições suficientes para reconstruí-la. Explique quando a distribuição condicionada deixa de poder ser amostrada corretamente, ainda que exista uma trajetória válida.
 
 Trate este como o maior risco de viabilidade. Defina o problema inverso com estado inicial, parâmetros, totais intermediários, restrições duras, fatos de fronteira e evidência parcial. Compare reconstrução por amostragem condicionada, pontes de processos estocásticos, filtros e suavização de partículas, programação por restrições, fluxos com capacidades, inferência sequencial e métodos híbridos. Avalie viabilidade, diversidade dos passados e custo. Inclua o risco de amostrar um histórico matematicamente possível mas socialmente implausível.
 
@@ -131,7 +133,7 @@ Se houver limite de pesquisa, priorize R04, R06, R10 e R14 em paralelo com R01 e
 
 ## Anexo de trabalho — dependências da versão em revisão
 
-Esta fotografia compacta permite pesquisar sem receber os 124 prompts completos. A coluna central resume o trabalho. A última coluna contém apenas pré-requisitos diretos. As frentes podem se sobrepor no tempo. Quando o ROADMAP integral estiver disponível e divergir deste retrato, identifique a revisão e use a tabela de estado da versão mais recente.
+Esta fotografia compacta permite pesquisar sem receber os 125 prompts completos. A coluna central resume o trabalho. A última coluna contém apenas pré-requisitos diretos. As frentes podem se sobrepor no tempo. Quando o ROADMAP integral estiver disponível e divergir deste retrato, identifique a revisão e use a tabela de estado da versão mais recente.
 
 | ID | Entrega a investigar | Dependências |
 | --- | --- | --- |
@@ -220,7 +222,7 @@ Esta fotografia compacta permite pesquisar sem receber os 124 prompts completos.
 | HIS-03 | Construir réplicas e controles históricos | HIS-02, VIL-04 |
 | HIS-04 | Calibrar parâmetros e medir sensibilidade | HIS-03, VIL-06 |
 | HIS-05 | Validar plausibilidade fora da calibração | HIS-04 |
-| APR-01 | Extrair pares entre estado inicial e resultado municipal | VIL-07, HIS-05 |
+| APR-01 | Extrair pares entre estado inicial e resultado municipal | VIL-07, HIS-05, RET-00 |
 | APR-02 | Montar uma referência matemática para transições agregadas | APR-01 |
 | APR-03 | Comparar regras, tabelas e modelos aprendidos | APR-02, PES-01 |
 | APR-04 | Congelar e carregar uma política de transição | APR-03 |
@@ -231,6 +233,7 @@ Esta fotografia compacta permite pesquisar sem receber os 124 prompts completos.
 | REG-04 | Conciliar comércio, migração e notícias entre cidades | REG-03, ECO-08 |
 | REG-05 | Delegar decisões a instituições regionais | REG-04, POD-03 |
 | REG-06 | Comparar a região com municípios totalmente simulados | REG-05 |
+| RET-00 | Verificar a existência e a distribuição dos passados em domínios pequenos | PES-01, BASE-03 |
 | RET-01 | Classificar fatos fixos e variáveis do intervalo | REG-04 |
 | RET-02 | Atribuir eventos de vida à população elegível | RET-01, VID-07 |
 | RET-03 | Reconstruir empregos, moradias e circulação de bens | RET-02, ECO-08 |

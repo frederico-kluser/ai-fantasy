@@ -13,11 +13,13 @@ Definir o protocolo de medição antes de otimizar. Distinguir o simulador que j
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/decisions.md, docs/architecture/adr/0033-village-and-world.md, docs/evaluation/2026-12-17-composed-social-cohorts.md. Leia docs/planning/research-findings.md e as seções R04, R05, R12 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
-Defina máquina de referência, aquecimento, repetições, perfis de densidade e horizontes. Separe tempo do motor, diagnóstico, persistência e apresentação. Meça limites por campanha em vez de extrapolar os 16 ms da cena.
+Defina máquina de referência, aquecimento, repetições, perfis de densidade e horizontes. Separe tempo do motor, diagnóstico, persistência e apresentação. Planeje como medir limites por campanha em vez de extrapolar os 16 ms da cena.
+
+Especifique como registrar E1 a E4 antes das amostras de confirmação. Defina a unidade independente, controles, efeitos mínimos, perfis de máquina, aleatorização, custos de busca, picos, classes de falha e proteção das amostras. VIL-03 medirá o piloto. As hipóteses de R16 servem ao dimensionamento inicial.
 
 Preserve o escopo das campanhas publicadas e limite a mudança ao contrato e aos controles da referência.
 
@@ -32,11 +34,13 @@ Revise os casos no documento e aponte a seção que resolve cada um.
 - Vila ociosa e dia de feira.
 - Reabertura após dez anos.
 - Execução interrompida por memória.
+- Remover da planilha uma volta que excedeu o prazo e recalcular o p95 só entre sucessos.
 
 ## Critérios de aceite
 
 - [ ] Ficha distingue média, p95, pico de memória, bytes por ano e tempo de retomada.
 - [ ] Define como congelar os limites com o piloto antes do ensaio final.
+- [ ] O relatório reconcilia todas as tentativas, mostra censura e taxa de conclusão. Datas de congelamento e revisão precedem o acesso a cada reserva.
 
 ## Bloqueios e retomada
 

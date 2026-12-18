@@ -3,7 +3,7 @@
 Execute apenas APR-01 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
 
 - **Etapa** — P11 · Aprendizado entre escalas
-- **Dependências diretas** — VIL-07, HIS-05
+- **Dependências diretas** — VIL-07, HIS-05, RET-00
 - **Branch** — `feat/apr-01-derive-multiscale-learning-examples`
 - **Título do PR** — `feat(eval): derive multiscale learning examples`
 
@@ -13,11 +13,13 @@ Extrair pares entre estado inicial e resultado municipal. Aprender com vilas obs
 
 ## Leia antes
 
-Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/planning/deep-research.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Consulte os contratos e as evidências das dependências.
+Use CoALA com o ID e confira as fontes. Leia AGENTS.md, docs/planning/prompts/README.md, docs/product.md, o contrato de execução do ROADMAP.md, docs/architecture/adr/0033-village-and-world.md, docs/engineering/historical-validation.md, docs/architecture/adr/0019-licenses-in-the-typescript-project.md. Leia docs/planning/research-findings.md e as seções R13, R14 de docs/studies/AI-Fantasy-Pesquisa.md. Consulte os contratos e as evidências das dependências.
 
 ## Escopo
 
 Defina janelas, episódios completos e resumos com estoques, fluxos, redes, choques e direitos. Diferencie histórico direto e reconstruído. Separe famílias de sementes, incluindo ramificações e derivados.
+
+Use os contratos de âncora e os exemplos negativos de RET-00 ao definir o que cada janela retém. Preserve origens, obrigações, identidades expostas e distribuição conjunta de recursos e vínculos. Treine transições somente sobre histórias diretas independentes. Separe retornos para diagnóstico.
 
 Esta frente não autoriza um novo provedor, nova dependência estrutural ou treino dentro de campanha.
 
@@ -32,11 +34,13 @@ Escreva primeiro o teste que falha para o comportamento principal e as invariant
 - Duas cópias do mesmo ramo.
 - Fim de período incompleto.
 - História reconstruída marcada como direta.
+- Misturar um ramo reconstruído ao treino direto, perder um prazo de fronteira ou colocar irmãos de ramo em treino e reserva.
 
 ## Critérios de aceite
 
 - [ ] Cada exemplo aponta à execução que o originou.
 - [ ] Nenhum derivado da reserva aparece em treino e os históricos reconstruídos são identificáveis.
+- [ ] A origem de cada janela é demonstrável. Nenhum derivado cruza partições. Cada restrição ligada à janela é recuperável.
 
 ## Bloqueios e retomada
 
