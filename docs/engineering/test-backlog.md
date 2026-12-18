@@ -232,3 +232,22 @@ _(a preencher pela tarefa)_
 
 - Revisar a ordem de datas de uma futura reserva de VIL-03 e o hash do plano antes da abertura.
 - Conferir que o relatório do piloto inclui censura, falhas e cobertura e não usa p95 só entre sucessos.
+
+## HIS-02 — Harmonizar observações sem misturar sociedades
+
+### Automatizar depois
+
+- **A** given a raw observation whose unit differs from its variable mask when applying the mask then it is refused with `UNIT_MISMATCH` — `applyObservationMask` (`scripts/eval/history-convert.ts`)
+- **A** given an observation outside the period list of its mask when applying the mask then it is refused with `PERIOD_OUTSIDE_MASK` — `applyObservationMask`
+- **A** given an absence type not allowed by its source mask when applying the mask then it is refused with `ABSENCE_NOT_ALLOWED` — `applyObservationMask`
+- **A** given a group with a source from another scale block when validating the manifest then it is refused — `validateHarmonizationManifest` (`scripts/eval/history-validate.ts`)
+- **A** given a derivative listed outside its group's variables when validating the manifest then it is refused — `validateHarmonizationManifest`
+- **B** given two names of the same region pointing to different canonicals when validating the manifest then it is refused — `validateHarmonizationManifest`
+- **B** given a money conversion without a documented deflator when converting then it is refused with `NO_DEFLATOR` — `convertMoney` (`scripts/eval/history-convert.ts`)
+- **C** given an example observation not marked synthetic when validating the manifest then it is refused — `validateHarmonizationManifest`
+- **C** given the open age band above 79 when harmonizing then it maps to `80+` and keeps the original band — `canonicalAgeBand`
+
+### Verificar à mão
+
+- Reabrir termos e versões de Pop-72, IBGE, RAIS, IPUMS, HMD, UCDP e Seshat no ponto de uso antes de baixar qualquer agregado real.
+- Conferir que o manifesto e os exemplos de `eval/history` não contêm microdados, valores reais ou deflator inventado apresentado como histórico.
