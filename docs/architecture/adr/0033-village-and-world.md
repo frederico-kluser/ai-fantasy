@@ -5,10 +5,12 @@
   tarefas do roteiro. O protocolo de medição e orçamento está em
   [village-performance.md](<../../engineering/village-performance.md>) (BASE-03, 2026-12-18); as
   hipóteses e os controles históricos, em
-  [validação histórica](<../../engineering/historical-validation.md>) (BASE-04, 2026-12-18).
+  [validação histórica](<../../engineering/historical-validation.md>) (BASE-04, 2026-12-18); o
+  catálogo de fontes, licenças e lacunas, em [fontes históricas](<../../engineering/historical-sources.md>)
+  (HIS-01, 2026-12-18).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, ADRs 0013 a 0017, 0019, 0022 e 0028
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, HIS-01, ADRs 0013 a 0017, 0019, 0022 e 0028
 
 ## Contexto
 
@@ -56,6 +58,7 @@ O calendário, a API pública, os esquemas e os perfis recebem especificações 
 - Transferências, sucessão, alternância de foco e migração mantêm identidades, direitos, balanços e fatos consolidados.
 - Os experimentos separam plausibilidade, custo, integridade, naturalidade e casos sem evidência suficiente. O [ROADMAP](<../../../ROADMAP.md#marcos>) explicita os marcos.
 - As hipóteses históricas e os controles de comparação estão em [validação histórica](<../../engineering/historical-validation.md>) (BASE-04, 2026-12-18); a comparação mede plausibilidade e não prova a regra.
+- As fontes históricas, suas licenças e seus limites estão em [fontes históricas](<../../engineering/historical-sources.md>) (HIS-01, 2026-12-18); nenhuma fonte vira regra ou parâmetro sem proposta separada de calibração.
 
 ## Reversão
 

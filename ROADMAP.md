@@ -763,8 +763,8 @@ Distinguir explicações plausíveis de resultados ajustados ao próprio conjunt
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
 | [PES-01](<docs/planning/prompts/PES-01.md>) | [Revisar a pesquisa e mapear mudanças no plano](#pes-01) | — | ✅ [Auditoria de fontes e revisão da matriz](<docs/planning/research-audit-2026-12-18.md>) no PR #90 |
-| [HIS-01](<docs/planning/prompts/HIS-01.md>) | [Catalogar referências históricas utilizáveis](#his-01) | [BASE-04](#base-04) | Disponível |
-| [HIS-02](<docs/planning/prompts/HIS-02.md>) | [Harmonizar observações sem misturar sociedades](#his-02) | [HIS-01](#his-01) | Aguarda |
+| [HIS-01](<docs/planning/prompts/HIS-01.md>) | [Catalogar referências históricas utilizáveis](#his-01) | [BASE-04](#base-04) | ✅ [Fontes históricas, licenças e lacunas](<docs/engineering/historical-sources.md>) no PR #94 |
+| [HIS-02](<docs/planning/prompts/HIS-02.md>) | [Harmonizar observações sem misturar sociedades](#his-02) | [HIS-01](#his-01) | Disponível |
 | [HIS-03](<docs/planning/prompts/HIS-03.md>) | [Construir réplicas e controles históricos](#his-03) | [HIS-02](#his-02), [VIL-04](#vil-04) | Aguarda |
 | [HIS-04](<docs/planning/prompts/HIS-04.md>) | [Calibrar parâmetros e medir sensibilidade](#his-04) | [HIS-03](#his-03), [VIL-06](#vil-06) | Aguarda |
 | [HIS-05](<docs/planning/prompts/HIS-05.md>) | [Validar plausibilidade fora da calibração](#his-05) | [HIS-04](#his-04) | Aguarda |
