@@ -228,3 +228,20 @@ máximo de US$ 0,005950 por fatia. As 22 fatias calibradas foram reabertas no pa
 campanhas anteriores foram arquivadas com verificação de conteúdo para abrir a nova rodada
 em **Sessões**. A avaliação mantém a rubrica do maintainer e o teste cego pendentes.
 [Relatório da repetição](<../evaluation/2026-12-17.md#repetição-com-gemini-decision-2-e-deepseek-flash-1214>)
+
+## 10. Rodada de simulação social assistida em 2026-12-17
+
+O [ROADMAP](<../../ROADMAP.md>) registra as 25 tarefas da rodada, os prompts
+completos e os critérios de aceite. Foram integradas regras de memória por
+perspectiva, reparação, atenção e audição, participação, urgência, vínculos
+e mediação de testemunhas. O ciclo dos NPCs e o replay seguem determinísticos.
+Os oito cenários foram comparados em 400 pares por versão, com zero
+inferências no motor e todos os replays íntegros.
+[Parecer do motor](<../evaluation/2026-12-17-social-engine-evidence.md>).
+
+Os experimentos com inferência usaram somente o Gemini Decision 2 pela
+Decisions API v1. Foram confirmadas 162 consultas por US$ 0,0078244.
+O estudo da reserva conservou todos os pedidos, com suporte insuficiente
+para dispensa por família. A anotação humana continua pendente. A média
+do passo com oito NPCs permaneceu abaixo do gatilho de PERF-01.
+[Política de avaliação e reversão](<../evaluation/2026-12-17-social-decision-policy.md>).

@@ -59,5 +59,7 @@ cima em milionésimos de dólar e somou US$ 0,005462. O valor de uso do provedor
 é US$ 0,0054112. O workflow bloqueia repetição automática de lotes pagos.
 O ambiente da coleta permite apenas a ramificação principal após a execução do PR.
 
-A reserva final de 25 casos permanece intacta. O motor usa as regras determinísticas
-para simular. Estas respostas são material de avaliação para MAT-02.
+A reserva final de 25 casos permaneceu intacta nesta etapa. Seu uso posterior
+está na [avaliação de MAT-03](<2026-12-17-held-out-routing.md>). O motor usa as
+regras determinísticas para simular. Estas respostas são material de
+desenvolvimento e calibração para MAT-02.

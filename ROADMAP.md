@@ -4,7 +4,7 @@
 >
 > **Primeira entrega desejada** — acompanhar três NPCs diante de um segredo e explicar, para cada um, o que percebeu, por que agiu ou se calou e o que mudou no reencontro. A cena pode terminar sem revelação.
 >
-> **Situação operacional** — contrato, oito pares autônomos e rastros passivos já integrados. A ordem e o estado de cada tarefa estão na seção 4. As verificações de código e as simulações usam o CI e o executor remotos.
+> **Rodada concluída** — as 25 tarefas foram integradas. O motor foi avaliado em oito famílias autônomas, com zero inferências nas coortes. A política candidata conservou todas as consultas da reserva. As verificações de código, simulações e coletas usaram o GitHub Actions.
 
 [Escolher a próxima tarefa](#4-dag-e-estado-das-tarefas) · [Distribuir os cenários](#5-paralelismo-e-amostragem) · [Ver as contas](#7-cálculo-e-dispensa-de-consultas) · [Copiar um prompt](#9-prompts-completos) · [Conferir as 61 alternativas](#anexo-a-rastreabilidade-do-caderno) · [Consultar a configuração](#anexo-b-prompt-builder) · [Histórico](#anexo-c-entregas-anteriores)
 
@@ -169,7 +169,7 @@ A tabela liga cada tarefa ao seu arquivo de prompt. O título leva ao prompt com
 | [OBS-03](<docs/planning/prompts/OBS-03.md>) | [Comparar versões e procurar regressões em cenas longas](#obs-03) | Síntese | LIM-01, VIN-02 | Concluída · [coortes, replay e perfil](<docs/evaluation/2026-12-17-composed-social-cohorts.md>) · [PR #82](<https://github.com/frederico-kluser/ai-fantasy/pull/82>) |
 | [REL-01](<docs/planning/prompts/REL-01.md>) | [Emitir o parecer independente do motor](#rel-01) | Síntese | OBS-03 | Concluída · [parecer do motor](<docs/evaluation/2026-12-17-social-engine-evidence.md>) |
 | [MAT-03](<docs/planning/prompts/MAT-03.md>) | [Verificar a dispensa de consultas em dados inéditos](#mat-03) | Decisão | MAT-02, OBS-03 | Concluída · [reserva avaliada, sem dispensa](<docs/evaluation/2026-12-17-held-out-routing.md>) · [PR #84](<https://github.com/frederico-kluser/ai-fantasy/pull/84>) |
-| [REL-02](<docs/planning/prompts/REL-02.md>) | [Consolidar a política de uso do Decision 2](#rel-02) | Síntese | REL-01, MAT-03 | Planejada |
+| [REL-02](<docs/planning/prompts/REL-02.md>) | [Consolidar a política de uso do Decision 2](#rel-02) | Síntese | REL-01, MAT-03 | Concluída · [política, custo e reversão](<docs/evaluation/2026-12-17-social-decision-policy.md>) |
 
 ## 5. Paralelismo e amostragem
 
@@ -2067,7 +2067,7 @@ Que evidências o motor deve guardar para explicar uma simulação?
 
 A configuração abaixo parte da estrutura pública de `decisions example --kind triagem --mode eval` da CLI consultada. Contém os textos completos das três perguntas tipadas e oito casos fictícios de revisão. São rótulos propostos para discussão, sem validação humana, sem execução e sem valor de reserva final. O número de exemplos serve para leitura. Use a amostra da seção 5 para avaliação. O orçamento futuro é externo a este exemplo e obrigatório na execução.
 
-Para a coleta validada com `--strict`, use o [desenvolvimento](<eval/social/decisions/development.json>), a [calibração](<eval/social/decisions/calibration.json>) ou a [reserva](<eval/social/decisions/holdout.json>) preparados pelo DEC-02. Esses lotes usam a revisão v2 das perguntas e o rótulo `outro` para indeterminação. A reserva fica fechada até MAT-03.
+Os lotes de [desenvolvimento](<eval/social/decisions/development.json>), [calibração](<eval/social/decisions/calibration.json>) e [reserva](<eval/social/decisions/holdout.json>) preparados pelo DEC-02 usaram `--strict`, a revisão v2 das perguntas e o rótulo `outro` para indeterminação. A reserva foi usada uma única vez e passou a integrar a [evidência histórica de MAT-03](<docs/evaluation/2026-12-17-held-out-routing.md>).
 
 A especificação do teste usa um observador já delimitado pela projeção da entrada. Campos privados, ID de classe esperada, nome da família de teste, variantes, sementes e gabarito ficam fora de `state`. O índice de tensão fica entre 0 e 8. Se um caso não tiver informação suficiente para avaliar uma pergunta, marque essa ausência no conjunto de avaliação e separe a pergunta aplicável. Uma negativa em `limite_explicito` significa apenas que o trecho não contém a expressão procurada.
 
@@ -2223,9 +2223,9 @@ A especificação do teste usa um observador já delimitado pela projeção da e
 }
 ```
 
-### B.2 Procedimento futuro no executor remoto autorizado
+### B.2 Procedimento no executor remoto autorizado
 
-Este bloco documenta a operação de DEC-03 e MAT-03. Não foi executado. O servidor intermediário é uma entrega planejada de DEC-01. O nome `/api/evaluation/decisions` abaixo é uma rota **proposta** para esse servidor. A saída exclusiva será [a Decisions API v1](<https://openrouter.ai/docs/guides/features/decisions>). A CLI recebe somente a credencial efêmera do serviço de avaliação quando necessária. A chave do provedor permanece no servidor. Assegure que a CLI e o serviço não revelem as credenciais nem tentem outros destinos.
+DEC-03 e MAT-03 usaram a ponte de DEC-01 em loopback na rota `/api/evaluation/decisions`, com saída exclusiva para [a Decisions API v1](<https://openrouter.ai/docs/guides/features/decisions>). A CLI recebeu a credencial efêmera. A chave do provedor permaneceu no servidor. O roteiro abaixo documenta a operação para um novo lote independente, com credencial e teto próprios. Os resultados consumidos ficam nos relatórios de [DEC-03](<docs/evaluation/2026-12-17-social-decisions.md>) e [MAT-03](<docs/evaluation/2026-12-17-held-out-routing.md>).
 
 1. Resolva a instalação com `where.sh` da skill no ambiente de execução. Defina `PB` como o arquivo da CLI indicado pelo utilitário. Confirme o build e a leitura da variável de rota. Não altere o repositório do Prompt Builder nesta tarefa.
 2. Registre o padrão da ferramenta, a substituição explícita por Decision 2 e a revisão permitida. Antes de qualquer gasto novo, confirme a escolha do modelo e o teto em dólares conforme o protocolo do Prompt Builder. Qualquer sugestão de outro modelo requer nova decisão de escopo. Não acrescente concorrentes sem esse pedido.
@@ -2259,7 +2259,7 @@ node "$PB" decisions report "$RUN_ID" --markdown "$RELATORIO"
 | Evidência | Perspectiva projetada, origem de cada pista, classe esperada independente, decisão bruta, probabilidades e confiança quando presentes. |
 | Transporte | Modelo solicitado e revisão resolvida, provedor quando informado, tentativas, latência, tokens, custo conhecido, estado de recusa e falha. |
 | Comparação | Classe da regra, rota prevista antes da chamada, saída híbrida, erro por classe, discordância, estabilidade e condição de retorno. |
-| Privacidade | Identificadores sintéticos e agregados no relatório. Entradas completas e registros de transporte ficam nos artefatos privados da rodada, fora do git. |
+| Privacidade | Histórias sintéticas, agregados no relatório e recibos reduzidos na referência versionada. A credencial fica no servidor de avaliação e fora dos artefatos. |
 
 ## Anexo C. Entregas anteriores
 
