@@ -1,0 +1,367 @@
+{
+  "case": "previous-version-0.2.0",
+  "reader": "previous-reader-0.2.0",
+  "tickSeconds": 5,
+  "receipt": {
+    "version": {
+      "formatVersion": 1,
+      "engineVersion": "0.2.0",
+      "presetsVersion": "0.1.0"
+    },
+    "seeds": {
+      "castSeed": 11,
+      "sceneSeed": 23
+    },
+    "steps": 12,
+    "finalTick": 14,
+    "typedCommands": [
+      {
+        "step": 1,
+        "input": null,
+        "tick": 0
+      },
+      {
+        "step": 2,
+        "input": null,
+        "tick": 0
+      },
+      {
+        "step": 3,
+        "input": {
+          "kind": "TAKE_TURN",
+          "characterId": 0
+        },
+        "tick": 0
+      },
+      {
+        "step": 4,
+        "input": {
+          "kind": "PLAYER_ACT",
+          "act": {
+            "act": "GREET",
+            "tone": "WARM",
+            "targets": "GROUP",
+            "topic": {
+              "type": "SMALL_TALK"
+            },
+            "intensity": 5000,
+            "volume": "NORMAL",
+            "isFalse": false
+          }
+        },
+        "tick": 1
+      },
+      {
+        "step": 5,
+        "input": null,
+        "tick": 4
+      },
+      {
+        "step": 6,
+        "input": {
+          "kind": "FORCE_DRAW",
+          "selector": {
+            "kind": "PURPOSE",
+            "purpose": "TONE_MISREAD",
+            "target": 1
+          },
+          "outcome": 1
+        },
+        "tick": 4
+      },
+      {
+        "step": 7,
+        "input": null,
+        "tick": 4
+      },
+      {
+        "step": 8,
+        "input": {
+          "kind": "SET_CONTROL",
+          "characterId": 0,
+          "mode": "AUTO"
+        },
+        "tick": 6
+      },
+      {
+        "step": 9,
+        "input": null,
+        "tick": 7
+      },
+      {
+        "step": 10,
+        "input": {
+          "kind": "SET_DRAW_MODE",
+          "mode": "MOST_LIKELY"
+        },
+        "tick": 10
+      },
+      {
+        "step": 11,
+        "input": null,
+        "tick": 11
+      },
+      {
+        "step": 12,
+        "input": null,
+        "tick": 14
+      }
+    ],
+    "streams": {
+      "initial": {
+        "generation": [1062499620, 3901326026, 2360047262, 2736011795],
+        "setup": [1310662667, 1717671524, 2545322298, 3236505315],
+        "turn": [1915539314, 716414144, 2198559964, 1071685299],
+        "choice": [2179849962, 2331446357, 2326172409, 2014601470],
+        "signal": [2820495808, 4281767529, 441416881, 2276409644],
+        "perception": [572504998, 2992320847, 1546322122, 3024193035],
+        "resolution": [3598644093, 4202932114, 3202109017, 1140345232],
+        "leave": [648055261, 2739021775, 3824958360, 196888129]
+      },
+      "final": {
+        "generation": [1867417407, 1548794015, 1786151728, 2736011949],
+        "setup": [1416690342, 1402765484, 2040320823, 3236505336],
+        "turn": [3167910997, 529790861, 3606530138, 1071685306],
+        "choice": [1114560111, 2295317414, 2223348531, 2014601476],
+        "signal": [4282977570, 3972751929, 3307633476, 2276409645],
+        "perception": [2315550465, 3431862911, 2806625743, 3024193054],
+        "resolution": [3051626049, 3788030312, 4191287115, 1140345234],
+        "leave": [648055261, 2739021775, 3824958360, 196888129]
+      }
+    },
+    "receipts": {
+      "headerHash": "836f62c8fcdceca4",
+      "worldHash": "c27029f823aac086",
+      "stepHashes": [
+        "fe46d707b21e5a02",
+        "fe46d707b21e5a02",
+        "fe46d707b21e5a02",
+        "8b5d5216f60ffc5a",
+        "0f23964a0cb9a606",
+        "4d64ef5de82bd64a",
+        "4d64ef5de82bd64a",
+        "3c7cb863bd8b753c",
+        "678eb3682037e015",
+        "c73acb300adbba99",
+        "8825ae7fcac86ad3",
+        "52ee948446a61e75"
+      ],
+      "finalHash": "52ee948446a61e75",
+      "privateCopies": [
+        {
+          "id": 0,
+          "memories": [
+            {
+              "fact": 0,
+              "perspective": "DIRECT",
+              "fidelity": 8000,
+              "peakFidelity": 8000,
+              "importance": 10000,
+              "falseOffenders": null
+            },
+            {
+              "fact": 1,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3000,
+              "falseOffenders": null
+            },
+            {
+              "fact": 2,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3000,
+              "falseOffenders": null
+            },
+            {
+              "fact": 3,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3000,
+              "falseOffenders": null
+            },
+            {
+              "fact": 4,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3469,
+              "falseOffenders": null
+            },
+            {
+              "fact": 5,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3248,
+              "falseOffenders": null
+            },
+            {
+              "fact": 6,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 10000,
+              "falseOffenders": null
+            },
+            {
+              "fact": 7,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3258,
+              "falseOffenders": null
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "memories": [
+            {
+              "fact": 0,
+              "perspective": "DIRECT",
+              "fidelity": 8000,
+              "peakFidelity": 8000,
+              "importance": 3000,
+              "falseOffenders": null
+            },
+            {
+              "fact": 1,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 4920,
+              "falseOffenders": null
+            },
+            {
+              "fact": 2,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3000,
+              "falseOffenders": null
+            },
+            {
+              "fact": 3,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 4019,
+              "falseOffenders": null
+            },
+            {
+              "fact": 4,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3000,
+              "falseOffenders": null
+            },
+            {
+              "fact": 5,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 4485,
+              "falseOffenders": null
+            },
+            {
+              "fact": 6,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 3000,
+              "falseOffenders": null
+            },
+            {
+              "fact": 7,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 4543,
+              "falseOffenders": null
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "memories": [
+            {
+              "fact": 1,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 4920,
+              "falseOffenders": null
+            },
+            {
+              "fact": 2,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 0,
+              "falseOffenders": null
+            },
+            {
+              "fact": 3,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 0,
+              "falseOffenders": null
+            },
+            {
+              "fact": 4,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 233,
+              "falseOffenders": null
+            },
+            {
+              "fact": 5,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 927,
+              "falseOffenders": null
+            },
+            {
+              "fact": 6,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 197,
+              "falseOffenders": null
+            },
+            {
+              "fact": 7,
+              "perspective": "DIRECT",
+              "fidelity": 10000,
+              "peakFidelity": 10000,
+              "importance": 964,
+              "falseOffenders": null
+            }
+          ]
+        }
+      ],
+      "commitments": [
+        {
+          "id": 0,
+          "commitments": []
+        },
+        {
+          "id": 1,
+          "commitments": []
+        },
+        {
+          "id": 2,
+          "commitments": []
+        }
+      ]
+    }
+  }
+}

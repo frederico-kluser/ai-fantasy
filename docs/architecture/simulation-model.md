@@ -1219,6 +1219,11 @@ conhecidos pelo personagem.
 - **Ramificar (fork):** ramificar no passo `k` (0 é logo depois da criação) é o replay do registro
   até `k`, com as linhas até ali (chamadas de IA incluídas), seguido das entradas novas. Não há
   fotografia do estado; o registro original não muda.
+- **Referência congelada:** a versão `0.12.0` e a referência anterior `0.2.0` têm manifesto,
+  recibos, comandos tipados, cópias privadas e os oito fluxos congelados em
+  [`eval/legacy/`](<../../eval/legacy/README.md>), com o roteiro de conferência em
+  [referência legada](<../engineering/legacy-reference.md>). Versão fora da referência é recusada
+  antes de qualquer escrita; a conferência não usa rede nem repete chamadas de IA.
 
 ## 16. O passo do motor (ordem de execução)
 
