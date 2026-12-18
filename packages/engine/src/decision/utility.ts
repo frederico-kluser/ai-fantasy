@@ -34,6 +34,7 @@ import { canonicalize } from "../session/canonical.ts";
 import { associationBias, bondBias, emotionBias, perceptionBias, traitBias } from "./biases.ts";
 import { intentionAdjustment } from "./intentions.ts";
 import { commitmentBias } from "./commitment-bias.ts";
+import { directedHistoryTerm } from "./directed-history.ts";
 import { mediationTerm } from "./mediation-evidence.ts";
 import { satisfaction, type SatisfactionContext } from "./satisfaction.ts";
 import { groupListeners, otherIds, presentOther, type DecisionScene } from "./scene.ts";
@@ -201,6 +202,7 @@ export function scoreCandidate(scene: DecisionScene, candidate: Candidate): numb
     terms.directedEmotion +
     terms.topicProgress +
     terms.commitment +
+    terms.directedHistory +
     terms.mediation
   );
 }
@@ -219,6 +221,7 @@ export type UtilityTerms = {
   readonly directedEmotion: number;
   readonly topicProgress: number;
   readonly commitment: number;
+  readonly directedHistory: number;
   readonly mediation: number;
 };
 
@@ -240,6 +243,7 @@ export function explainUtility(scene: DecisionScene, candidate: Candidate): Util
     directedEmotion: pressure.emotion,
     topicProgress: topicProgress(scene, label).adjustment,
     commitment: commitmentBias(scene, label),
+    directedHistory: directedHistoryTerm(scene.directedHistory ?? [], label),
     mediation: mediationTerm(scene.mediation ?? null, label),
   };
 }
