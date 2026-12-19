@@ -280,3 +280,23 @@ _(a preencher pela tarefa)_
 - Conferir que as massas, contagens e condicionais de `eval/reconstruction/oracle/` continuam iguais às publicadas em R14 e E3 antes de aceitar uma mudança de oráculo.
 - Revisar com quem implementar APR-01 o contrato de âncoras, classes, suporte e proveniência antes de montar o conjunto de treino.
 - Confirmar que os hashes de `manifest.json` correspondem aos JSON versionados e que nenhum artefato contém prosa histórica, segredo ou fração de intervalo.
+
+## TEM-01 — Criar identidade persistente e calendário civil
+
+### Automatizar depois
+
+- **B** given a date lookup naming an unknown calendar version when resolving then it is `UNKNOWN_CALENDAR_VERSION` — `instantOfDate` (`packages/engine/src/village/calendar.ts`)
+- **B** given a reform that suppresses the last days of a year when a birthday's nominal day falls there and no later day remains then `NEXT_VALID_DAY` returns the last existing day of the year with `suppressed` true — `birthdayInYear` (`packages/engine/src/village/events.ts`)
+- **B** given a month shorter than the nominal day in its year when observing a birthday then `NEXT_VALID_DAY` moves it to the first existing day after the nominal one — `birthdayInYear`
+- **B** given a birthday ledger with two residents and years when processing them in another order then the claims stay sorted by resident and year — `processBirthday` (`packages/engine/src/village/events.ts`)
+- **B** given a resident registration with a family but no ordinal, or an ordinal but no family, when registering then it is `INVALID_BIRTH_KEY` — `registerResident` (`packages/engine/src/village/ids.ts`)
+- **B** given a persisted registry with an invalid counter, epoch date, calendar version or collection when parsing then it is `INVALID_IDENTITY_REGISTRY` — `parseIdentityRegistry` (`packages/engine/src/village/schema.ts`)
+- **B** given a due date at the start of the contracting day when scheduling then it is accepted and not `BEFORE_CONTRACT` — `contractDeadline` (`packages/engine/src/village/events.ts`)
+- **C** given a counter at the last safe integer when allocating another identity then it is `IDENTITY_EXHAUSTED` — `allocateVillageFact` / `registerHousehold` (`packages/engine/src/village/ids.ts`)
+- **C** given two hand-built overlapping versions when resolving a date without a version then it is `AMBIGUOUS_DATE` — `instantOfDate` (`packages/engine/src/village/calendar.ts`)
+- **C** given two deadlines processed in reverse id order when reading the ledger then the ids stay sorted ascending — `processDeadline` (`packages/engine/src/village/events.ts`)
+
+### Verificar à mão
+
+- Conferir em revisão que uma regra de aniversário suprimido nova entra em versão nova do calendário e não altera a tabela de uma versão já registrada.
+- Conferir que nenhum nome, rótulo de idade ou outro dado de apresentação foi adicionado ao registro de identidades.

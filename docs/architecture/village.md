@@ -14,6 +14,9 @@
 > orçamento está em [village-performance](<../engineering/village-performance.md>) (BASE-03);
 > o oráculo finito de reconstrução, em
 > [reconstruction-oracle](<../engineering/reconstruction-oracle.md>) (RET-00).
+> A implementação do tempo civil e da identidade estável está em
+> [tempo civil e identidade estável](<../engineering/village-time.md>) e no
+> [ADR 0034](<adr/0034-village-civil-time-and-identities.md>) (TEM-01).
 
 ## 1. Escopo e vocabulário
 
@@ -151,6 +154,14 @@ de criação e ao ordinal local do filho (TEM-01). Nome, pronomes, descrição, 
 arquétipo de origem são apresentação, ficam fora do estado canônico e nenhuma regra os lê. Duas
 pessoas com o mesmo nome têm identidades distintas.
 
+**Chave estável.** Os ids de morador, domicílio, lugar e fato são inteiros seguros ≥ 0,
+sequenciais por tipo na ordem de criação e nunca reciclados. O fato de criação é a chave
+idempotente do registro; o morador guarda também o domicílio e o ordinal local do filho, único no
+domicílio e contado a partir de 1, além do instante absoluto de nascimento quando conhecido.
+Nome, rótulo de idade e demais apresentação ficam fora do estado; a idade cronológica é derivada
+pela regra civil do §3.4. A implementação está em
+[tempo civil e identidade estável](<../engineering/village-time.md>) (TEM-01).
+
 **Estado que persiste.** Cada morador guarda data de nascimento e idade derivada, corpo e saúde,
 traços e aptidões, vontades, laços dirigidos, bens e direitos, posse, uso e apego, compromissos
 com vigência no calendário, conhecimento privado com fonte e fidelidade, planos e estado de
@@ -197,6 +208,21 @@ aniversário. Uma reforma de calendário cria uma nova tabela com vigência e nu
 já registrados. Data inexistente ou ambígua exige erro ou indicação explícita de era e
 ocorrência. A idade é função da data de nascimento e da regra civil; aniversário suprimido tem
 regra declarada.
+
+**Regra civil declarada (TEM-01).** Cada tabela de calendário tem id, início de vigência no
+início de um dia, âncora civil, tamanhos de meses e a regra declarada para aniversário
+suprimido; as datas civis das versões são disjuntas e só avançam. A conversão de um instante usa
+a versão vigente nele; a de uma data exige uma única versão que a contenha. Data inexistente ou
+ambígua, versão desconhecida e estouro da representação são erros tipados. O aniversário usa o
+mês/dia do nascimento original no ano nominal e a idade muda no primeiro segundo do aniversário
+observado; no ano do nascimento não há aniversário. A regra `NEXT_VALID_DAY` escolhe o primeiro
+dia existente do ano a partir do nominal e, se não houver nenhum, o último dia existente do ano.
+Um contrato fixa a versão vigente na contratação, a data devida nessa tabela e o instante do
+vencimento; uma reforma posterior não o move. Cada aniversário é identificado por (morador, ano
+nominal) e cada vencimento pelo fato que o criou; a chave estável é processada uma única vez. Os
+detalhes e as evidências estão em
+[tempo civil e identidade estável](<../engineering/village-time.md>) e no
+[ADR 0034](<adr/0034-village-civil-time-and-identities.md>) (TEM-01).
 
 **Ordem no mesmo instante.** Eventos do mesmo instante são ordenados por chave estável
 (`tempo`, `onda`, `fase`, `id causal`, `revisão`). Cada fase lê uma visão congelada e recebe os

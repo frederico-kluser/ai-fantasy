@@ -13,6 +13,9 @@
   [reconstruction-oracle.md](<../../engineering/reconstruction-oracle.md>) (RET-00, 2026-12-18).
   O controle das portas de IA disponíveis, da prosa e do cache está em
   [independência da narração](<../../engineering/independence-control.md>) (BASE-05, 2026-12-18).
+  O tempo civil versionado e a identidade estável da vila estão no
+  [ADR 0034](<0034-village-civil-time-and-identities.md>) e em
+  [tempo civil e identidade estável](<../../engineering/village-time.md>) (TEM-01, 2026-12-19).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
 - **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022 e 0028

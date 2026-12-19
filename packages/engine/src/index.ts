@@ -21,3 +21,4 @@ export * from "./signals/index.ts";
 export * from "./decision/index.ts";
 export * from "./turns/index.ts";
 export * from "./scene/index.ts";
+export * from "./village/index.ts";
