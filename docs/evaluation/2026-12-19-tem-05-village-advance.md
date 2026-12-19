@@ -8,7 +8,8 @@ relógio real ou modelo.
 
 ## Resultado
 
-O PR entrega `advanceVillage`, `createVillageAdvanceState`, `createPassiveCounter` e
+O [PR #103](<https://github.com/frederico-kluser/ai-fantasy/pull/103>) entrega
+`advanceVillage`, `createVillageAdvanceState`, `createPassiveCounter` e
 `setOperatorPause`, além dos tipos de estado, contador, decisão, histórico, despertar,
 resultado e erro, exportados por `@ai-fantasy/engine`; o teste do ponto de entrada confere a
 lista completa da API pública. Os testes de `packages/engine/src/village/` passam (118
