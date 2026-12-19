@@ -113,9 +113,8 @@ da seção 5 mede o heap e a lista linear como alternativas e confirma a mesma o
 sobre uma entrada já retirada para o par `(instante, onda, fase)` não a desfaz: a entrada retirada
 completa a fase e o reagendamento, se houver, cria a revisão seguinte para a onda seguinte.
 Reagendar para o mesmo instante pela API externa preserva a onda; um novo instante começa na
-onda 0. O processamento de um evento já realizado não é lembrado pela agenda; um `eventId` não
-tem de ser reutilizado depois de processado pelo registro de identidade de TEM-01, não pela
-fila.
+onda 0. O processamento de um evento já realizado não é lembrado pela agenda; o registro de
+identidade de TEM-01 é quem impede reutilizar o `eventId` depois de processado, não a fila.
 
 ## 5. Comparação de estruturas
 
