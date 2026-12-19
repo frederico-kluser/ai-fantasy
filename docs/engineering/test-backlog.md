@@ -345,3 +345,32 @@ _(a preencher pela tarefa)_
 
 - Conferir em revisão que uma regra nova não usa o id de um evento já processado como novo evento e que a autoridade de identidade de TEM-01 registra o fato antes do processamento.
 - Revisar a tabela de comparação de estruturas e repetir `node scripts/eval/village-schedule.ts` antes de trocar a lista canônica por heap ou grade em VIL-03.
+
+## TEM-04 — Resolver disputas no mesmo instante
+
+### Automatizar depois
+
+- **B** given duplicate entries with the same id and content in one batch when resolving then they are deduplicated before any phase or draw and processed once — `classifyEntries` (`packages/engine/src/village/transaction-entries.ts`)
+- **B** given two different contents for an unseen operation id in one batch when resolving then both receive a `CONFLICT` receipt and neither applies an effect — `classifyEntries`
+- **B** given a stored conflict receipt when resubmitting the same conflicting content then the receipt is replayed without a new receipt, effect or draw — `classifyEntries`
+- **B** given a refused claim resubmitted with the same id and content then the refusal receipt is replayed and no draw is consumed — `classifyEntries` / `runClaims`
+- **B** given a request with deadline before the instant or right zero when collecting then it is refused with `DEADLINE_PASSED` or `NO_RIGHT` and no draw — `eligibilityConflict` (`packages/engine/src/village/transaction-arbitration.ts`)
+- **B** given a self transfer, unknown resource, invalid interval or quantity above capacity when collecting then it is refused without any effect — `eligibilityConflict`
+- **B** given a transfer whose credit would overflow or a shock whose sum would overflow then the claim is refused or the transaction fails with `AMOUNT_OVERFLOW` — `applyTransferLine` (`transaction-apply.ts`) / `applyShocks` (`transaction-phases.ts`)
+- **B** given two non-overlapping reservations of the same exclusive resource inside one operation then both intervals are accepted and neither blocks the other — `applyReserveLine` (`transaction-apply.ts`)
+- **B** given a contract without balance and a later contract that credits the debtor in the same instant then the first stays `OVERDUE` — `settleContracts` (`transaction-phases.ts`)
+- **B** given effect or reservation counters at the profile limit then the transaction is `EFFECT_EXHAUSTED` or `RESERVATION_EXHAUSTED` — `runTransaction` (`transactions.ts`)
+- **B** given an invalid foundation (duplicate account or resource, negative balance, zero capacity or invalid draw key) then it is `INVALID_FOUNDATION` — `createTransactionState` (`transactions.ts`)
+- **B** given an instant before the last closed instant then it is `PAST_INSTANT` and the state is unchanged — `runTransaction`
+- **B** given a batch with no fresh entries at a later instant then `state.instant` advances with no receipt, effect or draw — `runTransaction`
+- **B** given a component with several tie groups then draw positions advance inside the component's single named address prefix — `orderComponent` (`transaction-arbitration.ts`)
+- **C** given malformed entries (non-integer id, empty lines, unknown line kind or missing cause field) when normalizing then it is `INVALID_INPUT` with field and index — `normalizeEntries` (`transaction-entries.ts`)
+- **C** given a draw failure in a later component then effects and draws of earlier components are not published — `claimTieBreak` (`packages/engine/src/village/transaction-arbitration.ts`)
+- **C** given a large tied component when arbitrating then the copy and draw cost is measured before VIL-03 chooses an index — `orderComponent` / `applyOrdered`
+
+### Verificar à mão
+
+- Conferir em revisão que regras econômicas novas que produzem choques, contratos, direitos e espera passam entradas tipadas e não escrevem saldo, reserva ou efeito por fora do redutor.
+- Conferir que uma nova tentativa de uma operação recusada usa um `operationId` novo e que nenhum chamador reenvia o mesmo id com conteúdo diferente esperando efeito.
+- Medir em VIL-03 a cópia do rascunho por pedido, a conferência de capacidade por linha e o custo de lotes com muitos empatados; repetir a inversão da ordem de entrada.
+- Ao ligar TEM-05 (`runInstant` e ondas) e ARQ-01/ARQ-02 (estado persistido), conferir que cada instante chama o redutor uma vez por fase declarada, que o estado tem efeitos densos e que um recibo repetido não duplica efeito nem sorteio.
