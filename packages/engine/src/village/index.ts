@@ -84,3 +84,30 @@ export {
   type DrawSupport,
 } from "./draws.ts";
 export { philox4x32_10, type PhiloxCounter, type PhiloxKey, type PhiloxOutput } from "./philox.ts";
+export {
+  DEFAULT_SCHEDULE_LIMITS,
+  MAX_EVENT_REVISION,
+  SCHEDULE_PHASES,
+  cancelEvent,
+  compareScheduleEntries,
+  emptyAgenda,
+  nextEntry,
+  rescheduleEvent,
+  scheduleEvent,
+  type CancelOutcome,
+  type CancelRequest,
+  type CancelledSchedule,
+  type RescheduleRequest,
+  type ScheduleAction,
+  type ScheduleAgenda,
+  type ScheduleCause,
+  type ScheduleEntry,
+  type ScheduleError,
+  type ScheduleErrorCode,
+  type ScheduleLimits,
+  type SchedulePhase,
+  type ScheduleRequest,
+  type ScheduleRule,
+  type ScheduleRun,
+} from "./schedule.ts";
+export { runInstant } from "./schedule-run.ts";

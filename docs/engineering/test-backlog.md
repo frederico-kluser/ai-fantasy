@@ -320,3 +320,28 @@ _(a preencher pela tarefa)_
 - Conferir em revisão que um propósito novo recebe código estável no catálogo da regra e não renumera os existentes.
 - Conferir que nenhuma leitura, inspeção, ramificação ou proposta descartada chama `drawVillage` ou `claimDraw` fora de um domínio isolado.
 - Medir custo e independência estatística por domínio numa avaliação posterior; os vetores provam a implementação, não a qualidade da distribuição social.
+
+## TEM-03 — Ordenar, cancelar e reagendar eventos
+
+### Automatizar depois
+
+- **B** given an event scheduled in the future with a cause when the earlier instant is processed then the child keeps wave 0, its cause and the original second — `runInstant` (`packages/engine/src/village/schedule-run.ts`)
+- **B** given a rule that cancels a pending event of a later phase when the instant is processed then the cancelled event is not processed — `runInstant`
+- **B** given a rule that reschedules a pending event of a later phase to the current instant then the new revision runs in the next wave — `runInstant`
+- **B** given two events in the same instant, wave and phase when one rule reschedules the other before its turn then the taken entry completes and the new revision waits for the next wave — `runInstant`
+- **B** given an event cancelled twice and then a new schedule with the same id when scheduling then the new schedule is `EVENT_EXISTS` — `scheduleEvent` (`packages/engine/src/village/schedule.ts`)
+- **B** given a rescheduled event whose new instant is full when rescheduling then it is `EVENT_LIMIT` and the old entry stays pending — `rescheduleEvent`
+- **B** given a cancelled event when rescheduling then it is `EVENT_CANCELLED` with the cancelled revision — `rescheduleEvent`
+- **B** given an event at the maximum revision when rescheduling then it is `REVISION_EXHAUSTED` — `rescheduleEvent`
+- **B** given a run targeting an instant while an earlier event is pending then it is `EARLIER_EVENT_PENDING` — `runInstant`
+- **B** given a rule that schedules a new event with an id already consumed in the instant then it is `EVENT_EXISTS` — `runInstant`
+- **C** given invalid id, instant, phase or revision values when scheduling, rescheduling or cancelling then the matching `INVALID_*` code is returned — `scheduleEvent` / `rescheduleEvent` / `cancelEvent`
+- **C** given an unknown event when cancelling then it is `UNKNOWN_EVENT`; a stale cancel after reschedule returns `STALE` without modifying the agenda — `cancelEvent`
+- **C** given a cascade that schedules a future child and then fails on the current instant then the future child is not published — `runInstant`
+- **C** given a run with no entries at the target instant but future events pending then it succeeds with the same agenda and no processed entries — `runInstant`
+- **C** given the default limits when a rule proposes more than 65,536 entries at one instant or more than 256 children per event then the matching limit error is returned — `runInstant`
+
+### Verificar à mão
+
+- Conferir em revisão que uma regra nova não usa o id de um evento já processado como novo evento e que a autoridade de identidade de TEM-01 registra o fato antes do processamento.
+- Revisar a tabela de comparação de estruturas e repetir `node scripts/eval/village-schedule.ts` antes de trocar a lista canônica por heap ou grade em VIL-03.
