@@ -9,7 +9,7 @@ depende de rede, chave, relógio real, sorteio ou modelo.
 
 ## Resultado
 
-O PR entrega `ENCOUNTER_FORMAT_VERSION`, `ENCOUNTER_PROJECTION_VERSION`,
+O [PR #111](<https://github.com/frederico-kluser/ai-fantasy/pull/111>) entrega `ENCOUNTER_FORMAT_VERSION`, `ENCOUNTER_PROJECTION_VERSION`,
 `ENCOUNTER_CAST_LIMIT`, `ENCOUNTER_EXTERNAL_KINDS`, `ENCOUNTER_ERROR_CODES`,
 `ENCOUNTER_PROJECTION_POLICY_INPUT`, `encounterExternalEventSchema` e os tipos
 do encontro, da projeção, da continuação, dos fatos temporais e dos erros;
