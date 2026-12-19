@@ -48,13 +48,17 @@
   As visitas, a presença, a mudança de local com indisponibilidade e os encontros com
   atenção própria estão em [visitas da vila](<../../engineering/village-visits.md>) e no
   [ADR 0042](<0042-village-visits-and-local-encounters.md>) (LAR-02, 2026-12-19).
+  A gravação local em blocos canônicos, o índice atômico, a revisão esperada e a
+  separação entre histórico, projeção privada e cache de apresentação estão em
+  [armazenamento da vila](<../../engineering/village-storage.md>) e no
+  [ADR 0045](<0045-village-chunked-storage.md>) (ARQ-03, 2026-12-19).
   O adaptador puro do encontro, a continuação serializável, a projeção de participantes e o
   intercalamento de eventos externos estão em
   [encontros locais](<../../engineering/village-encounters.md>) e no
   [ADR 0046](<0046-village-local-encounters.md>) (LAR-03, 2026-12-19).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044 e 0046
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045 e 0046
 
 ## Contexto
 

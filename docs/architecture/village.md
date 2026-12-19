@@ -52,6 +52,10 @@
 > indisponibilidade e os encontros com atenção separada estão em
 > [visitas da vila](<../engineering/village-visits.md>) e no
 > [ADR 0042](<adr/0042-village-visits-and-local-encounters.md>) (LAR-02).
+> A gravação local em blocos canônicos, o índice atômico e a separação entre
+> arquivo histórico, projeção privada e cache de apresentação estão em
+> [armazenamento da vila](<../engineering/village-storage.md>) e no
+> [ADR 0045](<adr/0045-village-chunked-storage.md>) (ARQ-03).
 > O adaptador puro do encontro, a continuação serializável, a projeção de
 > participantes e o intercalamento de eventos externos estão em
 > [encontros locais](<../engineering/village-encounters.md>) e no
@@ -392,6 +396,13 @@ A1 a A5.
   promoção da nova revisão; a anterior permanece legível. Uma divergência na reprodução para no
   primeiro desvio, guarda a prova e restaura em cópia. Versão desconhecida não ganha leitura
   permissiva.
+- **Gravação em blocos.** A publicação de A5 grava o arquivo histórico em blocos canônicos
+  encadeados por digest, com um manifesto por revisão e um índice atômico de ponteiro, revisões e
+  recibos; o manifesto e o índice só se tornam visíveis juntos, e a revisão esperada e a chave de
+  idempotência impedem sobrescrita e publicação duplicada. Projeção privada e cache de apresentação
+  ficam fora dessa cadeia. O contrato está em
+  [armazenamento da vila](<../engineering/village-storage.md>) e no
+  [ADR 0045](<adr/0045-village-chunked-storage.md>) (ARQ-03).
 - **Limite técnico.** O orçamento é declarado antes da execução, em unidades de operação do
   perfil (BASE-03). Ao estourar, a operação para, a observação é marcada incompleta e a última
   revisão íntegra fica preservada (§7.5).
@@ -966,6 +977,9 @@ regra.
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).
 - [Estágios de vida](<../engineering/village-life-stages.md>) e
   [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>) (VID-01).
+- [Armazenamento local em blocos](<../engineering/village-storage.md>) e
+  [ADR 0045](<adr/0045-village-chunked-storage.md>) (ARQ-03), com a
+  [verificação do armazenamento](<../evaluation/2026-12-19-arq-03-village-storage.md>).
 - [Protocolo de medição e orçamento](<../engineering/village-performance.md>) (BASE-03) e a
   [ficha de orçamento](<../../eval/village/performance/budget-sheet.json>), com as hipóteses de
   R16/R05 e as regras de reporte, censura e reserva.

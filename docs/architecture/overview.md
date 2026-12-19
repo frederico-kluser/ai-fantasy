@@ -205,6 +205,11 @@ Contratos em [integração de IA](<ai-integration.md>).
 | `GET /api/sessions/campaigns` | lista as campanhas gravadas e as fatias de cada uma |
 | `GET`, `PUT /api/sessions/campaigns/:campaignId` | lê e grava a campanha (`campaign.json`) |
 | `GET`, `PUT /api/sessions/campaigns/:campaignId/slices/:sliceId` | lê e grava uma fatia (JSONL) |
+| `GET /api/village/campaigns/:campaignId` | lê o ponteiro e os resumos das revisões da vila |
+| `PUT /api/village/campaigns/:campaignId/blocks/:digest` | envia um bloco canônico (JSON ou gzip) com digest e tamanho verificados |
+| `POST /api/village/campaigns/:campaignId/revisions` | confirma uma revisão com `expectedRevision` e recibo idempotente |
+| `GET /api/village/campaigns/:campaignId/revisions/:revision` | lê a cadeia completa de manifestos até a revisão |
+| `GET /api/village/campaigns/:campaignId/blocks/:digest` | lê um bloco canônico |
 | `GET /api/health` | `{ "status": "ok", "aiKeyConfigured": boolean }`: diz se há chave, sem revelá-la |
 | `POST /api/evaluation/benchmark` | mede o passo na cena padrão de oito personagens e devolve a média e o p95 |
 
@@ -239,13 +244,15 @@ e a mensagem em português para pessoas. A mensagem nunca repete o conteúdo do 
 | --- | --- | --- |
 | 400 | `INVALID_ID` | `campaignId` ou `sliceId` fora do padrão da seção 8 |
 | 400 | `INVALID_BODY` | campanha, fatia ou fala do jogador inválida; JSON malformado ou vazio |
+| 400 | `INVALID_STORAGE_BLOCK`, `INVALID_STORAGE_MANIFEST`, `INVALID_STORAGE_REQUEST`, `UNSUPPORTED_STORAGE_VERSION`, `STORAGE_BLOCK_UNCONFIRMED`, `STORAGE_MANIFEST_UNCONFIRMED`, `STORAGE_CLASS_REFUSED` | bloco, manifesto, classe ou pedido de armazenamento da vila inválido |
 | 4xx | `REQUEST_REJECTED` | outro pedido recusado antes da rota (URL malformada, parâmetro longo demais…) |
 | 400 | `MALFORMED_REQUEST` | o parser HTTP não entendeu o pedido (linha ou cabeçalho malformado) |
 | 403 | `FORBIDDEN_HOST`, `FORBIDDEN_ORIGIN` | pedido de fora do site local (seção 10) |
-| 404 | `NOT_FOUND` | rota, campanha ou fatia inexistente |
+| 404 | `NOT_FOUND` | rota, campanha, fatia, revisão ou bloco inexistente |
 | 408 | `REQUEST_TIMEOUT` | o pedido demorou demais para chegar |
 | 409 | `SESSION_BUSY` | o arquivo da sessão continuou em uso depois de todas as novas tentativas |
-| 413 | `BODY_TOO_LARGE` | corpo acima do limite da rota (seção 5.3) |
+| 409 | `BLOCK_MISSING`, `REVISION_CONFLICT`, `IDEMPOTENCY_CONFLICT`, `STORAGE_BUSY`, `STORAGE_CORRUPT` | bloco ausente, revisão ou chave em conflito ou armazenamento da vila corrompido; o índice anterior é mantido |
+| 413 | `BODY_TOO_LARGE` | corpo acima do limite da rota ou bloco descomprimido acima do limite de sessão (seção 5.3) |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | tipo de conteúdo que a rota não aceita |
 | 431 | `HEADERS_TOO_LARGE` | cabeçalhos acima do tamanho máximo do Node (16 KiB) |
 | 500 | `INTERNAL_ERROR` | falha interna; a pilha vai para o log, nunca para a resposta |
@@ -271,16 +278,16 @@ como as faixas que o Hyper-V reserva no Windows). As variáveis de IA estão na
 | --- | --- | --- |
 | `PORT` | `4318` | inteiro de 0 a 65535 (0: o sistema escolhe uma porta livre) |
 | `DATA_DIR` | `data/` na raiz do repositório | caminho; um relativo parte da raiz do repositório, nunca da pasta atual |
-| `BODY_LIMIT_BYTES` | `1048576` (1 MiB) | inteiro maior que 0: corpo máximo de toda rota, menos as gravações de sessão |
-| `SESSION_BODY_LIMIT_BYTES` | `33554432` (32 MiB) | inteiro maior que 0: corpo máximo de `PUT` de campanha e de fatia |
+| `BODY_LIMIT_BYTES` | `1048576` (1 MiB) | inteiro maior que 0: corpo máximo de toda rota, menos as gravações de sessão e de blocos da vila |
+| `SESSION_BODY_LIMIT_BYTES` | `33554432` (32 MiB) | inteiro maior que 0: corpo máximo de `PUT` de campanha e de fatia, de bloco da vila e da confirmação da vila; também limita o bloco descomprimido |
 | `LOG_LEVEL` | `info` | `fatal`, `error`, `warn`, `info`, `debug`, `trace` ou `silent` |
 
 ### 5.4 Log
 
 O log é o do Fastify (pino): uma linha JSON por evento no stdout, a partir de `LOG_LEVEL`. Entra
 cada pedido (método, URL, host, status e tempo), as recusas 4xx só com o código do framework e as
-falhas 500 com a pilha; nunca o corpo do pedido. `req.headers.authorization` e
-`req.headers.cookie` saem como `[Redacted]`, e a chave vive num invólucro `Secret` que vira
+falhas 500 com a pilha; nunca o corpo do pedido. `req.headers.authorization`,
+`req.headers.cookie` e `req.headers['idempotency-key']` saem como `[Redacted]`, e a chave vive num invólucro `Secret` que vira
 `[redacted]` em texto, em JSON e no `inspect` do Node: nem um log acidental da configuração a
 revela. Nos testes, sem destino de log, o servidor fica em silêncio.
 
@@ -348,6 +355,21 @@ A interface abre a ficha comum com a proposta e roda a checagem do motor antes d
 O usuário pode voltar e editar os campos. Ao começar, a premissa acompanha a apresentação da
 cena e as chamadas do SOM entram no registro do worker no passo 0, com o papel `systemOne`.
 A configuração que abre o estado do motor reúne apenas os presets e valores revisados.
+
+### 5.8 Armazenamento em blocos da vila
+
+As rotas `/api/village` gravam o arquivo histórico da vila em blocos canônicos
+encadeados, com manifesto por revisão e índice atômico de ponteiro, revisões e
+recibos. O limite de sessão vale para o corpo comprimido e para o bloco
+descomprimido; o corpo é aceito em `application/json` canônico ou
+`application/gzip`. A confirmação exige `expectedRevision` e o cabeçalho
+`Idempotency-Key`; repetir chave e corpo devolve o recibo, e a mesma chave com
+outro corpo, uma revisão atrasada ou um bloco ausente são conflitos 409
+tipados que mantêm o índice anterior. Declarações `PROJECTION` e `PRESENTATION`
+não entram na cadeia; projeção privada e cache de apresentação continuam em
+camadas separadas. O contrato completo, a recuperação e a medição estão em
+[armazenamento da vila](<../engineering/village-storage.md>) e no
+[ADR 0045](<adr/0045-village-chunked-storage.md>).
 
 ## 6. Site (`apps/web`)
 
@@ -492,6 +514,7 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
 | --- | --- | --- |
 | Campanha | JSON: elenco, fatos e contadores persistentes após o intervalo | `data/campaigns/<campaignId>/campaign.json` |
 | Fatia | JSONL: cabeçalho (versões, seeds, cena) + entradas, sorteios, eventos e chamadas de IA | `data/campaigns/<campaignId>/slices/<sliceId>.jsonl` |
+| Arquivo histórico da vila | Blocos canônicos gzip, manifesto por revisão e índice atômico | `data/village/campaigns/<campaignId>/blocks/`, `revisions/` e `index.json` |
 | Avaliações | objeto JSON no cabeçalho de apresentação, fora do hash do motor | no registro da fatia |
 | Presets | dados tipados versionados | `packages/engine/src/presets/` |
 
