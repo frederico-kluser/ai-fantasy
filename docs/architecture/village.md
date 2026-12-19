@@ -37,6 +37,10 @@
 > residência, propriedade, acesso, capacidade, ofertas e ocupação está em
 > [fundação da vila](<../engineering/village-foundation.md>) e no
 > [ADR 0040](<adr/0040-village-foundation-and-households.md>) (LAR-01).
+> Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
+> datas aproximadas estão em
+> [estágios de vida](<../engineering/village-life-stages.md>) e no
+> [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>) (VID-01).
 
 ## 1. Escopo e vocabulário
 
@@ -188,6 +192,17 @@ com vigência no calendário, conhecimento privado com fonte e fidelidade, plano
 residência. Emoções, percepção do momento e obrigações de cena podem ser recalculadas ou
 descartadas conforme o encontro, mas o que tem efeito duradouro entra no estado persistente.
 
+**Idade, estágios e capacidade funcional (VID-01).** O estado de vida guarda o instante de
+nascimento ou a incerteza de origem (intervalo explícito e imputação identificada, ou ausência
+de data), o calendário civil versionado e a posição usada nas decisões: etapa, dependência de
+cuidados e capacidades funcionais. Cada transição de passo acontece uma única vez no
+aniversário observado e permanece no estado; a idade cronológica segue derivada do nascimento,
+sem ser guardada. A faixa de apresentação legada permanece apresentação: não fornece data
+individual retroativa e não muda o estado causal. Capacidade funcional e cuidado ficam
+separados de parâmetros clínicos, diagnóstico e simulação de órgãos. Os detalhes estão em
+[estágios de vida](<../engineering/village-life-stages.md>) e no
+[ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>).
+
 **Decisão e limite epistêmico.** O morador decide com o que sabe: sua cópia dos fatos, seus
 sinais percebidos, seus laços e suas necessidades. Ele não lê o estado público inteiro, não lê a
 memória de outro morador, não conhece o futuro e não recebe do narrador uma intenção ou emoção
@@ -246,6 +261,17 @@ detalhes e as evidências estão em
 Os sorteios de cada regra usam o endereço estável de
 [sorteios endereçados](<../engineering/village-draws.md>): chave de campanha,
 domínio isolado, recibo e próximo endereço (TEM-02).
+
+**Estágios e eventos de vida (VID-01).** A posição de vida do morador (etapa, cuidado e
+capacidades funcionais) é escrita na fundação ou derivada da idade no início da campanha e
+depois atualizada pelas regras. Uma transição de passo usa a chave estável `(morador, passo)`
+e o aniversário observado de `birthdayInYear`; data suprimida e reforma de calendário seguem a
+regra declarada, e uma transição já aplicada não se repete. Os eventos pendentes do calendário
+de vida são listados depois do último instante fechado, em ordem canônica; um encontro não
+pausa nem duplica o calendário de vida. Um nascimento aproximado identifica a imputação
+gravada uma vez, e um fundador sem data não recebe aniversário, idade nem transição. A
+especificação está em [estágios de vida](<../engineering/village-life-stages.md>) e a decisão
+no [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>).
 
 **Ordem no mesmo instante.** Eventos do mesmo instante são ordenados por chave estável
 (`tempo`, `onda`, `fase`, `id causal`, `revisão`). Cada fase lê uma visão congelada e recebe os
@@ -890,6 +916,8 @@ regra.
   [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
+- [Estágios de vida](<../engineering/village-life-stages.md>) e
+  [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>) (VID-01).
 - [Protocolo de medição e orçamento](<../engineering/village-performance.md>) (BASE-03) e a
   [ficha de orçamento](<../../eval/village/performance/budget-sheet.json>), com as hipóteses de
   R16/R05 e as regras de reporte, censura e reserva.

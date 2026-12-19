@@ -35,6 +35,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0038](<0038-village-advance.md>) | Avançar a vila por saltos até um instante alvo | Proposto; implementação em [avanço da vila](<../../engineering/village-advance.md>) |
 | [0039](<0039-village-archive-and-projections.md>) | Versionar fatos, cópias privadas e projeções da vila | Proposto; implementação em [arquivo da vila](<../../engineering/village-archive.md>) |
 | [0040](<0040-village-foundation-and-households.md>) | Fundar moradores, domicílios e locais funcionais da vila | Proposto; implementação em [fundação da vila](<../../engineering/village-foundation.md>) |
+| [0044](<0044-village-life-stages-and-functional-capacity.md>) | Representar estágios de vida, capacidade funcional e datas aproximadas | Proposto; implementação em [estágios de vida](<../../engineering/village-life-stages.md>) |
 
 ## Substituídos (histórico)
 
@@ -54,7 +55,7 @@ removidas em 2026-11-09. Continuam no histórico do git.
 
 ## Como escrever um ADR
 
-1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre 0041).
+1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre 0045).
 2. Preencha contexto, decisão, consequências (positivas e negativas), alternativas e critérios
    de verificação.
 3. Abra um PR `docs(adr): ...`; a discussão acontece no PR.
