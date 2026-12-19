@@ -17,6 +17,9 @@
 > A implementação do tempo civil e da identidade estável está em
 > [tempo civil e identidade estável](<../engineering/village-time.md>) e no
 > [ADR 0034](<adr/0034-village-civil-time-and-identities.md>) (TEM-01).
+> O sorteio endereçado e os domínios isolados estão em
+> [sorteios endereçados](<../engineering/village-draws.md>) e no
+> [ADR 0035](<adr/0035-village-addressed-draws.md>) (TEM-02).
 
 ## 1. Escopo e vocabulário
 
@@ -223,6 +226,9 @@ nominal) e cada vencimento pelo fato que o criou; a chave estável é processada
 detalhes e as evidências estão em
 [tempo civil e identidade estável](<../engineering/village-time.md>) e no
 [ADR 0034](<adr/0034-village-civil-time-and-identities.md>) (TEM-01).
+Os sorteios de cada regra usam o endereço estável de
+[sorteios endereçados](<../engineering/village-draws.md>): chave de campanha,
+domínio isolado, recibo e próximo endereço (TEM-02).
 
 **Ordem no mesmo instante.** Eventos do mesmo instante são ordenados por chave estável
 (`tempo`, `onda`, `fase`, `id causal`, `revisão`). Cada fase lê uma visão congelada e recebe os

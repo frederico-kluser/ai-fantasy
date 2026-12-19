@@ -1,0 +1,250 @@
+{
+  "format": "village-draws-reference-v1",
+  "date": "2026-12-19",
+  "generator": "Philox4x32-10 (Random123)",
+  "source": "https://raw.githubusercontent.com/DEShawResearch/random123/main/tests/kat_vectors",
+  "notes": "The Philox vectors marked Random123 KAT reproduce tests/kat_vectors of DEShawResearch/random123. The draw vectors were checked by scripts/eval/village-draws-oracle.ts, an independent BigInt implementation.",
+  "philox": [
+    {
+      "name": "zero",
+      "source": "Random123 KAT",
+      "counter": [0, 0, 0, 0],
+      "key": [0, 0],
+      "output": [1713891541, 3781805453, 3159862348, 2600524760],
+      "publishedFirstWord": "6627e8d5"
+    },
+    {
+      "name": "ones",
+      "source": "Random123 KAT",
+      "counter": [4294967295, 4294967295, 4294967295, 4294967295],
+      "key": [4294967295, 4294967295],
+      "output": [1083123565, 1103641358, 2718681030, 1834242557],
+      "publishedFirstWord": "408f276d"
+    },
+    {
+      "name": "pi",
+      "source": "Random123 KAT",
+      "counter": [608135816, 2242054355, 320440878, 57701188],
+      "key": [2752067618, 698298832],
+      "output": [3513581065, 2499661035, 1342301216, 605187745],
+      "publishedFirstWord": "d16cfe09"
+    },
+    {
+      "name": "mixed",
+      "source": "BigInt oracle",
+      "counter": [1, 2, 3, 4],
+      "key": [5, 6],
+      "output": [3234347452, 2291959749, 1637377849, 759571408]
+    }
+  ],
+  "draws": [
+    {
+      "name": "uniform-10",
+      "key": { "low": 305419896, "high": 2596069104 },
+      "address": {
+        "version": 1,
+        "domain": "SHARED_SHOCK",
+        "purpose": 7,
+        "entity": 42,
+        "instant": 1000,
+        "cause": 3,
+        "position": 5
+      },
+      "spec": { "kind": "UNIFORM", "bound": 10 },
+      "rejectionLimit": 64,
+      "result": {
+        "ok": true,
+        "outcome": 8,
+        "receipt": {
+          "key": { "low": 305419896, "high": 2596069104 },
+          "address": {
+            "version": 1,
+            "domain": "SHARED_SHOCK",
+            "purpose": 7,
+            "entity": 42,
+            "instant": 1000,
+            "cause": 3,
+            "position": 5
+          },
+          "spec": { "kind": "UNIFORM", "bound": 10 },
+          "rejectionLimit": 64,
+          "attempt": 0,
+          "ceiling": 4294967290,
+          "value": 122614068,
+          "outcome": 8,
+          "support": { "kind": "UNIFORM", "count": 10 },
+          "mass": 10,
+          "nextAddress": {
+            "version": 1,
+            "domain": "SHARED_SHOCK",
+            "purpose": 7,
+            "entity": 42,
+            "instant": 1000,
+            "cause": 3,
+            "position": 6
+          }
+        }
+      }
+    },
+    {
+      "name": "uniform-100",
+      "key": { "low": 305419896, "high": 2596069104 },
+      "address": {
+        "version": 1,
+        "domain": "SHARED_SHOCK",
+        "purpose": 7,
+        "entity": 42,
+        "instant": 1000,
+        "cause": 3,
+        "position": 5
+      },
+      "spec": { "kind": "UNIFORM", "bound": 100 },
+      "rejectionLimit": 64,
+      "result": {
+        "ok": true,
+        "outcome": 68,
+        "receipt": {
+          "key": { "low": 305419896, "high": 2596069104 },
+          "address": {
+            "version": 1,
+            "domain": "SHARED_SHOCK",
+            "purpose": 7,
+            "entity": 42,
+            "instant": 1000,
+            "cause": 3,
+            "position": 5
+          },
+          "spec": { "kind": "UNIFORM", "bound": 100 },
+          "rejectionLimit": 64,
+          "attempt": 0,
+          "ceiling": 4294967200,
+          "value": 122614068,
+          "outcome": 68,
+          "support": { "kind": "UNIFORM", "count": 100 },
+          "mass": 100,
+          "nextAddress": {
+            "version": 1,
+            "domain": "SHARED_SHOCK",
+            "purpose": 7,
+            "entity": 42,
+            "instant": 1000,
+            "cause": 3,
+            "position": 6
+          }
+        }
+      }
+    },
+    {
+      "name": "weighted",
+      "key": { "low": 305419896, "high": 2596069104 },
+      "address": {
+        "version": 1,
+        "domain": "SHARED_SHOCK",
+        "purpose": 7,
+        "entity": 42,
+        "instant": 1000,
+        "cause": 3,
+        "position": 5
+      },
+      "spec": { "kind": "WEIGHTED", "weights": [0, 3, 0, 5] },
+      "rejectionLimit": 64,
+      "result": {
+        "ok": true,
+        "outcome": 3,
+        "receipt": {
+          "key": { "low": 305419896, "high": 2596069104 },
+          "address": {
+            "version": 1,
+            "domain": "SHARED_SHOCK",
+            "purpose": 7,
+            "entity": 42,
+            "instant": 1000,
+            "cause": 3,
+            "position": 5
+          },
+          "spec": { "kind": "WEIGHTED", "weights": [0, 3, 0, 5] },
+          "rejectionLimit": 64,
+          "attempt": 0,
+          "ceiling": 4294967296,
+          "value": 122614068,
+          "outcome": 3,
+          "support": { "kind": "WEIGHTED", "indices": [1, 3] },
+          "mass": 8,
+          "nextAddress": {
+            "version": 1,
+            "domain": "SHARED_SHOCK",
+            "purpose": 7,
+            "entity": 42,
+            "instant": 1000,
+            "cause": 3,
+            "position": 6
+          }
+        }
+      }
+    },
+    {
+      "name": "rejection-limit-1",
+      "key": { "low": 305419896, "high": 2596069104 },
+      "address": {
+        "version": 1,
+        "domain": "SHARED_SHOCK",
+        "purpose": 7,
+        "entity": 42,
+        "instant": 1000,
+        "cause": 3,
+        "position": 2
+      },
+      "spec": { "kind": "UNIFORM", "bound": 1073741825 },
+      "rejectionLimit": 1,
+      "result": { "ok": false, "error": "REJECTION_LIMIT_EXCEEDED" }
+    },
+    {
+      "name": "rejection-protocol",
+      "key": { "low": 305419896, "high": 2596069104 },
+      "address": {
+        "version": 1,
+        "domain": "SHARED_SHOCK",
+        "purpose": 7,
+        "entity": 42,
+        "instant": 1000,
+        "cause": 3,
+        "position": 2
+      },
+      "spec": { "kind": "UNIFORM", "bound": 1073741825 },
+      "rejectionLimit": 64,
+      "result": {
+        "ok": true,
+        "outcome": 213318415,
+        "receipt": {
+          "key": { "low": 305419896, "high": 2596069104 },
+          "address": {
+            "version": 1,
+            "domain": "SHARED_SHOCK",
+            "purpose": 7,
+            "entity": 42,
+            "instant": 1000,
+            "cause": 3,
+            "position": 2
+          },
+          "spec": { "kind": "UNIFORM", "bound": 1073741825 },
+          "rejectionLimit": 64,
+          "attempt": 2,
+          "ceiling": 3221225475,
+          "value": 213318415,
+          "outcome": 213318415,
+          "support": { "kind": "UNIFORM", "count": 1073741825 },
+          "mass": 1073741825,
+          "nextAddress": {
+            "version": 1,
+            "domain": "SHARED_SHOCK",
+            "purpose": 7,
+            "entity": 42,
+            "instant": 1000,
+            "cause": 3,
+            "position": 3
+          }
+        }
+      }
+    }
+  ]
+}
