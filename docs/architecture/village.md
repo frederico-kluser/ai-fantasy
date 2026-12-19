@@ -56,6 +56,10 @@
 > arquivo histórico, projeção privada e cache de apresentação estão em
 > [armazenamento da vila](<../engineering/village-storage.md>) e no
 > [ADR 0045](<adr/0045-village-chunked-storage.md>) (ARQ-03).
+> O adaptador puro do encontro, a continuação serializável, a projeção de
+> participantes e o intercalamento de eventos externos estão em
+> [encontros locais](<../engineering/village-encounters.md>) e no
+> [ADR 0046](<adr/0046-village-local-encounters.md>) (LAR-03).
 
 ## 1. Escopo e vocabulário
 
@@ -321,7 +325,11 @@ e a reaplicação apenas do trecho posterior estão em
 cinco segundos, como no legado. Uma fala de quinze segundos interrompida aos sete preserva o
 primeiro intervalo de cinco segundos e os dois segundos restantes; o tick já encerrado não é
 repetido nem reescrito. O encontro não é a fonte do relógio da vila. O cenário e a ambientação
-de época são apresentação; tudo que produz consequência precisa de regra e registro.
+de época são apresentação; tudo que produz consequência precisa de regra e registro. A
+continuação serializável (comando decidido, ouvintes da emissão, ticks pendentes e próximo
+instante), a projeção de grupos com o limite de elenco visível e o intercalamento de eventos
+externos durante a fala estão em [encontros locais](<../engineering/village-encounters.md>) e no
+[ADR 0046](<adr/0046-village-local-encounters.md>) (LAR-03).
 
 **Agenda, presença e atenção.** A agenda individual de jornada, visita, descanso e lazer, o
 índice de presença formado pela ocupação inicial e pelas estadias planejadas, a mudança de local
@@ -961,6 +969,9 @@ regra.
   [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
+- [Encontros locais](<../engineering/village-encounters.md>) e
+  [ADR 0046](<adr/0046-village-local-encounters.md>) (LAR-03), com o
+  [caso reproduzível](<../../eval/village/encounters/README.md>).
 - [Pontos de restauração e replay incremental](<../engineering/village-checkpoints.md>) e
   [ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02), com o
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).
