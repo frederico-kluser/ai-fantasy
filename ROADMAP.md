@@ -296,8 +296,8 @@ Fazer duas histórias simultâneas caberem na mesma campanha, com pausas e retom
 | [TEM-05](<docs/planning/prompts/TEM-05.md>) | [Executar até uma data sem varrer segundos vazios](#tem-05) | [TEM-04](#tem-04), [BASE-03](#base-03) | ✅ avanço puro, contadores passivos com restos, resultados separados e cenário de um mês em [docs/engineering/village-advance.md](<docs/engineering/village-advance.md>), comparação em [eval/village/advance](<eval/village/advance/README.md>) no PR #103 |
 | [ARQ-01](<docs/planning/prompts/ARQ-01.md>) | [Versionar fatos, evidências e registros privados](#arq-01) | [TEM-04](#tem-04) | ✅ arquivo canônico, cópias privadas e projeções versionadas em [docs/engineering/village-archive.md](<docs/engineering/village-archive.md>) no PR #104 |
 | [ARQ-02](<docs/planning/prompts/ARQ-02.md>) | [Criar pontos de restauração e replay incremental](#arq-02) | [ARQ-01](#arq-01), [TEM-05](#tem-05) | ✅ instantâneos versionados, log por páginas e manifesto confirmado em [docs/engineering/village-checkpoints.md](<docs/engineering/village-checkpoints.md>), exemplo em [eval/village/checkpoints](<eval/village/checkpoints/README.md>) no PR #106 |
-| [ARQ-03](<docs/planning/prompts/ARQ-03.md>) | [Persistir campanhas longas sem um único envio gigante](#arq-03) | [ARQ-02](#arq-02) | Disponível |
-| [ARQ-04](<docs/planning/prompts/ARQ-04.md>) | [Abrir ramos independentes da mesma campanha](#arq-04) | [ARQ-03](#arq-03) | Aguarda |
+| [ARQ-03](<docs/planning/prompts/ARQ-03.md>) | [Persistir campanhas longas sem um único envio gigante](#arq-03) | [ARQ-02](#arq-02) | ✅ blocos canônicos, índice atômico, revisão esperada e recibos idempotentes em [docs/engineering/village-storage.md](<docs/engineering/village-storage.md>) no PR #110 |
+| [ARQ-04](<docs/planning/prompts/ARQ-04.md>) | [Abrir ramos independentes da mesma campanha](#arq-04) | [ARQ-03](#arq-03) | Disponível |
 
 ```mermaid
 flowchart LR

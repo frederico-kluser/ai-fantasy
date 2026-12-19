@@ -464,6 +464,29 @@ _(a preencher pela tarefa)_
 - Medir em VIL-03 o custo de leitura do sufixo contra o da leitura integral, o tamanho das páginas e o custo de uma foto em uma campanha longa antes de escolher a cadência dos instantâneos.
 - Conferir que leitura, inspeção, exportação ou restauração não consome sorteio, não altera agenda e não grava sobre o manifesto confirmado.
 
+## ARQ-03 — Persistir campanhas longas sem um único envio gigante
+
+### Automatizar depois
+
+- **B** given a stored block whose gzip decompresses to a changed canonical block when read then it is `STORAGE_CORRUPT` and the old revision stays readable — `readBlock` (`apps/server/src/village-block-repository.ts`)
+- **B** given a corrupted index or manifest on disk when reading the head or a revision then it is `STORAGE_CORRUPT` and no partial manifest — `readIndex` / `readRevisionChain`
+- **B** given a block with `payloadBytes` different from its payload or non-canonical JSON when uploaded then it is 400 and no file is written — `parseCanonicalBlock` / `parseVillageStorageBlock`
+- **B** given two concurrent uploads of the same digest with different compression levels then one stored file and one duplicate — `putBlock`
+- **B** given a publication with an old `expectedRevision` and missing blocks when checking then the typed conflict names the revision before the missing block — `lookupVillageStoragePublication` / server
+- **C** given a malformed or overly long `Idempotency-Key` when publishing then it is 400 and nothing is written — `storageIdempotencyKeySchema`
+- **C** given a block with an unknown storage class or unsupported version through a real request then it is 400 typed and no file — `villageRoutes`
+- **C** given a revision chain with a missing previous manifest when reading a later revision then it is `STORAGE_CORRUPT` and the last complete revision remains in the index — `readRevisionChain`
+- **C** given ARQ-04 branches when sharing prefixes then the branch key keeps indexes and receipts apart without duplicating immutable blocks — ARQ-04
+- **C** given a 50-year synthetic campaign when measuring chunks then bytes per year and read time are reported before VIL-03 freezes limits — VIL-03
+
+### Verificar à mão
+
+- Conferir que só `HISTORY` entra em manifesto, ponteiro e recibo; projeção privada e cache de apresentação não têm rota nem arquivo na cadeia.
+- Conferir que `Idempotency-Key` e o corpo do bloco nunca aparecem no log, inclusive em `LOG_LEVEL=trace`; o cabeçalho deve estar redigido.
+- Conferir que o limite de sessão vale para o corpo comprimido e para o bloco descomprimido e que um único corpo de 32 MiB + 1 é 413 antes de tocar no disco.
+- Repetir `node scripts/eval/village-storage.ts` e comparar os bytes de pedido, descomprimidos e armazenados com dados repetidos e variáveis antes de mudar o codec.
+- Medir em VIL-03 o custo de verificar a cadeia inteira na leitura de uma revisão e o custo de recomprimir blocos antes de fixar cadência, tamanho e retenção.
+
 ## LAR-01 — Criar pessoas, domicílios e locais funcionais
 
 ### Automatizar depois
