@@ -292,7 +292,7 @@ Fazer duas histórias simultâneas caberem na mesma campanha, com pausas e retom
 | [TEM-01](<docs/planning/prompts/TEM-01.md>) | [Criar identidade persistente e calendário civil](#tem-01) | [BASE-05](#base-05) | ✅ identidade e calendário em [docs/engineering/village-time.md](<docs/engineering/village-time.md>) e packages/engine/src/village/ no PR #99 |
 | [TEM-02](<docs/planning/prompts/TEM-02.md>) | [Separar sorteios por propósito e entidade](#tem-02) | [TEM-01](#tem-01) | ✅ sorteios endereçados em [docs/engineering/village-draws.md](<docs/engineering/village-draws.md>), vetores em [eval/village/draws](<eval/village/draws/README.md>) no PR #100 |
 | [TEM-03](<docs/planning/prompts/TEM-03.md>) | [Ordenar, cancelar e reagendar eventos](#tem-03) | [TEM-01](#tem-01) | ✅ agenda lógica, cancelamento e cascatas em [docs/engineering/village-schedule.md](<docs/engineering/village-schedule.md>), comparação em [eval/village/schedule](<eval/village/schedule/README.md>) no PR #101 |
-| [TEM-04](<docs/planning/prompts/TEM-04.md>) | [Resolver disputas no mesmo instante](#tem-04) | [TEM-02](#tem-02), [TEM-03](#tem-03) | Aguarda |
+| [TEM-04](<docs/planning/prompts/TEM-04.md>) | [Resolver disputas no mesmo instante](#tem-04) | [TEM-02](#tem-02), [TEM-03](#tem-03) | Disponível |
 | [TEM-05](<docs/planning/prompts/TEM-05.md>) | [Executar até uma data sem varrer segundos vazios](#tem-05) | [TEM-04](#tem-04), [BASE-03](#base-03) | Aguarda |
 | [ARQ-01](<docs/planning/prompts/ARQ-01.md>) | [Versionar fatos, evidências e registros privados](#arq-01) | [TEM-04](#tem-04) | Aguarda |
 | [ARQ-02](<docs/planning/prompts/ARQ-02.md>) | [Criar pontos de restauração e replay incremental](#arq-02) | [ARQ-01](#arq-01), [TEM-05](#tem-05) | Aguarda |
