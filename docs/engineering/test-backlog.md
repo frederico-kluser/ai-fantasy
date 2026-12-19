@@ -300,3 +300,23 @@ _(a preencher pela tarefa)_
 
 - Conferir em revisão que uma regra de aniversário suprimido nova entra em versão nova do calendário e não altera a tabela de uma versão já registrada.
 - Conferir que nenhum nome, rótulo de idade ou outro dado de apresentação foi adicionado ao registro de identidades.
+
+## TEM-02 — Separar sorteios por propósito e entidade
+
+### Automatizar depois
+
+- **B** given a uniform bound whose first word is rejected when drawing then it retries with the next attempt and records the accepted word — `drawVillage` (`packages/engine/src/village/draws.ts`)
+- **B** given a weighted draw whose total weight is 2^31 when drawing then the weight total is accepted at the boundary — `drawVillage`
+- **B** given receipts claimed out of address order when reading the ledger then they are sorted by the canonical address order — `claimDraw` (`packages/engine/src/village/draws.ts`)
+- **B** given a different key at an address already claimed when claiming then it is `DRAW_CONFLICT` — `claimDraw`
+- **B** given a different rejection limit at an address already claimed when claiming then it is `DRAW_CONFLICT` — `claimDraw`
+- **C** given an unknown domain name when encoding an address then it is `INVALID_ADDRESS` — `encodeDrawAddress` (`packages/engine/src/village/draws.ts`)
+- **C** given a key word above u32 when drawing then it is `INVALID_KEY` — `drawVillage`
+- **C** given weighted specs with the same total but different weights when claiming again then it is `DRAW_CONFLICT` — `claimDraw`
+- **C** given the maximum position when claiming and then needing another draw in the same occasion then the next address is null and a new cause is required — `claimDraw`
+
+### Verificar à mão
+
+- Conferir em revisão que um propósito novo recebe código estável no catálogo da regra e não renumera os existentes.
+- Conferir que nenhuma leitura, inspeção, ramificação ou proposta descartada chama `drawVillage` ou `claimDraw` fora de um domínio isolado.
+- Medir custo e independência estatística por domínio numa avaliação posterior; os vetores provam a implementação, não a qualidade da distribuição social.
