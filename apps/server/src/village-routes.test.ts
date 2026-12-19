@@ -492,17 +492,17 @@ describe("village storage privacy and configuration", () => {
   it("given a private payload and an idempotency key when requests are logged then neither the content nor the key reaches the log", async () => {
     const log = capturedLog();
     const { app } = testApp({ OPENROUTER_API_KEY: FAKE_KEY, LOG_LEVEL: "trace" }, { logger: log });
-    const secret = "conteudo-privado-marcador-arq03";
-    const key = "idempotency-secret-key-arq03";
-    const block = storageBlock(secret);
+    const privateMarker = "conteudo-privado-marcador-arq03";
+    const idempotencyKey = "idempotency-key-arq03";
+    const block = storageBlock(privateMarker);
     await uploadCompressed(app, block);
-    await publish(app, [block], { key });
+    await publish(app, [block], { key: idempotencyKey });
     const all = log.lines.join("\n");
 
     expect({
       logged: log.lines.length > 0,
-      content: all.includes(secret),
-      key: all.includes(key),
+      content: all.includes(privateMarker),
+      key: all.includes(idempotencyKey),
       openRouterKey: all.includes(FAKE_KEY),
     }).toEqual({ logged: true, content: false, key: false, openRouterKey: false });
   });
