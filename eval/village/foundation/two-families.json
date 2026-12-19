@@ -1,0 +1,328 @@
+{
+  "formatVersion": 1,
+  "calendar": {
+    "epoch": {
+      "date": {
+        "year": 1,
+        "month": 1,
+        "day": 1
+      },
+      "calendarVersion": 1
+    },
+    "versions": [
+      {
+        "id": 1,
+        "validFrom": 0,
+        "anchor": {
+          "year": 1,
+          "month": 1,
+          "day": 1
+        },
+        "months": [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+        "suppressedBirthday": "NEXT_VALID_DAY"
+      }
+    ]
+  },
+  "identities": {
+    "epoch": {
+      "date": {
+        "year": 1,
+        "month": 1,
+        "day": 1
+      },
+      "calendarVersion": 1
+    },
+    "nextResident": 8,
+    "nextHousehold": 2,
+    "nextPlace": 5,
+    "nextFact": 15,
+    "residents": [
+      {
+        "id": 0,
+        "createdBy": 7,
+        "bornAt": null,
+        "family": null,
+        "childOrdinal": null
+      },
+      {
+        "id": 1,
+        "createdBy": 8,
+        "bornAt": null,
+        "family": null,
+        "childOrdinal": null
+      },
+      {
+        "id": 2,
+        "createdBy": 9,
+        "bornAt": -31536000,
+        "family": 0,
+        "childOrdinal": 1
+      },
+      {
+        "id": 3,
+        "createdBy": 10,
+        "bornAt": null,
+        "family": null,
+        "childOrdinal": null
+      },
+      {
+        "id": 4,
+        "createdBy": 11,
+        "bornAt": null,
+        "family": null,
+        "childOrdinal": null
+      },
+      {
+        "id": 5,
+        "createdBy": 12,
+        "bornAt": null,
+        "family": null,
+        "childOrdinal": null
+      },
+      {
+        "id": 6,
+        "createdBy": 13,
+        "bornAt": -25920000,
+        "family": 1,
+        "childOrdinal": 1
+      },
+      {
+        "id": 7,
+        "createdBy": 14,
+        "bornAt": null,
+        "family": null,
+        "childOrdinal": null
+      }
+    ],
+    "households": [
+      {
+        "id": 0,
+        "createdBy": 0
+      },
+      {
+        "id": 1,
+        "createdBy": 1
+      }
+    ],
+    "places": [
+      {
+        "id": 0,
+        "createdBy": 2
+      },
+      {
+        "id": 1,
+        "createdBy": 3
+      },
+      {
+        "id": 2,
+        "createdBy": 4
+      },
+      {
+        "id": 3,
+        "createdBy": 5
+      },
+      {
+        "id": 4,
+        "createdBy": 6
+      }
+    ]
+  },
+  "households": [
+    {
+      "id": 0,
+      "home": 0
+    },
+    {
+      "id": 1,
+      "home": 1
+    }
+  ],
+  "places": [
+    {
+      "id": 0,
+      "kind": "HOME",
+      "privacy": "PRIVATE",
+      "capacity": 5,
+      "allowed": [0, 1, 2, 3],
+      "offers": [
+        {
+          "kind": "SHELTER",
+          "knownBy": [0, 1, 2, 3]
+        }
+      ],
+      "occupancy": [
+        {
+          "resident": 0,
+          "from": 0,
+          "until": 21600
+        },
+        {
+          "resident": 1,
+          "from": 0,
+          "until": 21600
+        },
+        {
+          "resident": 2,
+          "from": 0,
+          "until": 25200
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "kind": "HOME",
+      "privacy": "PRIVATE",
+      "capacity": 5,
+      "allowed": [4, 5, 6, 7],
+      "offers": [
+        {
+          "kind": "SHELTER",
+          "knownBy": [4, 5, 6, 7]
+        }
+      ],
+      "occupancy": [
+        {
+          "resident": 4,
+          "from": 0,
+          "until": 21600
+        },
+        {
+          "resident": 5,
+          "from": 0,
+          "until": 21600
+        },
+        {
+          "resident": 6,
+          "from": 0,
+          "until": 25200
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "HOME",
+      "privacy": "PRIVATE",
+      "capacity": 2,
+      "allowed": [],
+      "offers": [
+        {
+          "kind": "SHELTER",
+          "knownBy": []
+        }
+      ],
+      "occupancy": []
+    },
+    {
+      "id": 3,
+      "kind": "WORKSHOP",
+      "privacy": "RESTRICTED",
+      "capacity": 2,
+      "allowed": [0, 4],
+      "offers": [
+        {
+          "kind": "WORK",
+          "knownBy": [0, 4, 5]
+        }
+      ],
+      "occupancy": []
+    },
+    {
+      "id": 4,
+      "kind": "SQUARE",
+      "privacy": "PUBLIC",
+      "capacity": 12,
+      "allowed": [0, 1, 2, 3, 4, 5, 6, 7],
+      "offers": [
+        {
+          "kind": "LEISURE",
+          "knownBy": [0, 1, 4, 5]
+        },
+        {
+          "kind": "MEET",
+          "knownBy": [0, 1, 2, 3, 4, 5, 6, 7]
+        }
+      ],
+      "occupancy": []
+    }
+  ],
+  "kinship": [
+    {
+      "kind": "PARENT",
+      "parent": 0,
+      "child": 2
+    },
+    {
+      "kind": "PARENT",
+      "parent": 1,
+      "child": 2
+    },
+    {
+      "kind": "PARENT",
+      "parent": 3,
+      "child": 0
+    },
+    {
+      "kind": "PARENT",
+      "parent": 4,
+      "child": 6
+    },
+    {
+      "kind": "PARENT",
+      "parent": 5,
+      "child": 6
+    },
+    {
+      "kind": "PARENT",
+      "parent": 7,
+      "child": 4
+    }
+  ],
+  "residences": [
+    {
+      "resident": 0,
+      "household": 0
+    },
+    {
+      "resident": 1,
+      "household": 0
+    },
+    {
+      "resident": 2,
+      "household": 0
+    },
+    {
+      "resident": 3,
+      "household": 0
+    },
+    {
+      "resident": 4,
+      "household": 1
+    },
+    {
+      "resident": 5,
+      "household": 1
+    },
+    {
+      "resident": 6,
+      "household": 1
+    },
+    {
+      "resident": 7,
+      "household": 1
+    }
+  ],
+  "ownerships": [
+    {
+      "resident": 0,
+      "place": 0
+    },
+    {
+      "resident": 4,
+      "place": 1
+    },
+    {
+      "resident": 4,
+      "place": 3
+    }
+  ]
+}
