@@ -526,3 +526,31 @@ _(a preencher pela tarefa)_
 - Repetir a prova de mesa (150, 0 e dívida 130; pagamento 60; reaplicação; chave com 50) contra um registro só de totais para confirmar que a segunda baixa seria invisível.
 - Repetir `node scripts/eval/village-ledgers.ts` depois de qualquer mudança no esquema e comparar valores, vencimento e hashes dos recibos com a observação registrada.
 - Conferir que mercado, herança, juros, mora e renegociação continuam ausentes; ao ligar ECO-04 e ECO-06, verificar a conversão explícita das propostas arbitradas por TEM-04 em ordens do livro.
+
+## LAR-02 — Simular saídas, encontros e retorno a casa
+
+### Automatizar depois
+
+- **A** given a visits document with unsorted stays, moves, meetings or attention when parsing then `INVALID_VISITS` or `INVALID_MEETING` names the list and the state is not normalized silently — `orderFailure`/`meetingBasicFailure` (`packages/engine/src/village/visits-check.ts`)
+- **A** given the same event id in a stay and a move or meeting when checking then `EVENT_EXISTS` names the event — `eventIdsFailure` (`visits-check.ts`)
+- **A** given a state whose move destination stay starts before `arriveAt` or whose origin presence continues after `departAt` then `NO_DESTINATION_STAY` or `NOT_AT_ORIGIN` names the move — `moveEndpointFailure` (`visits-check.ts`)
+- **A** given a stay inside the unavailability interval of a move when checking then `AGENDA_CONFLICT` refuses the state — `transitStayFailure` (`visits-check.ts`)
+- **A** given a move to a place absent from the destination entry list when planning then `ENTRY_DENIED` names the destination and the state is unchanged — `moveTargetFailure` (`visits-check.ts`)
+- **A** given an invalid or unknown meeting id when recording memories then `UNKNOWN_MEETING` is returned and the archive is unchanged — `recordMeetingMemories` (`visits-memory.ts`)
+- **A** given an archive operation failure when recording a meeting then `ARCHIVE_ERROR` carries the nested archive diagnosis and no state is published — `visits-memory.ts`
+- **B** given a move with `unavailableSeconds` zero when querying presence then the resident changes place at the same instant without an absence interval — `moveEndpointFailure` (`visits-check.ts`)
+- **B** given adjacent stays of one resident at the same place when covering a meeting then `presenceCovers` joins the intervals and accepts the meeting — `presenceCovers` (`visits-query.ts`)
+- **B** given a meeting with empty attention or duplicated attention when planning then `INVALID_MEETING` names `attention` — `attentionValid` (`visits-check.ts`)
+- **B** given a meeting request at a place authorized for each resident individually but not for all together when planning then `NO_COMMON_PLACE` names the requested place — `meetingPlaceFailure` (`visits-meeting-check.ts`)
+- **B** given `commonMeetingOptions` with an unknown resident or an invalid window when querying then it returns an empty list — `commonMeetingOptions` (`visits-query.ts`)
+- **B** given a stay overlapping the foundation initial occupancy of the same resident when planning then `AGENDA_CONFLICT` keeps the initial occupancy — `presenceOverlapFailure` (`visits-check.ts`)
+- **B** given a place whose capacity is reached only inside a later part of the candidate interval when planning then `CAPACITY_EXCEEDED` reports the capacity and the count — `capacityFailure` (`visits-check.ts`)
+- **B** given the same plan with moves and meetings inserted in reverse order when comparing then the canonical state and presence index are identical — `sortVisits` (`visits-common.ts`)
+- **C** given a meeting recorded twice when calling `recordMeetingMemories` again then the archive receives a second occurrence; the caller keeps one recording per meeting — `recordMeetingMemories` (`visits-memory.ts`)
+- **C** given `recordMeetingMemories` for a meeting whose attention includes a resident that left before the meeting when the state is somehow malformed then `NOT_PRESENT` refuses the state before creating a fact — `recordMeetingMemories` (`visits-memory.ts`)
+
+### Verificar à mão
+
+- Conferir que uma estadia nunca deriva autorização de residência, propriedade ou conhecimento de oferta e que `attention` continua explícita em todo encontro.
+- Repetir `node scripts/eval/village-visits.ts` depois de mudar fundação, agenda ou encontros e comparar a recusa da porta fechada, a ausência em trânsito, os destinatários das lembranças e as interseções de lugar e horário com a observação registrada.
+- Conferir que a projeção de um residente que saiu antes do segredo não contém o fato nem a notícia, enquanto os participantes contêm os dois.

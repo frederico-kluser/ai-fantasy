@@ -44,6 +44,10 @@
 > Os livros de recursos, moeda, reservas e obrigações financeiras estão em
 > [livros da vila](<../engineering/village-ledgers.md>) e no
 > [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
+> A agenda individual, o índice de presença, a mudança de local com tempo de
+> indisponibilidade e os encontros com atenção separada estão em
+> [visitas da vila](<../engineering/village-visits.md>) e no
+> [ADR 0042](<adr/0042-village-visits-and-local-encounters.md>) (LAR-02).
 
 ## 1. Escopo e vocabulário
 
@@ -288,6 +292,12 @@ cinco segundos, como no legado. Uma fala de quinze segundos interrompida aos set
 primeiro intervalo de cinco segundos e os dois segundos restantes; o tick já encerrado não é
 repetido nem reescrito. O encontro não é a fonte do relógio da vila. O cenário e a ambientação
 de época são apresentação; tudo que produz consequência precisa de regra e registro.
+
+**Agenda, presença e atenção.** A agenda individual de jornada, visita, descanso e lazer, o
+índice de presença formado pela ocupação inicial e pelas estadias planejadas, a mudança de local
+como evento lógico com tempo de indisponibilidade configurável e o encontro com atenção separada
+da presença estão em [visitas da vila](<../engineering/village-visits.md>) e no
+[ADR 0042](<adr/0042-village-visits-and-local-encounters.md>) (LAR-02).
 
 ### 3.5 Observador
 

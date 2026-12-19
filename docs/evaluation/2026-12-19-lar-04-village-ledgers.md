@@ -22,14 +22,16 @@ O caso [eval/village/ledgers](<../../eval/village/ledgers/README.md>) lê a
 fundação de duas famílias de LAR-01 e a abertura `domestic.json`. O script
 `node scripts/eval/village-ledgers.ts` imprime a observação reproduzível;
 `scripts/eval/village-ledgers.test.ts` a confere. A branch foi sincronizada com
-a `main` por merge, preservando ARQ-02 (ADR 0041) e a numeração 0043.
+a `main` por merge, preservando ARQ-02 (ADR 0041), LAR-02 (ADR 0042) e a
+numeração 0043.
 
 Os testes novos passam: `ledger.test.ts` tem 12 testes e o cenário em
 `scripts/eval/village-ledgers.test.ts` tem 7. `npx vitest run --project engine
-src/village src/index.test.ts` passa com 177 testes em 14 arquivos; `npm test`
-passa com 4.077 testes em 231 arquivos. `npm run coverage` mediu 90,11% de
-linhas, 77,57% de ramos, 92,63% de funções e 87,62% de instruções; o
-`coverage:diff` mediu 86,87% das linhas novas (675 de 777; mínimo 60%).
+src/village src/index.test.ts` passa com 191 testes em 15 arquivos (incluindo
+as suítes já integradas de LAR-02); `npm test` passa com 4.095 testes em 233
+arquivos. `npm run coverage` mediu 90,52% de linhas, 77,85% de ramos, 92,97% de
+funções e 87,87% de instruções; o `coverage:diff` mediu 87,66% das linhas novas
+(1.038 de 1.184; mínimo 60%).
 `npm run lint`, `npm run typecheck`, `npm run docs:lint`, `npm run governance`
 e `npm run licenses` passaram na mesma árvore. O `oss-gate.sh push --scan-only`
 passou sem segredos.
