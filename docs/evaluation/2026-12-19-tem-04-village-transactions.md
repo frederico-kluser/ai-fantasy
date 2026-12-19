@@ -8,8 +8,9 @@ relógio real ou modelo.
 
 ## Resultado
 
-O redutor `runTransaction` e `createTransactionState`, os tipos de operação, recibo, conflito,
-efeito e erro, os ids marcados e as constantes do perfil são exportados por `@ai-fantasy/engine`;
+O [PR #102](<https://github.com/frederico-kluser/ai-fantasy/pull/102>) entrega o redutor
+`runTransaction` e `createTransactionState`, os tipos de operação, recibo, conflito, efeito e
+erro, os ids marcados e as constantes do perfil, exportados por `@ai-fantasy/engine`;
 o teste do ponto de entrada confere a lista completa da API pública. Os testes de
 `packages/engine/src/village/` passam: a suíte tem 104 testes, incluindo os 10 de
 `packages/engine/src/village/transactions.test.ts`. O `npm run coverage` passou com 3.991 testes
