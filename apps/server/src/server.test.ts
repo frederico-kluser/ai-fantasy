@@ -359,7 +359,7 @@ describe("log (LOG_LEVEL, pino with redaction)", () => {
 
     expect(loggerOptions(configFor({ LOG_LEVEL: "debug" }), log)).toEqual({
       level: "debug",
-      redact: ["req.headers.authorization", "req.headers.cookie"],
+      redact: ["req.headers.authorization", "req.headers.cookie", "req.headers['idempotency-key']"],
       stream: log,
     });
   });
