@@ -18,8 +18,8 @@ teste do ponto de entrada confere a lista completa da API pública.
 
 Os testes novos passam: `packages/engine/src/village/life.test.ts` tem 31
 testes e o cenário `scripts/eval/village-life.test.ts` tem 2. `npm test` tem
-4.091 testes em 231 arquivos. O `npm run coverage` mediu 90,38% de linhas e
-78,39% de ramos; o `coverage:diff` mediu 93,06% das linhas novas (349 de 375;
+4.109 testes em 233 arquivos. O `npm run coverage` mediu 90,79% de linhas e
+78,65% de ramos; o `coverage:diff` mediu 93,06% das linhas novas (349 de 375;
 mínimo 60%). `npm run lint`, `npm run typecheck`, `npm run docs:lint` e
 `npm run governance` passaram na mesma árvore. O `oss-gate.sh push --scan-only`
 passou sem segredos.
