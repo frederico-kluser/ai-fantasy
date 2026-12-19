@@ -53,6 +53,65 @@ export const API_ERRORS = {
     message:
       "A sessão está em uso (outra gravação ou leitura em andamento) e não foi gravada; tente de novo.",
   },
+  invalidStorageId: {
+    code: "INVALID_ID",
+    message:
+      "Campanha, revisão ou bloco inválido: use campanha e revisão inteiras não negativas e um digest de 16 hexadecimais.",
+  },
+  invalidStorageRequest: {
+    code: "INVALID_STORAGE_REQUEST",
+    message:
+      "Pedido de armazenamento inválido: informe expectedRevision, a lista blocks e o cabeçalho Idempotency-Key.",
+  },
+  invalidStorageBlock: {
+    code: "INVALID_STORAGE_BLOCK",
+    message:
+      "Bloco inválido: o corpo tem de ser um bloco canônico com storageClass HISTORY, tamanho verificado e digest conferido.",
+  },
+  invalidStorageManifest: {
+    code: "INVALID_STORAGE_MANIFEST",
+    message: "Manifesto inválido: a cadeia, a revisão ou os blocos não conferem.",
+  },
+  storageClassRefused: {
+    code: "STORAGE_CLASS_REFUSED",
+    message:
+      "Só o arquivo histórico (classe HISTORY) entra nas revisões; projeção privada e cache de apresentação ficam fora.",
+  },
+  unsupportedStorageVersion: {
+    code: "UNSUPPORTED_STORAGE_VERSION",
+    message: "Versão de armazenamento desconhecida; o leitor atual não a aceita.",
+  },
+  storageBlockUnconfirmed: {
+    code: "STORAGE_BLOCK_UNCONFIRMED",
+    message: "Bloco não confere com o digest declarado.",
+  },
+  storageManifestUnconfirmed: {
+    code: "STORAGE_MANIFEST_UNCONFIRMED",
+    message: "Manifesto sem confirmação válida.",
+  },
+  storageBlockMissing: {
+    code: "BLOCK_MISSING",
+    message: "Bloco ausente: a revisão aponta para um bloco que não está gravado.",
+  },
+  storageRevisionConflict: {
+    code: "REVISION_CONFLICT",
+    message:
+      "Conflito de revisão: a campanha já está em outra revisão e o índice anterior foi mantido.",
+  },
+  storageIdempotencyConflict: {
+    code: "IDEMPOTENCY_CONFLICT",
+    message: "Conflito de chave: a mesma chave já foi usada com outro corpo; nada foi publicado.",
+  },
+  storageBusy: {
+    code: "STORAGE_BUSY",
+    message: "O armazenamento da campanha está em uso e não foi publicado; tente de novo.",
+  },
+  storageCorrupt: {
+    code: "STORAGE_CORRUPT",
+    message: "O armazenamento da campanha está corrompido; a revisão anterior foi preservada.",
+  },
+  revisionNotFound: { code: "NOT_FOUND", message: "Revisão não encontrada." },
+  blockNotFound: { code: "NOT_FOUND", message: "Bloco não encontrado." },
   campaignNotFound: { code: "NOT_FOUND", message: "Campanha não encontrada." },
   sliceNotFound: { code: "NOT_FOUND", message: "Fatia não encontrada." },
   routeNotFound: { code: "NOT_FOUND", message: "Rota não encontrada." },

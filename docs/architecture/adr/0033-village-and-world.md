@@ -52,9 +52,13 @@
   notícias separadas da data de efeito estão em
   [direitos de moradia](<../../engineering/village-rights.md>) e no
   [ADR 0048](<0048-village-housing-rights.md>) (LAR-05, 2026-12-19).
+  A gravação local em blocos canônicos, o índice atômico, a revisão esperada e a
+  separação entre histórico, projeção privada e cache de apresentação estão em
+  [armazenamento da vila](<../../engineering/village-storage.md>) e no
+  [ADR 0045](<0045-village-chunked-storage.md>) (ARQ-03, 2026-12-19).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044 e 0048
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045 e 0048
 
 ## Contexto
 

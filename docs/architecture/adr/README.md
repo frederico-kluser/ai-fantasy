@@ -39,6 +39,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0042](<0042-village-visits-and-local-encounters.md>) | Visitas, presença e encontros locais da vila | Proposto; implementação em [visitas da vila](<../../engineering/village-visits.md>) |
 | [0043](<0043-village-ledgers.md>) | Escriturar recursos e obrigações financeiras da vila | Proposto; implementação em [livros da vila](<../../engineering/village-ledgers.md>) |
 | [0044](<0044-village-life-stages-and-functional-capacity.md>) | Representar estágios de vida, capacidade funcional e datas aproximadas | Proposto; implementação em [estágios de vida](<../../engineering/village-life-stages.md>) |
+| [0045](<0045-village-chunked-storage.md>) | Gravar histórias da vila em blocos canônicos recuperáveis | Proposto; implementação em [armazenamento da vila](<../../engineering/village-storage.md>) |
 | [0048](<0048-village-housing-rights.md>) | Separar título, uso, posse e ocupação na vila | Proposto; implementação em [direitos de moradia](<../../engineering/village-rights.md>) |
 
 ## Substituídos (histórico)
