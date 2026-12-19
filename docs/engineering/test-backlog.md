@@ -431,6 +431,39 @@ _(a preencher pela tarefa)_
 - Medir em VIL-03 o número de chamadas ao redutor por instante fechado, inclusive despertares só de limiar, e o custo dos contadores em campanhas longas.
 - Ao ligar ARQ-01/ARQ-02, conferir que o estado fechado persiste e restaura agenda, transação, contadores com `remainder`, pausa e `nextWake` sem alterar a continuação.
 
+## ARQ-02 — Criar pontos de restauração e replay incremental
+
+### Automatizar depois
+
+- **B** given a log with no segments when restoring a checkpoint at position zero then it is accepted and the state is the signed initial state — `restoreVillageCheckpoint` (`packages/engine/src/village/checkpoint-restore.ts`)
+- **B** given a restore target inside a page or before the checkpoint position when requesting it then it is `INVALID_TARGET` — `restoreVillageCheckpoint`
+- **B** given a manifest without confirmation or with a changed confirmation when parsing or restoring then it is `MANIFEST_UNCONFIRMED` and no state is published — `parseVillageManifest` / `checkVillageManifest`
+- **B** given a manifest whose root, segment range or checkpoint reference no longer matches the chain when checking then it is `INVALID_MANIFEST` with the field — `checkVillageManifest`
+- **B** given a missing middle page when inspecting or restoring then the missing sequence is named and the last intact root is kept — `inspectVillageLog` / `restoreVillageCheckpoint`
+- **B** given a checkpoint from another campaign or with other component versions when restoring then it is `CHECKPOINT_UNCONFIRMED` or `VERSION_MISMATCH` — `restoreVillageCheckpoint`
+- **B** given a checkpoint that is not listed by the manifest or whose signature was changed when restoring then it is `CHECKPOINT_UNCONFIRMED` — `restoreVillageCheckpoint`
+- **B** given a checkpoint with an unsorted agenda, transaction collection or counter list when checking then it is `INVALID_CHECKPOINT` — `checkVillageCheckpoint`
+- **B** given a log page with another version, wrong sequence/first/last/previous or a changed digest when parsing or inspecting then the first page failure is named — `parseVillageLogSegment` / `inspectVillageLog`
+- **B** given an external checkpoint with `formatVersion`, `agenda` or `versions` missing when parsing then it is `INCOMPLETE_CHECKPOINT` with the missing field — `parseVillageCheckpoint`
+- **B** given a checkpoint, segment or manifest with an unknown component version in `versions` when checking then it is `VERSION_MISMATCH` — `checkVillageCheckpoint` / `checkVillageManifest`
+- **B** given a corrupted decisions list that still passes the digest when restoring then the first divergent decision, outcome or history field is reported and the last intact page stays readable — `restoreVillageCheckpoint`
+- **B** given an advance that fails while recording when recording the page then it is `RECORDING_FAILED` and no record is returned — `recordVillageAdvance`
+- **C** given a page with more than 64 records when sealing or parsing then it is `INVALID_LOG_SEGMENT` — `sealVillageLogSegment` / `parseVillageLogSegment`
+- **C** given a canonical checkpoint, page or manifest when encoding and decoding it twice then the text is identical and key order in the source object does not change the signature — `encodeVillageCheckpoint` / `decodeVillageCheckpoint` / `villageCheckpointSignature`
+- **C** given a checkpoint at the origin and an empty manifest when replaying then the target is zero, no page is read and the state equals the initial state — `replayVillageHistory`
+- **C** given a restore that fails after one or more valid pages when comparing last intact then the prefix root is the last fully verified page, never a partial page — `restoreVillageCheckpoint`
+- **C** given two different campaigns or checkpoints that share a page digest when inspecting then the manifest campaign and checkpoint references are still checked separately — `checkVillageManifest` / `inspectVillageLog`
+- **C** given an invalid initial state in `replayVillageHistory` when reading it then it is `INVALID_CHECKPOINT` with the advance diagnosis and no page is read — `replayVillageHistory`
+- **C** given a restore whose suffix is empty when requesting the checkpoint position then no rule is executed and the position/archive return from the checkpoint — `restoreVillageCheckpoint`
+
+### Verificar à mão
+
+- Conferir em revisão que o instantâneo guarda agenda lógica, cancelamentos, contadores com `remainder`, reservas, sorteios, versões, pausa e a fronteira do arquivo, e que uma omissão de agenda ou versão é recusada antes de qualquer efeito.
+- Comparar a leitura integral com a retomada do dia 15 e com a retomada pausada usando `node scripts/eval/village-checkpoints.ts`; repetir depois de qualquer mudança em avanço, agenda, transações, sorteios ou ARQ-01.
+- Verificar que uma cópia com a última página truncada mantém legível o manifesto confirmado e a última raiz íntegra, e que uma versão desconhecida em qualquer documento é recusada sem leitura parcial.
+- Medir em VIL-03 o custo de leitura do sufixo contra o da leitura integral, o tamanho das páginas e o custo de uma foto em uma campanha longa antes de escolher a cadência dos instantâneos.
+- Conferir que leitura, inspeção, exportação ou restauração não consome sorteio, não altera agenda e não grava sobre o manifesto confirmado.
+
 ## LAR-01 — Criar pessoas, domicílios e locais funcionais
 
 ### Automatizar depois

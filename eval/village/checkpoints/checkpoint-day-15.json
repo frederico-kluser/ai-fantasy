@@ -1,0 +1,219 @@
+{
+  "formatVersion": 1,
+  "campaign": 7,
+  "clock": 1296000,
+  "transaction": {
+    "instant": 1296000,
+    "drawKey": {
+      "low": 1,
+      "high": 2
+    },
+    "balances": [
+      {
+        "account": 1,
+        "amount": 20
+      },
+      {
+        "account": 2,
+        "amount": 0
+      }
+    ],
+    "resources": [
+      {
+        "resource": 1,
+        "capacity": 1
+      }
+    ],
+    "reservations": [
+      {
+        "id": 0,
+        "resource": 1,
+        "holder": 1,
+        "quantity": 1,
+        "start": 864000,
+        "end": 1900800,
+        "operationId": 6,
+        "line": 0,
+        "createdBy": 0
+      }
+    ],
+    "nextReservation": 1,
+    "draws": {
+      "receipts": [
+        {
+          "key": {
+            "low": 1,
+            "high": 2
+          },
+          "address": {
+            "version": 1,
+            "domain": "TIE_BREAK",
+            "purpose": 1,
+            "entity": 6,
+            "instant": 863999,
+            "cause": 0,
+            "position": 0
+          },
+          "spec": {
+            "kind": "UNIFORM",
+            "bound": 2
+          },
+          "rejectionLimit": 64,
+          "attempt": 0,
+          "ceiling": 4294967296,
+          "value": 1806014844,
+          "outcome": 0,
+          "support": {
+            "kind": "UNIFORM",
+            "count": 2
+          },
+          "mass": 2,
+          "nextAddress": {
+            "version": 1,
+            "domain": "TIE_BREAK",
+            "purpose": 1,
+            "entity": 6,
+            "instant": 863999,
+            "cause": 0,
+            "position": 1
+          }
+        }
+      ]
+    },
+    "receipts": [
+      {
+        "operationId": 6,
+        "contentHash": "f1cb8115aff07512",
+        "kind": "INTENTION",
+        "status": "APPLIED",
+        "instant": 863999,
+        "effects": [0],
+        "conflict": null
+      },
+      {
+        "operationId": 7,
+        "contentHash": "abc35bd0ff23e6e5",
+        "kind": "INTENTION",
+        "status": "REFUSED",
+        "instant": 863999,
+        "effects": [],
+        "conflict": {
+          "code": "SLOT_UNAVAILABLE",
+          "line": 0,
+          "resource": 1,
+          "required": 1,
+          "available": 0,
+          "blockingReservation": 0,
+          "blockingOperation": 6
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "RESERVE",
+        "id": 0,
+        "instant": 863999,
+        "phase": "ARBITRATE",
+        "operationId": 6,
+        "line": 0,
+        "causes": [],
+        "resource": 1,
+        "holder": 1,
+        "quantity": 1,
+        "start": 864000,
+        "end": 1900800,
+        "reservation": 0
+      }
+    ],
+    "nextEffect": 1
+  },
+  "agenda": {
+    "entries": [
+      {
+        "eventId": 2,
+        "revision": 1,
+        "instant": 1382399,
+        "wave": 0,
+        "phase": "APPLY_SHOCKS",
+        "cause": null
+      },
+      {
+        "eventId": 3,
+        "revision": 1,
+        "instant": 1382399,
+        "wave": 0,
+        "phase": "SETTLE_TRANSFERS",
+        "cause": null
+      },
+      {
+        "eventId": 1,
+        "revision": 1,
+        "instant": 1641600,
+        "wave": 0,
+        "phase": "APPLY_SHOCKS",
+        "cause": null
+      },
+      {
+        "eventId": 8,
+        "revision": 1,
+        "instant": 2591999,
+        "wave": 0,
+        "phase": "COLLECT_INTENTS",
+        "cause": null
+      },
+      {
+        "eventId": 9,
+        "revision": 1,
+        "instant": 2591999,
+        "wave": 0,
+        "phase": "COLLECT_INTENTS",
+        "cause": null
+      }
+    ],
+    "cancelled": [
+      {
+        "eventId": 4,
+        "revision": 1
+      }
+    ]
+  },
+  "counters": [
+    {
+      "id": 1,
+      "level": 555438,
+      "remainder": 6,
+      "rate": 3,
+      "scale": 7,
+      "min": 0,
+      "max": 1000000,
+      "thresholds": []
+    },
+    {
+      "id": 2,
+      "level": 21605,
+      "remainder": 7,
+      "rate": 1,
+      "scale": 60,
+      "min": 0,
+      "max": 100000,
+      "thresholds": []
+    }
+  ],
+  "paused": false,
+  "position": {
+    "records": 1,
+    "root": "16a8ca368fc234ca"
+  },
+  "archive": {
+    "nextFact": 3,
+    "nextNews": 1,
+    "diagnostics": 0
+  },
+  "versions": {
+    "engine": "0.12.0",
+    "archive": 1,
+    "draws": 1,
+    "log": 1
+  },
+  "signature": "f699dfd6f3384652"
+}

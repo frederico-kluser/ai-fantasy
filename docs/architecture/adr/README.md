@@ -35,6 +35,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0038](<0038-village-advance.md>) | Avançar a vila por saltos até um instante alvo | Proposto; implementação em [avanço da vila](<../../engineering/village-advance.md>) |
 | [0039](<0039-village-archive-and-projections.md>) | Versionar fatos, cópias privadas e projeções da vila | Proposto; implementação em [arquivo da vila](<../../engineering/village-archive.md>) |
 | [0040](<0040-village-foundation-and-households.md>) | Fundar moradores, domicílios e locais funcionais da vila | Proposto; implementação em [fundação da vila](<../../engineering/village-foundation.md>) |
+| [0041](<0041-village-checkpoints.md>) | Versionar instantâneos e reaplicar o log por páginas | Proposto; implementação em [checkpoints da vila](<../../engineering/village-checkpoints.md>) |
 | [0043](<0043-village-ledgers.md>) | Escriturar recursos e obrigações financeiras da vila | Proposto; implementação em [livros da vila](<../../engineering/village-ledgers.md>) |
 
 ## Substituídos (histórico)

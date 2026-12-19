@@ -33,6 +33,10 @@
 > técnicos separados e as projeções versionadas estão em
 > [arquivo da vila](<../engineering/village-archive.md>) e no
 > [ADR 0039](<adr/0039-village-archive-and-projections.md>) (ARQ-01).
+> Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
+> retomada que reaplica só o sufixo estão em
+> [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
+> [ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02).
 > O esquema de fundação com moradores, domicílios, parentesco, presença,
 > residência, propriedade, acesso, capacidade, ofertas e ocupação está em
 > [fundação da vila](<../engineering/village-foundation.md>) e no
@@ -168,7 +172,11 @@ migração automática para a vila.
 **Persistência e recuperação.** O arquivo é segmentado e confirmado por transação, com pontos de
 restauração. A campanha publicada é sempre uma revisão íntegra; uma execução interrompida deixa
 legível a última revisão íntegra e a observação incompleta (§7.5). Restaurar, ramificar ou ler
-uma revisão não consome sorteios nem altera a agenda.
+uma revisão não consome sorteios nem altera a agenda. O instantâneo versionado e assinado, o log
+por páginas, o manifesto confirmado e a retomada que reaplica só o sufixo estão em
+[checkpoints da vila](<../engineering/village-checkpoints.md>) e no
+[ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02); uma versão desconhecida é recusada
+antes de qualquer uso e a última raiz íntegra permanece legível.
 
 ### 3.2 Morador persistente
 
@@ -270,6 +278,10 @@ Os livros de recursos, moeda e obrigações financeiras, com origens e destinos,
 liquidação parcial e chaves de operação, estão em
 [livros da vila](<../engineering/village-ledgers.md>) e no
 [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
+Os instantâneos versionados, o log por páginas com assinatura canônica, o manifesto confirmado
+e a reaplicação apenas do trecho posterior estão em
+[checkpoints da vila](<../engineering/village-checkpoints.md>) e no
+[ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02).
 
 **Encontro local.** O encontro projeta participantes e lugar na grade local e usa intervalos de
 cinco segundos, como no legado. Uma fala de quinze segundos interrompida aos sete preserva o
@@ -654,6 +666,9 @@ de fronteira.
 
 - Retomar de uma revisão fechada e pausada reproduz exatamente a continuação, inclusive quando
   a execução foi interrompida e refeita; o lote abandonado não muda o próximo sorteio.
+- Um instantâneo confirmado do log reaplica apenas o sufixo posterior, por páginas, e converge
+  com a leitura integral para o mesmo hash e o mesmo próximo sorteio; a primeira divergência é
+  diagnosticada com o prefixo íntegro (ARQ-02).
 - Avançar em partes até a mesma data reproduz o avanço integral: mesmo estado, histórico,
   restos, agenda e próxima chave, com o evento futuro pendente (TEM-05).
 - Confirmar uma história aceita — por trajetória direta ou por reconstrução — a torna entrada
@@ -899,6 +914,9 @@ regra.
   [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
+- [Pontos de restauração e replay incremental](<../engineering/village-checkpoints.md>) e
+  [ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02), com o
+  [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).
 - [Protocolo de medição e orçamento](<../engineering/village-performance.md>) (BASE-03) e a
   [ficha de orçamento](<../../eval/village/performance/budget-sheet.json>), com as hipóteses de
   R16/R05 e as regras de reporte, censura e reserva.
