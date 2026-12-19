@@ -397,3 +397,36 @@ _(a preencher pela tarefa)_
 - Conferir que ARQ-02/ARQ-03 preservam o leitor da versão e a última revisão íntegra; nenhuma projeção, inspeção ou exportação altera o arquivo.
 - Conferir caso espelhado em que um campo oculto muda sem mudar os campos autorizados: as duas projeções do observador parcial continuam idênticas e nenhum id ou contagem oculta aparece.
 - Medir em VIL-03 o custo de cópia do arquivo e da projeção conforme a campanha cresce, antes de trocar a leitura completa por índice incremental.
+
+## TEM-05 — Avançar até um instante sem varrer segundos vazios
+
+### Automatizar depois
+
+- **C** given a counter with RISE and FALL thresholds on the same second when advancing then all crossings are reported in canonical order — `advanceVillage` (`packages/engine/src/village/advance-run.ts`)
+- **C** given a counter that returns below a RISE threshold after a crossing when advancing then the same threshold fires again — `integrateCounters` (`packages/engine/src/village/advance-counters.ts`)
+- **C** given a counter with scale above one and a FALL threshold when advancing then the crossing uses the `d × (h + 1) − 1` boundary — `integrateCounters`
+- **C** given clamping at min or max when advancing then the remainder resets and no threshold beyond the bound fires — `integrateCounters`
+- **C** given rate zero and a threshold already on the far side when advancing then no wake occurs — `nextThresholdWake`
+- **C** given a threshold crossing beyond the u32 horizon when advancing then it is ignored and the state stays valid — `nextThresholdWake`
+- **C** given a counter product outside the safe integer range when advancing then `COUNTER_OVERFLOW` identifies the counter and field — `integrateCounter`
+- **C** given an invalid counter (duplicate thresholds, out-of-bound level, remainder ≥ scale) when creating or advancing then it is `INVALID_COUNTER` — `createPassiveCounter` / `normalizeAdvanceState`
+- **C** given a rule counter replacement with a new id or changed thresholds when advancing then the replacement is validated and sorted — `mergeCounterUpdates`
+- **C** given a rule with an invalid counter when advancing then it is `INVALID_COUNTER` with the instant and no transaction is published — `processEvents`
+- **C** given a rule that schedules an invalid action or exceeds the agenda limits when advancing then it is `SCHEDULE_ERROR` and the state stays intact — `advanceVillage`
+- **C** given a rule that returns a transaction with a future cause when advancing then it is `TRANSACTION_ERROR` and the state stays intact — `advanceVillage`
+- **C** given an event at the target and a threshold at the same instant when advancing then both close once and the outcome is `REACHED` — `runAdvance`
+- **C** given an event and a threshold on the same instant when reading the next wake then it lists both the entry and the counter ids — `nextWakeOf` (`advance-state.ts`)
+- **C** given a transaction instant different from the state instant or a pending entry at or before the instant when creating or advancing then it is `INVALID_STATE` — `createVillageAdvanceState` / `normalizeAdvanceState`
+- **C** given a target equal to the closed instant when advancing then no event is consumed and the outcome is `REACHED` or `IDLE` — `advanceVillage`
+- **C** given a threshold crossing on the same instant as a reservation release when advancing then the record carries both the effects and the crossing — `closeWithoutEvents`
+- **C** given a rule that changes the counter level directly across its threshold when advancing then no crossing is reported until the next integration — `processEvents`
+- **C** given two counters whose thresholds cross on the same instant when advancing then the crossing list follows counter id and threshold order — `integrateCounters`
+- **C** given lowered `scheduleLimits` when advancing then `runInstant` honors them — `advanceVillage`
+- **C** given a partition boundary before the next event when advancing then the future entry stays pending and is processed once by the next advance — `advanceVillage`
+
+### Verificar à mão
+
+- Conferir em revisão que toda regra nova que dependa de arredondamento por passo local ou troca de taxa a cada passo registra o evento de agenda correspondente; o salto não pode atravessá-lo.
+- Repetir `node scripts/eval/village-advance.ts` antes de trocar o laço de saltos por índice, heap ou grade em VIL-03, comparando com a referência de passos curtos.
+- Medir em VIL-03 o número de chamadas ao redutor por instante fechado, inclusive despertares só de limiar, e o custo dos contadores em campanhas longas.
+- Ao ligar ARQ-01/ARQ-02, conferir que o estado fechado persiste e restaura agenda, transação, contadores com `remainder`, pausa e `nextWake` sem alterar a continuação.

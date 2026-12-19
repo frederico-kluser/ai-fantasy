@@ -293,9 +293,9 @@ Fazer duas histórias simultâneas caberem na mesma campanha, com pausas e retom
 | [TEM-02](<docs/planning/prompts/TEM-02.md>) | [Separar sorteios por propósito e entidade](#tem-02) | [TEM-01](#tem-01) | ✅ sorteios endereçados em [docs/engineering/village-draws.md](<docs/engineering/village-draws.md>), vetores em [eval/village/draws](<eval/village/draws/README.md>) no PR #100 |
 | [TEM-03](<docs/planning/prompts/TEM-03.md>) | [Ordenar, cancelar e reagendar eventos](#tem-03) | [TEM-01](#tem-01) | ✅ agenda lógica, cancelamento e cascatas em [docs/engineering/village-schedule.md](<docs/engineering/village-schedule.md>), comparação em [eval/village/schedule](<eval/village/schedule/README.md>) no PR #101 |
 | [TEM-04](<docs/planning/prompts/TEM-04.md>) | [Resolver disputas no mesmo instante](#tem-04) | [TEM-02](#tem-02), [TEM-03](#tem-03) | ✅ redutor de transações, arbitragem e registro causal em [docs/engineering/village-transactions.md](<docs/engineering/village-transactions.md>) no PR #102 |
-| [TEM-05](<docs/planning/prompts/TEM-05.md>) | [Executar até uma data sem varrer segundos vazios](#tem-05) | [TEM-04](#tem-04), [BASE-03](#base-03) | Disponível |
+| [TEM-05](<docs/planning/prompts/TEM-05.md>) | [Executar até uma data sem varrer segundos vazios](#tem-05) | [TEM-04](#tem-04), [BASE-03](#base-03) | ✅ avanço puro, contadores passivos com restos, resultados separados e cenário de um mês em [docs/engineering/village-advance.md](<docs/engineering/village-advance.md>), comparação em [eval/village/advance](<eval/village/advance/README.md>) no PR #103 |
 | [ARQ-01](<docs/planning/prompts/ARQ-01.md>) | [Versionar fatos, evidências e registros privados](#arq-01) | [TEM-04](#tem-04) | ✅ arquivo canônico, cópias privadas e projeções versionadas em [docs/engineering/village-archive.md](<docs/engineering/village-archive.md>) no PR #104 |
-| [ARQ-02](<docs/planning/prompts/ARQ-02.md>) | [Criar pontos de restauração e replay incremental](#arq-02) | [ARQ-01](#arq-01), [TEM-05](#tem-05) | Aguarda |
+| [ARQ-02](<docs/planning/prompts/ARQ-02.md>) | [Criar pontos de restauração e replay incremental](#arq-02) | [ARQ-01](#arq-01), [TEM-05](#tem-05) | Disponível |
 | [ARQ-03](<docs/planning/prompts/ARQ-03.md>) | [Persistir campanhas longas sem um único envio gigante](#arq-03) | [ARQ-02](#arq-02) | Aguarda |
 | [ARQ-04](<docs/planning/prompts/ARQ-04.md>) | [Abrir ramos independentes da mesma campanha](#arq-04) | [ARQ-03](#arq-03) | Aguarda |
 
@@ -334,7 +334,7 @@ Entregar uma história auditável de trabalho, lazer, dívida e moradia, ainda s
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [LAR-01](<docs/planning/prompts/LAR-01.md>) | [Criar pessoas, domicílios e locais funcionais](#lar-01) | [TEM-05](#tem-05) | Aguarda |
+| [LAR-01](<docs/planning/prompts/LAR-01.md>) | [Criar pessoas, domicílios e locais funcionais](#lar-01) | [TEM-05](#tem-05) | Disponível |
 | [LAR-02](<docs/planning/prompts/LAR-02.md>) | [Simular saídas, encontros e retorno a casa](#lar-02) | [LAR-01](#lar-01) | Aguarda |
 | [LAR-03](<docs/planning/prompts/LAR-03.md>) | [Conectar o motor de conversas ao calendário](#lar-03) | [LAR-02](#lar-02), [ARQ-01](#arq-01) | Aguarda |
 | [LAR-04](<docs/planning/prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | Aguarda |

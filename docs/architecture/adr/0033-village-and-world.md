@@ -25,6 +25,9 @@
   As transações atômicas, a arbitragem de pedidos e o registro causal estão em
   [transações da vila](<../../engineering/village-transactions.md>) e no
   [ADR 0037](<0037-village-transactions.md>) (TEM-04, 2026-12-19).
+  O avanço até uma data, os contadores passivos com restos e a referência de passos curtos
+  estão em [avanço da vila](<../../engineering/village-advance.md>) e no
+  [ADR 0038](<0038-village-advance.md>) (TEM-05, 2026-12-19).
   O arquivo canônico de fatos, as cópias privadas e as projeções versionadas
   estão em [arquivo da vila](<../../engineering/village-archive.md>) e no
   [ADR 0039](<0039-village-archive-and-projections.md>) (ARQ-01, 2026-12-19).
