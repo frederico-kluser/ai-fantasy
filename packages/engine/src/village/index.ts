@@ -180,3 +180,4 @@ export * from "./ledger.ts";
 export * from "./life.ts";
 export * from "./visits.ts";
 export { parseVillageVisits, villageVisitsSchema } from "./visits-schema.ts";
+export * from "./housing.ts";

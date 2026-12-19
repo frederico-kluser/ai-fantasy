@@ -52,6 +52,10 @@
 > indisponibilidade e os encontros com atenção separada estão em
 > [visitas da vila](<../engineering/village-visits.md>) e no
 > [ADR 0042](<adr/0042-village-visits-and-local-encounters.md>) (LAR-02).
+> Os direitos de moradia, uso, posse e título, as transições de ocupação e as
+> notícias separadas da data de efeito estão em
+> [direitos de moradia](<../engineering/village-rights.md>) e no
+> [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
 
 ## 1. Escopo e vocabulário
 
@@ -229,6 +233,17 @@ aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e mem
 identificador não é reutilizado e o morador não é apagado. Retirar um morador para ajustar a
 contagem de população é proibido (§7.4). O estado de residência e o trânsito são explícitos
 (§7.3).
+
+**Direitos de moradia (LAR-05).** Casa e lugar guardam título exclusivo, uso, posse e ocupação
+como direitos distintos, cada um com titular, escopo, vigência, autorização de transferência e
+causa de encerramento. Transferir o título preserva os direitos ainda válidos; uma ocupação nunca
+é encerrada pela transferência, e uso ou posse só são encerrados por causa contratual. Convite,
+coabitação, mudança com dependentes, saída voluntária e expulsão seguem regras locais explícitas,
+e nenhum morador é removido ao perder a moradia: sua situação e suas alternativas continuam
+observáveis. A data de efeito de uma transição fica separada da data em que um morador soube
+dela. O registro por período e as transições de ocupação estão em
+[direitos de moradia](<../engineering/village-rights.md>) e no
+[ADR 0048](<adr/0048-village-housing-rights.md>).
 
 ### 3.3 Instituição
 
@@ -950,6 +965,8 @@ regra.
   [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
+- [Direitos de moradia da vila](<../engineering/village-rights.md>) e
+  [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
 - [Pontos de restauração e replay incremental](<../engineering/village-checkpoints.md>) e
   [ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02), com o
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).
