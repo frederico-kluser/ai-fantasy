@@ -23,6 +23,8 @@ zero.
 Não entram nesta etapa o mercado completo, a sucessão patrimonial, os direitos
 completos de uso de LAR-05, estoques, obrigações financeiras, instituições,
 sementes, versões de regras e a geração de populações de 100 a 300 habitantes.
+Os estoques, as contas e as obrigações financeiras foram entregues em
+[livros da vila](<village-ledgers.md>) (LAR-04).
 Esses campos pertencem às tarefas consumidoras e entram por versão do esquema.
 O local indica presença, acesso e privacidade; rotas físicas e mapa contínuo
 ficam fora do contrato. Nenhum modelo, relógio, sorteio, arquivo ou rede
