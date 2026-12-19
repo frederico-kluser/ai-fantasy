@@ -37,6 +37,9 @@
 > residência, propriedade, acesso, capacidade, ofertas e ocupação está em
 > [fundação da vila](<../engineering/village-foundation.md>) e no
 > [ADR 0040](<adr/0040-village-foundation-and-households.md>) (LAR-01).
+> Os livros de recursos, moeda, reservas e obrigações financeiras estão em
+> [livros da vila](<../engineering/village-ledgers.md>) e no
+> [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
 
 ## 1. Escopo e vocabulário
 
@@ -263,6 +266,10 @@ ou saldo estão em [transações da vila](<../engineering/village-transactions.m
 O avanço até uma data, os contadores passivos com resto e o primeiro limiar pertinente estão
 em [avanço da vila](<../engineering/village-advance.md>) e no
 [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
+Os livros de recursos, moeda e obrigações financeiras, com origens e destinos, reservas,
+liquidação parcial e chaves de operação, estão em
+[livros da vila](<../engineering/village-ledgers.md>) e no
+[ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
 
 **Encontro local.** O encontro projeta participantes e lugar na grade local e usa intervalos de
 cinco segundos, como no legado. Uma fala de quinze segundos interrompida aos sete preserva o
@@ -888,6 +895,8 @@ regra.
   [contrato de execução](<../../ROADMAP.md#contrato-de-execução>) e [P00](<../../ROADMAP.md#p00>).
 - [Transações atômicas da vila](<../engineering/village-transactions.md>) e
   [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
+- [Livros de recursos, moeda e obrigações da vila](<../engineering/village-ledgers.md>) e
+  [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Protocolo de medição e orçamento](<../engineering/village-performance.md>) (BASE-03) e a

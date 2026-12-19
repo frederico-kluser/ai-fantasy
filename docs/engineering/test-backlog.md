@@ -459,3 +459,37 @@ _(a preencher pela tarefa)_
 - Conferir que a fundação não guarda nomes, descrições ou rótulos e que `two-families.json` continua sintético e versionado.
 - Repetir `node scripts/eval/village-foundation.ts` depois de qualquer mudança no esquema e comparar as contagens, a ocupação e a mudança de residência com a observação registrada.
 - Ao ligar LAR-02, LAR-04, LAR-05 e VID-01, conferir que elas consomem o registro de identidades e os vínculos sem recriar pessoas nem confundir endereço com posse.
+
+## LAR-04 — Escriturar estoques, moeda e compromissos financeiros
+
+### Automatizar depois
+
+- **A** given an operation key already applied when another content with the same key arrives then it is CONFLICT and balances, obligation and receipts of the operation stay — `classifyOrders` (`packages/engine/src/village/ledger-orders.ts`)
+- **A** given the same batch with duplicate identical orders when applied then one receipt and one effect are produced — `normalizeLedgerOrders` / `classifyOrders`
+- **A** given a refused order when it is presented again then the same refusal receipt returns; a new operation id can apply — `runLedgerOrders`
+- **A** given two different contents for a new operation id in one batch then both receive CONFLICT and nothing applies — `classifyFresh`
+- **A** given an operation id above u32 or a non-positive amount or quantity when normalizing then INVALID_INPUT aborts with the previous state — `normalizeLedgerOrder` (`ledger-normalize.ts`)
+- **A** given a past instant, a non-array order list or an exhausted counter when running a batch then the typed error keeps the previous state — `runLedgerOrders` / `boundFailure`
+- **B** given an unknown account, resource, obligation or reservation when applying the matching order then REFUSED names the id — `ledger-apply.ts`
+- **B** given a self transfer or a self loan when applying then SELF_TRANSFER is refused — `applyTransfer` / `loanConflict`
+- **B** given a loan in a GOODS resource or with an invalid, nonexistent, before-contract or reused due date then RESOURCE_NOT_CURRENCY, INVALID_DEADLINE or DUPLICATE_DEADLINE is refused — `loanConflict`
+- **B** given a payment above the outstanding amount or after the obligation is settled then OVERPAYMENT or OBLIGATION_SETTLED is refused — `paymentConflict`
+- **B** given a reserve above the free amount or a release above the reservation then INSUFFICIENT_FREE or EXCESS_RELEASE is refused and no reservation changes implicitly — `applyReserve` / `applyRelease`
+- **B** given a loss, transfer, loan or payment above the free amount with an active reservation then INSUFFICIENT_FREE carries the reserved quantity — `sourceConflict` (`ledger-conflicts.ts`)
+- **B** given a destination or a production credit that would leave the safe integer range then AMOUNT_OVERFLOW is refused — `creditConflict`
+- **B** given a goods transfer and a reservation when applying then both entries use the same resource and the free quantities update — `applyTransfer` / `applyReserve`
+- **B** given a partial release when applying then the remaining reservation quantity is kept; a full release removes the reservation — `applyRelease`
+- **C** given more than one currency when reporting then each resource closes separately and each obligation is denominated in its own currency — `resourceLedger` / `ledgerReport` (`ledger-query.ts`)
+- **C** given a calendar reform after a loan when checking the obligation then the due instant remains the contracted one — `contractDeadline` / `checkVillageLedger`
+- **C** given an unknown account, obligation or holder when querying then the query returns null, empty or zero without throwing — `ledger-query.ts`
+- **C** given a handcrafted ledger with unsorted records, an orphan entry, a missing receipt, a wrong balance or an invalid deadline when checking then checkVillageLedger refuses the field — `ledger-check*.ts`
+- **C** given JSON with an unknown version, extra field or malformed record when parsing a ledger or opening then the typed error is returned — `ledger-schema.ts`
+- **C** given a ledger with applied, refused and conflict receipts when round-tripping JSON then parse preserves all receipts — `parseVillageLedger`
+- **C** given a conflict receipt presented again with the same content then the previous conflict receipt is replayed — `classifyStored`
+
+### Verificar à mão
+
+- Conferir em revisão que toda alteração de saldo, reserva, obrigação ou perda gera lançamento com origem, destino e operação, e que nenhum recurso nasce sem origem.
+- Repetir a prova de mesa (150, 0 e dívida 130; pagamento 60; reaplicação; chave com 50) contra um registro só de totais para confirmar que a segunda baixa seria invisível.
+- Repetir `node scripts/eval/village-ledgers.ts` depois de qualquer mudança no esquema e comparar valores, vencimento e hashes dos recibos com a observação registrada.
+- Conferir que mercado, herança, juros, mora e renegociação continuam ausentes; ao ligar ECO-04 e ECO-06, verificar a conversão explícita das propostas arbitradas por TEM-04 em ordens do livro.
