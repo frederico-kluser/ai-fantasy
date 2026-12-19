@@ -169,6 +169,23 @@ export function testApp(
   return { app, dataDir };
 }
 
+/** Another app over an existing data folder, closed when the test finishes. */
+export function appForDataDir(
+  dataDir: string,
+  env: Readonly<Record<string, string>> = {},
+  options: Partial<Omit<AppOptions, "config">> = {},
+): FastifyInstance {
+  const app = buildApp({
+    config: configFor({ DATA_DIR: dataDir, ...env }),
+    webDistDir: temporaryFolder(),
+    ...options,
+  });
+  onTestFinished(async () => {
+    await app.close();
+  });
+  return app;
+}
+
 /**
  * Routes added through the extension point, the way AI-02, AI-03 and EVAL-01 add
  * theirs: one route per method that changes state, the configuration it was

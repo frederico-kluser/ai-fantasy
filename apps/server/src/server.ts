@@ -17,6 +17,8 @@ import { handleClientError, handleError, handleNotFound } from "./errors.ts";
 import { localOnly } from "./local-guard.ts";
 import { sessionRoutes } from "./session-routes.ts";
 import { createSessionStore } from "./session-store.ts";
+import { villageRoutes } from "./village-routes.ts";
+import { createVillageStorageStore } from "./village-store.ts";
 
 /**
  * The only address the server listens on. It is a constant on purpose: nothing
@@ -28,7 +30,11 @@ export const HOST = "127.0.0.1";
  * Log paths pino replaces with `[Redacted]`: credentials never reach the log,
  * even if a serializer starts writing the request headers.
  */
-const LOG_REDACT_PATHS = ["req.headers.authorization", "req.headers.cookie"] as const;
+const LOG_REDACT_PATHS = [
+  "req.headers.authorization",
+  "req.headers.cookie",
+  "req.headers['idempotency-key']",
+] as const;
 
 /** Where the log lines go (pino writes one JSON object per line). */
 export interface LogDestination {
@@ -105,6 +111,13 @@ export function buildApp(options: AppOptions): FastifyInstance {
   void app.register(sessionRoutes, {
     prefix: "/api/sessions",
     store: createSessionStore(config.dataDir),
+    bodyLimit: config.sessionBodyLimitBytes,
+  });
+  void app.register(villageRoutes, {
+    prefix: "/api/village",
+    store: createVillageStorageStore(config.dataDir, {
+      maxBlockBytes: config.sessionBodyLimitBytes,
+    }),
     bodyLimit: config.sessionBodyLimitBytes,
   });
   serveSite(app, options.webDistDir);
