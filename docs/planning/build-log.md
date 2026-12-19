@@ -49,6 +49,10 @@
 
 ## 4. Como a rodada trabalhou (vale repetir)
 
+> Desde 19/12/2026, crie as worktrees em `../ai-fantasy.worktrees/<id>/`. Os caminhos
+> antigos deste diário registram a organização das rodadas anteriores. Para novas tarefas,
+> siga o [guia dos agentes](<prompts/README.md>).
+
 ### 4.1 Um agente por tarefa, um revisor separado
 
 - Cada tarefa roda numa worktree própria (`../ai-fantasy-<id>`), numa branch com o nome do

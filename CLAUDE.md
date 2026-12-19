@@ -65,6 +65,14 @@
     nova.
 13. **Merge, nunca rebase.** Sincronizar é merge; integrar é squash merge.
 
+### Onde criar worktrees
+
+Mantenha a `main` em `ai-fantasy/`. Crie cada worktree adicional em
+`../ai-fantasy.worktrees/<id>/`, a partir da raiz do projeto. A pasta `ai-fantasy.worktrees/`
+fica ao lado de `ai-fantasy/` e concentra todas as tarefas. Use o ID em minúsculas, por exemplo
+`his-02`. Consulte o [guia dos agentes](docs/planning/prompts/README.md) para criar e remover
+cada worktree pelo Git.
+
 ## 4. Ordem de leitura obrigatória
 
 1. [`docs/product.md`](docs/product.md) — o que é o produto e o que fica de fora.

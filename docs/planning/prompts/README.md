@@ -19,11 +19,14 @@ Trabalhe só no escopo da tarefa, em TDD, e termine com um PR revisável.
 1. Leia o [`CLAUDE.md`](<../../../CLAUDE.md>) e o [produto](<../../product.md>).
 2. Confira no ROADMAP que todas as dependências da tarefa estão **concluídas** (já na `main`).
 3. Atualize a `main` por merge (`git pull` em `main`; nunca rebase) e crie a branch indicada no
-   prompt. Em paralelo com outros agentes, use uma worktree própria:
+   prompt. Para trabalhar em paralelo, crie uma worktree por tarefa dentro de
+   `../ai-fantasy.worktrees/`. Essa pasta é irmã de `ai-fantasy/`, onde fica a `main`.
+   Execute os comandos na raiz de `ai-fantasy/` e substitua `<id>` pelo ID em minúsculas
+   (por exemplo, `his-02`) e `<branch-do-prompt>` pelo nome da branch.
 
    ```bash
    git fetch origin
-   git worktree add ../ai-fantasy-<id> -b <branch-do-prompt> origin/main
+   git worktree add -b "<branch-do-prompt>" "../ai-fantasy.worktrees/<id>" origin/main
    ```
 
 4. Recupere o contexto do projeto:
@@ -70,7 +73,9 @@ Trabalhe só no escopo da tarefa, em TDD, e termine com um PR revisável.
    Use `coala.py propose` com chave e evidência. Para procedimentos, inclua o teste em `--check`.
    Consulte `review` e registre o resultado verificado em `promote <id> --result "…"`.
    Mantenha segredos fora da memória.
-7. Se usou worktree, remova-a depois do merge (`git worktree remove ../ai-fantasy-<id>`).
+7. Depois do merge, confira alterações locais e salve arquivos ignorados importantes,
+   inclusive a memória CoALA. Na raiz de `ai-fantasy/`, remova apenas a worktree da tarefa
+   com `git worktree remove "../ai-fantasy.worktrees/<id>"`. Confira `git worktree list`.
 
 ## 5. Prompt do revisor
 

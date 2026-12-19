@@ -96,6 +96,9 @@ Como medir e impor: [qualidade de código](<code-quality.md>).
 
 ## 9. Git, commits e branches
 
+- Mantenha `main` em `ai-fantasy/`. Crie todas as worktrees adicionais em
+  `../ai-fantasy.worktrees/<id>/`, uma pasta por tarefa. Veja o
+  [guia dos agentes](<../planning/prompts/README.md>) para os comandos.
 - Nunca commitar direto em `main`: branch `<tipo>/<slug>` → PR → checks verdes → squash merge →
   apagar a branch.
 - Tipos de branch: `feat fix docs style refactor perf test build ci revert hotfix release`.
