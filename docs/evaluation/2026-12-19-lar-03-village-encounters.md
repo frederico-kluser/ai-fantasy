@@ -29,11 +29,14 @@ quadrado, a paridade com o passo legado e o vencimento externo. O script
 `scripts/eval/village-encounters.test.ts` a confere com 7 testes.
 
 Os testes novos passam: `encounter.test.ts` tem 15 testes e o cenário em
-`scripts/eval/village-encounters.test.ts` tem 7. `npm run coverage` passa com
-4.098 testes em 233 arquivos, 90,92% de linhas e 78,56% de ramos;
-`coverage:diff` mede 94,91% das linhas novas (448 de 472; mínimo 60%).
-`npm run lint`, `npm run typecheck`, `npm run docs:lint` e o `oss-gate.sh push
---scan-only` passaram na mesma árvore.
+`scripts/eval/village-encounters.test.ts` tem 7. O
+`npx vitest run --coverage --maxWorkers=4` passa com 4.150 testes em 237
+arquivos, 90,76% de linhas e 77,64% de ramos; `coverage:diff` mede 94,90% das
+linhas novas (447 de 471; mínimo 60%). O `npm run coverage` padrão, com todos os
+workers, atingiu duas vezes o tempo-limite de 5 s do teste de entrada do site
+em `apps/web/src/main.test.tsx`; o teste passa isolado. `npm run lint`,
+`npm run typecheck`, `npm run docs:lint` e o `oss-gate.sh push --scan-only`
+passaram na mesma árvore.
 
 ## Casos pedidos
 
@@ -150,3 +153,4 @@ nine.secondMeetingCast: [8]
 parity: steps 3; sameEvents true; sameDraws true; sameState true
 deadline: instant 25.207; outcome REACHED; processed 1; issued 1; balance 13
 ```
+
