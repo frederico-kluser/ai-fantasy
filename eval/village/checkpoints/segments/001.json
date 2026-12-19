@@ -1,0 +1,264 @@
+{
+  "formatVersion": 1,
+  "sequence": 1,
+  "first": 2,
+  "last": 3,
+  "previous": "16a8ca368fc234ca",
+  "records": [
+    {
+      "command": {
+        "kind": "ADVANCE",
+        "target": 1900800
+      },
+      "decisions": [
+        {
+          "entry": {
+            "eventId": 2,
+            "revision": 1,
+            "instant": 1382399,
+            "wave": 0,
+            "phase": "APPLY_SHOCKS",
+            "cause": null
+          },
+          "decision": {
+            "shocks": [
+              {
+                "operationId": 2,
+                "account": 1,
+                "delta": 9,
+                "cause": null
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "eventId": 3,
+            "revision": 1,
+            "instant": 1382399,
+            "wave": 0,
+            "phase": "SETTLE_TRANSFERS",
+            "cause": null
+          },
+          "decision": {
+            "contracts": [
+              {
+                "operationId": 3,
+                "debtor": 1,
+                "creditor": 2,
+                "amount": 7,
+                "cause": null
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "eventId": 1,
+            "revision": 1,
+            "instant": 1641600,
+            "wave": 0,
+            "phase": "APPLY_SHOCKS",
+            "cause": null
+          },
+          "decision": {
+            "shocks": [
+              {
+                "operationId": 1,
+                "account": 1,
+                "delta": 1,
+                "cause": null
+              }
+            ]
+          }
+        }
+      ],
+      "outcome": {
+        "kind": "REACHED",
+        "instant": 1900800
+      },
+      "history": [
+        {
+          "instant": 1382399,
+          "processed": [
+            {
+              "eventId": 2,
+              "revision": 1,
+              "instant": 1382399,
+              "wave": 0,
+              "phase": "APPLY_SHOCKS",
+              "cause": null
+            },
+            {
+              "eventId": 3,
+              "revision": 1,
+              "instant": 1382399,
+              "wave": 0,
+              "phase": "SETTLE_TRANSFERS",
+              "cause": null
+            }
+          ],
+          "issued": [
+            {
+              "operationId": 2,
+              "contentHash": "defa2ee74d1eaec0",
+              "kind": "SHOCK",
+              "status": "APPLIED",
+              "instant": 1382399,
+              "effects": [1],
+              "conflict": null
+            },
+            {
+              "operationId": 3,
+              "contentHash": "0c0d10a474c05717",
+              "kind": "CONTRACT",
+              "status": "APPLIED",
+              "instant": 1382399,
+              "effects": [2, 3],
+              "conflict": null
+            }
+          ],
+          "replayed": [],
+          "effects": [
+            {
+              "kind": "BALANCE",
+              "id": 1,
+              "instant": 1382399,
+              "phase": "APPLY_SHOCKS",
+              "operationId": 2,
+              "line": null,
+              "causes": [],
+              "account": 1,
+              "delta": 9
+            },
+            {
+              "kind": "BALANCE",
+              "id": 2,
+              "instant": 1382399,
+              "phase": "SETTLE_TRANSFERS",
+              "operationId": 3,
+              "line": null,
+              "causes": [],
+              "account": 1,
+              "delta": -7
+            },
+            {
+              "kind": "BALANCE",
+              "id": 3,
+              "instant": 1382399,
+              "phase": "SETTLE_TRANSFERS",
+              "operationId": 3,
+              "line": null,
+              "causes": [2],
+              "account": 2,
+              "delta": 7
+            }
+          ],
+          "draws": [],
+          "crossings": []
+        },
+        {
+          "instant": 1641600,
+          "processed": [
+            {
+              "eventId": 1,
+              "revision": 1,
+              "instant": 1641600,
+              "wave": 0,
+              "phase": "APPLY_SHOCKS",
+              "cause": null
+            }
+          ],
+          "issued": [
+            {
+              "operationId": 1,
+              "contentHash": "c27825b67e66c328",
+              "kind": "SHOCK",
+              "status": "APPLIED",
+              "instant": 1641600,
+              "effects": [4],
+              "conflict": null
+            }
+          ],
+          "replayed": [],
+          "effects": [
+            {
+              "kind": "BALANCE",
+              "id": 4,
+              "instant": 1641600,
+              "phase": "APPLY_SHOCKS",
+              "operationId": 1,
+              "line": null,
+              "causes": [],
+              "account": 1,
+              "delta": 1
+            }
+          ],
+          "draws": [],
+          "crossings": []
+        },
+        {
+          "instant": 1900800,
+          "processed": [],
+          "issued": [],
+          "replayed": [],
+          "effects": [
+            {
+              "kind": "RELEASE",
+              "id": 5,
+              "instant": 1900800,
+              "phase": "CLOSE_INTERVALS",
+              "operationId": null,
+              "line": null,
+              "causes": [0],
+              "resource": 1,
+              "holder": 1,
+              "quantity": 1,
+              "start": 864000,
+              "end": 1900800,
+              "reservation": 0
+            }
+          ],
+          "draws": [],
+          "crossings": []
+        }
+      ],
+      "nextWake": {
+        "instant": 2591999,
+        "entry": {
+          "eventId": 8,
+          "revision": 1,
+          "instant": 2591999,
+          "wave": 0,
+          "phase": "COLLECT_INTENTS",
+          "cause": null
+        },
+        "counterIds": []
+      },
+      "stateHash": "d7c8ccfcbc7522bb"
+    },
+    {
+      "command": {
+        "kind": "PAUSE",
+        "paused": true
+      },
+      "decisions": [],
+      "outcome": null,
+      "history": [],
+      "nextWake": {
+        "instant": 2591999,
+        "entry": {
+          "eventId": 8,
+          "revision": 1,
+          "instant": 2591999,
+          "wave": 0,
+          "phase": "COLLECT_INTENTS",
+          "cause": null
+        },
+        "counterIds": []
+      },
+      "stateHash": "0ea379a8669791bc"
+    }
+  ],
+  "digest": "38d3dfd968315318"
+}

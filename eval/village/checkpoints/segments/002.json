@@ -1,0 +1,57 @@
+{
+  "formatVersion": 1,
+  "sequence": 2,
+  "first": 4,
+  "last": 5,
+  "previous": "38d3dfd968315318",
+  "records": [
+    {
+      "command": {
+        "kind": "PAUSE",
+        "paused": false
+      },
+      "decisions": [],
+      "outcome": null,
+      "history": [],
+      "nextWake": {
+        "instant": 2591999,
+        "entry": {
+          "eventId": 8,
+          "revision": 1,
+          "instant": 2591999,
+          "wave": 0,
+          "phase": "COLLECT_INTENTS",
+          "cause": null
+        },
+        "counterIds": []
+      },
+      "stateHash": "d7c8ccfcbc7522bb"
+    },
+    {
+      "command": {
+        "kind": "ADVANCE",
+        "target": 2160000
+      },
+      "decisions": [],
+      "outcome": {
+        "kind": "REACHED",
+        "instant": 2160000
+      },
+      "history": [],
+      "nextWake": {
+        "instant": 2591999,
+        "entry": {
+          "eventId": 8,
+          "revision": 1,
+          "instant": 2591999,
+          "wave": 0,
+          "phase": "COLLECT_INTENTS",
+          "cause": null
+        },
+        "counterIds": []
+      },
+      "stateHash": "ecb2a3008b050805"
+    }
+  ],
+  "digest": "bc379b8ec4d8d1c7"
+}

@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "campaign": 7,
+  "versions": {
+    "engine": "0.12.0",
+    "archive": 1,
+    "draws": 1,
+    "log": 1
+  },
+  "checkpoints": [
+    {
+      "position": {
+        "records": 1,
+        "root": "16a8ca368fc234ca"
+      },
+      "signature": "f699dfd6f3384652"
+    },
+    {
+      "position": {
+        "records": 3,
+        "root": "38d3dfd968315318"
+      },
+      "signature": "f8133c5bfb1ae7b5"
+    }
+  ],
+  "segments": [
+    {
+      "sequence": 0,
+      "first": 1,
+      "last": 1,
+      "previous": "8c3baf81ce50b127",
+      "digest": "16a8ca368fc234ca"
+    },
+    {
+      "sequence": 1,
+      "first": 2,
+      "last": 3,
+      "previous": "16a8ca368fc234ca",
+      "digest": "38d3dfd968315318"
+    },
+    {
+      "sequence": 2,
+      "first": 4,
+      "last": 5,
+      "previous": "38d3dfd968315318",
+      "digest": "bc379b8ec4d8d1c7"
+    }
+  ],
+  "root": "bc379b8ec4d8d1c7",
+  "confirmation": "ad80d4b291eeafa3"
+}
