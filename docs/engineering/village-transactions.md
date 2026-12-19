@@ -123,6 +123,8 @@ com `operationId`, conta, valor exigido e saldo disponível, e desfaz a transaç
 contrato válido e devido que não encontra saldo não derruba o lote: ele é apurado na fase de mora
 e vira `OVERDUE`. Juros, pagamento parcial, renegociação e amortização pertencem às tarefas
 econômicas que consumirão estes contratos.
+O pagamento parcial e os livros de obrigações e recursos estão em
+[livros da vila](<village-ledgers.md>) (LAR-04).
 
 ## 6. Componentes, prioridade e sorteio nomeado
 
