@@ -7,7 +7,9 @@
   hipóteses e os controles históricos, em
   [validação histórica](<../../engineering/historical-validation.md>) (BASE-04, 2026-12-18); o
   catálogo de fontes, licenças e lacunas, em [fontes históricas](<../../engineering/historical-sources.md>)
-  (HIS-01, 2026-12-18); o oráculo finito de reconstrução, em
+  (HIS-01, 2026-12-18); as máscaras, os conversores versionados e as partições seladas, em
+  [harmonização histórica](<../../engineering/historical-harmonization.md>) (HIS-02, 2026-12-18);
+  o oráculo finito de reconstrução, em
   [reconstruction-oracle.md](<../../engineering/reconstruction-oracle.md>) (RET-00, 2026-12-18).
   O controle das portas de IA disponíveis, da prosa e do cache está em
   [independência da narração](<../../engineering/independence-control.md>) (BASE-05, 2026-12-18).
@@ -66,6 +68,7 @@ O calendário, a API pública, os esquemas e os perfis recebem especificações 
 - Os experimentos separam plausibilidade, custo, integridade, naturalidade e casos sem evidência suficiente. O [ROADMAP](<../../../ROADMAP.md#marcos>) explicita os marcos.
 - As hipóteses históricas e os controles de comparação estão em [validação histórica](<../../engineering/historical-validation.md>) (BASE-04, 2026-12-18); a comparação mede plausibilidade e não prova a regra.
 - As fontes históricas, suas licenças e seus limites estão em [fontes históricas](<../../engineering/historical-sources.md>) (HIS-01, 2026-12-18); nenhuma fonte vira regra ou parâmetro sem proposta separada de calibração.
+- Cada variável de [fontes históricas](<../../engineering/historical-sources.md>) tem máscara de observação e os conversores versionados preservam origem, unidade, exposição e tipo de falta; as partições de vila, nação (com poder e conflitos nacionais) e planeta mantêm reservas próprias lacradas (HIS-02, 2026-12-18).
 - O oráculo finito de [reconstruction-oracle](<../../engineering/reconstruction-oracle.md>) (RET-00, 2026-12-18) verifica existência e distribuição em domínios pequenos: quatro, um e zero caminhos, massas exatas e saídas distintas para impossibilidade, candidato, esgotamento e erro de contrato. Ele não cobre a vila nem cinquenta anos.
 
 ## Reversão
