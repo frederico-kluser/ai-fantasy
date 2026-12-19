@@ -178,3 +178,56 @@ export * from "./foundation.ts";
 export { parseVillageFoundation, villageFoundationSchema } from "./foundation-schema.ts";
 export * from "./visits.ts";
 export { parseVillageVisits, villageVisitsSchema } from "./visits-schema.ts";
+export { checkEncounter, decideEncounter, openEncounter } from "./encounter.ts";
+export { advanceEncounter } from "./encounter-advance.ts";
+export {
+  ENCOUNTER_CAST_LIMIT,
+  encounterCharacterOf,
+  encounterResidentOf,
+  projectEncounterParticipants,
+} from "./encounter-projection.ts";
+export { parseEncounterExternalEvents, encounterExternalEventSchema } from "./encounter-schema.ts";
+export {
+  ENCOUNTER_ERROR_CODES,
+  ENCOUNTER_EXTERNAL_KINDS,
+  ENCOUNTER_FORMAT_VERSION,
+  ENCOUNTER_PROJECTION_POLICY_INPUT,
+  ENCOUNTER_PROJECTION_VERSION,
+  awaitingOfEncounter,
+  type EncounterActFact,
+  type EncounterAdvanceOutcome,
+  type EncounterAdvanceRequest,
+  type EncounterAdvanceResult,
+  type EncounterArrival,
+  type EncounterCharge,
+  type EncounterDecided,
+  type EncounterDecisionResult,
+  type EncounterError,
+  type EncounterErrorCode,
+  type EncounterExitFact,
+  type EncounterExternalEvent,
+  type EncounterExternalFact,
+  type EncounterExternalKind,
+  type EncounterGroups,
+  type EncounterListener,
+  type EncounterPending,
+  type EncounterProjection,
+  type EncounterProjectionPolicy,
+  type EncounterProjectionRequest,
+  type EncounterSilenceFact,
+  type EncounterState,
+  type EncounterTemporalFact,
+  type EncounterUrgency,
+  type OpenEncounterInput,
+} from "./encounter-types.ts";
+export {
+  recordEncounterAct,
+  recordEncounterExit,
+  recordEncounterExternal,
+  recordEncounterSilence,
+  type EncounterActRecord,
+  type EncounterArchiveFact,
+  type EncounterExitRecord,
+  type EncounterInterruptionRecord,
+  type EncounterSilenceRecord,
+} from "./encounter-archive.ts";
