@@ -112,6 +112,29 @@ export {
 } from "./schedule.ts";
 export { runInstant } from "./schedule-run.ts";
 export {
+  advanceVillage,
+  createPassiveCounter,
+  createVillageAdvanceState,
+  setOperatorPause,
+  type PassiveCounter,
+  type PassiveCounterId,
+  type PassiveThreshold,
+  type PassiveThresholdDirection,
+  type ThresholdCrossing,
+  type VillageAdvanceError,
+  type VillageAdvanceErrorCode,
+  type VillageAdvanceFoundation,
+  type VillageAdvanceOptions,
+  type VillageAdvanceOutcome,
+  type VillageAdvanceRecord,
+  type VillageAdvanceResult,
+  type VillageAdvanceState,
+  type VillageAdvanceWake,
+  type VillageDecision,
+  type VillageRule,
+  type VillageRuleView,
+} from "./advance.ts";
+export {
   TRANSACTION_INT_MAX,
   TRANSACTION_TIE_BREAK_CAUSE,
   TRANSACTION_TIE_BREAK_PURPOSE,
