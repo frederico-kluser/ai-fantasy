@@ -37,6 +37,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0040](<0040-village-foundation-and-households.md>) | Fundar moradores, domicílios e locais funcionais da vila | Proposto; implementação em [fundação da vila](<../../engineering/village-foundation.md>) |
 | [0041](<0041-village-checkpoints.md>) | Versionar instantâneos e reaplicar o log por páginas | Proposto; implementação em [checkpoints da vila](<../../engineering/village-checkpoints.md>) |
 | [0042](<0042-village-visits-and-local-encounters.md>) | Visitas, presença e encontros locais da vila | Proposto; implementação em [visitas da vila](<../../engineering/village-visits.md>) |
+| [0044](<0044-village-life-stages-and-functional-capacity.md>) | Representar estágios de vida, capacidade funcional e datas aproximadas | Proposto; implementação em [estágios de vida](<../../engineering/village-life-stages.md>) |
 | [0045](<0045-village-chunked-storage.md>) | Gravar histórias da vila em blocos canônicos recuperáveis | Proposto; implementação em [armazenamento da vila](<../../engineering/village-storage.md>) |
 
 ## Substituídos (histórico)
@@ -58,7 +59,7 @@ removidas em 2026-11-09. Continuam no histórico do git.
 ## Como escrever um ADR
 
 1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre 0046;
-   0043 e 0044 estão reservados por LAR-04 e VID-01 em andamento).
+   0043 está reservado por LAR-04).
 2. Preencha contexto, decisão, consequências (positivas e negativas), alternativas e critérios
    de verificação.
 3. Abra um PR `docs(adr): ...`; a discussão acontece no PR.
