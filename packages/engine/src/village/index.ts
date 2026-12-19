@@ -173,5 +173,6 @@ export {
   parseVillageArchive,
   villageArchiveSchema,
 } from "./archive-schema.ts";
+export * from "./checkpoint.ts";
 export * from "./foundation.ts";
 export { parseVillageFoundation, villageFoundationSchema } from "./foundation-schema.ts";
