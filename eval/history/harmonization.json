@@ -1,0 +1,1703 @@
+{
+  "protocol": "historical-harmonization-v1",
+  "version": 1,
+  "date": "2026-12-18",
+  "activeRules": false,
+  "calibration": "not-run",
+  "converters": [
+    { "id": "region-alias", "version": "1" },
+    { "id": "age-band", "version": "1" },
+    { "id": "money-deflator", "version": "1" },
+    { "id": "observation-mask", "version": "1" },
+    { "id": "partition-manifest", "version": "1" }
+  ],
+  "periods": [
+    {
+      "id": "S-01-1800-1880",
+      "sourceId": "S-01",
+      "basis": "inventory-window",
+      "coverage": "Iguape e Xiririca, 1800–1880",
+      "reference": "Janela de eventos de morte e inventário",
+      "note": "Bloco de eventos, não série anual contínua; a seleção é documental e não representa a população viva."
+    },
+    {
+      "id": "S-02-1872-08-01",
+      "sourceId": "S-02",
+      "basis": "census-date",
+      "coverage": "Império do Brasil, 1872",
+      "reference": "Data de referência 1/8/1872",
+      "note": "Fotografia censitária; original e corrigido são edições da mesma amostra."
+    },
+    {
+      "id": "S-03-1960",
+      "sourceId": "S-03",
+      "basis": "census-date",
+      "coverage": "Brasil, amostra de 1960",
+      "reference": "Data de referência 1/9/1960",
+      "note": "Exclui 11 estados do Norte e não tem pesos."
+    },
+    {
+      "id": "S-03-1970",
+      "sourceId": "S-03",
+      "basis": "census-date",
+      "coverage": "Brasil, amostra de 1970",
+      "reference": "Data de referência 1/9/1970",
+      "note": "Tem pesos; menor geografia é estado."
+    },
+    {
+      "id": "S-03-1980",
+      "sourceId": "S-03",
+      "basis": "census-date",
+      "coverage": "Brasil, amostra de 1980",
+      "reference": "Data de referência 1/9/1980",
+      "note": "Tem pesos; menor geografia é município."
+    },
+    {
+      "id": "S-03-1991",
+      "sourceId": "S-03",
+      "basis": "census-date",
+      "coverage": "Brasil, amostra de 1991",
+      "reference": "Data de referência 1/9/1991",
+      "note": "Tem pesos; menor geografia é município."
+    },
+    {
+      "id": "S-03-2000",
+      "sourceId": "S-03",
+      "basis": "census-date",
+      "coverage": "Brasil, amostra de 2000",
+      "reference": "Data de referência 1/8/2000",
+      "note": "Tem pesos; menor geografia é município."
+    },
+    {
+      "id": "S-03-2010",
+      "sourceId": "S-03",
+      "basis": "census-date",
+      "coverage": "Brasil, amostra de 2010",
+      "reference": "Data de referência 1/8/2010",
+      "note": "Tem pesos; menor geografia é município; não há amostra de 2022 no quadro consultado."
+    },
+    {
+      "id": "S-04-SE-1751-2025",
+      "sourceId": "S-04",
+      "basis": "series-window",
+      "coverage": "Suécia, tábuas de período 1751–2025",
+      "reference": "Ano civil de ocorrência",
+      "note": "Estimativas HMD; cobertura e lacunas declaradas pela fonte."
+    },
+    {
+      "id": "S-04-CL-1992-2024",
+      "sourceId": "S-04",
+      "basis": "series-window",
+      "coverage": "Chile, tábuas de período 1992–2024",
+      "reference": "Ano civil de ocorrência",
+      "note": "Estimativas HMD; sem tábuas de coorte no quadro consultado."
+    },
+    {
+      "id": "S-04-cohort-1751-1934",
+      "sourceId": "S-04",
+      "basis": "cohort-window",
+      "coverage": "Suécia, tábuas de coorte 1751–1934",
+      "reference": "Ano de nascimento da coorte",
+      "note": "Disponível só para a Suécia no quadro consultado."
+    },
+    {
+      "id": "S-05-occurrence-year",
+      "sourceId": "S-05",
+      "basis": "occurrence-year",
+      "coverage": "Brasil, série anual; modelo de sub-registro desde 2015",
+      "reference": "Data de ocorrência distinta da data de registro",
+      "note": "Edição, tabela e termos a fixar no ponto de uso."
+    },
+    {
+      "id": "S-06-2022-reference-week",
+      "sourceId": "S-06",
+      "basis": "reference-week",
+      "coverage": "Brasil, módulo Outras formas de trabalho 2022; edições de 2016–2019 como candidatas",
+      "reference": "Semana de referência de 2022",
+      "note": "Pessoas de 14 anos ou mais; módulo não anual contínuo."
+    },
+    {
+      "id": "S-07-2024",
+      "sourceId": "S-07",
+      "basis": "base-year",
+      "coverage": "Brasil, ano-base 2024 com tabelas de 2023 e 2024",
+      "reference": "Ano-base 2024",
+      "note": "Vínculo formal, não pessoa; sem interseção declarada entre 2023 e 2024."
+    },
+    {
+      "id": "S-08-years-1-2022",
+      "sourceId": "S-08",
+      "basis": "series-window",
+      "coverage": "169 países e regiões agregadas, anos 1–2022",
+      "reference": "Ano civil; população a meio do ano",
+      "note": "Cobertura desigual; conferir o cabeçalho da planilha."
+    },
+    {
+      "id": "S-09-ACD-1946-2025",
+      "sourceId": "S-09",
+      "basis": "series-window",
+      "coverage": "UCDP/PRIO ACD 26.1, 1946–2025",
+      "reference": "Ano civil de ocorrência",
+      "note": "Brasil imperial não é coberto."
+    },
+    {
+      "id": "S-09-other-1989-2025",
+      "sourceId": "S-09",
+      "basis": "series-window",
+      "coverage": "Dyadic, GED, One-sided e Non-State 26.1, 1989–2025",
+      "reference": "Ano civil de ocorrência; evento datado no GED",
+      "note": "Coberturas iniciais diferentes entre bases."
+    },
+    {
+      "id": "S-09-BRD-1989-2023",
+      "sourceId": "S-09",
+      "basis": "series-window",
+      "coverage": "UCDP Battle-Related Deaths 26.1, 1989–2023",
+      "reference": "Ano civil de ocorrência",
+      "note": "Cobertura menor que a da ACD no quadro consultado."
+    },
+    {
+      "id": "S-10-polaris-2026",
+      "sourceId": "S-10",
+      "basis": "release",
+      "coverage": "Seshat Polaris-2026, polidades e períodos variáveis",
+      "reference": "Release congelado; intervalo por variável no codebook",
+      "note": "Sem calendário anual homogêneo; hash da planilha a fixar."
+    },
+    {
+      "id": "S-10-equinox-2020",
+      "sourceId": "S-10",
+      "basis": "release",
+      "coverage": "Seshat Equinox-2020, polidades e períodos variáveis",
+      "reference": "Release de replicação; intervalo por variável no codebook",
+      "note": "Versão distinta da mesma fonte; não misturar releases na mesma célula."
+    }
+  ],
+  "ageBands": [
+    {
+      "id": "0-4",
+      "min": 0,
+      "max": 4,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "5-9",
+      "min": 5,
+      "max": 9,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "10-14",
+      "min": 10,
+      "max": 14,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "15-19",
+      "min": 15,
+      "max": 19,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "20-24",
+      "min": 20,
+      "max": 24,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "25-29",
+      "min": 25,
+      "max": 29,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "30-34",
+      "min": 30,
+      "max": 34,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "35-39",
+      "min": 35,
+      "max": 39,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "40-44",
+      "min": 40,
+      "max": 44,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "45-49",
+      "min": 45,
+      "max": 49,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "50-54",
+      "min": 50,
+      "max": 54,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "55-59",
+      "min": 55,
+      "max": 59,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "60-64",
+      "min": 60,
+      "max": 64,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "65-69",
+      "min": 65,
+      "max": 69,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "70-74",
+      "min": 70,
+      "max": 74,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "75-79",
+      "min": 75,
+      "max": 79,
+      "note": "Faixa canônica de 5 anos; a fonte só harmoniza quando coincide exatamente."
+    },
+    {
+      "id": "80+",
+      "min": 80,
+      "max": null,
+      "note": "Faixa aberta final; a fonte só harmoniza quando coincide exatamente."
+    }
+  ],
+  "workCategories": [
+    {
+      "id": "formal-bond",
+      "label": "Vínculo formal",
+      "definition": "Estoque de vínculos empregatícios formais declarados à RAIS.",
+      "unit": "vínculo",
+      "sources": ["S-07"],
+      "variables": ["WORK-06"],
+      "coverage": "Brasil, 2024; inclui setor público conforme declaração; exclui informal, cuidado, autoconsumo e desocupação.",
+      "rule": "Contar vínculos, nunca pessoas; uma pessoa pode ter vários vínculos."
+    },
+    {
+      "id": "formal-remuneration",
+      "label": "Remuneração formal nominal",
+      "definition": "Remuneração média por vínculo formal na tabela da RAIS.",
+      "unit": "moeda nominal por vínculo",
+      "sources": ["S-07"],
+      "variables": ["WORK-07"],
+      "coverage": "Brasil, ano-base 2024; apenas formal; unidade e período a confirmar na tabela.",
+      "rule": "Manter o valor nominal; sem deflator documentado, não comparar poder de compra entre sociedades ou períodos."
+    },
+    {
+      "id": "occupation-declared",
+      "label": "Ocupação declarada",
+      "definition": "Ocupação registrada no censo, por sexo, estado civil e nacionalidade quando o quadro permitir.",
+      "unit": "pessoa",
+      "sources": ["S-02", "S-03"],
+      "variables": ["POP-06", "POP-11"],
+      "coverage": "1872 e 1960–2010; categorias e cortes etários variam; não é medida de horas nem de trabalho não pago.",
+      "rule": "Contar pessoas no universo da pergunta; não somar categorias sem tabela documentada; horas fora do universo quando a fonte não pergunta."
+    },
+    {
+      "id": "paid-hours",
+      "label": "Horas de trabalho pago",
+      "definition": "Horas efetivamente trabalhadas em todos os trabalhos na semana de referência.",
+      "unit": "pessoa ocupada",
+      "sources": ["S-06"],
+      "variables": ["WORK-05"],
+      "coverage": "Brasil, 2022; pessoas ocupadas no universo da tabela; tabela exata a conferir.",
+      "rule": "Usar só onde a pergunta existe; separar realização de horas; não transformar ocupação em horas."
+    },
+    {
+      "id": "informal-work",
+      "label": "Trabalho informal",
+      "definition": "Trabalho remunerado sem vínculo formal, incluindo ocupação não declarada como vínculo; sem variável direta no catálogo HIS-01.",
+      "unit": "pessoa",
+      "sources": [],
+      "variables": [],
+      "coverage": "RAIS exclui informal; PNAD e censos podem conter ocupação e posição a confirmar; não há série própria catalogada.",
+      "rule": "Não inferir informalidade a partir de vínculos formais; marcar RAIS como fora do universo para informal; sem pergunta documentada, a célula é fora do universo ou inconclusiva."
+    },
+    {
+      "id": "unpaid-domestic",
+      "label": "Afazeres domésticos",
+      "definition": "Realização e horas semanais de afazeres domésticos para o próprio domicílio.",
+      "unit": "pessoa de 14 anos ou mais",
+      "sources": ["S-06"],
+      "variables": ["WORK-01"],
+      "coverage": "Brasil, 2022; pessoas de 14+; declaração das pessoas com proxy frequente.",
+      "rule": "Separar realização de horas; não classificar como ocupação; usar só no corte 14+."
+    },
+    {
+      "id": "unpaid-care",
+      "label": "Cuidado de pessoas",
+      "definition": "Realização e horas semanais de cuidado de pessoas do domicílio ou de terceiros conforme o módulo.",
+      "unit": "pessoa de 14 anos ou mais",
+      "sources": ["S-06"],
+      "variables": ["WORK-02"],
+      "coverage": "Brasil, 2022; pessoas de 14+; cuidado frequentemente combinado com afazeres.",
+      "rule": "Não somar a afazeres sem regra declarada; separar autorresposta de proxy; horas fora do universo antes de 2022."
+    },
+    {
+      "id": "own-consumption",
+      "label": "Produção para o próprio consumo",
+      "definition": "Realização e horas semanais de produção para o próprio consumo.",
+      "unit": "pessoa de 14 anos ou mais",
+      "sources": ["S-06"],
+      "variables": ["WORK-03"],
+      "coverage": "Brasil, 2022; pessoas de 14+; atividade não é ocupação pela pesquisa.",
+      "rule": "Não contar como ocupação; manter a definição da pesquisa."
+    },
+    {
+      "id": "volunteer",
+      "label": "Trabalho voluntário",
+      "definition": "Realização e horas semanais de trabalho voluntário.",
+      "unit": "pessoa de 14 anos ou mais",
+      "sources": ["S-06"],
+      "variables": ["WORK-04"],
+      "coverage": "Brasil, 2022; cobertura por atividade a conferir.",
+      "rule": "Não somar a trabalho pago sem regra declarada."
+    }
+  ],
+  "placeAliases": [
+    {
+      "canonical": "iguape",
+      "names": ["Iguape"],
+      "scope": "S-01",
+      "synthetic": false,
+      "note": "Localidade dos inventários de Iguape e Xiririca; nome original."
+    },
+    {
+      "canonical": "xiririca",
+      "names": ["Xiririca"],
+      "scope": "S-01",
+      "synthetic": false,
+      "note": "Localidade dos inventários de Iguape e Xiririca; nome original."
+    },
+    {
+      "canonical": "vale-do-ribeira",
+      "names": ["Vale do Ribeira", "Vale do Ribeira paulista"],
+      "scope": "S-01",
+      "synthetic": false,
+      "note": "Dois nomes da mesma região nos metadados do catálogo; correspondência documentada nesta tarefa e a confirmar antes de uso real."
+    },
+    {
+      "canonical": "brasil",
+      "names": ["Brasil"],
+      "scope": "S-02, S-03, S-05, S-06, S-07",
+      "synthetic": false,
+      "note": "Unidade nacional das séries brasileiras; não é município nem vila."
+    },
+    {
+      "canonical": "suecia",
+      "names": ["Suécia"],
+      "scope": "S-04",
+      "synthetic": false,
+      "note": "País de referência de método da HMD; não transfere nível ao Brasil."
+    },
+    {
+      "canonical": "chile",
+      "names": ["Chile"],
+      "scope": "S-04",
+      "synthetic": false,
+      "note": "País de referência de método da HMD; não transfere nível ao Brasil."
+    },
+    {
+      "canonical": "paises-e-regioes",
+      "names": ["Países e regiões agregadas"],
+      "scope": "S-08",
+      "synthetic": false,
+      "note": "Unidade do MPD: país ou região agregada, nunca vila."
+    },
+    {
+      "canonical": "sistema-de-estados",
+      "names": ["Sistema de estados"],
+      "scope": "S-09",
+      "synthetic": false,
+      "note": "Unidade do UCDP: sistema de estados e atores armados."
+    },
+    {
+      "canonical": "polidades",
+      "names": ["Polidades"],
+      "scope": "S-10",
+      "synthetic": false,
+      "note": "Unidade da Seshat: polidade-período."
+    },
+    {
+      "canonical": "exemplo-vila",
+      "names": ["Vila de Exemplo", "Vila Exemplo"],
+      "scope": "synthetic",
+      "synthetic": true,
+      "note": "Nome inventado para exemplos sintéticos; não corresponde a fonte real."
+    }
+  ],
+  "deflators": [],
+  "sourceMasks": [
+    {
+      "sourceId": "S-01",
+      "sourceVersion": "Valentin, Motta e Costa (2013), DOI 10.1590/S0101-90742013000200008; artigo em acesso aberto, sem conjunto de dados público",
+      "scale": "village",
+      "usageRights": ["P5"],
+      "periodIds": ["S-01-1800-1880"],
+      "coverage": "Iguape e Xiririca, Vale do Ribeira paulista, 1800–1880; 678 inventários abertos.",
+      "universe": "Espólios ou indivíduos inventariados; falecidos com inventário e bens, não a população viva nem todos os falecidos.",
+      "observationRule": "Registrar bens, dívidas, herdeiros e relação com o falecido; deduzir dívidas passivas; não contar pessoas escravizadas como ativo; preservar o valor nominal em libras da época e a seleção do inventário.",
+      "uncertainty": "Seleção documental; valores em libras da época sem deflator; avaliações e dívidas conforme o processo; categoria incompatível (pessoas como bens); sem microdados.",
+      "redistribution": "P5: citação, método e agregados publicados; não copiar registros individuais; exemplos sintéticos até haver base documental própria.",
+      "missingTypes": [
+        "observed",
+        "observed-zero",
+        "gap",
+        "under-registration",
+        "structural-absence",
+        "incompatible-universe",
+        "exposure-zero"
+      ],
+      "exclusions": [
+        {
+          "reason": "Pessoas escravizadas arroladas como bens não são ativos de riqueza.",
+          "alternative": "Excluir a categoria do patrimônio, relatar à parte e usar POP-01 para a contagem de pessoas."
+        },
+        {
+          "reason": "Inventários não representam a população viva nem trajetórias.",
+          "alternative": "Usar Pop-72/IPUMS para população e manter a seleção replicada para riqueza de espólios."
+        }
+      ]
+    },
+    {
+      "sourceId": "S-02",
+      "sourceVersion": "Pop-72 / Pop-1872-Brasil_versao1_0 (NPHED/Cedeplar-UFMG via Base dos Dados), quadros original e corrigido, consulta HIS-01 em 2026-12-18",
+      "scale": "nation",
+      "usageRights": ["P4"],
+      "periodIds": ["S-02-1872-08-01"],
+      "coverage": "Brasil imperial, 1872; 21 províncias, 1.440 de 1.473 paróquias e 636 de 642 municípios; versões original e corrigida.",
+      "universe": "Pessoas, fogos/domicílios e tabelas agregadas por geografia; presentes, ausentes e transitórios em quadros distintos.",
+      "observationRule": "Observar na data de referência; contar pessoas e fogos na geografia do quadro; tratar original e corrigido como edições da mesma amostra; não ligar códigos Pop-72 à malha atual sem tabela documentada.",
+      "uncertainty": "Fotografia censitária sem séries anuais; original tem 367 linhas paroquiais divergentes; códigos geográficos Pop-72 sem ponte atual; categorias da época; licença por tabela a verificar.",
+      "redistribution": "P4: metadados, citação e agregados públicos; sem redistribuição de tabelas ou microdados até confirmar a licença do recurso.",
+      "missingTypes": [
+        "observed",
+        "observed-zero",
+        "gap",
+        "under-registration",
+        "structural-absence",
+        "incompatible-universe",
+        "exposure-zero"
+      ],
+      "exclusions": [
+        {
+          "reason": "As 33 paróquias listadas sem dados e os 6 municípios sem paróquia não são zero.",
+          "alternative": "Marcar cobertura, não preencher lacuna e restringir ao universo coberto."
+        },
+        {
+          "reason": "Códigos Pop-72 não são códigos IBGE atuais.",
+          "alternative": "Usar a hierarquia de 1872; sem tabela de correspondência documentada, quebrar a série."
+        }
+      ]
+    },
+    {
+      "sourceId": "S-03",
+      "sourceVersion": "IPUMS International, amostras brasileiras 1960–2010, quadro consultado em 2026-12-18; versão do extrato a fixar",
+      "scale": "nation",
+      "usageRights": ["P3"],
+      "periodIds": ["S-03-1960", "S-03-1970", "S-03-1980", "S-03-1991", "S-03-2000", "S-03-2010"],
+      "coverage": "Brasil; seis censos de 1960 a 2010; 1960 exclui 11 estados do Norte e não tem pesos; 1970+ têm pesos; menor geografia muda de estado para município.",
+      "universe": "Pessoas, domicílios e unidades domésticas observados na data censal; o universo de cada pergunta varia por rodada.",
+      "observationRule": "Observar no dia do censo; usar pesos quando disponíveis; restringir 1960 ao universo comum e não comparar o Norte em 1960; horas só existem quando a pergunta existe; não extrair microdados.",
+      "uncertainty": "Amostragem; categorias e cortes etários variam; disponibilidade por rodada a confirmar no catálogo; licença individual; sem painel.",
+      "redistribution": "P3: licença individual aprovada, uso acadêmico/ensino; sem redistribuição, uso comercial ou microdados; só agregados licenciados com citação de IPUMS e IBGE.",
+      "missingTypes": [
+        "observed",
+        "observed-zero",
+        "gap",
+        "under-registration",
+        "structural-absence",
+        "incompatible-universe",
+        "exposure-zero"
+      ],
+      "exclusions": [
+        {
+          "reason": "Microdados IPUMS não podem entrar no repositório, em treino ou ser redistribuídos.",
+          "alternative": "Guardar ponteiro e usar agregados licenciados; nenhum microdado em fixture."
+        },
+        {
+          "reason": "1960 exclui 11 estados do Norte.",
+          "alternative": "Restringir 1960 ao universo comum; usar 1970 em diante para o Norte e declarar a ausência de linha de base."
+        },
+        {
+          "reason": "A menor geografia e as categorias mudam entre rodadas.",
+          "alternative": "Comparar só com correspondência documentada; sem tabela, quebrar a série."
+        }
+      ]
+    },
+    {
+      "sourceId": "S-04",
+      "sourceVersion": "Human Mortality Database (HMD), disponibilidade e acordo consultados em 2026-12-18; data de download a fixar",
+      "scale": "nation",
+      "usageRights": ["P1", "P6"],
+      "periodIds": ["S-04-SE-1751-2025", "S-04-CL-1992-2024", "S-04-cohort-1751-1934"],
+      "coverage": "Suécia: período 1751–2025 e coorte 1751–1934; Chile: período 1992–2024; Brasil ausente.",
+      "universe": "Pessoas-ano de exposição, óbitos publicados pela fonte e tábuas por idade/sexo/ano ou coorte.",
+      "observationRule": "Usar estimativas HMD com atribuição e data; exposição e taxa separadas; tábuas por período ou coorte conforme disponibilidade; não transferir nível estrangeiro ao Brasil nem à vila; dados de entrada seguem a licença do provedor (P6).",
+      "uncertainty": "APROX: estimativas HMD revisadas; cobertura desigual por país e período; dados de entrada restritos; Brasil ausente.",
+      "redistribution": "P1 nas estimativas (CC BY 4.0, atribuição, citação e link); P6 nos dados de entrada (sem republicação ou uso comercial sem permissão).",
+      "missingTypes": [
+        "observed",
+        "observed-zero",
+        "gap",
+        "under-registration",
+        "structural-absence",
+        "incompatible-universe",
+        "exposure-zero"
+      ],
+      "exclusions": [
+        {
+          "reason": "Brasil está ausente da HMD.",
+          "alternative": "Registrar fora do universo; usar Registro Civil e censos para o Brasil; HMD só para método e cálculo."
+        },
+        {
+          "reason": "Dados de entrada originais têm licença do provedor (P6).",
+          "alternative": "Usar as estimativas CC BY 4.0 com atribuição; não republicar dados de entrada."
+        }
+      ]
+    },
+    {
+      "sourceId": "S-05",
+      "sourceVersion": "IBGE, Estatísticas do Registro Civil, série anual com modelo de sub-registro desde 2015; edição e tabela a fixar",
+      "scale": "nation",
+      "usageRights": ["P4"],
+      "periodIds": ["S-05-occurrence-year"],
+      "coverage": "Brasil, anual, nacional e municipal; nascidos vivos, óbitos e casamentos; modelo de sub-registro desde 2015; sem domicílio, renda, ocupação ou tenencia.",
+      "universe": "Eventos vitais registrados por ano de ocorrência e geografia; pessoas-ano nas taxas; datas de ocorrência e registro distintas.",
+      "observationRule": "Contar pela data de ocorrência; manter a data de registro separada; aplicar modelo ou limites de sub-registro; não projetar 2015–2024 em 1872; não usar para domicílio ou horas.",
+      "uncertainty": "Sub-registro concentrado em anos, regiões e grupos; registro tardio; revisões; estimativas de sub-registro são aproximações; termos por tabela a verificar.",
+      "redistribution": "P4: agregados e metadados públicos; revisar os termos da tabela concreta; sem microdados.",
+      "missingTypes": [
+        "observed",
+        "observed-zero",
+        "gap",
+        "under-registration",
+        "structural-absence",
+        "incompatible-universe",
+        "exposure-zero"
+      ],
+      "exclusions": [
+        {
+          "reason": "Eventos não registrados não são zero.",
+          "alternative": "Aplicar modelo ou limites de sub-registro; confrontar com censos e fontes independentes."
+        },
+        {
+          "reason": "A fonte não observa domicílio, renda, ocupação ou tenencia.",
+          "alternative": "Registrar fora do universo; usar Pop-72, IPUMS ou PNAD para essas variáveis."
+        }
+      ]
+    },
+    {
+      "sourceId": "S-06",
+      "sourceVersion": "IBGE, PNAD Contínua, Outras formas de trabalho, edição 2022 (37526, quinta visita); tabela a fixar",
+      "scale": "nation",
+      "usageRights": ["P4"],
+      "periodIds": ["S-06-2022-reference-week"],
+      "coverage": "Brasil, região e UF; pessoas de 14 anos ou mais; semana de referência de 2022; módulo não anual contínuo; sem horas para 1872 ou 1960.",
+      "universe": "Pessoas de 14 anos ou mais em domicílios particulares; domicílios; afazeres, cuidado, autoconsumo e trabalho voluntário.",
+      "observationRule": "Observar a semana de referência; usar declaração e proxy como parte da máscara; separar realização de horas; não classificar cuidado ou autoconsumo como ocupação; não usar como choque causal sem janela documentada.",
+      "uncertainty": "Autodeclaração e proxy frequente; módulo não anual em 2016–2019 e 2022; universo 14+; horas subdeclaradas; sem série histórica de horas.",
+      "redistribution": "P4: agregados e metadados públicos; conferir termos e edição; sem microdados.",
+      "missingTypes": [
+        "observed",
+        "observed-zero",
+        "gap",
+        "under-registration",
+        "structural-absence",
+        "incompatible-universe",
+        "exposure-zero"
+      ],
+      "exclusions": [
+        {
+          "reason": "Pessoas abaixo de 14 anos estão fora do universo.",
+          "alternative": "Declarar o corte 14+ e não generalizar a crianças."
+        },
+        {
+          "reason": "Sem pergunta de horas em 1872 ou 1960–2010, horas são estruturalmente ausentes.",
+          "alternative": "Usar ocupação, sexo, idade e arranjo; não imputar zero."
+        }
+      ]
+    },
+    {
+      "sourceId": "S-07",
+      "sourceVersion": "MTE, RAIS 2024, ano-base 2024 com tabelas de 2023 e 2024; guia consultado em 2026-12-18",
+      "scale": "nation",
+      "usageRights": ["P4"],
+      "periodIds": ["S-07-2024"],
+      "coverage": "Brasil; estoque de vínculos formais e remuneração; setor, regiões, UF e municípios; sem informal, cuidado, autoconsumo, cuidado doméstico ou desocupação.",
+      "universe": "Vínculos empregatícios formais (não pessoas) e estabelecimentos; uma pessoa pode ter vários vínculos.",
+      "observationRule": "Contar vínculos, nunca pessoas; observar só trabalho formal; remuneração nominal por vínculo sem deflator; não usar a diferença 2023–2024 como mudança sem interseção.",
+      "uncertainty": "Vários vínculos por pessoa; cobertura apenas formal; remuneração nominal; classificações RAIS; tabelas 2023 e 2024 sem interseção declarada.",
+      "redistribution": "P4: agregados públicos; verificar a licença do recurso; sem microdados.",
+      "missingTypes": [
+        "observed",
+        "observed-zero",
+        "gap",
+        "structural-absence",
+        "incompatible-universe",
+        "exposure-zero"
+      ],
+      "exclusions": [
+        {
+          "reason": "Trabalho informal, cuidado, autoconsumo, desocupação e não formais não são observados.",
+          "alternative": "Usar PNAD e censos para pessoas e trabalho não formal; RAIS só para vínculos formais."
+        },
+        {
+          "reason": "Vínculo não é pessoa nem trabalho total.",
+          "alternative": "Publicar vínculos separadamente; não usar como denominador de pessoas."
+        }
+      ]
+    },
+    {
+      "sourceId": "S-08",
+      "sourceVersion": "Maddison Project Database 2023 (Bolt e Van Zanden, 2024), DOI 10.34894/INZBF2, consulta em 2026-12-18",
+      "scale": "nation",
+      "usageRights": ["P1"],
+      "periodIds": ["S-08-years-1-2022"],
+      "coverage": "169 países e regiões agregadas, anos 1 a 2022; PIB por habitante e população; cobertura desigual.",
+      "universe": "País ou região agregada por ano; PIB por habitante em dólares internacionais de 2011 (PPP) e população em milhares.",
+      "observationRule": "Usar só para ordem de grandeza e crescimento agregado; citar versão e trabalhos originais nas condições da fonte; não inferir distribuição, informalidade, cuidado, tecnologia ou jornada de vila; conferir o cabeçalho da planilha.",
+      "uncertainty": "APROX: reconstrução histórica revisada entre versões; cobertura irregular; agregado nacional; sem distribuição ou escala subnacional.",
+      "redistribution": "P1: CC BY 4.0 com atribuição, citação da versão e trabalhos originais quando a fonte exigir; registrar versão e data.",
+      "missingTypes": [
+        "observed",
+        "observed-zero",
+        "gap",
+        "structural-absence",
+        "incompatible-universe"
+      ],
+      "exclusions": [
+        {
+          "reason": "Distribuição interna, informalidade, trabalho não pago, grupos por sexo ou idade e unidades subnacionais não são observados.",
+          "alternative": "Usar para ordem de grandeza; usar outras fontes para distribuição, trabalho e vila."
+        },
+        {
+          "reason": "País agregado não identifica mecanismo de vila.",
+          "alternative": "Manter o bloco nacional separado do bloco vila."
+        }
+      ]
+    },
+    {
+      "sourceId": "S-09",
+      "sourceVersion": "UCDP/PRIO Armed Conflict Dataset 26.1 e demais bases UCDP 26.1, consulta em 2026-12-18",
+      "scale": "nation",
+      "usageRights": ["P1"],
+      "periodIds": ["S-09-ACD-1946-2025", "S-09-other-1989-2025", "S-09-BRD-1989-2023"],
+      "coverage": "Sistema de estados e atores armados; ACD 1946–2025; demais bases 1989–2025; Battle-Related Deaths 1989–2023; Brasil imperial não coberto.",
+      "universe": "Díade-ano, conflito-ano, episódio, ator-ano e evento geocodificado; limiar de conflito ativo de 25 mortes por ano civil por díade; violência unilateral ativa a partir de 25 mortes de civis por ano por ator.",
+      "observationRule": "Aplicar o limiar só como regra de observação estatística; não impor à vila nem apagar danos menores; não usar para validar coerção ou escravidão; no Brasil, não usar antes de 1946; conservar geocodificação e data do evento.",
+      "uncertainty": "Codificação a partir de fontes e escolhas do observador; limiar de 25 mortes; coberturas iniciais diferentes; mortes estimadas e geolocalização; não mede escravidão nem coerção cotidiana.",
+      "redistribution": "P1: CC BY 4.0 com atribuição e citação das publicações UCDP; registrar versão e data.",
+      "missingTypes": [
+        "observed",
+        "observed-zero",
+        "gap",
+        "structural-absence",
+        "incompatible-universe",
+        "exposure-zero"
+      ],
+      "exclusions": [
+        {
+          "reason": "Eventos abaixo do limiar de conflito ativo e anos anteriores a 1946 ficam fora.",
+          "alternative": "Usar o limiar apenas na máscara; não usar UCDP como regra da vila; reservar coerção e escravidão para PAI-04 e fonte própria."
+        },
+        {
+          "reason": "UCDP não mede escravidão ou coerção cotidiana.",
+          "alternative": "Abrir reserva própria para coerção e escravidão; não transferir conclusão de conflito para a vila."
+        }
+      ]
+    },
+    {
+      "sourceId": "S-10",
+      "sourceVersion": "Seshat Polaris-2026 e Equinox-2020, consulta em 2026-12-18; hash e codebook a fixar",
+      "scale": "nation",
+      "usageRights": ["P2", "P7"],
+      "periodIds": ["S-10-polaris-2026", "S-10-equinox-2020"],
+      "coverage": "Polidades e períodos variáveis segundo a variável e a versão; cobertura histórica ampla; dados públicos por release; dados privados não públicos.",
+      "universe": "Polidade-período ou polidade-variável com intervalo de datas do codebook congelado; família de variáveis, não indicador único; sem pessoas, domicílios ou vila.",
+      "observationRule": "Extrair definição operacional, código, intervalo e unidade do codebook da versão congelada; preservar código ausente e divergência entre especialistas; não tratar ausente como zero; primeira menção não é data de criação; não copiar dados sem cumprir CC BY-SA.",
+      "uncertainty": "Códigos especialistas com divergência e intervalos; cobertura desigual; versões móveis; API pode mudar; dados privados P7 não utilizáveis.",
+      "redistribution": "P2: dados públicos CC BY-SA 4.0 com atribuição, link, indicação de mudanças e derivados na mesma licença; P7: dados privados não baixar nem usar.",
+      "missingTypes": ["observed", "gap", "structural-absence", "incompatible-universe"],
+      "exclusions": [
+        {
+          "reason": "Códigos ausentes da Seshat não são zero; a primeira menção não fixa a criação.",
+          "alternative": "Preservar ausente/desconhecido; confrontar codificações; usar codebook e release congelado."
+        },
+        {
+          "reason": "Dados privados não são públicos (P7).",
+          "alternative": "Usar apenas dados públicos do release congelado sob CC BY-SA; registrar commit ou hash."
+        },
+        {
+          "reason": "Seshat não observa indivíduos, domicílios ou vila.",
+          "alternative": "Manter o bloco nacional separado; usar outras fontes para vila."
+        }
+      ]
+    }
+  ],
+  "variableMasks": [
+    {
+      "variableId": "INV-01",
+      "sourceId": "S-01",
+      "description": "Riqueza bruta: soma dos bens e haveres na primeira avaliação do inventário",
+      "unit": "espólio/inventariado",
+      "exposure": "Espólios elegíveis (678 inventários)",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Corte etário da fonte não declarado no catálogo; a unidade é o espólio/inventariado."
+      },
+      "rule": "Contar o espólio elegível; manter o valor nominal em libras da época; não preencher dívida ou bem ausente com zero.",
+      "exclusions": []
+    },
+    {
+      "variableId": "INV-02",
+      "sourceId": "S-01",
+      "description": "Dívidas passivas reconhecidas",
+      "unit": "espólio",
+      "exposure": "Espólios elegíveis",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Corte etário da fonte não declarado no catálogo; a unidade é o espólio."
+      },
+      "rule": "Dívida pode faltar ou ser declarada de forma heterogênea; ausência de declaração é lacuna ou limite, nunca dívida zero.",
+      "exclusions": []
+    },
+    {
+      "variableId": "INV-03",
+      "sourceId": "S-01",
+      "description": "Riqueza líquida = riqueza bruta − dívidas passivas",
+      "unit": "espólio",
+      "exposure": "Espólios elegíveis",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Corte etário da fonte não declarado no catálogo; derivado do mesmo espólio."
+      },
+      "rule": "Derivado do mesmo espólio que INV-01 e INV-02; pode ser negativa e não se exclui; manter a origem e a moeda nominal.",
+      "exclusions": []
+    },
+    {
+      "variableId": "INV-04",
+      "sourceId": "S-01",
+      "description": "Fração de espólios com riqueza líquida negativa",
+      "unit": "espólio",
+      "exposure": "Espólios elegíveis",
+      "evidence": "approximation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Corte etário da fonte não declarado no catálogo; derivado do mesmo espólio."
+      },
+      "rule": "Derivado do mesmo espólio; reportar a fração negativa sem excluir negativos; não generalizar à população viva.",
+      "exclusions": []
+    },
+    {
+      "variableId": "INV-05",
+      "sourceId": "S-01",
+      "description": "Indicadores de distribuição (média, mediana, quantis, Gini bruto/líquido e Gini normalizado para valores negativos por Chen et al., 1982)",
+      "unit": "indicador derivado",
+      "exposure": "Espólios elegíveis",
+      "evidence": "approximation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Corte etário da fonte não declarado no catálogo; derivado do mesmo conjunto de espólios."
+      },
+      "rule": "Derivado do mesmo conjunto de espólios; reportar Gini bruto e líquido e a medida normalizada; excluir negativos altera a distribuição e não é permitido.",
+      "exclusions": []
+    },
+    {
+      "variableId": "INV-EX1",
+      "sourceId": "S-01",
+      "description": "Categoria \"pessoas escravizadas\" arrolada como bem ou ativo no inventário",
+      "unit": "item de inventário",
+      "exposure": "Espólios elegíveis em que a categoria existe",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Categoria incompatível; não é riqueza nem população viva."
+      },
+      "rule": "Excluir do patrimônio e relatar à parte; pessoas não são ativos e não recebem valor de riqueza.",
+      "exclusions": [
+        {
+          "reason": "Pessoas escravizadas arroladas como bens não são ativos de riqueza.",
+          "alternative": "Contar pessoas à parte com POP-01 e excluir a categoria do patrimônio."
+        }
+      ]
+    },
+    {
+      "variableId": "POP-01",
+      "sourceId": "S-02",
+      "description": "População por sexo e condição (livre/escravizada), presente e ausente",
+      "unit": "pessoa",
+      "exposure": "População do mesmo quadro e geografia (para proporções); contagem pura: não se aplica",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Faixas e cortes do censo de 1872; presentes, ausentes e transitórios são quadros distintos."
+      },
+      "rule": "Contar pessoas por sexo e condição; não confundir presente com residente; tratar original e corrigido como edições da mesma amostra.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-02",
+      "sourceId": "S-02",
+      "description": "População por cor nas categorias da época (branco, pardo, preto, caboclo)",
+      "unit": "pessoa",
+      "exposure": "População do mesmo quadro",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": { "from": null, "to": null, "note": "Categorias da época; sem microdados." },
+      "rule": "Usar as categorias da época; não as comparar diretamente com censos posteriores sem tabela documentada.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-03",
+      "sourceId": "S-02",
+      "description": "Faixas etárias da população presente, ausente e total (total só na versão corrigida)",
+      "unit": "pessoa",
+      "exposure": "População do mesmo quadro de idade",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Faixas da fonte, não idade individual; maior faixa é aberta; conferir o corte antes de harmonizar."
+      },
+      "rule": "Manter as faixas da fonte e o quadro (presente, ausente ou total); total só na versão corrigida; não estimar faixas ausentes.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-04",
+      "sourceId": "S-02",
+      "description": "Estado civil, religião, nacionalidade, alfabetização e deficiência",
+      "unit": "pessoa",
+      "exposure": "População do mesmo quadro",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Categorias da época; cobertura por tabela a conferir."
+      },
+      "rule": "Manter as categorias da fonte e o quadro; cobertura e definições a conferir na tabela antes do uso.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-05",
+      "sourceId": "S-02",
+      "description": "Fogos, domicílios habitados e não habitados",
+      "unit": "fogo/domicílio",
+      "exposure": "Total de fogos ou domicílios do quadro",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Unidade domicílio/fogo; sem relação entre moradores nem tenencia."
+      },
+      "rule": "Contar fogos ou domicílios no quadro e na geografia; não transformar domicílio ausente em zero.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-06",
+      "sourceId": "S-02",
+      "description": "Ocupação (profissão), por sexo, estado civil e nacionalidade",
+      "unit": "pessoa",
+      "exposure": "População do quadro de profissão",
+      "evidence": "observation",
+      "workCategory": "occupation-declared",
+      "age": { "from": null, "to": null, "note": "Corte etário e universo a conferir; sem horas." },
+      "rule": "Contar pessoas no universo da pergunta; sem pergunta de horas, horas são estruturalmente ausentes.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-07",
+      "sourceId": "S-02",
+      "description": "Origem: nascidos no Brasil por província de nascimento e estrangeiros por nacionalidade",
+      "unit": "pessoa",
+      "exposure": "População do quadro de origem",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Estoque/lembrança, não fluxo; origem por província."
+      },
+      "rule": "Reportar estoque de origem, não fluxo anual; não ligar códigos de 1872 à malha atual sem tabela documentada.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-08",
+      "sourceId": "S-03",
+      "description": "Composição do domicílio: tamanho, parentesco/relação com a chefia e arranjo",
+      "unit": "domicílio/pessoa",
+      "exposure": "Domicílios ou pessoas observados (com pesos onde disponíveis)",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Amostra censal; cortes e categorias variam entre rodadas."
+      },
+      "rule": "Observar no dia do censo; usar pesos quando disponíveis; categoria e disponibilidade por rodada a conferir.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-09",
+      "sourceId": "S-03",
+      "description": "Tenencia do domicílio (próprio, alugado, cedido, outro)",
+      "unit": "domicílio",
+      "exposure": "Domicílios observados",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Sem aluguel imputado; definição e categorias mudam entre rodadas."
+      },
+      "rule": "Usar a definição e as categorias da rodada; disponibilidade por rodada a conferir; não imputar aluguel.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-10",
+      "sourceId": "S-03",
+      "description": "Idade, sexo e estado civil",
+      "unit": "pessoa",
+      "exposure": "Pessoas observadas",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Cortes e agrupamentos de idade variam; amostragem; pesos."
+      },
+      "rule": "Calcular a idade na data de referência; harmonizar faixas só quando o corte coincidir; sem tabela, quebrar a série.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-11",
+      "sourceId": "S-03",
+      "description": "Ocupação e posição no trabalho",
+      "unit": "pessoa",
+      "exposure": "Pessoas no universo de trabalho/idade de cada censo (corte a conferir)",
+      "evidence": "observation",
+      "workCategory": "occupation-declared",
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Corte de idade e categorias variam entre rodadas; horas só se perguntadas."
+      },
+      "rule": "Usar o universo de trabalho de cada censo; posição no trabalho não é vínculo formal nem horas; confirmar disponibilidade.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-12",
+      "sourceId": "S-03",
+      "description": "Migração: naturalidade e residência anterior",
+      "unit": "pessoa",
+      "exposure": "Pessoas no universo da pergunta em cada amostra",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": { "from": null, "to": null, "note": "Estoque/recordação, não fluxo; sem painel." },
+      "rule": "Reportar estoque ou lembrança; não inferir fluxo anual; disponibilidade da pergunta por rodada a conferir.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-13",
+      "sourceId": "S-04",
+      "description": "Exposição ao risco (pessoa-ano) estimada pela HMD",
+      "unit": "pessoa-ano",
+      "exposure": "A própria exposição (é o denominador)",
+      "evidence": "approximation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Idade e sexo são eixos da tábua; corte depende da tabela."
+      },
+      "rule": "Usar como denominador de estimativas HMD; registrar data de download; não transferir nível estrangeiro ao Brasil nem à vila.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-14",
+      "sourceId": "S-04",
+      "description": "Taxas de mortalidade por idade e sexo (todas as causas e por causa quando disponível)",
+      "unit": "taxa por pessoa-ano",
+      "exposure": "Exposição ao risco (pessoa-ano)",
+      "evidence": "approximation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Corte por idade e sexo da tábua; causa disponível só em parte dos países e anos."
+      },
+      "rule": "Manter numerador e exposição separados; reportar a cobertura; não usar como nível brasileiro nem da vila.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-15",
+      "sourceId": "S-04",
+      "description": "Tábuas de vida de período e de coorte onde disponível",
+      "unit": "tábua por idade/sexo/ano ou coorte",
+      "exposure": "Raiz ou exposição da tábua, conforme a tabela",
+      "evidence": "approximation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Idade e sexo são eixos da tábua; coorte só onde disponível."
+      },
+      "rule": "Usar a tábua completa com idade, sexo e período ou coorte; não preencher país ou ano ausente com o vizinho.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-16",
+      "sourceId": "S-05",
+      "description": "Nascidos vivos registrados, com data de ocorrência e data de registro distintas",
+      "unit": "nascimento vivo",
+      "exposure": "População residente do ano e geografia, para taxas; contagem pura: não se aplica",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Evento sem corte etário na contagem; taxas usam população residente."
+      },
+      "rule": "Contar pela data de ocorrência; guardar a data de registro separada; sub-registro é limite ou modelo, não zero.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-17",
+      "sourceId": "S-05",
+      "description": "Óbitos registrados, com data de ocorrência e data de registro distintas",
+      "unit": "óbito",
+      "exposure": "População residente do ano e geografia, para taxas; contagem pura: não se aplica",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Evento sem corte etário na contagem; a fonte não observa idade da pessoa no quadro catalogado."
+      },
+      "rule": "Contar pela data de ocorrência; manter registro separado; não transformar óbito ausente em zero; aplicar limite de sub-registro.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-18",
+      "sourceId": "S-05",
+      "description": "Casamentos registrados",
+      "unit": "casamento",
+      "exposure": "População residente do ano e geografia (ou subgrupo da tabela, quando houver)",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Evento sem corte etário geral; subgrupo depende da tabela."
+      },
+      "rule": "Contar pela data de ocorrência e pela geografia da tabela; sub-registro e revisões são limites, não zero.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POP-19",
+      "sourceId": "S-05",
+      "description": "Estimativa de sub-registro/cobertura dos eventos vitais",
+      "unit": "fração ou razão",
+      "exposure": "Eventos esperados ou registrados, conforme o modelo da fonte",
+      "evidence": "approximation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Modelo de cobertura desde 2015; não é contagem observada."
+      },
+      "rule": "Usar com método e limite declarados; não substituir a contagem observada; registrar edição, tabela e versão.",
+      "exclusions": []
+    },
+    {
+      "variableId": "WORK-01",
+      "sourceId": "S-06",
+      "description": "Realização e horas semanais de afazeres domésticos",
+      "unit": "pessoa de 14 anos ou mais",
+      "exposure": "Pessoas de 14+ (para realização); pessoas que realizaram (para horas)",
+      "evidence": "observation",
+      "workCategory": "unpaid-domestic",
+      "age": {
+        "from": 14,
+        "to": null,
+        "note": "Universo de 14 anos ou mais; abaixo de 14 fora do universo."
+      },
+      "rule": "Observar a semana de referência; separar realização de horas; não classificar como ocupação; proxy é parte da máscara.",
+      "exclusions": []
+    },
+    {
+      "variableId": "WORK-02",
+      "sourceId": "S-06",
+      "description": "Realização e horas semanais de cuidado de pessoas",
+      "unit": "pessoa de 14 anos ou mais",
+      "exposure": "Pessoas de 14+ (para realização); pessoas que realizaram (para horas)",
+      "evidence": "observation",
+      "workCategory": "unpaid-care",
+      "age": {
+        "from": 14,
+        "to": null,
+        "note": "Universo de 14 anos ou mais; abaixo de 14 fora do universo."
+      },
+      "rule": "Separar cuidado de afazeres e de trabalho pago; proxy é parte da máscara; não declarar zero onde a pergunta não oferece a categoria.",
+      "exclusions": []
+    },
+    {
+      "variableId": "WORK-03",
+      "sourceId": "S-06",
+      "description": "Realização e horas semanais de produção para o próprio consumo",
+      "unit": "pessoa de 14 anos ou mais",
+      "exposure": "Pessoas de 14+ (para realização); pessoas que realizaram (para horas)",
+      "evidence": "observation",
+      "workCategory": "own-consumption",
+      "age": {
+        "from": 14,
+        "to": null,
+        "note": "Universo de 14 anos ou mais; abaixo de 14 fora do universo."
+      },
+      "rule": "Atividade não é ocupação pela pesquisa; separar realização de horas; proxy é parte da máscara.",
+      "exclusions": []
+    },
+    {
+      "variableId": "WORK-04",
+      "sourceId": "S-06",
+      "description": "Realização e horas semanais de trabalho voluntário",
+      "unit": "pessoa de 14 anos ou mais",
+      "exposure": "Pessoas de 14+ (para realização); pessoas que realizaram (para horas)",
+      "evidence": "observation",
+      "workCategory": "volunteer",
+      "age": {
+        "from": 14,
+        "to": null,
+        "note": "Universo de 14 anos ou mais; abaixo de 14 fora do universo."
+      },
+      "rule": "Separar realização de horas; cobertura por atividade a conferir; proxy é parte da máscara.",
+      "exclusions": []
+    },
+    {
+      "variableId": "WORK-05",
+      "sourceId": "S-06",
+      "description": "Horas efetivamente trabalhadas em todos os trabalhos na semana de referência",
+      "unit": "pessoa ocupada",
+      "exposure": "Pessoas ocupadas no universo da tabela (confirmar a tabela)",
+      "evidence": "observation",
+      "workCategory": "paid-hours",
+      "age": {
+        "from": 14,
+        "to": null,
+        "note": "Universo de 14 anos ou mais; tabela e edição exatas a conferir."
+      },
+      "rule": "Usar a tabela e a edição confirmadas; horas por pessoa ocupada; não tomar ocupação por horas.",
+      "exclusions": []
+    },
+    {
+      "variableId": "WORK-06",
+      "sourceId": "S-07",
+      "description": "Estoque de vínculos formais",
+      "unit": "vínculo",
+      "exposure": "Vínculos (não pessoas); para proporções, total de vínculos da geografia/setor que a tabela usar",
+      "evidence": "observation",
+      "workCategory": "formal-bond",
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Corte etário não declarado no catálogo; a unidade é o vínculo."
+      },
+      "rule": "Contar vínculos, nunca pessoas; apenas formal; não usar como trabalho total nem para informalidade.",
+      "exclusions": []
+    },
+    {
+      "variableId": "WORK-07",
+      "sourceId": "S-07",
+      "description": "Remuneração média por vínculo",
+      "unit": "moeda nominal por vínculo, conforme a tabela (confirmar unidade e período)",
+      "exposure": "Vínculo",
+      "evidence": "observation",
+      "workCategory": "formal-remuneration",
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Corte etário não declarado no catálogo; a unidade é o vínculo."
+      },
+      "rule": "Nominal, sem deflator; não comparar poder de compra entre sociedades ou períodos; confirmar unidade e período da tabela.",
+      "exclusions": []
+    },
+    {
+      "variableId": "ECON-01",
+      "sourceId": "S-08",
+      "description": "PIB por habitante por país ou região agregada",
+      "unit": "dólares internacionais de 2011 (PPP) por pessoa e ano; conferir o cabeçalho da planilha",
+      "exposure": "População do país/região (ECON-02)",
+      "evidence": "approximation",
+      "workCategory": null,
+      "age": { "from": null, "to": null, "note": "Sem idade ou sexo; país ou região agregada." },
+      "rule": "Ordem de grandeza apenas; não inferir distribuição, tecnologia ou jornada de vila; conferir cabeçalho e versão.",
+      "exclusions": []
+    },
+    {
+      "variableId": "ECON-02",
+      "sourceId": "S-08",
+      "description": "População por país ou região agregada",
+      "unit": "milhares de pessoas (meio do ano); conferir o cabeçalho da planilha",
+      "exposure": "Não se aplica (contagem)",
+      "evidence": "approximation",
+      "workCategory": null,
+      "age": { "from": null, "to": null, "note": "Sem idade, sexo ou escala subnacional." },
+      "rule": "Usar como denominador ou ordem de grandeza; não substituir censo; converter a unidade declarada antes de qualquer razão.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POL-01",
+      "sourceId": "S-09",
+      "description": "Conflito armado estatal ativo (incidência por díade-ano)",
+      "unit": "díade-ano",
+      "exposure": "Díades-ano do sistema de estados coberto",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Unidade díade-ano; não é pessoa nem corte de idade."
+      },
+      "rule": "Aplicar o limiar de 25 mortes por ano civil e díade só como observação; não impor à vila; não usar para escravidão ou coerção.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POL-02",
+      "sourceId": "S-09",
+      "description": "Episódios de conflito, datas de início e fim e duração",
+      "unit": "episódio de conflito",
+      "exposure": "Não se aplica (duração)",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": { "from": null, "to": null, "note": "Episódio datado; não é pessoa." },
+      "rule": "Usar datas e episódios da versão; versões de término podem diferir; registrar a base.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POL-03",
+      "sourceId": "S-09",
+      "description": "Mortes relacionadas a batalha",
+      "unit": "óbito",
+      "exposure": "Díade-ano ou conflito-ano, conforme a tabela",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Unidade díade-ano ou conflito-ano; não é pessoa identificada."
+      },
+      "rule": "Usar o limiar como observação e reportar cobertura menor que a ACD; não usar como medida sem limiar.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POL-04",
+      "sourceId": "S-09",
+      "description": "Violência unilateral contra civis por ator-ano",
+      "unit": "ator-ano",
+      "exposure": "Ator-ano",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": { "from": null, "to": null, "note": "Unidade ator-ano; não é pessoa." },
+      "rule": "Atividade exige 25 mortes deliberadas de civis por ano por ator organizado; manter série separada do conflito estatal.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POL-05",
+      "sourceId": "S-09",
+      "description": "Conflito não estatal por conflito-ano",
+      "unit": "conflito-ano",
+      "exposure": "Conflito-ano",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": { "from": null, "to": null, "note": "Unidade conflito-ano; não é pessoa." },
+      "rule": "Limiar de 25 mortes por ano por díade; série separada do conflito estatal.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POL-06",
+      "sourceId": "S-09",
+      "description": "Eventos de violência organizada com data e lugar",
+      "unit": "evento (data e local)",
+      "exposure": "Não se aplica (evento)",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": { "from": null, "to": null, "note": "Evento datado e geocodificado; não é pessoa." },
+      "rule": "Evento não é pessoa; usar em máscara de observação, sem microdados pessoais; conservar data e lugar.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POL-07",
+      "sourceId": "S-10",
+      "description": "Família de variáveis de complexidade social definida no codebook da versão congelada",
+      "unit": "polidade-período",
+      "exposure": "Polidades-período com valor observado",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Polidade-período; sem indivíduos nem faixas etárias."
+      },
+      "rule": "Extrair definição, código, intervalo e unidade do codebook congelado; código ausente não é zero; registrar versão e hash.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POL-08",
+      "sourceId": "S-10",
+      "description": "Família de variáveis de instituições políticas definida no codebook",
+      "unit": "polidade-período",
+      "exposure": "Polidades-período com valor observado",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Polidade-período; sem indivíduos nem faixas etárias."
+      },
+      "rule": "Preservar intervalo, divergência entre especialistas e código ausente; primeira menção não é criação; registrar versão e hash.",
+      "exclusions": []
+    },
+    {
+      "variableId": "POL-09",
+      "sourceId": "S-10",
+      "description": "Família de variáveis de guerra e tecnologia militar definida no codebook",
+      "unit": "polidade-período",
+      "exposure": "Polidades-período com valor observado",
+      "evidence": "observation",
+      "workCategory": null,
+      "age": {
+        "from": null,
+        "to": null,
+        "note": "Polidade-período; sem indivíduos nem faixas etárias."
+      },
+      "rule": "Cobertura desigual; código ausente não é zero; preservar intervalos e versão; não inferir indivíduos ou vila.",
+      "exclusions": []
+    }
+  ],
+  "blocks": [
+    {
+      "scale": "village",
+      "description": "Bloco da vila e do município: inventários locais e observação de espólios.",
+      "partitions": [
+        {
+          "role": "calibration",
+          "sealed": false,
+          "note": "Grupo local disponível para calibrar depois do congelamento; nenhum resultado foi observado."
+        },
+        {
+          "role": "validation",
+          "sealed": false,
+          "note": "Vazio no catálogo: falta segunda comarca local independente; não preencher com fonte nacional."
+        },
+        {
+          "role": "reserve",
+          "sealed": true,
+          "note": "Reserva propia do bloco lacrada; abrir só na validação de vila depois do congelamento."
+        }
+      ]
+    },
+    {
+      "scale": "nation",
+      "description": "Bloco nacional, incluindo poder e conflitos nacionais; não se mistura com vila nem planeta.",
+      "partitions": [
+        {
+          "role": "calibration",
+          "sealed": false,
+          "note": "Grupos de censo de 1872, PNAD 2022 e RAIS 2024; nenhum resultado foi observado."
+        },
+        {
+          "role": "validation",
+          "sealed": false,
+          "note": "Amostras IPUMS 1960–2010 e Registro Civil anual."
+        },
+        {
+          "role": "reserve",
+          "sealed": true,
+          "note": "HMD (método estrangeiro), MPD, UCDP e Seshat lacrados; abrir só na validação própria."
+        }
+      ]
+    },
+    {
+      "scale": "planet",
+      "description": "Bloco do planeta: nenhuma fonte do catálogo HIS-01 está nesta escala; reserva própria reservada para MUN-05.",
+      "partitions": [
+        {
+          "role": "calibration",
+          "sealed": false,
+          "note": "Sem fonte planetária no catálogo HIS-01; não preencher com agregado nacional."
+        },
+        {
+          "role": "validation",
+          "sealed": false,
+          "note": "Sem fonte planetária no catálogo HIS-01."
+        },
+        {
+          "role": "reserve",
+          "sealed": true,
+          "note": "Reserva planetária lacrada e separada dos blocos de vila e nação."
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "village-inventarios-iguape-xiririca",
+      "family": "inventarios-iguape-xiririca",
+      "sample": "S-01-iguape-xiririca",
+      "block": "village",
+      "partition": "calibration",
+      "sources": ["S-01"],
+      "places": ["iguape", "xiririca", "vale-do-ribeira"],
+      "periodIds": ["S-01-1800-1880"],
+      "variables": ["INV-01", "INV-02", "INV-03", "INV-04", "INV-05", "INV-EX1"],
+      "editions": [],
+      "derivatives": ["INV-03", "INV-04", "INV-05"],
+      "note": "Uma amostra, uma partição; INV-03, INV-04 e INV-05 são derivados do mesmo espólio e ficam no mesmo conjunto; os dois nomes de região apontam para o mesmo lugar."
+    },
+    {
+      "id": "nation-pop72",
+      "family": "pop72",
+      "sample": "S-02-pop72",
+      "block": "nation",
+      "partition": "calibration",
+      "sources": ["S-02"],
+      "places": ["brasil"],
+      "periodIds": ["S-02-1872-08-01"],
+      "variables": ["POP-01", "POP-02", "POP-03", "POP-04", "POP-05", "POP-06", "POP-07"],
+      "editions": ["original", "corrigido"],
+      "derivatives": [],
+      "note": "As duas edições da mesma amostra ficam no mesmo conjunto; não misturar original e corrigido em partições distintas."
+    },
+    {
+      "id": "nation-pnad-2022",
+      "family": "pnad-outras-formas-2022",
+      "sample": "S-06-pnad-2022",
+      "block": "nation",
+      "partition": "calibration",
+      "sources": ["S-06"],
+      "places": ["brasil"],
+      "periodIds": ["S-06-2022-reference-week"],
+      "variables": ["WORK-01", "WORK-02", "WORK-03", "WORK-04", "WORK-05"],
+      "editions": ["edicao-2022"],
+      "derivatives": [],
+      "note": "Todas as variáveis do módulo de 2022 ficam na mesma partição; realização e horas separadas pela máscara."
+    },
+    {
+      "id": "nation-rais-2024",
+      "family": "rais-2024",
+      "sample": "S-07-rais-2024",
+      "block": "nation",
+      "partition": "calibration",
+      "sources": ["S-07"],
+      "places": ["brasil"],
+      "periodIds": ["S-07-2024"],
+      "variables": ["WORK-06", "WORK-07"],
+      "editions": ["ano-base-2024"],
+      "derivatives": [],
+      "note": "Vínculos formais e remuneração nominal ficam no mesmo conjunto; não são pessoas nem trabalho total."
+    },
+    {
+      "id": "nation-ipums-1960-2010",
+      "family": "ipums-brasil-1960-2010",
+      "sample": "S-03-ipums",
+      "block": "nation",
+      "partition": "validation",
+      "sources": ["S-03"],
+      "places": ["brasil"],
+      "periodIds": ["S-03-1960", "S-03-1970", "S-03-1980", "S-03-1991", "S-03-2000", "S-03-2010"],
+      "variables": ["POP-08", "POP-09", "POP-10", "POP-11", "POP-12"],
+      "editions": ["1960", "1970", "1980", "1991", "2000", "2010"],
+      "derivatives": [],
+      "note": "Rodadas da mesma fonte e amostra licenciada ficam no mesmo conjunto; 1960 exclui o Norte e não pode ser comparado nesse período."
+    },
+    {
+      "id": "nation-registro-civil",
+      "family": "registro-civil",
+      "sample": "S-05-registro-civil",
+      "block": "nation",
+      "partition": "validation",
+      "sources": ["S-05"],
+      "places": ["brasil"],
+      "periodIds": ["S-05-occurrence-year"],
+      "variables": ["POP-16", "POP-17", "POP-18", "POP-19"],
+      "editions": ["serie-anual"],
+      "derivatives": ["POP-19"],
+      "note": "Eventos vitais e a estimativa de sub-registro derivada da mesma fonte ficam no mesmo conjunto."
+    },
+    {
+      "id": "nation-hmd",
+      "family": "hmd-estimativas",
+      "sample": "S-04-hmd",
+      "block": "nation",
+      "partition": "reserve",
+      "sources": ["S-04"],
+      "places": ["suecia", "chile"],
+      "periodIds": ["S-04-SE-1751-2025", "S-04-CL-1992-2024", "S-04-cohort-1751-1934"],
+      "variables": ["POP-13", "POP-14", "POP-15"],
+      "editions": ["estimativas-hmd"],
+      "derivatives": [],
+      "note": "Reserva lacrada: referência de método estrangeira, sem Brasil; não usar para calibrar vila nem transferir nível."
+    },
+    {
+      "id": "nation-mpd-2023",
+      "family": "mpd-2023",
+      "sample": "S-08-mpd-2023",
+      "block": "nation",
+      "partition": "reserve",
+      "sources": ["S-08"],
+      "places": ["paises-e-regioes"],
+      "periodIds": ["S-08-years-1-2022"],
+      "variables": ["ECON-01", "ECON-02"],
+      "editions": ["mpd-2023"],
+      "derivatives": [],
+      "note": "Reserva lacrada: ordem de grandeza e crescimento agregado, sem distribuição, informalidade ou vila."
+    },
+    {
+      "id": "nation-ucdp-26-1",
+      "family": "ucdp-26-1",
+      "sample": "S-09-ucdp-26-1",
+      "block": "nation",
+      "partition": "reserve",
+      "sources": ["S-09"],
+      "places": ["sistema-de-estados"],
+      "periodIds": ["S-09-ACD-1946-2025", "S-09-other-1989-2025", "S-09-BRD-1989-2023"],
+      "variables": ["POL-01", "POL-02", "POL-03", "POL-04", "POL-05", "POL-06"],
+      "editions": ["ucdp-26.1"],
+      "derivatives": [],
+      "note": "Reserva lacrada de poder e conflitos nacionais; o limiar de 25 mortes não é regra da vila; coerção e escravidão ficam em reserva própria."
+    },
+    {
+      "id": "nation-seshat",
+      "family": "seshat-polaris-2026",
+      "sample": "S-10-seshat",
+      "block": "nation",
+      "partition": "reserve",
+      "sources": ["S-10"],
+      "places": ["polidades"],
+      "periodIds": ["S-10-polaris-2026", "S-10-equinox-2020"],
+      "variables": ["POL-07", "POL-08", "POL-09"],
+      "editions": ["polaris-2026", "equinox-2020"],
+      "derivatives": [],
+      "note": "Reserva lacrada: releases públicos da mesma fonte ficam no mesmo conjunto; código ausente não é zero; dados privados P7 não entram."
+    }
+  ],
+  "examples": {
+    "deflators": [
+      {
+        "id": "ex-deflator-1900",
+        "sourceId": "S-99",
+        "version": "1",
+        "currency": "SINT",
+        "fromPriceBase": "nominal-1900",
+        "toPriceBase": "real-1900",
+        "numerator": 3,
+        "denominator": 2,
+        "synthetic": true,
+        "note": "Deflator inventado para testar o formato; não é preço nem deflator de fonte real."
+      }
+    ],
+    "money": [
+      {
+        "id": "ex-money-libras",
+        "amount": 125,
+        "currency": "GBP",
+        "priceBase": "libras da época (1800–1880)",
+        "year": 1850,
+        "synthetic": true
+      },
+      {
+        "id": "ex-money-rais",
+        "amount": 2500,
+        "currency": "BRL",
+        "priceBase": "nominal 2024",
+        "year": 2024,
+        "synthetic": true
+      },
+      {
+        "id": "ex-money-sintetico",
+        "amount": 100,
+        "currency": "SINT",
+        "priceBase": "nominal-1900",
+        "year": 1900,
+        "synthetic": true
+      }
+    ],
+    "observations": [
+      {
+        "id": "ex-gap",
+        "variableId": "POP-05",
+        "sourceId": "S-02",
+        "sourceVersion": "Pop-72 / Pop-1872-Brasil_versao1_0 (NPHED/Cedeplar-UFMG via Base dos Dados), quadros original e corrigido, consulta HIS-01 em 2026-12-18",
+        "unit": "fogo/domicílio",
+        "place": "Vale do Ribeira paulista",
+        "periodId": "S-02-1872-08-01",
+        "absence": "gap",
+        "value": null,
+        "exposure": null,
+        "synthetic": true
+      },
+      {
+        "id": "ex-zero",
+        "variableId": "POP-16",
+        "sourceId": "S-05",
+        "sourceVersion": "IBGE, Estatísticas do Registro Civil, série anual com modelo de sub-registro desde 2015; edição e tabela a fixar",
+        "unit": "nascimento vivo",
+        "place": "Vale do Ribeira",
+        "periodId": "S-05-occurrence-year",
+        "absence": "observed-zero",
+        "value": 0,
+        "exposure": 1200,
+        "synthetic": true
+      },
+      {
+        "id": "ex-incompatible",
+        "variableId": "INV-EX1",
+        "sourceId": "S-01",
+        "sourceVersion": "Valentin, Motta e Costa (2013), DOI 10.1590/S0101-90742013000200008; artigo em acesso aberto, sem conjunto de dados público",
+        "unit": "item de inventário",
+        "place": "Iguape",
+        "periodId": "S-01-1800-1880",
+        "absence": "incompatible-universe",
+        "value": null,
+        "exposure": null,
+        "exclusionReason": "pessoas escravizadas não são ativos de riqueza",
+        "synthetic": true
+      }
+    ]
+  }
+}
