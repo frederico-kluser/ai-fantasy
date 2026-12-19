@@ -463,3 +463,32 @@ _(a preencher pela tarefa)_
 - Verificar que uma cópia com a última página truncada mantém legível o manifesto confirmado e a última raiz íntegra, e que uma versão desconhecida em qualquer documento é recusada sem leitura parcial.
 - Medir em VIL-03 o custo de leitura do sufixo contra o da leitura integral, o tamanho das páginas e o custo de uma foto em uma campanha longa antes de escolher a cadência dos instantâneos.
 - Conferir que leitura, inspeção, exportação ou restauração não consome sorteio, não altera agenda e não grava sobre o manifesto confirmado.
+
+## LAR-01 — Criar pessoas, domicílios e locais funcionais
+
+### Automatizar depois
+
+- **A** given the parent graph with a longer cycle or a duplicated bond when parsing then it is refused with the bond that fails first — `kinshipOrderFailure` / `kinshipCycleFailure` (`packages/engine/src/village/foundation-check.ts`)
+- **B** given a household home that is not a `HOME` place when checking then it is `INVALID_HOUSEHOLD` with the household-home bond — `householdFailure` (`foundation-check.ts`)
+- **B** given two households sharing one home when checking then the residence capacity counts both — `residenceBondFailure` (`foundation-check.ts`)
+- **B** given unsorted or duplicated allowed, offers, knownBy, occupancy, kinship, residences or ownerships when checking then the matching `INVALID_*`, `DUPLICATE_*` or `*_CONFLICT` error names the place or bond — `foundation-check.ts`
+- **B** given a resident present at a place whose entry list omits them when checking then the foundation keeps presence and access separate; the refusal belongs to the movement rule — `foundation-check.ts` / LAR-02
+- **B** given an occupancy whose `from` is positive or whose `until` is not positive when checking then it is `INVALID_OCCUPANCY` with the occupancy bond — `occupancyEntryFailure` (`foundation-check.ts`)
+- **B** given a calendar epoch different from the identity epoch when parsing then it is `INVALID_FOUNDATION` — `foundationBasicsFailure` (`foundation-check.ts`)
+- **B** given a resident moving to their current household when moving then the same foundation and bond are returned — `moveResidence` (`foundation-move.ts`)
+- **B** given a resident with no residence when moving then it is `NO_RESIDENCE` — `moveResidence` (`foundation-move.ts`)
+- **B** given an unknown resident or household when moving then the typed error names the residence bond and the original foundation stays intact — `moveTargetFailure` (`foundation-move.ts`)
+- **B** given a move between two households that share one home when the home is full then the resident count stays the same and the move is accepted — `moveCapacityFailure` (`foundation-move.ts`)
+- **B** given a household absent from the household records or an identity absent from the place records when parsing then the document is `INVALID_FOUNDATION` — `householdsFailure` / `placesFailure` (`foundation-check.ts`)
+- **C** given a presentation field inside a place, household or identity when parsing then the strict schema refuses it — `villageFoundationSchema` (`foundation-schema.ts`)
+- **C** given a resident with no residence at all when querying then `residenceOfResident` returns `null` and presence stays independent — `foundation-query.ts`
+- **C** given an unknown resident or place when querying presence, ownership, entry or offer knowledge then the query returns empty or `null` without throwing — `foundation-query.ts`
+- **C** given overlapping occupancy intervals after the foundation instant when LAR-02 adds movement then capacity is checked at each instant, not only at instant zero — LAR-02
+- **C** given a market offer, inheritance or co-ownership when reaching the foundation schema then it remains absent until its owning task; extending the vocabulary requires a schema version — `foundation-types.ts`
+
+### Verificar à mão
+
+- Conferir em revisão que presença, residência, propriedade e acesso continuam em campos separados; nenhuma tarefa deve derivar uma dessas relações das outras sem regra explícita e ADR.
+- Conferir que a fundação não guarda nomes, descrições ou rótulos e que `two-families.json` continua sintético e versionado.
+- Repetir `node scripts/eval/village-foundation.ts` depois de qualquer mudança no esquema e comparar as contagens, a ocupação e a mudança de residência com a observação registrada.
+- Ao ligar LAR-02, LAR-04, LAR-05 e VID-01, conferir que elas consomem o registro de identidades e os vínculos sem recriar pessoas nem confundir endereço com posse.

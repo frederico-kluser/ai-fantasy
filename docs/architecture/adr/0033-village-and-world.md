@@ -35,9 +35,12 @@
   retomada que reaplica só o sufixo estão em
   [checkpoints da vila](<../../engineering/village-checkpoints.md>) e no
   [ADR 0041](<0041-village-checkpoints.md>) (ARQ-02, 2026-12-19).
+  A fundação de moradores, domicílios, parentesco e locais funcionais está em
+  [fundação da vila](<../../engineering/village-foundation.md>) e no
+  [ADR 0040](<0040-village-foundation-and-households.md>) (LAR-01, 2026-12-19).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022 e 0028
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040 e 0041
 
 ## Contexto
 
