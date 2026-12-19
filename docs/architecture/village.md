@@ -23,6 +23,9 @@
 > A agenda lógica, o protocolo de cancelamento e as cascatas estão em
 > [agenda lógica](<../engineering/village-schedule.md>) e no
 > [ADR 0036](<adr/0036-village-schedule.md>) (TEM-03).
+> As transações atômicas, a idempotência por operação e a arbitragem de pedidos estão em
+> [transações da vila](<../engineering/village-transactions.md>) e no
+> [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
 
 ## 1. Escopo e vocabulário
 
@@ -243,6 +246,9 @@ observador, de trabalhadores ou de inserção dos eventos altera o resultado.
 A agenda lógica, o protocolo de cancelamento e o limite de cascata estão em
 [agenda lógica](<../engineering/village-schedule.md>) e no
 [ADR 0036](<adr/0036-village-schedule.md>) (TEM-03).
+As transações atômicas, os recibos idempotentes e a arbitragem de pedidos que compartilham vagas
+ou saldo estão em [transações da vila](<../engineering/village-transactions.md>) e no
+[ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
 
 **Encontro local.** O encontro projeta participantes e lugar na grade local e usa intervalos de
 cinco segundos, como no legado. Uma fala de quinze segundos interrompida aos sete preserva o
@@ -292,6 +298,9 @@ A1 a A5.
   validado ele é publicado junto com agenda, fatos, sorteios, saldos e recibos. Não há publicação
   parcial; conflito material dentro de uma fase usa a regra explícita do recurso, e falha
   estrutural ou contábil reverte o instante inteiro.
+  O redutor puro das fases, o identificador idempotente de operação e o registro causal estão em
+  [transações da vila](<../engineering/village-transactions.md>) e no
+  [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
 - **Idempotência.** Reenviar a mesma operação, com o mesmo identificador e conteúdo, devolve o
   recibo já emitido e não repete o efeito. Conteúdo diferente com a mesma chave é conflito e
   recusa. A recusa também ganha recibo.
@@ -846,6 +855,8 @@ regra.
 - [Produto, §9](<../product.md#9-direção-de-produto-para-a-vila>), [decisões D-36 a D-43](<../planning/decisions.md>),
   [ADR 0033](<adr/0033-village-and-world.md>) e [ROADMAP](<../../ROADMAP.md>), incluindo o
   [contrato de execução](<../../ROADMAP.md#contrato-de-execução>) e [P00](<../../ROADMAP.md#p00>).
+- [Transações atômicas da vila](<../engineering/village-transactions.md>) e
+  [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
 - [Protocolo de medição e orçamento](<../engineering/village-performance.md>) (BASE-03) e a
   [ficha de orçamento](<../../eval/village/performance/budget-sheet.json>), com as hipóteses de
   R16/R05 e as regras de reporte, censura e reserva.
