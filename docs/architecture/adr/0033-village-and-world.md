@@ -25,6 +25,9 @@
   As transações atômicas, a arbitragem de pedidos e o registro causal estão em
   [transações da vila](<../../engineering/village-transactions.md>) e no
   [ADR 0037](<0037-village-transactions.md>) (TEM-04, 2026-12-19).
+  O avanço até uma data, os contadores passivos com restos e a referência de passos curtos
+  estão em [avanço da vila](<../../engineering/village-advance.md>) e no
+  [ADR 0038](<0038-village-advance.md>) (TEM-05, 2026-12-19).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
 - **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022 e 0028

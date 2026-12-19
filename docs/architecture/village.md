@@ -26,6 +26,9 @@
 > As transações atômicas, a idempotência por operação e a arbitragem de pedidos estão em
 > [transações da vila](<../engineering/village-transactions.md>) e no
 > [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
+> O avanço até uma data, os contadores passivos com restos e a referência de passos curtos
+> estão em [avanço da vila](<../engineering/village-advance.md>) e no
+> [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 
 ## 1. Escopo e vocabulário
 
@@ -249,6 +252,9 @@ A agenda lógica, o protocolo de cancelamento e o limite de cascata estão em
 As transações atômicas, os recibos idempotentes e a arbitragem de pedidos que compartilham vagas
 ou saldo estão em [transações da vila](<../engineering/village-transactions.md>) e no
 [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
+O avanço até uma data, os contadores passivos com resto e o primeiro limiar pertinente estão
+em [avanço da vila](<../engineering/village-advance.md>) e no
+[ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 
 **Encontro local.** O encontro projeta participantes e lugar na grade local e usa intervalos de
 cinco segundos, como no legado. Uma fala de quinze segundos interrompida aos sete preserva o
@@ -301,6 +307,10 @@ A1 a A5.
   O redutor puro das fases, o identificador idempotente de operação e o registro causal estão em
   [transações da vila](<../engineering/village-transactions.md>) e no
   [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
+- **Avanço e pausa.** Avançar até uma data integra os contadores passivos com resto, acorda no
+  primeiro evento ou limiar e fecha cada instante em lote atômico; a pausa do operador só se
+  publica entre instantes fechados e o evento posterior ao limite permanece pendente
+  ([avanço da vila](<../engineering/village-advance.md>), TEM-05).
 - **Idempotência.** Reenviar a mesma operação, com o mesmo identificador e conteúdo, devolve o
   recibo já emitido e não repete o efeito. Conteúdo diferente com a mesma chave é conflito e
   recusa. A recusa também ganha recibo.
@@ -618,6 +628,8 @@ de fronteira.
 
 - Retomar de uma revisão fechada e pausada reproduz exatamente a continuação, inclusive quando
   a execução foi interrompida e refeita; o lote abandonado não muda o próximo sorteio.
+- Avançar em partes até a mesma data reproduz o avanço integral: mesmo estado, histórico,
+  restos, agenda e próxima chave, com o evento futuro pendente (TEM-05).
 - Confirmar uma história aceita — por trajetória direta ou por reconstrução — a torna entrada
   registrada. A partir dali, repeti-la é replay exato daquele ramo; a escolha confirmada não é
   reaberta por leitura, exportação ou nova tentativa.
@@ -857,6 +869,8 @@ regra.
   [contrato de execução](<../../ROADMAP.md#contrato-de-execução>) e [P00](<../../ROADMAP.md#p00>).
 - [Transações atômicas da vila](<../engineering/village-transactions.md>) e
   [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
+- [Avanço da vila](<../engineering/village-advance.md>) e
+  [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Protocolo de medição e orçamento](<../engineering/village-performance.md>) (BASE-03) e a
   [ficha de orçamento](<../../eval/village/performance/budget-sheet.json>), com as hipóteses de
   R16/R05 e as regras de reporte, censura e reserva.
