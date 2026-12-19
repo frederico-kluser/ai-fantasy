@@ -175,3 +175,5 @@ export {
 } from "./archive-schema.ts";
 export * from "./foundation.ts";
 export { parseVillageFoundation, villageFoundationSchema } from "./foundation-schema.ts";
+export * from "./visits.ts";
+export { parseVillageVisits, villageVisitsSchema } from "./visits-schema.ts";
