@@ -25,6 +25,9 @@
   As transações atômicas, a arbitragem de pedidos e o registro causal estão em
   [transações da vila](<../../engineering/village-transactions.md>) e no
   [ADR 0037](<0037-village-transactions.md>) (TEM-04, 2026-12-19).
+  O arquivo canônico de fatos, as cópias privadas e as projeções versionadas
+  estão em [arquivo da vila](<../../engineering/village-archive.md>) e no
+  [ADR 0039](<0039-village-archive-and-projections.md>) (ARQ-01, 2026-12-19).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
 - **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022 e 0028

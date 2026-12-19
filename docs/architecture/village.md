@@ -26,6 +26,10 @@
 > As transações atômicas, a idempotência por operação e a arbitragem de pedidos estão em
 > [transações da vila](<../engineering/village-transactions.md>) e no
 > [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
+> O arquivo canônico de fatos, as cópias privadas com linhagem, os diagnósticos
+> técnicos separados e as projeções versionadas estão em
+> [arquivo da vila](<../engineering/village-archive.md>) e no
+> [ADR 0039](<adr/0039-village-archive-and-projections.md>) (ARQ-01).
 
 ## 1. Escopo e vocabulário
 
@@ -399,6 +403,12 @@ varia é a projeção a que cada um tem acesso. Onde há versões conflitantes d
 história registra cada recebimento e a versão conhecida em cada data; a verdade do conteúdo só
 é obrigatória quando outra evidência a estabelece.
 
+O formato canônico do arquivo, por campo e com direitos de leitura, causas,
+sujeitos e instantes de visibilidade, além da separação entre ocorrência,
+percepção, recebimento, versão alegada e linhagem das notícias privadas, está em
+[arquivo da vila](<../engineering/village-archive.md>) e no
+[ADR 0039](<adr/0039-village-archive-and-projections.md>) (ARQ-01).
+
 ### 5.3 Conhecimento privado
 
 O conhecimento privado guarda o que um morador efetivamente recebeu ou percebeu: cópia direta,
@@ -468,6 +478,11 @@ segura com o que é permitido e o motivo; não completa a lacuna com narrativa. 
 obtém acesso ao estado privado de outro morador, à agenda oculta nem à causa privada de uma
 decisão que não lhe foi revelada. Duas projeções com os mesmos fatos públicos e diferentes fatos
 ocultos sem efeito observável devem ser idênticas.
+
+O esquema de projeções com versão, aliases locais opacos para fatos e notícias,
+filtragem por campo e direitos de leitura e omissão de diagnósticos técnicos
+está em [arquivo da vila](<../engineering/village-archive.md>) e no
+[ADR 0039](<adr/0039-village-archive-and-projections.md>) (ARQ-01).
 
 ### 6.3 Reuso, custo e falha
 

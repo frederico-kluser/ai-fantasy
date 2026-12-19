@@ -32,6 +32,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0035](<0035-village-addressed-draws.md>) | Sortear por endereço estável e isolar domínios da vila | Proposto; implementação em [sorteios endereçados](<../../engineering/village-draws.md>) |
 | [0036](<0036-village-schedule.md>) | Ordenar eventos da vila por chave estável e invalidar revisões superadas | Proposto; implementação em [agenda lógica](<../../engineering/village-schedule.md>) |
 | [0037](<0037-village-transactions.md>) | Resolver transações da vila de forma atômica e idempotente | Proposto; implementação em [transações da vila](<../../engineering/village-transactions.md>) |
+| [0039](<0039-village-archive-and-projections.md>) | Versionar fatos, cópias privadas e projeções da vila | Proposto; implementação em [arquivo da vila](<../../engineering/village-archive.md>) |
 
 ## Substituídos (histórico)
 
@@ -51,7 +52,7 @@ removidas em 2026-11-09. Continuam no histórico do git.
 
 ## Como escrever um ADR
 
-1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre 0038).
+1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre 0040).
 2. Preencha contexto, decisão, consequências (positivas e negativas), alternativas e critérios
    de verificação.
 3. Abra um PR `docs(adr): ...`; a discussão acontece no PR.
