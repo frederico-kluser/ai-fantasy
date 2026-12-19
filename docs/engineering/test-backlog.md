@@ -375,6 +375,29 @@ _(a preencher pela tarefa)_
 - Medir em VIL-03 a cópia do rascunho por pedido, a conferência de capacidade por linha e o custo de lotes com muitos empatados; repetir a inversão da ordem de entrada.
 - Ao ligar TEM-05 (`runInstant` e ondas) e ARQ-01/ARQ-02 (estado persistido), conferir que cada instante chama o redutor uma vez por fase declarada, que o estado tem efeitos densos e que um recibo repetido não duplica efeito nem sorteio.
 
+## ARQ-01 — Versionar fatos, evidências e registros privados
+
+### Automatizar depois
+
+- **B** given participants, causes, fields and readers in reverse order when consolidating then the canonical archive is identical — `consolidateArchiveFact` (`packages/engine/src/village/archive-core.ts`)
+- **B** given a stored archive with non-sequential fact or news ids, or counters different from the collection lengths, when parsing then it is `INVALID_ARCHIVE` — `parseVillageArchive` (`archive-schema.ts`)
+- **B** given duplicate causes, participants, readers or attributes when consolidating then the matching duplicate error refuses the record without changing the archive — `consolidateArchiveFact` / `recordArchiveNews`
+- **B** given a first-hand copy with perspective `TOLD` or a copy received before its parent, or adding a claim absent from the parent, when recording then it is `INVALID_NEWS` — `recordArchiveNews`
+- **B** given a fact or field whose occurrence, consolidation or visibility time is before its cause or its own occurrence, when consolidating then it is refused as `INVALID_FACT`/`INVALID_FIELD` — `consolidateArchiveFact`
+- **B** given a fact caused by a hidden fact and by a visible fact when projecting then only the visible cause alias appears and no hidden count or reference leaks — `projectVillageArchive` (`archive-projection.ts`)
+- **B** given a projection request with an invalid observer or instant when reading then it is `INVALID_READ` — `projectVillageArchive`
+- **B** given out-of-order diagnostics or a diagnostic referencing a future fact or news when parsing then it is `INVALID_DIAGNOSTIC` or `FUTURE_REFERENCE` — `checkVillageArchive` (`archive-check.ts`) / `recordArchiveDiagnostic` (`archive-core.ts`)
+- **C** given an archive with facts whose id starts above zero or news whose parent points past the copy when parsing then the first failing reference is named — `checkVillageArchive`
+- **C** given two projections of the same revision with the same observer, cut and permissions when comparing then facts, fields, claims, aliases and null references are identical — `projectVillageArchive`
+- **C** given a large archive when projecting for several observers then cost is measured before VIL-03 chooses an incremental index — `projectVillageArchive`
+
+### Verificar à mão
+
+- Conferir em revisão que regras novas usam o vocabulário fechado ou o estendem com versão, sem guardar prosa no arquivo ou em campo de fato.
+- Conferir que ARQ-02/ARQ-03 preservam o leitor da versão e a última revisão íntegra; nenhuma projeção, inspeção ou exportação altera o arquivo.
+- Conferir caso espelhado em que um campo oculto muda sem mudar os campos autorizados: as duas projeções do observador parcial continuam idênticas e nenhum id ou contagem oculta aparece.
+- Medir em VIL-03 o custo de cópia do arquivo e da projeção conforme a campanha cresce, antes de trocar a leitura completa por índice incremental.
+
 ## TEM-05 — Avançar até um instante sem varrer segundos vazios
 
 ### Automatizar depois

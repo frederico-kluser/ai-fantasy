@@ -28,6 +28,9 @@
   O avanço até uma data, os contadores passivos com restos e a referência de passos curtos
   estão em [avanço da vila](<../../engineering/village-advance.md>) e no
   [ADR 0038](<0038-village-advance.md>) (TEM-05, 2026-12-19).
+  O arquivo canônico de fatos, as cópias privadas e as projeções versionadas
+  estão em [arquivo da vila](<../../engineering/village-archive.md>) e no
+  [ADR 0039](<0039-village-archive-and-projections.md>) (ARQ-01, 2026-12-19).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
 - **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022 e 0028
