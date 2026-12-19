@@ -334,10 +334,10 @@ Entregar uma história auditável de trabalho, lazer, dívida e moradia, ainda s
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [LAR-01](<docs/planning/prompts/LAR-01.md>) | [Criar pessoas, domicílios e locais funcionais](#lar-01) | [TEM-05](#tem-05) | Disponível |
-| [LAR-02](<docs/planning/prompts/LAR-02.md>) | [Simular saídas, encontros e retorno a casa](#lar-02) | [LAR-01](#lar-01) | Aguarda |
+| [LAR-01](<docs/planning/prompts/LAR-01.md>) | [Criar pessoas, domicílios e locais funcionais](#lar-01) | [TEM-05](#tem-05) | ✅ fundação, moradores, domicílios e locais em [docs/engineering/village-foundation.md](<docs/engineering/village-foundation.md>), caso em [eval/village/foundation](<eval/village/foundation/README.md>) no PR #105 |
+| [LAR-02](<docs/planning/prompts/LAR-02.md>) | [Simular saídas, encontros e retorno a casa](#lar-02) | [LAR-01](#lar-01) | Disponível |
 | [LAR-03](<docs/planning/prompts/LAR-03.md>) | [Conectar o motor de conversas ao calendário](#lar-03) | [LAR-02](#lar-02), [ARQ-01](#arq-01) | Aguarda |
-| [LAR-04](<docs/planning/prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | Aguarda |
+| [LAR-04](<docs/planning/prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | Disponível |
 | [LAR-05](<docs/planning/prompts/LAR-05.md>) | [Separar propriedade, uso, posse e moradia](#lar-05) | [LAR-02](#lar-02), [LAR-04](#lar-04) | Aguarda |
 | [LAR-06](<docs/planning/prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | Aguarda |
 | [LAR-07](<docs/planning/prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | Aguarda |
@@ -378,7 +378,7 @@ Tornar a idade uma causa e verificar a continuidade dos lares quando nascem e mo
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [VID-01](<docs/planning/prompts/VID-01.md>) | [Representar infância, maturidade e envelhecimento](#vid-01) | [LAR-01](#lar-01) | Aguarda |
+| [VID-01](<docs/planning/prompts/VID-01.md>) | [Representar infância, maturidade e envelhecimento](#vid-01) | [LAR-01](#lar-01) | Disponível |
 | [VID-02](<docs/planning/prompts/VID-02.md>) | [Integrar sono, alimentação, água e higiene](#vid-02) | [VID-01](#vid-01), [LAR-06](#lar-06) | Aguarda |
 | [VID-03](<docs/planning/prompts/VID-03.md>) | [Modelar saúde funcional, lesões e recuperação](#vid-03) | [VID-02](#vid-02) | Aguarda |
 | [VID-04](<docs/planning/prompts/VID-04.md>) | [Representar parentesco e predisposições herdadas](#vid-04) | [VID-01](#vid-01), [TEM-02](#tem-02) | Aguarda |
