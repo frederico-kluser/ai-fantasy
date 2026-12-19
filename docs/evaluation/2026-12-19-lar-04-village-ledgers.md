@@ -22,16 +22,18 @@ O caso [eval/village/ledgers](<../../eval/village/ledgers/README.md>) lê a
 fundação de duas famílias de LAR-01 e a abertura `domestic.json`. O script
 `node scripts/eval/village-ledgers.ts` imprime a observação reproduzível;
 `scripts/eval/village-ledgers.test.ts` a confere. A branch foi sincronizada com
-a `main` por merge, preservando ARQ-02 (ADR 0041), LAR-02 (ADR 0042) e a
-numeração 0043.
+a `main` por merge, preservando ARQ-02 (ADR 0041), LAR-02 (ADR 0042), VID-01
+(ADR 0044) e a numeração 0043.
 
 Os testes novos passam: `ledger.test.ts` tem 12 testes e o cenário em
 `scripts/eval/village-ledgers.test.ts` tem 7. `npx vitest run --project engine
-src/village src/index.test.ts` passa com 191 testes em 15 arquivos (incluindo
-as suítes já integradas de LAR-02); `npm test` passa com 4.095 testes em 233
-arquivos. `npm run coverage` mediu 90,52% de linhas, 77,85% de ramos, 92,97% de
-funções e 87,87% de instruções; o `coverage:diff` mediu 87,66% das linhas novas
-(1.038 de 1.184; mínimo 60%).
+src/village src/index.test.ts` passa com 222 testes em 16 arquivos (incluindo
+as suítes já integradas de LAR-02 e VID-01); `npm test` passa com 4.128 testes
+em 235 arquivos. `npm run coverage` mediu 90,58% de linhas, 77,79% de ramos,
+93,06% de funções e 87,83% de instruções; o `coverage:diff` mediu 88,88% das
+linhas novas (1.024 de 1.152; mínimo 60%). O `npm test` padrão teve um timeout
+transitório no teste de entrada do site sob carga paralela; o arquivo passou
+isolado e a suíte completa passou com `--maxWorkers 4`.
 `npm run lint`, `npm run typecheck`, `npm run docs:lint`, `npm run governance`
 e `npm run licenses` passaram na mesma árvore. O `oss-gate.sh push --scan-only`
 passou sem segredos.

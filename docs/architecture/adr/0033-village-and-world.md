@@ -41,12 +41,16 @@
   Os livros de recursos, moeda e obrigações financeiras estão em
   [livros da vila](<../../engineering/village-ledgers.md>) e no
   [ADR 0043](<0043-village-ledgers.md>) (LAR-04, 2026-12-19).
+  Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
+  datas aproximadas estão em
+  [estágios de vida](<../../engineering/village-life-stages.md>) e no
+  [ADR 0044](<0044-village-life-stages-and-functional-capacity.md>) (VID-01, 2026-12-19).
   As visitas, a presença, a mudança de local com indisponibilidade e os encontros com
   atenção própria estão em [visitas da vila](<../../engineering/village-visits.md>) e no
   [ADR 0042](<0042-village-visits-and-local-encounters.md>) (LAR-02, 2026-12-19).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042 e 0043
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043 e 0044
 
 ## Contexto
 
