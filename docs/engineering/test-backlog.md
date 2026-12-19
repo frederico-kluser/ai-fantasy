@@ -520,3 +520,41 @@ _(a preencher pela tarefa)_
 - Conferir que uma estadia nunca deriva autorização de residência, propriedade ou conhecimento de oferta e que `attention` continua explícita em todo encontro.
 - Repetir `node scripts/eval/village-visits.ts` depois de mudar fundação, agenda ou encontros e comparar a recusa da porta fechada, a ausência em trânsito, os destinatários das lembranças e as interseções de lugar e horário com a observação registrada.
 - Conferir que a projeção de um residente que saiu antes do segredo não contém o fato nem a notícia, enquanto os participantes contêm os dois.
+
+## LAR-03 — Conectar o motor de conversas ao calendário
+
+### Automatizar depois
+
+- **A** given an urgency at the exact instant of the decision when advancing then no tick executes, all planned ticks are canceled and the body remainder is zero — `applyUrgency` / `runTicks` (`packages/engine/src/village/encounter-run.ts`)
+- **A** given an urgency during the last pending tick when advancing then the earlier ticks stay applied, the last tick is canceled and the body remainder counts only its elapsed seconds — `runTicks` (`encounter-run.ts`)
+- **A** given an urgency during a silence tick when advancing then the silence is interrupted and the next decision starts at the urgency instant — `runTicks` / `decideSilence` (`encounter-run.ts`, `encounter.ts`)
+- **A** given an event exactly at the next decision instant when advancing then it stays in `remaining` and is applied by the next advance — `passTickEvents` / `advanceEncounter` (`encounter-run.ts`, `encounter-advance.ts`)
+- **A** given an external event after an interruption when the next decision and advance run then the same event is applied once and never interrupts the new act — `freshEvents` / `advanceEncounter` (`encounter-support.ts`)
+- **A** given an arrival at the same instant as an urgency when advancing then the arrival is still recorded once after the interruption — `sameInstantAfter` (`encounter-run.ts`)
+- **A** given two different event contents with the same id when advancing then the second content is `EVENT_CONFLICT` and the archive keeps the first fact — `freshEvents` (`encounter-support.ts`)
+- **A** given a `FRAGMENT` or `SEEN` listener when recording the act then its private copy keeps its perspective and the archive fact carries the author, the hearer and the listener count — `recordEncounterAct` (`encounter-archive.ts`)
+- **A** given an archive operation failure during a decision or a tick when advancing then `ARCHIVE_ERROR` is returned and no continuation is published — `decideAct` / `recordExits` (`encounter.ts`, `encounter-run.ts`)
+- **A** given a scene whose character ids are unsorted, not starting at zero, at a non-zero tick or with an awaited player when opening then `INVALID_CAST` or `INVALID_ENCOUNTER` leaves the input untouched — `validateScene` / `openEncounter` (`encounter.ts`)
+- **A** given a visits state with an invalid meeting or foundation when projecting then `VISITS_ERROR` carries the nested LAR-02 error — `checkedMeeting` (`encounter-projection.ts`)
+- **A** given an invalid extra field or a duplicated conflict in external raw events when parsing then `INVALID_EVENT` names the path and no event is applied — `parseEncounterExternalEvents` (`encounter-schema.ts`)
+- **B** given two interruptions on the same encounter when advancing then the body remainders add without repeating a tick and `executedTicks` stays exact — `applyUrgency` / `finalize` (`encounter-run.ts`)
+- **B** given a `CHARGE` event when projecting the archive for another resident then the payment stays private to the charged resident — `recordEncounterExternal` (`encounter-archive.ts`)
+- **B** given a silent decision when projecting the archive then every attention resident reads the observation and no observer does — `recordEncounterSilence` (`encounter-archive.ts`)
+- **B** given a departing character when projecting the archive then the exit fact is readable by the leaving resident and the attention — `recordEncounterExit` (`encounter-archive.ts`)
+- **B** given a `SET_CONTROL` to `AUTO` while the player is awaited when deciding then the engine chooses the act at the same instant and no silence is emitted — `decideEncounter` / `beginStep` (`encounter.ts`, `scene/step.ts`)
+- **B** given an invalid player act when deciding then `STEP_ERROR` carries `INVALID_ACT` and the continuation keeps its pending ticks — `decideEncounter` (`encounter.ts`)
+- **B** given a forced draw sequence when the encounter advances without external events then the draws and the step hash match the legacy `step` for every act and silence — `parityRuns` / `advanceTicks` (`encounter-run.ts`, `scene/ticks.ts`)
+- **B** given a cast overflow with a second meeting for the ninth resident when projecting both then the same resident appears in each cast and neither projection truncates the attention — `projectEncounterParticipants` (`encounter-projection.ts`)
+- **C** given a stored continuation with an inconsistent `pending` or `nextInstant` when checking then `INVALID_ENCOUNTER` names the field — `checkEncounter` (`encounter.ts`)
+- **C** given a JSON round trip of a continuation with applied events and facts when advancing again then the result is identical and no duplicate event or fact is added — `advanceEncounter` / `JSON` round trip (`encounter-advance.ts`)
+- **C** given two encounters at different places when one is interrupted then the other keeps its own instant, pending ticks and archive — `openEncounter` / `advanceEncounter` (`encounter.ts`, `encounter-advance.ts`)
+- **C** given a settlement rule at the same instant as an interruption when the village advances then the rule is processed once and the encounter does not alter the village balance — `villageDeadline` in the eval case (`scripts/eval/village-encounters.ts`)
+- **C** given a long speech with a non-interrupting arrival in the middle when advancing then the arrival fact precedes the tick completion and no listener is added to the already emitted act — `passTickEvents` / `applyTick` (`encounter-run.ts`)
+
+### Verificar à mão
+
+- Conferir em revisão que presença, atenção e acesso continuam separados na projeção: o nono residente não é descartado, não vira ouvinte e pode atender a outro encontro.
+- Repetir `node scripts/eval/village-encounters.ts` depois de mudar fundação, visitas, arquivo ou passos legados e comparar os ouvintes da emissão, a interrupção de 15 s em 7 s, a paridade e o vencimento em 25.207 s com a observação registrada.
+- Conferir que um ato emitido antes da chegada do terceiro não aparece na projeção nem nas cópias privadas do entrante, enquanto o ouvinte da emissão continua vendo o fato.
+- Conferir que o relógio interno da cena legada continua em ticks de cinco segundos e que o evento externo usa o instante absoluto da vila; o resto corporal guardado não desloca a agenda nem o vencimento.
+- Conferir que nenhum estado de encontro é persistido em arquivo, rota ou campanha nesta etapa e que o adaptador não chama modelo, relógio, rede nem sorteio fora do motor.
