@@ -173,3 +173,4 @@ export {
   parseVillageArchive,
   villageArchiveSchema,
 } from "./archive-schema.ts";
+export * from "./checkpoint.ts";

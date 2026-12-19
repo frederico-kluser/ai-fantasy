@@ -31,6 +31,10 @@
   O arquivo canônico de fatos, as cópias privadas e as projeções versionadas
   estão em [arquivo da vila](<../../engineering/village-archive.md>) e no
   [ADR 0039](<0039-village-archive-and-projections.md>) (ARQ-01, 2026-12-19).
+  Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
+  retomada que reaplica só o sufixo estão em
+  [checkpoints da vila](<../../engineering/village-checkpoints.md>) e no
+  [ADR 0041](<0041-village-checkpoints.md>) (ARQ-02, 2026-12-19).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
 - **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022 e 0028
@@ -73,7 +77,9 @@ O calendário, a API pública, os esquemas e os perfis recebem especificações 
 
 ## Critérios de verificação
 
-- Mesmas entradas, sementes e versões reproduzem estado, agenda e próximo sorteio após pausa e restauração.
+- Mesmas entradas, sementes e versões reproduzem estado, agenda e próximo sorteio após pausa e
+  restauração; o instantâneo confirmado e a leitura integral convergem para o mesmo hash e a
+  primeira divergência é diagnosticada (ARQ-02).
 - O [manifesto legado](<../../../eval/legacy/README.md>) congela versões, sementes, comandos tipados,
   cópias privadas, oito fluxos e recibos da conversa; a versão suportada repete exatamente e a
   desconhecida é recusada antes de alterar o arquivo (BASE-02).

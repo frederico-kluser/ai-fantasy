@@ -1,0 +1,246 @@
+{
+  "formatVersion": 1,
+  "sequence": 0,
+  "first": 1,
+  "last": 1,
+  "previous": "8c3baf81ce50b127",
+  "records": [
+    {
+      "command": {
+        "kind": "ADVANCE",
+        "target": 1296000
+      },
+      "decisions": [
+        {
+          "entry": {
+            "eventId": 6,
+            "revision": 1,
+            "instant": 863999,
+            "wave": 0,
+            "phase": "COLLECT_INTENTS",
+            "cause": null
+          },
+          "decision": {
+            "intentions": [
+              {
+                "operationId": 6,
+                "right": 1,
+                "urgency": 1,
+                "deadline": null,
+                "waiting": 0,
+                "cause": null,
+                "lines": [
+                  {
+                    "kind": "RESERVE",
+                    "resource": 1,
+                    "holder": 1,
+                    "quantity": 1,
+                    "start": 864000,
+                    "end": 1900800
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "eventId": 7,
+            "revision": 1,
+            "instant": 863999,
+            "wave": 0,
+            "phase": "COLLECT_INTENTS",
+            "cause": null
+          },
+          "decision": {
+            "intentions": [
+              {
+                "operationId": 7,
+                "right": 1,
+                "urgency": 1,
+                "deadline": null,
+                "waiting": 0,
+                "cause": null,
+                "lines": [
+                  {
+                    "kind": "RESERVE",
+                    "resource": 1,
+                    "holder": 2,
+                    "quantity": 1,
+                    "start": 864000,
+                    "end": 1900800
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "entry": {
+            "eventId": 5,
+            "revision": 1,
+            "instant": 1036799,
+            "wave": 0,
+            "phase": "APPLY_SHOCKS",
+            "cause": null
+          },
+          "decision": {
+            "actions": [
+              {
+                "kind": "CANCEL",
+                "eventId": 4,
+                "expectedRevision": 1
+              }
+            ]
+          }
+        }
+      ],
+      "outcome": {
+        "kind": "REACHED",
+        "instant": 1296000
+      },
+      "history": [
+        {
+          "instant": 863999,
+          "processed": [
+            {
+              "eventId": 6,
+              "revision": 1,
+              "instant": 863999,
+              "wave": 0,
+              "phase": "COLLECT_INTENTS",
+              "cause": null
+            },
+            {
+              "eventId": 7,
+              "revision": 1,
+              "instant": 863999,
+              "wave": 0,
+              "phase": "COLLECT_INTENTS",
+              "cause": null
+            }
+          ],
+          "issued": [
+            {
+              "operationId": 6,
+              "contentHash": "f1cb8115aff07512",
+              "kind": "INTENTION",
+              "status": "APPLIED",
+              "instant": 863999,
+              "effects": [0],
+              "conflict": null
+            },
+            {
+              "operationId": 7,
+              "contentHash": "abc35bd0ff23e6e5",
+              "kind": "INTENTION",
+              "status": "REFUSED",
+              "instant": 863999,
+              "effects": [],
+              "conflict": {
+                "code": "SLOT_UNAVAILABLE",
+                "line": 0,
+                "resource": 1,
+                "required": 1,
+                "available": 0,
+                "blockingReservation": 0,
+                "blockingOperation": 6
+              }
+            }
+          ],
+          "replayed": [],
+          "effects": [
+            {
+              "kind": "RESERVE",
+              "id": 0,
+              "instant": 863999,
+              "phase": "ARBITRATE",
+              "operationId": 6,
+              "line": 0,
+              "causes": [],
+              "resource": 1,
+              "holder": 1,
+              "quantity": 1,
+              "start": 864000,
+              "end": 1900800,
+              "reservation": 0
+            }
+          ],
+          "draws": [
+            {
+              "key": {
+                "low": 1,
+                "high": 2
+              },
+              "address": {
+                "version": 1,
+                "domain": "TIE_BREAK",
+                "purpose": 1,
+                "entity": 6,
+                "instant": 863999,
+                "cause": 0,
+                "position": 0
+              },
+              "spec": {
+                "kind": "UNIFORM",
+                "bound": 2
+              },
+              "rejectionLimit": 64,
+              "attempt": 0,
+              "ceiling": 4294967296,
+              "value": 1806014844,
+              "outcome": 0,
+              "support": {
+                "kind": "UNIFORM",
+                "count": 2
+              },
+              "mass": 2,
+              "nextAddress": {
+                "version": 1,
+                "domain": "TIE_BREAK",
+                "purpose": 1,
+                "entity": 6,
+                "instant": 863999,
+                "cause": 0,
+                "position": 1
+              }
+            }
+          ],
+          "crossings": []
+        },
+        {
+          "instant": 1036799,
+          "processed": [
+            {
+              "eventId": 5,
+              "revision": 1,
+              "instant": 1036799,
+              "wave": 0,
+              "phase": "APPLY_SHOCKS",
+              "cause": null
+            }
+          ],
+          "issued": [],
+          "replayed": [],
+          "effects": [],
+          "draws": [],
+          "crossings": []
+        }
+      ],
+      "nextWake": {
+        "instant": 1382399,
+        "entry": {
+          "eventId": 2,
+          "revision": 1,
+          "instant": 1382399,
+          "wave": 0,
+          "phase": "APPLY_SHOCKS",
+          "cause": null
+        },
+        "counterIds": []
+      },
+      "stateHash": "84670690287bb623"
+    }
+  ],
+  "digest": "16a8ca368fc234ca"
+}
