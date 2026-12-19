@@ -33,6 +33,10 @@
 > técnicos separados e as projeções versionadas estão em
 > [arquivo da vila](<../engineering/village-archive.md>) e no
 > [ADR 0039](<adr/0039-village-archive-and-projections.md>) (ARQ-01).
+> O esquema de fundação com moradores, domicílios, parentesco, presença,
+> residência, propriedade, acesso, capacidade, ofertas e ocupação está em
+> [fundação da vila](<../engineering/village-foundation.md>) e no
+> [ADR 0040](<adr/0040-village-foundation-and-households.md>) (LAR-01).
 
 ## 1. Escopo e vocabulário
 
