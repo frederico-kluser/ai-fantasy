@@ -20,6 +20,9 @@
 > O sorteio endereçado e os domínios isolados estão em
 > [sorteios endereçados](<../engineering/village-draws.md>) e no
 > [ADR 0035](<adr/0035-village-addressed-draws.md>) (TEM-02).
+> A agenda lógica, o protocolo de cancelamento e as cascatas estão em
+> [agenda lógica](<../engineering/village-schedule.md>) e no
+> [ADR 0036](<adr/0036-village-schedule.md>) (TEM-03).
 
 ## 1. Escopo e vocabulário
 
@@ -237,6 +240,9 @@ mudanças de elegibilidade, liquidar transferências válidas, apurar obrigaçõ
 as leituras, recolher intenções e arbitrar. Um efeito direto só fica visível na fase seguinte; um
 evento instantâneo disparado por regra reaparece na onda seguinte. Nenhuma ordem de leitura do
 observador, de trabalhadores ou de inserção dos eventos altera o resultado.
+A agenda lógica, o protocolo de cancelamento e o limite de cascata estão em
+[agenda lógica](<../engineering/village-schedule.md>) e no
+[ADR 0036](<adr/0036-village-schedule.md>) (TEM-03).
 
 **Encontro local.** O encontro projeta participantes e lugar na grade local e usa intervalos de
 cinco segundos, como no legado. Uma fala de quinze segundos interrompida aos sete preserva o

@@ -19,6 +19,9 @@
   Os sorteios endereçados e os domínios isolados estão em
   [sorteios endereçados](<../../engineering/village-draws.md>) e no
   [ADR 0035](<0035-village-addressed-draws.md>) (TEM-02, 2026-12-19).
+  A agenda lógica, o cancelamento e as cascatas estão em
+  [agenda lógica](<../../engineering/village-schedule.md>) e no
+  [ADR 0036](<0036-village-schedule.md>) (TEM-03, 2026-12-19).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
 - **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022 e 0028
