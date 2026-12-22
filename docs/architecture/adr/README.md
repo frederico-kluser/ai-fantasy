@@ -68,6 +68,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0071](<0071-village-budget.md>) | Autorizar uma cesta por caixa doméstico | Proposto em [orçamento doméstico](<../../engineering/village-budget.md>) |
 | [0072](<0072-village-goals.md>) | Organizar a disputa de projetos na agenda de cada morador | Proposto em [agenda pessoal](<../../engineering/village-goals.md>) |
 | [0074](<0074-village-contacts.md>) | Reconstruir os contatos a cada leitura confirmada | Proposto em [índices de contato](<../../engineering/village-contacts.md>) |
+| [0077](<0077-village-pilot.md>) | Medir um ano em pares e congelar as metas antes da confirmação | Proposto em [piloto anual](<../../engineering/village-pilot.md>) |
 
 ## Substituídos (histórico)
 

@@ -268,3 +268,4 @@ export * from "./material-goals.ts";
 export * from "./goals.ts";
 export * from "./population.ts";
 export * from "./contacts.ts";
+export * from "./year.ts";
