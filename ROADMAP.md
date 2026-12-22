@@ -384,7 +384,7 @@ Tornar a idade uma causa e verificar a continuidade dos lares quando nascem e mo
 | [VID-04](<docs/planning/prompts/VID-04.md>) | [Representar parentesco e predisposições herdadas](#vid-04) | [VID-01](#vid-01), [TEM-02](#tem-02) | ✅ Parentesco, criação e herança reconciliados após a retomada da coorte em [verificação de VID-04](<docs/evaluation/2026-12-22-vid-04-village-family.md>) no PR #125 |
 | [VID-05](<docs/planning/prompts/VID-05.md>) | [Acompanhar fertilidade, gestação, nascimento e cuidado](#vid-05) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | ✅ O nascimento registrou uma identidade nos quatro cortes e a perda do cuidador deixou 80 minutos de falta visível em [verificação de VID-05](<docs/evaluation/2026-12-22-vid-05-village-births.md>) no PR #133 |
 | [VID-06](<docs/planning/prompts/VID-06.md>) | [Encerrar a vida e cancelar compromissos futuros](#vid-06) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | ✅ Uma morte interrompeu o turno, preservou a dívida e o salário e só chegou ao parente 120 segundos depois em [verificação de VID-06](<docs/evaluation/2026-12-22-vid-06-village-mortality.md>) no PR #134 |
-| [VID-07](<docs/planning/prompts/VID-07.md>) | [Conferir balanço demográfico de uma família](#vid-07) | [VID-05](#vid-05), [VID-06](#vid-06), [LAR-07](#lar-07) | Em andamento em `test/vid-07-reconcile-a-multigenerational-household` |
+| [VID-07](<docs/planning/prompts/VID-07.md>) | [Conferir balanço demográfico de uma família](#vid-07) | [VID-05](#vid-05), [VID-06](#vid-06), [LAR-07](#lar-07) | ✅ Os 140 balanços anuais fecharam, a demanda de 80 minutos sobreviveu à perda do cuidador e a região voltou a 13 moradores em [verificação de VID-07](<docs/evaluation/2026-12-22-vid-07-village-demography.md>) no PR #138 |
 
 ```mermaid
 flowchart LR
@@ -649,7 +649,7 @@ Operar uma vila sem chave, inspecionar causas e demonstrar a faixa de 100 a 300 
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [VIL-01](<docs/planning/prompts/VIL-01.md>) | [Fundar uma população por parâmetros explícitos](#vil-01) | [LAR-07](#lar-07), [VID-07](#vid-07) | Aguarda |
+| [VIL-01](<docs/planning/prompts/VIL-01.md>) | [Fundar uma população por parâmetros explícitos](#vil-01) | [LAR-07](#lar-07), [VID-07](#vid-07) | Disponível |
 | [VIL-02](<docs/planning/prompts/VIL-02.md>) | [Indexar relações e compromissos ativos](#vil-02) | [VIL-01](#vil-01), [PSI-01](#psi-01) | Aguarda |
 | [VIL-03](<docs/planning/prompts/VIL-03.md>) | [Medir o piloto de um ano e congelar orçamento](#vil-03) | [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05) | Aguarda |
 | [OBSERV-01](<docs/planning/prompts/OBSERV-01.md>) | [Criar e acompanhar uma vila no navegador](#observ-01) | [VIL-01](#vil-01), [ARQ-04](#arq-04) | Aguarda |
