@@ -14,6 +14,7 @@ import {
   type ArchiveFact,
   type ArchiveField,
   type ArchiveNews,
+  type ArchivePerspective,
   type ArchiveProjection,
   type ArchiveReadRequest,
   type ArchiveSubject,
@@ -29,6 +30,7 @@ import {
   archiveFactAt,
   archiveReaderAllowed,
   isArchiveInt,
+  perceptibleField,
   validArchiveReader,
 } from "./archive-shared.ts";
 
@@ -57,10 +59,32 @@ function visibleFieldsOf(fact: ArchiveFact, request: ArchiveReadRequest): Archiv
   return visible;
 }
 
-function visibleFactsOf(archive: VillageArchive, request: ArchiveReadRequest): VisibleFact[] {
+/** Only the resident's own receipts can establish their access to the speech itself. */
+function witnessed(news: readonly ArchiveNews[]) {
+  const limits = new Map<number, ArchivePerspective>();
+  for (const row of news) {
+    if (row.lineage.parent !== null) continue;
+    const current = limits.get(row.occurrence);
+    if (current === "DIRECT") continue;
+    const mode = row.perception.perspective;
+    if (!current || mode === "DIRECT" || mode === "FRAGMENT") limits.set(row.occurrence, mode);
+  }
+  return limits;
+}
+
+function visibleFactsOf(
+  archive: VillageArchive,
+  request: ArchiveReadRequest,
+  news: readonly ArchiveNews[],
+): VisibleFact[] {
   const visible: VisibleFact[] = [];
+  const limits = witnessed(news);
   for (const fact of archive.facts) {
-    const fields = visibleFieldsOf(fact, request);
+    let fields = visibleFieldsOf(fact, request);
+    if (fact.kind === "SPEECH" && request.observer.kind === "RESIDENT") {
+      const mode = limits.get(fact.id);
+      fields = mode ? fields.filter((field) => perceptibleField(mode, field.attribute)) : [];
+    }
     if (fields.length > 0) visible.push({ fact, fields });
   }
   return visible;
@@ -128,6 +152,8 @@ function projectClaims(
 ): ProjectedClaim[] {
   const claims: ProjectedClaim[] = [];
   for (const claim of news.claims) {
+    if (fact.kind === "SPEECH" && !perceptibleField(news.perception.perspective, claim.attribute))
+      continue;
     const field = fact.fields.find((item) => item.attribute === claim.attribute);
     if (field === undefined) continue;
     if (!archiveReaderAllowed(field.readers, request.observer)) continue;
@@ -215,12 +241,12 @@ export function projectVillageArchive(
 ): Result<ArchiveProjection, ArchiveError> {
   const invalid = requestFailure(request);
   if (invalid !== null) return err(invalid);
-  const visibleFacts = visibleFactsOf(archive, request);
+  const visibleNews = visibleNewsOf(archive, request);
+  const visibleFacts = visibleFactsOf(archive, request, visibleNews);
   const factAliases = factAliasesOf(visibleFacts);
   const facts = visibleFacts.map((entry, index) =>
     projectFact(entry, archiveAlias(index + 1), factAliases),
   );
-  const visibleNews = visibleNewsOf(archive, request);
   const newsAliases = newsAliasesOf(visibleNews);
   const context: ProjectionContext = { archive, request, factAliases, newsAliases };
   const news = visibleNews.map((entry, index) => projectNews(entry, index, context));

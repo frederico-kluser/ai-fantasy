@@ -9,7 +9,7 @@ import { div, mulBp } from "../domain/math.ts";
 import { err, ok, type Result } from "../domain/result.ts";
 import { initialFidelity } from "../memory/copy.ts";
 import { projectVillageArchive } from "./archive-projection.ts";
-import { archiveAlias, compareArchiveNumbers } from "./archive-shared.ts";
+import { archiveAlias, compareArchiveNumbers, perceptibleField } from "./archive-shared.ts";
 import { archiveProjectionSchema, parseVillageArchive } from "./archive-schema.ts";
 import type {
   ArchiveAlias,
@@ -181,12 +181,6 @@ function privateEpisodes(
   return { byResident, byReceipt: episodes };
 }
 
-function canRecall(perspective: ArchivePerspective, attribute: ArchiveAttribute): boolean {
-  if (perspective === "DIRECT") return true;
-  if (perspective === "FRAGMENT" && attribute === "FLAG") return true;
-  return attribute === "COUNT";
-}
-
 function memoryOf(episode: Episode, fidelity: Bp): Omit<VillageMemoryEpisode, "alias"> {
   const { news, importance, reportedBy } = episode;
   // A relay cannot supply a detail that its original witness could not perceive.
@@ -194,7 +188,7 @@ function memoryOf(episode: Episode, fidelity: Bp): Omit<VillageMemoryEpisode, "a
   const detailed = fidelity >= DETAIL_THRESHOLD;
   const details = detailed
     ? news.claims
-        .filter((claim) => canRecall(perspective, claim.attribute))
+        .filter((claim) => perceptibleField(perspective, claim.attribute))
         .map(({ attribute, value }) => ({ attribute, value }))
     : [];
   return {

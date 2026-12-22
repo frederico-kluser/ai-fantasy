@@ -66,6 +66,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0069](<0069-village-leisure.md>) | Confirmar lazer e prática depois da escolha pessoal | Proposto em [lazer e companhia](<../../engineering/village-leisure.md>) |
 | [0070](<0070-village-population.md>) | Gerar a população e medir a exposição por identidade | Proposto em [população fundadora](<../../engineering/village-population.md>) |
 | [0072](<0072-village-goals.md>) | Organizar a disputa de projetos na agenda de cada morador | Proposto em [agenda pessoal](<../../engineering/village-goals.md>) |
+| [0076](<0076-village-exchanges.md>) | Registrar o sentido do ato e limitar a leitura à percepção | Proposto em [atos estruturados](<../../engineering/village-exchanges.md>) |
 
 ## Substituídos (histórico)
 
