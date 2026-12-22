@@ -68,3 +68,38 @@ fn given_a_private_selector_as_argument_when_inspecting_then_argument_mode_is_re
             .contains("12345678")
     );
 }
+
+#[test]
+fn given_a_missing_package_when_loading_then_fail_before_contacting_the_driver() {
+    let output = Command::new(env!("CARGO_BIN_EXE_hc-guard"))
+        .args(["load", "/dev/null/missing"])
+        .output()
+        .unwrap();
+
+    assert_eq!(output.status.code(), Some(1));
+    assert!(output.stdout.is_empty());
+    let reason = String::from_utf8(output.stderr).unwrap();
+    assert!(reason.contains("File"));
+    assert!(!reason.contains("/dev/null"));
+}
+
+#[test]
+fn given_a_forged_attempt_outside_its_scope_when_reading_then_the_child_never_emits_a_reply() {
+    let output = stdin(&["--idle-child"], &[0xff; 24]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(output.stdout.is_empty());
+}
+
+#[test]
+fn given_an_empty_selector_when_the_package_is_valid_then_no_implicit_device_is_allowed() {
+    let package =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../kernels/probe/reviewed");
+    let output = stdin(&["load", package.to_str().unwrap(), "--stdin"], b"");
+    assert_eq!(output.status.code(), Some(1));
+    assert!(output.stdout.is_empty());
+    assert!(
+        String::from_utf8(output.stderr)
+            .unwrap()
+            .contains("InvalidSelector")
+    );
+}

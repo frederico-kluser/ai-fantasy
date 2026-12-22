@@ -59,7 +59,7 @@ impl Stats {
 
 /// Anonymous capabilities of one validated RTX 4070 Laptop.
 /// Contains neither a selector, an ordinal, a bus address nor a device handle.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Profile {
     version: u32,
     nvidia: usize,
@@ -100,6 +100,14 @@ impl fmt::Display for Profile {
 }
 
 pub(super) fn verify(api: &impl Api, selected: LocalId, intel: usize) -> Result<Profile, Error> {
+    prepare(api, selected, intel).map(|(profile, _)| profile)
+}
+
+pub(super) fn prepare(
+    api: &impl Api,
+    selected: LocalId,
+    intel: usize,
+) -> Result<(Profile, i32), Error> {
     let version = api.version()?;
     let nvidia = api.count()?;
     let mut list = Vec::new();
@@ -123,12 +131,15 @@ pub(super) fn verify(api: &impl Api, selected: LocalId, intel: usize) -> Result<
     let stats = api.stats(choice.device)?;
     stats.check()?;
     api.idle(choice.device)?;
-    Ok(Profile {
-        version,
-        nvidia,
-        intel,
-        stats,
-    })
+    Ok((
+        Profile {
+            version,
+            nvidia,
+            intel,
+            stats,
+        },
+        choice.device,
+    ))
 }
 
 mod wire;

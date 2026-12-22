@@ -19,6 +19,7 @@ pub(super) enum Failure {
     Admission,
     Device(hermeneutic_driver::device::Error),
     Gate(Decision),
+    Module(hermeneutic_driver::device::link::Fault),
     Sensor(Sensor),
     Spawn,
     Stop,
@@ -142,7 +143,7 @@ impl Lab {
         // Preallocate even the cancellation records, and print only after release.
         Self {
             gate: Monitor::new(point),
-            records: Vec::with_capacity(32),
+            records: Vec::with_capacity(64),
         }
     }
 

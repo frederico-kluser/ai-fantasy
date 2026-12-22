@@ -1,4 +1,4 @@
-//! Reference-adapter selection and anonymous, context-free device reports.
+//! Reference-adapter selection, context-free reports and isolated load checks.
 
 #[allow(
     unsafe_code,
@@ -119,4 +119,62 @@ fn is_card(name: &str) -> bool {
 pub fn inspect(selected: LocalId) -> Result<Profile, Error> {
     let api = bindings::Driver::open()?;
     verify(&api, selected, intel_count()?)
+}
+
+pub mod image;
+
+pub mod link;
+
+/// An anonymous preflight tied to the current process, thread and driver handle.
+/// It has no active context. The supervisor must recheck pressure and available
+/// memory before requesting any further action in this worker.
+pub struct Ready {
+    api: bindings::Driver,
+    device: i32,
+    profile: Profile,
+    attempt: u64,
+}
+
+impl Ready {
+    /// Qualify one supervised worker. Keep its exact device until release.
+    ///
+    /// # Errors
+    ///
+    /// Reject a foreign scope or a failed device preflight.
+    pub fn prepare(attempt: u64, selected: LocalId) -> Result<Self, Error> {
+        if !crate::telemetry::Worker::isolated(attempt) {
+            return Err(Error::Protocol);
+        }
+        let api = bindings::Driver::open()?;
+        let (profile, device) = profile::prepare(&api, selected, intel_count()?)?;
+        Ok(Self {
+            api,
+            device,
+            profile,
+            attempt,
+        })
+    }
+
+    /// Return only the measured profile to the supervisor.
+    #[must_use]
+    pub fn profile(&self) -> Profile {
+        self.profile
+    }
+
+    /// Inspect the reviewed embedded image after the second admission.
+    /// Consumes this attempt. Never accepts a path, pointer or foreign PTX.
+    ///
+    /// # Errors
+    ///
+    /// Reject a stale worker, a missing entry or any resource failure.
+    pub fn load(self, digest: &[u8; 64]) -> Result<link::Receipt, link::Fault> {
+        if !crate::telemetry::Worker::isolated(self.attempt) {
+            return Err(link::Fault::at(link::Stage::Protocol, -1));
+        }
+        let image = image::Image::embedded().map_err(|_| link::Fault::at(link::Stage::Load, -1))?;
+        if image.digest().as_bytes() != digest {
+            return Err(link::Fault::at(link::Stage::Protocol, -1));
+        }
+        bindings::load(&self.api, self.device, image)
+    }
 }

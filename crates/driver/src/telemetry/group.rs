@@ -49,7 +49,7 @@ fn child(read: Read<'_>, worker: Worker, parent: &str) -> Option<Group> {
         .parse::<u64>()
         .ok()?;
     let swap = read(&format!("{group}/memory.swap.max"))?;
-    if max > Worker::LIMIT || swap.trim() != "0" {
+    if max > worker.limit || swap.trim() != "0" {
         return None;
     }
     metrics(read, &pid, &group)
@@ -81,6 +81,7 @@ pub(super) fn isolated(read: Read<'_>, pid: u32, attempt: u64) -> Option<()> {
     let worker = Worker {
         pid,
         owner,
+        limit: Worker::CONTEXT_LIMIT,
         attempt,
     };
     let origin = membership(read, &owner.to_string())?;

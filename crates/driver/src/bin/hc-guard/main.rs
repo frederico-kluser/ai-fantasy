@@ -16,11 +16,16 @@ fn main() -> ExitCode {
         return inspect::child();
     }
     if args == ["inspect"] || args == ["inspect", "--stdin"] {
-        return inspect::run(args.len() == 2);
+        return inspect::run(args.len() == 2, None);
+    }
+    if args.first().is_some_and(|value| value == "load")
+        && (args.len() == 2 || args.len() == 3 && args[2] == "--stdin")
+    {
+        return inspect::load(&args[1], args.len() == 3);
     }
     if args != ["observe"] && args != ["exercise"] {
         eprintln!(
-            "Erro: comando inválido — Solução: use hc-guard observe, exercise ou inspect [--stdin]"
+            "Erro: comando inválido — Solução: use hc-guard observe, exercise, inspect [--stdin] ou load DIR [--stdin]"
         );
         return ExitCode::from(2);
     }

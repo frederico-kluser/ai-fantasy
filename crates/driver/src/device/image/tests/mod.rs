@@ -1,0 +1,155 @@
+//! Mutate only an in-memory copy. Never submit a foreign image to the driver.
+
+use super::*;
+
+fn change(from: &str, to: &str) -> Result<Image, Issue> {
+    let text = std::str::from_utf8(PTX).unwrap();
+    let modified = text.replacen(from, to, 1);
+    assert_ne!(text, modified);
+    verify(modified.as_bytes(), MANIFEST)
+}
+
+#[test]
+fn given_the_reviewed_ptx_when_authorizing_then_only_pinned_bytes_can_be_loaded() {
+    let image = verify(PTX, MANIFEST).unwrap();
+    assert_eq!(image.bytes().to_bytes(), PTX);
+    assert_eq!(image.digest().len(), 64);
+}
+
+#[test]
+fn given_a_mixed_target_when_inspecting_the_bundle_then_cpu_identifies_the_discrepancy() {
+    assert_eq!(
+        change(".target sm_89", ".target sm_80"),
+        Err(Issue::Architecture)
+    );
+}
+
+#[test]
+fn given_a_wrong_isa_when_inspecting_then_ptx_version_identifies_the_discrepancy() {
+    assert_eq!(change(".version 7.8", ".version 8.0"), Err(Issue::Version));
+}
+
+#[test]
+fn given_a_different_pointer_width_when_inspecting_then_the_address_size_is_reported() {
+    assert_eq!(
+        change(".address_size 64", ".address_size 32"),
+        Err(Issue::Address)
+    );
+}
+
+#[test]
+fn given_a_missing_entry_when_authorizing_then_the_loader_reports_symbol() {
+    assert_eq!(
+        change(".visible .entry hc_probe_v1", "// removed"),
+        Err(Issue::Symbol)
+    );
+}
+
+#[test]
+fn given_a_renamed_entry_when_authorizing_then_the_loader_reports_symbol() {
+    assert_eq!(
+        change(".entry hc_probe_v1", ".entry hc_probe_v2"),
+        Err(Issue::Symbol)
+    );
+}
+
+#[test]
+fn given_a_repeated_entry_when_authorizing_then_the_loader_detects_ambiguity() {
+    let payload = [PTX, b"\n.visible .entry hc_probe_v1()\n"].concat();
+    assert_eq!(verify(&payload, MANIFEST), Err(Issue::Symbol));
+}
+
+#[test]
+fn given_an_embedded_nul_when_authorizing_then_the_driver_cannot_see_a_truncated_prefix() {
+    assert_eq!(change("NVPTX", "NV\0TX"), Err(Issue::Encoding));
+}
+
+#[test]
+fn given_a_same_size_text_mutation_when_authorizing_then_content_is_rejected() {
+    assert_eq!(change("NVPTX", "NVPTZ"), Err(Issue::Content));
+}
+
+#[test]
+fn given_an_altered_digest_when_approving_then_only_the_reviewed_digest_passes() {
+    let manifest = MANIFEST.replace("sha256=", "sha256=0");
+    assert_eq!(verify(PTX, &manifest), Err(Issue::Digest));
+}
+
+#[test]
+fn given_an_altered_recipe_when_approving_then_the_manifest_is_required() {
+    let manifest = MANIFEST.replace("llvm=", "compiler=");
+    assert_eq!(verify(PTX, &manifest), Err(Issue::Manifest));
+}
+
+#[test]
+fn given_a_stale_symbol_list_when_authorizing_then_the_field_divergence_is_visible() {
+    let manifest = MANIFEST.replace("entries=", "entries=renamed,");
+    assert_eq!(verify(PTX, &manifest), Err(Issue::Symbol));
+}
+
+#[test]
+fn given_a_mixed_architecture_in_the_manifest_when_checking_then_the_specific_field_is_reported() {
+    let manifest = MANIFEST.replace("sm_89", "sm_80");
+    assert_eq!(verify(PTX, &manifest), Err(Issue::Architecture));
+}
+
+#[test]
+fn given_an_oversized_image_when_checking_then_the_size_limit_is_enforced() {
+    let payload = vec![0; MAX + 1];
+    assert_eq!(verify(&payload, MANIFEST), Err(Issue::Size));
+}
+
+#[test]
+fn given_a_missing_directory_when_opening_then_no_gpu_is_contacted() {
+    assert_eq!(
+        Image::open(Path::new("/dev/null/missing")),
+        Err(Issue::File)
+    );
+}
+
+#[test]
+fn given_a_duplicate_hash_when_authorizing_then_the_manifest_is_invalid() {
+    let mut duplicate = MANIFEST.to_string();
+    duplicate.push_str("sha256=bad\n");
+    assert_eq!(verify(PTX, &duplicate), Err(Issue::Digest));
+}
+
+#[test]
+fn given_the_reviewed_snapshot_when_read_by_the_worker_then_the_same_bytes_are_embedded() {
+    let image = Image::embedded().unwrap();
+    assert_eq!(image.bytes().to_bytes(), PTX);
+}
+
+#[test]
+fn given_the_reviewed_directory_when_checking_then_the_hash_is_recomputed_from_bytes() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../kernels/probe/reviewed");
+    assert_eq!(Image::open(&root), Image::embedded());
+}
+
+#[test]
+fn given_a_correctly_formatted_but_false_digest_when_recomputing_then_it_is_caught() {
+    let image = Image::embedded().unwrap();
+    assert_eq!(image.check_digest(b"changed"), Err(Issue::Digest));
+}
+
+#[test]
+fn given_a_file_with_a_short_read_limit_when_opening_then_unread_bytes_fail_closed() {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+    assert_eq!(read(&source, 2), Err(Issue::Size));
+}
+
+#[test]
+fn given_a_directory_when_reading_the_image_then_it_cannot_be_used_as_a_regular_file() {
+    assert_eq!(read(Path::new("."), MAX), Err(Issue::File));
+}
+
+#[test]
+fn given_a_second_target_directive_when_reading_then_the_target_is_ambiguous() {
+    let data = [PTX, b"\n.target sm_89\n"].concat();
+    assert_eq!(verify(&data, MANIFEST), Err(Issue::Architecture));
+}
+
+#[test]
+fn given_a_symlink_when_opening_then_the_loader_rejects_it_before_reading() {
+    assert_eq!(read(Path::new("/proc/self/exe"), 1), Err(Issue::File));
+}
