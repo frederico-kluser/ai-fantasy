@@ -97,7 +97,7 @@ export interface Inventory {
   readonly foundation: VillageFoundation;
   ledger: VillageLedger;
   readonly lots: Map<number, EconomyLot>;
-  readonly changed: Map<number, Instant>;
+  readonly availableFrom: Map<number, Instant>;
   readonly losses: EconomyLoss[];
   readonly tools: Map<number, EconomyTool>;
   readonly repairEnds: Map<ResidentId, Instant>;

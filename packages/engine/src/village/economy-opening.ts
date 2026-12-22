@@ -48,7 +48,7 @@ function openLots(state: Inventory, book: EconomyRegistry): Failure {
     if (!validAsset(state, lot) || !holder || !unit) return "UNKNOWN_REFERENCE";
     const origins = [{ root: lot.id, amount: lot.amount }];
     state.lots.set(lot.id, { ...lot, holder, unit, origins });
-    state.changed.set(lot.id, state.ledger.instant);
+    state.availableFrom.set(lot.id, state.ledger.instant);
   }
   return null;
 }
@@ -115,7 +115,7 @@ export function openInventory(
     foundation: ctx.foundation,
     ledger: ctx.ledger,
     lots: new Map(),
-    changed: new Map(),
+    availableFrom: new Map(),
     losses: [],
     tools: new Map(),
     repairEnds: new Map(),

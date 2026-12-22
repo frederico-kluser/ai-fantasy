@@ -2,6 +2,7 @@
 import { debitLot } from "./economy-lots.ts";
 import type { EventOf } from "./economy-schema.ts";
 import type { EconomyTool, Failure, Inventory } from "./economy-types.ts";
+import { canEnterPlace } from "./foundation-query.ts";
 import { residentExists } from "./foundation-shared.ts";
 import type { ResidentId } from "./ids.ts";
 import type { LedgerHolder } from "./ledger-types.ts";
@@ -56,7 +57,7 @@ function usablePiece(state: Inventory, tool: EconomyTool, event: EventOf<"REPAIR
   const lot = state.lots.get(event.lot);
   if (!lot || lot.unit !== "PIECE" || lot.place !== tool.place || lot.condition === 0) return false;
   if (lot.until !== null && event.at >= lot.until) return false;
-  if ((state.changed.get(lot.id) ?? 0) > event.started) return false;
+  if ((state.availableFrom.get(lot.id) ?? 0) > event.started) return false;
   return ownMaterial(state, lot.holder, event.by);
 }
 
@@ -72,6 +73,7 @@ export function repairTool(state: Inventory, event: EventOf<"REPAIR">): Failure 
   const tool = state.tools.get(event.tool);
   if (!tool) return "UNKNOWN_REFERENCE";
   if (tool.custodian !== event.by || event.condition <= tool.condition) return "INVALID_REPAIR";
+  if (!canEnterPlace(state.foundation, event.by, tool.place)) return "INVALID_REPAIR";
   if (!freeInterval(state, event) || !usablePiece(state, tool, event)) return "INVALID_REPAIR";
   const failure = debitLot(state, event);
   if (failure) return failure;

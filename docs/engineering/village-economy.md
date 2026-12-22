@@ -92,3 +92,24 @@ Ao conferir duas autorizações de uma mesma cota, conferir a disponibilidade
 novamente na liquidação. Para confirmar a exclusividade do uso, tentar
 emprestar a ferramenta enquanto vigora o primeiro empréstimo. Para o
 reparo, tentar gastar uma peça cuja validade termina no instante da baixa.
+
+## Acesso e peças de reparo
+
+Antes da correção motivada pela revisão independente, acrescentar os
+seguintes controles ao perfil sintético.
+
+1. Mover ferramenta e peça para a casa 2, que não permite a entrada do
+   custodiante. A tentativa de reparo deve devolver `INVALID_REPAIR` no fato
+   208 e deixar intacto o livro anterior.
+2. Entregar outra ferramenta ao custodiante 1 do mesmo lar. Dois reparos
+   simultâneos em ferramentas diferentes por pessoas diferentes podem
+   consumir uma peça cada quando já havia duas livres no início do trabalho.
+   As baixas preservam a data de disponibilidade do saldo remanescente.
+3. Repetir os dois reparos com apenas uma peça restante. Recusar o segundo.
+   Recusar também o uso de um lote filho criado depois do início do reparo.
+
+A manutenção requer permissão de entrada no lugar da ferramenta. Conceder
+o direito de uso não cria presença nem autorização de entrada. Cada pessoa
+e cada ferramenta continuam limitadas a um reparo por intervalo. A separação
+ou baixa de uma fração não renova a data do que ficou no lote. O filho, a
+reunião de vários lotes e a entrega a uma nova conta têm a data de seu fato.

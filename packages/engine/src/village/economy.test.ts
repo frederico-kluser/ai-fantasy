@@ -287,3 +287,60 @@ describe("economic provenance checks (ECO-01)", () => {
     });
   });
 });
+
+describe("material available to a repairer (ECO-01)", () => {
+  const original = economyBook();
+  const second = { ...repair, tool: 51, by: 1, operationId: 13, fact: 209 };
+  const tools = [
+    ...original.tools,
+    ...original.tools.map((tool) => ({ ...tool, id: 51, custodian: 1 })),
+  ];
+
+  it("given parts and a tool behind a closed door when the custodian repairs then access is denied", () => {
+    const ctx = economyContext();
+    const initial = hashState(ctx.ledger);
+    const book = {
+      ...economyBook([repair]),
+      tools: original.tools.map((tool) => ({ ...tool, place: 2 })),
+      lots: [grain, { ...parts, place: 2 }],
+    };
+    expect(economyAt(ctx, book, instant(16))).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_REPAIR", fact: 208 },
+    });
+    expect(hashState(ctx.ledger)).toBe(initial);
+  });
+
+  it("given two parts and two distinct repairers when both finish together then each can use one part", () => {
+    const book = { ...economyBook([second, repair]), tools };
+    const state = value(economyAt(economyContext(), book, instant(16)));
+    expect(state.tools).toMatchObject([
+      { id: 50, condition: 8000 },
+      { id: 51, condition: 8000 },
+    ]);
+    expect(state.losses).toMatchObject([
+      { fact: 208, origins: [{ root: 11, amount: 1 }] },
+      { fact: 209, origins: [{ root: 11, amount: 1 }] },
+    ]);
+    expect(balanceOf(state.ledger, accountId(0), resourceId(2))).toBe(0);
+  });
+
+  it("given one remaining part when two repairs finish together then the second cannot spend it again", () => {
+    const book = { ...economyBook([{ ...loss, lot: 11 }, repair, second]), tools };
+    expect(rejected(book)).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_REPAIR", fact: 209 },
+    });
+  });
+
+  it("given a child lot formed after work began when selecting its piece then the repair fails", () => {
+    const events = [
+      { ...split, lot: 11, amount: 1, at: 13 },
+      { ...repair, lot: 12 },
+    ];
+    expect(rejected(economyBook(events))).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_REPAIR", fact: 208 },
+    });
+  });
+});

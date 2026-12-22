@@ -34,6 +34,15 @@ No segundo verde passaram 35 casos de inventário, três da API e um do
 ensaio com um worker. O pico registrado foi 412 MiB, com pelo menos
 7.830 MiB recuperáveis. ESLint e Prettier passaram nos arquivos da tarefa.
 
+A revisão independente sobre `4fdf929` encontrou um reparo na casa 2 sem
+permissão de entrada e a recusa indevida de um segundo reparo simultâneo
+com duas peças disponíveis. Os dois testes falharam antes do ajuste. Agora
+a casa fechada impede o reparo, e os fatos 208 e 209 consomem uma peça
+cada quando atuam duas pessoas em duas ferramentas. Com apenas uma peça,
+o segundo reparo é recusado. Um lote criado depois do início do trabalho
+também é recusado. Passaram os 39 casos de inventário, três da API e um
+do ensaio. O pico foi de 421 MiB, com pelo menos 7.028 MiB recuperáveis.
+
 ## Medição e divergência
 
 A abertura tem hash `8ad212badd2005f5` e o fechamento `cd561bc570d0d788`.
@@ -46,6 +55,12 @@ O Mac mini com Node 24.22.3 executou uma vez para aquecer e depois mais
 leitura dos arquivos, validação, consultas, controles e replay. A comparação
 estrutural com o aquecimento ocorreu fora do tempo medido. O p95 é o 19.º
 tempo em ordem crescente. O pico de memória da medição foi 155 MiB.
+
+Após o ajuste dos reparos, a mesma medição em 20 execuções devolveu os
+mesmos hashes e nenhuma divergência. A média foi **6,73 ms**, o p95 foi
+**11,77 ms** e o pico de memória foi de 158 MiB. As amostras descrevem
+execuções diferentes e não permitem atribuir uma mudança de desempenho
+à correção.
 
 | Artefato | SHA-256 |
 | --- | --- |

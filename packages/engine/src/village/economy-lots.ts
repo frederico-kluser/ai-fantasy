@@ -21,19 +21,20 @@ function take(lot: EconomyLot, amount: number) {
   return { taken, rest };
 }
 
-function replaceLot(state: Inventory, lot: EconomyLot, at: Instant): void {
+// A partial debit preserves the availability of the units left in the original lot.
+function replaceLot(state: Inventory, lot: EconomyLot, at: Instant | null): void {
   if (lot.amount === 0) state.lots.delete(lot.id);
   else state.lots.set(lot.id, lot);
-  state.changed.set(lot.id, at);
+  if (at !== null) state.availableFrom.set(lot.id, at);
 }
 
 export function splitLot(state: Inventory, event: EventOf<"SPLIT">): Failure {
   const source = state.lots.get(event.lot);
   if (!source) return "UNKNOWN_REFERENCE";
-  if (state.changed.has(event.child)) return "DUPLICATE_ASSET";
+  if (state.availableFrom.has(event.child)) return "DUPLICATE_ASSET";
   if (event.amount >= source.amount) return "INVALID_AMOUNT";
   const { taken, rest } = take(source, event.amount);
-  replaceLot(state, { ...source, amount: source.amount - event.amount, origins: rest }, event.at);
+  replaceLot(state, { ...source, amount: source.amount - event.amount, origins: rest }, null);
   replaceLot(state, { ...source, id: event.child, amount: event.amount, origins: taken }, event.at);
   return null;
 }
@@ -89,7 +90,7 @@ export function debitLot(state: Inventory, event: EventOf<"LOSS" | "REPAIR">): F
   if (!post(state, event.at, { kind: "LOSS", operationId, account, resource, amount }))
     return "LEDGER_REFUSED";
   const { taken, rest } = take(source, amount);
-  replaceLot(state, { ...source, amount: source.amount - amount, origins: rest }, event.at);
+  replaceLot(state, { ...source, amount: source.amount - amount, origins: rest }, null);
   state.losses.push({ lot: source.id, cause: event.kind, fact, operationId, origins: taken });
   return null;
 }
