@@ -111,7 +111,8 @@ async function requestedBlocks(
   return { ok: true, value: blocks };
 }
 
-async function writePublication(
+/** Install a verified manifest and then its index while holding the appropriate write queue. */
+export async function writePublication(
   ctx: StoreContext,
   campaign: VillageCampaignId,
   manifest: VillageStorageManifest,

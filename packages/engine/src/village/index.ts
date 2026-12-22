@@ -235,5 +235,6 @@ export {
   type EncounterInterruptionRecord,
   type EncounterSilenceRecord,
 } from "./encounter-archive.ts";
+export * from "./branch.ts";
 export * from "./housing.ts";
 export * from "./routines.ts";
