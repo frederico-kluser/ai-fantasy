@@ -64,7 +64,7 @@ O processo do ensaio levou 1,1 s. A duração curta limita a amostragem de
 memória desse processo. As medidas descrevem a suíte focada com um worker
 e não permitem estimar o custo de uma campanha longa.
 
-A última regressão reproduziu a aceitação de pressão atribuída a um sinal
+Outra regressão reproduziu a aceitação de pressão atribuída a um sinal
 de tédio sem efeito sobre ela. Após a correção e a redução da leitura aos
 intervalos novos, os 54 testes passaram em 6,29 s com pico de 413 MiB. A
 suíte inclui 16 casos de emoções, 3 da API pública, 2 do ensaio e os
@@ -73,6 +73,17 @@ a diferença entre o instante de vida e o número usado para percorrer os
 intervalos. Após tipar o contador em segundos, as três configurações do
 motor passaram. ESLint e Prettier conferiram os arquivos TypeScript e o
 ensaio repetiu os hashes acima.
+
+Na revisão da restauração, o recibo 1 em 28.800 s explicava medo e
+pressão pela mesma ameaça de fonte desconhecida. Em duas cópias separadas,
+mudamos só o sinal da pressão para `OFFENSE` ou só a fonte para a pessoa 2.
+Em outra cópia, reaproveitamos o recibo para atribuir uma ofensa à raiva.
+Antes do ajuste, a restauração aceitou as três combinações contraditórias
+e os outros 16 testes de emoções passaram.
+Após conferir a consistência entre curvas, as três cópias receberam
+`INVALID_EMOTION_STATE`. Os 57 testes dos seis arquivos passaram em
+5,97 s com pico de 424 MiB. O lint e as três configurações de tipos
+do motor passaram também.
 
 ## Reprodução, limites e reversão
 

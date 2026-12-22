@@ -106,12 +106,19 @@ reais. O legado conta os dias inteiros de cada intervalo separadamente.
 8. Rejeitar uma idade efetiva inferior ao mínimo possível para o tempo
    decorrido. Conferir o limite das curvas após 14 dias e verificar o
    prefixo ao reconstituir o corpo pelas entradas antes de retomar o sono.
+9. Reabrir uma ameaça com o mesmo recibo no medo e na pressão. Recusar
+   a troca do sinal ou da pessoa em apenas uma curva e o uso do mesmo
+   recibo para explicar simultaneamente medo e raiva.
 
 ## Falhas e limites
 
 Uma abertura ou continuação inválida devolve `INVALID_EMOTION_STATE`.
 O verificador confere os intervalos de idade compatíveis com as velocidades
 do perfil, as referências ordenadas e a coerência entre o sinal e a curva.
+Na restauração, cada par `(changedAt, alias)` identifica um recibo do
+morador naquele corte. Sempre que o par aparecer em mais de uma
+curva, incluindo a pressão, o sinal e a identidade do informante devem
+coincidir, inclusive quando a fonte é desconhecida (`person: null`).
 O corpo deve vir da revisão correspondente de VID-02. O motor devolve
 `INVALID_CALENDAR` diante de troca de morador, tempo retroativo ou lacuna.
 O formato, a posse da percepção, o detalhe disponível, o instante e a

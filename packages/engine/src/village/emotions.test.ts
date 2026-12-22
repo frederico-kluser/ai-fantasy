@@ -250,6 +250,36 @@ describe("anchored village emotion profiles (PSI-03)", () => {
     });
   });
 
+  it.each([
+    { alias: 1, signal: "OFFENSE", person: null },
+    { alias: 1, signal: "THREAT", person: 2 },
+  ])(
+    "given inconsistent pressure cause %# when restoring the same receipt then the state is refused",
+    (cause) => {
+      const needs = needsState();
+      const state = startled(needs);
+      const pressure = { ...state.pressure, causes: [cause] };
+
+      expect(advanceVillageEmotions({ ...state, pressure }, needs)).toEqual({
+        ok: false,
+        error: { code: "INVALID_EMOTION_STATE" },
+      });
+    },
+  );
+
+  it("given two emotions citing one receipt when restoring then their conflicting signals are refused", () => {
+    const needs = needsState();
+    const state = startled(needs);
+    const initial = value(createVillageEmotions(needs, OPENING));
+    const offense = value(advanceVillageEmotions(initial, needs, shock("OFFENSE")));
+    const tracks = { ...state.tracks, anger: offense.tracks.anger };
+
+    expect(advanceVillageEmotions({ ...state, tracks }, needs)).toEqual({
+      ok: false,
+      error: { code: "INVALID_EMOTION_STATE" },
+    });
+  });
+
   it("given a saved state with a reset age when the instant already advanced then the impossible calendar is refused", () => {
     const needs = awake();
     const at = through(needs, 7);

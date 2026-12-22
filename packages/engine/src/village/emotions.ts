@@ -13,6 +13,7 @@ import {
   justiceSchema,
   openingSchema,
   stateSchema,
+  type EmotionCause,
   type EmotionTrack,
   type VillageAppraisalBatch,
   type VillageEmotionError,
@@ -88,13 +89,29 @@ function validTrack(state: VillageEmotionState, key: Curve): boolean {
   return true;
 }
 
+/** An appraisal can outlive its batch in several curves, always with the same attribution. */
+function consistentCauses(state: VillageEmotionState): boolean {
+  const seen = new Map<string, EmotionCause>();
+  const tracks = [state.pressure, ...EMOTION_IDS.map((id) => state.tracks[id])];
+  for (const track of tracks) {
+    for (const cause of track.causes) {
+      const receipt = `${track.changedAt}:${cause.alias}`;
+      const prior = seen.get(receipt);
+      if (prior && (prior.signal !== cause.signal || prior.person !== cause.person)) return false;
+      seen.set(receipt, cause);
+    }
+  }
+  return true;
+}
+
 function restored(saved: unknown): VillageEmotionState | null {
   const parsed = stateSchema.safeParse(saved);
   if (!parsed.success) return null;
   const state = parsed.data;
   if (state.lastBatchAt !== null && state.lastBatchAt > state.at) return null;
   if (state.pressure.base !== 0 || !validTrack(state, "pressure")) return null;
-  return EMOTION_IDS.every((key) => validTrack(state, key)) ? state : null;
+  if (!EMOTION_IDS.every((key) => validTrack(state, key))) return null;
+  return consistentCauses(state) ? state : null;
 }
 
 interface Interval {
