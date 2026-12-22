@@ -291,6 +291,7 @@ describe("engine entry point", () => {
       "createVillageLifeState",
       "createVillageNeeds",
       "createVillageReflections",
+      "createVillageYear",
       "currentVillageFormatVersions",
       "dateOfInstant",
       "dayPhase",
