@@ -747,6 +747,14 @@ _(a preencher pela tarefa)_
 - Integrar a assistência de VID-03 e conferir a origem dos minutos prestados antes de admitir consumo assistido.
 - Conferir em PSI-03 que um alívio pontual não equivale à satisfação sustentada de uma necessidade.
 
+## PSI-03 — Fazer emoções e estresse persistirem pelo tempo certo
+
+### Automatizar depois
+
+- **B** given all ten catalogue entries when a campaign changes baselines under stress then their private causes expire independently — `advanceVillageEmotions` (`packages/engine/src/village/emotions.ts`)
+- **B** given mixed body interruptions over a full year when comparing all activity boundaries then every weighted age equals the per-second reference — `advanceVillageEmotions` (`emotions.ts`)
+- **C** given multiple residents simultaneously reporting tension when the observer leaves or loses access then the next opportunity follows the visibility policy — integração com os consumidores da projeção.
+
 ## ECO-01 — Distinguir lotes de bens únicos
 
 ### Automatizar na integração

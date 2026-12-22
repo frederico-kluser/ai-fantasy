@@ -49,6 +49,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0053](<0053-village-needs.md>) | Acoplar necessidades, estoque e interrupções | Proposto em [necessidades da vila](<../../engineering/village-needs.md>) |
 | [0054](<0054-village-economy.md>) | Preservar a origem dos lotes e a identidade dos bens singulares | Proposto em [economia da vila](<../../engineering/village-economy.md>) |
 | [0055](<0055-village-first-month.md>) | Verificar o primeiro mês por intervenções independentes | Proposto em [primeiro mês](<../../engineering/village-first-month.md>) |
+| [0057](<0057-village-emotions.md>) | Recuperar emoções e estresse pelo tempo de atividade | Proposto em [emoções na vila](<../../engineering/village-emotions.md>) |
 
 ## Substituídos (histórico)
 
