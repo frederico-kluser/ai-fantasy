@@ -340,7 +340,7 @@ Entregar uma história auditável de trabalho, lazer, dívida e moradia, ainda s
 | [LAR-04](<docs/planning/prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | ✅ livros, reservas e obrigações em [docs/engineering/village-ledgers.md](<docs/engineering/village-ledgers.md>), caso em [eval/village/ledgers](<eval/village/ledgers/README.md>) no PR #109 |
 | [LAR-05](<docs/planning/prompts/LAR-05.md>) | [Separar propriedade, uso, posse e moradia](#lar-05) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ Venda com ocupação preservada, despejo com alternativas e notícias datadas em [verificação de LAR-05](<docs/evaluation/2026-12-22-lar-05-village-rights.md>) no PR #120 |
 | [LAR-06](<docs/planning/prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ tempo, renda, alternativas e fila de uso sem sobreposição em [verificação de LAR-06](<docs/evaluation/2026-12-22-lar-06-village-routines.md>) no PR #119 |
-| [LAR-07](<docs/planning/prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | Em andamento em `test/lar-07-verify-an-autonomous-household-month` |
+| [LAR-07](<docs/planning/prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | ✅ Primeiro mês com 96 cruzamentos sem divergência e 16 sementes de decisões livres em [verificação de LAR-07](<docs/evaluation/2026-12-22-lar-07-first-month.md>) no PR #129 |
 
 ```mermaid
 flowchart LR
