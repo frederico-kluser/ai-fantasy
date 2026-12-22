@@ -973,7 +973,7 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given a promise understood by both parties when a receipt is delivered twice then each relationship accrues trust at most once — DIL-02
+- **B** given a promise understood by both parties when a receipt is delivered twice then each relationship accrues trust at most once — coberto em [DIL-02](<../../packages/engine/src/village/relationships.test.ts>)
 - **B** given the same financial terms in two meetings when the loan is renegotiated then only the matched revision changes the obligation — ECO-06
 - **C** given a signed agreement and a silent observer when rendering an account years later then the narration stays within the witness's remembered fields — OBSERV-02
 
@@ -1003,11 +1003,24 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given a rejected repair when meeting again after a long absence then the listener controls renewed contact independently of the author's remorse — DIL-02
-- **B** given an accepted proposal of compensation when a later payment settles the debt then neither trust nor forgiveness is automatic and settlement has one effect — DIL-02 e ECO-06
+- **B** given a rejected repair when meeting again after a long absence then the listener controls renewed contact independently of the author's remorse — coberto em [DIL-02](<../../packages/engine/src/village/relationships.test.ts>)
+- **B** given an accepted proposal of compensation when a later payment settles the debt then neither trust nor forgiveness is automatic and settlement has one effect — compensação pessoal coberta em [DIL-02](<../../packages/engine/src/village/relationships.test.ts>), crédito em ECO-06
 - **C** given independent held-out promises across cohorts when varying the durable conviction change then compare future violation rates at equivalent opportunities — VIL-07
 
 ### Verificar à mão
 
 - Comparar um pedido de reparação recusado e uma resposta ainda
   desconhecida sem consultar o histórico privado do interlocutor.
+
+## DIL-02 — Sustentar confiança, conflito e reparação no tempo
+
+### Automatizar na integração
+
+- **B** given otherwise identical histories when a late reminder lacks personal support then a present choice and its alternatives remain unchanged — DIL-03
+- **B** given a renegotiated loan and a personal promise when only one bears the repayment reference then only that obligation can close — ECO-06
+- **C** given different contact histories across cohorts when a custom favors reconciliation then the injured party still controls consent — CUL-01
+
+### Verificar à mão
+
+- Comparar recusa, perdão e quitação após um reencontro sem consultar o
+  diagnóstico privado do autor ou a versão de outra testemunha.

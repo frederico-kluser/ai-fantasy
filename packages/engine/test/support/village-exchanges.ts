@@ -17,17 +17,21 @@ export const REQUEST: ActLabel = {
   topic: { type: "PERSON", person: idOf(1) },
 };
 
-export function opening(fragment = true) {
+export function opening(fragment = true, start = AT, meeting = 19) {
   const foundation = baseFoundation();
-  const until = AT + 3600;
+  const until = start + 3600;
   const attention = [0, 4, 5];
   const stays = planStays(
     foundation,
     attention.map((resident) =>
-      stayRequest(10 + resident, resident, SQUARE, "LEISURE", [AT, until]),
+      stayRequest(10 + resident, resident, SQUARE, "LEISURE", [start, until]),
     ),
   );
-  const visits = planMeetingOk(foundation, stays, meetingRequest(19, SQUARE, AT, until, attention));
+  const visits = planMeetingOk(
+    foundation,
+    stays,
+    meetingRequest(meeting, SQUARE, start, until, attention),
+  );
   const scene = aSceneState({
     positions: [3, 4, 5].map((x) => ({ x, y: 1 })),
     player: 0,
@@ -38,8 +42,8 @@ export function opening(fragment = true) {
     openEncounter({
       foundation,
       visits,
-      meetingId: factId(19),
-      at: instant(AT),
+      meetingId: factId(meeting),
+      at: instant(start),
       scene: { ...scene, forced },
     }),
   );

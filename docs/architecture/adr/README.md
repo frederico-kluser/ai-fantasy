@@ -75,6 +75,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0078](<0078-local-campaign-recovery.md>) | Restaurar campanhas em uma pasta local independente | Proposto em [cópia e recuperação](<../../engineering/campaign-recovery.md>) |
 | [0079](<0079-village-risk.md>) | Separar chance percebida e disposição de arriscar | Proposto em [risco pessoal](<../../engineering/village-risk.md>) |
 | [0080](<0080-village-principles.md>) | Tratar convicção como custo e remorso como consequência percebida | Proposto em [convicção e reparação](<../../engineering/village-principles.md>) |
+| [0084](<0084-village-relationships.md>) | Reconstruir cada lado da relação pelos próprios recibos | Proposto em [relações dirigidas](<../../engineering/village-relationships.md>) |
 
 ## Substituídos (histórico)
 

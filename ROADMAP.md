@@ -483,7 +483,7 @@ Seguir um raciocínio falível até a decisão, o ato de conversa e suas consequ
 | [MEN-06](<docs/planning/prompts/MEN-06.md>) | [Montar e revisar planos por ações conhecidas](#men-06) | [MEN-04](#men-04) | Disponível |
 | [MEN-07](<docs/planning/prompts/MEN-07.md>) | [Transmitir estratégias e conhecimentos entre gerações](#men-07) | [MEN-06](#men-06), [PSI-04](#psi-04) | Aguarda |
 | [DIL-01](<docs/planning/prompts/DIL-01.md>) | [Resolver o significado de uma conversa sem palavras](#dil-01) | [MEN-01](#men-01), [MEN-02](#men-02), [LAR-03](#lar-03) | ✅ A percepção parcial preservou o sigilo dos termos e só o desembolso comprovado transferiu as 100 moedas. em [verificação de DIL-01](<docs/evaluation/2026-12-22-dil-01-village-exchanges.md>) no PR #149 |
-| [DIL-02](<docs/planning/prompts/DIL-02.md>) | [Sustentar confiança, conflito e reparação no tempo](#dil-02) | [DIL-01](#dil-01), [MEN-05](#men-05) | Disponível |
+| [DIL-02](<docs/planning/prompts/DIL-02.md>) | [Sustentar confiança, conflito e reparação no tempo](#dil-02) | [DIL-01](#dil-01), [MEN-05](#men-05) | Em andamento em `feat/dil-02-persist-social-consequences-beyond-scenes` |
 | [DIL-03](<docs/planning/prompts/DIL-03.md>) | [Verificar que uma história de vida muda decisões](#dil-03) | [DIL-02](#dil-02), [MEN-07](#men-07), [VID-07](#vid-07) | Aguarda |
 
 ```mermaid

@@ -23,6 +23,12 @@ de texto nunca escreve uma linha.
 | `trust` | Confiança pessoal no informante no recebimento, de −10.000 a 10.000. O valor só pesa enquanto o informante pode ser identificado. |
 | `diagnosis` | Anotação técnica do motor. `OBSERVATION`, `RUMOR`, `MISTAKE` ou `LIE`. Não entra no cálculo de crença. |
 
+Para reconstruir as [relações dirigidas](<village-relationships.md>),
+o coordenador pode chamar `revisionTimes` com a mesma pergunta. As
+datas de recepção com detalhe acessível e de retirada vinculada
+aparecem uma vez em ordem crescente, somente até o corte. O índice
+continua privado. A revisão em cada data usa `read`.
+
 A raiz real de uma cadeia de notícias é o primeiro recibo. A ocorrência
 por si só não distingue duas testemunhas. O diagnóstico guarda a raiz,
 a ocorrência, o autor do fato e a classificação técnica. Uma mentira
