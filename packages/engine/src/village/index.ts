@@ -194,6 +194,7 @@ export * from "./life.ts";
 export * from "./needs.ts";
 export * from "./emotions.ts";
 export * from "./formation.ts";
+export * from "./reflections.ts";
 export * from "./health.ts";
 export * from "./births.ts";
 export * from "./visits.ts";

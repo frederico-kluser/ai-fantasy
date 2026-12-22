@@ -65,6 +65,9 @@
 > A recuperação entre atividades e a expressão observável de tensão estão
 > em [emoções na vila](<../engineering/village-emotions.md>) e no
 > [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03).
+> A agenda pessoal de retornos à mesma hipótese está em
+> [reflexão privada](<../engineering/village-reflections.md>) e no
+> [ADR 0064](<adr/0064-village-reflections.md>) (PSI-08).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
@@ -1116,6 +1119,9 @@ regra.
 - [Emoções e estresse](<../engineering/village-emotions.md>) e
   [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03), com o
   [ensaio de recuperação](<../evaluation/2026-12-22-psi-03-village-emotions.md>).
+- [Reflexão privada](<../engineering/village-reflections.md>) e
+  [ADR 0064](<adr/0064-village-reflections.md>) (PSI-08), com o
+  [ensaio de ruminação](<../evaluation/2026-12-22-psi-08-village-reflections.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e
