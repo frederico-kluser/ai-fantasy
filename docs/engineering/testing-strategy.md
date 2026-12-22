@@ -178,6 +178,12 @@ no [backlog de cenários](<test-backlog.md>).
 Stryker roda de forma incremental nos PRs (só arquivos mudados) e completo à noite. Ele muta
 todo código de `src/` dos pacotes, menos os testes (barris `index.ts` incluídos).
 
+O job `mutation` do [CI](<../../.github/workflows/ci.yml>) tem até 90 minutos por PR.
+A [medição de ECO-06](<../evaluation/2026-12-22-eco-06-village-credit.md#tempo-da-mutação>)
+mostrou que uma alteração no livro compartilhado pode ultrapassar 45 minutos.
+O limite de dois processos no GitHub e de um na máquina de desenvolvimento permanece.
+O agregador `build` exige a conclusão do job. A pontuação continua informativa.
+
 A mutação incremental (`npm run mutation:changed`) falha se um arquivo de código
 (JavaScript/TypeScript) mudado não estiver num pacote com `stryker.config.mjs` nem nesta lista de
 exceções (`NOT_MUTATED` em `scripts/mutation-changed.ts`):

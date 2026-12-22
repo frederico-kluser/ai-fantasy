@@ -163,3 +163,16 @@ preservou o livro original. Os 78 testes de crédito, livro, orçamento,
 ano de referência, ensaio e recuperação passaram no Mac mini.
 O controle avalia erros isolados na entrada. A autorização dos prazos
 e a história completa ainda exigem o diário original.
+
+## Tempo da mutação
+
+O [job de 21c8f84](https://github.com/frederico-kluser/ai-fantasy/actions/runs/51037470396/job/157577321910)
+chegou ao limite de 45 minutos com 2.561 de 2.618 mutantes processados em
+15 arquivos. O Stryker identificou 386 mutantes estáticos e informou zero
+expirações individuais na última medição. O cancelamento impediu o relatório
+final e o agregador recusou a revisão.
+
+O limite do job de PR passou a 90 minutos. A conferência de configuração
+comparou o documento YAML antes e depois, incluindo os passos, permissões,
+dependências e versões fixadas. Só o limite de duração mudou. A medição
+depende do executor e dos testes que atingem os arquivos modificados.
