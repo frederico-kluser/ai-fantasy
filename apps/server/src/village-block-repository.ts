@@ -55,6 +55,8 @@ export interface StoreOptions {
 
 /** Shared queues, limits and paths of one repository instance. */
 export interface StoreContext {
+  /** Optional private root of a validated village branch or staging directory. */
+  readonly archiveDir?: string;
   readonly dataDir: string;
   readonly maxBlockBytes: number;
   readonly io: AtomicWriteIo;
@@ -86,7 +88,8 @@ export function storeFailure(
 }
 
 export function campaignPaths(ctx: StoreContext, campaign: VillageCampaignId): CampaignPaths {
-  const root = resolveInside(ctx.dataDir, ["village", "campaigns", String(campaign)]);
+  const root =
+    ctx.archiveDir ?? resolveInside(ctx.dataDir, ["village", "campaigns", String(campaign)]);
   return {
     index: resolveInside(root, ["index.json"]),
     manifest: (revision) => resolveInside(root, ["revisions", `${String(revision)}.manifest.json`]),

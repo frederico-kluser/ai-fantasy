@@ -117,6 +117,8 @@ O calendário, a API pública, os esquemas e os perfis recebem especificações 
 - O [manifesto legado](<../../../eval/legacy/README.md>) congela versões, sementes, comandos tipados,
   cópias privadas, oito fluxos e recibos da conversa; a versão suportada repete exatamente e a
   desconhecida é recusada antes de alterar o arquivo (BASE-02).
+- Dois [ramos independentes](<../../engineering/village-branches.md>) conservam o prefixo
+  até a revisão escolhida e podem reabrir os sufixos em ordens opostas (ARQ-04).
 - Ligar ou desligar narração, diagnóstico e exportação preserva a mesma trajetória.
 - O controle de BASE-05 isola as portas de inferência disponíveis antes do calendário: zero
   chamadas de modelo na criação programada, evolução, reprodução e escrita, com adaptador que
