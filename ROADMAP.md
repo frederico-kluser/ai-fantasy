@@ -6,7 +6,7 @@
 
 | Pergunta | Resposta para esta entrega |
 | --- | --- |
-| Onde começar? | [RIG-07 · Conferir o contrato binário entre host e GPU](<docs/planning/prompts/RIG-07.md>). 6 de 136 fichas concluídas após integração. |
+| Onde começar? | [RIG-08 · Provar o ciclo de vida do primeiro despacho](<docs/planning/prompts/RIG-08.md>). 7 de 136 fichas concluídas após integração. |
 | Qual é o tamanho do plano? | 17 etapas, 136 tarefas em série, 408 cenários obrigatórios e 408 critérios de aceite. Cada linha abre sua ficha completa. |
 | Quando poderei experimentar? | [API-08](<docs/planning/prompts/API-08.md>) entrega o primeiro ciclo completo com um consumidor mínimo em Rust. [BAS-08](<docs/planning/prompts/BAS-08.md>) prova que uma base pronta continua por mais cinco anos. |
 | O que encerra o trabalho? | [LIB-08](<docs/planning/prompts/LIB-08.md>) exige o pacote nativo verificado, os testes da placa, a recuperação comprovada e todos os critérios anteriores aprovados. |
@@ -123,8 +123,8 @@ A dependência imediata está em **Requer**. A ordem é transitiva, com uma úni
 | [RIG-04](<docs/planning/prompts/RIG-04.md>) | Proteger a máquina antes do primeiro despacho | RIG-03 | Concluída | [Recibo](<docs/evaluation/2026-12-22-rig-04-gpu.md>) · [#164](https://github.com/frederico-kluser/ai-fantasy/pull/164) |
 | [RIG-05](<docs/planning/prompts/RIG-05.md>) | Selecionar a GPU correta e recusar incompatibilidade | RIG-04 | Concluída | [Recibo](<docs/evaluation/2026-12-22-rig-05-gpu.md>) · [#165](https://github.com/frederico-kluser/ai-fantasy/pull/165) |
 | [RIG-06](<docs/planning/prompts/RIG-06.md>) | Compilar kernels Rust para a arquitetura medida | RIG-05 | Concluída | [Recibo](<docs/evaluation/2026-12-22-rig-06-gpu.md>) · [#166](https://github.com/frederico-kluser/ai-fantasy/pull/166) |
-| [RIG-07](<docs/planning/prompts/RIG-07.md>) | Conferir o contrato binário entre host e GPU | RIG-06 | Disponível | — |
-| [RIG-08](<docs/planning/prompts/RIG-08.md>) | Provar o ciclo de vida do primeiro despacho | RIG-07 | Aguarda | — |
+| [RIG-07](<docs/planning/prompts/RIG-07.md>) | Conferir o contrato binário entre host e GPU | RIG-06 | Concluída | [Recibo](<docs/evaluation/2026-12-22-rig-07-gpu.md>) · [#169](https://github.com/frederico-kluser/ai-fantasy/pull/169) |
+| [RIG-08](<docs/planning/prompts/RIG-08.md>) | Provar o ciclo de vida do primeiro despacho | RIG-07 | Disponível | — |
 
 ### VRM
 

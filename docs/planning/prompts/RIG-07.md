@@ -30,11 +30,13 @@ Descrever offsets, alinhamento, tamanho, versão e ordem dos bytes dos campos co
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] Todos os campos retornam bit a bit iguais e todas as sentinelas permanecem intactas.
-- [ ] Zero ponteiros do host, enumeração inválida ou byte não inicializado cruza a interface de dados.
-- [ ] Um contrato incompatível não chega ao primeiro kernel de regras, mesmo que o tamanho total do registro permaneça igual.
+- [x] Todos os campos retornam bit a bit iguais e todas as sentinelas permanecem intactas.
+- [x] Zero ponteiros do host, enumeração inválida ou byte não inicializado cruza a interface de dados.
+- [x] Um contrato incompatível não chega ao primeiro kernel de regras, mesmo que o tamanho total do registro permaneça igual.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-22-rig-07-gpu.md>) · [PR 169](https://github.com/frederico-kluser/ai-fantasy/pull/169)
 
 Entregar desenho dos registros e laudo da sonda. Em divergência, bloquear a versão inteira e corrigir o layout.
 
