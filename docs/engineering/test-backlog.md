@@ -831,3 +831,11 @@ _(a preencher pela tarefa)_
 - **B** given competing plans for wages and grain when both settle at a day boundary then the coordinator closes the prior commitments once before opening another round — ECO-03 and `runVillageMarket`
 - **B** given a household whose representative moves when a new market opens then eligibility follows the latest authorized household revision — LAR-05 and ECO-05
 - **C** given a full year with days of missing quotes when aggregating prices then the series preserves days with zero trades separately — ECO-09
+
+## PSI-05 — Atribuir valor pessoal a pessoas, coisas e ideais
+
+### Automatizar na integração
+
+- **B** given a shared rented home when purchase becomes affordable then shelter stays credited once and privacy can change — PSI-06 e ECO-05
+- **B** given a joint walk when the partner declines then the social benefit is unavailable and the time cost is recomputed — PSI-07
+- **C** given two promises linked to one option when a plan breaks both then each independent obligation has its own receipt — MEN-02 e DIL-01

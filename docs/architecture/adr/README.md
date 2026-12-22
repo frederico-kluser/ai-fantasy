@@ -57,6 +57,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0060](<0060-village-births.md>) | Uma identidade por nascimento e apoio rastreável | Proposto em [nascimentos na vila](<../../engineering/village-births.md>) |
 | [0061](<0061-village-mortality.md>) | Encerrar a exposição e conservar as obrigações de quem morre | Proposto em [óbito e pendências](<../../engineering/village-mortality.md>) |
 | [0063](<0063-village-market.md>) | Autorizar e liquidar vendas locais de grão | Proposto em [mercado de grãos](<../../engineering/village-market.md>) |
+| [0065](<0065-village-values.md>) | Preservar motivos pessoais e pontuar benefícios uma vez | Proposto em [valor pessoal](<../../engineering/village-values.md>) |
 
 ## Substituídos (histórico)
 
