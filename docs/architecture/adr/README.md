@@ -69,6 +69,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0072](<0072-village-goals.md>) | Organizar a disputa de projetos na agenda de cada morador | Proposto em [agenda pessoal](<../../engineering/village-goals.md>) |
 | [0073](<0073-village-observatory.md>) | Mostrar apenas a data confirmada da campanha local | Proposto em [vila no navegador](<../../engineering/village-observatory.md>) |
 | [0074](<0074-village-contacts.md>) | Reconstruir os contatos a cada leitura confirmada | Proposto em [índices de contato](<../../engineering/village-contacts.md>) |
+| [0078](<0078-local-campaign-recovery.md>) | Restaurar campanhas em uma pasta local independente | Proposto em [cópia e recuperação](<../../engineering/campaign-recovery.md>) |
 
 ## Substituídos (histórico)
 

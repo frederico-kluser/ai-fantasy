@@ -946,3 +946,14 @@ _(a preencher pela tarefa)_
 ### Verificar à mão
 
 - Comparar uma vocação adiada por uma obrigação de cuidado e uma pausa por escolha livre. Verificar se o motivo perceptível e o custo de esperar ficam claros ao leitor.
+
+## ENT-01 — Cópia e recuperação de campanhas
+
+### Automatizar na integração
+
+- **B** given a campaign with a newer calendar profile when a compatible reader is added then both media retain their original draw receipts — VIL-04
+- **B** given an interrupted copy on a disposable volume when the machine restarts then an operator can distinguish unconfirmed files from a recoverable campaign — ENT-04
+
+### Verificar à mão
+
+- Restaurar em outro volume local e verificar as permissões de acesso com a conta de uso real antes de mudar o `DATA_DIR`. Trabalhar apenas com campanhas sintéticas.

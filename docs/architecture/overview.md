@@ -576,6 +576,13 @@ Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintai
   congela formatos, versões, hashes, sementes, os oito fluxos, comandos tipados, cópias privadas e
   recibos da modalidade de conversa. O leitor atual recusa versão desconhecida antes de alterar o
   arquivo; a conferência sem rede está em [referência legada](<../engineering/legacy-reference.md>).
+- **Cópia e recuperação local (ENT-01)** seguem o
+  [ADR 0078](<adr/0078-local-campaign-recovery.md>). Com o servidor parado, o
+  [utilitário](<../../scripts/recovery.ts>) confere a conversa e a vila com seus
+  próprios leitores. A mídia versionada contém arquivos de campanha, inventário e
+  provas de continuidade. Uma migração ou restauração sempre usa uma pasta nova.
+  O [procedimento](<../engineering/campaign-recovery.md>) descreve os controles
+  e os limites de cada perfil.
 
 ## 9. Determinismo e fronteiras
 
