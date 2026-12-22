@@ -70,6 +70,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0073](<0073-village-observatory.md>) | Mostrar apenas a data confirmada da campanha local | Proposto em [vila no navegador](<../../engineering/village-observatory.md>) |
 | [0074](<0074-village-contacts.md>) | Reconstruir os contatos a cada leitura confirmada | Proposto em [índices de contato](<../../engineering/village-contacts.md>) |
 | [0075](<0075-village-outcomes.md>) | Comparar futuros curtos com pistas pessoais | Proposto em [futuros percebidos](<../../engineering/village-outcomes.md>) |
+| [0076](<0076-village-exchanges.md>) | Registrar o sentido do ato e limitar a leitura à percepção | Proposto em [atos estruturados](<../../engineering/village-exchanges.md>) |
 
 ## Substituídos (histórico)
 

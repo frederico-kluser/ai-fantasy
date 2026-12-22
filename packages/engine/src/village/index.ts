@@ -269,3 +269,4 @@ export * from "./goals.ts";
 export * from "./outcomes.ts";
 export * from "./population.ts";
 export * from "./contacts.ts";
+export * from "./exchanges.ts";

@@ -946,6 +946,14 @@ _(a preencher pela tarefa)_
 
 - Comparar uma vocação adiada por uma obrigação de cuidado e uma pausa por escolha livre. Verificar se o motivo perceptível e o custo de esperar ficam claros ao leitor.
 
+## DIL-01 — Resolver o significado de uma conversa sem palavras
+
+### Automatizar na integração
+
+- **B** given a promise understood by both parties when a receipt is delivered twice then each relationship accrues trust at most once — DIL-02
+- **B** given the same financial terms in two meetings when the loan is renegotiated then only the matched revision changes the obligation — ECO-06
+- **C** given a signed agreement and a silent observer when rendering an account years later then the narration stays within the witness's remembered fields — OBSERV-02
+
 ## MEN-03 — Imaginar futuros com conhecimento incompleto
 
 ### Automatizar na integração
