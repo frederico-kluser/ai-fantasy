@@ -26,6 +26,13 @@ impl Linux {
         Ok(Self::with(Sampler::start_for(id)?))
     }
 
+    pub fn finish(self) -> Result<(), Failure> {
+        if self.live.is_some() {
+            return Err(Failure::Stop);
+        }
+        self.reader.close().map_err(Failure::Sensor)
+    }
+
     fn with(reader: Sampler) -> Self {
         Self {
             reader,

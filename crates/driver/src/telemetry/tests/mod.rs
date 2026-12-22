@@ -241,47 +241,6 @@ fn given_an_unsafe_clock_conversion_when_converting_then_overflow_is_rejected() 
     assert_eq!(micros(std::time::Duration::MAX), None);
 }
 
-const A: &str = "GPU-11111111-1111-1111-1111-111111111111";
-const B: &str = "GPU-22222222-2222-2222-2222-222222222222";
-
-#[test]
-fn given_reordered_vram_readings_when_measuring_then_only_the_chosen_capacity_is_accounted() {
-    let id = crate::device::LocalId::parse(B).unwrap();
-    let first = format!("{A}, 8188, 8056\n{B}, 8188, 2560");
-    let second = format!("{B}, 8188, 2560\n{A}, 8188, 8056");
-    assert_eq!(parse::selected(&first, id), Some((2559 * MIB, 5630 * MIB)));
-    assert_eq!(parse::selected(&second, id), parse::selected(&first, id));
-}
-
-#[test]
-fn given_an_absent_selected_device_when_sampling_then_another_row_does_not_authorize() {
-    let id = crate::device::LocalId::parse(B).unwrap();
-    assert_eq!(parse::selected(&format!("{A},8188,6500"), id), None);
-}
-
-#[test]
-fn given_duplicate_measurements_when_sampling_then_the_ambiguous_reply_is_refused() {
-    let id = crate::device::LocalId::parse(A).unwrap();
-    assert_eq!(
-        parse::selected(&format!("{A},8188,6500\n{A},8188,1200"), id),
-        None
-    );
-}
-
-#[test]
-fn given_a_truncated_measurement_when_sampling_then_the_reader_fails_closed() {
-    let id = crate::device::LocalId::parse(A).unwrap();
-    assert_eq!(parse::selected(&format!("{A},8188"), id), None);
-    assert_eq!(
-        parse::selected(&format!("{A},8188,20,unexpected"), id),
-        None
-    );
-    assert_eq!(
-        parse::selected(&format!("{A},8188,20\nunknown,8188,20"), id),
-        None
-    );
-}
-
 #[test]
 fn given_the_parent_and_the_expected_scope_when_the_child_checks_then_only_this_attempt_is_valid() {
     let read = |p: &str| match p {

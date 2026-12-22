@@ -46,7 +46,12 @@ pub(super) fn run(explicit: bool) -> ExitCode {
     };
     let mut lab = Lab::inspection();
     let result = lab.inspect(&mut host, id);
-    drop(host);
+    let closed = host.finish();
+    let result = result.and_then(|profile| closed.map(|()| profile));
+    report(&lab, result)
+}
+
+fn report(lab: &Lab, result: Result<Profile, super::exercise::Failure>) -> ExitCode {
     let mut output = io::stdout().lock();
     if lab.report(&mut output).is_err() {
         return ExitCode::FAILURE;

@@ -28,6 +28,7 @@ fn separated() -> (Sampler, Receiver<Request>, SyncSender<Reply>) {
         last: None,
         requests,
         responses,
+        finished: mpsc::sync_channel(1).1,
         closed: false,
     };
     (sampler, inbox, tx)
@@ -80,4 +81,30 @@ fn given_a_permission_failure_when_querying_then_it_is_distinct_from_a_missing_d
     assert_eq!(command_error(Some(9)), Error::Unavailable);
     assert_eq!(command_error(Some(6)), Error::NoDevice);
     assert_eq!(command_error(None), Error::Inventory);
+}
+
+#[test]
+fn given_a_disconnected_sensor_when_closing_then_the_release_cannot_be_assumed() {
+    let (sampler, _rx, _tx) = separated();
+    assert_eq!(sampler.close(), Err(Sensor::Deadline));
+}
+
+#[test]
+fn given_a_shutdown_error_when_closing_then_the_profile_is_not_authorized() {
+    let (mut sampler, _rx, _tx) = separated();
+    let (signal, finished) = mpsc::sync_channel(1);
+    sampler.finished = finished;
+    signal.send(Err(Sensor::Device)).unwrap();
+    assert_eq!(sampler.close(), Err(Sensor::Device));
+}
+
+#[test]
+fn given_an_acknowledged_shutdown_when_closing_then_the_request_channel_is_closed() {
+    let (mut sampler, inbox, _tx) = separated();
+    let (signal, finished) = mpsc::sync_channel(1);
+    sampler.finished = finished;
+    signal.send(Ok(())).unwrap();
+
+    assert_eq!(sampler.close(), Ok(()));
+    assert_eq!(inbox.try_recv(), Err(mpsc::TryRecvError::Disconnected));
 }

@@ -51,18 +51,6 @@ pub fn device(text: &str) -> Option<(u64, u64)> {
     capacity(values)
 }
 
-pub fn selected(text: &str, id: crate::device::LocalId) -> Option<(u64, u64)> {
-    let mut found = None;
-    for row in text.lines() {
-        let (token, values) = row.split_once(',')?;
-        let actual = crate::device::LocalId::parse(token.trim()).ok()?;
-        if actual == id && found.replace(capacity(values)?).is_some() {
-            return None;
-        }
-    }
-    found
-}
-
 fn capacity(values: &str) -> Option<(u64, u64)> {
     let mut fields = values.split(',').map(str::trim);
     let total = fields.next()?.parse::<u64>().ok()?;

@@ -19,6 +19,7 @@ pub(super) enum Failure {
     Admission,
     Device(hermeneutic_driver::device::Error),
     Gate(Decision),
+    Sensor(Sensor),
     Spawn,
     Stop,
     Unexpected,

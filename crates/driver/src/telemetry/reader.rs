@@ -2,12 +2,14 @@
 
 use super::{Sample, Sensor, Worker, assemble, micros, parse};
 use crate::device::{self, Error, LocalId};
+use std::cell::OnceCell;
 use std::io::Read;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::{self, Receiver, SyncSender};
 use std::thread;
 use std::time::{Duration, Instant};
 
+type Meter = OnceCell<Result<device::Meter, Error>>;
 type Reply = Result<Sample, Sensor>;
 type Request = (u64, Option<Worker>);
 
@@ -18,6 +20,7 @@ pub struct Sampler {
     last: Option<u64>,
     requests: SyncSender<Request>,
     responses: Receiver<Reply>,
+    finished: Receiver<Result<(), Sensor>>,
     closed: bool,
 }
 
@@ -43,22 +46,45 @@ impl Sampler {
     fn create(selected: Option<LocalId>) -> std::io::Result<Self> {
         let (requests, inbox) = mpsc::sync_channel(1);
         let (outbox, responses) = mpsc::sync_channel(1);
+        let (signal, finished) = mpsc::sync_channel(1);
         thread::Builder::new()
             .name("hc-sensors".into())
             .spawn(move || {
+                let meter = Meter::new();
                 for request in inbox {
-                    if outbox.send(collect(request, selected)).is_err() {
+                    if outbox.send(collect(request, selected, &meter)).is_err() {
                         break;
                     }
                 }
+                let result = match meter.into_inner() {
+                    Some(Ok(session)) => session.close().map_err(|_| Sensor::Device),
+                    Some(Err(_)) => Err(Sensor::Device),
+                    None => Ok(()),
+                };
+                let _ = signal.send(result);
             })?;
         Ok(Self {
             epoch: Instant::now(),
             last: None,
             requests,
             responses,
+            finished,
             closed: false,
         })
+    }
+
+    /// Stop after the last sample. A successful inspection also requires
+    /// acknowledgment of the sensor thread's NVML shutdown.
+    ///
+    /// # Errors
+    ///
+    /// Reject a failed release, disconnected reader or missing confirmation.
+    pub fn close(self) -> Result<(), Sensor> {
+        drop(self.requests);
+        drop(self.responses);
+        self.finished
+            .recv_timeout(Duration::from_millis(175))
+            .map_err(|_| Sensor::Deadline)?
     }
 
     /// Current monotonic microseconds since starting this sampler.
@@ -111,14 +137,14 @@ pub fn select(requested: Option<LocalId>) -> Result<LocalId, Error> {
     device::from_inventory(&text, requested)
 }
 
-fn memory(selected: Option<LocalId>) -> Option<(u64, u64)> {
+fn memory(selected: Option<LocalId>, meter: &Meter) -> Option<(u64, u64)> {
     if let Some(id) = selected {
-        let rows = query(
-            NVIDIA,
-            &["--query-gpu=uuid,memory.total,memory.free", FORMAT],
-        )
-        .ok()?;
-        return parse::selected(&rows, id);
+        return meter
+            .get_or_init(device::Meter::open)
+            .as_ref()
+            .ok()?
+            .read(id)
+            .ok();
     }
     let row = query(
         NVIDIA,
@@ -132,8 +158,8 @@ fn memory(selected: Option<LocalId>) -> Option<(u64, u64)> {
     parse::device(&row)
 }
 
-fn collect((at, worker): Request, selected: Option<LocalId>) -> Reply {
-    let gpu = memory(selected);
+fn collect((at, worker): Request, selected: Option<LocalId>, meter: &Meter) -> Reply {
+    let gpu = memory(selected, meter);
     let disk =
         query("/usr/bin/df", &["-B1", "--output=avail", "--", "."]).map_err(|_| Sensor::Disk)?;
     assemble(

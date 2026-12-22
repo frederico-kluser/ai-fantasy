@@ -5,6 +5,7 @@
     reason = "Narrow audited Linux CUDA and dynamic-loader ABI"
 )]
 mod bindings;
+pub(crate) use bindings::Meter;
 mod identity;
 mod profile;
 

@@ -1,4 +1,4 @@
-//! Linux x86-64, CUDA Driver API. No context creation, activation or launch.
+//! Linux x86-64, CUDA Driver API and NVML. No context creation, activation or launch.
 //! All output pointers refer to exclusive, initialized, aligned local objects.
 //! These device queries complete synchronously and never retain host pointers.
 
@@ -39,7 +39,7 @@ impl Library {
 impl Drop for Library {
     fn drop(&mut self) {
         // SAFETY: unique owner of one successful dlopen. No function pointer
-        // escapes Driver and no query remains in flight at release.
+        // escapes its table and no query remains in flight at release.
         unsafe {
             dlclose(self.0.as_ptr());
         }
@@ -54,20 +54,20 @@ struct Uuid {
 // Keep each exported name and its exact signature on one line. No generic
 // library or runtime signature is accepted from the rest of the crate.
 macro_rules! table {
-    ($($field:ident : $symbol:literal ($($arg:ty),*)),* $(,)?) => {
-        pub(super) struct Driver {
+    ($kind:ident, $($field:ident : $symbol:literal ($($arg:ty),*)),* $(,)?) => {
+        pub(super) struct $kind {
             $($field: unsafe extern "C" fn($($arg),*)->c_int,)*
             _library: Library,
         }
 
-        impl Driver{
+        impl $kind{
             fn load(library:Library)->Result<Self,Error>{
                 Ok(Self{
                     $($field:{
                         let address=library.symbol($symbol)?;
                         // SAFETY: dlsym returned a non-null code address from
-                        // libcuda with this exact Linux C ABI. Driver retains
-                        // the backing library until after the last call.
+                        // the matching system library with this exact Linux C ABI.
+                        // The table owns the library until after its last call.
                         unsafe{std::mem::transmute::<*mut c_void,unsafe extern "C" fn($($arg),*)->c_int>(address)}
                     },)*
                     _library:library,
@@ -78,6 +78,7 @@ macro_rules! table {
 }
 
 table! {
+    Driver,
     init: c"cuInit"(u32),
     version: c"cuDriverGetVersion"(*mut i32),
     count: c"cuDeviceGetCount"(*mut i32),
@@ -201,3 +202,6 @@ pub(super) fn incomplete_library() -> Result<Driver, Error> {
 #[cfg(test)]
 #[path = "tests/bindings.rs"]
 mod tests;
+
+mod nvml;
+pub(crate) use nvml::Meter;
