@@ -267,3 +267,4 @@ export * from "./budget.ts";
 export * from "./material-goals.ts";
 export * from "./goals.ts";
 export * from "./population.ts";
+export * from "./contacts.ts";

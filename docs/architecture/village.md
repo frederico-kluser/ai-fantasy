@@ -82,6 +82,9 @@
 > indisponibilidade e os encontros com atenção separada estão em
 > [visitas da vila](<../engineering/village-visits.md>) e no
 > [ADR 0042](<adr/0042-village-visits-and-local-encounters.md>) (LAR-02).
+> A busca por presença, parentesco conhecido, fonte identificada e vencimento
+> está em [contatos da vila](<../engineering/village-contacts.md>) e no
+> [ADR 0074](<adr/0074-village-contacts.md>) (VIL-02).
 > Os direitos de moradia, uso, posse e título, as transições de ocupação e as
 > notícias separadas da data de efeito estão em
 > [direitos de moradia](<../engineering/village-rights.md>) e no
