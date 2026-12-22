@@ -41,6 +41,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0044](<0044-village-life-stages-and-functional-capacity.md>) | Representar estágios de vida, capacidade funcional e datas aproximadas | Proposto; implementação em [estágios de vida](<../../engineering/village-life-stages.md>) |
 | [0045](<0045-village-chunked-storage.md>) | Gravar histórias da vila em blocos canônicos recuperáveis | Proposto; implementação em [armazenamento da vila](<../../engineering/village-storage.md>) |
 | [0046](<0046-village-local-encounters.md>) | Embutir encontros locais no tempo da vila | Proposto; implementação em [encontros locais](<../../engineering/village-encounters.md>) |
+| [0051](<0051-village-private-episodes.md>) | Separar a história da vila da memória individual | Proposto, com [contrato dos episódios](<../../engineering/village-episodes.md>) |
 
 ## Substituídos (histórico)
 

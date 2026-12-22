@@ -128,6 +128,10 @@ estiver na projeção do mesmo observador; a raiz e a ocorrência só aparecem s
 fato correspondente estiver visível. A lista de leitores nunca é projetada e
 os diagnósticos técnicos ficam fora do resultado.
 
+Esta projeção serve à auditoria. O coordenador entrega ao decisor a
+[leitura de memória individual](<village-episodes.md>) de PSI-01, que exige
+recibo e filtra metadados, alcance e detalhes esquecidos.
+
 ## 5. Diagnósticos técnicos e erros
 
 `recordArchiveDiagnostic` acrescenta um `ArchiveDiagnostic` (`at`, `code`,

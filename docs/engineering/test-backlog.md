@@ -649,3 +649,11 @@ _(a preencher pela tarefa)_
 - Conferir que um ato emitido antes da chegada do terceiro não aparece na projeção nem nas cópias privadas do entrante, enquanto o ouvinte da emissão continua vendo o fato.
 - Conferir que o relógio interno da cena legada continua em ticks de cinco segundos e que o evento externo usa o instante absoluto da vila; o resto corporal guardado não desloca a agenda nem o vencimento.
 - Conferir que nenhum estado de encontro é persistido em arquivo, rota ou campanha nesta etapa e que o adaptador não chama modelo, relógio, rede nem sorteio fora do motor.
+
+## PSI-01 — Separar a história da memória dos moradores
+
+### Automatizar depois
+
+- **B** given two simultaneous receipts with conflicting claims when reading then both versions keep their delivery order — `indexVillageEpisodes` (`packages/engine/src/village/episodes.ts`)
+- **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
+- **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)
