@@ -120,6 +120,16 @@ item de causas) ou é omitida, sem contagem do que faltou. O cabeçalho do fato
 (tipo, instante, autor, participantes e geração) acompanha a ocorrência quando
 ao menos um campo é autorizado.
 
+Desde [DIL-01](<village-exchanges.md>), a visão de `SPEECH` cruza os
+direitos com a percepção na emissão. Só uma recepção direta permite
+consultar todos os campos autorizados. Um fragmento admite apenas
+`COUNT` e `FLAG`, a visão sem escuta admite apenas `COUNT`. A projeção
+do fato exige uma observação própria recebida até o corte. Cada notícia,
+inclusive uma cópia recebida por relato, conserva o limite da percepção
+original. A regra protege também recibos históricos v1 sem recalcular
+suas assinaturas. A política compartilha o predicado de
+[memória pessoal](<village-episodes.md>).
+
 Para `DEATH_NOTICE`, a inclusão de um morador nos leitores permite receber
 uma notícia privada. Só o arquivista pode ver esse campo na projeção de fatos.
 O recebimento dá acesso à cópia no próprio instante, sem liberar o fato

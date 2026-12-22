@@ -11,6 +11,7 @@ import type { SceneLaunch } from "./playground/ReviewSheet.tsx";
 import { ScenePage } from "./scene/ScenePage.tsx";
 import { useSceneRun, type SceneRun } from "./scene/useSceneRun.ts";
 import { SessionsPage } from "./sessions/SessionsPage.tsx";
+import { VillagePage } from "./village/VillagePage.tsx";
 
 interface Props {
   /** The engine the pages ask (a Web Worker in the browser). */
@@ -45,6 +46,7 @@ function Page({
     scene: () => <ScenePage run={run} />,
     sessions: () => <SessionsPage run={run} />,
     evaluation: () => <EvaluationPage run={run} />,
+    village: () => <VillagePage />,
     notFound: NotFoundPage,
   };
   return pages[route]();

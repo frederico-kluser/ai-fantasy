@@ -67,8 +67,12 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0070](<0070-village-population.md>) | Gerar a população e medir a exposição por identidade | Proposto em [população fundadora](<../../engineering/village-population.md>) |
 | [0071](<0071-village-budget.md>) | Autorizar uma cesta por caixa doméstico | Proposto em [orçamento doméstico](<../../engineering/village-budget.md>) |
 | [0072](<0072-village-goals.md>) | Organizar a disputa de projetos na agenda de cada morador | Proposto em [agenda pessoal](<../../engineering/village-goals.md>) |
+| [0073](<0073-village-observatory.md>) | Mostrar apenas a data confirmada da campanha local | Proposto em [vila no navegador](<../../engineering/village-observatory.md>) |
 | [0074](<0074-village-contacts.md>) | Reconstruir os contatos a cada leitura confirmada | Proposto em [índices de contato](<../../engineering/village-contacts.md>) |
+| [0075](<0075-village-outcomes.md>) | Comparar futuros curtos com pistas pessoais | Proposto em [futuros percebidos](<../../engineering/village-outcomes.md>) |
+| [0076](<0076-village-exchanges.md>) | Registrar o sentido do ato e limitar a leitura à percepção | Proposto em [atos estruturados](<../../engineering/village-exchanges.md>) |
 | [0077](<0077-village-pilot.md>) | Medir um ano em pares e congelar as metas antes da confirmação | Proposto em [piloto anual](<../../engineering/village-pilot.md>) |
+| [0079](<0079-village-risk.md>) | Separar chance percebida e disposição de arriscar | Proposto em [risco pessoal](<../../engineering/village-risk.md>) |
 
 ## Substituídos (histórico)
 

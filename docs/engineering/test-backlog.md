@@ -830,7 +830,7 @@ _(a preencher pela tarefa)_
 
 - **B** given a private hypothesis with no new clue when extending a plan then no additional observation or real draw is consumed — MEN-03 and MEN-06
 - **B** given repeated disclosures from a single teller when evaluating success then the private frequency remains separated from the rate of success — MEN-04
-- **C** given several competing hypotheses when stress reduces the available search then the observed baseline and opportunity set survive — MEN-03 and MEN-04
+- **C** given several competing hypotheses when stress reduces the available search then the observed baseline and opportunity set survive — coberto em [MEN-03](<../../packages/engine/src/village/outcomes.test.ts>) e [MEN-04](<../../packages/engine/src/village/risk.test.ts>)
 
 ### Verificar à mão
 
@@ -911,6 +911,14 @@ _(a preencher pela tarefa)_
 - **B** given a pending activity when a new emergency preempts it then the coordinator withholds the completion receipt and revises the draft — MEN-02
 - **C** given many years of hobbies when replaying from a verified cutoff then accumulated practice, partial minutes and current tastes match a full replay — VIL-07
 
+## OBSERV-01 — Criar e acompanhar uma vila no navegador
+
+### Automatizar na integração
+
+- **B** given a restored campaign with a private branch when switching scope then no projection from the original leaks into the panel — OBSERV-02
+- **B** given a cancellation during an economic transfer when recovering then the latest atomic balance matches the visible date — VIL-04
+- **C** given a screen reader at high magnification when a long campaign runs then manual navigation keeps the selected heading in view — OBSERV-03
+
 ## VIL-02 — Contatos e compromissos ativos
 
 ### Automatizar na integração
@@ -931,7 +939,6 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given one eligible project when imagining several outcomes then no discarded branch can reserve its time or change its weight — MEN-03
 - **B** given two residents sharing a cap when both adopt a draft then the household authorizes only commitments it can fund — ECO-05
 - **C** given a long series of partial services when replaying many years then compare every interruption, remaining fraction and review against the full diary — VIL-07
 
@@ -950,3 +957,33 @@ _(a preencher pela tarefa)_
 ### Verificar à mão
 
 - Comparar o mesmo perfil em SSD interno identificado e em equipamento portátil. Registrar pressão de memória, cache, alimentação e versão do navegador.
+
+## DIL-01 — Resolver o significado de uma conversa sem palavras
+
+### Automatizar na integração
+
+- **B** given a promise understood by both parties when a receipt is delivered twice then each relationship accrues trust at most once — DIL-02
+- **B** given the same financial terms in two meetings when the loan is renegotiated then only the matched revision changes the obligation — ECO-06
+- **C** given a signed agreement and a silent observer when rendering an account years later then the narration stays within the witness's remembered fields — OBSERV-02
+
+## MEN-03 — Imaginar futuros com conhecimento incompleto
+
+### Automatizar na integração
+
+- **B** given equal expected values with different losses when adding risk tolerance then the two terminal distributions remain distinct — coberto em [MEN-04](<../../packages/engine/src/village/risk.test.ts>)
+- **B** given an interrupted real plan when a new personal receipt discredits the next step then release its commitments before changing the goal — MEN-06
+- **C** given held-out action sequences when deeper planning is available then compare regret, abandoned proposals and time with the short recipe — MEN-06 e VIL-07
+
+## MEN-04 — Ponderar ganho, risco, coragem e estresse
+
+### Automatizar na integração
+
+- **B** given a moral objection and an unavailable act when an emergency increases the stakes then only the eligible comparison can change — MEN-05
+- **B** given a disappointed proposal with a personal receipt when the same plan is retried then experience increases once and the next occasion has a fresh draw address — MEN-06
+- **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — MEN-07
+- **C** given held-out mission outcomes when comparing private forecasts and confidence then report calibration by exposure and context — VIL-07
+
+### Verificar à mão
+
+- Conferir se o leitor identifica o custo de esperar, o risco para um bem
+  e o ganho do dependente sem consultar o diagnóstico de outra pessoa.

@@ -380,6 +380,10 @@ camadas separadas. O contrato completo, a recuperação e a medição estão em
 | Inspetor | camadas de cada personagem, laços, percepção, vontades de agir, sorteios, efeitos, leitura do SOM e pacote enviado ao modelo de texto; seed, forçar caminho e modo "mais provável" |
 | Avaliação | notas por fala e por cena, modo cego, painel de métricas |
 | Sessões | campanhas, fatias, replay, ramificação, exportação da transcrição em Markdown |
+| [Vila](<../engineering/village-observatory.md>) | criação e reabertura local, calendário de idades, pausa e cancelamento por revisão confirmada |
+
+A aba Vila usa um worker próprio e as rotas locais de arquivo da vila. Os comandos
+de campanha deixam a cena atual intacta ([ADR 0073](<adr/0073-village-observatory.md>)).
 
 O motor roda num **Web Worker** para o modo automático não travar a interface. Texto vindo dos
 modelos é exibido como texto (nunca como HTML).
@@ -389,7 +393,7 @@ modelos é exibido como texto (nunca como HTML).
 Decisões da tarefa WEB-01, tomadas pelo orquestrador sob delegação do maintainer:
 
 1. **Rotas por hash, sem biblioteca:** `#/playground` (padrão, também para `#` vazio), `#/scene`,
-   `#/sessions` e `#/evaluation`; um endereço desconhecido mostra "Página não encontrada". O
+   `#/sessions`, `#/evaluation` e `#/village`. Um endereço desconhecido mostra "Página não encontrada". O
    roteador (`apps/web/src/app/routes.ts`) é uma tabela e um `useSyncExternalStore` sobre
    `hashchange`, de modo que o site construído funciona servido de qualquer pasta. A cena abre
    pela ficha (§6.2). Sessões usa o servidor local (§6.3). A tela de avaliação chega na EVAL-01.

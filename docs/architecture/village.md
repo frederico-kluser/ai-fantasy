@@ -313,6 +313,25 @@ quando uma urgência pede revisão imediata. A retomada por viuvez exige
 uma notícia pessoal. Consulte a [agenda](<../engineering/village-goals.md>)
 e o [ADR 0072](<adr/0072-village-goals.md>).
 
+**Consequências imaginadas (MEN-03).** A pessoa pode imaginar até
+três etapas de uma ação conhecida. Cada consulta sobre outra mente e
+cada resposta disputa o orçamento da decisão. Esperar continua possível.
+O valor de um caminho considera tanto a confirmação quanto a recusa.
+Uma notícia pessoal posterior pode desmentir a expectativa anterior.
+A projeção não reserva tempo nem utiliza sorteios reais. Consulte a
+[projeção pessoal](<../engineering/village-outcomes.md>) e o
+[ADR 0075](<adr/0075-village-outcomes.md>).
+
+**Decidir sob risco (MEN-04).** A pessoa pode recorrer às próprias
+tentativas para estimar a chance de uma missão. Os efeitos sobre
+pessoas e bens entram uma vez por alvo e desfecho. O painel mantém
+separados a chance, a confiança, a exposição a perdas, a tolerância e
+o custo de esperar. A impulsividade dispersa a escolha e a paralisia
+pode favorecer a espera. A comparação privada mantém as recusas.
+Só a proposta recebe um sorteio endereçado. Consulte a
+[regra de risco](<../engineering/village-risk.md>) e o
+[ADR 0079](<adr/0079-village-risk.md>).
+
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
 aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e memórias passadas; o
@@ -472,6 +491,15 @@ continuação serializável (comando decidido, ouvintes da emissão, ticks pende
 instante), a projeção de grupos com o limite de elenco visível e o intercalamento de eventos
 externos durante a fala estão em [encontros locais](<../engineering/village-encounters.md>) e no
 [ADR 0046](<adr/0046-village-local-encounters.md>) (LAR-03).
+
+**Sentido da conversa (DIL-01).** O motor vincula uma emissão aos
+termos declarados, à intenção e à omissão registradas, aos recibos de
+escuta e às interpretações pessoais. Um fragmento ou a visão de uma
+assinatura preserva a ocorrência sem revelar as condições. Uma oferta
+de promessa ou um relato de pagamento mantém o saldo inalterado.
+A comprovação financeira exige o lançamento correspondente. Consulte
+[atos estruturados](<../engineering/village-exchanges.md>) e o
+[ADR 0076](<adr/0076-village-exchanges.md>).
 
 **Agenda, presença e atenção.** A agenda individual de jornada, visita, descanso e lazer, o
 índice de presença formado pela ocupação inicial e pelas estadias planejadas, a mudança de local
