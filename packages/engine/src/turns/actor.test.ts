@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { aDrawer, aLabel, anActFact, ids } from "../../test/support/acts.ts";
 import {
   aCharacter,
@@ -151,7 +152,7 @@ describe("invariant 9: the player in MANUAL never gets an act chosen by the engi
       outcome: fc.integer({ min: 0, max: 2 }),
       silentTicks: fc.integer({ min: 0, max: 80 }),
     });
-    fc.assert(
+    return assertProperty(
       fc.property(scenario, ({ characters, player, control, requested, outcome, silentTicks }) => {
         const seat = { id: idOf(player), control };
         const turns = {

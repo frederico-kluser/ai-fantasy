@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { BIPOLAR_MIN, BP_MAX, toBipolarBp, toBp } from "./bp.ts";
 import { mulBp } from "./math.ts";
 
@@ -48,7 +49,7 @@ describe("bp scales (simulation-model §2)", () => {
 
   it("given any bipolar values when applying mulBp and clamp then the result stays within range", () => {
     const bipolar = fc.integer({ min: BIPOLAR_MIN, max: BP_MAX });
-    fc.assert(
+    return assertProperty(
       fc.property(bipolar, bipolar, (a, b) => {
         const product = toBipolarBp(mulBp(a, b));
         expect(product).toBeGreaterThanOrEqual(BIPOLAR_MIN);

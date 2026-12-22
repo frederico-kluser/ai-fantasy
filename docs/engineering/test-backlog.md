@@ -714,7 +714,35 @@ _(a preencher pela tarefa)_
 - **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
 - **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)
 
-### LAR-07 · Primeiro mês autônomo
+## LAR-07 — Demonstrar o primeiro mês de autonomia
+
+### Automatizar se a integração exigir
 
 - **B** given the same household after renegotiation when reopening its ledger then the original due date survives the amendment — ECO-06 and `runMonth` (`scripts/eval/village-first-month.ts`)
 - **C** given several independent foundations when a month elapses then the report separates gift frequencies by foundation and shock block — independent frequency study after VIL-07
+
+## VID-02 — Integrar sono, alimentação, água e higiene
+
+### Automatizar se a integração exigir
+
+- **B** given two residents sharing the last ration when both request it at once then the household admits exactly one use.
+- **B** given a birthday during sleep when the next task starts then its eligibility uses the updated position.
+- **C** given an encounter during a personal interval when the clock returns to the village then only residual seconds reach the household counters.
+
+### Verificar à mão
+
+- Comparar o perfil 1 com uma amostra nova antes de alterar as taxas ou as quantidades de alívio.
+- Integrar a assistência de VID-03 e conferir a origem dos minutos prestados antes de admitir consumo assistido.
+- Conferir em PSI-03 que um alívio pontual não equivale à satisfação sustentada de uma necessidade.
+
+## ECO-01 — Distinguir lotes de bens únicos
+
+### Automatizar na integração
+
+- **B** given several goods in one household when a recipe reserves and releases a lot then only the free units can be consumed — `economyAt` and ECO-02
+- **B** given two generations of heirs when an estate is disputed then the same tool stays under custody until each assignment becomes effective — ECO-07 and ECO-08
+- **C** given a damaged and an expired lot when a market quotes both then price changes preserve the physical quantities and condition — ECO-04
+
+### Verificar à mão
+
+- Conferir a contabilidade por titular em ECO-09 depois de introduzir oficinas com cotistas.
