@@ -32,7 +32,9 @@ alcançar o relógio da atividade sem informar a causa a todos os presentes.
    conhecida pelo avaliador e fica fora da decisão local.
 4. Ao admitir uma atividade, aplicar os limites vigentes. Marcar o primeiro
    instante de interrupção funcional ou por cuidado para a continuação de
-   VID-02. Consumir recursos exige a mesma autorização e a mesma operação
+   VID-02. Limitar a estadia provisória pelo cuidado já conhecido. Manter
+   a data de uma lesão futura privada até que o relógio a alcance.
+   Consumir recursos exige a mesma autorização e a mesma operação
    de estoque do perfil doméstico, mesmo com assistência disponível.
 5. A projeção privada registra a causa do episódio. A leitura de outra pessoa
    exige atenção conjunta no encontro, usa uma lista fechada de campos e

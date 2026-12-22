@@ -76,12 +76,10 @@ function appointment(
 }
 
 // A provisional VID-02 stay is already occupied when a later booking arrives.
-// Preserve an earlier care commitment that had already shortened this activity.
 function agendaDuringActivity(state: VillageNeedsState): VillageVisits {
   const { active, visits } = state;
   if (active === null || active.stay === null) return visits;
-  const until = active.restriction?.reason === "CARE" ? active.restriction.at : active.stay.until;
-  return sortVisits({ ...visits, stays: [...visits.stays, { ...active.stay, until }] });
+  return sortVisits({ ...visits, stays: [...visits.stays, active.stay] });
 }
 
 /** Resolve all known claims before selecting the focal resident's private records. */

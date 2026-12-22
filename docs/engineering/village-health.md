@@ -71,6 +71,12 @@ cada reserva. Um cálculo com informação completa serve apenas de controle.
    vínculos consentidos. Reproduzir por ordem invertida e conferir os hashes.
 8. Recusar referência desconhecida, identidade de fato repetida, duração
    incompatível, versão ou campo externo inválido.
+9. Regressão da revisão de VID-03. Manter os 48 minutos conhecidos na
+   admissão do turno quando a lesão começa no mesmo instante do cuidado ou
+   um minuto antes. Conferir que uma reserva apresentada no segundo 30
+   encontra a mesma ocupação com e sem o episódio futuro.
+10. Se o despertador cair no começo de um compromisso de cuidado, preservar
+    o alarme e a interrupção por cuidado no mesmo lançamento do diário.
 
 ## API e fronteiras
 
@@ -148,6 +154,16 @@ reserva continua no diário. Alarmes, cobranças e urgências de VID-02 são
 preservados no mesmo instante. A espera explícita permite observar a
 passagem de tempo até a recuperação ou o atendimento. A leitura privada
 de uma restrição futura pertence ao agendador do motor.
+
+A admissão mantém três instantes separados. `active.until` conserva o
+fim contratado, usado para decidir o salário. `active.stay.until` limita
+a estadia provisória ao primeiro cuidado aceito e conhecido na admissão,
+respeitando também o alarme. Um pedido que chega durante a atividade usa
+essa ocupação. O alarme simultâneo ao início do atendimento mantém os
+dois motivos no histórico. `active.restriction.at`, quando presente,
+indica a primeira interrupção funcional ou por cuidado. Uma lesão futura pode encerrar a
+atividade antes do compromisso sem revelar a novos pedidos que a pessoa
+ficará livre mais cedo. Após a interrupção vale a estadia efetiva.
 
 ## Evidência e limites
 

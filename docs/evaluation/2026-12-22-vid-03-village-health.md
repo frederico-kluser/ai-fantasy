@@ -19,6 +19,32 @@ regressão falhou com 49 minutos reservados e sem recusa. A projeção passou
 a considerar a estadia em curso. A consulta devolveu `AGENDA_CONFLICT`
 e zero minutos durante o trabalho e depois dele.
 
+## Regressão de reserva conhecida
+
+Na revisão `24b67ed`, um cuidado aceito antes do turno começava no
+segundo 28.920 e terminava em 31.800. Os testes falharam para uma lesão
+em 28.860 e para outra em 28.920. Ao iniciar o turno, a consulta trocou
+os 48 minutos reservados por zero e indicou `AGENDA_CONFLICT`. A estadia
+provisória ignorava a reserva quando a parada privada tinha motivo
+`HEALTH`.
+
+Após separar a duração agendada da interrupção, a reserva manteve os
+48 minutos antes da admissão, durante o turno e no instante da parada.
+O histórico assinalou `HEALTH` nos dois casos. No controle sem reserva
+prévia, um pedido apresentado em 28.830 para atendimento em 28.920
+recebeu a mesma recusa por ocupação com e sem a lesão futura. As duas
+projeções inteiras coincidiram naquele instante. O Mac mini concluiu os
+50 testes em cinco arquivos em 5,92 segundos, incluindo 28 de VID-03,
+com pico residente de 425 MiB.
+
+A primeira correção perdeu a marca de cuidado quando o despertador tocou
+no mesmo instante da reserva. O teste que reproduziu esse caso começou o
+sono em 28.800. O alarme estava marcado para 30.600, cinco minutos antes
+de uma visita. A reserva ocupava esses cinco minutos. Com a correção
+final, o registro de 30.600 guardou tanto o alarme como `CARE`. Os 51
+testes focados passaram em 6,06 segundos, com 29 de VID-03 e pico de
+425 MiB. A fila registrou no mínimo 7.239 MiB recuperáveis nessa execução.
+
 ## Restrições e perspectiva
 
 | Controle | Esperado | Observado |
@@ -52,7 +78,7 @@ tempo do ajudante.
 
 ## Custo e limites
 
-O Vitest concluiu 47 testes em cinco arquivos em 15,65 segundos. Foram
+Na medição inicial o Vitest concluiu 47 testes em cinco arquivos em 15,65 segundos. Foram
 25 casos funcionais, 17 de necessidades, três da API e dois dos cenários.
 O pico residente foi de 520 MiB. O ESLint dos arquivos alterados passou
 sem avisos. O ensaio executável mediu 20 repetições após uma observação

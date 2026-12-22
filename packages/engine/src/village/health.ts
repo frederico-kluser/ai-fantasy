@@ -5,7 +5,7 @@ import { readHealth, type HealthRegistry } from "./health-schema.ts";
 import type { HealthResult, VillageHealth, VillageHealthError } from "./health-types.ts";
 import { needsActivity, type NeedsActivity } from "./needs-schema.ts";
 import { admitActivity } from "./needs-start.ts";
-import type { NeedsRestriction, VillageNeedsState } from "./needs-types.ts";
+import type { ActiveNeedsInterval, NeedsRestriction, VillageNeedsState } from "./needs-types.ts";
 
 export { healthSignalFor, projectVillageHealth } from "./health-read.ts";
 export type { VillageHealthRequest, HealthEpisode } from "./health-schema.ts";
@@ -36,7 +36,7 @@ function refused(health: VillageHealth, action: NeedsActivity): VillageHealthErr
 function episodeStop(
   health: VillageHealth,
   book: HealthRegistry,
-  action: NeedsActivity,
+  action: ActiveNeedsInterval,
 ): NeedsRestriction | null {
   const future = book.episodes.find(
     (row) => row.resident === health.resident && row.from > health.at,
@@ -46,20 +46,28 @@ function episodeStop(
   return { at: future.from, reason: "HEALTH" };
 }
 
-function nextRestriction(
+function careStop(health: VillageHealth, active: ActiveNeedsInterval): NeedsRestriction | null {
+  let until = active.until;
+  for (const row of health.appointments) {
+    if (row.refusal === null && health.at < row.from && row.from < until) until = row.from;
+  }
+  return until < active.until ? { at: until, reason: "CARE" } : null;
+}
+
+// Only commitments known at admission bound the stay seen by later requests.
+// A private episode may stop work sooner, but cannot free time in advance.
+function scheduledInterval(
   health: VillageHealth,
   book: HealthRegistry,
-  action: NeedsActivity,
-): NeedsRestriction | null {
-  if (action.activity === "WAIT") return null;
-  let stop = episodeStop(health, book, action);
-  for (const row of health.appointments) {
-    const end = stop?.at ?? action.until;
-    if (row.refusal === null && health.at < row.from && row.from < end) {
-      stop = { at: row.from, reason: "CARE" };
-    }
-  }
-  return stop;
+  active: ActiveNeedsInterval,
+): ActiveNeedsInterval {
+  if (active.stay === null) return active;
+  const episode = episodeStop(health, book, active);
+  const care = careStop(health, active);
+  if (care === null) return episode === null ? active : { ...active, restriction: episode };
+  const stay = care.at < active.stay.until ? { ...active.stay, until: care.at } : active.stay;
+  const restriction = episode !== null && episode.at <= care.at ? episode : care;
+  return { ...active, stay, restriction };
 }
 
 function overlapsFact(action: NeedsActivity, book: HealthRegistry): boolean {
@@ -94,8 +102,7 @@ export function startVillageHealthActivity(
   if (denial !== null) return err(denial);
   const started = admitActivity(state, action, health.value.limits.assisted);
   if (!started.ok) return started;
-  const active = started.value.active;
-  const restriction = nextRestriction(health.value, book.value, action);
-  if (restriction === null || active === null) return started;
-  return ok({ ...started.value, active: { ...active, restriction } });
+  if (started.value.active === null) return started;
+  const active = scheduledInterval(health.value, book.value, started.value.active);
+  return ok({ ...started.value, active });
 }

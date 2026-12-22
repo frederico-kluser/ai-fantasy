@@ -198,6 +198,48 @@ describe("care time and actual attendance", () => {
     );
   });
 
+  it.each([60, 120])(
+    "given a known care appointment when an injury stops work at second %i then the reservation stays visible",
+    (second) => {
+      const state = needsState();
+      const care = { ...CARE, from: START + 120, received: null };
+      const book = registry([{ ...INJURY, from: START + second }], [care]);
+      const before = value(projectVillageHealth(state, book));
+      const active = value(startVillageHealthActivity(state, book, SHIFT));
+      const stopped = through(active, second);
+      expect(before.care.reserved).toBe(48);
+      expect(value(projectVillageHealth(active, book)).appointments).toEqual(before.appointments);
+      expect(value(projectVillageHealth(stopped, book)).appointments).toEqual(before.appointments);
+      expect(stopped.history).toMatchObject([{ until: START + second, restriction: "HEALTH" }]);
+    },
+  );
+
+  it("given an unseen future injury when a new booking arrives then it sees the same occupied shift", () => {
+    const state = needsState();
+    const later = { ...CARE, bookedAt: START + 30, from: START + 120, received: null };
+    const plain = registry([], [later]);
+    const privateBook = registry([{ ...INJURY, from: START + 60 }], [later]);
+    const normal = value(startVillageHealthActivity(state, plain, SHIFT));
+    const injured = value(startVillageHealthActivity(state, privateBook, SHIFT));
+    const visible = value(projectVillageHealth(through(normal, 30), plain));
+    expect(visible.appointments).toMatchObject([{ refusal: "AGENDA_CONFLICT", reserved: 0 }]);
+    expect(value(projectVillageHealth(through(injured, 30), privateBook))).toEqual(visible);
+  });
+
+  it("given care starting at the alarm when sleep ends then both causes reach the history", () => {
+    const context = needsContext();
+    const visits = planStays(context.foundation, [
+      stayRequest(55, 0, 0, "VISIT", [START + 2100, START + 2500]),
+    ]);
+    const state = value(createVillageNeeds({ ...context, visits }, OPEN));
+    const care = { ...CARE, from: START + 1800, until: START + 2100, received: null };
+    const book = registry([], [care]);
+    const sleep = value(startVillageHealthActivity(state, book, { ...REST, lead: 300 }));
+    expect(through(sleep, 3600).history).toMatchObject([
+      { until: START + 1800, alarm: true, restriction: "CARE" },
+    ]);
+  });
+
   it("given logical transit when the helper is absent then an otherwise free block is refused", () => {
     const state = needsState();
     const arrival = planStays(state.foundation, [
