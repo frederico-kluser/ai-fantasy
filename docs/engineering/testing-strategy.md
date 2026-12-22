@@ -277,3 +277,18 @@ No teste de ordenação da listagem de campanhas, seis sincronizações de arqui
 consecutivas excederam o limite de cinco segundos no volume externo. Os arquivos
 do cenário são preparados diretamente no diretório temporário. Os casos das
 rotas de gravação e da escrita atômica continuam exercitando a persistência.
+
+## 19. Compatibilidade dos testes de propriedades
+
+Para atualizar o fast-check, rode o teste do ponto de entrada do motor, os
+casos que geram impulsos e os testes de propriedades com a seed comum. Verifique
+também a tipagem e o lint do gerador de personagens. A preparação global
+precisa funcionar tanto com a versão do lockfile da base quanto com a candidata.
+
+O motor usa o namespace `import * as fc from "fast-check"` para acessar as
+exportações nomeadas. Os tipos dos valores gerados vêm dos próprios arbitrários.
+O alias tipado `assertProperty` de `test/support/property.ts` preserva o
+retorno de `fc.assert` nas duas versões. Cada teste o devolve ao Vitest. Assim o executor
+observa tanto uma falha síncrona como a rejeição de uma promessa na versão
+que executa as propriedades de forma assíncrona. A atualização da ferramenta
+não muda os sorteios nem os presets do motor.

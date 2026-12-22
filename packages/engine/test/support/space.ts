@@ -3,7 +3,7 @@
  * (simulation-model §3.1) and branded ids. It is an independent oracle: it does
  * not go through `parseGridSpec`, so tests can use any size and any marks.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import type { CharacterId } from "../../src/domain/ids.ts";
 import type { CellType, Grid } from "../../src/space/grid.ts";

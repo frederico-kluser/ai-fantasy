@@ -3,7 +3,7 @@
  * from a few overrides (testing-strategy §4: `aCharacter().withTrait(…)` style,
  * never giant copied objects) and loops that run a rule for many ticks.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import { toBipolarBp, toBp, type BipolarBp, type Bp } from "../../src/domain/bp.ts";
 import type { CharacterId } from "../../src/domain/ids.ts";
@@ -143,23 +143,20 @@ const bpValue = fc.integer({ min: 0, max: 10000 });
 const targetPairs = fc.array(fc.tuple(fc.integer({ min: 0, max: 3 }), bpValue), { maxLength: 4 });
 
 /** A record of the same arbitrary for every id. */
-function sameForEach(ids: readonly string[], value: fc.Arbitrary<unknown>) {
+function sameForEach<T>(ids: readonly string[], value: fc.Arbitrary<T>) {
   return fc.record(Object.fromEntries(ids.map((id) => [id, value])));
 }
 
 /** Random drives: any weights and deficits, up to 4 directed entries per drive toward ids 0..3. */
 export function arbitraryDrives(): fc.Arbitrary<Drives> {
   const undirected = DRIVE_IDS.filter((id) => !isDirected(id));
-  return (
-    fc
-      .record({
-        weights: sameForEach(DRIVE_IDS, bpValue),
-        deficits: sameForEach(undirected, bpValue),
-        directed: sameForEach(DIRECTED_DRIVE_IDS, targetPairs),
-      })
-      // The records have one generated value of the right kind per id.
-      .map((drawn) => someDrives(drawn as DriveOverrides))
-  );
+  return fc
+    .record({
+      weights: sameForEach(DRIVE_IDS, bpValue),
+      deficits: sameForEach(undirected, bpValue),
+      directed: sameForEach(DIRECTED_DRIVE_IDS, targetPairs),
+    })
+    .map((drawn) => someDrives(drawn));
 }
 
 /** Drives before and after raising one deficit of a lower level, and a drive of a higher level. */

@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { aDrawer, aLabel, defaultObjects, forcing } from "../../test/support/acts.ts";
 import {
   aBond,
@@ -264,7 +265,7 @@ describe("bands (dialogue-acts §8.2)", () => {
   });
 
   it("given any p and u when drawing then the weighted draw of the widths and the table agree", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(
         fc.integer({ min: 500, max: 9500 }),
         fc.integer({ min: 0, max: 9999 }),
