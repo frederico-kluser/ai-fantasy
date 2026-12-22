@@ -663,3 +663,11 @@ _(a preencher pela tarefa)_
 - Integrar a leitura de fome e fadiga com VID-02 e medir quais escolhas passam a mudar durante o dia.
 - Comparar reservas com e sem compromisso de um bloco quando o turno for cancelado ou perder acesso depois da concessão.
 - Revisar com LAR-07 a distinção entre saldo disponível, renda por turno e obrigações vencidas.
+
+## PSI-01 — Separar a história da memória dos moradores
+
+### Automatizar depois
+
+- **B** given two simultaneous receipts with conflicting claims when reading then both versions keep their delivery order — `indexVillageEpisodes` (`packages/engine/src/village/episodes.ts`)
+- **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
+- **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)

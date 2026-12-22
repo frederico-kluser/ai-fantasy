@@ -33,6 +33,9 @@
 > técnicos separados e as projeções versionadas estão em
 > [arquivo da vila](<../engineering/village-archive.md>) e no
 > [ADR 0039](<adr/0039-village-archive-and-projections.md>) (ARQ-01).
+> As leituras privadas e o esquecimento a partir de recibos estão em
+> [memória da vila](<../engineering/village-episodes.md>) e no
+> [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01).
 > Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
 > retomada que reaplica só o sufixo estão em
 > [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -517,6 +520,11 @@ o fato de um morador ter percebido algo precisa ter causa em ato, sinal ou entra
 fato conhecido por muitos, ou repetido por um modelo, não se torna automaticamente público; e um
 relato público da história não se torna automaticamente conhecido pelos moradores.
 
+A [memória individual](<../engineering/village-episodes.md>) e o
+[ADR 0051](<adr/0051-village-private-episodes.md>) definem a leitura dos recibos de
+cada morador por instante. Só a projeção pronta entra na decisão. Esquecer um
+detalhe mantém o arquivo e as referências das obrigações no livro de contas.
+
 ### 5.4 Relato
 
 O relato é a saída da leitura de um observador (§6). O Decision 2 responde apenas a perguntas
@@ -981,6 +989,9 @@ regra.
 - [Encontros locais](<../engineering/village-encounters.md>) e
   [ADR 0046](<adr/0046-village-local-encounters.md>) (LAR-03), com o
   [caso reproduzível](<../../eval/village/encounters/README.md>).
+- [Memória individual](<../engineering/village-episodes.md>) e
+  [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01), com a
+  [verificação dos episódios](<../evaluation/2026-12-22-psi-01-village-episodes.md>).
 - [Pontos de restauração e replay incremental](<../engineering/village-checkpoints.md>) e
   [ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02), com o
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).
