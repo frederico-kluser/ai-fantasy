@@ -74,10 +74,11 @@ function mind(thirst: number) {
   return { state, context };
 }
 
-function scenario(thirst: number) {
+/** Reopen day one for a full decision or the isolated MEN-03 apprenticeship. */
+export function goalReviews(thirst: number, training = false) {
   const { state, context } = mind(thirst);
-  const { archive, material, values } = purchaseAtOpening();
-  const frames = [START, END].map((from) => {
+  const { archive, material, values } = purchaseAtOpening(!training);
+  const frames = [START, training ? START + 60 : END].map((from) => {
     const step = must(advanceVillageReflections(state, context, from));
     const { foundation, visits, ledger } = step.body;
     const leisure = must(
@@ -94,7 +95,7 @@ function scenario(thirst: number) {
           boredom: 10000,
           loneliness: 10000,
           lowerDeficit: 0,
-          offers: [{ eventId: 23, place: 4, pursuit: { kind: "WALK" } }],
+          offers: training ? [] : [{ eventId: 23, place: 4, pursuit: { kind: "WALK" } }],
         },
       ),
     );
@@ -104,7 +105,7 @@ function scenario(thirst: number) {
 }
 
 function trace(reopen: boolean) {
-  const original = scenario(1500);
+  const original = goalReviews(1500);
   const archive: unknown = reopen ? JSON.parse(JSON.stringify(original.archive)) : original.archive;
   const request: unknown = reopen ? JSON.parse(JSON.stringify(PLAN)) : PLAN;
   const context = { archive, frames: original.frames };
@@ -123,7 +124,7 @@ export function observeVillageGoals() {
   const run = trace(false);
   const replay = trace(true);
   const urgent = must(
-    villageGoalsAt(scenario(8000), { ...PLAN, reservations: [] }, instantOf(START)),
+    villageGoalsAt(goalReviews(8000), { ...PLAN, reservations: [] }, instantOf(START)),
   );
   return {
     from: START,

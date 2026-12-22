@@ -911,11 +911,34 @@ _(a preencher pela tarefa)_
 - **B** given a pending activity when a new emergency preempts it then the coordinator withholds the completion receipt and revises the draft — MEN-02
 - **C** given many years of hobbies when replaying from a verified cutoff then accumulated practice, partial minutes and current tastes match a full replay — VIL-07
 
+## OBSERV-01 — Criar e acompanhar uma vila no navegador
+
+### Automatizar na integração
+
+- **B** given a restored campaign with a private branch when switching scope then no projection from the original leaks into the panel — OBSERV-02
+- **B** given a cancellation during an economic transfer when recovering then the latest atomic balance matches the visible date — VIL-04
+- **C** given a screen reader at high magnification when a long campaign runs then manual navigation keeps the selected heading in view — OBSERV-03
+
+## VIL-02 — Contatos e compromissos ativos
+
+### Automatizar na integração
+
+- **B** given a busy year when all families fill a square then rebuilding the index contributes a separately reported cost per decision — VIL-03
+- **B** given a saved campaign when restoring after a cancelled debt then the first reminder matches the uninterrupted branch — VIL-04
+- **C** given an inspector on another resident when refreshing the village then a private source cannot change its perspective or the active schedule — OBSERV-02
+
+## ECO-05 — Disputar orçamento entre moradia, consumo e lazer
+
+### Automatizar na integração
+
+- **B** given a successor in another dwelling when a household splits then each benefit and each remaining installment follow the confirmed rights — ECO-07
+- **B** given generated households sharing a supplier when a year closes then delivered servings and payments match the stock and cash of each holder — VIL-03
+- **C** given ten annual reports when two creditor balances are swapped then reconciliation detects both mismatches even if aggregate currency is unchanged — ECO-09
+
 ## MEN-02 — Organizar projetos de vida e objetivos conflitantes
 
 ### Automatizar na integração
 
-- **B** given one eligible project when imagining several outcomes then no discarded branch can reserve its time or change its weight — MEN-03
 - **B** given two residents sharing a cap when both adopt a draft then the household authorizes only commitments it can fund — ECO-05
 - **C** given a long series of partial services when replaying many years then compare every interruption, remaining fraction and review against the full diary — VIL-07
 
@@ -930,3 +953,11 @@ _(a preencher pela tarefa)_
 - **B** given a promise understood by both parties when a receipt is delivered twice then each relationship accrues trust at most once — DIL-02
 - **B** given the same financial terms in two meetings when the loan is renegotiated then only the matched revision changes the obligation — ECO-06
 - **C** given a signed agreement and a silent observer when rendering an account years later then the narration stays within the witness's remembered fields — OBSERV-02
+
+## MEN-03 — Imaginar futuros com conhecimento incompleto
+
+### Automatizar na integração
+
+- **B** given equal expected values with different losses when adding risk tolerance then the two terminal distributions remain distinct — MEN-04
+- **B** given an interrupted real plan when a new personal receipt discredits the next step then release its commitments before changing the goal — MEN-06
+- **C** given held-out action sequences when deeper planning is available then compare regret, abandoned proposals and time with the short recipe — MEN-06 e VIL-07

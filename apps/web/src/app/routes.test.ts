@@ -15,6 +15,7 @@ describe("routes (overview §6)", () => {
     ["#/scene", "scene"],
     ["#/sessions", "sessions"],
     ["#/evaluation", "evaluation"],
+    ["#/village", "village"],
   ] as const)("given %s when reading the route then it is %s", (hash, route) => {
     expect(routeOf(hash)).toBe(route);
   });
@@ -32,6 +33,7 @@ describe("routes (overview §6)", () => {
       ["#/scene", "Cena"],
       ["#/sessions", "Sessões"],
       ["#/evaluation", "Avaliação"],
+      ["#/village", "Vila"],
     ]);
   });
 });

@@ -82,6 +82,9 @@
 > indisponibilidade e os encontros com atenção separada estão em
 > [visitas da vila](<../engineering/village-visits.md>) e no
 > [ADR 0042](<adr/0042-village-visits-and-local-encounters.md>) (LAR-02).
+> A busca por presença, parentesco conhecido, fonte identificada e vencimento
+> está em [contatos da vila](<../engineering/village-contacts.md>) e no
+> [ADR 0074](<adr/0074-village-contacts.md>) (VIL-02).
 > Os direitos de moradia, uso, posse e título, as transições de ocupação e as
 > notícias separadas da data de efeito estão em
 > [direitos de moradia](<../engineering/village-rights.md>) e no
@@ -309,6 +312,15 @@ janela comum de tempo e preserva as alternativas recusadas, inclusive
 quando uma urgência pede revisão imediata. A retomada por viuvez exige
 uma notícia pessoal. Consulte a [agenda](<../engineering/village-goals.md>)
 e o [ADR 0072](<adr/0072-village-goals.md>).
+
+**Consequências imaginadas (MEN-03).** A pessoa pode imaginar até
+três etapas de uma ação conhecida. Cada consulta sobre outra mente e
+cada resposta disputa o orçamento da decisão. Esperar continua possível.
+O valor de um caminho considera tanto a confirmação quanto a recusa.
+Uma notícia pessoal posterior pode desmentir a expectativa anterior.
+A projeção não reserva tempo nem utiliza sorteios reais. Consulte a
+[projeção pessoal](<../engineering/village-outcomes.md>) e o
+[ADR 0075](<adr/0075-village-outcomes.md>).
 
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
