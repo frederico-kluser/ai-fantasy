@@ -10,7 +10,7 @@
     "./openrouter": "./src/openrouter/index.ts"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --maxWorkers=2",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.pure.json",
     "mutation": "stryker run"
   },

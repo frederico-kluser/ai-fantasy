@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -107,6 +107,15 @@ describe("bounded test workers", () => {
   it("given a many-core host when running the root suite then at most two workers are started", () => {
     expect(rootConfig.test?.maxWorkers).toBe(2);
   });
+
+  it.each(["packages/engine", "packages/ai", "apps/server", "apps/web"])(
+    "given a direct test in %s when bypassing the root config then worker count remains bounded",
+    (dir) => {
+      const path = join(repoRoot, dir, "package.json");
+      const manifest: unknown = JSON.parse(readFileSync(path, "utf8"));
+      expect(manifest).toMatchObject({ scripts: { test: "vitest run --maxWorkers=2" } });
+    },
+  );
 
   it("given browser tests when starting Chromium then only one worker runs", () => {
     expect(browserConfig.workers).toBe(1);

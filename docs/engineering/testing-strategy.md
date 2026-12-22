@@ -258,6 +258,7 @@ Ferramentas e versões no [ADR 0020](<../architecture/adr/0020-base-tools-and-li
 Lista de verificação das ferramentas antes de executar a suíte inteira.
 
 - Conferir no Vitest da raiz o limite de dois workers para testes e cobertura.
+- Conferir nos quatro comandos de teste por workspace o limite de dois workers, inclusive fora da raiz.
 - Conferir no Playwright um worker para os casos que abrem o navegador.
 - Conferir um processo de mutação por pacote na máquina de desenvolvimento.
 - Executar o ESLint por partes, com o mesmo conjunto de arquivos e zero avisos.
