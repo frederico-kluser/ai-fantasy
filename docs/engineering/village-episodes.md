@@ -39,7 +39,8 @@ morador. A fonte nomeada só pode ser o destinatário da cópia imediatamente
 anterior, quando a identificação foi percebida e registrada. Sem linha, a
 importância vale zero e a fonte é anônima. Os consumidores não podem alterar
 esses dados na consulta. O estado de aceitação começa em `UNASSESSED`.
-A revisão de crenças pertence a PSI-02.
+A [revisão de crenças](<village-claims.md>) de PSI-02 lê os episódios
+retidos e devolve a decisão em uma projeção própria.
 
 A precisão inicial segue a [regra das cópias](<../architecture/simulation-model.md>).
 Um relato retém 80% da fidelidade da cópia de origem no instante da transmissão.

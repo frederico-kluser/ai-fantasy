@@ -42,6 +42,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0045](<0045-village-chunked-storage.md>) | Gravar histórias da vila em blocos canônicos recuperáveis | Proposto; implementação em [armazenamento da vila](<../../engineering/village-storage.md>) |
 | [0046](<0046-village-local-encounters.md>) | Embutir encontros locais no tempo da vila | Proposto; implementação em [encontros locais](<../../engineering/village-encounters.md>) |
 | [0051](<0051-village-private-episodes.md>) | Separar a história da vila da memória individual | Proposto, com [contrato dos episódios](<../../engineering/village-episodes.md>) |
+| [0052](<0052-village-private-claims.md>) | Revisar crenças da vila por origem reconhecível | Proposto, com [contrato das alegações](<../../engineering/village-claims.md>) |
 
 ## Substituídos (histórico)
 

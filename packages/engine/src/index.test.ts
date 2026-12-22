@@ -330,6 +330,7 @@ describe("engine entry point", () => {
       "holderBalances",
       "humiliates",
       "ignoringDeltas",
+      "indexVillageClaims",
       "indexVillageEpisodes",
       "initialFidelity",
       "inspectVillageLog",
