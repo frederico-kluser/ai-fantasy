@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "resident": 0,
+  "account": 0,
+  "currency": 0,
+  "from": 37800,
+  "until": 41400,
+  "boredom": 10000,
+  "loneliness": 10000,
+  "lowerDeficit": 0,
+  "budget": 10,
+  "trust": 10000,
+  "ticket": 3,
+  "practice": [30, 30, 0, 0]
+}

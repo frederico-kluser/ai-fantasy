@@ -824,6 +824,18 @@ _(a preencher pela tarefa)_
 
 - Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.
 
+## PSI-08 — Reflexão privada e ruminação
+
+### Automatizar na integração
+
+- **B** given a private concern when a competing life project offers a different goal then only an authorized choice can redirect the plan — MEN-02
+- **B** given an overlapping conversation when the resident has reserved a private minute then require a free interval before allocating another action — DIL-01
+- **C** given a fifty-year clock when restoring long histories then measure receipt verification and the share of resident-days censored by the cap — VIL-07
+
+### Verificar à mão
+
+- Comparar por causa os retornos, a perda de tempo livre e a concentração de pedidos adiados após a meia-noite em rotinas realistas. Preservar o controle sintético de dez retornos ao boato.
+
 ## VID-07 — Fechamento e retomada entre gerações
 
 ### Automatizar na integração
@@ -867,3 +879,23 @@ _(a preencher pela tarefa)_
 - **B** given two namesakes when selecting one in the inspector then the selected resident and private view share the same id — OBSERV-01
 - **B** given a newborn on a restored branch when comparing scenarios then the whole family stays in its founding evaluation block — VIL-03
 - **C** given several household sizes when comparing a half century then the peak and person-seconds reconcile across annual checkpoints — VIL-05
+
+## PSI-06 — Transformar necessidades em desejos de moradia e posses
+
+### Automatizar na integração
+
+- **B** given two incompatible wishes charged to one family account when planning then only one allocation may claim the same available cash and time — MEN-02
+- **B** given an expiring credit line when executing a previously affordable purchase then check the credit at the actual contracting instant — ECO-05
+- **C** given a long personal history when restoring daily goals then measure receipt reconstruction and deferred project latency — VIL-07
+
+### Verificar à mão
+
+- Comparar por morador as mudanças de prioridade ao longo da infância e de transições de moradia sem atribuir prestígio a riqueza não percebida.
+
+## PSI-07 — Dar preferências, amizades e custo ao lazer
+
+### Automatizar na integração
+
+- **B** given two proposed tickets on one household account when the family can authorize only one then the adopted draft pays once for its named participant — ECO-05
+- **B** given a pending activity when a new emergency preempts it then the coordinator withholds the completion receipt and revises the draft — MEN-02
+- **C** given many years of hobbies when replaying from a verified cutoff then accumulated practice, partial minutes and current tastes match a full replay — VIL-07

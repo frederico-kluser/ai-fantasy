@@ -65,6 +65,9 @@
 > A recuperação entre atividades e a expressão observável de tensão estão
 > em [emoções na vila](<../engineering/village-emotions.md>) e no
 > [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03).
+> A agenda pessoal de retornos à mesma hipótese está em
+> [reflexão privada](<../engineering/village-reflections.md>) e no
+> [ADR 0064](<adr/0064-village-reflections.md>) (PSI-08).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
@@ -285,6 +288,15 @@ reúne benefícios por destinatário, dimensão, período e causa antes de aplic
 a supressão. O diagnóstico antecede a escolha. Consulte
 [valor pessoal](<../engineering/village-values.md>) e o
 [ADR 0065](<adr/0065-village-values.md>).
+
+**Moradia e posses (PSI-06).** Um aluguel pode cobrir o abrigo e
+deixar a privacidade abaixo da desejada. A mesma residência admite
+prioridades diferentes quando as histórias de identidade e apego
+divergem. Toda comparação com conhecidos exige um sinal pessoal.
+A proposta mantém sua origem e seu custo se faltarem caixa livre
+ou tempo. A satisfação e a desistência exigem recibo posterior.
+Consulte [metas materiais](<../engineering/village-material-goals.md>)
+e o [ADR 0068](<adr/0068-village-material-goals.md>).
 
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
@@ -1120,6 +1132,9 @@ regra.
 - [Emoções e estresse](<../engineering/village-emotions.md>) e
   [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03), com o
   [ensaio de recuperação](<../evaluation/2026-12-22-psi-03-village-emotions.md>).
+- [Reflexão privada](<../engineering/village-reflections.md>) e
+  [ADR 0064](<adr/0064-village-reflections.md>) (PSI-08), com o
+  [ensaio de ruminação](<../evaluation/2026-12-22-psi-08-village-reflections.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e

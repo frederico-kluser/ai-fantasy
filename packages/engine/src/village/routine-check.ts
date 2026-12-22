@@ -14,7 +14,9 @@ import {
 import type { RoutineContext, RoutineDecision, RoutineError } from "./routine-types.ts";
 import { checkVillageVisits } from "./visits-check.ts";
 
-function ownsAccount(ctx: RoutineContext, day: RoutineDay): boolean {
+type DayAccount = Pick<RoutineDay, "resident" | "account" | "currency" | "day">;
+
+function ownsAccount(ctx: RoutineContext, day: DayAccount): boolean {
   if (!residentExists(ctx.foundation, day.resident)) return false;
   const account = ctx.ledger.accounts.find((row) => row.account === day.account);
   const holder = account?.holder;
@@ -25,7 +27,8 @@ function ownsAccount(ctx: RoutineContext, day: RoutineDay): boolean {
   );
 }
 
-function contextError(ctx: RoutineContext, day: RoutineDay): RoutineError | null {
+/** Validate the book, known calendar and spending authority at the selected day's boundary. */
+export function routineContextError(ctx: RoutineContext, day: DayAccount): RoutineError | null {
   if (!checkVillageVisits(ctx.foundation, ctx.visits).ok || !checkVillageLedger(ctx.ledger).ok) {
     return { code: "INVALID_CONTEXT" };
   }
@@ -103,7 +106,7 @@ export function readRoutineDay(
   const parsed = routineDaySchema.safeParse(raw);
   if (!parsed.success) return err({ code: "INVALID_DAY" });
   const day = parsed.data;
-  const failure = contextError(ctx, day);
+  const failure = routineContextError(ctx, day);
   if (failure !== null) return err(failure);
   const offers = day.offers.filter((row) => {
     const kind = row.activity === "REST" ? "SHELTER" : row.activity;

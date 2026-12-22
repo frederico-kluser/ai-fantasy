@@ -430,9 +430,9 @@ Dar a cada pessoa uma versão própria da história e objetivos que possam durar
 | [PSI-03](<docs/planning/prompts/PSI-03.md>) | [Fazer emoções e estresse persistirem pelo tempo certo](#psi-03) | [VID-02](#vid-02), [PSI-01](#psi-01) | ✅ Recuperação emocional por atividade e transporte dos restos conferidos em janelas de 12 e 24 horas em [verificação de PSI-03](<docs/evaluation/2026-12-22-psi-03-village-emotions.md>) no PR #127 |
 | [PSI-04](<docs/planning/prompts/PSI-04.md>) | [Formar traços a partir da infância e da convivência](#psi-04) | [VID-04](#vid-04), [PSI-03](#psi-03) | ✅ Duas infâncias com a mesma predisposição conservaram traços distintos após 20 anos e a reabertura em [verificação de PSI-04](<docs/evaluation/2026-12-22-psi-04-village-traits.md>) no PR #132 |
 | [PSI-05](<docs/planning/prompts/PSI-05.md>) | [Atribuir valor pessoal a pessoas, coisas e ideais](#psi-05) | [PSI-04](#psi-04), [LAR-05](#lar-05) | ✅ O título da casa passou para outro dono com apego intacto e os três controles de partilha fecharam em [verificação de PSI-05](<docs/evaluation/2026-12-22-psi-05-village-values.md>) no PR #135 |
-| [PSI-06](<docs/planning/prompts/PSI-06.md>) | [Transformar necessidades em desejos de moradia e posses](#psi-06) | [PSI-05](#psi-05), [LAR-06](#lar-06) | Disponível |
-| [PSI-07](<docs/planning/prompts/PSI-07.md>) | [Dar preferências, amizades e custo ao lazer](#psi-07) | [PSI-05](#psi-05), [LAR-06](#lar-06) | Disponível |
-| [PSI-08](<docs/planning/prompts/PSI-08.md>) | [Permitir reflexão espontânea e ruminação](#psi-08) | [PSI-02](#psi-02), [PSI-03](#psi-03) | Disponível |
+| [PSI-06](<docs/planning/prompts/PSI-06.md>) | [Transformar necessidades em desejos de moradia e posses](#psi-06) | [PSI-05](#psi-05), [LAR-06](#lar-06) | ✅ A história pessoal inverteu prioridades de moradia e os 18 reservados deixaram só 2 livres para um aluguel de 5 em [verificação de PSI-06](<docs/evaluation/2026-12-22-psi-06-village-material-goals.md>) no PR #141 |
+| [PSI-07](<docs/planning/prompts/PSI-07.md>) | [Dar preferências, amizades e custo ao lazer](#psi-07) | [PSI-05](#psi-05), [LAR-06](#lar-06) | ✅ Uma hora de lazer respeitou o caixa e a agenda de cada participante, com prática e perda de interesse após quatro sessões em [verificação de PSI-07](<docs/evaluation/2026-12-22-psi-07-village-leisure.md>) no PR #140 |
+| [PSI-08](<docs/planning/prompts/PSI-08.md>) | [Permitir reflexão espontânea e ruminação](#psi-08) | [PSI-02](#psi-02), [PSI-03](#psi-03) | ✅ Dez reflexões consumiram 600 segundos com uma só fonte e oito retomadas sem divergência em [verificação de PSI-08](<docs/evaluation/2026-12-22-psi-08-village-reflections.md>) no PR #139 |
 
 ```mermaid
 flowchart LR
@@ -476,7 +476,7 @@ Seguir um raciocínio falível até a decisão, o ato de conversa e suas consequ
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
 | [MEN-01](<docs/planning/prompts/MEN-01.md>) | [Limitar o raciocínio sobre a mente alheia](#men-01) | [PSI-02](#psi-02), [PSI-04](#psi-04) | Disponível |
-| [MEN-02](<docs/planning/prompts/MEN-02.md>) | [Organizar projetos de vida e objetivos conflitantes](#men-02) | [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08) | Aguarda |
+| [MEN-02](<docs/planning/prompts/MEN-02.md>) | [Organizar projetos de vida e objetivos conflitantes](#men-02) | [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08) | Disponível |
 | [MEN-03](<docs/planning/prompts/MEN-03.md>) | [Imaginar futuros com conhecimento incompleto](#men-03) | [MEN-01](#men-01), [MEN-02](#men-02) | Aguarda |
 | [MEN-04](<docs/planning/prompts/MEN-04.md>) | [Ponderar ganho, risco, coragem e estresse](#men-04) | [MEN-03](#men-03) | Aguarda |
 | [MEN-05](<docs/planning/prompts/MEN-05.md>) | [Permitir ruptura excepcional de princípios](#men-05) | [MEN-04](#men-04) | Aguarda |
@@ -539,7 +539,7 @@ Fechar as contas de uma economia em que famílias usam recursos, assumem riscos 
 | [ECO-02](<docs/planning/prompts/ECO-02.md>) | [Converter trabalho e recursos em produção](#eco-02) | [ECO-01](#eco-01), [LAR-06](#lar-06) | ✅ Colheita, moagem e alimento reconciliados com reservas, perdas e trabalho realizado em seis cenários em [verificação de ECO-02](<docs/evaluation/2026-12-22-eco-02-village-production.md>) no PR #130 |
 | [ECO-03](<docs/planning/prompts/ECO-03.md>) | [Contratar pessoas e remunerar trabalho](#eco-03) | [ECO-02](#eco-02), [VID-03](#vid-03) | ✅ Sete folhas reconciliadas, 1.817 segundos de trabalho até o corte e cobrança duplicada recusada no espólio em [verificação de ECO-03](<docs/evaluation/2026-12-22-eco-03-village-payroll.md>) no PR #136 |
 | [ECO-04](<docs/planning/prompts/ECO-04.md>) | [Formar preços em mercados locais](#eco-04) | [ECO-02](#eco-02), [LAR-04](#lar-04) | ✅ As 2.166 permutações repetiram os mesmos pares com preços 9 e 8 e dois mercados sem cotação em [verificação de ECO-04](<docs/evaluation/2026-12-22-eco-04-village-market.md>) no PR #137 |
-| [ECO-05](<docs/planning/prompts/ECO-05.md>) | [Disputar orçamento entre moradia, consumo e lazer](#eco-05) | [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07) | Aguarda |
+| [ECO-05](<docs/planning/prompts/ECO-05.md>) | [Disputar orçamento entre moradia, consumo e lazer](#eco-05) | [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07) | Disponível |
 | [ECO-06](<docs/planning/prompts/ECO-06.md>) | [Ligar promessas financeiras a crédito e inadimplência](#eco-06) | [ECO-04](#eco-04), [DIL-01](#dil-01), [MEN-04](#men-04) | Aguarda |
 | [ECO-07](<docs/planning/prompts/ECO-07.md>) | [Transferir patrimônio preservando vínculos e direitos](#eco-07) | [ECO-06](#eco-06), [ECO-05](#eco-05), [PSI-05](#psi-05) | Aguarda |
 | [ECO-08](<docs/planning/prompts/ECO-08.md>) | [Resolver dívidas e heranças entre gerações](#eco-08) | [ECO-07](#eco-07), [VID-07](#vid-07) | Aguarda |
