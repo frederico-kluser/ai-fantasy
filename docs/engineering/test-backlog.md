@@ -649,3 +649,10 @@ _(a preencher pela tarefa)_
 - Conferir que um ato emitido antes da chegada do terceiro não aparece na projeção nem nas cópias privadas do entrante, enquanto o ouvinte da emissão continua vendo o fato.
 - Conferir que o relógio interno da cena legada continua em ticks de cinco segundos e que o evento externo usa o instante absoluto da vila; o resto corporal guardado não desloca a agenda nem o vencimento.
 - Conferir que nenhum estado de encontro é persistido em arquivo, rota ou campanha nesta etapa e que o adaptador não chama modelo, relógio, rede nem sorteio fora do motor.
+
+## ARQ-04 — Abrir ramos independentes da mesma campanha
+
+- Medir clonagem e cópia integral no mesmo corte longo e nas duas populações do piloto.
+- Ensaiar falta de espaço e interrupção do processo entre a verificação e a renomeação.
+- No navegador, alternar a consulta de dois observadores em ramos com a mesma chave de choque.
+- Em ENT-01, restaurar um ramo a partir de cópia em outro volume e preservar a pasta de origem.
