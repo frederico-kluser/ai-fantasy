@@ -297,7 +297,7 @@ Fazer duas histórias simultâneas caberem na mesma campanha, com pausas e retom
 | [ARQ-01](<docs/planning/prompts/ARQ-01.md>) | [Versionar fatos, evidências e registros privados](#arq-01) | [TEM-04](#tem-04) | ✅ arquivo canônico, cópias privadas e projeções versionadas em [docs/engineering/village-archive.md](<docs/engineering/village-archive.md>) no PR #104 |
 | [ARQ-02](<docs/planning/prompts/ARQ-02.md>) | [Criar pontos de restauração e replay incremental](#arq-02) | [ARQ-01](#arq-01), [TEM-05](#tem-05) | ✅ instantâneos versionados, log por páginas e manifesto confirmado em [docs/engineering/village-checkpoints.md](<docs/engineering/village-checkpoints.md>), exemplo em [eval/village/checkpoints](<eval/village/checkpoints/README.md>) no PR #106 |
 | [ARQ-03](<docs/planning/prompts/ARQ-03.md>) | [Persistir campanhas longas sem um único envio gigante](#arq-03) | [ARQ-02](#arq-02) | ✅ blocos canônicos, índice atômico, revisão esperada e recibos idempotentes em [docs/engineering/village-storage.md](<docs/engineering/village-storage.md>) no PR #110 |
-| [ARQ-04](<docs/planning/prompts/ARQ-04.md>) | [Abrir ramos independentes da mesma campanha](#arq-04) | [ARQ-03](#arq-03) | Em andamento em `feat/arq-04-fork-village-histories-without-shared-writes` |
+| [ARQ-04](<docs/planning/prompts/ARQ-04.md>) | [Abrir ramos independentes da mesma campanha](#arq-04) | [ARQ-03](#arq-03) | ✅ Corte no dia 15 e reabertura em duas ordens com saldos isolados em [verificação de ARQ-04](<docs/evaluation/2026-12-22-arq-04-village-branches.md>) no PR #121 |
 
 ```mermaid
 flowchart LR
@@ -340,7 +340,7 @@ Entregar uma história auditável de trabalho, lazer, dívida e moradia, ainda s
 | [LAR-04](<docs/planning/prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | ✅ livros, reservas e obrigações em [docs/engineering/village-ledgers.md](<docs/engineering/village-ledgers.md>), caso em [eval/village/ledgers](<eval/village/ledgers/README.md>) no PR #109 |
 | [LAR-05](<docs/planning/prompts/LAR-05.md>) | [Separar propriedade, uso, posse e moradia](#lar-05) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ Venda com ocupação preservada, despejo com alternativas e notícias datadas em [verificação de LAR-05](<docs/evaluation/2026-12-22-lar-05-village-rights.md>) no PR #120 |
 | [LAR-06](<docs/planning/prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ tempo, renda, alternativas e fila de uso sem sobreposição em [verificação de LAR-06](<docs/evaluation/2026-12-22-lar-06-village-routines.md>) no PR #119 |
-| [LAR-07](<docs/planning/prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | Aguarda |
+| [LAR-07](<docs/planning/prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | Disponível |
 
 ```mermaid
 flowchart LR
