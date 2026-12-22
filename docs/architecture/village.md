@@ -33,6 +33,9 @@
 > técnicos separados e as projeções versionadas estão em
 > [arquivo da vila](<../engineering/village-archive.md>) e no
 > [ADR 0039](<adr/0039-village-archive-and-projections.md>) (ARQ-01).
+> As leituras privadas e o esquecimento a partir de recibos estão em
+> [memória da vila](<../engineering/village-episodes.md>) e no
+> [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01).
 > Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
 > retomada que reaplica só o sufixo estão em
 > [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -44,6 +47,9 @@
 > Os livros de recursos, moeda, reservas e obrigações financeiras estão em
 > [livros da vila](<../engineering/village-ledgers.md>) e no
 > [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
+> A escolha pessoal entre trabalho, descanso, alimentação e lazer está em
+> [rotinas da vila](<../engineering/village-routines.md>) e no
+> [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
@@ -52,6 +58,10 @@
 > indisponibilidade e os encontros com atenção separada estão em
 > [visitas da vila](<../engineering/village-visits.md>) e no
 > [ADR 0042](<adr/0042-village-visits-and-local-encounters.md>) (LAR-02).
+> Os direitos de moradia, uso, posse e título, as transições de ocupação e as
+> notícias separadas da data de efeito estão em
+> [direitos de moradia](<../engineering/village-rights.md>) e no
+> [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
 > A gravação local em blocos canônicos, o índice atômico e a separação entre
 > arquivo histórico, projeção privada e cache de apresentação estão em
 > [armazenamento da vila](<../engineering/village-storage.md>) e no
@@ -238,6 +248,17 @@ identificador não é reutilizado e o morador não é apagado. Retirar um morado
 contagem de população é proibido (§7.4). O estado de residência e o trânsito são explícitos
 (§7.3).
 
+**Direitos de moradia (LAR-05).** Casa e lugar guardam título exclusivo, uso, posse e ocupação
+como direitos distintos, cada um com titular, escopo, vigência, autorização de transferência e
+causa de encerramento. Transferir o título preserva os direitos ainda válidos; uma ocupação nunca
+é encerrada pela transferência, e uso ou posse só são encerrados por causa contratual. Convite,
+coabitação, mudança com dependentes, saída voluntária e expulsão seguem regras locais explícitas,
+e nenhum morador é removido ao perder a moradia: sua situação e suas alternativas continuam
+observáveis. A data de efeito de uma transição fica separada da data em que um morador soube
+dela. O registro por período e as transições de ocupação estão em
+[direitos de moradia](<../engineering/village-rights.md>) e no
+[ADR 0048](<adr/0048-village-housing-rights.md>).
+
 ### 3.3 Instituição
 
 **Definição.** Instituição é um arranjo persistente de direitos, deveres, cargos e procedimentos
@@ -316,6 +337,9 @@ Os livros de recursos, moeda e obrigações financeiras, com origens e destinos,
 liquidação parcial e chaves de operação, estão em
 [livros da vila](<../engineering/village-ledgers.md>) e no
 [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
+O fechamento individual de tempo e moeda, as alternativas preteridas e a disputa
+por um recurso exclusivo estão em [rotinas da vila](<../engineering/village-routines.md>)
+e no [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
 Os instantâneos versionados, o log por páginas com assinatura canônica, o manifesto confirmado
 e a reaplicação apenas do trecho posterior estão em
 [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -514,6 +538,11 @@ observador pode escrever uma emoção, crença, intenção ou lembrança para ju
 o fato de um morador ter percebido algo precisa ter causa em ato, sinal ou entrada validada. Um
 fato conhecido por muitos, ou repetido por um modelo, não se torna automaticamente público; e um
 relato público da história não se torna automaticamente conhecido pelos moradores.
+
+A [memória individual](<../engineering/village-episodes.md>) e o
+[ADR 0051](<adr/0051-village-private-episodes.md>) definem a leitura dos recibos de
+cada morador por instante. Só a projeção pronta entra na decisão. Esquecer um
+detalhe mantém o arquivo e as referências das obrigações no livro de contas.
 
 ### 5.4 Relato
 
@@ -971,11 +1000,19 @@ regra.
   [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
 - [Livros de recursos, moeda e obrigações da vila](<../engineering/village-ledgers.md>) e
   [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
+- [Rotinas da vila](<../engineering/village-routines.md>) e
+  [ADR 0049](<adr/0049-village-routines.md>) (LAR-06), com o
+  [caso reproduzível](<../../eval/village/routines/README.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e
   [ADR 0046](<adr/0046-village-local-encounters.md>) (LAR-03), com o
   [caso reproduzível](<../../eval/village/encounters/README.md>).
+- [Direitos de moradia da vila](<../engineering/village-rights.md>) e
+  [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
+- [Memória individual](<../engineering/village-episodes.md>) e
+  [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01), com a
+  [verificação dos episódios](<../evaluation/2026-12-22-psi-01-village-episodes.md>).
 - [Pontos de restauração e replay incremental](<../engineering/village-checkpoints.md>) e
   [ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02), com o
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).

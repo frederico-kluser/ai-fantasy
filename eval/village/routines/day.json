@@ -1,0 +1,47 @@
+{
+  "formatVersion": 1,
+  "day": 0,
+  "resident": 0,
+  "account": 0,
+  "currency": 0,
+  "fatigue": 0,
+  "hunger": 0,
+  "leisureCooldown": 3600,
+  "offers": [
+    {
+      "activity": "WORK",
+      "eventId": 20,
+      "place": 3,
+      "from": 28800,
+      "until": 36000,
+      "preference": 10,
+      "payment": { "operationId": 10, "counterparty": 1, "amount": 9 }
+    },
+    {
+      "activity": "REST",
+      "eventId": 21,
+      "place": 0,
+      "from": 28800,
+      "until": 32400,
+      "preference": 5
+    },
+    {
+      "activity": "LEISURE",
+      "eventId": 23,
+      "place": 4,
+      "from": 37800,
+      "until": 41400,
+      "preference": 11,
+      "payment": { "operationId": 11, "counterparty": 1, "amount": 3 }
+    },
+    {
+      "activity": "LEISURE",
+      "eventId": 24,
+      "place": 4,
+      "from": 37800,
+      "until": 41400,
+      "preference": 30,
+      "companion": { "resident": 1, "accepted": true, "meeting": 25 }
+    }
+  ]
+}
