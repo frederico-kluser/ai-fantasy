@@ -4,7 +4,7 @@
  * 3000, noise 1000, exposed to the weather) in clear weather, starting in the
  * morning, on an open 25 × 25 grid with no roof.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import type { ScenePlace, SceneContext } from "../../src/context/scene.ts";
 import type { PresenceView, ThreatInput } from "../../src/context/threat.ts";

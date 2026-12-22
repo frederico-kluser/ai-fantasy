@@ -1,0 +1,8 @@
+{
+  "formatVersion": 1,
+  "costs": [
+    { "place": 0, "amount": 600 },
+    { "place": 1, "amount": 900 },
+    { "place": 2, "amount": 400 }
+  ]
+}

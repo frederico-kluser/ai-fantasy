@@ -105,6 +105,11 @@ precisam estar declarados na agenda:
 - nenhuma estadia do residente pode cair dentro de `[departAt, arriveAt)`
   (`AGENDA_CONFLICT`).
 
+Dois deslocamentos do mesmo residente com duração positiva não podem
+sobrepor seus períodos de trânsito, mesmo com fatos diferentes
+(`AGENDA_CONFLICT`). Assim a [rotina diária](<village-routines.md>) conta
+cada segundo uma única vez.
+
 O lugar de origem pode ser a ocupação inicial da fundação que termina em
 `departAt`; o destino sempre exige uma estadia planejada. `planMove` recebe o
 pedido de mudança e a data de partida; o instante de chegada é derivado e

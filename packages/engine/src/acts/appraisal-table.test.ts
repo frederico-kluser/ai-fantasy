@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { aBond } from "../../test/support/character.ts";
 import { toBp } from "../domain/bp.ts";
 import { ACT_IDS, type ActId } from "../presets/acts.ts";
@@ -380,7 +381,7 @@ describe("appraisal rows (dialogue-acts §7.1)", () => {
   });
 
   it("given any context when selecting the rows of any act then every row valence stays in -3..3", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(fc.constantFrom(...ACT_IDS), arbitraryContext, (act, context) => {
         const valence = combinedValence(appraisalRows(act, context));
 
