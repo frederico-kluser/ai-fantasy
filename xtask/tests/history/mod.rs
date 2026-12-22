@@ -46,6 +46,12 @@ impl History {
                 "user.email=fixture@example.invalid",
                 "-c",
                 "commit.gpgsign=false",
+                // A detached pack writer can recreate files while Drop removes
+                // this scratch repository. Scope both settings to this command.
+                "-c",
+                "maintenance.auto=false",
+                "-c",
+                "gc.auto=0",
             ])
             .args(args)
             .current_dir(&self.dir)
@@ -253,4 +259,18 @@ impl Drop for History {
     fn drop(&mut self) {
         fs::remove_dir_all(&self.dir).unwrap();
     }
+}
+
+#[test]
+fn given_a_short_lived_history_when_git_writes_then_maintenance_cannot_outlive_the_fixture() {
+    let history = History::new();
+    let auto = history.git(&[
+        "config",
+        "--type=bool",
+        "--default=true",
+        "maintenance.auto",
+    ]);
+    let gc = history.git(&["config", "--type=int", "--default=6700", "gc.auto"]);
+    assert_eq!(auto, "false");
+    assert_eq!(gc, "0");
 }
