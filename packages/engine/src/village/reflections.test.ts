@@ -344,6 +344,19 @@ describe("bounded private reflection (PSI-08)", () => {
     expect(end).toStrictEqual(value(advanceVillageReflections(reference, context, from + 60)));
   });
 
+  it("given a finished reflection when another revision never informed its author then the past thought cannot be imported", () => {
+    const context = mind();
+    const chosen = value(createVillageReflections(context, { ...PROFILE, changes: [CHOOSE] }));
+    const { state, body, emotions } = value(advanceVillageReflections(chosen, context, START + 60));
+    const wrong = { body, emotions, claims: reports("OTHER").index };
+    const compatible = { body, emotions, claims: reports("CORRECT").index };
+    expect(advanceVillageReflections(state, compatible, START + 61).ok).toBe(true);
+    expect(advanceVillageReflections(state, wrong, START + 61)).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_REFLECTION" },
+    });
+  });
+
   it.each([
     { ...PROFILE, formatVersion: 2 },
     { ...PROFILE, topics: [TOPIC, TOPIC] },

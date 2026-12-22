@@ -66,6 +66,9 @@ do corpo. Estas hipóteses servem à simulação de personagens.
     da meia-noite e conservar o próximo corte ao coincidir escolha e impulso.
 13. Reler a mesma fonte durante uma lembrança espontânea já iniciada.
     Conservar o próximo limiar sem copiar o impulso anterior para a fila.
+14. Reabrir um minuto já concluído com uma revisão que entregou o boato
+    a outra pessoa e com uma correção posterior da mesma fonte. Recusar
+    a primeira combinação e preservar a leitura histórica na segunda.
 
 ## Contrato de execução da versão 1
 
@@ -143,8 +146,10 @@ em novo relato, expressão pública ou intenção de falar.
 O estado registra o total de segundos gastos, os eventos concluídos e
 o minuto em curso. A reabertura confere esquema, hash canônico, agenda,
 tempo usado, cota compartilhada, ordem e sorteios. O recibo de cada tema
-usa o instante da abertura ou do último término próprio. A continuação
-ativa exige a mesma evidência pessoal do início do minuto. A comparação
+usa o instante da abertura ou do último término próprio. Para cada minuto
+iniciado, inclusive os já concluídos, a revisão precisa preservar a hipótese,
+as fontes e o número de contribuições no início do minuto. Uma correção
+posterior não reescreve esse passado. A comparação
 local detecta divergências. A origem do documento e a coerência entre
 arquivo, corpo, emoções e decisões exigem a revisão do coordenador.
 

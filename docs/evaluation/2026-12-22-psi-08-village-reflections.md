@@ -87,6 +87,19 @@ repetição. O processo do ensaio teve pico de 188 MiB. O relógio externo
 inclui a montagem e as comparações de todas as retomadas. Esses tempos
 ficam fora dos hashes.
 
+## Verificação de revisão após um minuto concluído
+
+Na base de integração `2eece0f`, uma reabertura aceitou a lembrança
+concluída por 0 com uma revisão na qual apenas 2 recebeu o relato.
+O teste registrou uma falha entre 26. A verificação passou a consultar
+a leitura de 0 no instante inicial de cada episódio concluído. A troca
+indevida retornou `INVALID_REFLECTION` e a revisão compatível com uma
+correção posterior preservou a reflexão. Os nove arquivos passaram com
+90 testes, pico de 472 MiB e mínimo recuperável de 7.096 MiB no Mac mini.
+A repetição dos oito cortes preservou o hash `ea5387104788ff96`.
+As vinte repetições adicionais deram média de 29,49 ms e p95 de 40,28 ms,
+com pico de 173 MiB e 6.858 MiB recuperáveis.
+
 ## Limites e reversão
 
 O tempo da máquina depende de carga e ambiente. As repetições do mesmo

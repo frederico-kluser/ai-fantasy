@@ -9,7 +9,10 @@ function activeFits(clock: Clock, context: VillageReflectionContext) {
   if (!episode) return true;
   const { body } = context;
   if (!body.active || body.active.from > episode.from) return false;
-  if (windowAt(body, episode.until) !== clock.at) return false;
+  return windowAt(body, episode.until) === clock.at;
+}
+
+function matchesAccount(episode: Episode, context: VillageReflectionContext) {
   const own = evidence(context, episode.proposition, episode.from);
   return (
     own !== null &&
@@ -38,16 +41,24 @@ function replay(clock: Clock, track: Track, at: number) {
   return true;
 }
 
-function history(clock: Clock, topics: ReadonlyMap<number, Track>) {
+function matchesDraw(clock: Clock, episode: Episode, at: number) {
+  const expected = threshold({ ...clock, at }, episode.proposition);
+  return expected !== null && hashState(expected.receipt) === hashState(episode.receipt);
+}
+
+function history(
+  clock: Clock,
+  topics: ReadonlyMap<number, Track>,
+  context: VillageReflectionContext,
+) {
   const last = new Map<number, number>();
   const episodes = clock.active ? [...clock.events, clock.active] : clock.events;
   for (const [index, episode] of episodes.entries()) {
-    if (!validEvent(clock, episode, index)) return false;
+    if (!validEvent(clock, episode, index) || !matchesAccount(episode, context)) return false;
     const id = episode.proposition;
     if (topics.get(id)?.motive !== episode.motive) return false;
     const at = last.get(id) ?? clock.openedAt;
-    const expected = threshold({ ...clock, at }, id);
-    if (!expected || hashState(expected.receipt) !== hashState(episode.receipt)) return false;
+    if (!matchesDraw(clock, episode, at)) return false;
     if (episode !== clock.active) last.set(id, episode.until);
   }
   return clock.tracks.every((track) =>
@@ -76,5 +87,5 @@ export function consistent(clock: Clock, context: VillageReflectionContext) {
   const partial = clock.active ? clock.at - clock.active.from : 0;
   if (clock.spent !== clock.events.length * MINUTE + partial) return false;
   const topics = new Map(clock.tracks.map((track) => [track.proposition, track]));
-  return canonical(clock, topics) && history(clock, topics) && activeFits(clock, context);
+  return canonical(clock, topics) && history(clock, topics, context) && activeFits(clock, context);
 }
