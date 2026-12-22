@@ -831,3 +831,23 @@ _(a preencher pela tarefa)_
 - **B** given a pregnant traveller when a child is born in transit then the regional book preserves both identities — migração regional.
 - **B** given several inherited care obligations when the estate is split then each pending responsibility retains its history — ECO-08.
 - **C** given an autonomous population when a generation replaces its founders then annual exposures match every residence and interruption — VIL-07.
+
+## ECO-03 — Contratar pessoas e remunerar trabalho
+
+### Automatizar na integração
+
+- **B** given an outstanding wage when the worker dies then the estate reconciles that work exactly once — VID-06 and ECO-07
+- **B** given arrears from a previous payday when cash arrives then collections preserve the original service and payment ids — ECO-05 and ECO-09
+- **C** given several linked units when profits are distributed then wages and household transfers are counted separately — ECO-09
+
+### Verificar à mão
+
+- Confirmar os saldos por conta e recurso na reconciliação anual com remuneração atrasada.
+
+## PSI-05 — Atribuir valor pessoal a pessoas, coisas e ideais
+
+### Automatizar na integração
+
+- **B** given a shared rented home when purchase becomes affordable then shelter stays credited once and privacy can change — PSI-06 e ECO-05
+- **B** given a joint walk when the partner declines then the social benefit is unavailable and the time cost is recomputed — PSI-07
+- **C** given two promises linked to one option when a plan breaks both then each independent obligation has its own receipt — MEN-02 e DIL-01

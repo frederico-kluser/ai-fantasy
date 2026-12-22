@@ -59,6 +59,10 @@ export const productionSchema = z.strictObject({
   orders: z.array(request),
 });
 
+/** Physical document shared by an opportunity schedule and by confirmed employment. */
+export const workshopSchema = productionSchema.omit({ routines: true });
+export type WorkshopPlan = z.output<typeof workshopSchema>;
+
 /** External request before identifier branding. */
 export type ProductionRequest = z.input<typeof productionSchema>;
 export type Plan = z.output<typeof productionSchema>;
