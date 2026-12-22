@@ -1069,6 +1069,13 @@ relato do destinatário. A história do mundo permanece intacta.
 
 ## 13. Personalidade que muda
 
+A vila conserva a [formação de traços](<../engineering/village-traits.md>)
+e o [repertório aprendido](<../engineering/village-skills.md>) em
+registros separados. A sensibilidade estável ao ritmo modula a duração
+da memória de uma técnica. Parentesco e personalidade não fornecem
+os gestos necessários para executá-la. O registro das conversas
+existentes mantém as regras desta seção.
+
 1. Cada ato escolhido emite **sinais de traço** (tabela em
    [atos de conversa](<dialogue-acts.md>), seção 10): forte = ±10000; leve = ±5000.
 2. A **tendência** de cada traço sinalizado no ato segue o sinal, com mais peso para o imediato:

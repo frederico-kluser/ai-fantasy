@@ -349,6 +349,14 @@ pagos. O motivo do último abandono pertence ao titular. Consulte
 [planos do morador](<../engineering/village-plans.md>) e o
 [ADR 0081](<adr/0081-village-plans.md>).
 
+**Transmissão por contato (MEN-07).** Aprender um processo requer
+uma fonte acessível e prática documentada. A atenção durante o encontro
+delimita as etapas visíveis. O exercício ocupa tempo e gasta insumo,
+mesmo quando o aprendiz repete um erro. O repertório disponível no
+corte da decisão reflete uso, esquecimento e saída do praticante.
+Consulte o [perfil de aprendizagem](<../engineering/village-skills.md>)
+e o [ADR 0085](<adr/0085-village-skills.md>).
+
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
 aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e memórias passadas; o
@@ -526,6 +534,16 @@ de promessa ou um relato de pagamento mantém o saldo inalterado.
 A comprovação financeira exige o lançamento correspondente. Consulte
 [atos estruturados](<../engineering/village-exchanges.md>) e o
 [ADR 0076](<adr/0076-village-exchanges.md>).
+
+**Consequências da conversa (DIL-02).** A dupla conserva um histórico
+por sentido. A retratação só muda a versão de quem a recebeu. Uma
+testemunha identificada pode reacender o conflito. O ofendido controla
+o contato e o perdão. Uma promessa diretamente ouvida e aceita só
+recupera confiança mediante prova pessoal de cumprimento posterior.
+A mesma quitação tem um único efeito. O coordenador confere a permissão
+dos dois lados antes de autorizar contato direto. Consulte
+[relações dirigidas](<../engineering/village-relationships.md>) e o
+[ADR 0084](<adr/0084-village-relationships.md>).
 
 **Agenda, presença e atenção.** A agenda individual de jornada, visita, descanso e lazer, o
 índice de presença formado pela ocupação inicial e pelas estadias planejadas, a mudança de local

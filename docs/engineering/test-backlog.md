@@ -973,7 +973,7 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given a promise understood by both parties when a receipt is delivered twice then each relationship accrues trust at most once — DIL-02
+- **B** given a promise understood by both parties when a receipt is delivered twice then each relationship accrues trust at most once — coberto em [DIL-02](<../../packages/engine/src/village/relationships.test.ts>)
 - **B** given the same financial terms in two meetings when the loan is renegotiated then only the matched revision changes the obligation — ECO-06
 - **C** given a signed agreement and a silent observer when rendering an account years later then the narration stays within the witness's remembered fields — OBSERV-02
 
@@ -991,7 +991,7 @@ _(a preencher pela tarefa)_
 
 - **B** given a moral objection and an unavailable act when an emergency increases the stakes then only the eligible comparison can change — coberto em [MEN-05](<../../packages/engine/src/village/principles.test.ts>)
 - **B** given a disappointed proposal with a personal receipt when the same plan is retried then experience increases once and the next occasion has a fresh draw address — coberto em [MEN-06](<../../packages/engine/src/village/plans.test.ts>)
-- **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — MEN-07
+- **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — [técnicas separadas em MEN-07](<../../packages/engine/src/village/skills.test.ts>) e ligação com as previsões de produção em TEC-01
 - **C** given held-out mission outcomes when comparing private forecasts and confidence then report calibration by exposure and context — VIL-07
 
 ### Verificar à mão
@@ -1016,7 +1016,7 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given partially observed tuition when the apprentice recognizes only one prerequisite then no other step is learned privately — MEN-07
+- **B** given partially observed tuition when the apprentice recognizes only one prerequisite then no other step is learned privately — coberto em [MEN-07](<../../packages/engine/src/village/skills.test.ts>)
 - **C** given competing learned routes when a tool changes lawful owner then the current rights decide admission without revealing the alternative route — ECO-07
 - **C** given held-out testimony and personal trials when comparing planning depth then report opportunity loss, interruptions and elapsed cost by exposure — VIL-07
 
@@ -1029,11 +1029,37 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given a rejected repair when meeting again after a long absence then the listener controls renewed contact independently of the author's remorse — DIL-02
-- **B** given an accepted proposal of compensation when a later payment settles the debt then neither trust nor forgiveness is automatic and settlement has one effect — DIL-02 e ECO-06
+- **B** given a rejected repair when meeting again after a long absence then the listener controls renewed contact independently of the author's remorse — coberto em [DIL-02](<../../packages/engine/src/village/relationships.test.ts>)
+- **B** given an accepted proposal of compensation when a later payment settles the debt then neither trust nor forgiveness is automatic and settlement has one effect — compensação pessoal coberta em [DIL-02](<../../packages/engine/src/village/relationships.test.ts>), crédito em ECO-06
 - **C** given independent held-out promises across cohorts when varying the durable conviction change then compare future violation rates at equivalent opportunities — VIL-07
 
 ### Verificar à mão
 
 - Comparar um pedido de reparação recusado e uma resposta ainda
   desconhecida sem consultar o histórico privado do interlocutor.
+
+## DIL-02 — Sustentar confiança, conflito e reparação no tempo
+
+### Automatizar na integração
+
+- **B** given otherwise identical histories when a late reminder lacks personal support then a present choice and its alternatives remain unchanged — DIL-03
+- **B** given a renegotiated loan and a personal promise when only one bears the repayment reference then only that obligation can close — ECO-06
+- **C** given different contact histories across cohorts when a custom favors reconciliation then the injured party still controls consent — CUL-01
+
+### Verificar à mão
+
+- Comparar recusa, perdão e quitação após um reencontro sem consultar o
+  diagnóstico privado do autor ou a versão de outra testemunha.
+
+## MEN-07 — Transmitir estratégias e conhecimentos entre gerações
+
+### Automatizar na integração
+
+- **B** given a visible customary gesture when the learner complies under pressure then no private endorsement follows from technical mastery — CUL-01
+- **B** given a successful sample when a household sells its next production then book the new output and charge the recipe once — TEC-01
+- **C** given a remnant workshop record after migration when one resident regains access then measure recovery by exposure and practice — VIL-04
+
+### Verificar à mão
+
+- Conferir se um leitor consegue distinguir o que a pessoa viu,
+  o que entendeu e o que repetiu, sem ler a avaliação privada do mestre.
