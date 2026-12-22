@@ -110,3 +110,33 @@ aviso sobre arquivos minificados acima de 500 kB.
 O primeiro digest aplica `sha256sum` à lista de saídas de `sha256sum` por arquivo,
 com caminhos relativos à raiz ordenados por `LC_ALL=C`. Inclui `apps/web/src/App.tsx`,
 `apps/web/src/app/routes.ts` e a pasta `apps/web/src/village` sem testes.
+
+## Fim do calendário e concorrência entre abas
+
+O controle independente usou um servidor com dados temporários, sem chave e com o modo
+de IA simulado. No Chromium completo 161, em 360 × 740, criar 300 moradores com semente
+30.412 e abrir a mesma campanha em outra aba. Na primeira, pausar o painel e avançar até
+01/01/0051. Conferir que a data do painel continua em 01/01/0001, atualizar o painel e
+somar os grupos. Na segunda, ainda na revisão 1, pedir 03/01/0001. A escrita deve falhar
+por conflito, mantendo a última data que a própria aba confirmou. Trocar de vila e reabrir
+a última campanha deve trazer exatamente o estado da primeira aba.
+
+Nas duas execuções o bloco foi `5209be6db685337a`. A revisão 1 apresentou
+56 crianças, 19 adolescentes, 225 adultos e nenhum idoso, com hash `b7cbbd45fc60aa8b`.
+Após 203 lotes, a revisão 204 apresentou 60 adultos e 240 idosos. A segunda aba
+recebeu o conflito e recuperou a revisão 204 com o mesmo hash `20a6aff7f624dd3e`.
+O painel ficou na primeira data até a solicitação de atualização. A contagem se
+refere apenas aos fundadores de `FOUNDING_LIFE`. A confirmação de uma campanha com
+movimentação, nascimentos e mortes pertence a VIL-05.
+
+A primeira execução encontrou uma instrução para informar uma data posterior ao fim.
+O teste de regressão confirmou a presença indevida da ajuda sem o campo. Após a correção,
+a página sinalizou o fim dos 50 anos sem solicitar outro destino. Passaram 63 testes
+em seis arquivos, tipos, ESLint, Prettier e o build. O controle completo da revisão
+corrigida terminou em 21,6 s, com pico de 1.327 MiB e mínimo de 5.999 MiB recuperáveis.
+O intervalo inclui navegador, servidor e verificação, sem pretensão de medir o motor.
+
+| Artefato complementar | SHA-256 |
+| --- | --- |
+| Aplicação após a correção, com a mesma seleção acima | `0738607288d57342dc098d87864f5e8412826b8280e99aad69fc17b8306d731a` |
+| Controle externo de duas abas e fim do calendário | `fd70678c36a9f0aaac113b0f00709cfd5e8694963540a9c4f66a7b4b6cc186f5` |

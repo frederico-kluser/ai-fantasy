@@ -1,3 +1,4 @@
+import { HORIZON_SECONDS } from "@ai-fantasy/engine";
 import { useEffect, useRef, useState, type SubmitEvent, type JSX } from "react";
 
 import { Feedback } from "./Feedback.tsx";
@@ -120,15 +121,17 @@ function Calendar({ controls, view }: Props) {
       tabIndex={-1}
     >
       <Progress view={view} />
-      {view.at === 1576800000 ? (
+      {view.at === HORIZON_SECONDS ? (
         <p>Fim dos 50 anos do calendário.</p>
       ) : (
-        <TargetDate controls={controls} view={view} />
+        <>
+          <TargetDate controls={controls} view={view} />
+          <small id="date-help">
+            Informe uma data posterior em dia/mês/ano, até 01/01/0051. Pausar ou cancelar conclui
+            apenas o lote atual, de até 90 dias.
+          </small>
+        </>
       )}
-      <small id="date-help">
-        Informe uma data posterior em dia/mês/ano, até 01/01/0051. Pausar ou cancelar conclui apenas
-        o lote atual, de até 90 dias.
-      </small>
       <Feedback controls={controls} />
       {canCheck ? (
         <button

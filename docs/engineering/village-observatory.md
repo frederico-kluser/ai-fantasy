@@ -22,6 +22,8 @@ servidor local e dispensam uma chave de inferência.
 7. Na revisão de usabilidade, confirmar foco no calendário ao abrir uma campanha
    em tela estreita. Ao atingir o alvo, sugerir a primeira data do próximo ano,
    conservando a data alcançada no histórico. Manter o foco durante os lotes.
+   Na revisão final de 50 anos, retirar a instrução de informar uma data posterior
+   junto com o campo de destino e manter a identificação do fim do calendário.
 8. Rejeitar uma resposta do worker cuja data escrita exceda o instante confirmado.
    Recusar também a reabertura quando ainda existir o último bloco, mas faltar um
    manifesto na cadeia de revisões do servidor.

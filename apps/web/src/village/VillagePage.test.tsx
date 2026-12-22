@@ -1,6 +1,7 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { HORIZON_SECONDS } from "@ai-fantasy/engine";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { it, expect, vi, afterEach } from "vitest";
-import { archive, inProcessVillage } from "../../test/village.ts";
+import { archive, connections, inProcessVillage } from "../../test/village.ts";
 import * as client from "./client.ts";
 import { VillagePage } from "./VillagePage.tsx";
 
@@ -109,4 +110,26 @@ it("given a completed target when showing the next action then the proposed date
     expect(date()).toBe("01/01/0002");
   });
   expect(screen.getByDisplayValue("01/01/0003")).toBe(screen.getByLabelText("Data de destino"));
+});
+
+it("given the end of fifty years when reopening then the calendar stops requesting another date", async () => {
+  const worker = await connections();
+  vi.spyOn(client, "browserPort").mockReturnValue(worker.port);
+  render(<VillagePage />);
+  change("Código da campanha", "133");
+  click("Abrir por código");
+  const view = {
+    ...worker.client.state().view,
+    revision: 204,
+    at: HORIZON_SECONDS,
+    target: HORIZON_SECONDS,
+    date: "01/01/0051",
+    targetDate: "01/01/0051",
+  };
+  act(() => {
+    worker.deliver({ v: 1, ok: true, id: 1, view });
+  });
+  expect(screen.getByText("Fim dos 50 anos do calendário.")).toBeTruthy();
+  expect(screen.queryByLabelText("Data de destino")).toBeNull();
+  expect(screen.queryByText(/Informe uma data posterior/)).toBeNull();
 });
