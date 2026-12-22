@@ -60,6 +60,9 @@
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
 > [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>) (VID-01).
+> A filiação conhecida, os vínculos de criação e a variação individual
+> estão em [família na vila](<../engineering/village-family.md>) e no
+> [ADR 0050](<adr/0050-village-family.md>) (VID-04).
 > A agenda individual, o índice de presença, a mudança de local com tempo de
 > indisponibilidade e os encontros com atenção separada estão em
 > [visitas da vila](<../engineering/village-visits.md>) e no
@@ -244,6 +247,16 @@ individual retroativa e não muda o estado causal. Capacidade funcional e cuidad
 separados de parâmetros clínicos, diagnóstico e simulação de órgãos. Os detalhes estão em
 [estágios de vida](<../engineering/village-life-stages.md>) e no
 [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>).
+
+**Ascendência e criação (VID-04).** Cada morador pode ter genitores conhecidos,
+responsáveis legais, adotantes, cuidadores e pessoas com quem vive. Cada papel
+social começa e termina por fato próprio. Mudar de responsável preserva a
+ascendência e os vínculos anteriores. O motor confere idades e ciclos e combina
+duas sensibilidades iniciais com sorteios individuais reproduzíveis. Crenças,
+competências, moralidade e resultados sociais ficam fora dessa conta. A consulta
+ao grafo respeita o tempo observado e o acesso de um NPC à informação continua
+dependendo de evidência própria. Consulte [família na vila](<../engineering/village-family.md>)
+e o [ADR 0050](<adr/0050-village-family.md>).
 
 **Decisão e limite epistêmico.** O morador decide com o que sabe: sua cópia dos fatos, seus
 sinais percebidos, seus laços e suas necessidades. Ele não lê o estado público inteiro, não lê a
@@ -1051,6 +1064,9 @@ regra.
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).
 - [Estágios de vida](<../engineering/village-life-stages.md>) e
   [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>) (VID-01).
+- [Filiação e família de criação](<../engineering/village-family.md>) e
+  [ADR 0050](<adr/0050-village-family.md>) (VID-04), com a
+  [verificação de parentesco](<../evaluation/2026-12-22-vid-04-village-family.md>).
 - [Armazenamento local em blocos](<../engineering/village-storage.md>) e
   [ADR 0045](<adr/0045-village-chunked-storage.md>) (ARQ-03), com a
   [verificação do armazenamento](<../evaluation/2026-12-19-arq-03-village-storage.md>).
