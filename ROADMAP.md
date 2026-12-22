@@ -425,8 +425,8 @@ Dar a cada pessoa uma versão própria da história e objetivos que possam durar
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [PSI-01](<docs/planning/prompts/PSI-01.md>) | [Separar a história da memória dos moradores](#psi-01) | [LAR-03](#lar-03), [ARQ-02](#arq-02) | Em andamento em `feat/psi-01-separate-public-history-from-personal-memory` |
-| [PSI-02](<docs/planning/prompts/PSI-02.md>) | [Revisar crenças, rumores e correções](#psi-02) | [PSI-01](#psi-01) | Aguarda |
+| [PSI-01](<docs/planning/prompts/PSI-01.md>) | [Separar a história da memória dos moradores](#psi-01) | [LAR-03](#lar-03), [ARQ-02](#arq-02) | ✅ episódios privados, esquecimento e dívida preservada em [verificação de PSI-01](<docs/evaluation/2026-12-22-psi-01-village-episodes.md>) no PR #117 |
+| [PSI-02](<docs/planning/prompts/PSI-02.md>) | [Revisar crenças, rumores e correções](#psi-02) | [PSI-01](#psi-01) | Disponível |
 | [PSI-03](<docs/planning/prompts/PSI-03.md>) | [Fazer emoções e estresse persistirem pelo tempo certo](#psi-03) | [VID-02](#vid-02), [PSI-01](#psi-01) | Aguarda |
 | [PSI-04](<docs/planning/prompts/PSI-04.md>) | [Formar traços a partir da infância e da convivência](#psi-04) | [VID-04](#vid-04), [PSI-03](#psi-03) | Aguarda |
 | [PSI-05](<docs/planning/prompts/PSI-05.md>) | [Atribuir valor pessoal a pessoas, coisas e ideais](#psi-05) | [PSI-04](#psi-04), [LAR-05](#lar-05) | Aguarda |
