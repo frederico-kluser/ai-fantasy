@@ -235,3 +235,4 @@ export {
   type EncounterInterruptionRecord,
   type EncounterSilenceRecord,
 } from "./encounter-archive.ts";
+export * from "./routines.ts";

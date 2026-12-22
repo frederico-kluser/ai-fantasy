@@ -1,0 +1,11 @@
+{
+  "formatVersion": 1,
+  "drawKey": { "low": 1, "high": 2 },
+  "blockSeconds": 14400,
+  "restA": 8,
+  "restB": 10,
+  "shiftA": 15,
+  "bed": 7,
+  "workshop": 8,
+  "contests": 100
+}

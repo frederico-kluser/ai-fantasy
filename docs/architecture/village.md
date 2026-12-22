@@ -47,6 +47,9 @@
 > Os livros de recursos, moeda, reservas e obrigações financeiras estão em
 > [livros da vila](<../engineering/village-ledgers.md>) e no
 > [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
+> A escolha pessoal entre trabalho, descanso, alimentação e lazer está em
+> [rotinas da vila](<../engineering/village-routines.md>) e no
+> [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
@@ -319,6 +322,9 @@ Os livros de recursos, moeda e obrigações financeiras, com origens e destinos,
 liquidação parcial e chaves de operação, estão em
 [livros da vila](<../engineering/village-ledgers.md>) e no
 [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
+O fechamento individual de tempo e moeda, as alternativas preteridas e a disputa
+por um recurso exclusivo estão em [rotinas da vila](<../engineering/village-routines.md>)
+e no [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
 Os instantâneos versionados, o log por páginas com assinatura canônica, o manifesto confirmado
 e a reaplicação apenas do trecho posterior estão em
 [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -975,6 +981,9 @@ regra.
   [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
 - [Livros de recursos, moeda e obrigações da vila](<../engineering/village-ledgers.md>) e
   [ADR 0043](<adr/0043-village-ledgers.md>) (LAR-04).
+- [Rotinas da vila](<../engineering/village-routines.md>) e
+  [ADR 0049](<adr/0049-village-routines.md>) (LAR-06), com o
+  [caso reproduzível](<../../eval/village/routines/README.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e

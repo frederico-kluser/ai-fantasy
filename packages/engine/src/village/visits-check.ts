@@ -302,7 +302,18 @@ function moveEndpointFailure(
 }
 
 function movesFailure(foundation: VillageFoundation, visits: VillageVisits): VisitsError | null {
+  let previous: MoveEvent | undefined;
   for (const move of visits.moves) {
+    if (previous?.resident === move.resident && move.departAt < previous.arriveAt) {
+      return visitsFailure("AGENDA_CONFLICT", {
+        resident: move.resident,
+        eventId: move.eventId,
+        conflictingEvent: previous.eventId,
+        departAt: move.departAt,
+        arriveAt: move.arriveAt,
+      });
+    }
+    previous = move;
     const target = moveTargetFailure(foundation, move);
     if (target !== null) return target;
     const transit = transitStayFailure(visits, move);
