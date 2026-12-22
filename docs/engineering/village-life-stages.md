@@ -242,6 +242,12 @@ validação do documento completo da campanha continuam em ARQ-02 e ARQ-03.
 
 ## 9. Saúde funcional separada da clínica e dos órgãos
 
+Em [VID-05](<village-births.md>), o ingresso após o início da campanha
+preserva a data de abertura de toda a coorte. Para o novo morador, a
+verificação da linha do tempo inicia no instante de nascimento. O primeiro
+passo é `INFANT`. O relógio corrente precisa alcançar o ingresso antes que
+a pessoa possa constar do estado.
+
 A posição guarda capacidade funcional (`selfCare`, `mobility`, `work`,
 `cognition`) e dependência de cuidados (`NONE`, `PARTIAL`, `FULL`). Não há
 pressão, temperatura, diagnóstico, sintoma, medicamento, órgão, exame nem
