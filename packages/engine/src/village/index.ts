@@ -258,3 +258,4 @@ export * from "./economy.ts";
 export * from "./mortality.ts";
 export * from "./production.ts";
 export * from "./values.ts";
+export * from "./leisure.ts";
