@@ -40,6 +40,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0043](<0043-village-ledgers.md>) | Escriturar recursos e obrigações financeiras da vila | Proposto; implementação em [livros da vila](<../../engineering/village-ledgers.md>) |
 | [0044](<0044-village-life-stages-and-functional-capacity.md>) | Representar estágios de vida, capacidade funcional e datas aproximadas | Proposto; implementação em [estágios de vida](<../../engineering/village-life-stages.md>) |
 | [0045](<0045-village-chunked-storage.md>) | Gravar histórias da vila em blocos canônicos recuperáveis | Proposto; implementação em [armazenamento da vila](<../../engineering/village-storage.md>) |
+| [0046](<0046-village-local-encounters.md>) | Embutir encontros locais no tempo da vila | Proposto; implementação em [encontros locais](<../../engineering/village-encounters.md>) |
 | [0048](<0048-village-housing-rights.md>) | Separar título, uso, posse e ocupação na vila | Proposto; implementação em [direitos de moradia](<../../engineering/village-rights.md>) |
 
 ## Substituídos (histórico)
@@ -60,7 +61,7 @@ removidas em 2026-11-09. Continuam no histórico do git.
 
 ## Como escrever um ADR
 
-1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre 0050).
+1. Copie `template.md` para `NNNN-titulo-em-kebab-case.md` (próximo número livre 0047).
 2. Preencha contexto, decisão, consequências (positivas e negativas), alternativas e critérios
    de verificação.
 3. Abra um PR `docs(adr): ...`; a discussão acontece no PR.

@@ -179,26 +179,37 @@ function runTick(drawer: Drawer, state: SceneState, tick: number, plan: TickPlan
 }
 
 /**
- * Advances `plan.ticks` ticks from the decision point of `state.tick`
- * (simulation-model §16 step 6). `first` is the drawer of that tick, already
- * used by the decision point; it is finished here. The state comes back at the
- * tick of the next decision point, with the draws of every tick in order.
+ * One tick of `plan` at `tick`, opening its drawer from the rng of `state`
+ * (simulation-model §15 and §16 step 6). The state comes back at the next tick,
+ * with the events and draws of this tick only.
  */
-export function advanceTicks(first: Drawer, state: SceneState, plan: TickPlan): Advanced {
+export function advanceTick(state: SceneState, tick: number, plan: TickPlan): Advanced {
+  const drawer = drawerAt(state, tick);
+  const outcome = runTick(drawer, state, tick, plan);
+  const finished = drawer.finish();
+  return {
+    state: { ...outcome.state, rng: finished.rng, tick: tick + 1 },
+    events: outcome.events,
+    draws: finished.records,
+  };
+}
+
+/**
+ * Advances `plan.ticks` ticks from the decision point of `state.tick`
+ * (simulation-model §16 step 6). The decision point has already finished its
+ * own drawer, so each tick opens its drawer from the rng of the state before
+ * it; the state comes back at the tick of the next decision point, with the
+ * draws of every tick in order.
+ */
+export function advanceTicks(state: SceneState, plan: TickPlan): Advanced {
   let current = state;
-  let drawer = first;
   const events: EngineEvent[] = [];
   const draws: DrawRecord[] = [];
   for (let offset = 0; offset < plan.ticks; offset += 1) {
-    const tick = state.tick + offset;
-    if (offset > 0) {
-      drawer = drawerAt(current, tick);
-    }
-    const outcome = runTick(drawer, current, tick, plan);
-    const finished = drawer.finish();
-    current = { ...outcome.state, rng: finished.rng };
+    const outcome = advanceTick(current, state.tick + offset, plan);
+    current = outcome.state;
     events.push(...outcome.events);
-    draws.push(...finished.records);
+    draws.push(...outcome.draws);
   }
-  return { state: { ...current, tick: state.tick + plan.ticks }, events, draws };
+  return { state: current, events, draws };
 }

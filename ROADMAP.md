@@ -336,7 +336,7 @@ Entregar uma história auditável de trabalho, lazer, dívida e moradia, ainda s
 | --- | --- | --- | --- |
 | [LAR-01](<docs/planning/prompts/LAR-01.md>) | [Criar pessoas, domicílios e locais funcionais](#lar-01) | [TEM-05](#tem-05) | ✅ fundação, moradores, domicílios e locais em [docs/engineering/village-foundation.md](<docs/engineering/village-foundation.md>), caso em [eval/village/foundation](<eval/village/foundation/README.md>) no PR #105 |
 | [LAR-02](<docs/planning/prompts/LAR-02.md>) | [Simular saídas, encontros e retorno a casa](#lar-02) | [LAR-01](#lar-01) | ✅ agenda, presença, trânsito e encontros em [docs/engineering/village-visits.md](<docs/engineering/village-visits.md>), caso em [eval/village/visits](<eval/village/visits/README.md>) no PR #107 |
-| [LAR-03](<docs/planning/prompts/LAR-03.md>) | [Conectar o motor de conversas ao calendário](#lar-03) | [LAR-02](#lar-02), [ARQ-01](#arq-01) | Disponível |
+| [LAR-03](<docs/planning/prompts/LAR-03.md>) | [Conectar o motor de conversas ao calendário](#lar-03) | [LAR-02](#lar-02), [ARQ-01](#arq-01) | ✅ adaptador de encontro, continuação, projeção e fatos temporais em [docs/engineering/village-encounters.md](<docs/engineering/village-encounters.md>), caso em [eval/village/encounters](<eval/village/encounters/README.md>) no PR #111 |
 | [LAR-04](<docs/planning/prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | ✅ livros, reservas e obrigações em [docs/engineering/village-ledgers.md](<docs/engineering/village-ledgers.md>), caso em [eval/village/ledgers](<eval/village/ledgers/README.md>) no PR #109 |
 | [LAR-05](<docs/planning/prompts/LAR-05.md>) | [Separar propriedade, uso, posse e moradia](#lar-05) | [LAR-02](#lar-02), [LAR-04](#lar-04) | Disponível |
 | [LAR-06](<docs/planning/prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | Disponível |
@@ -425,7 +425,7 @@ Dar a cada pessoa uma versão própria da história e objetivos que possam durar
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [PSI-01](<docs/planning/prompts/PSI-01.md>) | [Separar a história da memória dos moradores](#psi-01) | [LAR-03](#lar-03), [ARQ-02](#arq-02) | Aguarda |
+| [PSI-01](<docs/planning/prompts/PSI-01.md>) | [Separar a história da memória dos moradores](#psi-01) | [LAR-03](#lar-03), [ARQ-02](#arq-02) | Disponível |
 | [PSI-02](<docs/planning/prompts/PSI-02.md>) | [Revisar crenças, rumores e correções](#psi-02) | [PSI-01](#psi-01) | Aguarda |
 | [PSI-03](<docs/planning/prompts/PSI-03.md>) | [Fazer emoções e estresse persistirem pelo tempo certo](#psi-03) | [VID-02](#vid-02), [PSI-01](#psi-01) | Aguarda |
 | [PSI-04](<docs/planning/prompts/PSI-04.md>) | [Formar traços a partir da infância e da convivência](#psi-04) | [VID-04](#vid-04), [PSI-03](#psi-03) | Aguarda |
