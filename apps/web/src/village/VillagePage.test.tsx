@@ -88,13 +88,19 @@ it("given a lost response when checking the archive then the last displayed date
 
 it("given a new campaign when opening then the calendar receives focus once", async () => {
   const disk = archive();
+  const focus = vi.spyOn(HTMLElement.prototype, "focus");
   vi.spyOn(client, "browserPort").mockImplementation(() => inProcessVillage(disk));
   render(<VillagePage />);
   click("Criar vila");
   await waitFor(() => {
     expect(date()).toBe("01/01/0001");
   });
-  expect(document.activeElement).toBe(screen.getByRole("region", { name: "Calendário da vila" }));
+  const calendar = screen.getByRole("region", { name: "Calendário da vila" });
+  await waitFor(() => {
+    expect(document.activeElement).toBe(calendar);
+  });
+  click("Pausar painel");
+  expect(focus).toHaveBeenCalledTimes(1);
 });
 
 it("given a completed target when showing the next action then the proposed date can advance", async () => {

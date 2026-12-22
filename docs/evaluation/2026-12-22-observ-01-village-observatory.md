@@ -140,3 +140,18 @@ O intervalo inclui navegador, servidor e verificação, sem pretensão de medir 
 | --- | --- |
 | Aplicação após a correção, com a mesma seleção acima | `0738607288d57342dc098d87864f5e8412826b8280e99aad69fc17b8306d731a` |
 | Controle externo de duas abas e fim do calendário | `fd70678c36a9f0aaac113b0f00709cfd5e8694963540a9c4f66a7b4b6cc186f5` |
+
+## Regressão no teste de foco em 22/12/2026
+
+O [CI da main](https://github.com/frederico-kluser/ai-fantasy/actions/runs/51148008848) em `27fe05a` encontrou a data confirmada e ainda leu o corpo do documento como elemento ativo. O teste antigo falhou em `VillagePage.test.tsx` na linha 97. A montagem do calendário torna a data visível e o efeito de foco ocorre em seguida. Consultar só a data pode antecipar a leitura do foco.
+
+Plano de controle antes da correção do teste, sem alterar o aplicativo ou seu comportamento.
+
+1. Fazer uma leitura inicial de `document.activeElement` devolver `document.body` logo após confirmar a data. Exigir a falha do teste antigo e a aprovação da observação corrigida quando a leitura real estiver disponível.
+2. Impedir o foco durante toda a observação em uma cópia temporária. A expectativa deve falhar.
+3. Repetir a chamada de foco na mesma seção e exigir falha de contagem. Confirmar o caminho íntegro após nova interação com o painel.
+4. Executar os sete casos da página e os testes da vila com um worker. Preservar a asserção de data e a de identidade da região.
+
+A leitura atrasada foi reproduzida com uma substituição temporária do getter por `vi.spyOn(document, "activeElement", "get").mockReturnValueOnce(document.body)` logo após a confirmação da data. O teste antigo falhou com o mesmo par corpo e seção do CI. O corrigido espera a própria condição de foco, passa com o mesmo atraso e verifica uma única chamada depois de pausar o painel. Em dois controles independentes, substituir o foco por uma função vazia falhou por corpo ativo e executar `calendar.focus()` mais uma vez falhou com duas chamadas. A instrumentação de falha ficou fora da versão íntegra.
+
+Com Node 24 e `npx vitest run --project web apps/web/src/village --maxWorkers=1` passaram os 35 casos, incluindo os sete da página. A leitura mínima de RAM disponível no ensaio íntegro foi 19.161 MiB e o pico amostrado de RSS do grupo ficou em 495 MiB. O ajuste se limita à prova do protótipo mantida pelo CI. A fila nativa continua dependendo de seus próprios recibos.
