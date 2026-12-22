@@ -824,6 +824,18 @@ _(a preencher pela tarefa)_
 
 - Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.
 
+## MEN-01 — Limitar o raciocínio sobre a mente alheia
+
+### Automatizar na integração
+
+- **B** given a private hypothesis with no new clue when extending a plan then no additional observation or real draw is consumed — MEN-03 and MEN-06
+- **B** given repeated disclosures from a single teller when evaluating success then the private frequency remains separated from the rate of success — MEN-04
+- **C** given several competing hypotheses when stress reduces the available search then the observed baseline and opportunity set survive — MEN-03 and MEN-04
+
+### Verificar à mão
+
+- Medir no conjunto reservado a proporção de blefes suspeitos e alarmes falsos por familiaridade e acesso a pistas.
+
 ## PSI-08 — Reflexão privada e ruminação
 
 ### Automatizar na integração
@@ -884,7 +896,6 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given two incompatible wishes charged to one family account when planning then only one allocation may claim the same available cash and time — MEN-02
 - **B** given an expiring credit line when executing a previously affordable purchase then check the credit at the actual contracting instant — ECO-05
 - **C** given a long personal history when restoring daily goals then measure receipt reconstruction and deferred project latency — VIL-07
 
@@ -907,3 +918,31 @@ _(a preencher pela tarefa)_
 - **B** given a restored campaign with a private branch when switching scope then no projection from the original leaks into the panel — OBSERV-02
 - **B** given a cancellation during an economic transfer when recovering then the latest atomic balance matches the visible date — VIL-04
 - **C** given a screen reader at high magnification when a long campaign runs then manual navigation keeps the selected heading in view — OBSERV-03
+
+## VIL-02 — Contatos e compromissos ativos
+
+### Automatizar na integração
+
+- **B** given a busy year when all families fill a square then rebuilding the index contributes a separately reported cost per decision — VIL-03
+- **B** given a saved campaign when restoring after a cancelled debt then the first reminder matches the uninterrupted branch — VIL-04
+- **C** given an inspector on another resident when refreshing the village then a private source cannot change its perspective or the active schedule — OBSERV-02
+
+## ECO-05 — Disputar orçamento entre moradia, consumo e lazer
+
+### Automatizar na integração
+
+- **B** given a successor in another dwelling when a household splits then each benefit and each remaining installment follow the confirmed rights — ECO-07
+- **B** given generated households sharing a supplier when a year closes then delivered servings and payments match the stock and cash of each holder — VIL-03
+- **C** given ten annual reports when two creditor balances are swapped then reconciliation detects both mismatches even if aggregate currency is unchanged — ECO-09
+
+## MEN-02 — Organizar projetos de vida e objetivos conflitantes
+
+### Automatizar na integração
+
+- **B** given one eligible project when imagining several outcomes then no discarded branch can reserve its time or change its weight — MEN-03
+- **B** given two residents sharing a cap when both adopt a draft then the household authorizes only commitments it can fund — ECO-05
+- **C** given a long series of partial services when replaying many years then compare every interruption, remaining fraction and review against the full diary — VIL-07
+
+### Verificar à mão
+
+- Comparar uma vocação adiada por uma obrigação de cuidado e uma pausa por escolha livre. Verificar se o motivo perceptível e o custo de esperar ficam claros ao leitor.

@@ -60,11 +60,15 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0063](<0063-village-market.md>) | Autorizar e liquidar vendas locais de grão | Proposto em [mercado de grãos](<../../engineering/village-market.md>) |
 | [0064](<0064-village-reflections.md>) | Reservar tempo para a reflexão privada | Proposto em [reflexão privada](<../../engineering/village-reflections.md>) |
 | [0065](<0065-village-values.md>) | Preservar motivos pessoais e pontuar benefícios uma vez | Proposto em [valor pessoal](<../../engineering/village-values.md>) |
+| [0066](<0066-village-inference.md>) | Limitar hipóteses sobre a mente alheia | Proposto em [hipóteses privadas](<../../engineering/village-inference.md>) |
 | [0067](<0067-village-demography.md>) | Separar eventos dirigidos, exposição e balanço de identidades | Proposto em [demografia da vila](<../../engineering/village-demography.md>) |
 | [0068](<0068-village-material-goals.md>) | Separar carência atual de preferência material duradoura | Proposto em [metas de moradia e posses](<../../engineering/village-material-goals.md>) |
 | [0069](<0069-village-leisure.md>) | Confirmar lazer e prática depois da escolha pessoal | Proposto em [lazer e companhia](<../../engineering/village-leisure.md>) |
 | [0070](<0070-village-population.md>) | Gerar a população e medir a exposição por identidade | Proposto em [população fundadora](<../../engineering/village-population.md>) |
+| [0071](<0071-village-budget.md>) | Autorizar uma cesta por caixa doméstico | Proposto em [orçamento doméstico](<../../engineering/village-budget.md>) |
+| [0072](<0072-village-goals.md>) | Organizar a disputa de projetos na agenda de cada morador | Proposto em [agenda pessoal](<../../engineering/village-goals.md>) |
 | [0073](<0073-village-observatory.md>) | Mostrar apenas a data confirmada da campanha local | Proposto em [vila no navegador](<../../engineering/village-observatory.md>) |
+| [0074](<0074-village-contacts.md>) | Reconstruir os contatos a cada leitura confirmada | Proposto em [índices de contato](<../../engineering/village-contacts.md>) |
 
 ## Substituídos (histórico)
 

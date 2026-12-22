@@ -39,6 +39,9 @@
 > A concorrência de versões e a retratação por destinatário estão em
 > [crenças da vila](<../engineering/village-claims.md>) e no
 > [ADR 0052](<adr/0052-village-private-claims.md>) (PSI-02).
+> A leitura privada de relatos e seu custo compartilhado com os passos
+> imaginados estão em [hipóteses sobre terceiros](<../engineering/village-inference.md>)
+> e no [ADR 0066](<adr/0066-village-inference.md>) (MEN-01).
 > Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
 > retomada que reaplica só o sufixo estão em
 > [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -79,6 +82,9 @@
 > indisponibilidade e os encontros com atenção separada estão em
 > [visitas da vila](<../engineering/village-visits.md>) e no
 > [ADR 0042](<adr/0042-village-visits-and-local-encounters.md>) (LAR-02).
+> A busca por presença, parentesco conhecido, fonte identificada e vencimento
+> está em [contatos da vila](<../engineering/village-contacts.md>) e no
+> [ADR 0074](<adr/0074-village-contacts.md>) (VIL-02).
 > Os direitos de moradia, uso, posse e título, as transições de ocupação e as
 > notícias separadas da data de efeito estão em
 > [direitos de moradia](<../engineering/village-rights.md>) e no
@@ -297,6 +303,15 @@ A proposta mantém sua origem e seu custo se faltarem caixa livre
 ou tempo. A satisfação e a desistência exigem recibo posterior.
 Consulte [metas materiais](<../engineering/village-material-goals.md>)
 e o [ADR 0068](<adr/0068-village-material-goals.md>).
+
+**Projetos pessoais (MEN-02).** Uma intenção atravessa mudanças de
+atividade. O morador pode adiar, suspender, retomar, substituir ou
+encerrar um projeto e reconhecer o custo de esperar. Uma tarefa pode
+servir a dois projetos com uma única reserva. A escolha compara a
+janela comum de tempo e preserva as alternativas recusadas, inclusive
+quando uma urgência pede revisão imediata. A retomada por viuvez exige
+uma notícia pessoal. Consulte a [agenda](<../engineering/village-goals.md>)
+e o [ADR 0072](<adr/0072-village-goals.md>).
 
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
@@ -1157,6 +1172,9 @@ regra.
 - [Crenças e correções](<../engineering/village-claims.md>) e
   [ADR 0052](<adr/0052-village-private-claims.md>) (PSI-02), com a
   [retratação de E1](<../evaluation/2026-12-22-psi-02-village-claims.md>).
+- [Hipóteses sobre terceiros](<../engineering/village-inference.md>) e
+  [ADR 0066](<adr/0066-village-inference.md>) (MEN-01), com a
+  [verificação do limite e das pistas](<../evaluation/2026-12-22-men-01-village-inference.md>).
 - [Pontos de restauração e replay incremental](<../engineering/village-checkpoints.md>) e
   [ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02), com o
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).

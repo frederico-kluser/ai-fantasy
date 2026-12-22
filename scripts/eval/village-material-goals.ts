@@ -13,6 +13,7 @@ import {
   recordArchiveNews,
   recordFamilyEvents,
   villageMaterialGoalsAt,
+  villageValuesAt,
   type ArchiveField,
   type ArchiveSubject,
   type RoutineDayOutcome,
@@ -173,6 +174,40 @@ function closing(previous?: RoutineDayOutcome) {
     offers: [],
   };
   return must(allocateVillageDay({ foundation, ...opened }, input));
+}
+
+/** One buy offer on the resident's current home for the MEN-02 comparison. */
+export function purchaseAtOpening() {
+  const start = identity(601);
+  const subject = { kind: "PLACE", place: placeId(0) } as const;
+  const home = { at: 1000, subject, amount: 10000, term: 0, count: 1000, value: 0, flag: 610 };
+  const rental = receipt(start.archive, home);
+  const proposal = receipt(rental, {
+    at: 1002,
+    subject,
+    flag: 632,
+    amount: 15,
+    count: 0,
+    value: 300,
+  });
+  const archive = receipt(proposal, { ...home, at: 1002, flag: 622, value: 10000 });
+  const input = { formatVersion: 1, resident: 0, experiences: start.experiences };
+  const request = {
+    formatVersion: 1,
+    resident: 0,
+    values: input,
+    signals: [{ at: 1000, alias: 9 }],
+    offers: [{ at: 1002, alias: 10, features: 11 }],
+  };
+  const context = {
+    archive,
+    formation: familyAtEnd(archive),
+    routine: closing(),
+    foundation: loadFoundation(),
+  };
+  const material = must(villageMaterialGoalsAt(context, request, instant(DAY)));
+  const values = must(villageValuesAt(context, input, instant(DAY)));
+  return { archive, material, values };
 }
 
 function trace(id: number, hidden: number, reopen = false) {

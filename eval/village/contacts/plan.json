@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "key": { "low": 2474, "high": 74 },
+  "population": 100,
+  "warmups": 1,
+  "pairs": 10,
+  "cases": [
+    { "name": "QUIET", "present": 0, "at": 1 },
+    { "name": "FAIR", "present": 60, "at": 100 },
+    { "name": "DENSE", "present": 100, "at": 100 },
+    { "name": "CANCELLED", "present": 2, "at": 100 },
+    { "name": "RETURN", "present": 3, "at": 630720000 }
+  ]
+}
