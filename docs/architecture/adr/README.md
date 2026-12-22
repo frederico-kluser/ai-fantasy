@@ -56,6 +56,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0059](<0059-village-traits.md>) | Exigir práticas documentadas para formar traços na vila | Proposto em [formação de traços](<../../engineering/village-traits.md>) |
 | [0060](<0060-village-births.md>) | Uma identidade por nascimento e apoio rastreável | Proposto em [nascimentos na vila](<../../engineering/village-births.md>) |
 | [0061](<0061-village-mortality.md>) | Encerrar a exposição e conservar as obrigações de quem morre | Proposto em [óbito e pendências](<../../engineering/village-mortality.md>) |
+| [0062](<0062-village-payroll.md>) | Apurar o trabalho antes de liquidar a folha | Proposto em [contratos e folha](<../../engineering/village-payroll.md>) |
 | [0065](<0065-village-values.md>) | Preservar motivos pessoais e pontuar benefícios uma vez | Proposto em [valor pessoal](<../../engineering/village-values.md>) |
 | [0066](<0066-village-inference.md>) | Limitar hipóteses sobre a mente alheia | Proposto em [hipóteses privadas](<../../engineering/village-inference.md>) |
 
