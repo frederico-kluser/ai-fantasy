@@ -70,6 +70,7 @@ com o OpenRouter. Modelos locais (LFM3) ficam para o futuro.
 | Escrever código | [`CLAUDE.md`](<CLAUDE.md>) → [arquitetura](<docs/architecture/overview.md>) → [regras](<docs/engineering/development-rules.md>) → [testes](<docs/engineering/testing-strategy.md>) |
 | Executar uma tarefa | [ROADMAP](<ROADMAP.md>) → [guia dos agentes](<docs/planning/prompts/README.md>) |
 | Saber por quê | [decisões](<docs/planning/decisions.md>) → [ADRs](<docs/architecture/adr/README.md>) |
+| Copiar e restaurar campanhas | [procedimento local](<docs/engineering/campaign-recovery.md>) → [exemplos sintéticos](<eval/recovery/README.md>) |
 | Validar o produto | [avaliação](<docs/engineering/evaluation.md>) |
 
 ## Como rodar

@@ -1039,7 +1039,7 @@ Fechar o produto completo com evidência reproduzível, limites conhecidos e rec
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [ENT-01](<docs/planning/prompts/ENT-01.md>) | [Ensaiar migração, cópia e recuperação de campanhas](#ent-01) | [ARQ-04](#arq-04), [OBSERV-01](#observ-01) | Disponível |
+| [ENT-01](<docs/planning/prompts/ENT-01.md>) | [Ensaiar migração, cópia e recuperação de campanhas](#ent-01) | [ARQ-04](#arq-04), [OBSERV-01](#observ-01) | ✅ As três restaurações conferiram. Os oito controles de falha preservaram a origem. A campanha de 300 fundadores reabriu por código na revisão 204. em [verificação de ENT-01](<docs/evaluation/2026-12-22-ent-01-campaign-recovery.md>) no PR #152 |
 | [ENT-02](<docs/planning/prompts/ENT-02.md>) | [Revisar privacidade e limites das integrações](#ent-02) | [ENT-01](#ent-01), [NAR-06](#nar-06), [USO-01](#uso-01) | Aguarda |
 | [ENT-03](<docs/planning/prompts/ENT-03.md>) | [Validar uso humano e acessibilidade de ponta a ponta](#ent-03) | [MUN-05](#mun-05), [USO-05](#uso-05) | Aguarda |
 | [ENT-04](<docs/planning/prompts/ENT-04.md>) | [Medir uma campanha completa e sua recuperação](#ent-04) | [MUN-05](#mun-05), [ENT-02](#ent-02) | Aguarda |
