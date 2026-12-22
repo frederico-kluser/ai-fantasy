@@ -84,7 +84,9 @@ function copies(result: VillageMortality, at: number): number {
 export function runMortalityCase() {
   const plan = outline.parse(JSON.parse(readFileSync(openingFile, "utf8")));
   const cut = instant(86400);
-  const result = unwrap(mortalityAt(opening(), plan, cut));
+  const ctx = opening();
+  const initial = hashState(ctx);
+  const result = unwrap(mortalityAt(ctx, plan, cut));
   const replay = unwrap(mortalityAt(opening(), JSON.parse(JSON.stringify(plan)), cut));
   const reverse = {
     ...plan,
@@ -93,6 +95,7 @@ export function runMortalityCase() {
   };
   const inverted = unwrap(mortalityAt(opening(), reverse, cut));
   return {
+    initial,
     digest: hashState(result),
     replay: hashState(replay),
     inverted: hashState(inverted),
@@ -148,7 +151,17 @@ export function checkMortalityClock(samples: number) {
 if (import.meta.main) {
   const result = runMortalityCase();
   const control = checkMortalityClock(1024);
-  console.log(JSON.stringify({ result, control }));
+  const durations = Array.from({ length: 20 }, () => {
+    const start = performance.now();
+    const sample = runMortalityCase();
+    if (sample.digest !== result.digest || sample.initial !== result.initial)
+      throw new Error("Repetition diverged");
+    return performance.now() - start;
+  }).sort((a, b) => a - b);
+  const meanMs = durations.reduce((total, x) => total + x, 0) / durations.length;
+  console.log(
+    JSON.stringify({ result, control, runs: durations.length, meanMs, p95Ms: durations[18] }),
+  );
   if (
     result.digest !== result.replay ||
     result.digest !== result.inverted ||

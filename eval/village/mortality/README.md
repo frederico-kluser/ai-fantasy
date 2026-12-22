@@ -15,6 +15,10 @@ projeção de 3 deve mudar só ao receber a notícia. A abertura refeita com
 o pedido serializado e a repetição com a ordem inversa das atividades e
 choques devem reproduzir o mesmo estado.
 
+A interface de linha de comando mede o caso vinte vezes após o primeiro
+resultado. Ela compara as aberturas, o estado final, a média e o p95 de
+tempo decorrido. As medições externas ficam fora dos hashes e dos testes.
+
 O segundo controle usa um adulto no passo 8, um ano de exposição sem choques
 ou episódios, chaves de 0 a 1.023 na parte baixa e 23 na alta. O programa
 confere os limiares usando o logaritmo na camada de avaliação e verifica

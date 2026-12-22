@@ -3,6 +3,7 @@ import { runMortalityCase, checkMortalityClock } from "./village-mortality.ts";
 
 it("given one death before payday when the opening is restored then the same estate and private receipts survive", () => {
   const result = runMortalityCase();
+  expect(result.initial).toMatch(/^[0-9a-f]{16}$/);
   expect(result.replay).toBe(result.digest);
   expect(result.inverted).toBe(result.digest);
   expect(result).toMatchObject({
