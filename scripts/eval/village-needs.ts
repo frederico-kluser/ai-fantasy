@@ -61,7 +61,8 @@ function lifeAtStart(foundation: VillageFoundation) {
   );
 }
 
-function openHousehold() {
+/** Open the shared two-family household at the start of the VID-02 case. */
+export function openHousehold() {
   const base = loadFoundation();
   const places = base.places.map((place) =>
     place.id === 0

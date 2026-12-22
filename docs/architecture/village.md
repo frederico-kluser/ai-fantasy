@@ -53,6 +53,9 @@
 > As regras de consumo, sono e interrupção por urgência estão em
 > [necessidades da vila](<../engineering/village-needs.md>) e no
 > [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
+> A recuperação entre atividades e a expressão observável de tensão estão
+> em [emoções na vila](<../engineering/village-emotions.md>) e no
+> [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
@@ -369,6 +372,10 @@ e no [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
 A opção de avançar uma atividade até o primeiro alarme ou limiar e baixar
 um recurso no consumo está em [necessidades da vila](<../engineering/village-needs.md>)
 e no [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
+O tempo de atividade realmente percorrido determina a recuperação das
+[emoções e do estresse](<../engineering/village-emotions.md>). Uma nova
+percepção pode mudar a curva pessoal. A pista de tensão que outra pessoa
+consegue perceber omite a causa privada.
 Os instantâneos versionados, o log por páginas com assinatura canônica, o manifesto confirmado
 e a reaplicação apenas do trecho posterior estão em
 [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -1035,6 +1042,9 @@ regra.
 - [Necessidades da vila](<../engineering/village-needs.md>) e
   [ADR 0053](<adr/0053-village-needs.md>) (VID-02), com o
   [caso reproduzível](<../../eval/village/needs/README.md>).
+- [Emoções e estresse](<../engineering/village-emotions.md>) e
+  [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03), com o
+  [ensaio de recuperação](<../evaluation/2026-12-22-psi-03-village-emotions.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e
