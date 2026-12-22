@@ -65,6 +65,9 @@
 > notícias separadas da data de efeito estão em
 > [direitos de moradia](<../engineering/village-rights.md>) e no
 > [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
+> Os lotes por origem, a transmissão de cotas e o reparo de ferramentas estão em
+> [economia da vila](<../engineering/village-economy.md>) e no
+> [ADR 0054](<adr/0054-village-economy.md>) (ECO-01).
 > A gravação local em blocos canônicos, o índice atômico e a separação entre
 > arquivo histórico, projeção privada e cache de apresentação estão em
 > [armazenamento da vila](<../engineering/village-storage.md>) e no
@@ -261,6 +264,13 @@ observáveis. A data de efeito de uma transição fica separada da data em que u
 dela. O registro por período e as transições de ocupação estão em
 [direitos de moradia](<../engineering/village-rights.md>) e no
 [ADR 0048](<adr/0048-village-housing-rights.md>).
+
+**Inventário econômico (ECO-01).** Cada unidade física pertence a uma raiz do lote de abertura.
+Uma baixa identifica as porções e a operação no livro. A ferramenta mantém uma identidade
+durante o empréstimo, o reparo e a divisão de suas 10.000 cotas. O imóvel conserva o ID do
+lugar e os direitos de moradia no instante consultado. Consulte o
+[contrato econômico](<../engineering/village-economy.md>) e o
+[ADR 0054](<adr/0054-village-economy.md>).
 
 ### 3.3 Instituição
 
@@ -1019,6 +1029,9 @@ regra.
   [caso reproduzível](<../../eval/village/encounters/README.md>).
 - [Direitos de moradia da vila](<../engineering/village-rights.md>) e
   [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
+- [Inventário econômico](<../engineering/village-economy.md>) e
+  [ADR 0054](<adr/0054-village-economy.md>) (ECO-01), com o
+  [ensaio dos dois lares](<../evaluation/2026-12-22-eco-01-village-economy.md>).
 - [Memória individual](<../engineering/village-episodes.md>) e
   [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01), com a
   [verificação dos episódios](<../evaluation/2026-12-22-psi-01-village-episodes.md>).
