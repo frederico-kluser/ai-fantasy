@@ -66,9 +66,12 @@
   A escolha entre trabalho, descanso, alimentação e lazer está em
   [rotinas da vila](<../../engineering/village-routines.md>) e no
   [ADR 0049](<0049-village-routines.md>) (LAR-06, 2026-12-22).
+  A ligação entre necessidades, estoque e interrupções está em
+  [necessidades da vila](<../../engineering/village-needs.md>) e no
+  [ADR 0053](<0053-village-needs.md>) (VID-02, 2026-12-22).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046, 0048, 0049 e 0051
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046, 0048, 0049, 0051 e 0053
 
 ## Contexto
 
