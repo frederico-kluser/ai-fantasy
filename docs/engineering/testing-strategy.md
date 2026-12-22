@@ -252,3 +252,18 @@ Ferramentas e versões no [ADR 0020](<../architecture/adr/0020-base-tools-and-li
   `fc.assert(propriedade, { seed })`.
 - Os relatórios ficam fora do git: `coverage/`, `reports/` de cada pacote (mutação), `.vitest/`,
   `playwright-report/` e `test-results/`.
+
+## 19. Compatibilidade dos testes de propriedades
+
+Para atualizar o fast-check, rode o teste do ponto de entrada do motor, os
+casos que geram impulsos e os testes de propriedades com a seed comum. Verifique
+também a tipagem e o lint do gerador de personagens. A preparação global
+precisa funcionar tanto com a versão do lockfile da base quanto com a candidata.
+
+O motor usa o namespace `import * as fc from "fast-check"` para acessar as
+exportações nomeadas. Os tipos dos valores gerados vêm dos próprios arbitrários.
+O alias tipado `assertProperty` de `test/support/property.ts` preserva o
+retorno de `fc.assert` nas duas versões. Cada teste o devolve ao Vitest. Assim o executor
+observa tanto uma falha síncrona como a rejeição de uma promessa na versão
+que executa as propriedades de forma assíncrona. A atualização da ferramenta
+não muda os sorteios nem os presets do motor.

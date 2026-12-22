@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { canonicalize } from "./canonical.ts";
 
 const PLAIN_OBJECTS_ONLY = new TypeError("canonicalize: only plain objects and arrays are allowed");
@@ -118,7 +119,7 @@ describe("canonical serialization (simulation-model §15)", () => {
   });
 
   it("given JSON-like values with integers when canonicalizing then JSON.parse gives the value back", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(stateLikeValue, (value) => {
         const parsed: unknown = JSON.parse(canonicalize(value));
 
@@ -128,7 +129,7 @@ describe("canonical serialization (simulation-model §15)", () => {
   });
 
   it("given any record when reversing its key order then the text is the same", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(fc.dictionary(fc.string(), fc.maxSafeInteger()), (record) => {
         const reversed = Object.fromEntries(Object.entries(record).reverse());
 

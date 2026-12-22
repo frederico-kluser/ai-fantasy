@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { aDrawer, aLabel, forcing, ids } from "../../test/support/acts.ts";
 import { openGrid } from "../../test/support/context.ts";
 import { arbitraryTwoCells, cellAt, gridOf, idOf } from "../../test/support/space.ts";
@@ -153,7 +154,7 @@ describe("perceiveAct: acts without speech (simulation-model §8.2)", () => {
 
 describe("invariant 5 (simulation-model §18)", () => {
   it("given any grid and two cells when whispering then nobody beyond 1 cell hears it as DIRECT", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(arbitraryTwoCells(8), fc.boolean(), ({ grid, from, to }, fragment) => {
         const drawer = aDrawer([forcing("HEAR_FRAGMENT", Number(fragment), 2)]);
         const direct = perceiveAct(drawer, {

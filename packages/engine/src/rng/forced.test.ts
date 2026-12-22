@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import type { CharacterId } from "../domain/ids.ts";
 import { createDrawer, type Drawer, type DrawerOptions, type ForcedDraw } from "./drawer.ts";
 import { createRngState } from "./state.ts";
@@ -165,7 +166,7 @@ describe("forced draws (simulation-model §15, invariant 8)", () => {
   );
 
   it("given any seed and forced draw when drawing then only that outcome changes and the rng state is the same", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(
         fc.integer({ min: 0, max: 4294967295 }),
         fc.integer({ min: 0, max: 4 }),

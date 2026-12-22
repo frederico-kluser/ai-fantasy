@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import {
   aboutFact,
   aHistoryFact,
@@ -496,7 +497,7 @@ describe("generateCandidates: tones, objects and lies (simulation-model §10, di
 
 describe("generateCandidates: every candidate is a valid act (property)", () => {
   it("given any scene when generating candidates then each one passes the validation of the act", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(arbitraryDecisionScene(), (scene) => {
         const context = { ...scene, noise: scene.now.noise };
         const invalid = generateCandidates(scene)
@@ -510,7 +511,7 @@ describe("generateCandidates: every candidate is a valid act (property)", () => 
   });
 
   it("given any scene when generating candidates then STAY_SILENT is offered exactly once", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(arbitraryDecisionScene(), (scene) => {
         const silent = generateCandidates(scene).filter(({ label }) => label.act === "STAY_SILENT");
 

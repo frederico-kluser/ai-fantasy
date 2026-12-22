@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { dominantDrives } from "../character/drives.ts";
 import { emotionBaselines } from "../character/emotions.ts";
 import type { CharacterId } from "../domain/ids.ts";
@@ -315,7 +316,7 @@ describe("generateCast (presets §10.1)", () => {
         aBondSpec(1, 2, "unrequited_love"),
       ],
     );
-    fc.assert(
+    return assertProperty(
       fc.property(fc.integer({ min: 0, max: 4294967295 }), (castSeed) => {
         const cast = castOf(input, { castSeed, sceneSeed: 0 });
         const dominants = cast.characters.map(
@@ -585,7 +586,7 @@ describe("generateCast (presets §10.1)", () => {
 
   it("given acquaintances without tension for any cast seed when generating then the hook leaves the pair with tension", () => {
     const input = aCastInput(["merchant", "scholar"], [aBondSpec(0, 1, "acquaintances")]);
-    fc.assert(
+    return assertProperty(
       fc.property(fc.integer({ min: 0, max: 4294967295 }), (castSeed) => {
         const cast = castOf(input, { castSeed, sceneSeed: 0 });
         const [x, y] = [characterOf(cast.characters, 0), characterOf(cast.characters, 1)];
