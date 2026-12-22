@@ -911,6 +911,14 @@ _(a preencher pela tarefa)_
 - **B** given a pending activity when a new emergency preempts it then the coordinator withholds the completion receipt and revises the draft — MEN-02
 - **C** given many years of hobbies when replaying from a verified cutoff then accumulated practice, partial minutes and current tastes match a full replay — VIL-07
 
+## ECO-05 — Disputar orçamento entre moradia, consumo e lazer
+
+### Automatizar na integração
+
+- **B** given a successor in another dwelling when a household splits then each benefit and each remaining installment follow the confirmed rights — ECO-07
+- **B** given generated households sharing a supplier when a year closes then delivered servings and payments match the stock and cash of each holder — VIL-03
+- **C** given ten annual reports when two creditor balances are swapped then reconciliation detects both mismatches even if aggregate currency is unchanged — ECO-09
+
 ## MEN-02 — Organizar projetos de vida e objetivos conflitantes
 
 ### Automatizar na integração

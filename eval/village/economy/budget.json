@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "cash": 4,
+  "inventory": 8,
+  "loan": 7,
+  "installment": 3,
+  "offers": [
+    { "eventId": 10, "price": 3, "resident": 0, "importance": 10 },
+    { "eventId": 11, "price": 2, "resident": 1, "importance": 6 },
+    { "eventId": 12, "price": 2, "resident": 2, "importance": 6 }
+  ]
+}
