@@ -179,6 +179,7 @@ export * from "./foundation.ts";
 export * from "./storage.ts";
 export { parseVillageFoundation, villageFoundationSchema } from "./foundation-schema.ts";
 export * from "./ledger.ts";
+export * from "./family.ts";
 export * from "./life.ts";
 export * from "./needs.ts";
 export * from "./visits.ts";

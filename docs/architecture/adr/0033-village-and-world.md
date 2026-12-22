@@ -48,6 +48,9 @@
   datas aproximadas estão em
   [estágios de vida](<../../engineering/village-life-stages.md>) e no
   [ADR 0044](<0044-village-life-stages-and-functional-capacity.md>) (VID-01, 2026-12-19).
+  A ascendência, os papéis de criação e as sensibilidades iniciais estão em
+  [família na vila](<../../engineering/village-family.md>) e no
+  [ADR 0050](<0050-village-family.md>) (VID-04, 2026-12-22).
   As visitas, a presença, a mudança de local com indisponibilidade e os encontros com
   atenção própria estão em [visitas da vila](<../../engineering/village-visits.md>) e no
   [ADR 0042](<0042-village-visits-and-local-encounters.md>) (LAR-02, 2026-12-19).
