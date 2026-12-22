@@ -106,13 +106,14 @@ describe("listing (GET /api/sessions/campaigns)", () => {
   });
 
   it("given campaigns and slices saved when listing then both come in lexicographic order", async () => {
-    const { app } = testApp();
-    await putCampaign(app, "tavern");
-    await putCampaign(app, "kitchen");
-    await putSlice(app, "tavern/slices/2");
-    await putSlice(app, "tavern/slices/10");
-    await putSlice(app, "tavern/slices/1");
-    await putSlice(app, "tavern/slices/2-b");
+    const { app, dataDir } = testApp();
+    // Exercise listing without making its deadline depend on six durable writes.
+    writeTree(dataDir, "campaigns/tavern/campaign.json", JSON.stringify(CAMPAIGN));
+    writeTree(dataDir, "campaigns/kitchen/campaign.json", JSON.stringify(CAMPAIGN));
+    writeTree(dataDir, "campaigns/tavern/slices/2.jsonl", SLICE);
+    writeTree(dataDir, "campaigns/tavern/slices/10.jsonl", SLICE);
+    writeTree(dataDir, "campaigns/tavern/slices/1.jsonl", SLICE);
+    writeTree(dataDir, "campaigns/tavern/slices/2-b.jsonl", SLICE);
 
     const response = await get(app, "campaigns");
 
