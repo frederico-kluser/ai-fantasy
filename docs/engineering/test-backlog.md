@@ -777,6 +777,14 @@ _(a preencher pela tarefa)_
 - **B** given mixed body interruptions over a full year when comparing all activity boundaries then every weighted age equals the per-second reference — `advanceVillageEmotions` (`emotions.ts`)
 - **C** given multiple residents simultaneously reporting tension when the observer leaves or loses access then the next opportunity follows the visibility policy — integração com os consumidores da projeção.
 
+## PSI-04 — Formar traços a partir da infância e da convivência
+
+### Automatizar depois
+
+- **B** given years of alternating signals at both scale limits when changing caregivers then every actual step links to a fresh interval — `formVillageTraits` (`packages/engine/src/village/formation.ts`)
+- **B** given siblings with an imputed birthday when a civil calendar changes then only the observed eighteenth anniversary ends the caregiver adjustment — `formVillageTraits` (`formation.ts`)
+- **C** given a long private history when rebuilding fifty years then compare the cost per authorized receipt against an indexed projection of that same cut — `formVillageTraits` (`formation.ts`)
+
 ## ECO-01 — Distinguir lotes de bens únicos
 
 ### Automatizar na integração
@@ -787,6 +795,14 @@ _(a preencher pela tarefa)_
 ### Verificar à mão
 
 - Conferir a contabilidade por titular em ECO-09 depois de introduzir oficinas com cotistas.
+
+## VID-05 — Acompanhar fertilidade, gestação, nascimento e cuidado
+
+### Automatizar quando o coordenador exigir
+
+- **B** given a second plan with a managed group move when a new caregiver joins the child then earlier absences remain attributable to the original interval.
+- **B** given an unassigned dwelling when a later vacancy becomes available then a new right does not alter the initial shortage.
+- **C** given independent opportunities across several generations when reconciling annual totals then the directed cases remain outside frequency estimates.
 
 ## ECO-02 — Converter trabalho e recursos em produção
 

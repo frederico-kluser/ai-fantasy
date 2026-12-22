@@ -23,6 +23,7 @@ import {
   type VillageFamily,
 } from "./family-types.ts";
 import { familyVariation } from "./family-variation.ts";
+import { knownBirthInstant } from "./life-birth.ts";
 import { parseVillageLifeState } from "./life-schema.ts";
 import type { VillageLifeState } from "./life-types.ts";
 
@@ -78,12 +79,22 @@ function readDocument(raw: unknown): Result<VillageFamily, FamilyError> {
   return parsed.success ? ok(parsed.data) : err({ code: "INVALID_FAMILY" });
 }
 
+function joinedAfterOpening(life: VillageLifeState, since: VillageFamily["since"]) {
+  return life.residents.flatMap(({ resident, birth }) => {
+    const at = knownBirthInstant(birth);
+    return at !== null && at > since ? [{ resident, at }] : [];
+  });
+}
+
 function documentFailure(life: VillageLifeState, family: VillageFamily): FamilyError | null {
   if (!parseVillageLifeState(life).ok) return { code: "INVALID_LIFE" };
   if (cohortHash(life) !== family.cohort) return { code: "COHORT_MISMATCH" };
   if (family.since < life.since || family.instant < family.since || family.instant > life.instant) {
     return { code: "INVALID_FAMILY" };
   }
+  const expected = joinedAfterOpening(life, family.since);
+  if (canonicalize(expected) !== canonicalize(family.arrivals ?? []))
+    return { code: "COHORT_MISMATCH" };
   const ordered = [...family.ancestry].sort(compareBonds);
   if (ordered.some((bond, index) => bond !== family.ancestry[index])) {
     return { code: "INVALID_FAMILY" };

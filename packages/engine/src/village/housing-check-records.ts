@@ -210,12 +210,27 @@ function exitTransitionFailure(
   return valid ? null : invalidTransition(transition.fact);
 }
 
+function birthTransitionFailure(
+  transition: HousingTransition,
+  created: readonly HousingRight[],
+): HousingError | null {
+  const right = created[0];
+  const valid =
+    transition.cause === null &&
+    transition.ended.length === 0 &&
+    created.length === 1 &&
+    right?.kind === "OCCUPANCY" &&
+    right.place === transition.place;
+  return valid ? null : invalidTransition(transition.fact);
+}
+
 function transitionKindFailure(
   housing: VillageHousing,
   transition: HousingTransition,
 ): HousingError | null {
   const created = rightsOfIds(housing, transition.created);
   const ended = rightsOfIds(housing, transition.ended);
+  if (transition.kind === "BIRTH") return birthTransitionFailure(transition, created);
   if (transition.kind === "GRANT") return grantTransitionFailure(transition, created);
   if (transition.kind === "TRANSFER") return transferTransitionFailure(transition, created, ended);
   if (transition.kind === "MOVE") return moveTransitionFailure(transition, created, ended);
