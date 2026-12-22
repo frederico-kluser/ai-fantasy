@@ -47,6 +47,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0051](<0051-village-private-episodes.md>) | Separar a história da vila da memória individual | Proposto, com [contrato dos episódios](<../../engineering/village-episodes.md>) |
 | [0053](<0053-village-needs.md>) | Acoplar necessidades, estoque e interrupções | Proposto em [necessidades da vila](<../../engineering/village-needs.md>) |
 | [0054](<0054-village-economy.md>) | Preservar a origem dos lotes e a identidade dos bens singulares | Proposto em [economia da vila](<../../engineering/village-economy.md>) |
+| [0058](<0058-village-production.md>) | Vincular a produção à agenda, à fonte e ao estoque livre | Proposto em [produção da vila](<../../engineering/village-production.md>) |
 
 ## Substituídos (histórico)
 
