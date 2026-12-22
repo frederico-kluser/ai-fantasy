@@ -19,7 +19,7 @@ import {
 const id = z.uint32();
 const positive = id.positive();
 const terms = { price: id, payee: id.nullable(), tool: id.nullable() };
-const method = step.extend({
+export const method = step.extend({
   ...terms,
   owner: id,
   learnedAt: id,

@@ -481,7 +481,7 @@ Seguir um raciocínio falível até a decisão, o ato de conversa e suas consequ
 | [MEN-04](<docs/planning/prompts/MEN-04.md>) | [Ponderar ganho, risco, coragem e estresse](#men-04) | [MEN-03](#men-03) | ✅ O efeito sobre o filho elevou a missão de 2 para 8 e a espera sob pressão caiu de −8 para −18. em [verificação de MEN-04](<docs/evaluation/2026-12-22-men-04-village-risk.md>) no PR #150 |
 | [MEN-05](<docs/planning/prompts/MEN-05.md>) | [Permitir ruptura excepcional de princípios](#men-05) | [MEN-04](#men-04) | ✅ As 16 combinações separaram benefício, urgência e convicção. A culpa dependeu do recibo percebido da execução. As 20 repetições coincidiram. em [verificação de MEN-05](<docs/evaluation/2026-12-22-men-05-village-principles.md>) no PR #153 |
 | [MEN-06](<docs/planning/prompts/MEN-06.md>) | [Montar e revisar planos por ações conhecidas](#men-06) | [MEN-04](#men-04) | ✅ O compromisso reservou recursos e uma pista pessoal interrompeu o plano sem desfazer custos pagos. As dez repetições e a retomada coincidiram. em [verificação de MEN-06](<docs/evaluation/2026-12-22-men-06-village-plans.md>) no PR #154 |
-| [MEN-07](<docs/planning/prompts/MEN-07.md>) | [Transmitir estratégias e conhecimentos entre gerações](#men-07) | [MEN-06](#men-06), [PSI-04](#psi-04) | Disponível |
+| [MEN-07](<docs/planning/prompts/MEN-07.md>) | [Transmitir estratégias e conhecimentos entre gerações](#men-07) | [MEN-06](#men-06), [PSI-04](#psi-04) | ✅ Os irmãos aprenderam só após exposição e prática. Nas 560 combinações, houve 70 aquisições e 15 transmissões possíveis. em [verificação de MEN-07](<docs/evaluation/2026-12-22-men-07-village-skills.md>) no PR #156 |
 | [DIL-01](<docs/planning/prompts/DIL-01.md>) | [Resolver o significado de uma conversa sem palavras](#dil-01) | [MEN-01](#men-01), [MEN-02](#men-02), [LAR-03](#lar-03) | ✅ A percepção parcial preservou o sigilo dos termos e só o desembolso comprovado transferiu as 100 moedas. em [verificação de DIL-01](<docs/evaluation/2026-12-22-dil-01-village-exchanges.md>) no PR #149 |
 | [DIL-02](<docs/planning/prompts/DIL-02.md>) | [Sustentar confiança, conflito e reparação no tempo](#dil-02) | [DIL-01](#dil-01), [MEN-05](#men-05) | Disponível |
 | [DIL-03](<docs/planning/prompts/DIL-03.md>) | [Verificar que uma história de vida muda decisões](#dil-03) | [DIL-02](#dil-02), [MEN-07](#men-07), [VID-07](#vid-07) | Aguarda |
@@ -601,7 +601,7 @@ Observar novas formas de poder e cooperação a partir dos direitos e das açõe
 | [POD-01](<docs/planning/prompts/POD-01.md>) | [Representar autoridade, delegação e contestação](#pod-01) | [CUL-01](#cul-01), [ECO-03](#eco-03) | Aguarda |
 | [POD-02](<docs/planning/prompts/POD-02.md>) | [Simular sucessão, perda de poder e transformação institucional](#pod-02) | [POD-01](#pod-01), [ECO-08](#eco-08), [CUL-02](#cul-02) | Aguarda |
 | [POD-03](<docs/planning/prompts/POD-03.md>) | [Cobrar impostos e financiar bens comuns](#pod-03) | [POD-01](#pod-01), [ECO-06](#eco-06) | Aguarda |
-| [TEC-01](<docs/planning/prompts/TEC-01.md>) | [Permitir invenção e adoção de técnicas](#tec-01) | [MEN-07](#men-07), [ECO-02](#eco-02) | Aguarda |
+| [TEC-01](<docs/planning/prompts/TEC-01.md>) | [Permitir invenção e adoção de técnicas](#tec-01) | [MEN-07](#men-07), [ECO-02](#eco-02) | Disponível |
 | [TEC-02](<docs/planning/prompts/TEC-02.md>) | [Medir efeitos indiretos da inovação](#tec-02) | [TEC-01](#tec-01), [POD-03](#pod-03), [ECO-07](#eco-07) | Aguarda |
 
 ```mermaid

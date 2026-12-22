@@ -349,6 +349,14 @@ pagos. O motivo do último abandono pertence ao titular. Consulte
 [planos do morador](<../engineering/village-plans.md>) e o
 [ADR 0081](<adr/0081-village-plans.md>).
 
+**Transmissão por contato (MEN-07).** Aprender um processo requer
+uma fonte acessível e prática documentada. A atenção durante o encontro
+delimita as etapas visíveis. O exercício ocupa tempo e gasta insumo,
+mesmo quando o aprendiz repete um erro. O repertório disponível no
+corte da decisão reflete uso, esquecimento e saída do praticante.
+Consulte o [perfil de aprendizagem](<../engineering/village-skills.md>)
+e o [ADR 0085](<adr/0085-village-skills.md>).
+
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
 aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e memórias passadas; o
