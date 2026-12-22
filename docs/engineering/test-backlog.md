@@ -871,3 +871,11 @@ _(a preencher pela tarefa)_
 - **B** given a shared rented home when purchase becomes affordable then shelter stays credited once and privacy can change — PSI-06 e ECO-05
 - **B** given a joint walk when the partner declines then the social benefit is unavailable and the time cost is recomputed — PSI-07
 - **C** given two promises linked to one option when a plan breaks both then each independent obligation has its own receipt — MEN-02 e DIL-01
+
+## PSI-07 — Dar preferências, amizades e custo ao lazer
+
+### Automatizar na integração
+
+- **B** given two proposed tickets on one household account when the family can authorize only one then the adopted draft pays once for its named participant — ECO-05
+- **B** given a pending activity when a new emergency preempts it then the coordinator withholds the completion receipt and revises the draft — MEN-02
+- **C** given many years of hobbies when replaying from a verified cutoff then accumulated practice, partial minutes and current tastes match a full replay — VIL-07
