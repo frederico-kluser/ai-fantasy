@@ -899,3 +899,11 @@ _(a preencher pela tarefa)_
 - **B** given two proposed tickets on one household account when the family can authorize only one then the adopted draft pays once for its named participant — ECO-05
 - **B** given a pending activity when a new emergency preempts it then the coordinator withholds the completion receipt and revises the draft — MEN-02
 - **C** given many years of hobbies when replaying from a verified cutoff then accumulated practice, partial minutes and current tastes match a full replay — VIL-07
+
+## VIL-02 — Contatos e compromissos ativos
+
+### Automatizar na integração
+
+- **B** given a busy year when all families fill a square then rebuilding the index contributes a separately reported cost per decision — VIL-03
+- **B** given a saved campaign when restoring after a cancelled debt then the first reminder matches the uninterrupted branch — VIL-04
+- **C** given an inspector on another resident when refreshing the village then a private source cannot change its perspective or the active schedule — OBSERV-02
