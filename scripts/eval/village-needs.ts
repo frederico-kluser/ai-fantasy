@@ -61,7 +61,7 @@ function lifeAtStart(foundation: VillageFoundation) {
   );
 }
 
-/** Shared VID-02 household with validated ages and stocks, also used by VID-03. */
+/** Open the shared two-family VID-02 case with validated ages and stocks. */
 export function openHousehold() {
   const base = loadFoundation();
   const places = base.places.map((place) =>

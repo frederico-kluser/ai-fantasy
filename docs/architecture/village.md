@@ -56,6 +56,9 @@
 > As restrições funcionais, a leitura de sinais e as reservas de cuidado estão
 > em [capacidade e cuidado](<../engineering/village-health.md>) e no
 > [ADR 0056](<adr/0056-village-health.md>) (VID-03).
+> A recuperação entre atividades e a expressão observável de tensão estão
+> em [emoções na vila](<../engineering/village-emotions.md>) e no
+> [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
@@ -377,6 +380,11 @@ A reserva de cuidado ocupa tempo de ambas as pessoas. A leitura do
 atendimento efetivo e o sinal acessível a um observador estão em
 [capacidade e cuidado](<../engineering/village-health.md>) e no
 [ADR 0056](<adr/0056-village-health.md>) (VID-03).
+
+O tempo de atividade realmente percorrido determina a recuperação das
+[emoções e do estresse](<../engineering/village-emotions.md>). Uma nova
+percepção pode mudar a curva pessoal. A pista de tensão que outra pessoa
+consegue perceber omite a causa privada.
 Os instantâneos versionados, o log por páginas com assinatura canônica, o manifesto confirmado
 e a reaplicação apenas do trecho posterior estão em
 [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -1046,6 +1054,9 @@ regra.
 - [Capacidade funcional e cuidado](<../engineering/village-health.md>) e
   [ADR 0056](<adr/0056-village-health.md>) (VID-03), com o
   [caso reproduzível](<../../eval/village/health/README.md>).
+- [Emoções e estresse](<../engineering/village-emotions.md>) e
+  [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03), com o
+  [ensaio de recuperação](<../evaluation/2026-12-22-psi-03-village-emotions.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e

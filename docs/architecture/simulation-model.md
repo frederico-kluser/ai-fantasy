@@ -217,6 +217,10 @@ atualização deste tick; o +3 de sede, o térmico de antes do `approach` deste 
 
 ### 5.2 Emoções
 
+A [recuperação na vila](<../engineering/village-emotions.md>) usa as
+dez emoções desta seção com curvas em tempo civil. As taxas por passo
+abaixo continuam válidas na conversa.
+
 Intensidade unipolar.
 
 | Id | Nome | Id | Nome |
@@ -1080,6 +1084,11 @@ são numeradas a partir de 0 e contadas uma vez cada. A cristalização usa a te
 fatia, antes do decaimento pelo intervalo.
 
 ## 14. Entre uma fatia e outra
+
+Na vila, [PSI-03](<../engineering/village-emotions.md>) conserva a origem
+das curvas e o corpo de VID-02 entre atividades. O controle diário de
+justiça carrega os segundos restantes. Para a reprodução das campanhas
+de conversa, o intervalo continua seguindo as regras abaixo.
 
 O usuário escolhe o intervalo até a próxima fatia: um número inteiro de horas
 (`TimeGap = { hours, together }`), em que `together` lista os grupos de personagens que passaram o

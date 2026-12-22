@@ -136,6 +136,10 @@ a marca opcional `restriction` de interrupção por saúde ou cuidado. Os
 intervalos de VID-02 sem essa marca conservam seu formato e seu hash.
 Nenhum valor representa uma medida clínica.
 
+A [recuperação emocional](<village-emotions.md>) usa o mesmo relógio.
+O trecho interrompido termina na hora efetiva de parada. A leitura das
+emoções não reinicia déficits nem altera os restos.
+
 O [caso reproduzível](<../../eval/village/needs/README.md>) e o
 [relatório](<../evaluation/2026-12-22-vid-02-village-needs.md>) registram
 os controles, os custos e os hashes.
