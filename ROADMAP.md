@@ -104,7 +104,7 @@ As 20 escolhas de produto permanecem. A numeração acompanha a conversa de prod
 | --- | --- | --- |
 | Prova inicial da reconstrução | [RET-00](#ret-00) | Quatro, um e zero passados possíveis conforme a evidência, com massas exatas e diagnóstico de esgotamento. Resultado independente da aceitação da vila. |
 | Primeiro mês | [LAR-07](#lar-07) | Dois lares, um empréstimo, tempo para trabalho e lazer, um encontro, retomada no dia 15 sem divergência. [Evidência dos 96 casos de E1](<docs/evaluation/2026-12-22-lar-07-first-month.md>). |
-| Vida familiar | [VID-07](#vid-07), [DIL-03](#dil-03), [ECO-09](#eco-09) | Uma década com balanço demográfico, sucessão, memórias e obrigações auditáveis. |
+| Vida familiar | [VID-07](#vid-07), [DIL-03](#dil-03), [ECO-09](#eco-09) | Uma década com balanço demográfico, sucessão, memórias e obrigações auditáveis. [Balanço da década](<docs/evaluation/2026-12-22-vid-07-village-demography.md>) conferido. Sucessão, memórias e obrigações aguardam DIL-03 e ECO-09. |
 | **Vila de 50 anos** | [VIL-07](#vil-07) | Concluir as 72 tarefas da cadeia de dependências da vila, incluindo o parecer. Acompanhar os dois extremos de população inicial e casos individuais. |
 | Narrativa opcional | [NAR-07](#nar-07) | Ausência, falha, uso frequente ou troca do narrador deixam a trajetória intacta. |
 | História e aprendizado | [HIS-05](#his-05), [APR-05](#apr-05) | Reserva independente, versões congeladas e comparação contra uma referência simples. |
@@ -384,7 +384,7 @@ Tornar a idade uma causa e verificar a continuidade dos lares quando nascem e mo
 | [VID-04](<docs/planning/prompts/VID-04.md>) | [Representar parentesco e predisposições herdadas](#vid-04) | [VID-01](#vid-01), [TEM-02](#tem-02) | ✅ Parentesco, criação e herança reconciliados após a retomada da coorte em [verificação de VID-04](<docs/evaluation/2026-12-22-vid-04-village-family.md>) no PR #125 |
 | [VID-05](<docs/planning/prompts/VID-05.md>) | [Acompanhar fertilidade, gestação, nascimento e cuidado](#vid-05) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | ✅ O nascimento registrou uma identidade nos quatro cortes e a perda do cuidador deixou 80 minutos de falta visível em [verificação de VID-05](<docs/evaluation/2026-12-22-vid-05-village-births.md>) no PR #133 |
 | [VID-06](<docs/planning/prompts/VID-06.md>) | [Encerrar a vida e cancelar compromissos futuros](#vid-06) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | ✅ Uma morte interrompeu o turno, preservou a dívida e o salário e só chegou ao parente 120 segundos depois em [verificação de VID-06](<docs/evaluation/2026-12-22-vid-06-village-mortality.md>) no PR #134 |
-| [VID-07](<docs/planning/prompts/VID-07.md>) | [Conferir balanço demográfico de uma família](#vid-07) | [VID-05](#vid-05), [VID-06](#vid-06), [LAR-07](#lar-07) | Disponível |
+| [VID-07](<docs/planning/prompts/VID-07.md>) | [Conferir balanço demográfico de uma família](#vid-07) | [VID-05](#vid-05), [VID-06](#vid-06), [LAR-07](#lar-07) | Em andamento em `test/vid-07-reconcile-a-multigenerational-household` |
 
 ```mermaid
 flowchart LR
