@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "proposition": 7,
+  "perceptiveness": 8000,
+  "intelligence": 8000,
+  "selfConfidence": 5000,
+  "limit": 64,
+  "before": 100,
+  "after": 101
+}
