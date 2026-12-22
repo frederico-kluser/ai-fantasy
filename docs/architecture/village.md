@@ -286,6 +286,15 @@ a supressão. O diagnóstico antecede a escolha. Consulte
 [valor pessoal](<../engineering/village-values.md>) e o
 [ADR 0065](<adr/0065-village-values.md>).
 
+**Moradia e posses (PSI-06).** Um aluguel pode cobrir o abrigo e
+deixar a privacidade abaixo da desejada. A mesma residência admite
+prioridades diferentes quando as histórias de identidade e apego
+divergem. Toda comparação com conhecidos exige um sinal pessoal.
+A proposta mantém sua origem e seu custo se faltarem caixa livre
+ou tempo. A satisfação e a desistência exigem recibo posterior.
+Consulte [metas materiais](<../engineering/village-material-goals.md>)
+e o [ADR 0068](<adr/0068-village-material-goals.md>).
+
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
 aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e memórias passadas; o

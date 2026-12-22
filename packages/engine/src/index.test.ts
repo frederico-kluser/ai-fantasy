@@ -590,6 +590,7 @@ describe("engine entry point", () => {
       "villageLedgerSchema",
       "villageLifeStateSchema",
       "villageManifestSignature",
+      "villageMaterialGoalsAt",
       "villageSegmentDigest",
       "villageStorageBlockDigest",
       "villageStorageBlockSchema",

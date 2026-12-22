@@ -831,3 +831,15 @@ _(a preencher pela tarefa)_
 - **B** given a shared rented home when purchase becomes affordable then shelter stays credited once and privacy can change — PSI-06 e ECO-05
 - **B** given a joint walk when the partner declines then the social benefit is unavailable and the time cost is recomputed — PSI-07
 - **C** given two promises linked to one option when a plan breaks both then each independent obligation has its own receipt — MEN-02 e DIL-01
+
+## PSI-06 — Transformar necessidades em desejos de moradia e posses
+
+### Automatizar na integração
+
+- **B** given two incompatible wishes charged to one family account when planning then only one allocation may claim the same available cash and time — MEN-02
+- **B** given an expiring credit line when executing a previously affordable purchase then check the credit at the actual contracting instant — ECO-05
+- **C** given a long personal history when restoring daily goals then measure receipt reconstruction and deferred project latency — VIL-07
+
+### Verificar à mão
+
+- Comparar por morador as mudanças de prioridade ao longo da infância e de transições de moradia sem atribuir prestígio a riqueza não percebida.
