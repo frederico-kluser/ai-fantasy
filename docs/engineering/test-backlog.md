@@ -726,6 +726,14 @@ _(a preencher pela tarefa)_
 - **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
 - **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)
 
+## PSI-02 — Revisar crenças, rumores e correções
+
+### Automatizar depois
+
+- **B** given two opposite updates with different days of retention when the latest version fades first then the superseded account does not return — `indexVillageClaims` (`packages/engine/src/village/claims.ts`)
+- **B** given a teller who forgot a citation before the next encounter when passing the message then its attributed source remains unknown — `indexVillageClaims` (`claims.ts`)
+- **C** given a family with different arrival times and interrupted work when replaying the 96 E1 combinations then only delivered corrections change beliefs while payment order remains fixed — integração com LAR-07.
+
 ## LAR-07 — Demonstrar o primeiro mês de autonomia
 
 ### Automatizar se a integração exigir

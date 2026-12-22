@@ -46,6 +46,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0049](<0049-village-routines.md>) | Alocar tempo, trabalho e renda em rotinas domésticas | Proposto em [rotinas da vila](<../../engineering/village-routines.md>) |
 | [0050](<0050-village-family.md>) | Separar ascendência, criação e variação individual | Proposto. Consulte [família na vila](<../../engineering/village-family.md>) |
 | [0051](<0051-village-private-episodes.md>) | Separar a história da vila da memória individual | Proposto, com [contrato dos episódios](<../../engineering/village-episodes.md>) |
+| [0052](<0052-village-private-claims.md>) | Revisar crenças da vila por origem reconhecível | Proposto, com [contrato das alegações](<../../engineering/village-claims.md>) |
 | [0053](<0053-village-needs.md>) | Acoplar necessidades, estoque e interrupções | Proposto em [necessidades da vila](<../../engineering/village-needs.md>) |
 | [0054](<0054-village-economy.md>) | Preservar a origem dos lotes e a identidade dos bens singulares | Proposto em [economia da vila](<../../engineering/village-economy.md>) |
 | [0055](<0055-village-first-month.md>) | Verificar o primeiro mês por intervenções independentes | Proposto em [primeiro mês](<../../engineering/village-first-month.md>) |
