@@ -136,6 +136,7 @@ e notícias; um fato já usado devolve `FACT_EXISTS` sem efeito. Uma transição
 | `GRANT` | Cria direitos `USE` ou `POSSESSION`. | `null`. |
 | `TRANSFER` | Encerra o título do vendedor e eventuais direitos contratuais; cria o título do comprador. | `TRANSFER`. |
 | `MOVE` | Encerra a ocupação dos moventes no lugar de origem e cria a ocupação no destino. | `VOLUNTARY_EXIT`. |
+| `BIRTH` | Abre uma ocupação para a criança no fato de criação, na casa ocupada pela pessoa do caso de [VID-05](<village-births.md>). Exige vaga e família de residência compatível. | Nenhuma. |
 | `EXIT` | Encerra a ocupação do próprio titular. | `VOLUNTARY_EXIT`. |
 | `EVICTION` | Encerra a ocupação por decisão do titular do lugar. | `EVICTION`. |
 

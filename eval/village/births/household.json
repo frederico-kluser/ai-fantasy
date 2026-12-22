@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "opportunities": [
+    {
+      "fact": 20,
+      "at": 0,
+      "carrier": 0,
+      "parents": [0],
+      "caregivers": [1],
+      "context": "STEADY",
+      "mode": "DIRECTED",
+      "outcome": "BIRTH"
+    }
+  ],
+  "moves": [{ "fact": 21, "at": 10368000, "resident": 0, "to": 1, "dependents": [] }],
+  "losses": [{ "fact": 22, "at": 20736001, "resident": 1 }]
+}
