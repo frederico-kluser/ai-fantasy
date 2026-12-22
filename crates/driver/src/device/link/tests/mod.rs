@@ -71,7 +71,7 @@ impl Link for Fake {
 }
 
 fn attempt(host: &mut Fake) -> Result<Receipt, Fault> {
-    qualify(host, Image::embedded().unwrap())
+    qualify(host, Image::embedded().unwrap(), |_| Ok(Output::default()))
 }
 
 #[test]
@@ -214,7 +214,7 @@ fn given_a_current_context_after_destroy_when_closing_then_leak_detection_blocks
 fn given_the_success_frame_when_piped_then_measurements_survive_without_pointers() {
     let result = attempt(&mut Fake::default());
     let mut data = Vec::new();
-    Receipt::send(result, &mut data).unwrap();
+    Receipt::send(result.clone(), &mut data).unwrap();
     assert_eq!(Receipt::receive(data.as_slice()), result);
 }
 
@@ -227,7 +227,7 @@ fn given_a_module_error_when_piped_then_releases_and_the_first_failure_survive()
     };
     let result = attempt(&mut fake);
     let mut data = Vec::new();
-    Receipt::send(result, &mut data).unwrap();
+    Receipt::send(result.clone(), &mut data).unwrap();
 
     assert_eq!(Receipt::receive(data.as_slice()), result);
 }
@@ -254,4 +254,82 @@ fn given_a_zeroed_reply_when_decoding_then_zero_is_not_confirmation() {
         Receipt::receive([0_u8; 128].as_slice()).unwrap_err().step,
         Stage::Protocol
     );
+}
+
+#[test]
+fn given_a_failed_dispatch_when_transmitting_the_fault_then_the_driver_progress_is_preserved() {
+    let mut f = Fault::at(Stage::Wait, 719);
+    f.progress.submitted = true;
+    f.progress.release = [0, -1, 0, 5];
+    let mut frame = vec![];
+    Receipt::send(Err(f), &mut frame).unwrap();
+    assert_eq!(Receipt::receive(frame.as_slice()), Err(f));
+}
+
+#[test]
+fn given_a_live_kernel_after_failed_drain_when_cleaning_then_context_teardown_replaces_module_unload()
+ {
+    let mut fake = Fake::default();
+    let mut f = Fault::at(Stage::Wait, 719);
+    f.progress.release = [719, -2, -2, -2];
+    let err = qualify(&mut fake, Image::embedded().unwrap(), |_| Err(f)).unwrap_err();
+    assert_eq!(err.cleanup, [-2, 0, 0]);
+    assert!(!fake.steps.contains(&Stage::Unload));
+    assert!(fake.steps.ends_with(&[Stage::Destroy, Stage::Idle]));
+}
+
+#[test]
+fn given_output_bytes_when_transferring_then_the_exact_frame_and_progress_return() {
+    let mut result = attempt(&mut Fake::default()).unwrap();
+    result.bytes = vec![0, 1, 255, 3];
+    result.progress = Progress {
+        free: 5 * GIB,
+        submitted: true,
+        confirmed: true,
+        gpu_ns: 32,
+        wall_us: 101,
+        ..Progress::default()
+    };
+    let mut frame = vec![];
+    Receipt::send(Ok(result.clone()), &mut frame).unwrap();
+    assert_eq!(Receipt::receive(frame.as_slice()), Ok(result));
+    frame.pop();
+    assert_eq!(Receipt::receive(frame.as_slice()), Err(Fault::protocol()));
+}
+
+#[test]
+fn given_an_oversized_readback_when_parsing_then_no_unbounded_allocation_occurs() {
+    let mut frame = vec![];
+    Receipt::send(attempt(&mut Fake::default()), &mut frame).unwrap();
+    frame[19 * 8..20 * 8].fill(0xff);
+    assert_eq!(Receipt::receive(frame.as_slice()), Err(Fault::protocol()));
+}
+
+fn broken(word: usize, value: u64) -> Fault {
+    let mut frame = vec![];
+    Receipt::send(attempt(&mut Fake::default()), &mut frame).unwrap();
+    frame[word * 8..word * 8 + 8].copy_from_slice(&value.to_le_bytes());
+    Receipt::receive(frame.as_slice()).unwrap_err()
+}
+
+#[test]
+fn given_a_malformed_completion_when_decoding_then_the_response_is_refused() {
+    assert_eq!(broken(11, 2), Fault::protocol());
+    assert_eq!(broken(12, 1), Fault::protocol());
+    assert_eq!(broken(18, 3), Fault::protocol());
+}
+
+#[test]
+fn given_a_binary_version_or_missing_symbol_status_mismatch_when_decoding_then_the_response_is_refused()
+ {
+    assert_eq!(broken(8, 80), Fault::protocol());
+    assert_eq!(broken(9, 0), Fault::protocol());
+    assert_eq!(broken(7, 1), Fault::protocol());
+    assert_eq!(broken(2, 1), Fault::protocol());
+    assert_eq!(broken(0, 1), Fault::protocol());
+}
+
+#[test]
+fn given_an_error_with_an_attached_success_when_decoding_then_the_channel_is_inconsistent() {
+    assert_eq!(broken(1, Stage::Submit as u64), Fault::protocol());
 }

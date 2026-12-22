@@ -145,12 +145,7 @@ fn given_a_hanging_field_when_comparing_then_only_equal_lengths_pass() {
 #[test]
 fn given_a_generated_export_when_scanned_then_only_the_defined_symbol_is_reported() {
     let image = include_bytes!("../../../../kernels/probe/reviewed/hermeneutic_kernels.ptx");
-    assert!(
-        entries(image)
-            .unwrap()
-            .split(',')
-            .any(|s| s == "hc_probe_v1")
-    );
+    assert!(entries(image).unwrap().split(',').any(|s| s == "hc_abi_v1"));
 }
 
 #[test]

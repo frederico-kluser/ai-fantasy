@@ -113,8 +113,9 @@ fn given_a_pending_worker_reply_when_polling_then_the_supervisor_never_blocks() 
     let result = Receipt {
         context_free: 5000000000,
         module_free: 4999000000,
+        ..Receipt::default()
     };
-    sender.send(Ok(result)).unwrap();
+    sender.send(Ok(result.clone())).unwrap();
     assert_eq!(host.loaded(), Some(Ok(result)));
     drop(sender);
     assert!(host.loaded().unwrap().is_err());
@@ -172,4 +173,49 @@ fn given_a_piped_child_when_sending_the_digest_then_truncated_replies_are_reject
             .step,
         Stage::Protocol
     );
+}
+
+fn abi() -> Job {
+    use hermeneutic_driver::device::probe::{Pattern, Plan};
+    Job::Abi(Plan::new(33, 64, Pattern::Mixed).unwrap())
+}
+
+#[test]
+fn given_no_request_when_the_parent_attempts_a_permit_then_an_early_or_replayed_grant_is_refused() {
+    let mut h = host_with_worker();
+    h.job = abi();
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.requests = Some(rx);
+    assert_eq!(h.permit(), Err(Error::Protocol));
+    tx.send(()).unwrap();
+    assert!(h.pending());
+    assert_eq!(h.permit(), Ok(()));
+    assert_eq!(h.permit(), Err(Error::Protocol));
+}
+
+#[test]
+fn given_a_success_without_the_handshake_when_checking_the_child_then_the_frame_cannot_pass() {
+    let mut h = Linux::new().unwrap();
+    h.job = abi();
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.result = Some(rx);
+    tx.send(Ok(Receipt::default())).unwrap();
+    assert_eq!(h.loaded(), Some(Err(protocol())));
+}
+
+#[test]
+fn given_a_reservation_before_a_typed_reply_when_the_channel_reads_then_the_request_is_visible() {
+    let (tx, rx) = mpsc::sync_channel(1);
+    let mut stream = b"PR".to_vec();
+    Receipt::send(Err(protocol()), &mut stream).unwrap();
+    assert_eq!(receive(stream.as_slice(), tx), Err(protocol()));
+    assert_eq!(rx.try_recv(), Ok(()));
+}
+
+#[test]
+fn given_duplicate_frames_when_the_channel_reads_then_only_one_reservation_can_be_requested() {
+    let (tx, rx) = mpsc::sync_channel(1);
+    assert_eq!(receive(&b"PP"[..], tx), Err(protocol()));
+    assert_eq!(rx.try_recv(), Ok(()));
+    assert!(rx.try_recv().is_err());
 }

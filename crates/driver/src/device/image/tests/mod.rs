@@ -40,7 +40,7 @@ fn given_a_different_pointer_width_when_inspecting_then_the_address_size_is_repo
 #[test]
 fn given_a_missing_entry_when_authorizing_then_the_loader_reports_symbol() {
     assert_eq!(
-        change(".visible .entry hc_probe_v1", "// removed"),
+        change(".visible .entry hc_abi_v1", "// removed"),
         Err(Issue::Symbol)
     );
 }
@@ -48,14 +48,14 @@ fn given_a_missing_entry_when_authorizing_then_the_loader_reports_symbol() {
 #[test]
 fn given_a_renamed_entry_when_authorizing_then_the_loader_reports_symbol() {
     assert_eq!(
-        change(".entry hc_probe_v1", ".entry hc_probe_v2"),
+        change(".entry hc_abi_v1", ".entry hc_abi_v2"),
         Err(Issue::Symbol)
     );
 }
 
 #[test]
 fn given_a_repeated_entry_when_authorizing_then_the_loader_detects_ambiguity() {
-    let payload = [PTX, b"\n.visible .entry hc_probe_v1()\n"].concat();
+    let payload = [PTX, b"\n.visible .entry hc_abi_v1()\n"].concat();
     assert_eq!(verify(&payload, MANIFEST), Err(Issue::Symbol));
 }
 

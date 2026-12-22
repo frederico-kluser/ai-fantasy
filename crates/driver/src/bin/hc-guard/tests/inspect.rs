@@ -167,6 +167,18 @@ use crate::inspect::Loader;
 use hermeneutic_driver::device::link::{Fault, Receipt, Stage};
 
 impl Loader for Fake {
+    fn pending(&mut self) -> bool {
+        self.pending_at == Some(self.us)
+    }
+    fn permit(&mut self) -> Result<(), Error> {
+        self.permitted.push(self.us);
+        if self.failed_permit {
+            Err(Error::Protocol)
+        } else {
+            Ok(())
+        }
+    }
+
     fn activate(&mut self) -> Result<(), Error> {
         assert!(self.us >= 400_000);
         self.loads += 1;
@@ -182,6 +194,7 @@ impl Loader for Fake {
                 Ok(Receipt {
                     context_free: 6 * GIB,
                     module_free: 6 * GIB,
+                    ..Receipt::default()
                 })
             },
             Err,
@@ -256,6 +269,7 @@ fn given_a_failed_symbol_when_the_worker_exits_cleanly_then_the_fault_is_preserv
         step: Stage::Entry,
         code: 500,
         cleanup: [0; 3],
+        progress: Default::default(),
     };
     let mut host = Fake {
         module_error: Some(error),
@@ -294,4 +308,48 @@ fn given_a_preflight_error_when_a_module_is_requested_then_no_loader_command_is_
     assert_eq!(host.loads, 0);
     assert_eq!(host.eof, [1]);
     assert!(host.kills.is_empty());
+}
+
+#[test]
+fn given_a_request_to_reserve_when_the_next_reading_is_safe_then_a_single_fresh_permit_is_sent() {
+    let mut host = Fake {
+        pending_at: Some(500_000),
+        loaded_at: 900_000,
+        ..Fake::default()
+    };
+    let mut lab = Lab::inspection();
+    lab.load(&mut host, key()).unwrap();
+    assert_eq!(host.permitted, [600_000]);
+    let mut out = vec![];
+    lab.report(&mut out).unwrap();
+    assert!(
+        String::from_utf8(out)
+            .unwrap()
+            .ends_with("reservation_sample_us=600000\n")
+    );
+}
+
+#[test]
+fn given_telemetry_lost_after_a_request_when_reserving_then_the_worker_never_receives_a_permit() {
+    let mut host = Fake {
+        pending_at: Some(500_000),
+        missing_at: Some(600_000),
+        loaded_at: 900_000,
+        ..Fake::default()
+    };
+    assert!(Lab::inspection().load(&mut host, key()).is_err());
+    assert!(host.permitted.is_empty());
+    assert_eq!(host.kills, [1]);
+}
+
+#[test]
+fn given_a_failed_reservation_message_when_the_worker_waits_then_the_supervisor_ends_the_attempt() {
+    let mut host = Fake {
+        pending_at: Some(500_000),
+        failed_permit: true,
+        loaded_at: 900_000,
+        ..Fake::default()
+    };
+    assert!(Lab::inspection().load(&mut host, key()).is_err());
+    assert_eq!(host.kills, [1]);
 }

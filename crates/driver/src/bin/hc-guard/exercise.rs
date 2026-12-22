@@ -128,6 +128,7 @@ impl Record {
 pub(super) struct Lab {
     gate: Monitor,
     records: Vec<Record>,
+    reservation: Option<u64>,
 }
 
 impl Lab {
@@ -144,12 +145,16 @@ impl Lab {
         Self {
             gate: Monitor::new(point),
             records: Vec::with_capacity(64),
+            reservation: None,
         }
     }
 
     pub fn report(&self, output: &mut impl std::io::Write) -> std::io::Result<()> {
         for record in &self.records {
             record.write(output)?;
+        }
+        if let Some(sample) = self.reservation {
+            writeln!(output, "reservation_sample_us={sample}")?;
         }
         Ok(())
     }

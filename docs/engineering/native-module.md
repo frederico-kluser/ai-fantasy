@@ -4,7 +4,7 @@
 
 ## O que a carga demonstra
 
-O comando `hc-guard load` verifica o pacote, cria um contexto isolado na RTX 4070 Laptop, liga o módulo e confere uma função da sonda. O contador esperado é `launches=0`. Esse caminho é um diagnóstico de construção e carga. A prova de um despacho exige um vetor de entrada, resultados medidos na GPU e confirmação da conclusão.
+O comando `hc-guard load` verifica o pacote, cria um contexto isolado na RTX 4070 Laptop, liga o módulo e confere uma função da sonda. O contador esperado é `launches=0`. Esse caminho é um diagnóstico de construção e carga. A [sonda do contrato binário](<native-abi.md>) mede a execução da entrada com vetores e confirmação de conclusão.
 
 O fonte mantido é [Rust sem biblioteca padrão](<../../kernels/probe/mod.rs>). O [PTX](<../../kernels/probe/reviewed/hermeneutic_kernels.ptx>) é a saída exata do compilador para a [plataforma NVPTX](https://doc.rust-lang.org/rustc/platform-support/nvptx64-nvidia-cuda.html). A revisão inclui esse arquivo e o [manifesto](<../../kernels/probe/reviewed/manifest.txt>) para que outra máquina possa repetir a comparação offline. Edições manuais de PTX invalidam a prova.
 
@@ -45,7 +45,7 @@ O [leitor](<../../crates/driver/src/device/image/mod.rs>) exige dois arquivos re
 
 1. Repetir admissão, isolamento e inspeção do driver no próprio filho. Exigir nova amostra do supervisor após o perfil e antes da autorização. O valor `context=none` descreve a inspeção. Usar sempre o menor espaço livre conservador observado, pelo menos 2.576 MiB antes da autorização.
 2. A [sessão de carga](<../../crates/driver/src/device/link/mod.rs>) usa o mesmo dispositivo, processo e thread. Desabilitar o cache de compilação CUDA. Ler o espaço livre do contexto antes e depois da carga. Exigir pelo menos 2.064 MiB, que incluem a reserva para a sonda. Acompanhar também a pressão global em paralelo.
-3. Confirmar o símbolo `hc_probe_v1` e a versão binária 89. Uma segunda consulta exige o erro 500 para `hc_not_exported`. Manter ambos os controles em toda carga. Nenhum buffer de domínio é necessário.
+3. Confirmar o símbolo `hc_abi_v1` e a versão binária 89. Uma segunda consulta exige o erro 500 para `hc_not_exported`. Manter ambos os controles em toda carga. Nenhum buffer de domínio é necessário.
 4. Invalidar o empréstimo da função, descarregar o módulo, destruir o contexto próprio e conferir inatividade. O [protocolo do filho](<../../crates/driver/src/device/link/wire.rs>) leva a primeira falha, os três resultados de liberação ou os valores positivos comprovados. Resposta truncada, erro na saída, telemetria vencida ou processo órfão bloqueiam o ensaio. `live=0` se refere aos recursos próprios da tentativa. Só publicar sucesso após o encerramento confirmado do filho e do coletor.
 
 ## Inventário de operações inseguras

@@ -1,13 +1,7 @@
 //! Export only the reviewed probe ABI. No host fallback or driver imports.
 
-/// Load-only entry. Its existence and target are checked without dispatch.
-#[allow(
-    unsafe_code,
-    reason = "The manifest owns the unique external PTX symbol"
-)]
-// SAFETY: no arguments or pointer access. The loader rejects duplicate exports.
-#[unsafe(no_mangle)]
-pub extern "ptx-kernel" fn hc_probe_v1() {}
+#[allow(unsafe_code, reason = "Audited, bounded device ABI primitives")]
+mod abi;
 
 #[panic_handler]
 #[allow(

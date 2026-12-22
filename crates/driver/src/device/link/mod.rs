@@ -1,4 +1,4 @@
-//! Supervised load-only qualification. Stage failures and cleanup failures
+//! Supervised loading and bounded qualification. Stage failures and cleanup failures
 //! are independent. Only the owned worker creates a context.
 
 #[cfg(test)]
@@ -6,6 +6,7 @@ mod tests;
 mod wire;
 
 use super::image::Image;
+use super::probe::{Progress, dispatch::Output};
 use crate::capacity::{GIB, MIB};
 
 /// Stage at which the attempt failed.
@@ -32,6 +33,40 @@ pub enum Stage {
     Destroy,
     /// This process still has a current or primary context.
     Idle,
+    /// Unexpected CUDA kernel parameter widths, offsets or count.
+    Parameters,
+    /// Missing fresh supervisor permission to allocate.
+    Permit,
+    /// Buffer creation failed.
+    Allocate,
+    /// Host-to-device copy failed.
+    Upload,
+    /// Start event creation failed.
+    StartEvent,
+    /// End event creation failed.
+    EndEvent,
+    /// Could not record the start.
+    Start,
+    /// The driver rejected the launch.
+    Submit,
+    /// Unable to enqueue completion.
+    End,
+    /// The event did not confirm completion.
+    Wait,
+    /// Elapsed time was unavailable or invalid.
+    Timing,
+    /// Device-to-host copy failed.
+    Download,
+    /// Fallback synchronization failed.
+    Drain,
+    /// Completion event release failed.
+    CloseEnd,
+    /// Start event release failed.
+    CloseStart,
+    /// Device buffer release failed.
+    Free,
+    /// The in-flight batch exceeded the qualification deadline.
+    Deadline,
 }
 
 /// First failing stage plus the three independent release results.
@@ -43,6 +78,8 @@ pub struct Fault {
     pub code: i32,
     /// Unload, destroy, inactivity check. Zero means no error.
     pub cleanup: [i32; 3],
+    /// Submission and cleanup facts from the nested diagnostic.
+    pub progress: Progress,
 }
 
 impl Fault {
@@ -51,6 +88,7 @@ impl Fault {
             step,
             code,
             cleanup: [0; 3],
+            progress: Progress::default(),
         }
     }
 
@@ -60,12 +98,16 @@ impl Fault {
 }
 
 /// A result is returned only after the context is gone.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Receipt {
     /// Free bytes measured in the new context.
     pub context_free: u64,
     /// Free bytes after loading and resolving the entry point.
     pub module_free: u64,
+    /// Submission and confirmed completion for the bounded operation.
+    pub progress: Progress,
+    /// Raw readback awaiting independent comparison with the requested job.
+    pub bytes: Vec<u8>,
 }
 
 pub(super) trait Link {
@@ -122,7 +164,26 @@ impl<D: Link> Owner<'_, D> {
         Ok(Receipt {
             context_free,
             module_free,
+            ..Receipt::default()
         })
+    }
+
+    fn perform(
+        &mut self,
+        image: Image,
+        task: impl FnOnce(&mut D) -> Result<Output, Fault>,
+    ) -> Result<Receipt, Fault> {
+        let mut receipt = self.examine(image)?;
+        let result = task(self.api);
+        if result.as_ref().is_err_and(|e| e.progress.release[0] != 0) {
+            // The driver could not prove quiescence. Destroy the entire
+            // private context instead of racing a potentially live kernel.
+            self.module = false;
+        }
+        let output = result?;
+        receipt.bytes = output.bytes;
+        receipt.progress = output.progress;
+        Ok(receipt)
     }
 
     fn release(&mut self) -> [i32; 3] {
@@ -141,15 +202,22 @@ impl<D: Link> Drop for Owner<'_, D> {
     }
 }
 
-pub(super) fn qualify(api: &mut impl Link, image: Image) -> Result<Receipt, Fault> {
+pub(super) fn qualify<D: Link>(
+    api: &mut D,
+    image: Image,
+    task: impl FnOnce(&mut D) -> Result<Output, Fault>,
+) -> Result<Receipt, Fault> {
     api.create().map_err(|v| Fault::at(Stage::Create, v))?;
     let mut owner = Owner {
         api,
         module: false,
         active: true,
     };
-    let result = owner.examine(image);
-    let cleanup = owner.release();
+    let result = owner.perform(image, task);
+    let mut cleanup = owner.release();
+    if result.as_ref().is_err_and(|e| e.progress.release[0] != 0) {
+        cleanup[0] = -2;
+    }
     let receipt = result.map_err(|f| Fault { cleanup, ..f })?;
     for (step, code) in [Stage::Unload, Stage::Destroy, Stage::Idle]
         .into_iter()
@@ -160,6 +228,7 @@ pub(super) fn qualify(api: &mut impl Link, image: Image) -> Result<Receipt, Faul
                 step,
                 code,
                 cleanup,
+                progress: receipt.progress,
             });
         }
     }

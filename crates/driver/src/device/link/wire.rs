@@ -2,7 +2,7 @@
 use super::{EXPECTED, Fault, MIN_FREE, NOT_FOUND, Receipt, Stage};
 use std::io::{Read, Write};
 
-const STAGES: [Stage; 10] = [
+const STAGES: [Stage; 27] = [
     Stage::Protocol,
     Stage::Create,
     Stage::Memory,
@@ -13,6 +13,23 @@ const STAGES: [Stage; 10] = [
     Stage::Unload,
     Stage::Destroy,
     Stage::Idle,
+    Stage::Parameters,
+    Stage::Permit,
+    Stage::Allocate,
+    Stage::Upload,
+    Stage::StartEvent,
+    Stage::EndEvent,
+    Stage::Start,
+    Stage::Submit,
+    Stage::End,
+    Stage::Wait,
+    Stage::Timing,
+    Stage::Download,
+    Stage::Drain,
+    Stage::CloseEnd,
+    Stage::CloseStart,
+    Stage::Free,
+    Stage::Deadline,
 ];
 
 fn encode(i: i32) -> u64 {
@@ -24,43 +41,97 @@ fn decode(v: u64) -> Result<i32, Fault> {
         .map_err(|_| Fault::protocol())
 }
 
-const VERSION: u64 = 1;
+const VERSION: u64 = 2;
+const MAX_REPLY: usize = 64 * 1024;
+type Frame = [u64; 20];
+
+fn store(p: super::Progress, w: &mut Frame) {
+    w[10] = p.free;
+    w[11] = p.submitted.into();
+    w[12] = p.confirmed.into();
+    w[13] = p.gpu_ns;
+    w[14] = p.wall_us;
+    w[15..19].copy_from_slice(&p.release.map(encode));
+}
+
+fn progress(w: &Frame) -> Result<super::Progress, Fault> {
+    if w[11] > 1 || w[12] > w[11] {
+        return Err(Fault::protocol());
+    }
+    Ok(super::Progress {
+        free: w[10],
+        submitted: w[11] == 1,
+        confirmed: w[12] == 1,
+        gpu_ns: w[13],
+        wall_us: w[14],
+        release: [
+            decode(w[15])?,
+            decode(w[16])?,
+            decode(w[17])?,
+            decode(w[18])?,
+        ],
+    })
+}
+
+fn failure(w: &Frame) -> Result<Fault, Fault> {
+    if w[6..10] != [0; 4] || w[19] != 0 {
+        return Err(Fault::protocol());
+    }
+    let step = STAGES
+        .iter()
+        .find(|s| **s as u64 == w[1])
+        .ok_or_else(Fault::protocol)?;
+    Ok(Fault {
+        step: *step,
+        code: decode(w[2])?,
+        cleanup: [decode(w[3])?, decode(w[4])?, decode(w[5])?],
+        progress: progress(w)?,
+    })
+}
 
 impl Receipt {
-    /// Send a fixed-size, versioned load result on the worker pipe.
+    /// Send a bounded result and the status of each owned resource.
     ///
     /// # Errors
     ///
-    /// Fail if any portion is lost.
+    /// Fail if any portion is lost or exceeds the readback bound.
     pub fn send(result: Result<Self, Fault>, mut pipe: impl Write) -> std::io::Result<()> {
-        let mut frame = [0_u64; 10];
+        let mut frame = [0_u64; 20];
         frame[0] = VERSION;
-        match result {
+        let bytes = match result {
             Ok(r) => {
+                if r.bytes.len() > MAX_REPLY {
+                    return Err(std::io::ErrorKind::InvalidInput.into());
+                }
                 frame[6] = r.context_free;
                 frame[7] = r.module_free;
                 frame[8] = encode(EXPECTED);
                 frame[9] = encode(NOT_FOUND);
+                store(r.progress, &mut frame);
+                frame[19] = r.bytes.len() as u64;
+                r.bytes
             }
             Err(f) => {
                 frame[1] = f.step as u64;
                 frame[2] = encode(f.code);
                 frame[3..6].copy_from_slice(&f.cleanup.map(encode));
+                store(f.progress, &mut frame);
+                Vec::new()
             }
-        }
-        for word in frame {
-            pipe.write_all(&word.to_le_bytes())?;
-        }
+        };
+        pipe.write_all(frame.map(u64::to_le_bytes).as_flattened())?;
+        pipe.write_all(&bytes)?;
         pipe.flush()
     }
 
-    /// Receive only a completely verified success or an explicit fault.
+    /// Receive an operation result. Compare its contents against the job
+    /// independently before reporting success.
     ///
     /// # Errors
     ///
-    /// Reject corrupted frames, late failures and invalid telemetry.
+    /// Reject incomplete messages, late failures and invalid telemetry.
     pub fn receive(mut pipe: impl Read) -> Result<Self, Fault> {
-        let mut data = [[0; 8]; 10];
+        let mut data = [[0; 8]; 20];
         pipe.read_exact(data.as_flattened_mut())
             .map_err(|_| Fault::protocol())?;
         let w = data.map(u64::from_le_bytes);
@@ -68,15 +139,7 @@ impl Receipt {
             return Err(Fault::protocol());
         }
         if w[1] != 0 {
-            let step = STAGES
-                .iter()
-                .find(|s| **s as u64 == w[1])
-                .ok_or_else(Fault::protocol)?;
-            return Err(Fault {
-                step: *step,
-                code: decode(w[2])?,
-                cleanup: [decode(w[3])?, decode(w[4])?, decode(w[5])?],
-            });
+            return Err(failure(&w)?);
         }
         if w[2..6] != [0; 4] || w[6] < MIN_FREE || w[7] < MIN_FREE {
             return Err(Fault::protocol());
@@ -84,9 +147,17 @@ impl Receipt {
         if decode(w[8])? != EXPECTED || decode(w[9])? != NOT_FOUND {
             return Err(Fault::protocol());
         }
+        let progress = progress(&w)?;
+        if w[19] > MAX_REPLY as u64 || progress.release != [0; 4] {
+            return Err(Fault::protocol());
+        }
+        let mut bytes = vec![0; w[19] as usize];
+        pipe.read_exact(&mut bytes).map_err(|_| Fault::protocol())?;
         Ok(Self {
             context_free: w[6],
             module_free: w[7],
+            progress,
+            bytes,
         })
     }
 }

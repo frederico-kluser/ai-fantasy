@@ -103,3 +103,17 @@ fn given_an_empty_selector_when_the_package_is_valid_then_no_implicit_device_is_
             .contains("InvalidSelector")
     );
 }
+
+#[test]
+fn given_excess_record_count_when_qualifying_then_the_limit_blocks_before_files_and_driver() {
+    let result = stdin(&["abi", "/dev/null", "34", "64", "zero"], b"");
+    assert_eq!(result.status.code(), Some(1));
+    assert!(String::from_utf8(result.stderr).unwrap().contains("Count"));
+}
+
+#[test]
+fn given_an_unsupported_block_when_qualifying_then_the_context_is_not_created() {
+    let result = stdin(&["abi", "/dev/null", "32", "63", "max"], b"");
+    assert_eq!(result.status.code(), Some(1));
+    assert!(String::from_utf8(result.stderr).unwrap().contains("Block"));
+}
