@@ -268,9 +268,12 @@ export * from "./material-goals.ts";
 export * from "./goals.ts";
 export * from "./outcomes.ts";
 export * from "./risk.ts";
+export * from "./plans.ts";
+export * from "./principles.ts";
 export * from "./population.ts";
 export * from "./contacts.ts";
 export * from "./exchanges.ts";
+export * from "./year.ts";
 
 /** ECO-06 · bilateral loans, installment rights and missed payments. */
 export * from "./credit.ts";

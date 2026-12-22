@@ -332,6 +332,23 @@ Só a proposta recebe um sorteio endereçado. Consulte a
 [regra de risco](<../engineering/village-risk.md>) e o
 [ADR 0079](<adr/0079-village-risk.md>).
 
+**Ruptura e remorso (MEN-05).** A pessoa pode enfrentar um conflito
+entre cumprir a palavra e proteger um dependente. A convicção pesa
+depois do risco e antes do sorteio. Nenhuma urgência torna viável
+uma ação recusada. Só a percepção da violação executada pode provocar
+culpa no autor, alterar sua resistência futura e motivar reparação.
+O aceite ou a recusa não apagam o fato nem determinam perdão e
+confiança. Consulte a [regra de convicção](<../engineering/village-principles.md>)
+e o [ADR 0080](<adr/0080-village-principles.md>).
+
+**Meios e planos (MEN-06).** Uma pessoa compara o que pode fazer
+agora com uma sequência de etapas conhecidas. Entregar uma nova
+pista pode interromper o plano. O coordenador confere a admissão de
+cada etapa, libera as reservas na interrupção e conserva os custos
+pagos. O motivo do último abandono pertence ao titular. Consulte
+[planos do morador](<../engineering/village-plans.md>) e o
+[ADR 0081](<adr/0081-village-plans.md>).
+
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
 aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e memórias passadas; o

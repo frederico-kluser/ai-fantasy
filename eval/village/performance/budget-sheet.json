@@ -1,6 +1,6 @@
 {
   "protocol": "village-performance-v1",
-  "date": "2026-12-18",
+  "date": "2026-12-22",
   "profiles": [
     {
       "id": "dev-8c-16g",
@@ -11,6 +11,11 @@
       "id": "portable-4c-8g",
       "role": "mínimo publicado",
       "hardware": "4 núcleos lógicos, 8 GiB de RAM, SSD local, Node 24 do .node-version"
+    },
+    {
+      "id": "m1-8c-16g-usb-v1",
+      "role": "medido em VIL-03, reservado para VIL-05",
+      "hardware": "Mac mini M1, oito núcleos, 16 GiB, APFS externo USB, macOS 27.2, Node 24.22.3, Chromium 161.0.8219.4"
     }
   ],
   "rows": [
@@ -22,7 +27,12 @@
       "reviewer": "VIL-05 / VIL-07",
       "hypothesis": "Envelope R16: 60 s/ano para 100 iniciais e 180 s/ano para 300 no perfil dev; 120 s/ano e 360 s/ano no portátil. O envelope inclui decisões e persistência amortizada; a parcela do motor e a média congelam em VIL-03.",
       "source": "R16; ROADMAP (Capacidade e interrupção)",
-      "frozen": null
+      "frozen": {
+        "limit": "M1 USB, 100/200/300 iniciais, 15/30/45 s. Motor mais gravação e diagnóstico até 60/120/180 s no M1 e na referência, 120/240/360 s no portátil.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "engine-p95",
@@ -32,7 +42,12 @@
       "reviewer": "VIL-05 / VIL-07",
       "hypothesis": "R16 não fixa p95 separado do tempo do motor; o envelope anual é a referência provisória. VIL-03 congela o p95 com o piloto; uma afirmação de cauda exige amostra própria (59 tentativas independentes sem exceder o teto para limite superior de 95% abaixo de 5%).",
       "source": "R16; R12",
-      "frozen": null
+      "frozen": {
+        "limit": "M1 USB, 30/60/90 s para 100/200/300. Cauda descritiva em cinco repetições.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "campaign-mean",
@@ -42,7 +57,12 @@
       "reviewer": "VIL-07",
       "hypothesis": "50 min (100 iniciais) e 150 min (300) no perfil dev; 100 min e 300 min no portátil (R16). Medir a primeira e a última década em VIL-05; não extrapolar de um ano.",
       "source": "R16",
-      "frozen": null
+      "frozen": {
+        "limit": "M1 USB e referência, 50/100/150 min para 100/200/300. Portátil, 100/200/300 min. Medir os 50 anos.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "campaign-p95",
@@ -52,7 +72,12 @@
       "reviewer": "VIL-07",
       "hypothesis": "O prazo de campanha de R16 (50/150 min no dev; 100/300 min no portátil) é o teto provisório; o p95 separado será congelado em VIL-03 a partir do piloto e verificado em VIL-05.",
       "source": "R16",
-      "frozen": null
+      "frozen": {
+        "limit": "M1 USB e referência, 50/100/150 min. Portátil, 100/200/300 min. Reportar cauda condicional se houver censura.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "diagnostic",
@@ -62,7 +87,12 @@
       "reviewer": "VIL-07",
       "hypothesis": "Ligar o diagnóstico não muda estado, hash, agenda nem próximo sorteio. O custo é medido separadamente e incluído no envelope anual quando ligado; sem número em R16, congelar em VIL-03.",
       "source": "R05; E1; VIL-05",
-      "frozen": null
+      "frozen": {
+        "limit": "M1 USB, adicional p95 até 1/2/2 s para 100/200/300. Reportar também o percentual e exigir igualdade de trajetória.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "persistence",
@@ -72,7 +102,12 @@
       "reviewer": "VIL-05 / VIL-07",
       "hypothesis": "Parcela do envelope R16 de 180 s/ano para 300 iniciais a 24 registros/pessoa-dia (cerca de 68,5 µs por registro, incluindo decisões e persistência amortizada). Medir cada etapa e congelar a parcela em VIL-03.",
       "source": "R16; R05",
-      "frozen": null
+      "frozen": {
+        "limit": "M1 USB, publicação verificada p50 e p95 até 12/12/18 s para 100/200/300. Informar MiB canônicos por segundo.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "memory-peak",
@@ -82,7 +117,12 @@
       "reviewer": "VIL-07",
       "hypothesis": "1,5 GiB no portátil e 3 GiB no perfil dev (R16). Incluir heap, buffers externos, workers e páginas compartilhadas uma vez; amostrar durante toda a campanha e reportar o máximo observado.",
       "source": "R16",
-      "frozen": null
+      "frozen": {
+        "limit": "M1 USB até 2304 MiB, referência 3072 MiB e portátil 1536 MiB. Registrar amostragem e páginas compartilhadas.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "bytes-year",
@@ -92,7 +132,12 @@
       "reviewer": "VIL-05 / VIL-07",
       "hypothesis": "Dimensionamento R05, cenário central de 24 registros/pessoa-dia e 256 B: 0,224 GB/ano (100) e 0,673 GB/ano (300) brutos, sem fotos, índices, cópia ou compressão. Não é meta nem percentil; medir conteúdo real, separar lógico e físico, reportar p95 e congelar em VIL-03.",
       "source": "R05",
-      "frozen": null
+      "frozen": {
+        "limit": "M1 USB, 16777216 bytes escritos por ano nos três tamanhos, incluindo instantâneos e metadados. Medir também o p95.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "storage-campaign",
@@ -102,7 +147,12 @@
       "reviewer": "VIL-07",
       "hypothesis": "16 GB para 100 iniciais e 48 GB para 300 (R16), incluindo conteúdo, índices, instantâneos e diário. Cópia de segurança e migração são orçadas à parte; medir o volume real antes de publicar o limite.",
       "source": "R16; R05",
-      "frozen": null
+      "frozen": {
+        "limit": "16/32/48 GB decimais para 100/200/300. Cópia e migração separadas.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "restore-latest",
@@ -112,7 +162,12 @@
       "reviewer": "VIL-05 / VIL-07",
       "hypothesis": "p95 ≤ 2 s no perfil dev e ≤ 5 s no portátil, em processo novo e cache frio (R16). Verificar hashes e próximo sorteio depois de restaurar; 59 tentativas independentes sem exceder o teto dão limite superior de 95% abaixo de 5%.",
       "source": "R16",
-      "frozen": null
+      "frozen": {
+        "limit": "p95 frio até 2 s no M1 USB e na referência, 5 s no portátil. Verificar assinatura e sorteio.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "restore-old",
@@ -122,7 +177,12 @@
       "reviewer": "VIL-05 / VIL-07",
       "hypothesis": "p95 ≤ 15 s no perfil dev e ≤ 30 s no portátil para reabrir uma revisão de dez anos atrás, em cache frio (R16). A reconstrução de um intervalo oculto é outro custo (E3/RET-07) e não entra neste tempo.",
       "source": "R16",
-      "frozen": null
+      "frozen": {
+        "limit": "p95 frio até 15 s no M1 USB e na referência, 30 s no portátil. Medir revisão de dez anos em VIL-05.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "presentation",
@@ -132,7 +192,12 @@
       "reviewer": "VIL-07 / avaliação humana",
       "hypothesis": "Fora do envelope da campanha. Medir no navegador sobre uma revisão fechada, sem alterar estado, agenda nem sorteios; sem número em R16, congelar com a avaliação de uso. Narração e inferência não entram no avanço da vila.",
       "source": "R16; ADR 0033",
-      "frozen": null
+      "frozen": {
+        "limit": "M1 USB, resumo fechado p95 de 960/960/950 ms para 100/200/300. Medir a tela de uso separadamente.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "operations",
@@ -142,7 +207,12 @@
       "reviewer": "VIL-07",
       "hypothesis": "O limite é declarado por perfil e por operação antes da execução; R04 usa 64 ondas e 65.536 entradas por instante como parâmetros iniciais de teste. O relógio de parede interrompe apenas entre instantes fechados; VIL-03 congela os números.",
       "source": "R04; contrato da vila §7.5",
-      "frozen": null
+      "frozen": {
+        "limit": "65536 operações por instante, 4194304 por lote anual, 64 ondas, 7 fases e 256 filhos por evento.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "completion",
@@ -152,7 +222,12 @@
       "reviewer": "VIL-07",
       "hypothesis": "Relatar todas as tentativas planejadas, iniciadas, concluídas, censuradas e falhas. Limite atendido exige ausência de tentativa técnica não concluída no conjunto planejado. E3 usa 299 histórias independentes sem falha para limite superior de 95% abaixo de 1%; a retomada usa 59 sem exceder o teto.",
       "source": "R12; R16; ROADMAP (E3)",
-      "frozen": null
+      "frozen": {
+        "limit": "100% de conclusão sem falha técnica ou censura. Sem garantia de cauda de retomada antes de 59 blocos independentes sem excesso. E3 exige 299 histórias sem falha para o limite de 1%.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     },
     {
       "id": "search",
@@ -162,7 +237,12 @@
       "reviewer": "VIL-07 / revisão dos protocolos",
       "hypothesis": "Bancada inicial de E3: até 64 tentativas, 128 partículas quando aplicável e 10.000 retrocessos por componente. Ajustar na bancada e congelar antes da validação; reportar custo, pico de memória, cobertura e tentativas com falha.",
       "source": "R14; ROADMAP (E3)",
-      "frozen": null
+      "frozen": {
+        "limit": "Apenas bancada R16 de E3/E4 com 64 tentativas, 128 partículas, 10000 retrocessos por componente e 2304 MiB no M1 USB. A validação exige orçamento próprio antes de abrir outra reserva.",
+        "freezeDate": "2026-12-22",
+        "reviewDate": "2026-12-22",
+        "evidence": "docs/evaluation/2026-12-22-vil-03-village-pilot.md SHA-256 aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018"
+      }
     }
   ]
 }

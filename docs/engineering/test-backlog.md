@@ -828,7 +828,7 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given a private hypothesis with no new clue when extending a plan then no additional observation or real draw is consumed — MEN-03 and MEN-06
+- **B** given a private hypothesis with no new clue when extending a plan then no additional observation or real draw is consumed — coberto em [MEN-03](<../../packages/engine/src/village/outcomes.test.ts>) e [MEN-06](<../../scripts/eval/village-plans.test.ts>)
 - **B** given repeated disclosures from a single teller when evaluating success then the private frequency remains separated from the rate of success — MEN-04
 - **C** given several competing hypotheses when stress reduces the available search then the observed baseline and opportunity set survive — coberto em [MEN-03](<../../packages/engine/src/village/outcomes.test.ts>) e [MEN-04](<../../packages/engine/src/village/risk.test.ts>)
 
@@ -946,6 +946,29 @@ _(a preencher pela tarefa)_
 
 - Comparar uma vocação adiada por uma obrigação de cuidado e uma pausa por escolha livre. Verificar se o motivo perceptível e o custo de esperar ficam claros ao leitor.
 
+## ENT-01 — Cópia e recuperação de campanhas
+
+### Automatizar na integração
+
+- **B** given a campaign with a newer calendar profile when a compatible reader is added then both media retain their original draw receipts — VIL-04
+- **B** given an interrupted copy on a disposable volume when the machine restarts then an operator can distinguish unconfirmed files from a recoverable campaign — ENT-04
+
+### Verificar à mão
+
+- Restaurar em outro volume local e verificar as permissões de acesso com a conta de uso real antes de mudar o `DATA_DIR`. Trabalhar apenas com campanhas sintéticas.
+
+## VIL-03 — Medir o piloto de um ano e congelar orçamento
+
+### Automatizar na integração
+
+- **B** given a thriving generation when opening a decade-old revision then compare its agenda and next draw after migration — VIL-05
+- **B** given an unavailable reader when advancing through a crisis then retain all settlements and measurements — VIL-05
+- **C** given separately reserved foundations when estimating restore tails then keep the full denominator of 59 independent attempts — VIL-07
+
+### Verificar à mão
+
+- Comparar o mesmo perfil em SSD interno identificado e em equipamento portátil. Registrar pressão de memória, cache, alimentação e versão do navegador.
+
 ## DIL-01 — Resolver o significado de uma conversa sem palavras
 
 ### Automatizar na integração
@@ -959,15 +982,15 @@ _(a preencher pela tarefa)_
 ### Automatizar na integração
 
 - **B** given equal expected values with different losses when adding risk tolerance then the two terminal distributions remain distinct — coberto em [MEN-04](<../../packages/engine/src/village/risk.test.ts>)
-- **B** given an interrupted real plan when a new personal receipt discredits the next step then release its commitments before changing the goal — MEN-06
-- **C** given held-out action sequences when deeper planning is available then compare regret, abandoned proposals and time with the short recipe — MEN-06 e VIL-07
+- **B** given an interrupted real plan when a new personal receipt discredits the next step then release its commitments before changing the goal — coberto em [MEN-06](<../../packages/engine/src/village/plans.test.ts>)
+- **C** given held-out action sequences when deeper planning is available then compare regret, abandoned proposals and time with the short recipe — [controle sintético de MEN-06](<../evaluation/2026-12-22-men-06-village-plans.md>) e reserva em VIL-07
 
 ## MEN-04 — Ponderar ganho, risco, coragem e estresse
 
 ### Automatizar na integração
 
-- **B** given a moral objection and an unavailable act when an emergency increases the stakes then only the eligible comparison can change — MEN-05
-- **B** given a disappointed proposal with a personal receipt when the same plan is retried then experience increases once and the next occasion has a fresh draw address — MEN-06
+- **B** given a moral objection and an unavailable act when an emergency increases the stakes then only the eligible comparison can change — coberto em [MEN-05](<../../packages/engine/src/village/principles.test.ts>)
+- **B** given a disappointed proposal with a personal receipt when the same plan is retried then experience increases once and the next occasion has a fresh draw address — coberto em [MEN-06](<../../packages/engine/src/village/plans.test.ts>)
 - **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — MEN-07
 - **C** given held-out mission outcomes when comparing private forecasts and confidence then report calibration by exposure and context — VIL-07
 
@@ -988,3 +1011,29 @@ _(a preencher pela tarefa)_
 
 - Conferir a diferença entre atraso, notícia de pagamento e baixa efetiva
   na perspectiva de um vizinho sem acesso ao livro do credor.
+
+## MEN-06 — Montar e revisar planos por ações conhecidas
+
+### Automatizar na integração
+
+- **B** given partially observed tuition when the apprentice recognizes only one prerequisite then no other step is learned privately — MEN-07
+- **C** given competing learned routes when a tool changes lawful owner then the current rights decide admission without revealing the alternative route — ECO-07
+- **C** given held-out testimony and personal trials when comparing planning depth then report opportunity loss, interruptions and elapsed cost by exposure — VIL-07
+
+### Verificar à mão
+
+- Conferir se uma pessoa identifica o custo pago, a reserva devolvida
+  e a razão do último abandono sem consultar o estado de outra pessoa.
+
+## MEN-05 — Permitir ruptura excepcional de princípios
+
+### Automatizar na integração
+
+- **B** given a rejected repair when meeting again after a long absence then the listener controls renewed contact independently of the author's remorse — DIL-02
+- **B** given an accepted proposal of compensation when a later payment settles the debt then neither trust nor forgiveness is automatic and settlement has one effect — DIL-02 e ECO-06
+- **C** given independent held-out promises across cohorts when varying the durable conviction change then compare future violation rates at equivalent opportunities — VIL-07
+
+### Verificar à mão
+
+- Comparar um pedido de reparação recusado e uma resposta ainda
+  desconhecida sem consultar o histórico privado do interlocutor.

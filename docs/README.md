@@ -18,6 +18,7 @@ e o planejamento do AI Fantasy. O [README raiz](<../README.md>) apresenta o proj
 | quer entender como a pesquisa mudou o plano | [Síntese](<planning/research-findings.md>) · [Relatório integral](<studies/AI-Fantasy-Pesquisa.md>) · [Ensaios recebidos](<studies/AI-Fantasy-Ensaios.zip>) |
 | vai conferir as referências e os controles | [Revisão independente](<planning/research-audit-2026-12-18.md>) · [Prompt de pesquisa](<planning/deep-research.md>) · [PES-01](<planning/prompts/PES-01.md>) · [RET-00](<planning/prompts/RET-00.md>) · [Hipóteses históricas](<engineering/historical-validation.md>) · [Fontes históricas](<engineering/historical-sources.md>) · [Harmonização histórica](<engineering/historical-harmonization.md>) · [Independência da narração](<engineering/independence-control.md>) |
 | vai conferir a reconstrução de passados | [Oráculo finito de reconstrução](<engineering/reconstruction-oracle.md>) · [Artefatos e limites](<../eval/reconstruction/oracle/README.md>) · [Contrato para APR-01](<../eval/reconstruction/oracle/apr-01-contract.md>) |
+| vai copiar, migrar ou restaurar campanhas | [procedimento local](<engineering/campaign-recovery.md>) · [ensaio de recuperação](<evaluation/2026-12-22-ent-01-campaign-recovery.md>) |
 | vai validar o produto | [avaliação](<engineering/evaluation.md>) |
 | quer saber por quê | [decisões](<planning/decisions.md>) → [ADRs](<architecture/adr/README.md>) |
 | vai revisar um PR | [checklist de revisão](<engineering/development-rules.md#14-checklist-rápido-de-revisão>) |
@@ -42,6 +43,7 @@ docs/
 │   ├── testing-strategy.md       ← TDD, suítes, gates
 │   ├── test-backlog.md           ← cenários a testar depois (ADR 0022)
 │   ├── code-quality.md           ← complexidade, padrões, documentação
+│   ├── campaign-recovery.md      ← inspeção e restauração em destino novo
 │   ├── evaluation.md             ← métricas e rodada de validação
 │   ├── historical-sources.md     ← fontes, licenças e lacunas (HIS-01)
 │   ├── historical-harmonization.md ← máscaras, partições e conversores (HIS-02)
