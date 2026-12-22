@@ -737,6 +737,12 @@ agiu (inclusive os de responder a um pedido), a interrupção, as obrigações q
 
 ## 10. Decisão: escolher o ato
 
+Na vila, a decisão anterior ao encontro pode envolver um
+[plano com várias etapas](<../engineering/village-plans.md>).
+O perfil de [MEN-06](<adr/0081-village-plans.md>) mantém a
+projeção privada até a aceitação. Se o próximo passo envolver uma
+conversa, ainda valem a percepção e as regras de turno do encontro.
+
 Quando um personagem em modo `AUTO` ganha a vez:
 
 1. **Obrigação primeiro.** Se ele deve respostas, só entram como candidatos as **respostas
@@ -1062,6 +1068,13 @@ relato do destinatário. A história do mundo permanece intacta.
   pode deslocar a última cópia da seleção. As cópias do falante permanecem no estado.
 
 ## 13. Personalidade que muda
+
+A vila conserva a [formação de traços](<../engineering/village-traits.md>)
+e o [repertório aprendido](<../engineering/village-skills.md>) em
+registros separados. A sensibilidade estável ao ritmo modula a duração
+da memória de uma técnica. Parentesco e personalidade não fornecem
+os gestos necessários para executá-la. O registro das conversas
+existentes mantém as regras desta seção.
 
 1. Cada ato escolhido emite **sinais de traço** (tabela em
    [atos de conversa](<dialogue-acts.md>), seção 10): forte = ±10000; leve = ±5000.

@@ -21,7 +21,7 @@ const condition = z.strictObject({
   path: z.array(z.uint32()).max(MAX_DEPTH),
   loss: effect.max(0),
 });
-const step = z.strictObject({
+export const step = z.strictObject({
   id: positive,
   seconds: positive,
   gain: effect,

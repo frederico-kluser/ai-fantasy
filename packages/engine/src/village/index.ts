@@ -268,6 +268,8 @@ export * from "./material-goals.ts";
 export * from "./goals.ts";
 export * from "./outcomes.ts";
 export * from "./risk.ts";
+export * from "./plans.ts";
+export * from "./skills.ts";
 export * from "./principles.ts";
 export * from "./population.ts";
 export * from "./contacts.ts";

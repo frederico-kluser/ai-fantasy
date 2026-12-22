@@ -828,7 +828,7 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given a private hypothesis with no new clue when extending a plan then no additional observation or real draw is consumed — MEN-03 and MEN-06
+- **B** given a private hypothesis with no new clue when extending a plan then no additional observation or real draw is consumed — coberto em [MEN-03](<../../packages/engine/src/village/outcomes.test.ts>) e [MEN-06](<../../scripts/eval/village-plans.test.ts>)
 - **B** given repeated disclosures from a single teller when evaluating success then the private frequency remains separated from the rate of success — MEN-04
 - **C** given several competing hypotheses when stress reduces the available search then the observed baseline and opportunity set survive — coberto em [MEN-03](<../../packages/engine/src/village/outcomes.test.ts>) e [MEN-04](<../../packages/engine/src/village/risk.test.ts>)
 
@@ -982,22 +982,35 @@ _(a preencher pela tarefa)_
 ### Automatizar na integração
 
 - **B** given equal expected values with different losses when adding risk tolerance then the two terminal distributions remain distinct — coberto em [MEN-04](<../../packages/engine/src/village/risk.test.ts>)
-- **B** given an interrupted real plan when a new personal receipt discredits the next step then release its commitments before changing the goal — MEN-06
-- **C** given held-out action sequences when deeper planning is available then compare regret, abandoned proposals and time with the short recipe — MEN-06 e VIL-07
+- **B** given an interrupted real plan when a new personal receipt discredits the next step then release its commitments before changing the goal — coberto em [MEN-06](<../../packages/engine/src/village/plans.test.ts>)
+- **C** given held-out action sequences when deeper planning is available then compare regret, abandoned proposals and time with the short recipe — [controle sintético de MEN-06](<../evaluation/2026-12-22-men-06-village-plans.md>) e reserva em VIL-07
 
 ## MEN-04 — Ponderar ganho, risco, coragem e estresse
 
 ### Automatizar na integração
 
 - **B** given a moral objection and an unavailable act when an emergency increases the stakes then only the eligible comparison can change — coberto em [MEN-05](<../../packages/engine/src/village/principles.test.ts>)
-- **B** given a disappointed proposal with a personal receipt when the same plan is retried then experience increases once and the next occasion has a fresh draw address — MEN-06
-- **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — MEN-07
+- **B** given a disappointed proposal with a personal receipt when the same plan is retried then experience increases once and the next occasion has a fresh draw address — coberto em [MEN-06](<../../packages/engine/src/village/plans.test.ts>)
+- **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — [técnicas separadas em MEN-07](<../../packages/engine/src/village/skills.test.ts>) e ligação com as previsões de produção em TEC-01
 - **C** given held-out mission outcomes when comparing private forecasts and confidence then report calibration by exposure and context — VIL-07
 
 ### Verificar à mão
 
 - Conferir se o leitor identifica o custo de esperar, o risco para um bem
   e o ganho do dependente sem consultar o diagnóstico de outra pessoa.
+
+## MEN-06 — Montar e revisar planos por ações conhecidas
+
+### Automatizar na integração
+
+- **B** given partially observed tuition when the apprentice recognizes only one prerequisite then no other step is learned privately — coberto em [MEN-07](<../../packages/engine/src/village/skills.test.ts>)
+- **C** given competing learned routes when a tool changes lawful owner then the current rights decide admission without revealing the alternative route — ECO-07
+- **C** given held-out testimony and personal trials when comparing planning depth then report opportunity loss, interruptions and elapsed cost by exposure — VIL-07
+
+### Verificar à mão
+
+- Conferir se uma pessoa identifica o custo pago, a reserva devolvida
+  e a razão do último abandono sem consultar o estado de outra pessoa.
 
 ## MEN-05 — Permitir ruptura excepcional de princípios
 
@@ -1024,3 +1037,16 @@ _(a preencher pela tarefa)_
 
 - Comparar recusa, perdão e quitação após um reencontro sem consultar o
   diagnóstico privado do autor ou a versão de outra testemunha.
+
+## MEN-07 — Transmitir estratégias e conhecimentos entre gerações
+
+### Automatizar na integração
+
+- **B** given a visible customary gesture when the learner complies under pressure then no private endorsement follows from technical mastery — CUL-01
+- **B** given a successful sample when a household sells its next production then book the new output and charge the recipe once — TEC-01
+- **C** given a remnant workshop record after migration when one resident regains access then measure recovery by exposure and practice — VIL-04
+
+### Verificar à mão
+
+- Conferir se um leitor consegue distinguir o que a pessoa viu,
+  o que entendeu e o que repetiu, sem ler a avaliação privada do mestre.
