@@ -946,6 +946,29 @@ _(a preencher pela tarefa)_
 
 - Comparar uma vocação adiada por uma obrigação de cuidado e uma pausa por escolha livre. Verificar se o motivo perceptível e o custo de esperar ficam claros ao leitor.
 
+## ENT-01 — Cópia e recuperação de campanhas
+
+### Automatizar na integração
+
+- **B** given a campaign with a newer calendar profile when a compatible reader is added then both media retain their original draw receipts — VIL-04
+- **B** given an interrupted copy on a disposable volume when the machine restarts then an operator can distinguish unconfirmed files from a recoverable campaign — ENT-04
+
+### Verificar à mão
+
+- Restaurar em outro volume local e verificar as permissões de acesso com a conta de uso real antes de mudar o `DATA_DIR`. Trabalhar apenas com campanhas sintéticas.
+
+## VIL-03 — Medir o piloto de um ano e congelar orçamento
+
+### Automatizar na integração
+
+- **B** given a thriving generation when opening a decade-old revision then compare its agenda and next draw after migration — VIL-05
+- **B** given an unavailable reader when advancing through a crisis then retain all settlements and measurements — VIL-05
+- **C** given separately reserved foundations when estimating restore tails then keep the full denominator of 59 independent attempts — VIL-07
+
+### Verificar à mão
+
+- Comparar o mesmo perfil em SSD interno identificado e em equipamento portátil. Registrar pressão de memória, cache, alimentação e versão do navegador.
+
 ## DIL-01 — Resolver o significado de uma conversa sem palavras
 
 ### Automatizar na integração

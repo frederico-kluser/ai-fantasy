@@ -651,10 +651,10 @@ Operar uma vila sem chave, inspecionar causas e demonstrar a faixa de 100 a 300 
 | --- | --- | --- | --- |
 | [VIL-01](<docs/planning/prompts/VIL-01.md>) | [Fundar uma população por parâmetros explícitos](#vil-01) | [LAR-07](#lar-07), [VID-07](#vid-07) | ✅ As 325 configurações fecharam lares, vínculos e recursos, com até 300 fundadores e saldo de 305 no censo dirigido em [verificação de VIL-01](<docs/evaluation/2026-12-22-vil-01-village-population.md>) no PR #142 |
 | [VIL-02](<docs/planning/prompts/VIL-02.md>) | [Indexar relações e compromissos ativos](#vil-02) | [VIL-01](#vil-01), [PSI-01](#psi-01) | ✅ Contatos, prazos remotos e empates confirmados contra varredura integral em [verificação de VIL-02](<docs/evaluation/2026-12-22-vil-02-village-contacts.md>) no PR #146 |
-| [VIL-03](<docs/planning/prompts/VIL-03.md>) | [Medir o piloto de um ano e congelar orçamento](#vil-03) | [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05) | Disponível |
+| [VIL-03](<docs/planning/prompts/VIL-03.md>) | [Medir o piloto de um ano e congelar orçamento](#vil-03) | [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05) | ✅ Os 60 pares anuais e os 60 ramos de junho fecharam a conta em 12 fundações. A ficha foi congelada e a reserva segue fechada. em [verificação de VIL-03](<docs/evaluation/2026-12-22-vil-03-village-pilot.md>) no PR #151 |
 | [OBSERV-01](<docs/planning/prompts/OBSERV-01.md>) | [Criar e acompanhar uma vila no navegador](#observ-01) | [VIL-01](#vil-01), [ARQ-04](#arq-04) | ✅ Configuração, pausa e retomada por teclado com publicação confirmada em [verificação de OBSERV-01](<docs/evaluation/2026-12-22-observ-01-village-observatory.md>) no PR #147 |
 | [OBSERV-02](<docs/planning/prompts/OBSERV-02.md>) | [Explorar a vida de um morador e de seus bens](#observ-02) | [OBSERV-01](#observ-01), [DIL-03](#dil-03), [ECO-07](#eco-07) | Aguarda |
-| [OBSERV-03](<docs/planning/prompts/OBSERV-03.md>) | [Comparar indicadores coletivos com histórias individuais](#observ-03) | [OBSERV-01](#observ-01), [VIL-03](#vil-03) | Aguarda |
+| [OBSERV-03](<docs/planning/prompts/OBSERV-03.md>) | [Comparar indicadores coletivos com histórias individuais](#observ-03) | [OBSERV-01](#observ-01), [VIL-03](#vil-03) | Disponível |
 | [VIL-04](<docs/planning/prompts/VIL-04.md>) | [Integrar crescimento, migração e ciclos coletivos](#vil-04) | [VIL-03](#vil-03), [ECO-09](#eco-09), [POD-02](#pod-02), [TEC-02](#tec-02) | Aguarda |
 | [VIL-05](<docs/planning/prompts/VIL-05.md>) | [Validar cinquenta anos nos dois tamanhos de vila](#vil-05) | [VIL-04](#vil-04), [OBSERV-02](#observ-02), [OBSERV-03](#observ-03) | Aguarda |
 | [VIL-06](<docs/planning/prompts/VIL-06.md>) | [Comparar vilas gêmeas com e sem inovação](#vil-06) | [VIL-05](#vil-05), [BASE-04](#base-04) | Aguarda |
@@ -1039,7 +1039,7 @@ Fechar o produto completo com evidência reproduzível, limites conhecidos e rec
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [ENT-01](<docs/planning/prompts/ENT-01.md>) | [Ensaiar migração, cópia e recuperação de campanhas](#ent-01) | [ARQ-04](#arq-04), [OBSERV-01](#observ-01) | Disponível |
+| [ENT-01](<docs/planning/prompts/ENT-01.md>) | [Ensaiar migração, cópia e recuperação de campanhas](#ent-01) | [ARQ-04](#arq-04), [OBSERV-01](#observ-01) | ✅ As três restaurações conferiram. Os oito controles de falha preservaram a origem. A campanha de 300 fundadores reabriu por código na revisão 204. em [verificação de ENT-01](<docs/evaluation/2026-12-22-ent-01-campaign-recovery.md>) no PR #152 |
 | [ENT-02](<docs/planning/prompts/ENT-02.md>) | [Revisar privacidade e limites das integrações](#ent-02) | [ENT-01](#ent-01), [NAR-06](#nar-06), [USO-01](#uso-01) | Aguarda |
 | [ENT-03](<docs/planning/prompts/ENT-03.md>) | [Validar uso humano e acessibilidade de ponta a ponta](#ent-03) | [MUN-05](#mun-05), [USO-05](#uso-05) | Aguarda |
 | [ENT-04](<docs/planning/prompts/ENT-04.md>) | [Medir uma campanha completa e sua recuperação](#ent-04) | [MUN-05](#mun-05), [ENT-02](#ent-02) | Aguarda |
