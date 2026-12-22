@@ -726,6 +726,13 @@ _(a preencher pela tarefa)_
 - **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
 - **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)
 
+## LAR-07 — Demonstrar o primeiro mês de autonomia
+
+### Automatizar se a integração exigir
+
+- **B** given the same household after renegotiation when reopening its ledger then the original due date survives the amendment — ECO-06 and `runMonth` (`scripts/eval/village-first-month.ts`)
+- **C** given several independent foundations when a month elapses then the report separates gift frequencies by foundation and shock block — independent frequency study after VIL-07
+
 ## VID-02 — Integrar sono, alimentação, água e higiene
 
 ### Automatizar se a integração exigir
