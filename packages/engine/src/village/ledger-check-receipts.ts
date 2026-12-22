@@ -4,8 +4,11 @@
  * at most one non-conflict receipt, applied receipts reference the exact entry
  * they produced and reservation counters match the applied reserve receipts.
  */
+import { hashState } from "../session/hash.ts";
 import {
-  LEDGER_ORDER_KINDS,
+  type LedgerEntry,
+  type LedgerObligation,
+  LEDGER_RECEIPT_KINDS,
   LEDGER_RECEIPT_STATUSES,
   type LedgerReceipt,
   type VillageLedger,
@@ -19,7 +22,7 @@ function receiptHeaderFailure(
   const invalid =
     !isLedgerInt(receipt.operationId) ||
     typeof receipt.contentHash !== "string" ||
-    !LEDGER_ORDER_KINDS.includes(receipt.kind) ||
+    !LEDGER_RECEIPT_KINDS.includes(receipt.kind) ||
     !LEDGER_RECEIPT_STATUSES.includes(receipt.status) ||
     !isLedgerInt(receipt.instant) ||
     receipt.instant > ledger.instant;
@@ -67,7 +70,11 @@ function receiptShapeFailure(
 }
 
 function receiptObligationFailure(receipt: LedgerReceipt): ReturnType<typeof invalidLedger> | null {
-  const linked = receipt.kind === "LOAN" || receipt.kind === "PAYMENT";
+  const linked =
+    receipt.kind === "LOAN" ||
+    receipt.kind === "PAYMENT" ||
+    receipt.kind === "CHARGE" ||
+    receipt.kind === "FORGIVENESS";
   if (linked) {
     return receipt.obligation !== null && receipt.reservation === null
       ? null
@@ -86,6 +93,44 @@ function appliedReservationFailure(
   return held ? null : invalidLedger("receipts");
 }
 
+/** Canonical identity for a controlled line, including the allocated part of the charge. */
+export function allocationHash(entry: LedgerEntry) {
+  const { kind, obligation, amount, from, to, resource, instant, allocation } = entry;
+  return hashState({
+    kind,
+    obligation,
+    amount,
+    from,
+    to,
+    resource,
+    instant,
+    allocation: allocation ?? null,
+  });
+}
+
+/** Keep the v1 loan identity and include any contract required to manage its rights. */
+export function loanIdentity(debt: LedgerObligation) {
+  const { creditor, debtor, resource, principal: amount, deadline, credit } = debt;
+  const content = {
+    kind: "LOAN",
+    creditor,
+    debtor,
+    resource,
+    amount,
+    fact: deadline.id,
+    dueDate: deadline.dueDate,
+  };
+  return hashState(credit ? { ...content, credit } : content);
+}
+
+function allocationMatches(ledger: VillageLedger, entry: LedgerEntry, receipt: LedgerReceipt) {
+  if (entry.kind === "LOAN") {
+    const debt = ledger.obligations[entry.obligation ?? -1];
+    return debt !== undefined && receipt.contentHash === loanIdentity(debt);
+  }
+  return !entry.allocation || receipt.contentHash === allocationHash(entry);
+}
+
 function appliedMovementFailure(
   ledger: VillageLedger,
   receipt: LedgerReceipt,
@@ -95,8 +140,10 @@ function appliedMovementFailure(
   if (entry === undefined) return invalidLedger("receipts");
   const common =
     entry.kind === receipt.kind &&
+    entry.instant === receipt.instant &&
     entry.operationId === receipt.operationId &&
-    receipt.obligation === entry.obligation;
+    receipt.obligation === entry.obligation &&
+    allocationMatches(ledger, entry, receipt);
   return common ? receiptObligationFailure(receipt) : invalidLedger("receipts");
 }
 

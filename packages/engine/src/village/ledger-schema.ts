@@ -14,7 +14,7 @@ import { ledgerFailure } from "./ledger-shared.ts";
 import {
   LEDGER_ENTRY_KINDS,
   LEDGER_FORMAT_VERSION,
-  LEDGER_ORDER_KINDS,
+  LEDGER_RECEIPT_KINDS,
   LEDGER_RECEIPT_STATUSES,
   LEDGER_RESOURCE_KINDS,
   LEDGER_SINKS,
@@ -91,6 +91,18 @@ const obligationSchema = z.strictObject({
   outstanding: z.int().min(0),
   openedAt: instantSchema,
   deadline: deadlineSchema,
+  credit: z
+    .strictObject({
+      seal: z.string().regex(/^[0-9a-f]{16}$/),
+      guarantee: reservationSchema.nullable(),
+      installments: z
+        .array(
+          z.strictObject({ id: z.uint32().positive(), amount: amountSchema, charge: z.uint32() }),
+        )
+        .min(1)
+        .max(120),
+    })
+    .optional(),
 });
 
 const partySchema = z.discriminatedUnion("kind", [
@@ -105,6 +117,9 @@ const entrySchema = z.strictObject({
   operationId: operationIdSchema.nullable(),
   line: z.int().min(0).nullable(),
   kind: z.enum(LEDGER_ENTRY_KINDS),
+  allocation: z
+    .strictObject({ installment: z.uint32().positive(), charges: z.uint32() })
+    .optional(),
   resource: resourceIdSchema,
   amount: amountSchema,
   from: partySchema,
@@ -183,7 +198,7 @@ const conflictSchema = z.discriminatedUnion("code", [
 const receiptSchema = z.strictObject({
   operationId: operationIdSchema,
   contentHash: z.string(),
-  kind: z.enum(LEDGER_ORDER_KINDS),
+  kind: z.enum(LEDGER_RECEIPT_KINDS),
   status: z.enum(LEDGER_RECEIPT_STATUSES),
   instant: instantSchema,
   entries: z.array(entryIdSchema),
