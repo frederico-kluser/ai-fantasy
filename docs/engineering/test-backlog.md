@@ -799,3 +799,15 @@ _(a preencher pela tarefa)_
 ### Verificar à mão
 
 - Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.
+
+## PSI-08 — Reflexão privada e ruminação
+
+### Automatizar na integração
+
+- **B** given a private concern when a competing life project offers a different goal then only an authorized choice can redirect the plan — MEN-02
+- **B** given an overlapping conversation when the resident has reserved a private minute then require a free interval before allocating another action — DIL-01
+- **C** given a fifty-year clock when restoring long histories then measure receipt verification and the share of resident-days censored by the cap — VIL-07
+
+### Verificar à mão
+
+- Comparar por causa os retornos, a perda de tempo livre e a concentração de pedidos adiados após a meia-noite em rotinas realistas. Preservar o controle sintético de dez retornos ao boato.
