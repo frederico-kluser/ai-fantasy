@@ -137,6 +137,10 @@ lote efetivo de cada uma. A avaliação de um lote lê as entradas da pessoa
 no corte, ordena os sinais e atualiza as dez emoções e a pressão. Não
 simula os passos de cinco segundos de uma campanha inteira.
 
+A [reflexão privada](<village-reflections.md>) amostra a pressão do
+próprio morador para agendar lembranças. Recuperação e expressão
+permanecem sob responsabilidade de PSI-03.
+
 A restauração verifica a estrutura e a faixa dos estados. Cabe ao
 coordenador confrontar os hashes da revisão e reconstruir o corpo com as
 entradas de VID-02. O perfil atual não constitui um manifesto de campanha.

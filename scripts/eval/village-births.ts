@@ -13,6 +13,7 @@ import {
   recordFamilyEvents,
   restoreVillageBirths,
   type LifeSeedResident,
+  type VillageFoundation,
 } from "@ai-fantasy/engine";
 import {
   factId,
@@ -30,26 +31,30 @@ const raw: unknown = JSON.parse(
 const CUTS = [10_368_000, 20_735_999, 20_736_000, 20_736_001] as const;
 const END = 20_736_001;
 
-function datedFoundation() {
+function datedFoundation(adults: boolean) {
   const original = loadFoundation();
   const places = original.places.map((place) =>
     place.id === 1 ? { ...place, capacity: 6 } : place,
   );
   const residents = original.identities.residents.map((person) => {
     const years = person.id === 3 || person.id === 7 ? 55 : 30;
-    return { ...person, bornAt: person.bornAt ?? instant(-years * 31_536_000) };
+    const bornAt = instant(-years * 31_536_000);
+    if (adults) return { ...person, bornAt, family: null, childOrdinal: null };
+    return { ...person, bornAt: person.bornAt ?? bornAt };
   });
   return unwrap(
     parseVillageFoundation({
       ...original,
+      kinship: adults ? [] : original.kinship,
       places,
       identities: { ...original.identities, residents },
     }),
   );
 }
 
-function opening() {
-  const foundation = datedFoundation();
+/** Return the shared dated founders before any of the VID-05 opportunities. */
+export function openBirthHousehold(cohort: "FAMILY" | "ADULTS" = "FAMILY") {
+  const foundation = datedFoundation(cohort === "ADULTS");
   const { calendar, identities, kinship } = foundation;
   const residents = identities.residents.map(({ id, bornAt }): LifeSeedResident => {
     if (bornAt === null) throw new Error("Missing founder date");
@@ -59,17 +64,24 @@ function opening() {
   const initial = unwrap(
     createVillageFamily(life, { key: { low: 17, high: 23 }, ancestry: kinship }),
   );
-  const family = unwrap(
-    recordFamilyEvents(life, initial, [
-      {
-        kind: "CARE",
-        source: residentId(5),
-        target: residentId(6),
-        fact: factId(16),
-        at: instant(0),
-      },
-    ]),
-  );
+  const family =
+    cohort === "ADULTS"
+      ? initial
+      : unwrap(
+          recordFamilyEvents(life, initial, [
+            {
+              kind: "CARE",
+              source: residentId(5),
+              target: residentId(6),
+              fact: factId(16),
+              at: instant(0),
+            },
+          ]),
+        );
+  return { foundation, life, family, housing: openHomes(foundation) };
+}
+
+function openHomes(foundation: VillageFoundation) {
   const homes = unwrap(createVillageHousing(foundation, loadOpening()));
   const grant = unwrap(
     grantHousingRight(foundation, homes, {
@@ -84,11 +96,11 @@ function opening() {
       endCauses: ["CONTRACT_END", "VOLUNTARY_EXIT", "TERM_END"],
     }),
   );
-  return { foundation, life, family, housing: grant.housing };
+  return grant.housing;
 }
 
 function replay() {
-  const context = opening();
+  const context = openBirthHousehold();
   const start = unwrap(createVillageBirths(context, raw));
   let current = start;
   const boundaries = [];
@@ -129,7 +141,7 @@ export function observeVillageBirths() {
 }
 
 /** Four natural opportunities use a separate opening. They never enter the directed count. */
-export function observeNaturalBirths() {
+export function openNaturalBirths() {
   const opportunities = [0, 1, 4, 5].map((carrier, index) => ({
     fact: 30 + index,
     at: 0,
@@ -139,9 +151,19 @@ export function observeNaturalBirths() {
     context: "STEADY",
     mode: "NATURAL",
   }));
-  const initial = unwrap(
-    createVillageBirths(opening(), { formatVersion: 1, opportunities, moves: [], losses: [] }),
+  return unwrap(
+    createVillageBirths(openBirthHousehold(), {
+      formatVersion: 1,
+      opportunities,
+      moves: [],
+      losses: [],
+    }),
   );
+}
+
+/** Count the draws and outcomes independently from the directed case. */
+export function observeNaturalBirths() {
+  const initial = openNaturalBirths();
   const state = unwrap(advanceVillageBirths(initial, END));
   const decisions = state.cases.flatMap((row) => row.decisions);
   return {

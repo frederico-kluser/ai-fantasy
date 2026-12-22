@@ -1,0 +1,99 @@
+{
+  "opening": {
+    "formatVersion": 1,
+    "accounts": [
+      { "account": 0, "holder": { "kind": "HOUSEHOLD", "household": 0 } },
+      { "account": 1, "holder": { "kind": "HOUSEHOLD", "household": 1 } },
+      { "account": 2, "holder": { "kind": "RESIDENT", "resident": 2 } }
+    ],
+    "resources": [
+      { "resource": 0, "kind": "CURRENCY" },
+      { "resource": 1, "kind": "GOODS" },
+      { "resource": 2, "kind": "GOODS" },
+      { "resource": 3, "kind": "GOODS" },
+      { "resource": 4, "kind": "GOODS" },
+      { "resource": 5, "kind": "GOODS" }
+    ],
+    "balances": [
+      { "account": 0, "resource": 0, "amount": 5 },
+      { "account": 2, "resource": 0, "amount": 130 },
+      { "account": 2, "resource": 1, "amount": 20 }
+    ]
+  },
+  "request": {
+    "formatVersion": 1,
+    "units": [{ "id": 7, "account": 2, "place": 3 }],
+    "offers": [
+      { "fact": 200, "at": 28800, "unit": 7, "worker": 0, "kind": "PAID", "perMinute": 2 }
+    ],
+    "replies": [{ "fact": 201, "at": 28801, "offer": 200, "accepted": true }],
+    "exits": [],
+    "workers": [
+      {
+        "formatVersion": 1,
+        "resident": 0,
+        "account": 0,
+        "currency": 0,
+        "food": 4,
+        "water": 5,
+        "levels": { "fatigue": 1000, "hunger": 3000, "thirst": 2500, "hygiene": 2000 },
+        "charges": []
+      }
+    ],
+    "health": { "formatVersion": 1, "episodes": [], "care": [] },
+    "shifts": [{ "contract": 201, "work": 101, "from": 30600, "until": 34200, "present": true }],
+    "workshop": {
+      "formatVersion": 1,
+      "drawKey": { "low": 4, "high": 8 },
+      "resources": { "grain": 1, "flour": 2, "bran": 3, "food": 4 },
+      "source": {
+        "id": 90,
+        "place": 3,
+        "account": 2,
+        "from": 0,
+        "until": 86400,
+        "quantity": 10,
+        "yield": 10
+      },
+      "inventory": {
+        "formatVersion": 1,
+        "catalog": [
+          { "resource": 1, "unit": "KILOGRAM" },
+          { "resource": 2, "unit": "KILOGRAM" },
+          { "resource": 3, "unit": "KILOGRAM" },
+          { "resource": 4, "unit": "KILOGRAM" },
+          { "resource": 5, "unit": "LITRE" }
+        ],
+        "lots": [
+          {
+            "id": 8,
+            "resource": 1,
+            "place": 3,
+            "account": 2,
+            "author": 0,
+            "amount": 20,
+            "quality": 9000,
+            "condition": 2000,
+            "until": null
+          }
+        ],
+        "tools": [
+          {
+            "id": 50,
+            "place": 3,
+            "author": 0,
+            "quality": 9000,
+            "condition": 2000,
+            "holder": 0,
+            "custodian": 0
+          }
+        ],
+        "buildings": [],
+        "events": []
+      },
+      "orders": [
+        { "recipe": "MILL", "work": 101, "requested": 20, "output": 11, "lot": 8, "tool": 50 }
+      ]
+    }
+  }
+}
