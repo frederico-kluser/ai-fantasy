@@ -12,6 +12,10 @@ describe("PSI-04 childhood controls", () => {
     expect(result.sameEnvironment.first).not.toBe(result.sameEnvironment.second);
   });
 
+  it("given two full days of lessons when the thirtieth qualifying exercise is removed then empathy stays at zero", () => {
+    expect(observeFormation()).toMatchObject({ threshold: { at29: 0, at30: 500 } });
+  });
+
   it("given a saved childhood journal when rebuilding the household and continuing then both hashes match", () => {
     const result = observeFormation();
     expect(result.saved).toBe(result.rebuilt);

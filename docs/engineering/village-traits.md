@@ -30,6 +30,9 @@ O formato das conversas permanece inalterado.
 6. Comparar o lote invertido com o ordenado e reconstituir um corte a
    partir de dados serializados. A leitura com PSI-03 mantém o choque
    emocional separado do traço. Recusar a mistura de pessoas ou de cortes.
+7. Na revisão, conferir o exercício qualificado de número 29 e o de
+   número 30 no cenário de ensino. Verificar a idade e a taxa de uma
+   lição do mesmo cuidador antes e no aniversário de 18 anos.
 
 ## Projeção privada e registro de experiências
 

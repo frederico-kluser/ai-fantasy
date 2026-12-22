@@ -22,6 +22,9 @@ da fundação tem 365 dias por ano.
   segundo acompanha o irmão 8 sem as aulas. Para controlar o ambiente,
   uma execução independente apresenta a cada criança a mesma lição do
   morador 3, que não é cuidador de nenhuma delas.
+- Após as primeiras 25 lições, 17 já satisfazem o limiar. O controle de
+  fronteira oferece 12 ou 13 no dia seguinte para comparar 29 e 30
+  práticas qualificadas. A família e as lições anteriores são idênticas.
 - O corte de reabertura é o último segundo antes da mudança. O ensaio
   serializa a vida, a família, o arquivo, as impressões e as experiências.
   Revalida a vida, a família e o arquivo, recria o índice e confere a

@@ -14,6 +14,8 @@ calendário sintético.
 | --- | --- | --- |
 | Uma prática direta na infância | Resposta passageira | Tendência e valor efetivo positivos no recebimento. Ambos voltaram a zero na vida adulta, sem mudança fixa. |
 | Duas séries de 25 lições para 2, com troca de cuidador | Uma mudança explicável e limitada | As amostras 8 a 49 forneceram 42 práticas qualificadas entre 189.163.200 e 189.262.800 s. A tendência atingiu 9.864 antes da perda diária. O fechamento em 189.302.400 s moveu a empatia de 0 a 500. |
+| Fim da série após 12 ou 13 novas lições | Distinguir 29 de 30 práticas qualificadas | As primeiras 25 lições forneceram 17 práticas qualificadas. O controle com 29 terminou em zero. O de 30 terminou em 500. |
+| Mesmo cuidador na véspera e no aniversário de 18 anos | Alterar a taxa na data correta | O vínculo continuou ativo. A taxa dos 17 anos superou o dobro da taxa dos 18 pela retirada do ajuste de cuidado e pela redução etária. |
 | As mesmas predisposições de 2 sem acesso às lições | Isolar o efeito do ensino | As sensibilidades ficaram idênticas. Aos 21 anos, os traços de empatia foram 500 e 0. A tendência já tinha voltado a zero nos dois casos. |
 | Irmão 8 criado em outra casa, sem aulas | Não herdar a resposta de 2 | Empatia e tendência permaneceram em zero. A filiação não concedeu experiência. |
 | Mesma lição de 3, sem o ajuste de cuidador para os dois irmãos | Possibilidade de trajetórias distintas | Tendências de 773 e 910 ao fim do primeiro dia de aulas. |
@@ -47,6 +49,15 @@ com as dependências passou nos 87 testes de sete arquivos em 13,43 s,
 com um worker e pico de 505 MiB no Mac mini. O ensaio isolado levou 1,1 s
 e o pico amostrado foi de 140 MiB. Essas medidas se aplicam a esse caso
 pequeno e variam com a carga da máquina.
+
+Depois da sincronização em `eee4ac7`, o novo controle do aniversário
+passou e a ausência da comparação de 29 com 30 práticas ficou vermelha.
+A comparação passou após acrescentar as duas séries curtas. Os 89 testes
+passaram em 6,55 s, com pico de 432 MiB. A execução do ensaio com todos os
+controles levou 1,1 s em cada uma das duas repetições, com picos externos
+de 116 e 127 MiB. A média e o p95 empírico pelo posto superior foram ambos
+1,1 s na resolução do coletor. As duas repetições deram os mesmos hashes.
+A amostra pequena limita a estimativa de duração e de memória.
 
 ## Reversão
 

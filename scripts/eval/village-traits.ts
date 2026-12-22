@@ -105,10 +105,14 @@ function compareRoutes(
   const reopened = read({ life, family }, resume, student).hash;
   const full = teach(written, student, input.resident(4), NEXT, 25);
   const taught = read(paths.final, full, student);
+  // The first eight lessons precede 6,000. Day one therefore contributes 17.
+  const withExtra = (count: number) =>
+    read(paths.final, teach(written, student, input.resident(4), NEXT, count), student);
+  const threshold = { at29: withExtra(12).outcome.fixed, at30: withExtra(13).outcome.fixed };
   const continuous = taught.hash;
   const firstDivergence =
     saved !== rebuilt ? [0, MOVE - 1] : continuous !== reopened ? [MOVE, ADULT] : null;
-  return { saved, rebuilt, reopened, continuous, firstDivergence, taught };
+  return { saved, rebuilt, reopened, continuous, firstDivergence, threshold, taught };
 }
 
 /** Compare family sensitivities, recent tendencies and adult values from verified documents. */

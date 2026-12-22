@@ -90,6 +90,19 @@ describe("experience and lasting formation (PSI-04)", () => {
     expect(form([], START).tracks.empathy).toMatchObject({ fixed: 0, tendency: 0, samples: [] });
   });
 
+  it("given the same teacher when the eighteenth birthday starts then the adult rate applies", () => {
+    const birthday = 13 * 365 * DAY;
+    const before = { ...lesson, at: birthday - 1, teacher: 3 };
+    const after = { ...before, at: birthday };
+    const track = form([before, after], birthday).tracks.empathy;
+
+    expect(track.samples).toMatchObject([
+      { age: 17, caregiver: true },
+      { age: 18, caregiver: true },
+    ]);
+    expect(track.samples[0]?.rate).toBeGreaterThan(2 * (track.samples[1]?.rate ?? 0));
+  });
+
   it("given a change of caregiver when lessons continue then only the current known teacher gets support", () => {
     const change = START + DAY;
     const rows = [lesson, { ...lesson, at: change }, { ...lesson, at: change + 1, teacher: 3 }];
