@@ -191,6 +191,7 @@ export interface LedgerEntry {
   readonly id: LedgerEntryId;
   readonly instant: Instant;
   readonly operationId: OperationId | null;
+  /** Zero-based position in the operation. V1 posts a single line, openings have no position. */
   readonly line: number | null;
   readonly kind: LedgerEntryKind;
   /** Existing charge added or discharged by this entry, included in amount. */

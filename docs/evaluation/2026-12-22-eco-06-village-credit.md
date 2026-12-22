@@ -142,3 +142,24 @@ Não houve inferência, acesso a dados reais ou medição da vila inteira.
 | `scripts/eval/village-credit.ts` | `4b8617507b374e558e38f3800fc0281c61dca758d32d2e4bbab3e1a96ae5531e` |
 | Fila local `mac-run` | `33edcd1f5800b4eaf518db70aa2c1306ef2532debb2c0e0cfe137d6ab87fd7d0` |
 | Monitor local `guarded.py` | `a88207a8c9092df244553c09e0f4dda921c3b259e1f050aa224b6a0125355f60` |
+
+## Verificação adicional ao reabrir o contrato
+
+Sobre a revisão `f51b375`, abri o contrato com encargo de três moedas,
+paguei oito na primeira prestação e duas na segunda. Alterei apenas um
+campo de cada vez, mantendo os recibos originais. Para cada campo do
+contrato `credit`, do empréstimo, do encargo e dos pagamentos, suprimi a
+chave em uma cópia. Para cada inteiro também somei um em outra cópia e
+subtraí um nos casos positivos. Reabri o livro íntegro como controle.
+
+Das 169 alterações, 165 foram recusadas inicialmente. As quatro restantes
+mudaram a posição `line` de zero para um sem alterar os saldos. O teste de
+regressão confirmou que o pagamento com uma segunda posição inexistente
+passava pelo leitor. Todos os produtores do livro v1 registram somente
+a posição zero para operações com movimento. A abertura usa posição nula.
+
+Com a conferência da posição, o leitor recusou as 169 alterações e
+preservou o livro original. Os 78 testes de crédito, livro, orçamento,
+ano de referência, ensaio e recuperação passaram no Mac mini.
+O controle avalia erros isolados na entrada. A autorização dos prazos
+e a história completa ainda exigem o diário original.

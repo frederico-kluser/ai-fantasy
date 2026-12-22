@@ -233,3 +233,12 @@ sem publicar resultados parciais. Um coordenador deve serializar cortes
 e gerir as chaves globais. Este perfil resolve uma negociação por chamada
 com contexto estável. Não executa a garantia, altera titularidade de bem,
 determina herdeiros, aplica tributação ou projeta o diário bruto a NPCs.
+
+## Posição do lançamento na reabertura
+
+Uma operação de valor no livro v1 admite um único lançamento. A posição
+desse lançamento dentro da operação é zero. O identificador global do
+lançamento pode ser diferente. Ao reabrir, rejeitar a troca da posição
+por um valor positivo, mesmo que origem, destino e valor coincidam.
+Conferir também as aberturas com posição nula e a reabertura do registro
+intacto. Esse controle se aplica ao empréstimo, ao encargo e ao pagamento.

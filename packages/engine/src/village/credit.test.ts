@@ -302,3 +302,12 @@ it("given a fixed relationship limit when an earlier advance remains due then th
   expect(posted.guarantee).toBeNull();
   expect(posted.ledger.obligations).toHaveLength(2);
 });
+
+it("given a single payment entry when its position changes then the intact receipt cannot validate it", () => {
+  const { ctx, paid } = controls();
+  const { ledger } = run(ctx, paid);
+  const entry = ledger.entries.at(-1);
+  expect(entry).toMatchObject({ kind: "PAYMENT", line: 0 });
+  const entries = [...ledger.entries.slice(0, -1), { ...entry, line: 1 }];
+  expect(parseVillageLedger({ ...ledger, entries }).ok).toBe(false);
+});

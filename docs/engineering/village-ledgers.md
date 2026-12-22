@@ -199,6 +199,10 @@ preserva o estado anterior por inteiro. Cada operação de valor aplicada gera
 seu lançamento com `operationId`; os lançamentos `OPENING` usam `operationId`
 nulo, e reservas e liberações aplicadas têm recibo sem lançamento. O recibo
 `APPLIED` referencia exatamente os lançamentos que produziu.
+No perfil v1, cada operação de valor aplicada produz um único lançamento.
+Sua posição `line` na operação é zero. O `id` identifica o lançamento no livro
+inteiro. Aberturas usam posição nula. A validação recusa posições que
+não possam ser reproduzidas pela operação correspondente.
 
 ## 7. Consultas públicas
 

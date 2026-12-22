@@ -146,11 +146,7 @@ function entryOperationFailure(entry: LedgerEntry): LedgerError | null {
       ? invalidLedger("entries", base)
       : null;
   }
-  const invalid =
-    entry.operationId === null ||
-    !isLedgerInt(entry.operationId) ||
-    entry.line === null ||
-    !isNonNegativeLedgerInt(entry.line);
+  const invalid = entry.operationId === null || !isLedgerInt(entry.operationId) || entry.line !== 0;
   return invalid ? invalidLedger("entries", base) : null;
 }
 
