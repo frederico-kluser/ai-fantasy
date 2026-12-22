@@ -1,0 +1,8 @@
+[
+  {"group": false, "action": "DO", "cause": "EXPERIENCE", "error": null, "by": 0, "influence": 0, "observer": 1, "digest": "bdcff751cbaad22c"},
+  {"group": true, "action": "DO", "cause": "EXPERIENCE", "error": null, "by": 0, "influence": 0, "observer": 1, "digest": "bdcff751cbaad22c"},
+  {"group": false, "action": "WAIT", "cause": "UNDECIDED", "error": null, "by": 0, "influence": 0, "observer": 0, "digest": "b4c8dda147dfd0af"},
+  {"group": true, "action": "WAIT", "cause": "UNDECIDED", "error": null, "by": 0, "influence": 0, "observer": 0, "digest": "b4c8dda147dfd0af"},
+  {"group": false, "action": "WAIT", "cause": "UNAVAILABLE", "error": null, "by": null, "influence": 0, "observer": 0, "digest": "f27a5511ff929a9e"},
+  {"group": true, "action": "WAIT", "cause": "UNAVAILABLE", "error": null, "by": null, "influence": 0, "observer": 0, "digest": "f27a5511ff929a9e"}
+]
