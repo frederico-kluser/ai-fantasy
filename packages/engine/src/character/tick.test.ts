@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { hashState } from "../session/hash.ts";
 import {
   aBond,
@@ -256,7 +257,7 @@ describe("statusTick: ranges (simulation-model §18 invariant 2)", () => {
       pace: fc.constantFrom<StatusTickInput["pace"]>({ kind: "SILENCE" }, INPUT.pace),
     });
 
-    fc.assert(
+    return assertProperty(
       fc.property(scenario, ({ first, second, third, weather, startMinute, tick, pace }) => {
         const scene = aScene({ weather, startMinute, grid: openGrid(6, [0, 7]) });
         const after = statusTick([first, second, third], { scene, tick, pace, walked: [idOf(1)] });

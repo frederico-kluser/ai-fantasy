@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { toBp } from "../domain/bp.ts";
 import { aPresence, arbitraryTrustedPresence, someThreat } from "../../test/support/context.ts";
 import { presenceThreat, proximity, threatLevel } from "./threat.ts";
@@ -106,7 +107,7 @@ describe("threatLevel (simulation-model §6)", () => {
   });
 
   it("given a trusted Y without fear when comparing Y adjacent and 12 cells away then the threat adjacent is never higher (invariant 4)", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(arbitraryTrustedPresence(), ({ input, trusted }) => {
         const near = threatLevel({
           ...input,

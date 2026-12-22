@@ -3,7 +3,7 @@
  * a few overrides. The default is an open 25 × 25 floor grid with no noise,
  * day sight and no present tags, an empty record and no obligations.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import type { Obligation } from "../../src/acts/obligations.ts";
 import { createCopy, type FactCopy } from "../../src/memory/copy.ts";
