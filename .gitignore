@@ -16,8 +16,11 @@ reports/
 playwright-report/
 blob-report/
 
-# Rust/WebAssembly (só se a tarefa PERF-01 for ativada)
+# Saídas locais do Cargo, separadas por alvo
 /target/
+/kernels/target/
+*.profraw
+*.profdata
 
 # Modelos de IA (arquivos grandes, licenças próprias — nunca versionar)
 /models/

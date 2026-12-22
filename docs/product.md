@@ -2,7 +2,7 @@
 
 ## Produto vigente desde 22/12/2026
 
-**Hermeneutic Core é o motor nativo de simulação do AI Fantasy.** A entrega planejada reúne biblioteca Rust, kernels escritos em Rust para GPU, formato versionado de Mundo Base e exemplos mínimos de uso. O trabalho de simulação inteiro exige a GPU. A primeira qualificação usa a GeForce RTX 4070 Laptop. A construção ainda está pendente.
+**Hermeneutic Core é o motor nativo de simulação do AI Fantasy.** A entrega planejada reúne biblioteca Rust, kernels escritos em Rust para GPU, formato versionado de Mundo Base e exemplos mínimos de uso. O trabalho de simulação inteiro exige a GPU. A primeira qualificação usa a GeForce RTX 4070 Laptop. A [base Rust](<engineering/native-build.md>) compila para host e dispositivo. A primeira simulação ainda está pendente.
 
 Quem integra escolhe uma receita e o período de formação. O motor gera o território, os habitantes e uma história com causas, compromissos e perspectivas próprias. A biblioteca oferece consulta por data e observador, fluxo de eventos, pausa, salvamento, reabertura, continuação e ramos independentes. Observar deve preservar o futuro. Um comando do consumidor entra como proposta sujeita às regras do mundo.
 

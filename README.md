@@ -1,6 +1,6 @@
 # AI Fantasy
 
-**Hermeneutic Core · Motor de simulação de mundos em planejamento para Rust e GPU.**
+**Hermeneutic Core · Motor de simulação de mundos em desenvolvimento com Rust e GPU.**
 
 <p align="center">
   <a href="https://github.com/frederico-kluser/ai-fantasy/actions/workflows/ci.yml"><img src="https://github.com/frederico-kluser/ai-fantasy/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -12,7 +12,19 @@
 **O próximo produto é uma biblioteca Rust nativa.** A GPU gera o Mundo Base e executa as regras de cada simulação. A biblioteca permite inspecionar o passado, acompanhar mudanças e continuar uma campanha salva. A aplicação final fica a cargo de quem usar o motor.
 
 - [Plano completo e primeira tarefa](<ROADMAP.md>) · [Decisão de plataforma](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Qualificação na RTX 4070 Laptop](<docs/engineering/gpu-qualification.md>).
-- **Estado da transição.** O código disponível é o protótipo TypeScript. A implementação Rust e as medições na GPU continuam pendentes. O [inventário anterior](<ROADMAP-legacy.md>) preserva os casos de referência.
+- **Estado da transição.** O workspace Rust compila a biblioteca do host e a biblioteca NVPTX separadamente. A execução física e a simulação ainda precisam de prova. O [inventário anterior](<ROADMAP-legacy.md>) preserva os casos de referência.
+
+## Construir a biblioteca Rust
+
+Com a [cadeia de compilação preparada](<docs/engineering/native-build.md>), execute na raiz do projeto.
+
+```bash
+cargo build --release --frozen -p hermeneutic-core
+cargo test --workspace --frozen
+cargo xtask graph
+```
+
+A função `hermeneutic_core::build_info()` informa a versão e a arquitetura exigida. Consulte a [construção do dispositivo](<docs/engineering/native-build.md#construir-e-verificar-sem-rede>) para gerar a biblioteca da GPU. O pacote de dispositivo não entra na compilação do host.
 
 As seções abaixo descrevem como inspecionar o protótipo existente. O produto nativo será independente de navegador, servidor e modelos de linguagem.
 
@@ -74,7 +86,7 @@ Esta lista descreve as decisões da versão TypeScript. O [novo contrato](<ROADM
 
 ## Como rodar
 
-Estas instruções são exclusivas do protótipo. A biblioteca Rust ainda não possui comandos de instalação publicados.
+Estas instruções são exclusivas do protótipo. Para o motor nativo, use a [construção em Rust](#construir-a-biblioteca-rust).
 
 Requisitos: **Node.js 24** (versão em `.node-version`) e npm 11. Tudo roda em `127.0.0.1`.
 
@@ -140,7 +152,7 @@ Código sob [MIT](<LICENSE>). Pesos de modelos não são distribuídos com o pro
 
 ## English overview
 
-AI Fantasy is planning a native Rust simulation engine called **Hermeneutic Core**.
+AI Fantasy is building a native Rust simulation engine called **Hermeneutic Core**.
 GPU kernels will generate a base world and advance its history. A Rust client will
 be able to inspect a revision, fork it and continue from a saved state. The existing
 TypeScript prototype supplies reference cases. The [roadmap](<ROADMAP.md>) defines

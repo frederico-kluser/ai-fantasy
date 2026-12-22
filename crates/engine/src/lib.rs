@@ -1,0 +1,32 @@
+//! Host library of the Hermeneutic Core.
+//!
+//! Build metadata is available without a GPU or an application.
+//!
+//! ```
+//! let info = hermeneutic_core::build_info();
+//! assert_eq!((info.compute.major, info.compute.minor), (8, 9));
+//! ```
+
+use hermeneutic_driver as driver;
+pub use hermeneutic_schema::ComputeCapability;
+
+/// Requirements compiled into the library. These fields do not attest to hardware availability.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BuildInfo {
+    /// Version of the engine crate.
+    pub version: &'static str,
+    /// Driver interface used by the host.
+    pub driver: &'static str,
+    /// Architecture of the device library.
+    pub compute: ComputeCapability,
+}
+
+/// Return the build requirements without initializing the driver or allocating resources.
+#[must_use]
+pub fn build_info() -> BuildInfo {
+    BuildInfo {
+        version: env!("CARGO_PKG_VERSION"),
+        driver: driver::INTERFACE,
+        compute: driver::TARGET,
+    }
+}

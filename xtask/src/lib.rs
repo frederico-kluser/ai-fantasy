@@ -1,0 +1,3 @@
+//! Offline checks of the native build inputs.
+
+pub mod graph;

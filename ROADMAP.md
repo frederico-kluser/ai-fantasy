@@ -6,7 +6,7 @@
 
 | Pergunta | Resposta para esta entrega |
 | --- | --- |
-| Onde começar? | [RIG-02 · Isolar o workspace nativo](<docs/planning/prompts/RIG-02.md>). 1 ficha concluída de 136 após integração. |
+| Onde começar? | [RIG-03 · Impedir avanço com evidência incompleta](<docs/planning/prompts/RIG-03.md>). 2 de 136 fichas concluídas após integração. |
 | Qual é o tamanho do plano? | 17 etapas, 136 tarefas em série, 408 cenários obrigatórios e 408 critérios de aceite. Cada linha abre sua ficha completa. |
 | Quando poderei experimentar? | [API-08](<docs/planning/prompts/API-08.md>) entrega o primeiro ciclo completo com um consumidor mínimo em Rust. [BAS-08](<docs/planning/prompts/BAS-08.md>) prova que uma base pronta continua por mais cinco anos. |
 | O que encerra o trabalho? | [LIB-08](<docs/planning/prompts/LIB-08.md>) exige o pacote nativo verificado, os testes da placa, a recuperação comprovada e todos os critérios anteriores aprovados. |
@@ -118,8 +118,8 @@ A dependência imediata está em **Requer**. A ordem é transitiva, com uma úni
 | Ficha | Entrega | Requer | Estado | Evidência |
 | --- | --- | --- | --- | --- |
 | [RIG-01](<docs/planning/prompts/RIG-01.md>) | Fixar o contrato do motor e os casos herdados | — | Concluída | [Recibo](<docs/evaluation/2026-12-22-rig-01-gpu.md>) · [#160](https://github.com/frederico-kluser/ai-fantasy/pull/160) |
-| [RIG-02](<docs/planning/prompts/RIG-02.md>) | Isolar o workspace nativo | RIG-01 | Disponível | — |
-| [RIG-03](<docs/planning/prompts/RIG-03.md>) | Impedir avanço com evidência incompleta | RIG-02 | Aguarda | — |
+| [RIG-02](<docs/planning/prompts/RIG-02.md>) | Isolar o workspace nativo | RIG-01 | Concluída | [Recibo](<docs/evaluation/2026-12-22-rig-02-gpu.md>) · [#162](https://github.com/frederico-kluser/ai-fantasy/pull/162) |
+| [RIG-03](<docs/planning/prompts/RIG-03.md>) | Impedir avanço com evidência incompleta | RIG-02 | Disponível | — |
 | [RIG-04](<docs/planning/prompts/RIG-04.md>) | Proteger a máquina antes do primeiro despacho | RIG-03 | Aguarda | — |
 | [RIG-05](<docs/planning/prompts/RIG-05.md>) | Selecionar a GPU correta e recusar incompatibilidade | RIG-04 | Aguarda | — |
 | [RIG-06](<docs/planning/prompts/RIG-06.md>) | Compilar kernels Rust para a arquitetura medida | RIG-05 | Aguarda | — |

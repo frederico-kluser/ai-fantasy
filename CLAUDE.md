@@ -126,7 +126,9 @@ apps/web (React + Vite) ──► packages/engine (Web Worker, puro e determiní
 
 ## 7. Comandos
 
-A construção e os comandos do produto nativo serão definidos em RIG-02 e RIG-03.
+No [workspace nativo](docs/engineering/native-build.md), use `cargo build --frozen`,
+`cargo test --workspace --frozen` e `cargo xtask graph`. A compilação do dispositivo
+usa o alvo e a nightly da documentação. RIG-03 acrescenta o verificador de recibos.
 Os comandos existentes abaixo verificam o protótipo e a documentação.
 
 Node 24 (`.node-version`; com fnm: `fnm use 24`). Lista completa no [README](README.md#como-rodar).
