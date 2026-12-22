@@ -21,6 +21,7 @@ export default defineConfig({
   testDir: "apps/web/e2e",
   outputDir: "test-results",
   fullyParallel: true,
+  workers: 1,
   forbidOnly: isCi,
   retries: 0,
   reporter: isCi ? [["list"], ["html", { open: "never" }]] : [["list"]],

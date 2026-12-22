@@ -252,3 +252,27 @@ Ferramentas e versões no [ADR 0020](<../architecture/adr/0020-base-tools-and-li
   `fc.assert(propriedade, { seed })`.
 - Os relatórios ficam fora do git: `coverage/`, `reports/` de cada pacote (mutação), `.vitest/`,
   `playwright-report/` e `test-results/`.
+
+## 18. Memória durante as verificações
+
+Lista de verificação das ferramentas antes de executar a suíte inteira.
+
+- Conferir no Vitest da raiz o limite de dois workers para testes e cobertura.
+- Conferir no Playwright um worker para os casos que abrem o navegador.
+- Conferir um processo de mutação por pacote na máquina de desenvolvimento.
+- Executar o ESLint por partes, com o mesmo conjunto de arquivos e zero avisos.
+- Medir o consumo e interromper o grupo de processos se a máquina entrar em
+  pressão de memória. A execução interrompida fica pendente até a verificação
+  completa.
+
+O limite local do Stryker é um executor. No GitHub Actions são dois. O lint
+faz uma chamada por pacote e uma para o restante da árvore. Cada processo
+libera o programa de tipos antes de passar ao próximo. Em máquinas compartilhadas,
+`npm run coverage -- --maxWorkers=1` reduz o paralelismo de testes mais uma vez.
+Esses limites valem por comando. Execute os comandos em fila e monitore também
+a memória do sistema.
+
+No teste de ordenação da listagem de campanhas, seis sincronizações de arquivo
+consecutivas excederam o limite de cinco segundos no volume externo. Os arquivos
+do cenário são preparados diretamente no diretório temporário. Os casos das
+rotas de gravação e da escrita atômica continuam exercitando a persistência.

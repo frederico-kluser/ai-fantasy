@@ -9,6 +9,7 @@ import { COVERAGE_THRESHOLDS } from "./scripts/quality-gates.ts";
  */
 export default defineConfig({
   test: {
+    maxWorkers: 2,
     projects: [
       "packages/*/vitest.config.ts",
       "apps/*/vitest.config.ts",

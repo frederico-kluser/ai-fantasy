@@ -13,7 +13,7 @@
     "apps/*"
   ],
   "scripts": {
-    "lint": "eslint . --max-warnings=0 && prettier --check .",
+    "lint": "eslint packages/engine --max-warnings=0 && eslint packages/ai --max-warnings=0 && eslint apps/server --max-warnings=0 && eslint apps/web --max-warnings=0 && eslint . --ignore-pattern packages/engine/ --ignore-pattern packages/ai/ --ignore-pattern apps/server/ --ignore-pattern apps/web/ --max-warnings=0 && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tsconfig.json",
     "test": "vitest run",
