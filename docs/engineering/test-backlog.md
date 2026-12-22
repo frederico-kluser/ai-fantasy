@@ -726,6 +726,13 @@ _(a preencher pela tarefa)_
 - **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
 - **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)
 
+## LAR-07 — Demonstrar o primeiro mês de autonomia
+
+### Automatizar se a integração exigir
+
+- **B** given the same household after renegotiation when reopening its ledger then the original due date survives the amendment — ECO-06 and `runMonth` (`scripts/eval/village-first-month.ts`)
+- **C** given several independent foundations when a month elapses then the report separates gift frequencies by foundation and shock block — independent frequency study after VIL-07
+
 ## VID-02 — Integrar sono, alimentação, água e higiene
 
 ### Automatizar se a integração exigir
@@ -739,6 +746,20 @@ _(a preencher pela tarefa)_
 - Comparar o perfil 1 com uma amostra nova antes de alterar as taxas ou as quantidades de alívio.
 - Integrar a assistência de VID-03 e conferir a origem dos minutos prestados antes de admitir consumo assistido.
 - Conferir em PSI-03 que um alívio pontual não equivale à satisfação sustentada de uma necessidade.
+
+## VID-03 — Modelar saúde funcional, lesões e recuperação
+
+### Automatizar se a integração exigir
+
+- **B** given an overnight schedule when daily support changes then only attendance in the new day can count toward its demand.
+- **B** given a new helper link after moving house when earlier appointments are replayed then completed attendance stays with its original participants.
+- **C** given a symptom observed in a group when news reaches another resident then the signal retains its source without acquiring a cause.
+
+### Verificar à mão
+
+- Comparar o teto de atendimento com mais dependentes e blocos desiguais antes de ampliar o cenário fechado.
+- Verificar com VID-05 o replanejamento quando surge um dependente no mesmo dia.
+- Verificar com VID-06 o cancelamento dos compromissos de um cuidador ausente sem apagar quem depende dele.
 
 ## PSI-03 — Fazer emoções e estresse persistirem pelo tempo certo
 
@@ -760,10 +781,21 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given several goods in one household when a recipe reserves and releases a lot then only the free units can be consumed — `economyAt` and ECO-02
 - **B** given two generations of heirs when an estate is disputed then the same tool stays under custody until each assignment becomes effective — ECO-07 and ECO-08
 - **C** given a damaged and an expired lot when a market quotes both then price changes preserve the physical quantities and condition — ECO-04
 
 ### Verificar à mão
 
 - Conferir a contabilidade por titular em ECO-09 depois de introduzir oficinas com cotistas.
+
+## ECO-02 — Converter trabalho e recursos em produção
+
+### Automatizar na integração
+
+- **B** given a workshop with several deferred wages when the till is empty then only enforceable claims enter payroll — ECO-03
+- **B** given a partially processed lot when a second owner purchases it then the earlier work cannot be claimed twice — ECO-04
+- **C** given a rotation of crops when one season closes then natural balances reconcile before renewal — ECO-09
+
+### Verificar à mão
+
+- Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.
