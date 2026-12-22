@@ -584,6 +584,18 @@ _(a preencher pela tarefa)_
 - Repetir `node scripts/eval/village-life.ts` depois de qualquer mudança no perfil de idade e comparar o hash e as transições com o relatório de VID-01.
 - Conferir que abrir uma campanha histórica continua usando o formato legado, sem converter a faixa em data e sem alterar o hash causal.
 
+## VID-04 — Representar parentesco e predisposições herdadas
+
+### Automatizar depois
+
+- **B** given a suppressed civil birthday when a parental role begins on the next valid day then adulthood starts on that day — `parentAgeFailure` (`packages/engine/src/village/family-graph.ts`)
+- **B** given a birth during a campaign when VID-05 extends the family then existing receipts and previous care assignments stay unchanged — integração de VID-05 com `VillageFamily`
+- **B** given a deceased carer when VID-06 closes the assignment then the child keeps the earlier care history and known parents — integração de VID-06 com `recordFamilyEvents`
+
+### Verificar à mão
+
+- Repetir `node scripts/eval/village-family.ts` após mudar o perfil de idade ou de variação e confrontar os recibos e o hash com o relatório da VID-04.
+
 ## LAR-02 — Simular saídas, encontros e retorno a casa
 
 ### Automatizar depois
