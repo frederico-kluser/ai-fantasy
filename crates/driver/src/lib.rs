@@ -7,3 +7,7 @@ pub const INTERFACE: &str = "CUDA Driver API";
 
 /// Compute capability selected at build time. Device discovery must be performed separately.
 pub const TARGET: ComputeCapability = SM_89;
+
+pub mod capacity;
+
+pub mod telemetry;

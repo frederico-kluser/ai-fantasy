@@ -1,0 +1,107 @@
+//! Read-only Linux telemetry for the single-adapter qualification machine.
+//!
+//! The supervisor thread never waits indefinitely on a driver or filesystem.
+//! It owns no CUDA context. A lost reading must be passed as `None` to the monitor.
+
+mod group;
+mod parse;
+mod reader;
+
+#[cfg(test)]
+mod tests;
+
+use crate::capacity::{Available, Footprint, MIB, Pressure, Sample};
+use std::process::{self, Child};
+use std::time::Duration;
+
+pub use reader::Sampler;
+
+/// Source of an unusable observation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sensor {
+    /// Missing or malformed MemAvailable.
+    Memory,
+    /// Missing system-wide full stall counter.
+    Pressure,
+    /// Missing, shared or unbounded worker group, or missing supervisor data.
+    Scope,
+    /// Unexpected adapter, command failure or unusable VRAM reading.
+    Device,
+    /// Missing or malformed free bytes on the destination filesystem.
+    Disk,
+    /// No timely sample. The reader must not be reused.
+    Deadline,
+}
+
+/// A read-only reference to a worker in its own transient scope.
+/// It cannot send signals or select an arbitrary process for termination.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Worker {
+    owner: u32,
+    pid: u32,
+    attempt: u64,
+}
+
+impl Worker {
+    /// Capture a spawned child's PID for accounting only.
+    #[must_use]
+    pub fn of(child: &Child, attempt: u64) -> Self {
+        Self {
+            owner: process::id(),
+            pid: child.id(),
+            attempt,
+        }
+    }
+
+    /// Scope name for this supervisor and attempt.
+    #[must_use]
+    pub fn scope(attempt: u64) -> String {
+        scope_name(process::id(), attempt)
+    }
+
+    fn name(self) -> String {
+        scope_name(self.owner, self.attempt)
+    }
+
+    /// Maximum RSS charge reserved for the diagnostic child.
+    pub const LIMIT: u64 = 128 * MIB;
+}
+
+fn scope_name(owner: u32, attempt: u64) -> String {
+    format!("hc-probe-{owner}-{attempt}.scope")
+}
+
+fn micros(value: Duration) -> Option<u64> {
+    value.as_micros().try_into().ok()
+}
+
+fn assemble(
+    at_us: u64,
+    read: &dyn Fn(&str) -> Option<String>,
+    worker: Option<Worker>,
+    gpu: &str,
+    disk: &str,
+) -> Result<Sample, Sensor> {
+    let memory = read("/proc/meminfo").ok_or(Sensor::Memory)?;
+    let ram = parse::kib(&memory, "MemAvailable:").ok_or(Sensor::Memory)?;
+    let pressure = read("/proc/pressure/memory").ok_or(Sensor::Pressure)?;
+    let system_us = parse::stall(&pressure).ok_or(Sensor::Pressure)?;
+    let (device, charged) = parse::device(gpu).ok_or(Sensor::Device)?;
+    let disk = parse::disk(disk).ok_or(Sensor::Disk)?;
+    let usage = group::read_usage(read, worker)?;
+    Ok(Sample {
+        at_us,
+        free: Available { ram, device, disk },
+        used: Footprint {
+            rss: usage.rss,
+            pinned: usage.pinned,
+            device: charged,
+            ..Footprint::default()
+        },
+        pressure: Pressure {
+            system_us,
+            group_us: usage.pressure,
+            oom: usage.oom,
+        },
+    })
+}

@@ -1,0 +1,70 @@
+//! Assert timeout handling using disconnected and already populated queues.
+
+use super::*;
+
+#[test]
+fn given_a_new_reader_when_measuring_then_the_first_query_has_a_bounded_wait() {
+    assert_eq!(budget(8, None), Duration::from_micros(175_000));
+}
+
+#[test]
+fn given_a_normal_poll_when_the_last_request_was_100_ms_ago_then_only_125_ms_remain() {
+    assert_eq!(
+        budget(110_000, Some(10_000)),
+        Duration::from_micros(125_000)
+    );
+}
+
+#[test]
+fn given_a_late_poll_when_no_time_remains_then_the_query_is_not_started() {
+    assert!(budget(250_001, Some(1)).is_zero());
+}
+
+fn separated() -> (Sampler, Receiver<Request>, SyncSender<Reply>) {
+    let (requests, inbox) = mpsc::sync_channel(1);
+    let (tx, responses) = mpsc::sync_channel(1);
+    let sampler = Sampler {
+        epoch: Instant::now(),
+        last: None,
+        requests,
+        responses,
+        closed: false,
+    };
+    (sampler, inbox, tx)
+}
+
+#[test]
+fn given_a_dead_reader_when_submitting_then_the_deadline_fault_is_latched() {
+    let (mut sampler, inbox, _tx) = separated();
+    drop(inbox);
+
+    assert_eq!(sampler.read(None), Err(Sensor::Deadline));
+    assert!(sampler.closed);
+}
+
+#[test]
+fn given_a_disconnected_response_channel_when_reading_then_the_supervisor_closes() {
+    let (mut sampler, _inbox, tx) = separated();
+    drop(tx);
+
+    assert_eq!(sampler.read(None), Err(Sensor::Deadline));
+    assert!(sampler.closed);
+}
+
+#[test]
+fn given_a_closed_reader_when_a_late_response_arrives_then_it_stays_closed() {
+    let (mut sampler, inbox, tx) = separated();
+    sampler.closed = true;
+    tx.send(Err(Sensor::Scope)).unwrap();
+
+    assert_eq!(sampler.read(None), Err(Sensor::Deadline));
+    assert!(inbox.try_recv().is_err());
+}
+
+#[test]
+fn given_a_reported_sensor_failure_when_receiving_then_its_cause_is_preserved() {
+    let (mut sampler, _inbox, tx) = separated();
+    tx.send(Err(Sensor::Device)).unwrap();
+
+    assert_eq!(sampler.read(None), Err(Sensor::Device));
+}
