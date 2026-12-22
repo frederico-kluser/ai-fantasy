@@ -6,7 +6,8 @@ import {
   withoutChildren,
 } from "./village-demography.ts";
 import { compareRegion } from "./village-demography-region.ts";
-import { compareExposure } from "./village-demography-risk.ts";
+import { validDirectedYear } from "./village-demography-book.ts";
+import { compareExposure, matchesExposure } from "./village-demography-risk.ts";
 
 it("given childless founders when a decade closes then all ten annual ledgers reconcile without births", () => {
   expect(withoutChildren()).toMatchObject({ years: 10, births: 0, closing: 8, divergence: null });
@@ -83,4 +84,16 @@ it("given adults without descendants when the decade opens then no child ordinal
   const control = withoutChildren();
   expect(control).toMatchObject({ assignedOrdinals: 0 });
   expect(control.cuts.cuts[0]?.pending).toBe(0);
+});
+
+it("given unchanged headcount when a deceased resident replaces the child then the annual check fails", () => {
+  expect(validDirectedYear({ ids: [0, 1, 2, 3, 4, 5, 6, 7], pending: 40 })).toBe(false);
+});
+
+it("given the right identities when a pending duty disappears then the annual check fails", () => {
+  expect(validDirectedYear({ ids: [0, 2, 3, 4, 5, 6, 7, 8], pending: 0 })).toBe(false);
+});
+
+it("given an internally consistent extra second when compared to the dated accident then the clock fails", () => {
+  expect(matchesExposure({ seconds: 26_870_408, remaining: 502_645_251_120_000 })).toBe(false);
 });

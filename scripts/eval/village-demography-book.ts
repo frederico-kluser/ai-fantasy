@@ -89,3 +89,18 @@ export function replayYears(ctx: VillageBirthContext, plan: unknown = EMPTY) {
   const mismatch = cuts.find((row) => row.restored !== row.direct);
   return { cuts, final: hashState(state), divergence: mismatch?.at ?? null };
 }
+
+interface Census {
+  readonly ids: readonly number[];
+  readonly pending: number;
+}
+
+/** Expected living identities and prior duty, independent of the replay implementation. */
+export function validDirectedYear(row: Census) {
+  return row.pending === 40 && row.ids.join() === "0,2,3,4,5,6,7,8";
+}
+
+/** Adults in the counterfactual control have no dependents throughout the decade. */
+export function validAdultYear(row: Census) {
+  return row.pending === 0 && row.ids.join() === "0,1,2,3,4,5,6,7";
+}

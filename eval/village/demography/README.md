@@ -58,3 +58,13 @@ de 30 ou 55 anos e retirar os ordinais no cenário de controle. Exigir zero
 minutos de apoio sem titular nos dez anos e zero ordinais na abertura.
 As demais amostras permanecem intactas. No controle de exposição, prolongar
 o próprio segmento de risco por um segundo após o óbito.
+
+## Controles após a revisão de 25d8311
+
+O vetor de vivos observado foi 0, 2, 3, 4, 5, 6, 7, 8. Os cortes anuais
+mantiveram a pendência de 40 minutos dos demais dependentes. Fixar a
+conferência desses valores em cada ano. Trocar 8 por 1 sem alterar o
+total e zerar a pendência são os dois desvios dirigidos para a conferência.
+Para o tempo exposto, alterar juntos o último intervalo, a duração total
+e o saldo do relógio, preservando a consistência entre os três. O instante
+do choque e as taxas de VID-06 devem denunciar o segundo adicional.

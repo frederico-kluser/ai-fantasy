@@ -13,7 +13,12 @@ import {
   type VillageMortality,
 } from "@ai-fantasy/engine";
 import { openBirthHousehold, openNaturalBirths } from "./village-births.ts";
-import { decade, replayYears } from "./village-demography-book.ts";
+import {
+  decade,
+  replayYears,
+  validAdultYear,
+  validDirectedYear,
+} from "./village-demography-book.ts";
 import { BIRTH, END, EMPTY, expose, pregnancy, reopen } from "./village-demography-open.ts";
 import { factId, instant, residentId, unwrap } from "./village-housing-support.ts";
 import { openHousehold } from "./village-needs.ts";
@@ -25,12 +30,15 @@ export function withoutChildren() {
   const state = unwrap(createVillageBirths(empty, EMPTY));
   const cuts = replayYears(empty);
   const book = decade(state, []);
+  const mismatch = cuts.cuts.find(
+    (row, i) => !validAdultYear(row) || row.ids.join() !== book.ledger[i]?.ids.join(),
+  );
   return {
     ...book,
     initial: hashState(state),
     assignedOrdinals: assigned.length,
     cuts,
-    divergence: book.divergence ?? cuts.divergence,
+    divergence: book.divergence ?? cuts.divergence ?? mismatch?.at ?? null,
   };
 }
 
@@ -104,7 +112,9 @@ export function directedDecade() {
   const cuts = replayYears(assigned);
   const book = decade(born, [death]);
   const invalid = [BIRTH + 1, BIRTH + 2].filter((at) => !canActAt(death, instant(at)));
-  const divergence = cuts.cuts.find((row, i) => row.active !== book.ledger[i]?.closing);
+  const divergence = cuts.cuts.find(
+    (row, i) => !validDirectedYear(row) || row.ids.join() !== book.ledger[i]?.ids.join(),
+  );
   return {
     ...book,
     initial,

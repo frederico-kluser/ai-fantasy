@@ -49,20 +49,45 @@ function splitRisk(risk: MortalityRisk, parts: number) {
   return seconds === risk.seconds && Math.max(0, remaining) === risk.remaining;
 }
 
+const START = 97 * DAY + 17;
+const RECOVERY = 232 * DAY + 13;
+const ACCIDENT = 311 * DAY + 7;
+
+/** Fixed threshold from the pilot and VID-06 rates for age 30 and temporary incapacity. */
+export function matchesExposure(risk: Pick<MortalityRisk, "seconds" | "remaining">) {
+  const used = ACCIDENT * 40_000 + (RECOVERY - START) * 500_000;
+  const threshold = 16_157_790 * YEAR;
+  return risk.seconds === ACCIDENT && risk.remaining === threshold - used;
+}
+
+function matchesDates(risk: MortalityRisk) {
+  const dates = [0, START, RECOVERY, ACCIDENT];
+  return (
+    risk.segments.length === 3 &&
+    risk.segments.every((row, i) => row.from === dates[i] && row.until === dates[i + 1])
+  );
+}
+
 /** Intersect the prototype partitions with real changes of exposure and an absorbing exit. */
 export function compareExposure() {
-  const from = 97 * DAY + 17;
-  const until = 232 * DAY + 13;
+  const from = START;
+  const until = RECOVERY;
   const episodes = [{ fact: 690, resident: 0, cause: "INCAPACITY", from, until }] as const;
-  const shocks = [{ fact: 710, cause: "ACCIDENT" as const, at: 311 * DAY + 7 }];
+  const shocks = [{ fact: 710, cause: "ACCIDENT" as const, at: ACCIDENT }];
   const { risk } = expose(openBirthHousehold(), 0, YEAR, { episodes: [...episodes], shocks });
   const reference = PARTS.map(continuous);
   const integer = PARTS.map(mass);
   const segments = risk.segments.map((row) =>
     row.until === risk.seconds ? { ...row, until: instant(row.until + 1) } : row,
   );
-  const corrupted = { ...risk, segments };
-  const exact = risk.segments.length === 3 && PARTS.every((n) => splitRisk(risk, n));
+  const corrupted = {
+    ...risk,
+    segments,
+    seconds: risk.seconds + 1,
+    remaining: risk.remaining - 40_000,
+  };
+  const exact =
+    matchesExposure(risk) && matchesDates(risk) && PARTS.every((n) => splitRisk(risk, n));
   return {
     parts: PARTS,
     reference,
@@ -74,6 +99,9 @@ export function compareExposure() {
     seconds: risk.seconds,
     remaining: risk.remaining,
     segments: risk.segments,
-    posthumousDetected: PARTS.every((n) => !splitRisk(corrupted, n)),
+    posthumousDetected:
+      !matchesExposure(corrupted) &&
+      !matchesDates(corrupted) &&
+      PARTS.every((n) => splitRisk(corrupted, n)),
   };
 }

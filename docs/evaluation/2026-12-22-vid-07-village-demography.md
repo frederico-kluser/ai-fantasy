@@ -104,3 +104,26 @@ Caso uma conta divirja, preservar o último recibo válido e confrontar os
 IDs antes de agregar. Verificar a chave, o instante e o segmento no qual
 o erro aparece. Repetir todas as partições e o controle negativo. Suspender
 o uso do novo relatório até a confirmação e reverter a mudança por PR.
+
+## Revisão dos controles independentes
+
+Depois do piloto em `25d8311`, a revisão identificou que dois livros
+calculados sobre a mesma abertura poderiam concordar com a mesma troca
+de pessoa e que o prolongamento de um segmento poderia ser mascarado
+pela alteração da duração e do saldo. Fixei o vetor dos vivos e a
+pendência em todos os dez cortes anuais de cada controle. Fixei também
+as duas fronteiras da incapacidade e o choque. O saldo esperado usa o
+limiar observado de 16.157.790 vezes o ano, menos os produtos das taxas
+de VID-06 por suas durações. A exposição de idade tem taxa 40.000 e a
+temporária acrescenta 500.000 na escala de dez milhões.
+
+Os três testes novos falharam antes dos verificadores. Os 125 testes
+focados passaram após a alteração, com pico de 485 MiB e mínimo recuperável
+de 6.472 MiB. Os controles recusaram a troca de 8 por 1, a remoção de
+40 minutos de responsabilidade e o prolongamento de um segundo com
+40.000 unidades adicionais já descontadas. O último exemplo fecha nas
+quatro partições e falha contra o relógio externo, como previsto.
+
+Após a revisão, as vinte repetições preservaram o conjunto `466c8346119b026c`
+e os 140 balanços. A média foi de 771,52 ms e o p95 de 860,00 ms. O pico
+foi de 342 MiB e o mínimo recuperável foi de 6.717 MiB.
