@@ -48,6 +48,7 @@ const REFUSAL: Record<HousingTransition["kind"], HousingErrorCode> = {
   EVICTION: "EVICTION_NOT_AUTHORIZED",
   EXIT: "INVALID_HOUSING",
   MOVE: "MOVE_NOT_AUTHORIZED",
+  BIRTH: "INVALID_HOUSING",
 };
 
 function ownerActs({ change, target, created }: BeforeFact): boolean {
@@ -58,8 +59,21 @@ function ownerActs({ change, target, created }: BeforeFact): boolean {
   return created.length === 1 && created[0]?.holder !== change.actor;
 }
 
+// A dated newborn right must cite that exact creation fact. Only a current
+// occupant of the registered household can sponsor its initial occupancy.
+function newbornOf(foundation: VillageFoundation, { change, target }: BeforeFact): boolean {
+  const id = change.residents[0];
+  if (id === undefined || id === change.actor) return false;
+  const person = foundation.identities.residents[id];
+  if (person?.createdBy !== change.fact || person.bornAt !== change.effectiveAt) return false;
+  if (person.family === null || foundation.households[person.family]?.home !== change.place)
+    return false;
+  return target.some((row) => row.kind === "OCCUPANCY" && row.holder === change.actor);
+}
+
 function authorized(foundation: VillageFoundation, before: BeforeFact): boolean {
   const { change } = before;
+  if (change.kind === "BIRTH") return newbornOf(foundation, before);
   if (change.kind === "EXIT") return change.residents[0] === change.actor;
   if (change.kind === "MOVE") return moveGroup(foundation, before) && invited(before);
   return ownerActs(before);

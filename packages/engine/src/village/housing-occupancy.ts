@@ -50,7 +50,8 @@ export function activeOccupancyOf(
   );
 }
 
-function occupancyRight(
+/** Construct one occupancy for a move or a birth. The housing replay verifies its origin. */
+export function occupancyRight(
   id: number,
   holder: ResidentId,
   place: VillagePlaceId,
