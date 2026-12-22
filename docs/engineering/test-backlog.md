@@ -650,6 +650,41 @@ _(a preencher pela tarefa)_
 - Conferir que o relógio interno da cena legada continua em ticks de cinco segundos e que o evento externo usa o instante absoluto da vila; o resto corporal guardado não desloca a agenda nem o vencimento.
 - Conferir que nenhum estado de encontro é persistido em arquivo, rota ou campanha nesta etapa e que o adaptador não chama modelo, relógio, rede nem sorteio fora do motor.
 
+## LAR-05 — Separar propriedade, uso, posse e moradia
+
+### Automatizar depois
+
+- **A** given a move to a house with no title among the movers and no DWELLING use right for the principal when moving then MOVE_NOT_AUTHORIZED names the target chain and the state stays — `moveAuthorizationFailure` (`packages/engine/src/village/housing-occupancy.ts`)
+- **A** given a dependent who is not a direct child or currently lives elsewhere when moving then INVALID_DEPENDENT refuses without effect — `moveDependentsFailure` / `moverOccupancy`
+- **A** given unsorted or repeated dependents or a move to the current house when moving then INVALID_INPUT keeps the state — `moveDependentsFailure` / `moverOccupancy`
+- **A** given a grant with empty, repeated or non-contract end causes, a self grant or a scope invalid for the kind when granting then INVALID_INPUT creates no right — `grantIdentityFailure` / `grantPeriodFailure` / `grantCausesFailure` (`housing-rights.ts`)
+- **A** given a fact id already used by a transition when recording a notice then FACT_EXISTS keeps the state — `noticeInputFailure`
+- **A** given an unknown transition or right as notice subject or a malformed learned instant when recording then UNKNOWN_TRANSITION, UNKNOWN_RIGHT or INVALID_INPUT leaves the rights intact — `noticeInputFailure`
+- **A** given a handcrafted housing state with a right ending by a fact outside transitions, two creators of the same right, or a transition whose residents list does not match its rights when checking then a typed INVALID_HOUSING or INVALID_RIGHT names the field — `checkHousingTransitions` / `checkHousingEndReferences` (`housing-check-records.ts`)
+- **A** given a handcrafted state with one resident occupying two places or with two occupancy rights starting over capacity when checking then OCCUPANCY_CONFLICT or CAPACITY_EXCEEDED carries the chain — `checkVillageHousing` (`housing-check.ts`)
+- **A** given a transition or notice list out of fact order or a notice reusing a transition fact in a handcrafted state when parsing then INVALID_HOUSING refuses the document — `checkHousingNotices` / `parseVillageHousing`
+- **B** given two households sharing one home when opening or transferring then title exclusivity and occupancy capacity still hold across households — `checkVillageHousing`
+- **B** given a principal moving with a direct child while the other parent stays when moving then only the listed movers move and the other parent keeps occupancy — `moveWithDependents`
+- **B** given a resident leaving voluntarily while a child stays when exiting then the child keeps occupancy and the alternatives update — `exitHousing` / `housingSituation`
+- **B** given a move whose effective date is exactly a title transfer date when moving then authorization reads the title holder active at that instant — `moveAuthorizationFailure`
+- **B** given a sale that ends a POSSESSION right whose contract allows TRANSFER when selling then only that possession ends and occupancy stays — `endingRequestFailure` / `applyTransfer`
+- **B** given a sale of an empty house without a title holder when transferring then TRANSFER_NOT_AUTHORIZED carries an empty chain and no title is created — `transferHousingTitle`
+- **B** given an eviction of an occupant who also holds a USE right at the house when the holder evicts then only occupancy ends and the use persists — `evictResident`
+- **B** given a notice learned before the effective date of a right when recording it then the learned date is kept and validity is unchanged — `recordHousingNotice` / `rightsAt`
+- **B** given a cost for the workshop or unordered costs in the opening when opening housing then INVALID_HOUSING_OPENING keeps the foundation untouched — `checkHousingOpening`
+- **C** given a place with title, use, possession and occupancy rights when an error names the chain then the order is kind (title, use, possession, occupancy) and id — `chainIdsOf` / `rightsChainOfPlace`
+- **C** given a state after every transition kind when serializing and parsing then ids, ends, notices and order are preserved — `parseVillageHousing`
+- **C** given queries with unknown resident, place, right, transition or an inverted period then null or empty lists are returned without throwing — `housing-query.ts`
+- **C** given ARQ-04 persistence and snapshot restore when reading the housing registry then ids, transitions and notices are preserved by version — future ARQ-04 integration
+
+### Verificar à mão
+
+- Conferir em revisão que nenhuma operação encerra direito fora de `endCauses` e que uma transferência nunca encerra um direito `OCCUPANCY`; a cadeia do erro deve listar título, uso, posse e ocupação na ordem declarada.
+- Conferir que vender, expulsar, sair ou mudar não remove nenhum morador do registro de identidades e que a situação do expulso continua observável com alternativas de capacidade livre.
+- Repetir `node scripts/eval/village-housing.ts` depois de qualquer mudança no esquema, na fundação ou nas regras e comparar a cadeia da recusa, o titular, os ocupantes, as alternativas e as contagens de período com a observação registrada.
+- Conferir que notícias em datas diferentes da data de efeito não alteram titularidade nem vigência, e que custos declarados não geram pagamento, dívida ou mudança no livro de LAR-04.
+- Conferir que convite é um `USE` `DWELLING` e que mudança de moradia não concede entrada (`allowed`) nem presença (LAR-02); ao ligar LAR-06 e LAR-07, verificar a autorização do destino e a ligação explícita com a renda.
+
 ## LAR-06 — Disputar tempo entre jornada, descanso e lazer
 
 ### Automatizar se a integração exigir

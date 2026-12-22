@@ -58,6 +58,10 @@
 > indisponibilidade e os encontros com atenção separada estão em
 > [visitas da vila](<../engineering/village-visits.md>) e no
 > [ADR 0042](<adr/0042-village-visits-and-local-encounters.md>) (LAR-02).
+> Os direitos de moradia, uso, posse e título, as transições de ocupação e as
+> notícias separadas da data de efeito estão em
+> [direitos de moradia](<../engineering/village-rights.md>) e no
+> [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
 > A gravação local em blocos canônicos, o índice atômico e a separação entre
 > arquivo histórico, projeção privada e cache de apresentação estão em
 > [armazenamento da vila](<../engineering/village-storage.md>) e no
@@ -243,6 +247,17 @@ aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e mem
 identificador não é reutilizado e o morador não é apagado. Retirar um morador para ajustar a
 contagem de população é proibido (§7.4). O estado de residência e o trânsito são explícitos
 (§7.3).
+
+**Direitos de moradia (LAR-05).** Casa e lugar guardam título exclusivo, uso, posse e ocupação
+como direitos distintos, cada um com titular, escopo, vigência, autorização de transferência e
+causa de encerramento. Transferir o título preserva os direitos ainda válidos; uma ocupação nunca
+é encerrada pela transferência, e uso ou posse só são encerrados por causa contratual. Convite,
+coabitação, mudança com dependentes, saída voluntária e expulsão seguem regras locais explícitas,
+e nenhum morador é removido ao perder a moradia: sua situação e suas alternativas continuam
+observáveis. A data de efeito de uma transição fica separada da data em que um morador soube
+dela. O registro por período e as transições de ocupação estão em
+[direitos de moradia](<../engineering/village-rights.md>) e no
+[ADR 0048](<adr/0048-village-housing-rights.md>).
 
 ### 3.3 Instituição
 
@@ -989,6 +1004,8 @@ regra.
 - [Encontros locais](<../engineering/village-encounters.md>) e
   [ADR 0046](<adr/0046-village-local-encounters.md>) (LAR-03), com o
   [caso reproduzível](<../../eval/village/encounters/README.md>).
+- [Direitos de moradia da vila](<../engineering/village-rights.md>) e
+  [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
 - [Memória individual](<../engineering/village-episodes.md>) e
   [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01), com a
   [verificação dos episódios](<../evaluation/2026-12-22-psi-01-village-episodes.md>).
