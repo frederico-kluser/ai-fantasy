@@ -87,3 +87,11 @@ sem reserva para inferência de frequência ou juízo humano.
 Conservar todos os dados determinísticos no caso de referência. A leitura
 do arquivo deve recusar uma soma alterada ou um percurso de casos incompleto.
 A única exclusão na comparação é o tempo de execução medido fora do motor.
+
+### Origem para a revisão privada
+
+Conferir no arquivo das falas de LAR-03 que a negação dá origem aos recibos
+0 e 1. Quando a retratação é entregue, os dois recibos anteriores devem
+permanecer intactos e só os moradores 0 e 1 recebem as cópias 2 e 3.
+Recuperar esse arquivo diretamente da execução da reunião para a releitura
+de PSI-02, sem publicar credenciais ou memórias privadas na vista do leitor.

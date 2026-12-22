@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyVillageVisits, hashState, SECONDS_PER_DAY } from "@ai-fantasy/engine";
 
 import { loadFoundation, meeting, stay } from "./village-encounter-fixtures.ts";
-import { monthEncounter } from "./village-month-encounter.ts";
+import { monthEncounter, monthSpeechArchive } from "./village-month-encounter.ts";
 
 const start = 15 * SECONDS_PER_DAY + 37_800;
 const during = [start, start + 3600] as const;
@@ -122,4 +122,17 @@ describe("E1 encounter in the first household month", () => {
     expect(hashState(report)).toEqual(hashState(JSON.parse(JSON.stringify(report))));
     expect(hashState({ foundation, visits })).toBe(before);
   });
+});
+
+it("given the E1 conversation when reopening its news for individual review then the correction appends only the two witness receipts", () => {
+  const { foundation, visits } = meetingSetup();
+  const absent = monthSpeechArchive(foundation, visits, false);
+  const received = monthSpeechArchive(foundation, visits, true);
+  expect(absent.news).toHaveLength(2);
+  expect(received.news.slice(0, 2)).toStrictEqual(absent.news);
+  expect(received.news.slice(2)).toMatchObject([
+    { id: 2, occurrence: 1, receipt: { resident: 0, receivedAt: start + 15 } },
+    { id: 3, occurrence: 1, receipt: { resident: 1, receivedAt: start + 15 } },
+  ]);
+  expect(received.facts[0]).toStrictEqual(absent.facts[0]);
 });

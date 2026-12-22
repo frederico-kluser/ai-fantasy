@@ -195,12 +195,7 @@ function prefixOf(state: EncounterState, setupDraws: string, draws: readonly Dra
   });
 }
 
-/** Exercise both E1 controls using only the engine's reported memories and interruption records. */
-export function monthEncounter(
-  foundation: VillageFoundation,
-  visits: VillageVisits,
-  delivered: boolean,
-) {
+function exchange(foundation: VillageFoundation, visits: VillageVisits, delivered: boolean) {
   const { opened, setupDraws } = atSquare(foundation, visits);
   const episode = episodeOf(opened);
   const denial = emit(opened, episode, true);
@@ -208,6 +203,29 @@ export function monthEncounter(
   const prefix = prefixOf(first.state, setupDraws, first.draws);
   const correction = delivered ? finish(emit(first.state, episode, false)) : null;
   const end = correction?.state ?? first.state;
+  return { opened, setupDraws, episode, denial, first, prefix, correction, end };
+}
+
+/** Reproduce the speech ledger for private review without changing the monthly state. */
+export function monthSpeechArchive(
+  foundation: VillageFoundation,
+  visits: VillageVisits,
+  delivered: boolean,
+) {
+  return exchange(foundation, visits, delivered).end.archive;
+}
+
+/** Exercise both E1 controls using only the engine's reported memories and interruption records. */
+export function monthEncounter(
+  foundation: VillageFoundation,
+  visits: VillageVisits,
+  delivered: boolean,
+) {
+  const { opened, setupDraws, episode, denial, first, prefix, correction, end } = exchange(
+    foundation,
+    visits,
+    delivered,
+  );
   return {
     meetingId: opened.projection.meetingId,
     place: opened.projection.place,

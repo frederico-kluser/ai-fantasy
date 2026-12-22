@@ -86,6 +86,13 @@ e de moradia. Nas duas houve 13 pedidos, oito ajudas e 11 encontros.
 A execução sorteada e a releitura da referência reproduziram esses dados.
 As repetições são verificações de desenvolvimento da mesma história.
 
+Para ligar as duas leituras da retratação, o ensaio também recuperou o
+arquivo de fala da reunião. Os recibos 0 e 1 permaneceram idênticos em ambos
+os ramos. A correção acrescentou apenas os recibos 2 e 3 para 0 e 1 no
+segundo 1.333.815. Esta verificação passou após a atualização do lockfile
+de `3b38f5d`. Os 33 testes focados e uma nova execução sorteada repetiram
+a referência, com média de 55,85 ms e p95 de 99,67 ms por caso.
+
 ## Custo e limites
 
 No Mac mini com Node 24, um processo por vez, a coleta em ordem sorteada
