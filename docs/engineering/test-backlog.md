@@ -739,3 +739,15 @@ _(a preencher pela tarefa)_
 - Comparar o perfil 1 com uma amostra nova antes de alterar as taxas ou as quantidades de alívio.
 - Integrar a assistência de VID-03 e conferir a origem dos minutos prestados antes de admitir consumo assistido.
 - Conferir em PSI-03 que um alívio pontual não equivale à satisfação sustentada de uma necessidade.
+
+## ECO-01 — Distinguir lotes de bens únicos
+
+### Automatizar na integração
+
+- **B** given several goods in one household when a recipe reserves and releases a lot then only the free units can be consumed — `economyAt` and ECO-02
+- **B** given two generations of heirs when an estate is disputed then the same tool stays under custody until each assignment becomes effective — ECO-07 and ECO-08
+- **C** given a damaged and an expired lot when a market quotes both then price changes preserve the physical quantities and condition — ECO-04
+
+### Verificar à mão
+
+- Conferir a contabilidade por titular em ECO-09 depois de introduzir oficinas com cotistas.
