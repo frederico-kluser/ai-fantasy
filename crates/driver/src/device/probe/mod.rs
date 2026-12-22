@@ -2,9 +2,14 @@
 
 mod bytes;
 mod command;
+mod progress;
+mod vector;
+pub use vector::Vector;
 pub(crate) mod dispatch;
 pub use bytes::Difference;
-pub use command::{Job, Progress};
+pub use command::Job;
+pub use progress::Progress;
+pub(crate) use progress::Resource;
 
 #[cfg(test)]
 mod tests;

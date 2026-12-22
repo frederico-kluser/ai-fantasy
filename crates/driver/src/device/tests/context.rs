@@ -24,6 +24,8 @@ extern "C" fn attribute(_: *mut i32, key: i32, _: Raw) -> i32 {
 pub(super) fn inert(driver: &Driver) -> Session<'_> {
     Session {
         driver,
+        job: Job::Load,
+        other: ptr::null_mut(),
         device: 0,
         table: Cuda {
             create,
@@ -85,6 +87,7 @@ fn given_a_function_when_reading_binary_version_then_the_correct_attribute_is_re
     let mut s = inert(&driver);
     s.function = ptr::dangling_mut();
 
+    s.other = ptr::dangling_mut();
     assert_eq!(s.binary(), Ok(0));
 }
 
@@ -109,4 +112,84 @@ fn given_a_destroyed_context_when_the_final_state_is_checked_then_the_handle_is_
     assert_eq!(s.destroy(), 0);
     assert!(s.context.is_null());
     assert_eq!(s.inactive(), 0);
+}
+
+unsafe extern "C" fn both(out: *mut Raw, _: Raw, entry: *const c_char) -> i32 {
+    // SAFETY: the lookup contract supplies a static, NUL-terminated name
+    // and an exclusive writable output. Opaque tags are never dereferenced.
+    unsafe {
+        let name = std::ffi::CStr::from_ptr(entry);
+        let tag = match name.to_bytes() {
+            b"hc_abi_v1" => 1,
+            b"hc_dispatch_v1" => 2,
+            _ => return 500,
+        };
+        out.write(ptr::without_provenance_mut(tag));
+    }
+    0
+}
+
+extern "C" fn version(out: *mut i32, _: i32, handle: Raw) -> i32 {
+    if handle.addr() == 1 {
+        return 703;
+    }
+    attribute(out, 6, handle)
+}
+
+#[test]
+fn given_both_exports_when_selecting_dispatch_then_the_other_binary_is_still_checked() {
+    let driver = empty();
+    let mut s = inert(&driver);
+    s.module = ptr::dangling_mut();
+    s.table.find = both;
+    s.job = Job::Dispatch(crate::device::probe::Vector::new(1, 64).unwrap());
+    s.find().unwrap();
+    assert_eq!((s.function.addr(), s.other.addr()), (2, 1));
+    s.table.attribute = version;
+    assert_eq!(s.binary(), Err(703));
+    assert_eq!(s.unload(), 0);
+    assert!(s.function.is_null() && s.other.is_null());
+}
+
+#[test]
+fn given_the_abi_export_when_selecting_load_then_dispatch_is_never_the_selected_kernel() {
+    let driver = empty();
+    let mut s = inert(&driver);
+    s.module = ptr::dangling_mut();
+    s.table.find = both;
+    s.find().unwrap();
+    assert_eq!((s.function.addr(), s.other.addr()), (1, 2));
+}
+
+unsafe extern "C" fn aliased(out: *mut Raw, _: Raw, _: *const c_char) -> i32 {
+    // SAFETY: the callback receives an exclusive writable output slot.
+    unsafe { out.write(ptr::dangling_mut()) };
+    0
+}
+
+#[test]
+fn given_aliased_kernel_handles_when_resolving_then_neither_entry_can_be_used() {
+    let driver = empty();
+    let mut s = inert(&driver);
+    s.module = ptr::dangling_mut();
+    s.table.find = aliased;
+    assert_eq!(s.find(), Err(-1));
+    assert!(s.function.is_null() && s.other.is_null());
+}
+
+unsafe extern "C" fn mixed_version(out: *mut i32, _: i32, handle: Raw) -> i32 {
+    // SAFETY: the callback receives an exclusive writable attribute slot.
+    unsafe { out.write(if handle.addr() == 1 { 89 } else { 80 }) };
+    0
+}
+
+#[test]
+fn given_an_unselected_kernel_of_another_architecture_when_loading_then_the_pair_is_invalid() {
+    let driver = empty();
+    let mut s = inert(&driver);
+    s.module = ptr::dangling_mut();
+    s.table.find = both;
+    s.table.attribute = mixed_version;
+    s.find().unwrap();
+    assert_eq!(s.binary(), Err(-1));
 }

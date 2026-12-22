@@ -241,3 +241,10 @@ fn given_a_foreign_compiler_when_checking_the_trace_then_the_package_is_refused(
     let log = trace().replacen("rustc --crate-name", "/stable/bin/rustc --crate-name", 1);
     assert!(check(&log).is_err());
 }
+
+#[test]
+fn given_the_qualified_pair_when_reviewed_then_both_rust_kernels_and_their_sources_are_bound() {
+    let ptx = include_bytes!("../../../../kernels/probe/reviewed/hermeneutic_kernels.ptx");
+    assert_eq!(entries(ptx).unwrap(), "hc_abi_v1,hc_dispatch_v1");
+    assert!(INPUTS.contains(&"kernels/probe/dispatch.rs"));
+}

@@ -7,6 +7,7 @@ use hermeneutic_driver::device::{self, Error, LocalId, Profile};
 use hermeneutic_driver::device::{
     image::Image,
     link::{Fault, Receipt},
+    probe::Job,
 };
 use hermeneutic_driver::telemetry;
 use std::io::{self, Read, Write};
@@ -91,7 +92,14 @@ fn module(mut host: Linux, id: LocalId, image: Image, challenge: Challenge) -> E
     let result = result.and_then(|pair| closed.map(|()| pair));
     let (profile, proof) = match result {
         Ok(pair) => pair,
-        Err(e) => return report(&lab, Err(e)),
+        Err(e) => {
+            if let super::exercise::Failure::Module(fault) = &e
+                && challenge.abort(io::stdout().lock(), image, *fault).is_err()
+            {
+                eprintln!("Erro: rastro incompleto — Solução: confira a saída de diagnóstico");
+            }
+            return report(&lab, Err(e));
+        }
     };
     let status = report(&lab, Ok(profile));
     if status != ExitCode::SUCCESS {
@@ -166,13 +174,24 @@ fn work(input: &mut impl Read, mut output: impl Write) -> Result<(), Error> {
     let job = hermeneutic_driver::device::probe::Job::receive(&mut *input)
         .map_err(|_| Error::Protocol)?;
     let result = prepared?.run(&digest, job, || reservation(input, &mut output));
-    output.write_all(b"R").map_err(|_| Error::Protocol)?;
-    Receipt::send(result, &mut output).map_err(|_| Error::Protocol)?;
+    answer(&mut output, &digest, job, result)?;
     // Keep the worker available for the last supervised measurement.
     match input.read(&mut [0; 1]) {
         Ok(0) => Ok(()),
         _ => Err(Error::Protocol),
     }
+}
+
+pub(super) fn answer(
+    mut output: impl Write,
+    digest: &[u8; 64],
+    job: Job,
+    result: Result<Receipt, Fault>,
+) -> Result<(), Error> {
+    output.write_all(b"R").map_err(|_| Error::Protocol)?;
+    output.write_all(digest).map_err(|_| Error::Protocol)?;
+    job.send(&mut output).map_err(|_| Error::Protocol)?;
+    Receipt::send(result, &mut output).map_err(|_| Error::Protocol)
 }
 
 pub(super) fn child() -> ExitCode {

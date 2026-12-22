@@ -31,6 +31,8 @@ fn frame() -> Receipt {
         module_free: 5 << 30,
         bytes,
         progress: Progress {
+            created: 63,
+            closed: 63,
             free: 5 << 30,
             submitted: true,
             confirmed: true,
@@ -82,7 +84,7 @@ fn given_a_complete_frame_when_checking_then_report_the_readback_and_completed_l
 fn given_load_only_when_checking_then_no_diagnostic_bytes_are_required() {
     let mut out = vec![];
     Challenge::default()
-        .emit(image(), Receipt::default(), &mut out)
+        .emit(image(), loaded(), &mut out)
         .unwrap();
     let text = String::from_utf8(out).unwrap();
     assert!(text.starts_with("load=ok"));
@@ -97,7 +99,7 @@ fn given_a_full_output_when_sending_then_no_success_can_be_acknowledged() {
         Err(Rejection::Output)
     );
     assert_eq!(
-        Challenge::default().emit(image(), Receipt::default(), &mut [0; 1][..]),
+        Challenge::default().emit(image(), loaded(), &mut [0; 1][..]),
         Err(Rejection::Output)
     );
 }
@@ -123,4 +125,83 @@ fn given_malformed_inputs_when_parsing_then_no_arbitrary_case_is_run() {
     assert!(parse(&["1", "64", "mixed", "5"]).is_err());
     assert!(parse(&["1", "64", "mixed", "--x", "version"]).is_err());
     assert!(parse(&["1", "64"]).is_err());
+}
+
+fn loaded() -> Receipt {
+    Receipt {
+        progress: Progress {
+            created: 3,
+            closed: 3,
+            ..Progress::default()
+        },
+        ..Receipt::default()
+    }
+}
+
+fn vector(args: &[&str]) -> Result<Challenge, Invalid> {
+    let words: Vec<_> = args.iter().map(OsString::from).collect();
+    Challenge::dispatch(&words)
+}
+
+#[test]
+fn given_only_a_sync_control_when_parsing_then_other_actions_and_empty_controls_are_rejected() {
+    assert!(
+        vector(&["1", "64", "--inject", "sync"])
+            .unwrap()
+            .job
+            .inject_sync()
+    );
+    assert!(vector(&["0", "64", "--inject", "sync"]).is_err());
+    assert!(vector(&["1", "64", "--inject", "version"]).is_err());
+    assert!(vector(&["1", "64", "extra"]).is_err());
+    assert!(vector(&["1"]).is_err());
+    assert!(vector(&["1026", "256"]).is_err());
+}
+
+#[test]
+fn given_a_zero_dispatch_when_reporting_then_the_right_entry_and_actual_balance_are_required() {
+    let job = vector(&["0", "128"]).unwrap();
+    let mut out = vec![];
+    job.emit(image(), loaded(), &mut out).unwrap();
+    let text = String::from_utf8(out).unwrap();
+    assert!(text.contains("entry=hc_dispatch_v1"));
+    assert!(text.contains("grid=0 block=128"));
+    assert!(text.contains("created=3 closed=3"));
+    assert!(text.ends_with("launches=0 live=0\n"));
+    assert!(!text.contains("readback="));
+    assert!(
+        job.emit(image(), Receipt::default(), &mut Vec::new())
+            .is_err()
+    );
+}
+
+#[test]
+fn given_a_post_submit_failure_when_reporting_then_the_trace_binds_the_entry_and_preserves_cleanup()
+{
+    use hermeneutic_driver::device::link::{Fault, Stage};
+    let challenge = vector(&["33", "64", "--inject", "sync"]).unwrap();
+    let fault = Fault {
+        step: Stage::InjectedWait,
+        code: -8,
+        cleanup: [0; 3],
+        progress: Progress {
+            free: 5 << 30,
+            submitted: true,
+            fallback: true,
+            created: 63,
+            closed: 63,
+            ..Progress::default()
+        },
+    };
+    let mut bytes = vec![];
+    challenge.abort(&mut bytes, image(), fault).unwrap();
+    let message = String::from_utf8(bytes).unwrap();
+    assert!(message.contains(image().digest()));
+    assert!(message.contains("entry=hc_dispatch_v1"));
+    assert!(message.contains("stage=InjectedWait code=-8"));
+    assert!(message.contains("fallback=true sync_control=true"));
+    assert!(message.contains("submitted=true confirmed=false"));
+    assert!(message.contains("live=0"));
+    assert!(!message.contains("load=ok"));
+    assert!(!message.contains("readback="));
 }

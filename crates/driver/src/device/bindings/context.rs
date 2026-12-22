@@ -6,6 +6,7 @@ use super::{Api, Driver, Error, Library, c_char, c_int, c_void};
 use crate::device::{
     image::Image,
     link::{self, Fault, Link, Receipt, Stage},
+    probe::Job,
 };
 use std::ptr;
 
@@ -29,6 +30,8 @@ struct Session<'a> {
     context: Raw,
     module: Raw,
     function: Raw,
+    other: Raw,
+    job: Job,
 }
 
 fn ok(status: i32) -> Result<(), i32> {
@@ -43,7 +46,7 @@ pub(in crate::device) fn load(
     driver: &Driver,
     device: i32,
     image: Image,
-    job: crate::device::probe::Job,
+    job: Job,
     permit: impl FnOnce() -> bool,
 ) -> Result<Receipt, Fault> {
     let table = Library::open(c"/usr/lib/libcuda.so.1")
@@ -56,8 +59,31 @@ pub(in crate::device) fn load(
         context: ptr::null_mut(),
         module: ptr::null_mut(),
         function: ptr::null_mut(),
+        other: ptr::null_mut(),
+        job,
     };
     link::qualify(&mut session, image, |s| execution::run(s, job, permit))
+}
+
+impl Session<'_> {
+    fn lookup(&self, name: &'static std::ffi::CStr) -> Result<Raw, i32> {
+        populated(self.module)?;
+        let mut handle = ptr::null_mut();
+        // SAFETY: static name and live module in the current context.
+        // The handle is borrowed only until this session unloads the module.
+        ok(unsafe { (self.table.find)(&mut handle, self.module, name.as_ptr()) })?;
+        populated(handle)?;
+        Ok(handle)
+    }
+
+    fn version(&self, handle: Raw) -> Result<i32, i32> {
+        populated(handle)?;
+        let mut version = 0;
+        // SAFETY: exclusive int output, CU_FUNC_ATTRIBUTE_BINARY_VERSION,
+        // function borrowed from this module. No host dereference.
+        ok(unsafe { (self.table.attribute)(&mut version, 6, handle) })?;
+        Ok(version)
+    }
 }
 
 impl Link for Session<'_> {
@@ -92,20 +118,29 @@ impl Link for Session<'_> {
     }
 
     fn find(&mut self) -> Result<(), i32> {
-        populated(self.module)?;
-        // SAFETY: stable C string and a live module in the current context.
-        // The output cannot escape Session or outlive the borrowed module.
-        ok(unsafe { (self.table.find)(&mut self.function, self.module, c"hc_abi_v1".as_ptr()) })?;
-        populated(self.function)
+        let name = self.job.entry();
+        let other = if name == c"hc_abi_v1" {
+            c"hc_dispatch_v1"
+        } else {
+            c"hc_abi_v1"
+        };
+        let selected = self.lookup(name)?;
+        let second = self.lookup(other)?;
+        if selected == second {
+            return Err(-1);
+        }
+        self.function = selected;
+        self.other = second;
+        Ok(())
     }
 
     fn binary(&mut self) -> Result<i32, i32> {
-        populated(self.function)?;
-        let mut binary = 0;
-        // SAFETY: unique int output, CU_FUNC_ATTRIBUTE_BINARY_VERSION, live
-        // function in this session. No function pointer is dereferenced.
-        ok(unsafe { (self.table.attribute)(&mut binary, 6, self.function) })?;
-        Ok(binary)
+        let selected = self.version(self.function)?;
+        let other = self.version(self.other)?;
+        if selected != other {
+            return Err(-1);
+        }
+        Ok(selected)
     }
 
     fn absent(&mut self) -> i32 {
@@ -117,6 +152,7 @@ impl Link for Session<'_> {
 
     fn unload(&mut self) -> i32 {
         self.function = ptr::null_mut();
+        self.other = ptr::null_mut();
         let module = std::mem::replace(&mut self.module, ptr::null_mut());
         // SAFETY: successful load, all borrows ended, no launch in flight.
         // Ownership was removed before this single release attempt.

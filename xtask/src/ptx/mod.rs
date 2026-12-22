@@ -12,7 +12,7 @@ use std::path::Path;
 
 const FILE: &str = "hermeneutic_kernels.ptx";
 const GOLDEN: &str = "kernels/probe/reviewed";
-const INPUTS: [&str; 10] = [
+const INPUTS: [&str; 11] = [
     ".cargo/config.toml",
     "kernels/Cargo.lock",
     "kernels/Cargo.toml",
@@ -20,6 +20,7 @@ const INPUTS: [&str; 10] = [
     "kernels/src/lib.rs",
     "kernels/probe/mod.rs",
     "kernels/probe/abi.rs",
+    "kernels/probe/dispatch.rs",
     "crates/schema/Cargo.toml",
     "crates/schema/src/lib.rs",
     "crates/schema/src/probe.rs",

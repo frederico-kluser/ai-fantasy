@@ -1,7 +1,7 @@
 //! One bounded transfer, two ordered events and a single outstanding operation.
 //! A failed launch may leave a previous event pending. Drain before release.
 
-use super::{Job, Progress, command::DEADLINE_US};
+use super::{Job, Progress, Resource, command::DEADLINE_US};
 use crate::capacity::{GIB, MIB};
 use crate::device::link::{Fault, Stage};
 
@@ -22,22 +22,25 @@ pub(crate) trait Engine {
     fn available(&mut self) -> Result<u64, i32>;
     fn allocate(&mut self, size: usize) -> Result<(), i32>;
     fn upload(&mut self, bytes: &[u8]) -> Result<(), i32>;
+    fn uploaded(&mut self) -> Result<(), i32>;
+    fn stream(&mut self) -> Result<(), i32>;
     fn event(&mut self, event: Event) -> Result<(), i32>;
     fn now_us(&self) -> u64;
     fn record(&mut self, event: Event) -> Result<(), i32>;
     fn submit(&mut self, job: Job) -> Result<(), i32>;
     fn wait(&mut self) -> Result<(), i32>;
+    fn finish(&mut self) -> Result<(), i32>;
     fn elapsed(&mut self) -> Result<u64, i32>;
     fn download(&mut self, bytes: &mut [u8]) -> Result<(), i32>;
     fn drain(&mut self) -> i32;
     fn close(&mut self, event: Event) -> i32;
+    fn close_stream(&mut self) -> i32;
     fn release(&mut self) -> i32;
 }
 
 struct Transfer<'a, E: Engine> {
     engine: &'a mut E,
-    allocated: bool,
-    events: u8,
+    released: bool,
     pending: bool,
     progress: Progress,
 }
@@ -55,28 +58,47 @@ impl<E: Engine> Transfer<'_, E> {
         self.engine
             .allocate(data.len())
             .map_err(at(Stage::Allocate))?;
-        self.allocated = true;
+        self.progress.acquire(Resource::Buffer);
+        // Pageable uploads may return before DMA finishes. Establish a
+        // context-wide barrier before using the separate nonblocking stream.
+        self.pending = true;
         self.engine.upload(data).map_err(at(Stage::Upload))?;
+        self.engine.uploaded().map_err(at(Stage::Uploaded))?;
+        self.pending = false;
+        self.engine.stream().map_err(at(Stage::Stream))?;
+        self.progress.acquire(Resource::Stream);
         self.engine
             .event(Event::Start)
             .map_err(at(Stage::StartEvent))?;
-        self.events = 1;
+        self.progress.acquire(Resource::Start);
         self.engine.event(Event::End).map_err(at(Stage::EndEvent))?;
-        self.events = 2;
+        self.progress.acquire(Resource::End);
         self.invoke(job)?;
         self.engine.download(data).map_err(at(Stage::Download))
     }
 
     fn invoke(&mut self, job: Job) -> Result<(), Fault> {
         let start = self.engine.now_us();
-        self.engine.record(Event::Start).map_err(at(Stage::Start))?;
         self.pending = true;
+        self.engine.record(Event::Start).map_err(at(Stage::Start))?;
         self.engine.submit(job).map_err(at(Stage::Submit))?;
         self.progress.submitted = true;
         self.engine.record(Event::End).map_err(at(Stage::End))?;
-        let waited = self.engine.wait();
+        let waited = self
+            .engine
+            .wait()
+            .map_err(at(Stage::Wait))
+            .and_then(|_| self.engine.finish().map_err(at(Stage::Finish)));
         self.progress.wall_us = self.engine.now_us().checked_sub(start).unwrap_or(u64::MAX);
-        waited.map_err(at(Stage::Wait))?;
+        waited?;
+        // Real driver faults take precedence. The synthetic status enters
+        // the same abort path before timing, readback or confirmation.
+        if job.inject_sync() {
+            if self.progress.wall_us > DEADLINE_US {
+                return Err(Fault::at(Stage::Deadline, -1));
+            }
+            return Err(Fault::at(Stage::InjectedWait, -8));
+        }
         self.pending = false;
         self.progress.confirmed = true;
         self.progress.gpu_ns = self.engine.elapsed().map_err(at(Stage::Timing))?;
@@ -87,26 +109,34 @@ impl<E: Engine> Transfer<'_, E> {
     }
 
     fn release(&mut self) {
-        if !self.allocated {
+        if self.released || !self.progress.has(Resource::Buffer) {
             return;
         }
-        self.allocated = false;
-        let result = &mut self.progress.release;
+        self.released = true;
+        let p = &mut self.progress;
         if self.pending {
-            result[0] = self.engine.drain();
-            if result[0] != 0 {
-                // No proof of quiescence. Invalidate the whole owning context.
-                result[1..].fill(-2);
+            p.fallback = true;
+            p.release[0] = self.engine.drain();
+            if p.release[0] != 0 {
+                // No proof of quiescence. Invalidate the owning context.
+                p.release[1..].fill(-2);
                 return;
             }
         }
-        if self.events == 2 {
-            result[1] = self.engine.close(Event::End);
+        if p.has(Resource::End) {
+            p.release[1] = self.engine.close(Event::End);
+            p.retire(Resource::End, p.release[1]);
         }
-        if self.events >= 1 {
-            result[2] = self.engine.close(Event::Start);
+        if p.has(Resource::Start) {
+            p.release[2] = self.engine.close(Event::Start);
+            p.retire(Resource::Start, p.release[2]);
         }
-        result[3] = self.engine.release();
+        if p.has(Resource::Stream) {
+            p.release[3] = self.engine.close_stream();
+            p.retire(Resource::Stream, p.release[3]);
+        }
+        p.release[4] = self.engine.release();
+        p.retire(Resource::Buffer, p.release[4]);
     }
 }
 
@@ -122,6 +152,7 @@ fn checked(progress: Progress, result: Result<(), Fault>) -> Result<(), Fault> {
         Stage::Drain,
         Stage::CloseEnd,
         Stage::CloseStart,
+        Stage::CloseStream,
         Stage::Free,
     ];
     for (step, code) in order.into_iter().zip(progress.release) {
@@ -150,8 +181,7 @@ pub(crate) fn run(
     }
     let mut transfer = Transfer {
         engine,
-        allocated: false,
-        events: 0,
+        released: false,
         pending: false,
         progress: Progress::default(),
     };

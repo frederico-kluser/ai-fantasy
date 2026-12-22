@@ -207,15 +207,69 @@ fn given_a_success_without_the_handshake_when_checking_the_child_then_the_frame_
 fn given_a_reservation_before_a_typed_reply_when_the_channel_reads_then_the_request_is_visible() {
     let (tx, rx) = mpsc::sync_channel(1);
     let mut stream = b"PR".to_vec();
+    stream.extend_from_slice(reviewed().digest().as_bytes());
+    abi().send(&mut stream).unwrap();
     Receipt::send(Err(protocol()), &mut stream).unwrap();
-    assert_eq!(receive(stream.as_slice(), tx), Err(protocol()));
+    assert_eq!(
+        receive(stream.as_slice(), tx, reviewed(), abi()),
+        Err(protocol())
+    );
     assert_eq!(rx.try_recv(), Ok(()));
 }
 
 #[test]
 fn given_duplicate_frames_when_the_channel_reads_then_only_one_reservation_can_be_requested() {
     let (tx, rx) = mpsc::sync_channel(1);
-    assert_eq!(receive(&b"PP"[..], tx), Err(protocol()));
+    assert_eq!(receive(&b"PP"[..], tx, reviewed(), abi()), Err(protocol()));
     assert_eq!(rx.try_recv(), Ok(()));
     assert!(rx.try_recv().is_err());
+}
+
+fn packet(job: Job) -> Vec<u8> {
+    let loaded = Receipt {
+        context_free: 5 << 30,
+        module_free: 5 << 30,
+        progress: hermeneutic_driver::device::probe::Progress {
+            created: 3,
+            closed: 3,
+            ..Default::default()
+        },
+        ..Receipt::default()
+    };
+    let mut bytes = Vec::new();
+    super::super::inspect::answer(
+        &mut bytes,
+        reviewed().digest().as_bytes().try_into().unwrap(),
+        job,
+        Ok(loaded),
+    )
+    .unwrap();
+    bytes
+}
+
+fn decode(bytes: &[u8], job: Job) -> Result<Receipt, Fault> {
+    let (tx, _rx) = mpsc::sync_channel(1);
+    receive(bytes, tx, reviewed(), job)
+}
+
+#[test]
+fn given_a_valid_receipt_when_the_module_digest_is_changed_then_the_response_is_untrusted() {
+    let mut bytes = packet(Job::Load);
+    assert!(decode(&bytes, Job::Load).is_ok());
+    bytes[1] ^= 1;
+    assert_eq!(decode(&bytes, Job::Load), Err(protocol()));
+}
+
+#[test]
+fn given_a_valid_receipt_when_the_kernel_or_geometry_changes_then_the_worker_cannot_confirm_it() {
+    use hermeneutic_driver::device::probe::Vector;
+    let job = Job::Dispatch(Vector::new(33, 64).unwrap());
+    let bytes = packet(job);
+    assert_eq!(decode(&bytes, abi()), Err(protocol()));
+    assert_eq!(
+        decode(&bytes, Job::Dispatch(Vector::new(33, 128).unwrap())),
+        Err(protocol())
+    );
+    assert_eq!(decode(&bytes, Job::Load), Err(protocol()));
+    assert_eq!(decode(&bytes[..65], job), Err(protocol()));
 }
