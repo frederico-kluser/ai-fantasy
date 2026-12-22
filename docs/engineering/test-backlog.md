@@ -684,3 +684,25 @@ _(a preencher pela tarefa)_
 - Repetir `node scripts/eval/village-housing.ts` depois de qualquer mudança no esquema, na fundação ou nas regras e comparar a cadeia da recusa, o titular, os ocupantes, as alternativas e as contagens de período com a observação registrada.
 - Conferir que notícias em datas diferentes da data de efeito não alteram titularidade nem vigência, e que custos declarados não geram pagamento, dívida ou mudança no livro de LAR-04.
 - Conferir que convite é um `USE` `DWELLING` e que mudança de moradia não concede entrada (`allowed`) nem presença (LAR-02); ao ligar LAR-06 e LAR-07, verificar a autorização do destino e a ligação explícita com a renda.
+
+## LAR-06 — Disputar tempo entre jornada, descanso e lazer
+
+### Automatizar se a integração exigir
+
+- **B** given a resident with two jobs at the same score when their priorities change then the lower fact id breaks the tie until a preference changes — `allocateVillageDay`
+- **B** given alternating urgent arrivals when the queue stays open then the trace distinguishes an emergency from uninterrupted eligible waiting — `runRoutineQueue`
+- **C** given a rest crossing a calendar reform when clipping prior stays then the day still closes in village seconds — `allocateVillageDay`
+
+### Verificar à mão
+
+- Integrar a leitura de fome e fadiga com VID-02 e medir quais escolhas passam a mudar durante o dia.
+- Comparar reservas com e sem compromisso de um bloco quando o turno for cancelado ou perder acesso depois da concessão.
+- Revisar com LAR-07 a distinção entre saldo disponível, renda por turno e obrigações vencidas.
+
+## PSI-01 — Separar a história da memória dos moradores
+
+### Automatizar depois
+
+- **B** given two simultaneous receipts with conflicting claims when reading then both versions keep their delivery order — `indexVillageEpisodes` (`packages/engine/src/village/episodes.ts`)
+- **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
+- **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)

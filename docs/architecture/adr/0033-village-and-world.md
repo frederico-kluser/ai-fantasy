@@ -31,6 +31,9 @@
   O arquivo canônico de fatos, as cópias privadas e as projeções versionadas
   estão em [arquivo da vila](<../../engineering/village-archive.md>) e no
   [ADR 0039](<0039-village-archive-and-projections.md>) (ARQ-01, 2026-12-19).
+  O índice de recibos e as projeções de memória individual estão em
+  [memória da vila](<../../engineering/village-episodes.md>) e no
+  [ADR 0051](<0051-village-private-episodes.md>) (PSI-01, 2026-12-22).
   Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
   retomada que reaplica só o sufixo estão em
   [checkpoints da vila](<../../engineering/village-checkpoints.md>) e no
@@ -60,9 +63,12 @@
   intercalamento de eventos externos estão em
   [encontros locais](<../../engineering/village-encounters.md>) e no
   [ADR 0046](<0046-village-local-encounters.md>) (LAR-03, 2026-12-19).
+  A escolha entre trabalho, descanso, alimentação e lazer está em
+  [rotinas da vila](<../../engineering/village-routines.md>) e no
+  [ADR 0049](<0049-village-routines.md>) (LAR-06, 2026-12-22).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046 e 0048
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046, 0048, 0049 e 0051
 
 ## Contexto
 
