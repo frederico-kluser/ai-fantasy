@@ -1,9 +1,15 @@
 /** Follow a reported belief without ever switching to another resident's perspective. */
-import { mulBp } from "../domain/math.ts";
+import { div, mulBp } from "../domain/math.ts";
 import { err, ok, type Result } from "../domain/result.ts";
 import type { VillageClaimEvidence, VillageClaimReview } from "./claims.ts";
 import type { InferenceBudget } from "./inference-budget.ts";
-import type { AttributedBelief, InferenceQuery } from "./inference-profile.ts";
+import {
+  MAX_DEPTH,
+  type Decision,
+  type VillageInferenceContext,
+  type AttributedBelief,
+  type InferenceQuery,
+} from "./inference-profile.ts";
 
 interface Declaration {
   readonly version: number;
@@ -17,6 +23,29 @@ export interface Perspective {
   readonly readsConflict: boolean;
   readonly confidenceScale: number;
   readonly budget: InferenceBudget;
+}
+
+/** Read the authorized cut under the caller's single decision budget. */
+export function readPerspective(
+  context: VillageInferenceContext,
+  input: Omit<Decision, "requests" | "limit">,
+  budget: InferenceBudget,
+): Perspective | null {
+  const { formation, claims } = context;
+  const { at, resident, proposition } = input;
+  if (formation.resident !== resident || formation.at !== at) return null;
+  const result = claims.read({ resident, proposition, at });
+  if (!result.ok) return null;
+  const view = result.value;
+  if (view.resident !== resident || view.cut !== at || view.proposition !== proposition)
+    return null;
+  return {
+    view,
+    depthLimit: Math.min(MAX_DEPTH, div(input.intelligence, 2500)),
+    readsConflict: input.perceptiveness - div(formation.tracks.trustInOthers.effective, 4) >= 6000,
+    confidenceScale: 5000 + div(input.selfConfidence, 2),
+    budget,
+  };
 }
 
 type Failure = Exclude<InferenceQuery["reason"], "COMPLETE">;

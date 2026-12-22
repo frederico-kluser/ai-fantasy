@@ -939,10 +939,17 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given one eligible project when imagining several outcomes then no discarded branch can reserve its time or change its weight — MEN-03
 - **B** given two residents sharing a cap when both adopt a draft then the household authorizes only commitments it can fund — ECO-05
 - **C** given a long series of partial services when replaying many years then compare every interruption, remaining fraction and review against the full diary — VIL-07
 
 ### Verificar à mão
 
 - Comparar uma vocação adiada por uma obrigação de cuidado e uma pausa por escolha livre. Verificar se o motivo perceptível e o custo de esperar ficam claros ao leitor.
+
+## MEN-03 — Imaginar futuros com conhecimento incompleto
+
+### Automatizar na integração
+
+- **B** given equal expected values with different losses when adding risk tolerance then the two terminal distributions remain distinct — MEN-04
+- **B** given an interrupted real plan when a new personal receipt discredits the next step then release its commitments before changing the goal — MEN-06
+- **C** given held-out action sequences when deeper planning is available then compare regret, abandoned proposals and time with the short recipe — MEN-06 e VIL-07

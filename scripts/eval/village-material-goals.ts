@@ -177,7 +177,7 @@ function closing(previous?: RoutineDayOutcome) {
 }
 
 /** One buy offer on the resident's current home for the MEN-02 comparison. */
-export function purchaseAtOpening() {
+export function purchaseAtOpening(includeProposal = true) {
   const start = identity(601);
   const subject = { kind: "PLACE", place: placeId(0) } as const;
   const home = { at: 1000, subject, amount: 10000, term: 0, count: 1000, value: 0, flag: 610 };
@@ -197,7 +197,7 @@ export function purchaseAtOpening() {
     resident: 0,
     values: input,
     signals: [{ at: 1000, alias: 9 }],
-    offers: [{ at: 1002, alias: 10, features: 11 }],
+    offers: includeProposal ? [{ at: 1002, alias: 10, features: 11 }] : [],
   };
   const context = {
     archive,
