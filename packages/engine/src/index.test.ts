@@ -366,6 +366,7 @@ describe("engine entry point", () => {
       "housingSituation",
       "humiliates",
       "ignoringDeltas",
+      "indexVillageClaims",
       "indexVillageEpisodes",
       "initialFidelity",
       "inspectVillageLog",

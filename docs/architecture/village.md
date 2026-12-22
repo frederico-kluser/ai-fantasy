@@ -36,6 +36,9 @@
 > As leituras privadas e o esquecimento a partir de recibos estão em
 > [memória da vila](<../engineering/village-episodes.md>) e no
 > [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01).
+> A concorrência de versões e a retratação por destinatário estão em
+> [crenças da vila](<../engineering/village-claims.md>) e no
+> [ADR 0052](<adr/0052-village-private-claims.md>) (PSI-02).
 > Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
 > retomada que reaplica só o sufixo estão em
 > [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -595,6 +598,13 @@ A [memória individual](<../engineering/village-episodes.md>) e o
 cada morador por instante. Só a projeção pronta entra na decisão. Esquecer um
 detalhe mantém o arquivo e as referências das obrigações no livro de contas.
 
+A [revisão privada de crenças](<../engineering/village-claims.md>) compara
+versões usando os relatos que esse morador consegue recordar. Cada origem
+reconhecida conta uma vez. Ecos anônimos compatíveis compartilham um apoio
+incerto. Um empate mantém a dúvida. Só o destinatário que reconhece o vínculo
+com o relato anterior aplica uma retratação. O diagnóstico técnico conserva
+a origem real, que pode estar oculta para o morador.
+
 ### 5.4 Relato
 
 O relato é a saída da leitura de um observador (§6). O Decision 2 responde apenas a perguntas
@@ -1082,6 +1092,9 @@ regra.
 - [Memória individual](<../engineering/village-episodes.md>) e
   [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01), com a
   [verificação dos episódios](<../evaluation/2026-12-22-psi-01-village-episodes.md>).
+- [Crenças e correções](<../engineering/village-claims.md>) e
+  [ADR 0052](<adr/0052-village-private-claims.md>) (PSI-02), com a
+  [retratação de E1](<../evaluation/2026-12-22-psi-02-village-claims.md>).
 - [Pontos de restauração e replay incremental](<../engineering/village-checkpoints.md>) e
   [ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02), com o
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).

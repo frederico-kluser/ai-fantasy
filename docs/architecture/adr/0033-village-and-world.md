@@ -34,6 +34,9 @@
   O índice de recibos e as projeções de memória individual estão em
   [memória da vila](<../../engineering/village-episodes.md>) e no
   [ADR 0051](<0051-village-private-episodes.md>) (PSI-01, 2026-12-22).
+  A revisão privada de versões, ecos e retratações está em
+  [crenças da vila](<../../engineering/village-claims.md>) e no
+  [ADR 0052](<0052-village-private-claims.md>) (PSI-02, 2026-12-22).
   Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
   retomada que reaplica só o sufixo estão em
   [checkpoints da vila](<../../engineering/village-checkpoints.md>) e no
@@ -80,7 +83,7 @@
   [ADR 0057](<0057-village-emotions.md>) (PSI-03, 2026-12-22).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046, 0048, 0049, 0051, 0053, 0056 e 0057
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046, 0048, 0049, 0051, 0052, 0053, 0056 e 0057
 
 ## Contexto
 
