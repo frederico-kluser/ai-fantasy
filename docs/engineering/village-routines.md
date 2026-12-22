@@ -32,8 +32,10 @@ A pontuação soma preferência, variação monetária limitada a ±10.000 ponto
 e a contribuição da necessidade. A fadiga soma no descanso e subtrai no
 trabalho. A fome soma na refeição. Repetir lazer no mesmo local antes do
 fim do intervalo de renovação reduz a preferência à metade, truncada.
-As necessidades representam a leitura inicial do dia. VID-02 fará sua
-integração com estoques e interrupções. As escalas são hipóteses domésticas.
+Na rotina diária as necessidades representam a leitura inicial do dia.
+O [perfil de necessidades de VID-02](<village-needs.md>) consulta a
+escolha a cada intervalo com os níveis atuais e integra o estoque e as
+interrupções. As escalas são hipóteses domésticas.
 
 ### Lista de testes de decisão
 

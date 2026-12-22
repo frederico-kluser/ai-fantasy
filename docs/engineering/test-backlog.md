@@ -650,6 +650,13 @@ _(a preencher pela tarefa)_
 - Conferir que o relógio interno da cena legada continua em ticks de cinco segundos e que o evento externo usa o instante absoluto da vila; o resto corporal guardado não desloca a agenda nem o vencimento.
 - Conferir que nenhum estado de encontro é persistido em arquivo, rota ou campanha nesta etapa e que o adaptador não chama modelo, relógio, rede nem sorteio fora do motor.
 
+## ARQ-04 — Abrir ramos independentes da mesma campanha
+
+- Medir clonagem e cópia integral no mesmo corte longo e nas duas populações do piloto.
+- Ensaiar falta de espaço e interrupção do processo entre a verificação e a renomeação.
+- No navegador, alternar a consulta de dois observadores em ramos com a mesma chave de choque.
+- Em ENT-01, restaurar um ramo a partir de cópia em outro volume e preservar a pasta de origem.
+
 ## LAR-05 — Separar propriedade, uso, posse e moradia
 
 ### Automatizar depois
@@ -706,3 +713,17 @@ _(a preencher pela tarefa)_
 - **B** given two simultaneous receipts with conflicting claims when reading then both versions keep their delivery order — `indexVillageEpisodes` (`packages/engine/src/village/episodes.ts`)
 - **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
 - **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)
+
+## VID-02 — Integrar sono, alimentação, água e higiene
+
+### Automatizar se a integração exigir
+
+- **B** given two residents sharing the last ration when both request it at once then the household admits exactly one use.
+- **B** given a birthday during sleep when the next task starts then its eligibility uses the updated position.
+- **C** given an encounter during a personal interval when the clock returns to the village then only residual seconds reach the household counters.
+
+### Verificar à mão
+
+- Comparar o perfil 1 com uma amostra nova antes de alterar as taxas ou as quantidades de alívio.
+- Integrar a assistência de VID-03 e conferir a origem dos minutos prestados antes de admitir consumo assistido.
+- Conferir em PSI-03 que um alívio pontual não equivale à satisfação sustentada de uma necessidade.

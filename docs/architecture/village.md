@@ -50,6 +50,9 @@
 > A escolha pessoal entre trabalho, descanso, alimentação e lazer está em
 > [rotinas da vila](<../engineering/village-routines.md>) e no
 > [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
+> As regras de consumo, sono e interrupção por urgência estão em
+> [necessidades da vila](<../engineering/village-needs.md>) e no
+> [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
@@ -340,6 +343,9 @@ liquidação parcial e chaves de operação, estão em
 O fechamento individual de tempo e moeda, as alternativas preteridas e a disputa
 por um recurso exclusivo estão em [rotinas da vila](<../engineering/village-routines.md>)
 e no [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
+A opção de avançar uma atividade até o primeiro alarme ou limiar e baixar
+um recurso no consumo está em [necessidades da vila](<../engineering/village-needs.md>)
+e no [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
 Os instantâneos versionados, o log por páginas com assinatura canônica, o manifesto confirmado
 e a reaplicação apenas do trecho posterior estão em
 [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -427,6 +433,10 @@ A1 a A5.
   ficam fora dessa cadeia. O contrato está em
   [armazenamento da vila](<../engineering/village-storage.md>) e no
   [ADR 0045](<adr/0045-village-chunked-storage.md>) (ARQ-03).
+- **Ramos.** O corte fixa campanha, ancestral, revisão e confirmação. Os identificadores
+  de arquivo e cache são separados das chaves de sorteio. Apenas a história confirmada
+  até o corte compõe o prefixo. Consulte [ramos da vila](<../engineering/village-branches.md>)
+  e o [ADR 0047](<adr/0047-independent-village-branches.md>) (ARQ-04).
 - **Limite técnico.** O orçamento é declarado antes da execução, em unidades de operação do
   perfil (BASE-03). Ao estourar, a operação para, a observação é marcada incompleta e a última
   revisão íntegra fica preservada (§7.5).
@@ -999,6 +1009,9 @@ regra.
 - [Rotinas da vila](<../engineering/village-routines.md>) e
   [ADR 0049](<adr/0049-village-routines.md>) (LAR-06), com o
   [caso reproduzível](<../../eval/village/routines/README.md>).
+- [Necessidades da vila](<../engineering/village-needs.md>) e
+  [ADR 0053](<adr/0053-village-needs.md>) (VID-02), com o
+  [caso reproduzível](<../../eval/village/needs/README.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e
