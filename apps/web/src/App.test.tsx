@@ -44,6 +44,7 @@ describe("app shell", () => {
       ["Cena", "#/scene"],
       ["Sessões", "#/sessions"],
       ["Avaliação", "#/evaluation"],
+      ["Vila", "#/village"],
     ]);
   });
 
@@ -60,6 +61,7 @@ describe("app shell", () => {
     ["#/scene", "Cena"],
     ["#/sessions", "Sessões"],
     ["#/evaluation", "Avaliação"],
+    ["#/village", "Vila"],
   ])(
     "given the hash changes to %s when rendering then the %s page shows and its link is current",
     (hash, title) => {

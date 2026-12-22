@@ -1,0 +1,358 @@
+/* The existing light, dark and system theme variables also govern the observatory. */
+.village {
+  --village-bg: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+  margin-block: var(--space-m) var(--space-l);
+  font-variant-numeric: tabular-nums;
+}
+.village *,
+.village *::before,
+.village *::after {
+  box-sizing: border-box;
+}
+.village-intro,
+.village-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+}
+.village-intro {
+  margin-bottom: 1.25rem;
+}
+.village-intro h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.25rem, 5vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  margin: 0 0 0.42rem;
+}
+.village-intro p,
+.village-sheet p {
+  margin: 0;
+  color: var(--color-muted);
+}
+.village-intro p {
+  max-width: 48ch;
+}
+.village-landscape {
+  width: 36%;
+  max-width: 21rem;
+  color: var(--color-accent);
+}
+.village-columns {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
+}
+.village-sheet {
+  border: 1px solid var(--color-line);
+  border-radius: calc(1.5 * var(--radius));
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--color-surface);
+}
+.village-sheet h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.27rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.village-sheet p {
+  font-size: 0.9375rem;
+}
+.village label {
+  display: grid;
+  gap: 0.3125rem;
+  color: var(--color-text);
+  font-weight: 550;
+}
+.village input,
+.village select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.7rem;
+  font-weight: 400;
+  font-size: 1rem;
+  border-color: color-mix(in srgb, var(--color-text) 48%, var(--color-surface));
+}
+.village button {
+  margin: 0;
+  min-height: 2.65rem;
+  font-weight: 550;
+  line-height: 1.3;
+  padding: 0.55rem 0.94rem;
+}
+.village button:not([type="submit"]):hover:not(:disabled) {
+  background: var(--village-bg);
+}
+.village button[type="submit"]:hover:not(:disabled) {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.village .village-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  width: 100%;
+}
+.village .village-primary:hover:not(:disabled) {
+  background: var(--color-text);
+  border-color: var(--color-text);
+}
+.village small,
+.village-note,
+.village-reference {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+.village-fields,
+.village-reopen form {
+  display: grid;
+  gap: 0.375rem 1rem;
+  margin-top: 1.25rem;
+}
+.village-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.village-reopen form {
+  gap: 1rem;
+}
+.village-reopen button {
+  width: 100%;
+}
+.village-last {
+  margin-top: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+.village-last strong,
+.village-last small {
+  display: block;
+}
+.village-last strong {
+  font-size: 1.375rem;
+}
+.village-last small {
+  margin-bottom: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.village-preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.25rem 0 0;
+  background: var(--village-bg);
+  padding: 1rem 0;
+  border-radius: var(--radius);
+}
+.village-preview div {
+  display: flex;
+  text-align: center;
+  flex-direction: column-reverse;
+}
+.village-preview div + div {
+  border-left: 1px solid var(--color-line);
+}
+.village-preview dt {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+.village dd {
+  margin: 0;
+  font-weight: 650;
+}
+.village-preview dd {
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+.village details {
+  margin: 1.25rem 0;
+}
+.village summary {
+  color: var(--color-accent);
+  cursor: pointer;
+  font-weight: 550;
+}
+.village summary:hover {
+  text-decoration: underline;
+}
+.village-status:empty {
+  margin: 0;
+}
+.village .village-status:not(:empty) {
+  margin: 1rem 0 0;
+  color: var(--color-text);
+  font-weight: 550;
+}
+.village .village-alert {
+  background: var(--color-alert-surface);
+  color: var(--color-alert);
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  border-inline-start: 3px solid;
+}
+.village-progress,
+.village-calendar form,
+.village-buttons {
+  display: flex;
+  gap: 0.75rem;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.village-progress {
+  align-items: center;
+  gap: 1rem 2rem;
+}
+.village-progress span,
+.village-progress strong {
+  display: block;
+}
+.village-progress span {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+.village-progress strong {
+  font-size: 1.6rem;
+  line-height: 1.35;
+}
+.village-progress > div:first-child strong {
+  color: var(--color-accent);
+}
+.village-track {
+  flex: 1 1 15rem;
+}
+.village progress {
+  display: block;
+  width: 100%;
+  height: 1rem;
+  accent-color: var(--color-accent);
+}
+.village-calendar form {
+  border-top: 1px solid var(--color-line);
+  padding-top: 1rem;
+  margin: 1rem 0 0.6rem;
+}
+.village-calendar label {
+  max-width: 11rem;
+}
+.village-panel {
+  margin: 1.5rem 0 1rem;
+}
+.village-panel p {
+  margin: 0;
+  font-size: 1.06rem;
+}
+.village-ages table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+}
+.village-ages th,
+.village-ages td {
+  text-align: left;
+  padding: 0.55rem 0;
+}
+.village-ages thead th {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+.village-ages th:last-child,
+.village-ages td {
+  text-align: right;
+}
+.village-ages tbody th {
+  font-weight: 550;
+}
+.village-ages td,
+.village-ages tbody th {
+  border-top: 1px solid var(--color-line);
+}
+.village-ages td {
+  font-weight: 650;
+}
+.village-ages small {
+  display: block;
+  font-weight: 400;
+}
+.village-ages meter {
+  width: 60%;
+  max-width: 12rem;
+  vertical-align: middle;
+  margin-right: 1rem;
+}
+.village-ages meter::-webkit-meter-optimum-value {
+  background: var(--color-accent);
+}
+.village-ages meter::-moz-meter-bar {
+  background: var(--color-accent);
+}
+.village-details dl {
+  margin: 1rem 0;
+}
+.village-details dl div {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.village-details details {
+  margin-bottom: 0;
+}
+.village-details p {
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.village-details code {
+  display: block;
+  font-family: var(--font-mono);
+  color: var(--color-text);
+}
+@media (max-width: 46rem) {
+  .village-columns {
+    grid-template-columns: 1fr;
+  }
+  .village-landscape {
+    display: none;
+  }
+  .village-calendar label {
+    max-width: none;
+    width: 100%;
+  }
+  .village-progress {
+    gap: 0.75rem 1.5rem;
+  }
+}
+@media (max-width: 25rem) {
+  .village-fields {
+    column-gap: 0.65rem;
+  }
+  .village-panel {
+    gap: 0.5rem;
+  }
+  .village button,
+  .village-buttons {
+    width: 100%;
+  }
+  .village-fields input {
+    padding-inline: 0.5rem;
+  }
+  .village-preview dt {
+    font-size: 0.8125rem;
+  }
+  .village-ages meter {
+    width: 45%;
+    margin-right: 0.5rem;
+  }
+}
+
+.village-calendar {
+  scroll-margin-block: var(--space-m);
+}
+.village-sheet .village-alert,
+.village-sheet .village-status:not(:empty) {
+  margin-bottom: 1rem;
+}
+.village-sheet .village-status:last-child {
+  margin-bottom: 0;
+}
