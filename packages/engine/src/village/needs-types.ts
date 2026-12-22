@@ -21,6 +21,12 @@ export const NEED_IDS = ["fatigue", "hunger", "thirst", "hygiene"] as const;
 export type VillageNeed = (typeof NEED_IDS)[number];
 export type NeedValues = Readonly<Record<VillageNeed, number>>;
 
+/** Additional functional interruption of an interval admitted under VID-03. */
+export interface NeedsRestriction {
+  readonly at: Instant;
+  readonly reason: "HEALTH" | "CARE";
+}
+
 /** One dated cause or a tie of causes. A charge alone leaves an activity running. */
 export interface NeedsWake {
   readonly at: Instant;
@@ -28,6 +34,7 @@ export interface NeedsWake {
   readonly alarm: boolean;
   readonly completed: boolean;
   readonly charge: boolean;
+  readonly restriction?: NeedsRestriction["reason"];
 }
 
 /** A stock exit and its requested relief, capped at zero by the exact counter. */
@@ -49,6 +56,7 @@ export interface ActiveNeedsInterval extends ActivityStart {
   readonly alarm: Instant | null;
   readonly stay: AgendaStay | null;
   readonly wage: TransferOrder | null;
+  readonly restriction?: NeedsRestriction;
 }
 
 /** Closed activity, disclosing only events that actually happened. */
@@ -57,6 +65,7 @@ export interface NeedsHistoryEntry extends ActivityStart {
   readonly urgent: readonly VillageNeed[];
   readonly alarm: boolean;
   readonly completed: boolean;
+  readonly restriction?: NeedsRestriction["reason"];
 }
 
 /** Authorized continuation. The life instant is the only clock for the resident. */
