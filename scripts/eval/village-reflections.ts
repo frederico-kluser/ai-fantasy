@@ -62,7 +62,8 @@ function payment(at: number) {
   );
 }
 
-function report(at: number) {
+/** The resident's copy of a payment report used by PSI-08 and MEN-02. */
+export function report(at: number) {
   const witness = payment(at);
   const added = must(
     recordArchiveNews(witness.archive, {

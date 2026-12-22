@@ -896,7 +896,6 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given two incompatible wishes charged to one family account when planning then only one allocation may claim the same available cash and time — MEN-02
 - **B** given an expiring credit line when executing a previously affordable purchase then check the credit at the actual contracting instant — ECO-05
 - **C** given a long personal history when restoring daily goals then measure receipt reconstruction and deferred project latency — VIL-07
 
@@ -919,3 +918,15 @@ _(a preencher pela tarefa)_
 - **B** given a successor in another dwelling when a household splits then each benefit and each remaining installment follow the confirmed rights — ECO-07
 - **B** given generated households sharing a supplier when a year closes then delivered servings and payments match the stock and cash of each holder — VIL-03
 - **C** given ten annual reports when two creditor balances are swapped then reconciliation detects both mismatches even if aggregate currency is unchanged — ECO-09
+
+## MEN-02 — Organizar projetos de vida e objetivos conflitantes
+
+### Automatizar na integração
+
+- **B** given one eligible project when imagining several outcomes then no discarded branch can reserve its time or change its weight — MEN-03
+- **B** given two residents sharing a cap when both adopt a draft then the household authorizes only commitments it can fund — ECO-05
+- **C** given a long series of partial services when replaying many years then compare every interruption, remaining fraction and review against the full diary — VIL-07
+
+### Verificar à mão
+
+- Comparar uma vocação adiada por uma obrigação de cuidado e uma pausa por escolha livre. Verificar se o motivo perceptível e o custo de esperar ficam claros ao leitor.

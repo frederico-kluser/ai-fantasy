@@ -301,6 +301,15 @@ ou tempo. A satisfação e a desistência exigem recibo posterior.
 Consulte [metas materiais](<../engineering/village-material-goals.md>)
 e o [ADR 0068](<adr/0068-village-material-goals.md>).
 
+**Projetos pessoais (MEN-02).** Uma intenção atravessa mudanças de
+atividade. O morador pode adiar, suspender, retomar, substituir ou
+encerrar um projeto e reconhecer o custo de esperar. Uma tarefa pode
+servir a dois projetos com uma única reserva. A escolha compara a
+janela comum de tempo e preserva as alternativas recusadas, inclusive
+quando uma urgência pede revisão imediata. A retomada por viuvez exige
+uma notícia pessoal. Consulte a [agenda](<../engineering/village-goals.md>)
+e o [ADR 0072](<adr/0072-village-goals.md>).
+
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
 aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e memórias passadas; o
