@@ -57,7 +57,7 @@ Um fato (`ArchiveFact`) tem:
 | `fields` | Campos não vazios, únicos e ordenados pelo catálogo de atributos. |
 
 Cada campo (`ArchiveField`) tem `attribute` (`AMOUNT`, `COUNT`, `FLAG`, `TERM`,
-`VALUE`), `value` inteiro seguro, `origin` (`DIRECT_HISTORY`, `RECONSTRUCTED`,
+`VALUE`, `DEATH_NOTICE`), `value` inteiro seguro, `origin` (`DIRECT_HISTORY`, `RECONSTRUCTED`,
 `PRESENTATION_HYPOTHESIS`), `subject` (morador, domicílio, lugar, fato ou
 `SELF`), `cause` opcional já consolidado, `readers` únicos e ordenados
 (`RESIDENT` ou `ARCHIVIST`) e `visibleAt` igual ou posterior à ocorrência. O
@@ -119,6 +119,12 @@ Toda referência a fato oculto vira `null` (sujeito de evento, causa de campo,
 item de causas) ou é omitida, sem contagem do que faltou. O cabeçalho do fato
 (tipo, instante, autor, participantes e geração) acompanha a ocorrência quando
 ao menos um campo é autorizado.
+
+Para `DEATH_NOTICE`, a inclusão de um morador nos leitores permite receber
+uma notícia privada. Só o arquivista pode ver esse campo na projeção de fatos.
+O recebimento dá acesso à cópia no próprio instante, sem liberar o fato
+original, os dados do espólio ou notícias anteriores de terceiros.
+Consulte o [contrato de óbito](<village-mortality.md>).
 
 O observador `ARCHIVIST` recebe fatos cujos campos o listam, mas nenhuma cópia
 privada por padrão. Um morador recebe apenas as notícias endereçadas a ele com
