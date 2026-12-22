@@ -324,6 +324,13 @@ os lotes completos. O diário liga os créditos às baixas físicas, às sobras 
 às perdas. Consulte o [contrato de produção](<../engineering/village-production.md>)
 e o [ADR 0058](<adr/0058-village-production.md>).
 
+**Contratos e folha (ECO-03).** A unidade responde com caixa próprio pelo
+serviço prestado. O turno precisa de aceite, acesso, capacidade funcional e
+insumo. Uma saída preserva a remuneração acumulada. O livro registra a
+transferência e a folha registra o valor que continua devido ao lar.
+Consulte o [contrato de trabalho](<../engineering/village-payroll.md>) e
+o [ADR 0062](<adr/0062-village-payroll.md>).
+
 ### 3.3 Instituição
 
 **Definição.** Instituição é um arranjo persistente de direitos, deveres, cargos e procedimentos
@@ -1113,6 +1120,9 @@ regra.
 - [Inventário econômico](<../engineering/village-economy.md>) e
   [ADR 0054](<adr/0054-village-economy.md>) (ECO-01), com o
   [ensaio dos dois lares](<../evaluation/2026-12-22-eco-01-village-economy.md>).
+- [Contratos e folha](<../engineering/village-payroll.md>) e
+  [ADR 0062](<adr/0062-village-payroll.md>) (ECO-03), com a
+  [verificação de salários](<../evaluation/2026-12-22-eco-03-village-payroll.md>).
 - [Produção da oficina](<../engineering/village-production.md>) e
   [ADR 0058](<adr/0058-village-production.md>) (ECO-02), com o
   [ensaio da cadeia do grão](<../evaluation/2026-12-22-eco-02-village-production.md>).

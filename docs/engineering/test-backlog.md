@@ -832,6 +832,18 @@ _(a preencher pela tarefa)_
 - **B** given a household whose representative moves when a new market opens then eligibility follows the latest authorized household revision — LAR-05 and ECO-05
 - **C** given a full year with days of missing quotes when aggregating prices then the series preserves days with zero trades separately — ECO-09
 
+## ECO-03 — Contratar pessoas e remunerar trabalho
+
+### Automatizar na integração
+
+- **B** given an outstanding wage when the worker dies then the estate reconciles that work exactly once — VID-06 and ECO-07
+- **B** given arrears from a previous payday when cash arrives then collections preserve the original service and payment ids — ECO-05 and ECO-09
+- **C** given several linked units when profits are distributed then wages and household transfers are counted separately — ECO-09
+
+### Verificar à mão
+
+- Confirmar os saldos por conta e recurso na reconciliação anual com remuneração atrasada.
+
 ## PSI-05 — Atribuir valor pessoal a pessoas, coisas e ideais
 
 ### Automatizar na integração

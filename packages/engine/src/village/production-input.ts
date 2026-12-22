@@ -20,7 +20,10 @@ import { TRANSACTION_INT_MAX, type OperationId } from "./transaction-types.ts";
 export const WEAR = 1000;
 type Refusal = ProductionRefusal["reason"];
 type Stock = Omit<Allocation, "reservation">;
-type Movement = Extract<LedgerOrder, { kind: "RESERVE" | "RELEASE" | "LOSS" | "PRODUCTION" }>;
+type Movement = Extract<
+  LedgerOrder,
+  { kind: "RESERVE" | "RELEASE" | "LOSS" | "PRODUCTION" | "TRANSFER" }
+>;
 type WithoutId<T> = T extends Movement ? Omit<T, "operationId"> : never;
 
 /** Use distinct, monotonically increasing ids after the opening and promised wages. */
