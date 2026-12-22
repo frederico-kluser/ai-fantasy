@@ -807,3 +807,15 @@ _(a preencher pela tarefa)_
 ### Verificar à mão
 
 - Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.
+
+## MEN-01 — Limitar o raciocínio sobre a mente alheia
+
+### Automatizar na integração
+
+- **B** given a private hypothesis with no new clue when extending a plan then no additional observation or real draw is consumed — MEN-03 and MEN-06
+- **B** given repeated disclosures from a single teller when evaluating success then the private frequency remains separated from the rate of success — MEN-04
+- **C** given several competing hypotheses when stress reduces the available search then the observed baseline and opportunity set survive — MEN-03 and MEN-04
+
+### Verificar à mão
+
+- Medir no conjunto reservado a proporção de blefes suspeitos e alarmes falsos por familiaridade e acesso a pistas.

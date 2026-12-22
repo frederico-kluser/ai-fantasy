@@ -39,6 +39,9 @@
 > A concorrência de versões e a retratação por destinatário estão em
 > [crenças da vila](<../engineering/village-claims.md>) e no
 > [ADR 0052](<adr/0052-village-private-claims.md>) (PSI-02).
+> A leitura privada de relatos e seu custo compartilhado com os passos
+> imaginados estão em [hipóteses sobre terceiros](<../engineering/village-inference.md>)
+> e no [ADR 0066](<adr/0066-village-inference.md>) (MEN-01).
 > Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
 > retomada que reaplica só o sufixo estão em
 > [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -1095,6 +1098,9 @@ regra.
 - [Crenças e correções](<../engineering/village-claims.md>) e
   [ADR 0052](<adr/0052-village-private-claims.md>) (PSI-02), com a
   [retratação de E1](<../evaluation/2026-12-22-psi-02-village-claims.md>).
+- [Hipóteses sobre terceiros](<../engineering/village-inference.md>) e
+  [ADR 0066](<adr/0066-village-inference.md>) (MEN-01), com a
+  [verificação do limite e das pistas](<../evaluation/2026-12-22-men-01-village-inference.md>).
 - [Pontos de restauração e replay incremental](<../engineering/village-checkpoints.md>) e
   [ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02), com o
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).

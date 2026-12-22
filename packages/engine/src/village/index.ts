@@ -194,6 +194,7 @@ export * from "./life.ts";
 export * from "./needs.ts";
 export * from "./emotions.ts";
 export * from "./formation.ts";
+export * from "./inference.ts";
 export * from "./health.ts";
 export * from "./visits.ts";
 export { parseVillageVisits, villageVisitsSchema } from "./visits-schema.ts";
