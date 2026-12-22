@@ -383,8 +383,8 @@ Tornar a idade uma causa e verificar a continuidade dos lares quando nascem e mo
 | [VID-03](<docs/planning/prompts/VID-03.md>) | [Modelar saúde funcional, lesões e recuperação](#vid-03) | [VID-02](#vid-02) | ✅ Limites funcionais, reservas e atendimento conciliados por minuto, inclusive nas interrupções em [verificação de VID-03](<docs/evaluation/2026-12-22-vid-03-village-health.md>) no PR #128 |
 | [VID-04](<docs/planning/prompts/VID-04.md>) | [Representar parentesco e predisposições herdadas](#vid-04) | [VID-01](#vid-01), [TEM-02](#tem-02) | ✅ Parentesco, criação e herança reconciliados após a retomada da coorte em [verificação de VID-04](<docs/evaluation/2026-12-22-vid-04-village-family.md>) no PR #125 |
 | [VID-05](<docs/planning/prompts/VID-05.md>) | [Acompanhar fertilidade, gestação, nascimento e cuidado](#vid-05) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | ✅ O nascimento registrou uma identidade nos quatro cortes e a perda do cuidador deixou 80 minutos de falta visível em [verificação de VID-05](<docs/evaluation/2026-12-22-vid-05-village-births.md>) no PR #133 |
-| [VID-06](<docs/planning/prompts/VID-06.md>) | [Encerrar a vida e cancelar compromissos futuros](#vid-06) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | Em andamento em `feat/vid-06-reconcile-death-with-pending-obligations` |
-| [VID-07](<docs/planning/prompts/VID-07.md>) | [Conferir balanço demográfico de uma família](#vid-07) | [VID-05](#vid-05), [VID-06](#vid-06), [LAR-07](#lar-07) | Aguarda |
+| [VID-06](<docs/planning/prompts/VID-06.md>) | [Encerrar a vida e cancelar compromissos futuros](#vid-06) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | ✅ Uma morte interrompeu o turno, preservou a dívida e o salário e só chegou ao parente 120 segundos depois em [verificação de VID-06](<docs/evaluation/2026-12-22-vid-06-village-mortality.md>) no PR #134 |
+| [VID-07](<docs/planning/prompts/VID-07.md>) | [Conferir balanço demográfico de uma família](#vid-07) | [VID-05](#vid-05), [VID-06](#vid-06), [LAR-07](#lar-07) | Disponível |
 
 ```mermaid
 flowchart LR
