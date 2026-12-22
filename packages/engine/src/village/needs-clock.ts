@@ -44,19 +44,25 @@ function amounts(rows: readonly PassiveCounter[], key: "level" | "remainder"): N
   };
 }
 
+function plannedEnd(active: NonNullable<VillageNeedsState["active"]>): Instant {
+  const end = active.until;
+  return Math.min(end, active.restriction?.at ?? end, active.alarm ?? end) as Instant;
+}
+
 /** Recompute after every change of activity or consumption. No stale wake survives relief. */
 export function nextNeedsWake(state: VillageNeedsState): NeedsWake | null {
   const active = state.active;
   if (active === null) return null;
   const rise = nextThresholdWake(counters(state), state.life.instant);
   const charge = state.charges[0]?.at;
-  const end = active.until;
-  const at = Math.min(end, rise?.instant ?? end, charge ?? end, active.alarm ?? end) as Instant;
+  const end = plannedEnd(active);
+  const at = Math.min(end, rise?.instant ?? end, charge ?? end) as Instant;
   return {
     at,
     urgent: rise?.instant === at ? rise.counterIds.map((id) => itemAt(NEED_IDS, id)) : [],
     alarm: active.alarm === at,
-    completed: end === at,
+    completed: active.until === at,
+    ...(active.restriction?.at === at ? { restriction: active.restriction.reason } : {}),
     charge: charge === at,
   };
 }

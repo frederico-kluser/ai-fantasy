@@ -130,9 +130,11 @@ A API confirma uma sequência de atividades de uma pessoa. A estadia ativa
 efetiva. Um coordenador de domicílio deve respeitar essa reserva e ordenar
 outras operações antes de compartilhar o livro. O perfil aceita cobranças
 já contratadas e salários ao fim do turno. O salário diferido e a abertura
-de obrigações usam LAR-06 e LAR-04. A assistência prestada precisa de um
-contrato posterior para autorizar consumo assistido. Nenhum valor representa
-uma medida clínica.
+de obrigações usam LAR-06 e LAR-04. O [perfil de VID-03](<village-health.md>)
+autoriza o consumo assistido após comprovar o atendimento e pode acrescentar
+a marca opcional `restriction` de interrupção por saúde ou cuidado. Os
+intervalos de VID-02 sem essa marca conservam seu formato e seu hash.
+Nenhum valor representa uma medida clínica.
 
 O [caso reproduzível](<../../eval/village/needs/README.md>) e o
 [relatório](<../evaluation/2026-12-22-vid-02-village-needs.md>) registram

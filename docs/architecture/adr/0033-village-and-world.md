@@ -69,9 +69,12 @@
   A ligação entre necessidades, estoque e interrupções está em
   [necessidades da vila](<../../engineering/village-needs.md>) e no
   [ADR 0053](<0053-village-needs.md>) (VID-02, 2026-12-22).
+  Os episódios funcionais, as restrições e as reservas de cuidado estão em
+  [capacidade e cuidado](<../../engineering/village-health.md>) e no
+  [ADR 0056](<0056-village-health.md>) (VID-03, 2026-12-22).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046, 0048, 0049, 0051 e 0053
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046, 0048, 0049, 0051, 0053 e 0056
 
 ## Contexto
 

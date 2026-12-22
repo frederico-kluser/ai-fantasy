@@ -53,6 +53,9 @@
 > As regras de consumo, sono e interrupção por urgência estão em
 > [necessidades da vila](<../engineering/village-needs.md>) e no
 > [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
+> As restrições funcionais, a leitura de sinais e as reservas de cuidado estão
+> em [capacidade e cuidado](<../engineering/village-health.md>) e no
+> [ADR 0056](<adr/0056-village-health.md>) (VID-03).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
@@ -346,6 +349,11 @@ e no [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
 A opção de avançar uma atividade até o primeiro alarme ou limiar e baixar
 um recurso no consumo está em [necessidades da vila](<../engineering/village-needs.md>)
 e no [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
+Um episódio funcional pode interromper o turno e cessar no mesmo dia.
+A reserva de cuidado ocupa tempo de ambas as pessoas. A leitura do
+atendimento efetivo e o sinal acessível a um observador estão em
+[capacidade e cuidado](<../engineering/village-health.md>) e no
+[ADR 0056](<adr/0056-village-health.md>) (VID-03).
 Os instantâneos versionados, o log por páginas com assinatura canônica, o manifesto confirmado
 e a reaplicação apenas do trecho posterior estão em
 [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -1012,6 +1020,9 @@ regra.
 - [Necessidades da vila](<../engineering/village-needs.md>) e
   [ADR 0053](<adr/0053-village-needs.md>) (VID-02), com o
   [caso reproduzível](<../../eval/village/needs/README.md>).
+- [Capacidade funcional e cuidado](<../engineering/village-health.md>) e
+  [ADR 0056](<adr/0056-village-health.md>) (VID-03), com o
+  [caso reproduzível](<../../eval/village/health/README.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e
