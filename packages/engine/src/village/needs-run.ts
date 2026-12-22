@@ -39,7 +39,17 @@ function close(
   if (!paid.ok) return paid;
   const { from, eventId, activity, consumption } = active;
   const { urgent, alarm, completed } = wake;
-  const row = { from, until: wake.at, eventId, activity, consumption, urgent, alarm, completed };
+  const row = {
+    from,
+    until: wake.at,
+    eventId,
+    activity,
+    consumption,
+    urgent,
+    alarm,
+    completed,
+    ...(wake.restriction === undefined ? {} : { restriction: wake.restriction }),
+  };
   return ok({
     ...state,
     ledger: paid.value,
@@ -52,7 +62,8 @@ function close(
 function settle(state: VillageNeedsState, wake: NeedsWake): NeedsResult<VillageNeedsState> {
   const active = state.active;
   if (active === null) return err({ code: "INVALID_ACTIVITY" });
-  const stop = wake.completed || wake.alarm || wake.urgent.length > 0;
+  const stop =
+    wake.completed || wake.alarm || wake.urgent.length > 0 || wake.restriction !== undefined;
   const current = stop ? close(state, active, wake) : ok(state);
   if (!current.ok || !wake.charge) return current;
   return collect(current.value);

@@ -247,9 +247,8 @@ A posição guarda capacidade funcional (`selfCare`, `mobility`, `work`,
 pressão, temperatura, diagnóstico, sintoma, medicamento, órgão, exame nem
 parâmetro de laboratório no estado. As solicitações de corpo de uma cena não
 fornecem taxas anuais, como registra [R09](<../studies/AI-Fantasy-Pesquisa.md#r09--vidas-domicílios-e-migração>).
-VID-03 poderá acrescentar lesão, doença funcional e recuperação por regras
-próprias, em novo campo ou nova versão do estado, sem transformar esta tabela
-numa simulação clínica. VID-06 e VID-07 tratarão óbito e balanço demográfico
+O [perfil funcional de VID-03](<village-health.md>) combina essa posição com
+um diário próprio de episódios, recuperação e apoio prestado. VID-06 e VID-07 tratarão óbito e balanço demográfico
 como eventos e regras separados.
 
 ## 10. Casos de referência, testes e evidência

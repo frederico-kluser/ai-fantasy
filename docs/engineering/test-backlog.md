@@ -734,6 +734,13 @@ _(a preencher pela tarefa)_
 - **B** given a teller who forgot a citation before the next encounter when passing the message then its attributed source remains unknown — `indexVillageClaims` (`claims.ts`)
 - **C** given a family with different arrival times and interrupted work when replaying the 96 E1 combinations then only delivered corrections change beliefs while payment order remains fixed — integração com LAR-07.
 
+## LAR-07 — Demonstrar o primeiro mês de autonomia
+
+### Automatizar se a integração exigir
+
+- **B** given the same household after renegotiation when reopening its ledger then the original due date survives the amendment — ECO-06 and `runMonth` (`scripts/eval/village-first-month.ts`)
+- **C** given several independent foundations when a month elapses then the report separates gift frequencies by foundation and shock block — independent frequency study after VIL-07
+
 ## VID-02 — Integrar sono, alimentação, água e higiene
 
 ### Automatizar se a integração exigir
@@ -747,6 +754,20 @@ _(a preencher pela tarefa)_
 - Comparar o perfil 1 com uma amostra nova antes de alterar as taxas ou as quantidades de alívio.
 - Integrar a assistência de VID-03 e conferir a origem dos minutos prestados antes de admitir consumo assistido.
 - Conferir em PSI-03 que um alívio pontual não equivale à satisfação sustentada de uma necessidade.
+
+## VID-03 — Modelar saúde funcional, lesões e recuperação
+
+### Automatizar se a integração exigir
+
+- **B** given an overnight schedule when daily support changes then only attendance in the new day can count toward its demand.
+- **B** given a new helper link after moving house when earlier appointments are replayed then completed attendance stays with its original participants.
+- **C** given a symptom observed in a group when news reaches another resident then the signal retains its source without acquiring a cause.
+
+### Verificar à mão
+
+- Comparar o teto de atendimento com mais dependentes e blocos desiguais antes de ampliar o cenário fechado.
+- Verificar com VID-05 o replanejamento quando surge um dependente no mesmo dia.
+- Verificar com VID-06 o cancelamento dos compromissos de um cuidador ausente sem apagar quem depende dele.
 
 ## PSI-03 — Fazer emoções e estresse persistirem pelo tempo certo
 
