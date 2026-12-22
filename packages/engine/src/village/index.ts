@@ -168,6 +168,7 @@ export {
   type TransferLine,
 } from "./transactions.ts";
 export * from "./archive.ts";
+export * from "./episodes.ts";
 export {
   archiveProjectionSchema,
   parseVillageArchive,

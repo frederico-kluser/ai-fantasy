@@ -31,6 +31,9 @@
   O arquivo canônico de fatos, as cópias privadas e as projeções versionadas
   estão em [arquivo da vila](<../../engineering/village-archive.md>) e no
   [ADR 0039](<0039-village-archive-and-projections.md>) (ARQ-01, 2026-12-19).
+  O índice de recibos e as projeções de memória individual estão em
+  [memória da vila](<../../engineering/village-episodes.md>) e no
+  [ADR 0051](<0051-village-private-episodes.md>) (PSI-01, 2026-12-22).
   Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
   retomada que reaplica só o sufixo estão em
   [checkpoints da vila](<../../engineering/village-checkpoints.md>) e no
