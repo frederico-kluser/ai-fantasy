@@ -117,6 +117,8 @@ export interface HousingCost {
  * is the cause of the ended rights, or null for a pure grant.
  */
 export interface HousingTransition {
+  /** Principal who had to be authorized immediately before this fact. */
+  readonly actor: ResidentId;
   readonly fact: VillageFactId;
   readonly kind: HousingTransitionKind;
   readonly place: VillagePlaceId;

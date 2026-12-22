@@ -629,3 +629,60 @@ describe("housing provenance", () => {
     ).not.toContain(intermediate);
   });
 });
+
+describe("housing authorization history", () => {
+  it("given a recorded move when a retroactive sale cancels its only invitation then the sale is refused", () => {
+    const foundation = baseFoundation();
+    const invite = grantOk(foundation, baseHousing(foundation), {
+      place: 1,
+      grantor: 4,
+      holder: 0,
+      from: 1,
+      endCauses: ["TRANSFER"],
+    });
+    const moved = value(
+      moveWithDependents(foundation, invite.housing, houseMove({ fact: 101, at: 3 })),
+    );
+    const sale = titleTransfer({
+      place: 1,
+      seller: 4,
+      buyer: 5,
+      at: 2,
+      fact: 102,
+      endRights: invite.transition.created,
+    });
+    expect(transferHousingTitle(foundation, moved.housing, sale)).toMatchObject({
+      ok: false,
+      error: { code: "MOVE_NOT_AUTHORIZED", fact: factId(101) },
+    });
+    expect(houseSummary(foundation, moved.housing, placeId(1), instant(3))?.owner).toBe(
+      residentId(4),
+    );
+  });
+
+  it("given an imported sale when the sole seller is also the buyer then it is refused", () => {
+    const foundation = baseFoundation();
+    const { housing, transition } = value(
+      transferHousingTitle(foundation, baseHousing(), titleTransfer({})),
+    );
+    const buyer = housing.rights.at(-1);
+    const rights = [...housing.rights.slice(0, -1), { ...buyer, holder: residentId(0) }];
+    const transitions = [{ ...transition, residents: [residentId(0)] }];
+    expect(parseVillageHousing({ ...housing, rights, transitions }, foundation)).toMatchObject({
+      ok: false,
+      error: { code: "TRANSFER_NOT_AUTHORIZED" },
+    });
+  });
+
+  it("given an eviction when a saved actor lacks title then importing it is refused", () => {
+    const foundation = baseFoundation();
+    const { housing, transition } = value(
+      evictResident(foundation, baseHousing(), houseEviction({})),
+    );
+    const transitions = [{ ...transition, actor: residentId(4) }];
+    expect(parseVillageHousing({ ...housing, transitions }, foundation)).toMatchObject({
+      ok: false,
+      error: { code: "EVICTION_NOT_AUTHORIZED" },
+    });
+  });
+});

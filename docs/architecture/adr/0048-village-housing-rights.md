@@ -126,6 +126,16 @@ transições de ocupação.
   ECO-01, ECO-04, ECO-06 e ECO-07/ECO-08; o caso doméstico só precisa de custos
   declarados e da capacidade.
 
+## Autorização no instante do fato
+
+A versão 1 ainda não publicada registra em `actor` quem solicitou cada ato.
+A validação parte dos direitos da fundação e refaz as autorizações por
+`(effectiveAt, fact)`. Primeiro exclui os prazos vencidos, confere a autoridade
+e os direitos a encerrar e só então aplica a transição. Dois fatos simultâneos
+têm desempate pelo ID, mesmo se o direito intermediário durar zero segundos.
+Uma alteração retroativa que retire a única autorização de um ato já aceito
+é recusada e aponta o fato afetado. A mesma regra vale para a importação.
+
 ## Critérios de verificação
 
 - Vender casa ocupada preserva os ocupantes e o comprador vira o titular único.

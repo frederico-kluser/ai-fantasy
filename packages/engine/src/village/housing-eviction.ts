@@ -88,6 +88,7 @@ export function exitHousing(
   );
   const transition: HousingTransition = {
     fact: request.fact,
+    actor: request.resident,
     kind: "EXIT",
     place: occupancy.place,
     effectiveAt: request.effectiveAt,
@@ -192,6 +193,7 @@ function applyEviction(
   );
   const transition: HousingTransition = {
     fact: request.fact,
+    actor: request.requester,
     kind: "EVICTION",
     place: request.place,
     effectiveAt: request.effectiveAt,

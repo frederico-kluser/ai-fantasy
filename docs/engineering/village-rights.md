@@ -12,7 +12,7 @@
 > visitas, a presença e os encontros são os de
 > [LAR-02](<village-visits.md>); os livros, as reservas e as obrigações
 > financeiras são os de [LAR-04](<village-ledgers.md>). A evidência está em
-> [verificação dos direitos](<../evaluation/2026-12-19-lar-05-village-rights.md>)
+> [verificação dos direitos](<../evaluation/2026-12-22-lar-05-village-rights.md>)
 > e o caso reproduzível em [eval/village/housing](<../../eval/village/housing/README.md>).
 
 ## 1. Escopo e autoridade
@@ -128,7 +128,7 @@ continua no histórico, sem vigência em consultas por período.
 
 Cada operação recebe um `fact` (`VillageFactId`) estável, único entre transições
 e notícias; um fato já usado devolve `FACT_EXISTS` sem efeito. Uma transição
-`HousingTransition` tem `fact`, `kind`, `place`, `effectiveAt`, `created`,
+`HousingTransition` tem `fact`, `actor`, `kind`, `place`, `effectiveAt`, `created`,
 `ended`, `residents` e `cause`. Os tipos fechados são:
 
 | `kind` | Efeito | `cause` |
@@ -138,6 +138,12 @@ e notícias; um fato já usado devolve `FACT_EXISTS` sem efeito. Uma transição
 | `MOVE` | Encerra a ocupação dos moventes no lugar de origem e cria a ocupação no destino. | `VOLUNTARY_EXIT`. |
 | `EXIT` | Encerra a ocupação do próprio titular. | `VOLUNTARY_EXIT`. |
 | `EVICTION` | Encerra a ocupação por decisão do titular do lugar. | `EVICTION`. |
+
+A conferência reconstitui a autorização de cada `actor` na ordem de
+`effectiveAt` e, no empate, de `fact`. Direitos da fundação precedem os
+demais fatos. Uma alteração retroativa que invalide uma decisão posterior é
+recusada por inteiro. A falha aponta o fato afetado. O conjunto de pessoas
+afetadas em `residents` continua separado do autor da decisão.
 
 As regras locais explícitas são:
 
@@ -230,8 +236,12 @@ sem cláusula de transferência devolve `RIGHT_NOT_ENDABLE` com a cadeia
 
 ## 7. Casos de referência, testes e reprodução
 
-Na retomada do PR #112, verificar estes casos adicionais antes da integração.
+A retomada do PR #112 acrescenta os seguintes controles de importação e reprodução.
 
+- Registrar os hashes da abertura e do encerramento com o mesmo perfil, além da igualdade dos estados após leitura.
+
+- Conferir o autor de cada ato na data de efeito, incluindo venda que invalidaria convite anterior a uma mudança já registrada.
+- Recusar uma venda simulada ao próprio titular e uma expulsão importada com autor sem título.
 - Recusar um arquivo que apaga uma ocupação da fundação ou troca o titular inicial.
 - Recusar título com expiração implícita e direito concedido sem fato de origem.
 - Recusar concessão com prazo se o contrato exclui `TERM_END`.
@@ -333,4 +343,4 @@ Nenhum passo depende de rede, chave, relógio real, arquivo de campanha ou model
 - [Pesquisa, R10 e R14](<../studies/AI-Fantasy-Pesquisa.md>) e
   [síntese da pesquisa](<../planning/research-findings.md>).
 - [Testes e cenários](<test-backlog.md>) e
-  [verificação dos direitos](<../evaluation/2026-12-19-lar-05-village-rights.md>).
+  [verificação dos direitos](<../evaluation/2026-12-22-lar-05-village-rights.md>).

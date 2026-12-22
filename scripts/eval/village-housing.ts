@@ -13,6 +13,7 @@ import {
   createVillageHousing,
   evictResident,
   grantHousingRight,
+  hashState,
   housingSituation,
   moveWithDependents,
   noticesOfResident,
@@ -374,6 +375,7 @@ export function observeVillageHousing() {
   const evicted = evictionCase(foundation, noticed.housing);
   const moved = moveCase(foundation, evicted.housing);
   return {
+    hashes: { initial: hashState(opened), final: hashState(moved.housing) },
     opening: openingEvidence(foundation, opened),
     invitation: granted.evidence,
     sale: sold.evidence,

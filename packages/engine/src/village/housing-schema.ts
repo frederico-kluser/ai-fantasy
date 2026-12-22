@@ -63,6 +63,7 @@ const rightSchema = z.strictObject({
 });
 
 const transitionSchema = z.strictObject({
+  actor: residentIdSchema,
   fact: factIdSchema,
   kind: z.enum(HOUSING_TRANSITION_KINDS),
   place: placeIdSchema,

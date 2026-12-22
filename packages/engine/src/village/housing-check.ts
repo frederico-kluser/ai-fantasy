@@ -7,6 +7,7 @@
 import { itemAt } from "../domain/lookup.ts";
 import { err, ok, type Result } from "../domain/result.ts";
 import type { VillageFoundation } from "./foundation-types.ts";
+import { checkHousingAuthority } from "./housing-authority.ts";
 import {
   checkHousingEndReferences,
   checkHousingNotices,
@@ -224,7 +225,7 @@ function originFailure(
     }
     if (created.has(right.id) !== right.id >= initial) return invalidRight(right, "created");
   }
-  return null;
+  return checkHousingAuthority(foundation, housing, initial);
 }
 
 function occupancyConflictFailure(housing: VillageHousing): HousingError | null {

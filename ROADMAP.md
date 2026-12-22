@@ -1,6 +1,6 @@
 # ROADMAP — AI Fantasy · Hermeneutic Core
 
-**Revisão após a pesquisa de 18 de dezembro de 2026** · 125 tarefas · 18 frentes · 235 dependências diretas · 53 níveis. O plano parte do motor de conversas e termina em [ENT-06](#ent-06). As tabelas do [DAG](#dag) registram o andamento das tarefas e as evidências dos critérios de aceite.
+**Revisão após a pesquisa de 18 de dezembro de 2026** · 125 tarefas · 18 frentes · 235 dependências diretas · 53 níveis. O plano parte do motor de conversas e termina em [ENT-06](#ent-06). As tabelas do [DAG](#dag) registram o andamento das tarefas e as evidências das 424 situações de teste e dos 299 critérios de aceite.
 
 [Começar pelo contrato](#base-01) · [O que mudou](#o-que-a-pesquisa-mudou) · [Ensaios](#protocolos-de-decisão) · [Fontes e decisões](<docs/planning/research-findings.md>) · [Decisões](#decisões) · [Marcos](#marcos) · [DAG](#dag) · [Paralelismo](#paralelismo) · [Prompts completos](#prompts-completos) · [Histórico](#histórico)
 

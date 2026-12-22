@@ -163,4 +163,11 @@ describe("domestic village housing scenario (LAR-05)", () => {
   it("given the same fixtures when observing twice then every field is identical", () => {
     expect(observeVillageHousing()).toEqual(observeVillageHousing());
   });
+
+  it("given a completed domestic scenario when storing the evidence then both endpoint hashes are present", () => {
+    const { hashes } = observeVillageHousing();
+    expect(hashes.initial).toMatch(/^[0-9a-f]{16}$/);
+    expect(hashes.final).toMatch(/^[0-9a-f]{16}$/);
+    expect(hashes.final).not.toBe(hashes.initial);
+  });
 });

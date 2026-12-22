@@ -126,6 +126,7 @@ function applyGrant(
   };
   const transition: HousingTransition = {
     fact: request.fact,
+    actor: request.grantor,
     kind: "GRANT",
     place: request.place,
     effectiveAt: request.effectiveAt,
@@ -311,6 +312,7 @@ function applyTransfer(
   ]);
   const transition: HousingTransition = {
     fact: request.fact,
+    actor: request.seller,
     kind: "TRANSFER",
     place: request.place,
     effectiveAt: request.effectiveAt,

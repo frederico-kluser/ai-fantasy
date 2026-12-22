@@ -220,6 +220,7 @@ function applyMove(
   );
   const transition: HousingTransition = {
     fact: request.fact,
+    actor: request.resident,
     kind: "MOVE",
     place: request.to,
     effectiveAt: request.effectiveAt,
