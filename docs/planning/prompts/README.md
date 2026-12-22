@@ -1,131 +1,75 @@
 # Guia dos agentes e prompts das tarefas
 
-> Como um agente de IA (ou uma pessoa) executa uma tarefa do [ROADMAP](<../../../ROADMAP.md>).
-> Cada tarefa tem um prompt nesta pasta, com objetivo, leituras, escopo, lista de testes e
-> critérios de aceite. Este guia vale para todas. Processo definido em D-27.
+A fila vigente é a do [Hermeneutic Core em Rust e GPU](<../../../ROADMAP.md#dag>). Cada tarefa ativa tem uma ficha individual nesta pasta. Os demais arquivos preservam as especificações e as evidências das rodadas anteriores.
 
 ## 1. Como iniciar um agente
 
-Cole isto na sessão do agente, trocando `<ID>`:
+Para uma tarefa de desenvolvimento autorizada, substituir o ID pelo primeiro liberado em `origin/main`.
 
 ```text
-Você é um agente de desenvolvimento do AI Fantasy. Execute a tarefa <ID> descrita em
-docs/planning/prompts/<ID>.md, seguindo docs/planning/prompts/README.md e o CLAUDE.md.
-Trabalhe só no escopo da tarefa, em TDD, e termine com um PR revisável.
+Execute somente <ID> do ROADMAP nativo. Leia o contrato do projeto, o ADR 0090,
+a ficha docs/planning/prompts/<ID>.md e o protocolo gpu-qualification.md.
+Verifique o prefixo integrado, registre os testes e demonstre os três critérios.
+Em falha, pare a fila, preserve a última revisão válida e corrija a causa.
 ```
 
 ## 2. Antes de começar
 
-1. Leia o [`CLAUDE.md`](<../../../CLAUDE.md>) e o [produto](<../../product.md>).
-2. Confira no ROADMAP que todas as dependências da tarefa estão **concluídas** (já na `main`).
-3. Atualize a `main` por merge (`git pull` em `main`; nunca rebase) e crie a branch indicada no
-   prompt. Para trabalhar em paralelo, crie uma worktree por tarefa dentro de
-   `../ai-fantasy.worktrees/`. Essa pasta é irmã de `ai-fantasy/`, onde fica a `main`.
-   Execute os comandos na raiz de `ai-fantasy/` e substitua `<id>` pelo ID em minúsculas
-   (por exemplo, `his-02`) e `<branch-do-prompt>` pelo nome da branch.
+1. Ler [AGENTS.md](<../../../AGENTS.md>), [produto](<../../product.md>), [ADR 0090](<../../architecture/adr/0090-native-gpu-engine.md>), [protocolo de aceite](<../../engineering/gpu-qualification.md>) e o [contrato de execução](<../../../ROADMAP.md#contrato-de-execução>).
+2. Conferir a evidência de cada tarefa anterior em `origin/main`, inclusive regressões reabertas. Confirmar que o ID está na fila nativa. [RIG-01](<RIG-01.md>) é a entrada. O antigo PR de CUL-01 não libera nem impede tarefas nativas.
+3. Reutilizar a worktree correta se já existir. Criar as demais em `../ai-fantasy.worktrees/` com o ID em minúsculas. A `main` fica no repositório original. Conferir as mudanças locais antes de sincronizar por merge.
 
    ```bash
    git fetch origin
-   git worktree add -b "<branch-do-prompt>" "../ai-fantasy.worktrees/<id>" origin/main
+   git worktree list
+   git worktree add -b "<branch-da-ficha>" "../ai-fantasy.worktrees/<id>" origin/main
    ```
 
-4. Recupere o contexto do projeto:
+4. Recuperar contexto, conferir as fontes e identificar quais decisões pertencem ao protótipo.
 
    ```bash
-   python3 .agents/ai-fantasy-coala-agent-skill/scripts/coala.py recall "<ID> <título>" --phase analyze --budget 1500
+   python3 .agents/ai-fantasy-coala-agent-skill/scripts/coala.py recall "<ID> <título> Rust GPU" --phase analyze --budget 1500
    ```
 
-5. Leia os documentos de "Leia antes" do prompt, nas seções indicadas.
-6. Escreva a **lista de testes** (a do prompt é o mínimo) antes do primeiro teste.
+5. Escrever os três cenários da ficha com entradas, resultados esperados, variantes e prova de falha. Acrescentar as invariantes aplicáveis e congelar o oráculo antes da coleta.
 
 ## 3. Durante a tarefa
 
-- **TDD:** vermelho → verde → refatorar; um comportamento por teste.
-- **Testes enxutos (D-32, ADR 0022):** da lista de testes do prompt, escreva os do comportamento
-  principal e das invariantes (determinismo e hash, validação de saída de modelo, chave fora do
-  navegador, fluxo E2E principal). Os demais cenários vão para a seção da tarefa no
-  [backlog de cenários](<../../engineering/test-backlog.md>), no mesmo PR.
-- **A especificação é contrato.** Números são calibração: se mudar um, atualize a tabela de
-  constantes e os testes. Regras não mudam sem ADR.
-- **Ambiguidade:** procure primeiro a regra no [modelo de simulação](<../../architecture/simulation-model.md>),
-  em [atos de conversa](<../../architecture/dialogue-acts.md>), em [presets](<../../architecture/presets.md>)
-  e no [glossário](<../../glossary.md>): as tabelas de lá são a resposta, não ponto de partida.
-  Se ainda faltar um número ou detalhe, escolha a opção mais simples que respeita as regras,
-  escreva-a **primeiro na especificação** (com o teste) no mesmo PR e destaque na descrição do
-  PR. Antes de abrir o PR, faça merge da `main` para ver se outra tarefa mexeu na mesma seção.
-  Se a lacuna exigir mudar uma regra ou uma decisão de produto, **pare e peça decisão ao
-  maintainer**.
-- **Fora do escopo:** anote no PR (ou abra uma issue); não implemente.
-- Rode `npm run check` com frequência (depois que a FND-01 existir).
-- Commits convencionais, conferidos com `oss-gate.sh commit-msg "<mensagem>"`.
+- Seguir TDD, dentro dos limites de complexidade e segurança das [regras de desenvolvimento](<../../engineering/development-rules.md>). Usar Rustdoc para a API, testes mínimos de regressão e casos de fronteira. Cenários extras podem ir para o backlog. Os controles da ficha e do protocolo ficam na entrega.
+- O trabalho de domínio roda na GPU, inclusive em testes que simulem um mundo. Uma ferramenta no host pode conferir o inventário, os formatos e vetores fixos. Não usar uma implementação alternativa no host para atestar execução na placa.
+- Aplicar os [limites de memória](<../../engineering/gpu-qualification.md#máquina-e-limites-de-memória>) em toda carga. Um executor por vez, com supervisor independente. Interromper ao primeiro sinal crítico. Para testar escassez, simular leituras e reduzir cotas de ensaio.
+- Seguir os comandos reais da revisão em teste. RIG-02 estabelece a construção Rust e RIG-03 o verificador de recibos. Até lá, revisar a fila manualmente. Os comandos npm são da base histórica, sem valor como comprovação de kernels.
+- Em falha, marcar a linha como bloqueada, apontar a prova e registrar a ação que permite repetir o caso. Trabalhar somente na recuperação da primeira pendência.
 
 ## 4. Ao terminar
 
-1. `npm run check` verde; documentação e especificações atualizadas.
-2. Mude o estado da tarefa no ROADMAP para ✅ concluída, com o número do PR, **no mesmo PR**.
-3. `oss-gate.sh push --scan-only`, push da branch e PR com o título do prompt e o modelo de PR
-   (o que, por que, como, lista de testes, evidência).
-4. `gh pr checks --watch`. Na segunda rodada (D-30) o merge exige só o CI verde; fora dela,
-   revisão (seção 5) pelo maintainer ou por um agente revisor.
-5. Com checks verdes e revisão aprovada: `gh pr merge --squash --delete-branch`. Se o maintainer
-   pediu para revisar antes, espere.
-6. Proponha na memória CoALA apenas conhecimento durável que esteja ausente do código e dos documentos.
-   Use `coala.py propose` com chave e evidência. Para procedimentos, inclua o teste em `--check`.
-   Consulte `review` e registre o resultado verificado em `promote <id> --result "…"`.
-   Mantenha segredos fora da memória.
-7. Depois do merge, confira alterações locais e salve arquivos ignorados importantes,
-   inclusive a memória CoALA. Na raiz de `ai-fantasy/`, remova apenas a worktree da tarefa
-   com `git worktree remove "../ai-fantasy.worktrees/<id>"`. Confira `git worktree list`.
+1. Anexar o [recibo](<../../engineering/gpu-qualification.md#recibo-de-aceite>) e preencher A1 a A3 na ficha. A tabela do roteiro guarda situação, link do relatório e PR. O mesmo PR propõe a liberação da próxima linha, efetiva somente após a integração.
+2. Executar a varredura de segredos, validar o Conventional Commit, cumprir o gate de push e abrir um PR por tarefa. Incluir objetivo, mudanças, ensaios, instruções de reprodução, consumo, riscos e reversão. Se houver código novo que altera a regra ou o contrato, atualizar a especificação e o ADR.
+3. Conferir os checks obrigatórios e a revisão. Ausência de GPU no CI exige recibo real da placa de referência. Ausência de cota mantém o PR pendente. Integrar por squash, sem rebase nem force-push. Conferir a árvore de destino e a validade das provas antes de iniciar outra tarefa.
+4. Preservar arquivos locais importantes antes de remover apenas a worktree já integrada. Atualizar a memória local pelo procedimento em AGENTS.md quando houver conhecimento durável adicional.
 
 ## 5. Prompt do revisor
 
 ```text
-Você revisa o PR <número> da tarefa <ID> do AI Fantasy. Leia docs/planning/prompts/<ID>.md, as
-especificações citadas nele e o diff completo. Não altere código; responda com aprovação ou com
-uma lista de problemas, cada um com arquivo, linha e motivo.
+Revise a tarefa <ID> contra sua ficha e a versão vigente do protocolo.
+Confirme a cadeia anterior, o artefato ensaiado e a prova de cada cenário.
+Localize a execução de domínio na GPU e os donos da memória. Confira limites,
+erro, reabertura, replay e independência do observador quando aplicáveis.
+Informe o primeiro impedimento reproduzível, o efeito e a condição de retomada.
+Não promova um resultado inconclusivo ou uma prova do protótipo.
 ```
-
-O revisor confere:
-
-- [ ] O diff cumpre o objetivo e fica dentro do escopo.
-- [ ] Os testes da lista existem e falhariam sem a mudança; gates de cobertura e mutação verdes.
-- [ ] O motor continua puro e determinístico (replay e ouro verdes, quando aplicável).
-- [ ] Nenhuma saída de modelo chega ao estado sem virar ato ou preset validado.
-- [ ] A chave do OpenRouter não aparece no navegador, em logs, em respostas ou no git.
-- [ ] Complexidade e tamanho dentro dos limites.
-- [ ] Especificações, ADRs e ROADMAP refletem a mudança.
-- [ ] Nada da lista "fora do produto" entrou.
 
 ## 6. Paralelismo
 
-- Toda tarefa cujas dependências estão concluídas pode correr em paralelo, cada uma na sua
-  worktree e na sua branch. Consulte o [paralelismo do DAG](<../../../ROADMAP.md#paralelismo>).
-- Conflitos (por exemplo, na tabela de estado do ROADMAP) se resolvem por merge da `main` na
-  branch, mantendo as duas mudanças. Nunca rebase nem force-push.
-- Se duas tarefas mexerem no mesmo módulo sem esperar, o PR que entrar depois se adapta.
+A fila tem um único próximo ID. O paralelismo faz parte do processamento interno da GPU. Não desenvolver tarefas posteriores em paralelo a uma tarefa ainda sem aprovação. A execução dos testes físicos deve respeitar a fila única e o supervisor.
 
 ## 7. Índice das tarefas
 
+A [tabela do roteiro](<../../../ROADMAP.md#dag>) é a fonte de ordem e estado. Cada ficha contém a especificação completa de uma tarefa. Corrigir a ficha e o índice na mesma revisão se o contrato de execução mudar.
+
 ### Vila, regiões e mundo
 
-O [índice do DAG](<../../../ROADMAP.md#dag>) organiza os prompts por frente. Cada linha contém o
-arquivo da tarefa e a [cópia completa no roteiro](<../../../ROADMAP.md#prompts-completos>).
-Ao alterar um prompt, mantenha as duas versões iguais. A tabela da frente é a fonte de estado.
-
-- [BASE-01](<BASE-01.md>) inicia o contrato da vila.
-- [PES-01](<PES-01.md>) confere as fontes da [pesquisa recebida](<../../studies/AI-Fantasy-Pesquisa.md>) a partir da [síntese](<../research-findings.md>). A [revisão independente de 2026-12-18](<../research-audit-2026-12-18.md>) registra o resultado.
-- [RET-00](<RET-00.md>) isola a prova finita depois de PES-01 e BASE-03. A prova cega com o produto permanece em [RET-07](<RET-07.md>).
-- [VIL-07](<VIL-07.md>) reúne as evidências da primeira entrega de 50 anos.
-- [ENT-06](<ENT-06.md>) fecha o parecer do produto completo.
-
-Os códigos R01 a R16 dos prompts remetem às seções do estudo. E1 a E4 remetem aos
-[protocolos do plano](<../../../ROADMAP.md#protocolos-de-decisão>). Ao mudar uma
-dependência ou título, sincronize também o [índice compacto](<../deep-research.md#anexo-de-trabalho--dependências-da-versão-em-revisão>).
-O relatório e o ZIP preservam a revisão original da pesquisa. Uma prioridade P0 a P3
-da matriz de pesquisa indica a ordem de revisão do plano.
-
-A solicitação do roteiro não autoriza implementar o DAG. Leia o [contrato de execução](<../../../ROADMAP.md#contrato-de-execução>),
-inclusive o procedimento para dependência bloqueada. Parecer inconclusivo não equivale a domínio validado.
+As 125 tarefas de dezembro da base TypeScript foram [arquivadas](<../../../ROADMAP-legacy.md#dag>). Os [protocolos anteriores](<../../../ROADMAP-legacy.md#protocolos-de-decisão>) e o [estudo de pesquisa](<../research-findings.md>) ajudam a escolher casos. As novas medições obedecem aos critérios nativos.
 
 ### Simulação social assistida
 
@@ -193,6 +137,4 @@ registram os critérios e os resultados. A autorização de gasto daquela rodada
 
 ## 8. Modelo para uma tarefa nova
 
-Uma tarefa nova entra primeiro no ROADMAP e ganha um prompt com estas seções: cabeçalho (fase,
-dependências, branch, título do PR), Objetivo, Leia antes, Escopo (inclui e não inclui),
-Entregáveis, Lista de testes, Critérios de aceite, Bloqueios e retomada, Cuidados e Encerramento.
+Usar [RIG-01](<RIG-01.md>) como modelo de estrutura. Incluir ID inédito, ordem, pré-requisito, branch, título, área prevista, história, funcionamento, entradas, cenários distintos, critérios verificáveis, prova e recuperação. Conferir unicidade, sucessor, contagens e ligações na mesma revisão. Uma alteração de critérios após observar resultados exige versão nova e preservação da medição anterior.

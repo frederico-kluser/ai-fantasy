@@ -1,8 +1,18 @@
 # Produto — AI Fantasy
 
-> **Definição canônica.** As seções 1 a 7 descrevem a experiência de conversa existente. A seção 9
-> registra a nova direção de produto, escolhida em 18/12/2026. As [decisões](<planning/decisions.md>)
-> distinguem os dois escopos.
+## Produto vigente desde 22/12/2026
+
+**Hermeneutic Core é o motor nativo de simulação do AI Fantasy.** A entrega planejada reúne biblioteca Rust, kernels escritos em Rust para GPU, formato versionado de Mundo Base e exemplos mínimos de uso. O trabalho de simulação inteiro exige a GPU. A primeira qualificação usa a GeForce RTX 4070 Laptop. A construção ainda está pendente.
+
+Quem integra escolhe uma receita e o período de formação. O motor gera o território, os habitantes e uma história com causas, compromissos e perspectivas próprias. A biblioteca oferece consulta por data e observador, fluxo de eventos, pausa, salvamento, reabertura, continuação e ramos independentes. Observar deve preservar o futuro. Um comando do consumidor entra como proposta sujeita às regras do mundo.
+
+A entrega termina na biblioteca e nos dados verificáveis. Ficam fora o cliente web, React, servidor, interface gráfica, renderização, narração automática ou sob demanda, modelos de linguagem e desenvolvimento de jogos ou mods. Quem consumir os dados poderá criar esses produtos depois.
+
+O [ROADMAP](<../ROADMAP.md>) é a fila ativa. Consulte a [decisão de plataforma](<architecture/adr/0090-native-gpu-engine.md>), a [qualificação bloqueante](<engineering/gpu-qualification.md>) e [D-44 a D-47](<planning/decisions.md#motor-nativo-em-rust-e-gpu>).
+
+## Acervo do protótipo
+
+As seções numeradas abaixo preservam o contrato de conversas e o plano de vila de 18/12/2026 para consulta e comparação. A continuidade econômica e social continua como objetivo do motor. As escolhas anteriores de cliente, linguagem e narração ficaram restritas ao protótipo.
 
 ## 1. Em uma frase
 
@@ -134,4 +144,4 @@ serve para testar plausibilidade em várias trajetórias. A viabilidade desses h
 ainda precisa ser demonstrada. O [contrato observável da vila](<architecture/village.md>) fixa as
 autoridades de escrita, as camadas de informação, a demografia e quando a repetição exige
 igualdade exata. Acompanhe as [20 decisões](<planning/village-vision.md>), o
-[ADR proposto](<architecture/adr/0033-village-and-world.md>) e os [marcos](<../ROADMAP.md#marcos>).
+[ADR proposto](<architecture/adr/0033-village-and-world.md>) e os [marcos](<../ROADMAP-legacy.md#marcos>).

@@ -1,5 +1,7 @@
 # Estratégia de testes
 
+**Escopo.** A estratégia abaixo descreve o protótipo. Para o produto Rust consulte o [protocolo de qualificação na GPU](<gpu-qualification.md>) e o [contrato de execução](<../../ROADMAP.md#contrato-de-execução>).
+
 > Como o AI Fantasy é testado (ADR 0018). A qualidade das falas não é testada aqui: ela é medida
 > pela [avaliação](<evaluation.md>).
 

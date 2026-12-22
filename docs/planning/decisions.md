@@ -11,7 +11,22 @@
   reconstrução do plano).
 - Uma decisão só muda com outra decisão registrada aqui.
 
+## Motor nativo em Rust e GPU
+
+**22/12/2026.** O maintainer definiu o produto e delegou as decisões de planejamento. O [ADR 0090](<../architecture/adr/0090-native-gpu-engine.md>) registra a mudança de plataforma. O código do protótipo permanece consultável durante a transição.
+
+| ID | Decisão | Origem e verificação |
+| --- | --- | --- |
+| D-44 | Entregar o Hermeneutic Core como biblioteca nativa Rust independente de aplicação. Encerrar a fila de React, web, servidor e encenação. | Pedido direto. [LIB-07](<prompts/LIB-07.md>) verifica instalação e reversão. |
+| D-45 | Gerar e evoluir o mundo integralmente na GPU. Usar como referência a placa local. O host cuida de controle e I/O. Sem simulação em CPU se a placa faltar. | Pedido direto. O alvo técnico Rust para PTX em sm_89 é a escolha de execução a comprovar em [RIG-08](<prompts/RIG-08.md>). |
+| D-46 | Produzir uma base imutável observável que o usuário possa continuar. Separar a evolução de consultas e da futura apresentação. | Pedido direto. [API-08](<prompts/API-08.md>) e [BAS-08](<prompts/BAS-08.md>) provam a continuidade. |
+| D-47 | Priorizar desempenho e segurança de memória com fila bloqueante. Impedir avanço se faltar um critério, uma medição ou uma prova. | Pedido direto. Os limites de VRAM, perfis e tempos iniciais são escolhas de planejamento do [protocolo](<../engineering/gpu-qualification.md>). |
+
+Para o novo motor, D-44 e D-45 substituem a plataforma de D-09 e D-18 e retiram as integrações de modelos da entrega. O tempo contínuo e as restrições de domínio de D-36 a D-43 continuam onde refletidos no [roteiro ativo](<../../ROADMAP.md>). A narração de D-37 e as metas de avaliação de conversas pertencem ao histórico. D-05, que dispensava tetos, continua descartada.
+
 ## Decisões vigentes
+
+As linhas abaixo documentam a vigência no protótipo. Para o motor nativo, aplicam-se as mudanças de escopo acima.
 
 | Id | Decisão | Origem | Onde está |
 | --- | --- | --- | --- |
@@ -64,7 +79,7 @@ As escolhas abaixo orientam o planejamento. Os limiares numéricos da pesquisa p
 | D-43 | Comparar redução de escala com detalhe direto e modelos complexos com referências simples. Condicionar a expansão ao ganho medido, respeitando suporte, composição social e reservas por escala. | [Síntese de R01 a R16](<research-findings.md#decisões-por-frente>) |
 
 Essas decisões definem a direção. O pedido foi de planejamento e integração de pesquisa. O
-[novo DAG](<../../ROADMAP.md#dag>) não herda autorização de execução das rodadas anteriores.
+[DAG da rodada anterior](<../../ROADMAP-legacy.md#dag>) não herda autorização de execução das rodadas anteriores.
 
 ## O que aconteceu com cada item do formulário
 

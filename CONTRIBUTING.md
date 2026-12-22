@@ -3,10 +3,7 @@
 Obrigado pelo interesse. Este documento explica **como** contribuir e **qual é o padrão**
 — não é uma sugestão, é o contrato que o CI e os rulesets aplicam.
 
-> **Estado atual:** a base TypeScript existe (tarefa [FND-01](<docs/planning/prompts/FND-01.md>)):
-> monorepo, gates de qualidade e CI. As contribuições de código seguem as tarefas do
-> [ROADMAP](<ROADMAP.md>); correções de documentação, revisão das especificações e propostas de
-> testes são sempre bem-vindas.
+> **Transição para Rust e GPU.** A [fila ativa](<ROADMAP.md#dag>) e o [protocolo de qualificação](<docs/engineering/gpu-qualification.md>) definem o escopo e o aceite. As instruções de Node, navegador e IA neste guia se aplicam ao protótipo preservado. A biblioteca nativa ainda está em planejamento.
 
 Ao participar, você concorda com o [Código de Conduta](CODE_OF_CONDUCT.md). Leia também o
 [produto](docs/product.md), as [regras de desenvolvimento](docs/engineering/development-rules.md),

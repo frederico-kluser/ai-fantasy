@@ -1,6 +1,8 @@
 # Deep Research — fundamentos do Hermeneutic Core
 
-Copie a partir de “Missão” até o fim. Para pesquisa com acesso ao projeto, anexe o [ROADMAP](<../../ROADMAP.md>) e o [caderno de decisões](<village-vision.md>). A análise também deve funcionar apenas com o contexto abaixo. A [primeira pesquisa entregue](<../studies/AI-Fantasy-Pesquisa.md>) já foi [incorporada ao plano](<research-findings.md>). Este pedido e o índice compacto foram atualizados para consultas posteriores. A auditoria de fontes de [PES-01](<prompts/PES-01.md>) está registrada na [revisão independente de 2026-12-18](<research-audit-2026-12-18.md>).
+> **Material da rodada anterior.** O anexo de 125 IDs acompanha o [plano arquivado](<../../ROADMAP-legacy.md>). O [roteiro nativo](<../../ROADMAP.md>) tem uma fila e critérios próprios.
+
+Copie a partir de “Missão” até o fim. Para pesquisa com acesso ao projeto, anexe o [ROADMAP anterior](<../../ROADMAP-legacy.md>) e o [caderno de decisões](<village-vision.md>). A análise também deve funcionar apenas com o contexto abaixo. A [primeira pesquisa entregue](<../studies/AI-Fantasy-Pesquisa.md>) já foi [incorporada ao plano](<research-findings.md>). Este pedido e o índice compacto foram atualizados para consultas posteriores. A auditoria de fontes de [PES-01](<prompts/PES-01.md>) está registrada na [revisão independente de 2026-12-18](<research-audit-2026-12-18.md>).
 
 ## Missão
 

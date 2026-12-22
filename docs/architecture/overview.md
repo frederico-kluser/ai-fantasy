@@ -1,5 +1,7 @@
 # Arquitetura
 
+**Arquitetura vigente do motor nativo.** Consulte o [ADR 0090](<adr/0090-native-gpu-engine.md>) e o [contrato da biblioteca](<../../ROADMAP.md#contrato-público-proposto>). A descrição a seguir corresponde ao protótipo disponível durante a migração.
+
 > **v1 — 2026-11-09.** Como o código do AI Fantasy se organiza. O que o produto faz está em
 > [`docs/product.md`](<../product.md>); as regras do motor, no
 > [modelo de simulação](<simulation-model.md>). Decisões estruturais nos ADRs 0013–0021.

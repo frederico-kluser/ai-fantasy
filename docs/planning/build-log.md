@@ -1,5 +1,7 @@
 # Diário da construção e como retomar
 
+**Retomada de 22/12/2026.** O [plano nativo](<../../ROADMAP.md>) substitui as sequências de execução registradas neste diário. A [última pausa do protótipo](<../../ROADMAP-legacy.md#retomada>) preserva a situação das branches e as provas da rodada anterior.
+
 > Registro da primeira rodada de construção do código (2026-11-23), feita por agentes de IA a
 > pedido explícito do maintainer ("construir o ROADMAP do início ao fim, com subagentes em
 > paralelo, sem perguntar e tomando todas as decisões"). A rodada foi pausada pelo maintainer
