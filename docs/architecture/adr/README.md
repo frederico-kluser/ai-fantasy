@@ -45,6 +45,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0048](<0048-village-housing-rights.md>) | Separar título, uso, posse e ocupação na vila | Proposto; implementação em [direitos de moradia](<../../engineering/village-rights.md>) |
 | [0049](<0049-village-routines.md>) | Alocar tempo, trabalho e renda em rotinas domésticas | Proposto em [rotinas da vila](<../../engineering/village-routines.md>) |
 | [0051](<0051-village-private-episodes.md>) | Separar a história da vila da memória individual | Proposto, com [contrato dos episódios](<../../engineering/village-episodes.md>) |
+| [0055](<0055-village-first-month.md>) | Verificar o primeiro mês por intervenções independentes | Proposto em [primeiro mês](<../../engineering/village-first-month.md>) |
 
 ## Substituídos (histórico)
 

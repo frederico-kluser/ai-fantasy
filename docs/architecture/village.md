@@ -1003,6 +1003,9 @@ regra.
 - [Rotinas da vila](<../engineering/village-routines.md>) e
   [ADR 0049](<adr/0049-village-routines.md>) (LAR-06), com o
   [caso reproduzível](<../../eval/village/routines/README.md>).
+- [Primeiro mês de autonomia](<../engineering/village-first-month.md>) e
+  [ADR 0055](<adr/0055-village-first-month.md>) (LAR-07), com os
+  [quatro resultados do protocolo E1](<../evaluation/2026-12-22-lar-07-first-month.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e

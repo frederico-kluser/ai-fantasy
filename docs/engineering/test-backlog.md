@@ -713,3 +713,8 @@ _(a preencher pela tarefa)_
 - **B** given two simultaneous receipts with conflicting claims when reading then both versions keep their delivery order — `indexVillageEpisodes` (`packages/engine/src/village/episodes.ts`)
 - **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
 - **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)
+
+### LAR-07 · Primeiro mês autônomo
+
+- **B** given the same household after renegotiation when reopening its ledger then the original due date survives the amendment — ECO-06 and `runMonth` (`scripts/eval/village-first-month.ts`)
+- **C** given several independent foundations when a month elapses then the report separates gift frequencies by foundation and shock block — independent frequency study after VIL-07
