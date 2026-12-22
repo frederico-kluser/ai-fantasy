@@ -42,7 +42,8 @@ const counterIdSchema = branded<PassiveCounterId>(nonNegInt);
 const phaseSchema = z.enum(SCHEDULE_PHASES);
 const domainSchema = z.enum(DRAW_DOMAINS);
 
-const drawKeySchema = z.strictObject({ low: u32, high: u32 });
+/** TEM-02 key shared by checkpoint and family records. */
+export const drawKeySchema = z.strictObject({ low: u32, high: u32 });
 const drawAddressSchema = z.strictObject({
   version: z.int().min(1),
   domain: domainSchema,
@@ -60,7 +61,8 @@ const drawSupportSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("UNIFORM"), count: positiveInt }),
   z.strictObject({ kind: z.literal("WEIGHTED"), indices: z.array(nonNegInt) }),
 ]);
-const drawReceiptSchema = z.strictObject({
+/** TEM-02 receipt shared by checkpoint and family records. */
+export const drawReceiptSchema = z.strictObject({
   key: drawKeySchema,
   address: drawAddressSchema,
   spec: drawSpecSchema,
