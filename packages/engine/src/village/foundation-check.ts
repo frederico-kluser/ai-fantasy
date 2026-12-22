@@ -305,7 +305,8 @@ function kinshipReferenceFailure(
   return null;
 }
 
-function reachesResident(
+/** Whether a proposed parent edge would close an existing parentage path. */
+export function reachesResident(
   children: ReadonlyMap<ResidentId, readonly ResidentId[]>,
   from: ResidentId,
   to: ResidentId,
