@@ -484,6 +484,7 @@ describe("engine entry point", () => {
       "projectEncounterParticipants",
       "projectVillageArchive",
       "projectVillageHealth",
+      "projectVillageOutcomes",
       "proximity",
       "proximityOf",
       "publishVillageStorageRevision",

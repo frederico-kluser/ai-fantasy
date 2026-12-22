@@ -62,7 +62,11 @@ function cut(
   };
 }
 
-function read(journal: Journal, request: VillageInferenceRequest): VillageInference {
+/** Rebuild one authenticated formation and personal claim reader for this cut. */
+export function inferentialContext(
+  journal: Journal,
+  request: Pick<VillageInferenceRequest, "at" | "resident">,
+) {
   const initial = openFamilyScenario();
   const life = must(advanceLife(initial.life, instantOf(request.at)));
   const family = must(recordFamilyEvents(life, initial.family, []));
@@ -74,7 +78,11 @@ function read(journal: Journal, request: VillageInferenceRequest): VillageInfere
   );
   const document = { formatVersion: 1, resident: request.resident, experiences: [] };
   const formation = must(formVillageTraits({ life, family, episodes }, document));
-  return must(inferVillageBeliefs({ claims, formation }, request));
+  return { claims, formation };
+}
+
+function read(journal: Journal, request: VillageInferenceRequest): VillageInference {
+  return must(inferVillageBeliefs(inferentialContext(journal, request), request));
 }
 
 function compare(data: Conditions, version: number) {
