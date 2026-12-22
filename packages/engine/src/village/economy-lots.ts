@@ -8,7 +8,7 @@ import type { LossOrder, TransferOrder } from "./ledger-types.ts";
 import { TRANSACTION_INT_MAX } from "./transaction-types.ts";
 
 /** Consume roots in canonical order, preserving a positive remainder per surviving root. */
-function take(lot: EconomyLot, amount: number) {
+export function take(lot: EconomyLot, amount: number) {
   const taken: LotPortion[] = [];
   const rest: LotPortion[] = [];
   let needed = amount;

@@ -773,10 +773,21 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given several goods in one household when a recipe reserves and releases a lot then only the free units can be consumed — `economyAt` and ECO-02
 - **B** given two generations of heirs when an estate is disputed then the same tool stays under custody until each assignment becomes effective — ECO-07 and ECO-08
 - **C** given a damaged and an expired lot when a market quotes both then price changes preserve the physical quantities and condition — ECO-04
 
 ### Verificar à mão
 
 - Conferir a contabilidade por titular em ECO-09 depois de introduzir oficinas com cotistas.
+
+## ECO-02 — Converter trabalho e recursos em produção
+
+### Automatizar na integração
+
+- **B** given a workshop with several deferred wages when the till is empty then only enforceable claims enter payroll — ECO-03
+- **B** given a partially processed lot when a second owner purchases it then the earlier work cannot be claimed twice — ECO-04
+- **C** given a rotation of crops when one season closes then natural balances reconcile before renewal — ECO-09
+
+### Verificar à mão
+
+- Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.

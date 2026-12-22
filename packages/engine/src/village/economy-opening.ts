@@ -6,10 +6,23 @@ import type { EconomyRegistry } from "./economy-schema.ts";
 import type { EconomyContext, EconomyError, Failure, Inventory } from "./economy-types.ts";
 import { checkVillageFoundation } from "./foundation-check.ts";
 import { householdExists, placeExists, residentExists } from "./foundation-shared.ts";
+import type { VillageFactId } from "./ids.ts";
 import { checkVillageHousing } from "./housing-check.ts";
 import { checkVillageLedger } from "./ledger-check.ts";
 import type { LedgerBalance, LedgerHolder } from "./ledger-types.ts";
 import type { AccountId, ResourceId } from "./transaction-types.ts";
+
+/** Identities and housing facts already in use before the economic journal opens. */
+export function occupiedFacts(ctx: EconomyContext): Set<VillageFactId> {
+  const { residents, households, places } = ctx.foundation.identities;
+  return new Set([
+    ...residents.map((row) => row.createdBy),
+    ...households.map((row) => row.createdBy),
+    ...places.map((row) => row.createdBy),
+    ...ctx.housing.transitions.map((row) => row.fact),
+    ...ctx.housing.notices.map((row) => row.fact),
+  ]);
+}
 
 function validSources({ foundation, housing, ledger }: EconomyContext): boolean {
   if (!checkVillageFoundation(foundation).ok || !checkVillageHousing(foundation, housing).ok)
@@ -83,7 +96,7 @@ function key(account: AccountId, resource: ResourceId): string {
   return `${account}/${resource}`;
 }
 
-function physicalBalances(state: Inventory): readonly LedgerBalance[] {
+function physicalBalances(state: Pick<Inventory, "ledger">): readonly LedgerBalance[] {
   const physical = new Set(
     state.ledger.resources.filter((row) => row.kind === "GOODS").map((row) => row.resource),
   );
@@ -91,7 +104,7 @@ function physicalBalances(state: Inventory): readonly LedgerBalance[] {
 }
 
 /** Debit each physical balance once per lot. All pairs must end at zero. */
-export function reconciled(state: Inventory): boolean {
+export function reconciled(state: Pick<Inventory, "ledger" | "lots">): boolean {
   const remaining = new Map(
     physicalBalances(state).map((row) => [key(row.account, row.resource), row.amount]),
   );
