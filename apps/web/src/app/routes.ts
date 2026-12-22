@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 
 /** A screen of the site. */
 export interface Route {
-  readonly id: "playground" | "scene" | "sessions" | "evaluation";
+  readonly id: "playground" | "scene" | "sessions" | "evaluation" | "village";
   readonly hash: string;
   readonly label: string;
 }
@@ -17,6 +17,7 @@ export const ROUTES: readonly Route[] = [
   { id: "scene", hash: "#/scene", label: "Cena" },
   { id: "sessions", hash: "#/sessions", label: "Sessões" },
   { id: "evaluation", hash: "#/evaluation", label: "Avaliação" },
+  { id: "village", hash: "#/village", label: "Vila" },
 ];
 
 /** The id of a route, or `notFound`. */

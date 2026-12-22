@@ -899,3 +899,11 @@ _(a preencher pela tarefa)_
 - **B** given two proposed tickets on one household account when the family can authorize only one then the adopted draft pays once for its named participant — ECO-05
 - **B** given a pending activity when a new emergency preempts it then the coordinator withholds the completion receipt and revises the draft — MEN-02
 - **C** given many years of hobbies when replaying from a verified cutoff then accumulated practice, partial minutes and current tastes match a full replay — VIL-07
+
+## OBSERV-01 — Criar e acompanhar uma vila no navegador
+
+### Automatizar na integração
+
+- **B** given a restored campaign with a private branch when switching scope then no projection from the original leaks into the panel — OBSERV-02
+- **B** given a cancellation during an economic transfer when recovering then the latest atomic balance matches the visible date — VIL-04
+- **C** given a screen reader at high magnification when a long campaign runs then manual navigation keeps the selected heading in view — OBSERV-03
