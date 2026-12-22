@@ -126,6 +126,14 @@ significado para o fim seria uma regra nova.
   recebe uma cópia `DIRECT`. O silêncio consolida um `OBSERVATION` com a
   atenção inteira como leitores.
 
+O arquivo interno de LAR-03 mantém esses campos e os recibos originais.
+Ao ler uma fala, a projeção de [ARQ-01](<village-archive.md>) aplica
+o limite da percepção inclusive em campanhas já gravadas. Ver o autor
+permite ler a contagem. Ouvir um fragmento também permite reconhecer
+o sinal de fala. O tipo do ato e a duração em ticks ficam fora dessas
+leituras. O complemento de [DIL-01](<village-exchanges.md>) guarda
+quantidades e prazos separadamente do campo `AMOUNT` legado.
+
 `STEP_ERROR` carrega o código recusado pelo passo legado; `ALREADY_DECIDED`
 recusa uma nova decisão enquanto há ticks pendentes; a entrada externa passa
 por `engineInputSchema` e um formato inválido é `INVALID_INPUT`.

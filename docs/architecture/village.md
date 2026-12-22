@@ -492,6 +492,15 @@ instante), a projeção de grupos com o limite de elenco visível e o intercalam
 externos durante a fala estão em [encontros locais](<../engineering/village-encounters.md>) e no
 [ADR 0046](<adr/0046-village-local-encounters.md>) (LAR-03).
 
+**Sentido da conversa (DIL-01).** O motor vincula uma emissão aos
+termos declarados, à intenção e à omissão registradas, aos recibos de
+escuta e às interpretações pessoais. Um fragmento ou a visão de uma
+assinatura preserva a ocorrência sem revelar as condições. Uma oferta
+de promessa ou um relato de pagamento mantém o saldo inalterado.
+A comprovação financeira exige o lançamento correspondente. Consulte
+[atos estruturados](<../engineering/village-exchanges.md>) e o
+[ADR 0076](<adr/0076-village-exchanges.md>).
+
 **Agenda, presença e atenção.** A agenda individual de jornada, visita, descanso e lazer, o
 índice de presença formado pela ocupação inicial e pelas estadias planejadas, a mudança de local
 como evento lógico com tempo de indisponibilidade configurável e o encontro com atenção separada
