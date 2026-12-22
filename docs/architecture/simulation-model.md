@@ -737,6 +737,12 @@ agiu (inclusive os de responder a um pedido), a interrupção, as obrigações q
 
 ## 10. Decisão: escolher o ato
 
+Na vila, a decisão anterior ao encontro pode envolver um
+[plano com várias etapas](<../engineering/village-plans.md>).
+O perfil de [MEN-06](<adr/0081-village-plans.md>) mantém a
+projeção privada até a aceitação. Se o próximo passo envolver uma
+conversa, ainda valem a percepção e as regras de turno do encontro.
+
 Quando um personagem em modo `AUTO` ganha a vez:
 
 1. **Obrigação primeiro.** Se ele deve respostas, só entram como candidatos as **respostas
