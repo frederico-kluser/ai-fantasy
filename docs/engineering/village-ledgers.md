@@ -86,6 +86,8 @@ ou um destino externo (`SINK`). O vocabulário fechado de lançamentos é:
 | `TRANSFER` | conta | conta | Transferência doméstica entre contas do mesmo recurso. |
 | `LOAN` | conta do credor | conta do devedor | Empréstimo de moeda existente e criação da obrigação. |
 | `PAYMENT` | conta do devedor | conta do credor | Pagamento parcial ou final imputado à obrigação. |
+| `CHARGE` | conta do devedor | conta do credor | Encargo nominal de ECO-06, sem transferência de caixa. |
+| `FORGIVENESS` | conta do credor | conta do devedor | Perdão nominal bilateral de ECO-06, sem transferência de caixa. |
 
 O livro não tem operação que altere um saldo sem origem: toda entrada vem de
 `FOUNDATION`, `PRODUCTION` ou de outra conta, e toda saída vai para outra
@@ -155,10 +157,21 @@ valor positivo, e é imputado à obrigação:
   `OBLIGATION_SETTLED`, ambos sem efeito.
 
 O livro da obrigação (`obligationLedger`) devolve a obrigação, `debt`, `right`
-e os lançamentos `LOAN`/`PAYMENT` ligados a ela. Juros, encargos, mora,
-renegociação, perdão e cobrança não existem aqui; pertencem a ECO-06. A
-consulta do vencimento é a do `Deadline` gravado; o reconhecimento de atraso
-como fato também pertence a ECO-06.
+e todos os lançamentos ligados a ela. Para empréstimos avulsos, o prazo
+é o `Deadline` original. O [perfil de crédito de ECO-06](<village-credit.md>)
+preserva esse prazo para a prova de origem e mantém os prazos vigentes
+no diário de prestações. Cada obrigação protegida inclui `credit`, com
+a marca dos termos, as parcelas de principal, os encargos previstos e a
+reserva integral quando houver. Esse conteúdo participa do recibo de
+abertura. As obrigações avulsas preservam a forma de LAR-04.
+
+O serviço de crédito registra cada `PAYMENT`, `CHARGE` ou `FORGIVENESS`
+da obrigação protegida com `allocation` para a prestação e a parcela
+de encargos. Seu recibo inclui essa alocação. A conferência do livro
+reproduz os saldos e a retenção da garantia. Uma ordem comum de
+pagamento protegido ou liberação antecipada retorna `INVALID_INPUT`
+antes de aplicar o lote. Os dois lançamentos nominais são internos ao
+serviço, sem ordem pública equivalente.
 
 ## 6. Chaves de operação e recibos
 

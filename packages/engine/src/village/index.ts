@@ -271,3 +271,6 @@ export * from "./risk.ts";
 export * from "./population.ts";
 export * from "./contacts.ts";
 export * from "./exchanges.ts";
+
+/** ECO-06 · bilateral loans, installment rights and missed payments. */
+export * from "./credit.ts";

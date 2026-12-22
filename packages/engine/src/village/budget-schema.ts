@@ -149,6 +149,8 @@ export interface BudgetIncome {
   readonly arrears: number;
   readonly credit: number;
   readonly priorPrincipal: number;
+  /** ECO-06 payments applied to charges, absent on old principal-only windows. */
+  readonly priorCharges?: number;
   readonly stockPurchases: number;
   readonly stockSales: number;
 }

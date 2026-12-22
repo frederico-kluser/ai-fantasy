@@ -111,17 +111,28 @@ function stocks(market: VillageMarket | undefined, plan: Plan, proof: Evidence) 
   return result;
 }
 
+function issuedTo(row: LedgerEntry, plan: Plan) {
+  return row.kind === "LOAN" && row.to.kind === "ACCOUNT" && row.to.account === plan.account;
+}
+
+function paidBy(row: LedgerEntry, plan: Plan) {
+  return row.kind === "PAYMENT" && row.from.kind === "ACCOUNT" && row.from.account === plan.account;
+}
+
 function financing(ledger: VillageLedger, plan: Plan) {
   let credit = 0;
   let priorPrincipal = 0;
+  let priorCharges = 0;
   for (const row of ledger.entries) {
     if (row.instant < plan.from || row.resource !== plan.currency) continue;
-    if (row.kind === "LOAN" && row.to.kind === "ACCOUNT" && row.to.account === plan.account)
-      credit += row.amount;
-    if (row.kind === "PAYMENT" && row.from.kind === "ACCOUNT" && row.from.account === plan.account)
-      priorPrincipal += row.amount;
+    if (issuedTo(row, plan)) credit += row.amount;
+    if (paidBy(row, plan)) {
+      const charges = row.allocation?.charges ?? 0;
+      priorCharges += charges;
+      priorPrincipal += row.amount - charges;
+    }
   }
-  return { credit, priorPrincipal };
+  return priorCharges ? { credit, priorPrincipal, priorCharges } : { credit, priorPrincipal };
 }
 
 /** Cash-basis income and disbursed credit concern one household's stated period. */
@@ -132,7 +143,11 @@ export function reconcileIncome(ctx: VillageBudgetContext, plan: Plan): BudgetRe
   const sales = stocks(ctx.market, plan, proof);
   if (!sales) return err({ code: "INVALID_MARKET" });
   const loans = financing(ctx.ledger, plan);
-  if (!Number.isSafeInteger(loans.credit) || !Number.isSafeInteger(loans.priorPrincipal))
+  if (
+    !Number.isSafeInteger(loans.credit) ||
+    !Number.isSafeInteger(loans.priorPrincipal) ||
+    !Number.isSafeInteger(loans.priorCharges ?? 0)
+  )
     return err({ code: "AMOUNT_OVERFLOW" });
   return ok({ ...wages, ...sales, ...loans });
 }

@@ -4,6 +4,7 @@
  * entries reproduce every account balance and every obligation, and receipts
  * are checked in `ledger-check-receipts.ts`.
  */
+import { validCreditJournal } from "./credit-check.ts";
 import { contractDeadline } from "./events.ts";
 import {
   LEDGER_ENTRY_KINDS,
@@ -88,7 +89,6 @@ function obligationValueFailure(
   const invalid =
     !isPositiveLedgerAmount(obligation.principal) ||
     !isNonNegativeLedgerInt(obligation.outstanding) ||
-    obligation.outstanding > obligation.principal ||
     !isLedgerInt(obligation.openedAt) ||
     obligation.openedAt > ledger.instant;
   if (invalid) return invalidLedger("obligations", { obligation: obligation.id });
@@ -191,6 +191,7 @@ function transferShape(entry: LedgerEntry): boolean {
 }
 
 function entryWithoutObligationFailure(entry: LedgerEntry): LedgerError | null {
+  if (entry.allocation) return invalidLedger("entries", { index: entry.id });
   let matches = true;
   if (entry.kind === "OPENING") matches = openingShape(entry);
   else if (entry.kind === "PRODUCTION") matches = productionShape(entry);
@@ -199,28 +200,37 @@ function entryWithoutObligationFailure(entry: LedgerEntry): LedgerError | null {
   return matches ? null : invalidLedger("entries", { index: entry.id });
 }
 
+function loanMatches(entry: LedgerEntry, obligation: LedgerObligation) {
+  return (
+    accountOf(entry.from) === obligation.creditor &&
+    accountOf(entry.to) === obligation.debtor &&
+    entry.amount === obligation.principal &&
+    entry.instant === obligation.openedAt
+  );
+}
+
 function obligationEntryFailure(
   entry: LedgerEntry,
   obligation: LedgerObligation,
 ): LedgerError | null {
   if (entry.resource !== obligation.resource) return invalidLedger("entries", { index: entry.id });
-  if (entry.kind === "LOAN") {
-    const matches =
-      accountOf(entry.from) === obligation.creditor &&
-      accountOf(entry.to) === obligation.debtor &&
-      entry.amount === obligation.principal &&
-      entry.instant === obligation.openedAt;
-    return matches ? null : invalidLedger("entries", { index: entry.id });
-  }
+  if (entry.kind === "LOAN")
+    return loanMatches(entry, obligation) ? null : invalidLedger("entries", { index: entry.id });
+  const release = entry.kind === "FORGIVENESS";
   const matches =
-    accountOf(entry.from) === obligation.debtor &&
-    accountOf(entry.to) === obligation.creditor &&
+    accountOf(entry.from) === (release ? obligation.creditor : obligation.debtor) &&
+    accountOf(entry.to) === (release ? obligation.debtor : obligation.creditor) &&
     entry.instant >= obligation.openedAt;
   return matches ? null : invalidLedger("entries", { index: entry.id });
 }
 
 function entryKindFailure(ledger: VillageLedger, entry: LedgerEntry): LedgerError | null {
-  if (entry.kind !== "LOAN" && entry.kind !== "PAYMENT") {
+  if (
+    entry.kind !== "LOAN" &&
+    entry.kind !== "PAYMENT" &&
+    entry.kind !== "CHARGE" &&
+    entry.kind !== "FORGIVENESS"
+  ) {
     return entryWithoutObligationFailure(entry);
   }
   if (entry.obligation === null) return invalidLedger("entries", { index: entry.id });
@@ -269,6 +279,7 @@ function applyEntryToRunning(running: Map<string, number>, entry: LedgerEntry): 
 function entriesBalanceFailure(ledger: VillageLedger): LedgerError | null {
   const running = new Map<string, number>();
   for (const entry of ledger.entries) {
+    if (entry.kind === "CHARGE" || entry.kind === "FORGIVENESS") continue;
     const failure = applyEntryToRunning(running, entry);
     if (failure !== null) return failure;
   }
@@ -283,13 +294,29 @@ function entriesBalanceFailure(ledger: VillageLedger): LedgerError | null {
   return null;
 }
 
+// The nominal journal starts with one disbursement. A closed debt cannot be reopened.
+function replayDebt(linked: readonly LedgerEntry[]): number | null {
+  const [loan, ...rest] = linked;
+  if (loan?.kind !== "LOAN") return null;
+  let balance = loan.amount;
+  let at = loan.instant;
+  for (const entry of rest) {
+    if (balance === 0 || entry.instant < at || entry.kind === "LOAN") return null;
+    balance += entry.kind === "CHARGE" ? entry.amount : -entry.amount;
+    if (!isNonNegativeLedgerInt(balance)) return null;
+    at = entry.instant;
+  }
+  return balance;
+}
+
 function obligationClosureFailure(ledger: VillageLedger): LedgerError | null {
+  const pledged = new Set<number>();
   for (const obligation of ledger.obligations) {
     const linked = ledger.entries.filter((entry) => entry.obligation === obligation.id);
-    const loans = linked.filter((entry) => entry.kind === "LOAN");
-    const payments = linked.filter((entry) => entry.kind === "PAYMENT");
-    const paid = payments.reduce((sum, entry) => sum + entry.amount, 0);
-    if (loans.length !== 1 || paid !== obligation.principal - obligation.outstanding) {
+    if (
+      replayDebt(linked) !== obligation.outstanding ||
+      !validCreditJournal(ledger, obligation, linked, pledged)
+    ) {
       return invalidLedger("obligations", { obligation: obligation.id });
     }
   }

@@ -975,3 +975,16 @@ _(a preencher pela tarefa)_
 
 - Conferir se o leitor identifica o custo de esperar, o risco para um bem
   e o ganho do dependente sem consultar o diagnóstico de outra pessoa.
+
+## ECO-06 — Ligar promessas financeiras a crédito e inadimplência
+
+### Automatizar na integração
+
+- **B** given a rescheduled installment and an active pledge when the debtor dies then the estate retains the latest rights, the original obligation and the dated arrears — ECO-07 e ECO-08
+- **B** given an outstanding debt and a new household representative when a revision arrives then only the authorized signatory may grant it — POD-01
+- **C** given a taxable fee partially forgiven when collecting public revenue then only the declared tax base enters the treasury once — POD-03
+
+### Verificar à mão
+
+- Conferir a diferença entre atraso, notícia de pagamento e baixa efetiva
+  na perspectiva de um vizinho sem acesso ao livro do credor.

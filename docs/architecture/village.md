@@ -383,6 +383,15 @@ transferência e a folha registra o valor que continua devido ao lar.
 Consulte o [contrato de trabalho](<../engineering/village-payroll.md>) e
 o [ADR 0062](<adr/0062-village-payroll.md>).
 
+**Crédito e mora (ECO-06).** Um empréstimo exige objeto financeiro,
+aceite dos dois representantes e desembolso. Cada encargo, pagamento
+ou perdão modifica o direito do credor e a dívida na mesma operação.
+A prorrogação bilateral de uma parcela conserva o identificador
+do contrato, a garantia e os atrasos já apurados. Uma notícia de
+quitação pode influenciar o limite seguinte sem movimentar o livro.
+Consulte o [contrato de crédito](<../engineering/village-credit.md>)
+e o [ADR 0082](<adr/0082-village-credit.md>).
+
 ### 3.3 Instituição
 
 **Definição.** Instituição é um arranjo persistente de direitos, deveres, cargos e procedimentos
