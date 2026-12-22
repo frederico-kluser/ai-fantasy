@@ -293,6 +293,13 @@ identificador não é reutilizado e o morador não é apagado. Retirar um morado
 contagem de população é proibido (§7.4). O estado de residência e o trânsito são explícitos
 (§7.3).
 
+Na VID-06, a primeira passagem ou o choque encerra a exposição e o
+trabalho. O espólio registra o saldo, as obrigações, os direitos de moradia,
+os salários vencidos e as pessoas que ainda precisam de cuidado. O arquivista
+recebe o fato. O morador só conhece a notícia quando há um recibo pessoal.
+Consulte [óbito e notícia](<../engineering/village-mortality.md>) e o
+[ADR 0061](<adr/0061-village-mortality.md>).
+
 **Direitos de moradia (LAR-05).** Casa e lugar guardam título exclusivo, uso, posse e ocupação
 como direitos distintos, cada um com titular, escopo, vigência, autorização de transferência e
 causa de encerramento. Transferir o título preserva os direitos ainda válidos; uma ocupação nunca
