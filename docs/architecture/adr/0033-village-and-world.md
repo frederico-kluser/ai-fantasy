@@ -51,6 +51,9 @@
   datas aproximadas estão em
   [estágios de vida](<../../engineering/village-life-stages.md>) e no
   [ADR 0044](<0044-village-life-stages-and-functional-capacity.md>) (VID-01, 2026-12-19).
+  A ascendência, os papéis de criação e as sensibilidades iniciais estão em
+  [família na vila](<../../engineering/village-family.md>) e no
+  [ADR 0050](<0050-village-family.md>) (VID-04, 2026-12-22).
   As visitas, a presença, a mudança de local com indisponibilidade e os encontros com
   atenção própria estão em [visitas da vila](<../../engineering/village-visits.md>) e no
   [ADR 0042](<0042-village-visits-and-local-encounters.md>) (LAR-02, 2026-12-19).
@@ -72,9 +75,12 @@
   A ligação entre necessidades, estoque e interrupções está em
   [necessidades da vila](<../../engineering/village-needs.md>) e no
   [ADR 0053](<0053-village-needs.md>) (VID-02, 2026-12-22).
+  As curvas individuais de recuperação e as pistas públicas de tensão estão
+  em [emoções na vila](<../../engineering/village-emotions.md>) e no
+  [ADR 0057](<0057-village-emotions.md>) (PSI-03, 2026-12-22).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046, 0048, 0049, 0051, 0052 e 0053
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046, 0048, 0049, 0051, 0052, 0053 e 0057
 
 ## Contexto
 

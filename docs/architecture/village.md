@@ -56,10 +56,16 @@
 > As regras de consumo, sono e interrupção por urgência estão em
 > [necessidades da vila](<../engineering/village-needs.md>) e no
 > [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
+> A recuperação entre atividades e a expressão observável de tensão estão
+> em [emoções na vila](<../engineering/village-emotions.md>) e no
+> [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
 > [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>) (VID-01).
+> A filiação conhecida, os vínculos de criação e a variação individual
+> estão em [família na vila](<../engineering/village-family.md>) e no
+> [ADR 0050](<adr/0050-village-family.md>) (VID-04).
 > A agenda individual, o índice de presença, a mudança de local com tempo de
 > indisponibilidade e os encontros com atenção separada estão em
 > [visitas da vila](<../engineering/village-visits.md>) e no
@@ -245,6 +251,16 @@ separados de parâmetros clínicos, diagnóstico e simulação de órgãos. Os d
 [estágios de vida](<../engineering/village-life-stages.md>) e no
 [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>).
 
+**Ascendência e criação (VID-04).** Cada morador pode ter genitores conhecidos,
+responsáveis legais, adotantes, cuidadores e pessoas com quem vive. Cada papel
+social começa e termina por fato próprio. Mudar de responsável preserva a
+ascendência e os vínculos anteriores. O motor confere idades e ciclos e combina
+duas sensibilidades iniciais com sorteios individuais reproduzíveis. Crenças,
+competências, moralidade e resultados sociais ficam fora dessa conta. A consulta
+ao grafo respeita o tempo observado e o acesso de um NPC à informação continua
+dependendo de evidência própria. Consulte [família na vila](<../engineering/village-family.md>)
+e o [ADR 0050](<adr/0050-village-family.md>).
+
 **Decisão e limite epistêmico.** O morador decide com o que sabe: sua cópia dos fatos, seus
 sinais percebidos, seus laços e suas necessidades. Ele não lê o estado público inteiro, não lê a
 memória de outro morador, não conhece o futuro e não recebe do narrador uma intenção ou emoção
@@ -359,6 +375,10 @@ e no [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
 A opção de avançar uma atividade até o primeiro alarme ou limiar e baixar
 um recurso no consumo está em [necessidades da vila](<../engineering/village-needs.md>)
 e no [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
+O tempo de atividade realmente percorrido determina a recuperação das
+[emoções e do estresse](<../engineering/village-emotions.md>). Uma nova
+percepção pode mudar a curva pessoal. A pista de tensão que outra pessoa
+consegue perceber omite a causa privada.
 Os instantâneos versionados, o log por páginas com assinatura canônica, o manifesto confirmado
 e a reaplicação apenas do trecho posterior estão em
 [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -1032,6 +1052,9 @@ regra.
 - [Necessidades da vila](<../engineering/village-needs.md>) e
   [ADR 0053](<adr/0053-village-needs.md>) (VID-02), com o
   [caso reproduzível](<../../eval/village/needs/README.md>).
+- [Emoções e estresse](<../engineering/village-emotions.md>) e
+  [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03), com o
+  [ensaio de recuperação](<../evaluation/2026-12-22-psi-03-village-emotions.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e
@@ -1053,6 +1076,9 @@ regra.
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).
 - [Estágios de vida](<../engineering/village-life-stages.md>) e
   [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>) (VID-01).
+- [Filiação e família de criação](<../engineering/village-family.md>) e
+  [ADR 0050](<adr/0050-village-family.md>) (VID-04), com a
+  [verificação de parentesco](<../evaluation/2026-12-22-vid-04-village-family.md>).
 - [Armazenamento local em blocos](<../engineering/village-storage.md>) e
   [ADR 0045](<adr/0045-village-chunked-storage.md>) (ARQ-03), com a
   [verificação do armazenamento](<../evaluation/2026-12-19-arq-03-village-storage.md>).

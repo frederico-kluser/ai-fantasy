@@ -69,6 +69,11 @@ desaparecem a versão e os detalhes. Em zero a projeção omite o episódio.
 O índice se reconstrói com a mesma revisão do arquivo e o mesmo documento de
 impressões. Uma consulta posterior não apaga nem altera o corte anterior.
 
+No instante em que o morador recebe a notícia,
+[PSI-03](<village-emotions.md>) consulta essa projeção para atribuir uma
+reação a uma situação ou a um informante reconhecido. A expressão externa
+omite a lembrança e a identidade do informante.
+
 ## Falhas e limites
 
 A revisão deve passar por `parseVillageArchive`. Uma falha vira

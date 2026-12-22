@@ -134,6 +134,10 @@ de obrigações usam LAR-06 e LAR-04. A assistência prestada precisa de um
 contrato posterior para autorizar consumo assistido. Nenhum valor representa
 uma medida clínica.
 
+A [recuperação emocional](<village-emotions.md>) usa o mesmo relógio.
+O trecho interrompido termina na hora efetiva de parada. A leitura das
+emoções não reinicia déficits nem altera os restos.
+
 O [caso reproduzível](<../../eval/village/needs/README.md>) e o
 [relatório](<../evaluation/2026-12-22-vid-02-village-needs.md>) registram
 os controles, os custos e os hashes.
