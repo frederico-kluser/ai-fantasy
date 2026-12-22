@@ -5,8 +5,7 @@ import { SECONDS_PER_DAY, type Instant } from "./calendar.ts";
 import { economyAt, type EconomyContext, type VillageEconomy } from "./economy.ts";
 import { occupiedFacts } from "./economy-opening.ts";
 import { placeExists } from "./foundation-shared.ts";
-import type { VillageLedger } from "./ledger-types.ts";
-import { productionSchema, type Plan } from "./production-schema.ts";
+import { productionSchema, type Plan, type WorkshopPlan } from "./production-schema.ts";
 import type { ProductionError, ProductionSchedule, Shift, Workshop } from "./production-types.ts";
 import { allocateVillageDay } from "./routine-day.ts";
 import type { RoutinePending } from "./routine-schema.ts";
@@ -25,7 +24,7 @@ interface Prepared extends Schedule {
   readonly shifts: Shift[];
 }
 
-function validLots(plan: Plan) {
+function validLots(plan: WorkshopPlan) {
   const occupied = new Set(plan.inventory.lots.map((row) => row.id));
   for (const event of plan.inventory.events) {
     if (event.kind === "SPLIT") occupied.add(event.child);
@@ -40,7 +39,7 @@ function validLots(plan: Plan) {
   return true;
 }
 
-function validMaterials(ctx: EconomyContext, plan: Plan) {
+function validMaterials(ctx: EconomyContext, plan: WorkshopPlan) {
   const { grain, flour, bran, food } = plan.resources;
   const ids = new Set([grain, flour, bran, food]);
   const kg = plan.inventory.catalog.filter((row) => row.unit === "KILOGRAM");
@@ -111,17 +110,19 @@ function bind(plan: Plan, schedule: Schedule): Shift[] | null {
   return shifts.sort((a, b) => a.from - b.from || a.order.work - b.order.work);
 }
 
-function nextId(ledger: VillageLedger, plan: Plan) {
-  const initial = ledger.receipts.reduce((n, row) => Math.max(n, row.operationId), 0);
+function afterOffers(plan: Plan) {
   const offers = plan.routines.flatMap((row) => row.offers);
-  return offers.reduce((n, row) => Math.max(n, row.payment?.operationId ?? 0), initial) + 1;
+  return offers.reduce((n, row) => Math.max(n, row.payment?.operationId ?? 0), 0) + 1;
 }
 
-function open(plan: Plan, view: VillageEconomy): Workshop {
+function open(plan: WorkshopPlan, view: VillageEconomy, minimum: number): Workshop {
   return {
     plan,
     ledger: view.ledger,
-    nextOperation: nextId(view.ledger, plan),
+    nextOperation: view.ledger.receipts.reduce(
+      (n, row) => Math.max(n, row.operationId + 1),
+      minimum,
+    ),
     sourceRemaining: plan.source.quantity,
     lots: new Map(view.lots.map((row) => [row.id, row])),
     tools: new Map(view.tools.map((row) => [row.id, row])),
@@ -131,6 +132,23 @@ function open(plan: Plan, view: VillageEconomy): Workshop {
     refused: [],
     draws: [],
   };
+}
+
+/** Open a checked material journal at the start of an independent replay. */
+export function openWorkshop(
+  ctx: EconomyContext,
+  plan: WorkshopPlan,
+  start: Instant,
+  minimum = 1,
+): Result<Workshop, ProductionError> {
+  const opening = economyAt(ctx, plan.inventory, start);
+  if (
+    !opening.ok ||
+    opening.value.events.length !== plan.inventory.events.length ||
+    !validMaterials(ctx, plan)
+  )
+    return err({ code: "INVALID_INVENTORY" });
+  return ok(open(plan, opening.value, minimum));
 }
 
 /** Reject any delayed inventory mutation before allocating a single work interval. */
@@ -143,16 +161,11 @@ export function prepareWorkshop(
   const plan = parsed.data;
   const day = itemAt(plan.routines, 0).day;
   const start = (day * SECONDS_PER_DAY) as Instant;
-  const opening = economyAt(ctx, plan.inventory, start);
-  if (
-    !opening.ok ||
-    opening.value.events.length !== plan.inventory.events.length ||
-    !validMaterials(ctx, plan)
-  )
-    return err({ code: "INVALID_INVENTORY" });
-  const schedule = agenda({ ...ctx, ledger: opening.value.ledger }, plan, day);
+  const state = openWorkshop(ctx, plan, start, afterOffers(plan));
+  if (!state.ok) return state;
+  const schedule = agenda({ ...ctx, ledger: state.value.ledger }, plan, day);
   if (!schedule) return err({ code: "INVALID_SHIFT" });
   const shifts = bind(plan, schedule);
   if (!shifts) return err({ code: "INVALID_SHIFT" });
-  return ok({ ...schedule, shifts, state: open(plan, opening.value) });
+  return ok({ ...schedule, shifts, state: state.value });
 }

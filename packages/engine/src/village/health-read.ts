@@ -9,7 +9,12 @@ import { readHealth, type HealthRegistry } from "./health-schema.ts";
 import type { HabitHistory, HealthResult, HealthSignal, VillageHealth } from "./health-types.ts";
 import type { ResidentId } from "./ids.ts";
 import { lifePositionOf } from "./life-state.ts";
-import type { NeedsConsumption, VillageNeedsState } from "./needs-types.ts";
+import type {
+  ActiveNeedsInterval,
+  NeedsConsumption,
+  NeedsRestriction,
+  VillageNeedsState,
+} from "./needs-types.ts";
 
 function countUse(
   counts: { portions: number; drinks: number; washes: number },
@@ -106,4 +111,41 @@ export function healthSignalFor(
   if (observer === state.resident || !attending(state, observer as ResidentId)) return ok(null);
   if (health.value.active.length === 0) return ok(null);
   return ok({ resident: state.resident, at: state.life.instant, signal: "REDUCED_ACTIVITY" });
+}
+
+function episodeStop(
+  health: VillageHealth,
+  book: HealthRegistry,
+  action: ActiveNeedsInterval,
+): NeedsRestriction | null {
+  const future = book.episodes.find(
+    (row) => row.resident === health.resident && row.from > health.at,
+  );
+  const affected = action.activity === "WORK" || action.activity === "LEISURE";
+  if (!affected || future === undefined || future.from >= action.until) return null;
+  return { at: future.from, reason: "HEALTH" };
+}
+
+function careStop(health: VillageHealth, active: ActiveNeedsInterval): NeedsRestriction | null {
+  let until = active.until;
+  for (const row of health.appointments) {
+    if (row.refusal === null && health.at < row.from && row.from < until) until = row.from;
+  }
+  return until < active.until ? { at: until, reason: "CARE" } : null;
+}
+
+// Only commitments known at admission bound the stay seen by later requests.
+// A private episode may stop work sooner, but cannot free time in advance.
+export function scheduledInterval(
+  health: VillageHealth,
+  book: HealthRegistry,
+  active: ActiveNeedsInterval,
+): ActiveNeedsInterval {
+  if (active.stay === null) return active;
+  const episode = episodeStop(health, book, active);
+  const care = careStop(health, active);
+  if (care === null) return episode === null ? active : { ...active, restriction: episode };
+  const stay = care.at < active.stay.until ? { ...active.stay, until: care.at } : active.stay;
+  const restriction = episode !== null && episode.at <= care.at ? episode : care;
+  return { ...active, stay, restriction };
 }

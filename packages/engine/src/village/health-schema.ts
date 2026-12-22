@@ -50,7 +50,7 @@ const care = z
       row.received === null || (row.from <= row.received.from && row.received.until <= row.until),
   );
 
-const registry = z.strictObject({
+export const healthRegistry = z.strictObject({
   formatVersion: z.literal(1),
   episodes: z.array(episode),
   care: z.array(care),
@@ -59,8 +59,8 @@ const registry = z.strictObject({
 /** Stable ids on a validated functional record. */
 export type HealthEpisode = z.output<typeof episode>;
 export type CareBooking = z.output<typeof care>;
-export type HealthRegistry = z.output<typeof registry>;
-export type VillageHealthRequest = z.input<typeof registry>;
+export type HealthRegistry = z.output<typeof healthRegistry>;
+export type VillageHealthRequest = z.input<typeof healthRegistry>;
 
 function factsUsed(state: VillageNeedsState): Set<VillageFactId> {
   const { residents, households, places } = state.foundation.identities;
@@ -85,7 +85,7 @@ function freshFacts(state: VillageNeedsState, book: HealthRegistry): boolean {
 
 /** Validate every reference before sorting a private copy of the journal. */
 export function readHealth(state: VillageNeedsState, raw: unknown): HealthResult<HealthRegistry> {
-  const parsed = registry.safeParse(raw);
+  const parsed = healthRegistry.safeParse(raw);
   if (!parsed.success) return err({ code: "INVALID_HEALTH" });
   const book = parsed.data;
   const known = (person: ResidentId) => residentExists(state.foundation, person);
