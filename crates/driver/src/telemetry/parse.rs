@@ -44,11 +44,18 @@ pub fn group(text: &str) -> Option<String> {
 }
 
 pub fn device(text: &str) -> Option<(u64, u64)> {
-    let mut fields = unique(text.lines())?.split(',').map(str::trim);
-    let index = fields.next()?;
+    let (index, values) = unique(text.lines())?.split_once(',')?;
+    if index.trim() != "0" {
+        return None;
+    }
+    capacity(values)
+}
+
+fn capacity(values: &str) -> Option<(u64, u64)> {
+    let mut fields = values.split(',').map(str::trim);
     let total = fields.next()?.parse::<u64>().ok()?;
     let free = fields.next()?.parse::<u64>().ok()?;
-    if index != "0" || total == 0 || free > total || fields.next().is_some() {
+    if total == 0 || free > total || fields.next().is_some() {
         return None;
     }
     // The CLI reports whole MiB. Keep one unit of uncertainty on either side.

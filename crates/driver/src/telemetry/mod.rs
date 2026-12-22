@@ -1,4 +1,4 @@
-//! Read-only Linux telemetry for the single-adapter qualification machine.
+//! Read-only Linux telemetry for the qualification machine.
 //!
 //! The supervisor thread never waits indefinitely on a driver or filesystem.
 //! It owns no CUDA context. A lost reading must be passed as `None` to the monitor.
@@ -14,7 +14,7 @@ use crate::capacity::{Available, Footprint, MIB, Pressure, Sample};
 use std::process::{self, Child};
 use std::time::Duration;
 
-pub use reader::Sampler;
+pub use reader::{Sampler, select};
 
 /// Source of an unusable observation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,6 +31,8 @@ pub enum Sensor {
     Disk,
     /// No timely sample. The reader must not be reused.
     Deadline,
+    /// Worker did not answer or its private channel failed.
+    Worker,
 }
 
 /// A read-only reference to a worker in its own transient scope.
@@ -63,6 +65,12 @@ impl Worker {
         scope_name(self.owner, self.attempt)
     }
 
+    /// Check this child's own scope and its supervisor before accepting work.
+    #[must_use]
+    pub fn isolated(attempt: u64) -> bool {
+        group::isolated(&|p| std::fs::read_to_string(p).ok(), process::id(), attempt).is_some()
+    }
+
     /// Maximum RSS charge reserved for the diagnostic child.
     pub const LIMIT: u64 = 128 * MIB;
 }
@@ -79,14 +87,14 @@ fn assemble(
     at_us: u64,
     read: &dyn Fn(&str) -> Option<String>,
     worker: Option<Worker>,
-    gpu: &str,
+    gpu: Option<(u64, u64)>,
     disk: &str,
 ) -> Result<Sample, Sensor> {
     let memory = read("/proc/meminfo").ok_or(Sensor::Memory)?;
     let ram = parse::kib(&memory, "MemAvailable:").ok_or(Sensor::Memory)?;
     let pressure = read("/proc/pressure/memory").ok_or(Sensor::Pressure)?;
     let system_us = parse::stall(&pressure).ok_or(Sensor::Pressure)?;
-    let (device, charged) = parse::device(gpu).ok_or(Sensor::Device)?;
+    let (device, charged) = gpu.ok_or(Sensor::Device)?;
     let disk = parse::disk(disk).ok_or(Sensor::Disk)?;
     let usage = group::read_usage(read, worker)?;
     Ok(Sample {

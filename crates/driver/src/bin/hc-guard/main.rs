@@ -1,23 +1,33 @@
 //! Guard qualification. Accepts no arbitrary command, process or cgroup.
 
 mod exercise;
+mod inspect;
 mod linux;
 #[cfg(test)]
 mod tests;
 
 use exercise::Lab;
-use std::io::Read;
+
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if args == ["--idle-child"] {
-        return idle_child();
+        return inspect::child();
+    }
+    if args == ["inspect"] || args == ["inspect", "--stdin"] {
+        return inspect::run(args.len() == 2);
     }
     if args != ["observe"] && args != ["exercise"] {
-        eprintln!("Erro: comando inválido — Solução: use hc-guard observe ou hc-guard exercise");
+        eprintln!(
+            "Erro: comando inválido — Solução: use hc-guard observe, exercise ou inspect [--stdin]"
+        );
         return ExitCode::from(2);
     }
+    diagnose(args == ["observe"])
+}
+
+fn diagnose(observe: bool) -> ExitCode {
     let mut lab = Lab::new();
     let mut host = match linux::Linux::new() {
         Ok(h) => h,
@@ -26,7 +36,7 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let outcome = if args == ["observe"] {
+    let outcome = if observe {
         lab.idle(&mut host)
     } else {
         lab.exercise(&mut host)
@@ -43,12 +53,4 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS
-}
-
-fn idle_child() -> ExitCode {
-    // EOF is a clean stop, including when the supervisor exits unexpectedly.
-    match std::io::stdin().read(&mut [0_u8; 1]) {
-        Ok(0) => ExitCode::SUCCESS,
-        _ => ExitCode::FAILURE,
-    }
 }

@@ -12,9 +12,9 @@ A regressão de cada fronteira deve ser visível antes de instalar a verificaç�
 
 ## O que já compila
 
-Para validar a admissão, a leitura de pressão e a parada de um filho ocioso, consulte a [supervisão de carga](<native-supervision.md>).
+Para validar a admissão, a leitura de pressão e a parada de um filho ocioso, consulte a [supervisão de carga](<native-supervision.md>). A [inspeção do dispositivo](<native-device.md>) usa o mesmo supervisor para conferir a arquitetura, os limites e a VRAM pelo driver NVIDIA.
 
-O [workspace principal](<../../Cargo.toml>) entrega a biblioteca `hermeneutic-core` para Linux x86-64. Sua primeira consulta, `build_info()`, informa a versão compilada, a interface de driver exigida e a arquitetura 8.9. Funciona mesmo sem placa. Ainda faltam a abertura do dispositivo, a geração de PTX carregável e as chamadas de simulação. Um arquivo `rlib` para NVPTX demonstra compilação cruzada. Executar um kernel terá outra prova.
+O [workspace principal](<../../Cargo.toml>) entrega a biblioteca `hermeneutic-core` para Linux x86-64. Sua primeira consulta, `build_info()`, informa a versão compilada, a interface de driver exigida e a arquitetura 8.9. Funciona mesmo sem placa. Ainda faltam a criação do contexto, a geração de PTX carregável e as chamadas de simulação. Um arquivo `rlib` para NVPTX demonstra compilação cruzada. Executar um kernel terá outra prova.
 
 O [pacote de dispositivo](<../../kernels/Cargo.toml>) é um workspace independente. O host o exclui da resolução padrão. Ambos compartilham [tipos de largura fixa](<../../crates/schema/src/lib.rs>) sem `std`. O perfil do dispositivo recusa a compilação para a CPU. Falhas de compilação, verificação ou limites de recursos bloqueiam a sequência.
 

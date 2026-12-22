@@ -40,7 +40,7 @@ fn given_a_complete_snapshot_when_converted_then_every_charge_is_in_bytes() {
         40,
         &input,
         Some(worker()),
-        "0, 8188, 6100\n",
+        parse::device("0, 8188, 6100\n"),
         " Avail\n17179869184",
     )
     .unwrap();
@@ -62,7 +62,14 @@ fn given_a_complete_snapshot_when_converted_then_every_charge_is_in_bytes() {
 
 #[test]
 fn given_a_parent_only_when_sampling_then_own_rss_and_pressure_are_not_omitted() {
-    let s = assemble(7, &input, None, "0, 8188, 6100", "Avail\n123").unwrap();
+    let s = assemble(
+        7,
+        &input,
+        None,
+        parse::device("0, 8188, 6100"),
+        "Avail\n123",
+    )
+    .unwrap();
 
     assert_eq!(s.used.rss, 4 * MIB);
     assert_eq!(s.pressure.group_us, 100);
@@ -73,7 +80,13 @@ fn given_a_missing_file_when_collecting_then_the_whole_reading_is_rejected() {
     let missing = |p: &str| if p == "/proc/meminfo" { None } else { input(p) };
 
     assert_eq!(
-        assemble(1, &missing, None, "0,8188,6100", "Avail\n123"),
+        assemble(
+            1,
+            &missing,
+            None,
+            parse::device("0,8188,6100"),
+            "Avail\n123"
+        ),
         Err(Sensor::Memory)
     );
 }
@@ -86,7 +99,13 @@ fn given_the_wrong_scope_when_collecting_then_the_worker_is_rejected() {
     };
 
     assert_eq!(
-        assemble(1, &input, Some(wrong), "0,8188,6100", "Avail\n123"),
+        assemble(
+            1,
+            &input,
+            Some(wrong),
+            parse::device("0,8188,6100"),
+            "Avail\n123"
+        ),
         Err(Sensor::Scope)
     );
 }
@@ -102,7 +121,13 @@ fn given_a_shared_scope_when_collecting_then_the_worker_is_rejected() {
     };
 
     assert_eq!(
-        assemble(1, &extra, Some(worker()), "0,8188,6100", "Avail\n123"),
+        assemble(
+            1,
+            &extra,
+            Some(worker()),
+            parse::device("0,8188,6100"),
+            "Avail\n123"
+        ),
         Err(Sensor::Scope)
     );
 }
@@ -118,7 +143,13 @@ fn given_an_unlimited_child_when_collecting_then_context_creation_is_forbidden()
     };
 
     assert_eq!(
-        assemble(1, &bad, Some(worker()), "0,8188,6100", "Avail\n123"),
+        assemble(
+            1,
+            &bad,
+            Some(worker()),
+            parse::device("0,8188,6100"),
+            "Avail\n123"
+        ),
         Err(Sensor::Scope)
     );
 }
@@ -134,7 +165,7 @@ fn given_a_past_oom_when_collecting_then_the_counter_is_preserved() {
     };
 
     assert!(
-        assemble(1, &oom, None, "0,8188,6100", "Avail\n123")
+        assemble(1, &oom, None, parse::device("0,8188,6100"), "Avail\n123")
             .unwrap()
             .pressure
             .oom
@@ -167,7 +198,7 @@ fn given_a_kib_overflow_when_converting_then_the_sensor_is_rejected() {
 #[test]
 fn given_an_unsupported_gpu_metric_when_reading_then_the_sensor_is_rejected() {
     assert_eq!(
-        assemble(0, &input, None, "0,8188,N/A", "Avail\n1"),
+        assemble(0, &input, None, parse::device("0,8188,N/A"), "Avail\n1"),
         Err(Sensor::Device)
     );
 }
@@ -190,7 +221,7 @@ fn given_two_adapter_rows_when_reading_then_the_measurement_is_ambiguous() {
 #[test]
 fn given_a_missing_volume_when_checking_then_telemetry_is_unavailable() {
     assert_eq!(
-        assemble(0, &input, None, "0,8188,6100", "Avail\n-"),
+        assemble(0, &input, None, parse::device("0,8188,6100"), "Avail\n-"),
         Err(Sensor::Disk)
     );
 }
@@ -208,4 +239,15 @@ fn given_a_legacy_cgroup_when_reading_then_the_required_v2_fields_are_missing() 
 #[test]
 fn given_an_unsafe_clock_conversion_when_converting_then_overflow_is_rejected() {
     assert_eq!(micros(std::time::Duration::MAX), None);
+}
+
+#[test]
+fn given_the_parent_and_the_expected_scope_when_the_child_checks_then_only_this_attempt_is_valid() {
+    let read = |p: &str| match p {
+        "/proc/self/status" => Some("PPid:\t9\n".into()),
+        "/proc/9/cgroup" => Some("0::/user.slice/test.scope\n".into()),
+        _ => input(p),
+    };
+    assert_eq!(group::isolated(&read, 123, 1), Some(()));
+    assert_eq!(group::isolated(&read, 123, 2), None);
 }

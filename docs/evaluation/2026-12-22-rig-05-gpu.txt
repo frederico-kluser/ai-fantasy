@@ -1,0 +1,500 @@
+id=RIG-05
+revision=a20e3aad864657e4ae8096f155a86a52b4e1f9c2
+module=8135c77ba1359708b178d8e3c722bc2a1244864f7f9cdee3c840629110d19b22
+T1.1=pass device::bindings::tests::given_a_null_current_and_an_inactive_primary_when_queried_then_no_context_is_active ... ok
+T1.2=pass device::tests::given_a_canonical_local_selector_when_parsed_then_it_matches_the_raw_driver_bytes ... ok
+T1.3=pass device::tests::given_a_card_connector_when_discovering_intel_then_it_is_not_counted_twice ... ok
+T1.4=pass device::tests::given_a_private_identifier_when_debugged_then_the_bytes_and_text_are_redacted ... ok
+T1.5=pass device::tests::given_a_selected_card_when_sent_over_a_private_pipe_then_no_text_identifier_is_used ... ok
+T1.6=pass device::tests::given_an_integrated_card_and_the_reference_when_selecting_then_only_cuda_is_considered ... ok
+T1.7=pass device::tests::profile::given_a_profile_when_roundtripping_then_the_frame_is_bounded_and_verified ... ok
+T1.8=pass device::tests::profile::given_less_driver_memory_when_accounting_then_charges_come_out_of_the_smaller_total ... ok
+T1.9=pass device::tests::profile::given_no_integrated_device_when_verifying_then_only_nvidia_is_reported ... ok
+T1.10=pass device::tests::profile::given_the_exact_probe_and_system_floor_when_inspecting_then_the_capacity_test_passes ... ok
+T1.11=pass device::tests::profile::given_two_nvidia_cards_and_an_igpu_when_inspected_then_the_profile_is_anonymous_and_complete ... ok
+T1.12=pass telemetry::tests::given_the_parent_and_the_expected_scope_when_the_child_checks_then_only_this_attempt_is_valid ... ok
+T1.13=pass tests::inspect::given_an_admitted_device_when_the_reply_is_delayed_then_monitoring_continues_through_release ... ok
+T1.14=pass tests::inspect::given_an_explicit_private_line_when_reading_then_the_whole_key_is_required ... ok
+T1.15=pass corrected-a auto model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T1.16=pass corrected-b auto model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.1=pass device::bindings::nvml::tests::given_an_absent_selected_device_when_sampling_then_another_row_does_not_authorize ... ok
+T2.2=pass device::bindings::nvml::tests::given_duplicate_measurements_when_sampling_then_the_ambiguous_reply_is_refused ... ok
+T2.3=pass device::bindings::nvml::tests::given_reordered_vram_readings_when_measuring_then_only_the_chosen_capacity_is_accounted ... ok
+T2.4=pass device::tests::given_a_duplicate_with_a_different_model_when_selecting_then_the_snapshot_is_invalid ... ok
+T2.5=pass device::tests::given_a_hidden_selected_card_when_another_is_present_then_no_substitution_is_allowed ... ok
+T2.6=pass device::tests::given_changed_ordinals_when_the_identity_matches_then_the_new_handle_is_selected ... ok
+T2.7=pass device::tests::given_duplicate_device_ids_when_a_selector_is_present_then_the_ambiguity_is_rejected ... ok
+T2.8=pass device::tests::given_reordered_cli_output_when_selecting_then_the_correct_local_id_is_retained ... ok
+T2.9=pass device::tests::given_two_matching_cards_when_reversed_then_the_explicit_identity_is_stable ... ok
+T2.10=pass device::tests::profile::given_a_missing_selected_card_when_the_snapshot_changes_then_reselection_is_forbidden ... ok
+T2.11=pass device::tests::profile::given_a_new_enumeration_order_when_repeating_the_query_then_the_report_is_identical ... ok
+T2.12=pass corrected-a explicit model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.13=pass corrected-b explicit model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.14=pass fresh-final cold-1 model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.15=pass fresh-final cold-2 model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.16=pass fresh-final cold-3 model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.17=pass fresh-final cold-4 model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.18=pass fresh-final cold-5 model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.19=pass fresh-final cold-6 model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.20=pass fresh-final cold-7 model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.21=pass fresh-final cold-8 model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.22=pass fresh-final cold-9 model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T2.23=pass fresh-final cold-10 model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888 samples 6
+T3.1=pass device::bindings::nvml::tests::given_a_byte_reading_when_charging_then_reserved_bytes_are_counted_exactly ... ok
+T3.2=pass device::bindings::nvml::tests::given_a_malicious_device_count_when_measuring_then_no_iteration_is_attempted ... ok
+T3.3=pass device::bindings::nvml::tests::given_a_truncated_measurement_when_sampling_then_the_reader_fails_closed ... ok
+T3.4=pass device::bindings::nvml::tests::given_an_incompatible_memory_reply_when_reading_then_the_sampler_fails_closed ... ok
+T3.5=pass device::bindings::nvml::tests::given_an_overstated_vram_reading_when_sampling_then_the_reply_is_invalid ... ok
+T3.6=pass device::bindings::nvml::tests::given_impossible_reservations_when_measuring_then_the_sample_is_invalid ... ok
+T3.7=pass device::bindings::nvml::tests::given_no_visible_adapter_when_rechecking_then_the_sampler_stops ... ok
+T3.8=pass device::bindings::nvml::tests::given_standard_nvml_statuses_when_checking_then_permission_and_absence_are_distinct ... ok
+T3.9=pass device::bindings::nvml::tests::given_the_nvml_v2_abi_when_measuring_then_field_offsets_and_version_match ... ok
+T3.10=pass device::bindings::tests::given_a_primary_permission_error_when_the_current_context_is_null_then_inspection_is_refused ... ok
+T3.11=pass device::bindings::tests::given_a_zero_count_when_querying_then_the_library_never_invents_a_device ... ok
+T3.12=pass device::bindings::tests::given_an_empty_device_query_when_checking_then_unverified_limits_are_never_accepted ... ok
+T3.13=pass device::bindings::tests::given_an_empty_version_when_calling_the_wrapper_then_no_driver_is_assumed ... ok
+T3.14=pass device::bindings::tests::given_an_out_of_range_ordinal_when_querying_then_the_conversion_fails ... ok
+T3.15=pass device::bindings::tests::given_an_unwritten_identity_when_checking_then_zero_initialized_storage_fails_closed ... ok
+T3.16=pass device::tests::given_a_driver_mismatch_when_initializing_then_the_driver_is_unavailable ... ok
+T3.17=pass device::tests::given_a_missing_device_status_when_enumerating_then_the_error_is_absence ... ok
+T3.18=pass device::tests::given_a_missing_handle_when_reading_attributes_then_it_is_not_substituted ... ok
+T3.19=pass device::tests::given_a_missing_shared_library_when_loading_then_the_driver_is_unavailable ... ok
+T3.20=pass device::tests::given_a_plus_sign_when_reading_an_octet_then_it_is_not_valid_hex ... ok
+T3.21=pass device::tests::given_a_truncated_device_row_when_resolving_then_inventory_is_invalid ... ok
+T3.22=pass device::tests::given_a_truncated_private_pipe_when_reading_then_the_selection_is_refused ... ok
+T3.23=pass device::tests::given_a_wrong_model_when_alone_then_it_is_never_accepted ... ok
+T3.24=pass device::tests::given_a_wrong_model_when_the_selector_matches_then_the_reference_requirement_wins ... ok
+T3.25=pass device::tests::given_an_all_zero_id_when_parsing_then_implicit_default_is_impossible ... ok
+T3.26=pass device::tests::given_an_empty_list_when_selecting_then_missing_is_distinct_from_unavailable ... ok
+T3.27=pass device::tests::given_an_incomplete_abi_when_loading_then_no_driver_function_is_called ... ok
+T3.28=pass device::tests::given_an_integrated_card_alone_when_selecting_then_there_is_no_fallback ... ok
+T3.29=pass device::tests::given_an_unknown_driver_failure_when_interpreting_then_only_the_numeric_status_is_reported ... ok
+T3.30=pass device::tests::given_driver_access_denied_when_enumerating_then_the_error_is_permission ... ok
+T3.31=pass device::tests::given_full_length_non_hex_input_when_parsing_then_the_identifier_is_invalid ... ok
+T3.32=pass device::tests::given_malformed_hyphens_when_parsing_then_the_identifier_is_invalid ... ok
+T3.33=pass device::tests::given_only_a_prefix_when_parsing_then_the_identifier_is_not_unique_enough ... ok
+T3.34=pass device::tests::given_out_of_memory_when_querying_the_driver_then_it_cannot_be_reported_as_absence ... ok
+T3.35=pass device::tests::given_two_reference_cards_when_no_selector_is_supplied_then_the_choice_is_ambiguous ... ok
+T3.36=pass device::tests::profile::given_a_denial_when_reporting_then_only_the_typed_error_crosses_the_pipe ... ok
+T3.37=pass device::tests::profile::given_a_grid_with_an_empty_dimension_when_checking_limits_then_the_device_is_rejected ... ok
+T3.38=pass device::tests::profile::given_a_nonstandard_warp_when_verifying_then_limits_reject_it ... ok
+T3.39=pass device::tests::profile::given_a_partial_reply_when_reading_then_it_cannot_authorize ... ok
+T3.40=pass device::tests::profile::given_a_short_block_when_checking_limits_then_the_probe_is_unsupported ... ok
+T3.41=pass device::tests::profile::given_a_small_shared_budget_when_inspecting_then_no_context_is_created ... ok
+T3.42=pass device::tests::profile::given_a_zero_driver_version_when_decoding_then_no_profile_is_accepted ... ok
+T3.43=pass device::tests::profile::given_an_active_context_when_qualifying_then_the_before_creation_proof_is_invalid ... ok
+T3.44=pass device::tests::profile::given_an_incompatible_architecture_when_selecting_then_launch_is_blocked ... ok
+T3.45=pass device::tests::profile::given_an_invalid_capacity_in_the_frame_when_receiving_then_it_is_rejected ... ok
+T3.46=pass device::tests::profile::given_an_invalid_error_tag_when_receiving_then_the_protocol_fails_closed ... ok
+T3.47=pass device::tests::profile::given_an_opaque_driver_status_when_reporting_then_the_number_is_retained ... ok
+T3.48=pass device::tests::profile::given_an_oversized_inventory_when_verifying_then_allocation_is_bounded ... ok
+T3.49=pass device::tests::profile::given_insufficient_threads_when_querying_then_the_device_is_unsupported ... ok
+T3.50=pass device::tests::profile::given_no_cuda_devices_when_the_igpu_remains_then_the_query_fails ... ok
+T3.51=pass device::tests::profile::given_no_gpu_when_decoding_then_no_profile_is_accepted ... ok
+T3.52=pass device::tests::profile::given_too_many_devices_when_decoding_then_no_profile_is_accepted ... ok
+T3.53=pass telemetry::reader::tests::given_a_command_that_does_not_exist_when_selecting_then_the_driver_is_unavailable ... ok
+T3.54=pass telemetry::reader::tests::given_a_disconnected_sensor_when_closing_then_the_release_cannot_be_assumed ... ok
+T3.55=pass telemetry::reader::tests::given_a_permission_failure_when_querying_then_it_is_distinct_from_a_missing_driver ... ok
+T3.56=pass telemetry::reader::tests::given_a_shutdown_error_when_closing_then_the_profile_is_not_authorized ... ok
+T3.57=pass telemetry::reader::tests::given_an_acknowledged_shutdown_when_closing_then_the_request_channel_is_closed ... ok
+T3.58=pass linux::ownership::given_an_empty_worker_channel_when_polling_then_wait_only_while_connected ... ok
+T3.59=pass linux::ownership::given_no_worker_when_requesting_a_profile_then_no_private_handoff_occurs ... ok
+T3.60=pass linux::ownership::given_the_worker_cannot_reply_when_receiving_then_device_faults_keep_their_type ... ok
+T3.61=pass tests::inspect::given_a_device_error_when_receiving_then_it_survives_clean_shutdown ... ok
+T3.62=pass tests::inspect::given_a_failure_sending_the_key_when_requesting_then_the_probe_stops_immediately ... ok
+T3.63=pass tests::inspect::given_a_lost_sensor_after_spawn_when_the_scope_is_unverified_then_no_driver_work_is_sent ... ok
+T3.64=pass tests::inspect::given_a_sensor_fault_during_an_unfinished_probe_when_polling_then_stop_immediately ... ok
+T3.65=pass tests::inspect::given_a_smaller_cuda_total_when_nvml_alone_would_admit_then_the_result_is_refused ... ok
+T3.66=pass tests::inspect::given_a_stalled_driver_when_monitoring_then_the_supervisor_stops_the_attempt ... ok
+T3.67=pass tests::inspect::given_a_valid_profile_when_a_final_reading_is_missing_then_the_report_is_rejected ... ok
+T3.68=pass tests::inspect::given_two_lines_when_reading_then_arbitrary_order_is_refused ... ok
+T3.69=pass tests::inspect::given_unavailable_vram_when_admitting_then_no_worker_is_created ... ok
+T3.70=pass given_a_private_incomplete_selector_when_inspecting_then_diagnostics_do_not_echo_it ... ok
+T3.71=pass given_a_private_selector_as_argument_when_inspecting_then_argument_mode_is_rejected ... ok
+T3.72=pass given_an_incomplete_attempt_when_bypassing_the_parent_then_no_query_is_possible ... ok
+T3.73=pass corrected-a hidden exit 1 Device(NoDevice) no profile
+T3.74=pass corrected-a unknown exit 1 UnknownSelector no profile
+T3.75=pass corrected-a non-unique-stdin exit 1 InvalidSelector no profile
+T3.76=pass corrected-a unavailable exit 1 Unavailable no profile
+T3.77=pass corrected-a invalid-child exit 1 isolated child refused outside scope no profile
+T3.78=pass corrected-b hidden exit 1 Device(NoDevice) no profile
+T3.79=pass corrected-b unknown exit 1 UnknownSelector no profile
+T3.80=pass corrected-b non-unique-stdin exit 1 InvalidSelector no profile
+T3.81=pass corrected-b unavailable exit 1 Unavailable no profile
+T3.82=pass corrected-b invalid-child exit 1 isolated child refused outside scope no profile
+
+Minimum RAM 17333145600 bytes, maximum measured RSS 42115072 bytes, maximum observation gap 116858 us, maximum time to signal 105020 us and release 228473 us across 28 stops
+
+Physical series corrected-a
+SHA256 hc-guard 8135c77ba1359708b178d8e3c722bc2a1244864f7f9cdee3c840629110d19b22
+UTC 2026-12-22T21:47:25.715675+00:00
+name, memory.total [MiB], memory.free [MiB], driver_version, compute_cap
+NVIDIA GeForce RTX 4070 Laptop GPU, 8188 MiB, 7520 MiB, 610.57.04, 8.9
+
+Run auto exit 0
+at_us=32841 attempt=0 safe=0 input=Actual decision=Idle read_us=4 ram=17372717056 rss=30257152 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=101700 attempt=1 safe=0 input=Actual decision=Admit read_us=100135 ram=17372504064 rss=31203328 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=202302 attempt=1 safe=0 input=Actual decision=Monitor read_us=200314 ram=17337425920 rss=34021376 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=302225 attempt=1 safe=0 input=Actual decision=Monitor read_us=300481 ram=17333460992 rss=40964096 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=402925 attempt=1 safe=0 input=Actual decision=Monitor read_us=400663 ram=17347039232 rss=41127936 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=502429 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500719 ram=17361924096 rss=40525824 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279037206528 full_us=4367090 group_us=0 oom=false signal_us=502439 reaped_us=556692
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run explicit exit 0
+at_us=18101 attempt=0 safe=0 input=Actual decision=Idle read_us=7 ram=17448435712 rss=30859264 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=102018 attempt=1 safe=0 input=Actual decision=Admit read_us=100264 ram=17448140800 rss=31059968 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=202322 attempt=1 safe=0 input=Actual decision=Monitor read_us=200447 ram=17413844992 rss=33579008 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=302358 attempt=1 safe=0 input=Actual decision=Monitor read_us=300508 ram=17397297152 rss=40841216 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=402321 attempt=1 safe=0 input=Actual decision=Monitor read_us=400569 ram=17406885888 rss=41394176 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=502497 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500631 ram=17417109504 rss=41009152 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279037206528 full_us=4367090 group_us=0 oom=false signal_us=502511 reaped_us=552360
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run hidden exit 1
+at_us=12777 attempt=0 safe=0 input=Actual decision=Idle read_us=4 ram=17410072576 rss=31436800 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=105399 attempt=1 safe=0 input=Actual decision=Admit read_us=100128 ram=17410334720 rss=31014912 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=205588 attempt=1 safe=0 input=Actual decision=Monitor read_us=200253 ram=17410924544 rss=33832960 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=305602 attempt=1 safe=0 input=Actual decision=Monitor read_us=300301 ram=17409970176 rss=41549824 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=405273 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=400438 ram=17465778176 rss=41181184 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false signal_us=405279 reaped_us=406311
+Erro: inspeção recusada (Device(NoDevice)) — Solução: corrija a causa e repita a admissão
+
+Run unknown exit 1
+Erro: seleção recusada (UnknownSelector) — Solução: confira a placa e o seletor local
+
+Run non-unique-stdin exit 1
+Erro: seleção recusada (InvalidSelector) — Solução: confira a placa e o seletor local
+
+Run unavailable exit 1
+Erro: seleção recusada (Unavailable) — Solução: confira a placa e o seletor local
+
+Run invalid-child exit 1
+
+
+Run idle exit 0
+at_us=16660 attempt=0 safe=41 input=Actual decision=Idle read_us=0 ram=17488592896 rss=11784192 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=118914 attempt=0 safe=41 input=Actual decision=Idle read_us=100263 ram=17482084352 rss=11239424 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=218016 attempt=0 safe=41 input=Actual decision=Idle read_us=200428 ram=17472786432 rss=11755520 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=319410 attempt=0 safe=41 input=Actual decision=Idle read_us=300562 ram=17489588224 rss=11231232 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=416181 attempt=0 safe=41 input=Actual decision=Idle read_us=400693 ram=17463508992 rss=11739136 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+
+Run exercise exit 0
+at_us=16988 attempt=0 safe=41 input=Actual decision=Idle read_us=2 ram=17490927616 rss=11902976 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=118211 attempt=1 safe=41 input=Twelve decision=Admit read_us=100243 ram=17493909504 rss=12025856 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=218740 attempt=1 safe=41 input=Actual decision=Monitor read_us=200430 ram=17498714112 rss=14770176 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=316465 attempt=1 safe=41 input=Ten decision=Retreat(Ram) read_us=300559 ram=17501769728 rss=13783040 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false signal_us=316482 reaped_us=317606
+at_us=420637 attempt=1 safe=41 input=Actual decision=Idle read_us=400688 ram=17495011328 rss=10452992 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=519969 attempt=2 safe=41 input=Twelve decision=Admit read_us=500973 ram=17464258560 rss=10514432 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=619112 attempt=2 safe=41 input=Actual decision=Monitor read_us=601147 ram=17478983680 rss=13553664 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=719491 attempt=2 safe=41 input=Six decision=Retreat(Ram) read_us=701310 ram=17485873152 rss=14057472 pinned=0 vram_free=7882145792 vram_charged=704643072 disk=279037206528 full_us=4367090 group_us=0 oom=false signal_us=719508 reaped_us=720704
+at_us=823016 attempt=2 safe=41 input=Actual decision=Idle read_us=801460 ram=17513410560 rss=11370496 pinned=0 vram_free=7882145792 vram_charged=704643072 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=923981 attempt=3 safe=41 input=Twelve decision=Admit read_us=901534 ram=17542504448 rss=11182080 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=1021781 attempt=3 safe=41 input=Actual decision=Monitor read_us=1001674 ram=17507160064 rss=14422016 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=1125784 attempt=3 safe=41 input=Five decision=Interrupt(Ram) read_us=1101912 ram=17456001024 rss=13455360 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false signal_us=1125791 reaped_us=1126894
+at_us=1220131 attempt=3 safe=41 input=Actual decision=Idle read_us=1202087 ram=17492770816 rss=11177984 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=1320330 attempt=4 safe=41 input=Twelve decision=Admit read_us=1302194 ram=17467547648 rss=11567104 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=1421062 attempt=4 safe=41 input=Actual decision=Monitor read_us=1402325 ram=17471385600 rss=14479360 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=1522294 attempt=4 safe=41 input=Lost decision=Interrupt(Missing) read_us=1502417 ram=17527549952 rss=14168064 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false signal_us=1522300 reaped_us=1523366
+at_us=1623021 attempt=4 safe=41 input=Actual decision=Idle read_us=1602539 ram=17527296000 rss=11096064 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=1720113 attempt=5 safe=41 input=Twelve decision=Admit read_us=1702725 ram=17529618432 rss=11526144 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=1823110 attempt=5 safe=41 input=Actual decision=Monitor read_us=1802901 ram=17544728576 rss=14090240 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=1922980 attempt=5 safe=41 input=Stall decision=Interrupt(SystemPressure) read_us=1902938 ram=17542217728 rss=14098432 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false signal_us=1922986 reaped_us=1924089
+at_us=2022633 attempt=5 safe=41 input=Actual decision=Idle read_us=2002955 ram=17551126528 rss=10969088 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=2122081 attempt=6 safe=41 input=Twelve decision=Admit read_us=2103067 ram=17557053440 rss=11141120 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=2230225 attempt=6 safe=41 input=Actual decision=Monitor read_us=2203163 ram=17556676608 rss=14794752 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=2323197 attempt=6 safe=41 input=Pause decision=Retreat(Requested) read_us=2303292 ram=17556611072 rss=15048704 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367090 group_us=0 oom=false signal_us=2323214 reaped_us=2324287
+UTC 2026-12-22T21:47:30.110866+00:00
+
+Physical series corrected-b
+SHA256 hc-guard 8135c77ba1359708b178d8e3c722bc2a1244864f7f9cdee3c840629110d19b22
+UTC 2026-12-22T21:47:30.191702+00:00
+name, memory.total [MiB], memory.free [MiB], driver_version, compute_cap
+NVIDIA GeForce RTX 4070 Laptop GPU, 8188 MiB, 7520 MiB, 610.57.04, 8.9
+
+Run auto exit 0
+at_us=13522 attempt=0 safe=0 input=Actual decision=Idle read_us=4 ram=17556647936 rss=31129600 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=101790 attempt=1 safe=0 input=Actual decision=Admit read_us=100160 ram=17554018304 rss=30941184 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=201795 attempt=1 safe=0 input=Actual decision=Monitor read_us=200335 ram=17542492160 rss=33812480 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=318653 attempt=1 safe=0 input=Actual decision=Monitor read_us=300511 ram=17527488512 rss=41451520 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=404939 attempt=1 safe=0 input=Actual decision=Monitor read_us=400618 ram=17503965184 rss=41869312 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=502876 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500806 ram=17503965184 rss=41795584 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279037206528 full_us=4367090 group_us=0 oom=false signal_us=502883 reaped_us=550014
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run explicit exit 0
+at_us=13818 attempt=0 safe=0 input=Actual decision=Idle read_us=5 ram=17551650816 rss=31563776 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=102176 attempt=1 safe=0 input=Actual decision=Admit read_us=100159 ram=17557499904 rss=31805440 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=202072 attempt=1 safe=0 input=Actual decision=Monitor read_us=200296 ram=17495461888 rss=33583104 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=310409 attempt=1 safe=0 input=Actual decision=Monitor read_us=300353 ram=17422872576 rss=39772160 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367090 group_us=0 oom=false
+at_us=401954 attempt=1 safe=0 input=Actual decision=Monitor read_us=400408 ram=17392058368 rss=40370176 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=502281 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500479 ram=17375494144 rss=40599552 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279037206528 full_us=4367093 group_us=0 oom=false signal_us=502285 reaped_us=630427
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run hidden exit 1
+at_us=14085 attempt=0 safe=0 input=Actual decision=Idle read_us=8 ram=17437655040 rss=31051776 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=101745 attempt=1 safe=0 input=Actual decision=Admit read_us=100187 ram=17437024256 rss=31105024 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=201865 attempt=1 safe=0 input=Actual decision=Monitor read_us=200365 ram=17435480064 rss=34086912 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=302420 attempt=1 safe=0 input=Actual decision=Monitor read_us=300494 ram=17430118400 rss=41484288 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=402841 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=400644 ram=17431707648 rss=41672704 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279037206528 full_us=4367093 group_us=0 oom=false signal_us=402857 reaped_us=403973
+Erro: inspeção recusada (Device(NoDevice)) — Solução: corrija a causa e repita a admissão
+
+Run unknown exit 1
+Erro: seleção recusada (UnknownSelector) — Solução: confira a placa e o seletor local
+
+Run non-unique-stdin exit 1
+Erro: seleção recusada (InvalidSelector) — Solução: confira a placa e o seletor local
+
+Run unavailable exit 1
+Erro: seleção recusada (Unavailable) — Solução: confira a placa e o seletor local
+
+Run invalid-child exit 1
+
+
+Run idle exit 0
+at_us=19537 attempt=0 safe=41 input=Actual decision=Idle read_us=0 ram=17470455808 rss=10539008 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=117790 attempt=0 safe=41 input=Actual decision=Idle read_us=100079 ram=17469743104 rss=10551296 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=220320 attempt=0 safe=41 input=Actual decision=Idle read_us=200191 ram=17492168704 rss=11460608 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=317882 attempt=0 safe=41 input=Actual decision=Idle read_us=300333 ram=17514377216 rss=12038144 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=417693 attempt=0 safe=41 input=Actual decision=Idle read_us=400392 ram=17514414080 rss=12128256 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+
+Run exercise exit 0
+at_us=24642 attempt=0 safe=41 input=Actual decision=Idle read_us=2 ram=17493282816 rss=11829248 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=126012 attempt=1 safe=41 input=Twelve decision=Admit read_us=100130 ram=17515532288 rss=11730944 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=225417 attempt=1 safe=41 input=Actual decision=Monitor read_us=200301 ram=17496518656 rss=14147584 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=326096 attempt=1 safe=41 input=Ten decision=Retreat(Ram) read_us=300405 ram=17471598592 rss=14491648 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false signal_us=326102 reaped_us=327334
+at_us=428542 attempt=1 safe=41 input=Actual decision=Idle read_us=400579 ram=17490411520 rss=11460608 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=527166 attempt=2 safe=41 input=Twelve decision=Admit read_us=500734 ram=17465851904 rss=11796480 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=626332 attempt=2 safe=41 input=Actual decision=Monitor read_us=600798 ram=17451319296 rss=14114816 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=731333 attempt=2 safe=41 input=Six decision=Retreat(Ram) read_us=700998 ram=17465282560 rss=14258176 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false signal_us=731352 reaped_us=732492
+at_us=826232 attempt=2 safe=41 input=Actual decision=Idle read_us=801191 ram=17475641344 rss=10657792 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=928026 attempt=3 safe=41 input=Twelve decision=Admit read_us=901335 ram=17473753088 rss=10874880 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=1030519 attempt=3 safe=41 input=Actual decision=Monitor read_us=1001402 ram=17474007040 rss=12951552 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=1128339 attempt=3 safe=41 input=Five decision=Interrupt(Ram) read_us=1101466 ram=17479929856 rss=13447168 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false signal_us=1128345 reaped_us=1129421
+at_us=1229459 attempt=3 safe=41 input=Actual decision=Idle read_us=1201522 ram=17476001792 rss=10694656 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=1328264 attempt=4 safe=41 input=Twelve decision=Admit read_us=1301682 ram=17488166912 rss=11579392 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=1428519 attempt=4 safe=41 input=Actual decision=Monitor read_us=1401764 ram=17487970304 rss=14823424 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=1527713 attempt=4 safe=41 input=Lost decision=Interrupt(Missing) read_us=1501903 ram=17484824576 rss=15581184 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false signal_us=1527718 reaped_us=1528895
+at_us=1627364 attempt=4 safe=41 input=Actual decision=Idle read_us=1602099 ram=17458167808 rss=12574720 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=1739059 attempt=5 safe=41 input=Twelve decision=Admit read_us=1702180 ram=17479647232 rss=12054528 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279037206528 full_us=4367093 group_us=0 oom=false
+at_us=1828915 attempt=5 safe=41 input=Actual decision=Monitor read_us=1802345 ram=17483194368 rss=15048704 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279009042432 full_us=4367093 group_us=0 oom=false
+at_us=1928633 attempt=5 safe=41 input=Stall decision=Interrupt(SystemPressure) read_us=1902534 ram=17474564096 rss=15527936 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=1928651 reaped_us=1929732
+at_us=2026058 attempt=5 safe=41 input=Actual decision=Idle read_us=2002591 ram=17476263936 rss=12177408 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=2131860 attempt=6 safe=41 input=Twelve decision=Admit read_us=2102750 ram=17467588608 rss=11755520 pinned=0 vram_free=7882145792 vram_charged=704643072 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=2229690 attempt=6 safe=41 input=Actual decision=Monitor read_us=2202885 ram=17469730816 rss=14036992 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=2329523 attempt=6 safe=41 input=Pause decision=Retreat(Requested) read_us=2303064 ram=17479839744 rss=13893632 pinned=0 vram_free=7884242944 vram_charged=702545920 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=2329530 reaped_us=2330599
+UTC 2026-12-22T21:47:34.664485+00:00
+
+Physical series fresh-final
+SHA256 hc-guard 8135c77ba1359708b178d8e3c722bc2a1244864f7f9cdee3c840629110d19b22
+UTC 2026-12-22T21:47:34.793674+00:00
+name, memory.total [MiB], memory.free [MiB], driver_version, compute_cap
+NVIDIA GeForce RTX 4070 Laptop GPU, 8188 MiB, 7520 MiB, 610.57.04, 8.9
+
+Run cold-1 exit 0
+at_us=13304 attempt=0 safe=0 input=Actual decision=Idle read_us=6 ram=17439186944 rss=30806016 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=101771 attempt=1 safe=0 input=Actual decision=Admit read_us=100185 ram=17458524160 rss=30982144 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=202336 attempt=1 safe=0 input=Actual decision=Monitor read_us=200314 ram=17490509824 rss=33677312 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=311666 attempt=1 safe=0 input=Actual decision=Monitor read_us=300374 ram=17448165376 rss=40013824 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=402157 attempt=1 safe=0 input=Actual decision=Monitor read_us=400432 ram=17433182208 rss=40443904 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=502531 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500493 ram=17433182208 rss=40488960 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=502548 reaped_us=555098
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run cold-2 exit 0
+at_us=18957 attempt=0 safe=0 input=Actual decision=Idle read_us=6 ram=17487876096 rss=31334400 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=102026 attempt=1 safe=0 input=Actual decision=Admit read_us=100064 ram=17499348992 rss=31105024 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=203079 attempt=1 safe=0 input=Actual decision=Monitor read_us=200288 ram=17542545408 rss=34185216 pinned=0 vram_free=7885160448 vram_charged=700579840 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=315561 attempt=1 safe=0 input=Actual decision=Monitor read_us=300536 ram=17526804480 rss=41136128 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=402727 attempt=1 safe=0 input=Actual decision=Monitor read_us=400754 ram=17472733184 rss=41414656 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=502897 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500916 ram=17384439808 rss=41644032 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=502917 reaped_us=585708
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run cold-3 exit 0
+at_us=15193 attempt=0 safe=0 input=Actual decision=Idle read_us=8 ram=17387802624 rss=31154176 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=101682 attempt=1 safe=0 input=Actual decision=Admit read_us=100070 ram=17378295808 rss=31375360 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=201964 attempt=1 safe=0 input=Actual decision=Monitor read_us=200189 ram=17378091008 rss=34476032 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=303651 attempt=1 safe=0 input=Actual decision=Monitor read_us=300250 ram=17352364032 rss=40853504 pinned=0 vram_free=7885160448 vram_charged=700579840 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=402135 attempt=1 safe=0 input=Actual decision=Monitor read_us=400332 ram=17333145600 rss=41484288 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=502347 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500473 ram=17339711488 rss=41447424 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=502365 reaped_us=600138
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run cold-4 exit 0
+at_us=17091 attempt=0 safe=0 input=Actual decision=Idle read_us=13 ram=17399185408 rss=31023104 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=101964 attempt=1 safe=0 input=Actual decision=Admit read_us=100087 ram=17399476224 rss=31002624 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=202114 attempt=1 safe=0 input=Actual decision=Monitor read_us=200148 ram=17394782208 rss=33722368 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=308682 attempt=1 safe=0 input=Actual decision=Monitor read_us=300207 ram=17376813056 rss=40910848 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=402222 attempt=1 safe=0 input=Actual decision=Monitor read_us=400268 ram=17356767232 rss=41467904 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=502106 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500328 ram=17385492480 rss=41390080 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=502114 reaped_us=590393
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run cold-5 exit 0
+at_us=15663 attempt=0 safe=0 input=Actual decision=Idle read_us=8 ram=17403756544 rss=32497664 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=101849 attempt=1 safe=0 input=Actual decision=Admit read_us=100068 ram=17404870656 rss=32129024 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=202049 attempt=1 safe=0 input=Actual decision=Monitor read_us=200149 ram=17404870656 rss=35467264 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=306588 attempt=1 safe=0 input=Actual decision=Monitor read_us=300305 ram=17387724800 rss=42102784 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=402394 attempt=1 safe=0 input=Actual decision=Monitor read_us=400513 ram=17387094016 rss=42029056 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=502790 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500748 ram=17387094016 rss=42115072 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=502808 reaped_us=568803
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run cold-6 exit 0
+at_us=12439 attempt=0 safe=0 input=Actual decision=Idle read_us=7 ram=17459683328 rss=31465472 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=102092 attempt=1 safe=0 input=Actual decision=Admit read_us=100146 ram=17462034432 rss=31264768 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=201886 attempt=1 safe=0 input=Actual decision=Monitor read_us=200295 ram=17425211392 rss=33824768 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=302276 attempt=1 safe=0 input=Actual decision=Monitor read_us=300422 ram=17392259072 rss=40964096 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=402815 attempt=1 safe=0 input=Actual decision=Monitor read_us=400826 ram=17412407296 rss=41365504 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=502777 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500967 ram=17408163840 rss=41308160 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=502784 reaped_us=605252
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run cold-7 exit 0
+at_us=10957 attempt=0 safe=0 input=Actual decision=Idle read_us=4 ram=17428946944 rss=31354880 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=101865 attempt=1 safe=0 input=Actual decision=Admit read_us=100190 ram=17439559680 rss=29818880 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=202221 attempt=1 safe=0 input=Actual decision=Monitor read_us=200521 ram=17438461952 rss=33157120 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=302451 attempt=1 safe=0 input=Actual decision=Monitor read_us=300580 ram=17402904576 rss=40607744 pinned=0 vram_free=7884767232 vram_charged=700973056 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=402492 attempt=1 safe=0 input=Actual decision=Monitor read_us=400669 ram=17404960768 rss=41611264 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=502757 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500854 ram=17404694528 rss=41762816 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=502767 reaped_us=590454
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run cold-8 exit 0
+at_us=15811 attempt=0 safe=0 input=Actual decision=Idle read_us=8 ram=17432907776 rss=31432704 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=101840 attempt=1 safe=0 input=Actual decision=Admit read_us=100072 ram=17430274048 rss=31211520 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=202038 attempt=1 safe=0 input=Actual decision=Monitor read_us=200212 ram=17428602880 rss=33677312 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=309839 attempt=1 safe=0 input=Actual decision=Monitor read_us=300331 ram=17411452928 rss=40955904 pinned=0 vram_free=7884046336 vram_charged=701693952 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=402500 attempt=1 safe=0 input=Actual decision=Monitor read_us=400536 ram=17410711552 rss=41586688 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=502191 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500606 ram=17436147712 rss=41570304 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=502197 reaped_us=576612
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run cold-9 exit 0
+at_us=17134 attempt=0 safe=0 input=Actual decision=Idle read_us=4 ram=17459326976 rss=31748096 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=101866 attempt=1 safe=0 input=Actual decision=Admit read_us=100062 ram=17459212288 rss=31793152 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=201861 attempt=1 safe=0 input=Actual decision=Monitor read_us=200123 ram=17462636544 rss=34967552 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=302735 attempt=1 safe=0 input=Actual decision=Monitor read_us=300232 ram=17415127040 rss=41902080 pinned=0 vram_free=7883849728 vram_charged=701890560 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=401983 attempt=1 safe=0 input=Actual decision=Monitor read_us=400360 ram=17413177344 rss=41820160 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=502475 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500513 ram=17412022272 rss=41803776 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=502481 reaped_us=585131
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+
+Run cold-10 exit 0
+at_us=12099 attempt=0 safe=0 input=Actual decision=Idle read_us=6 ram=17499791360 rss=32231424 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=101604 attempt=1 safe=0 input=Actual decision=Admit read_us=100066 ram=17499467776 rss=31899648 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=201844 attempt=1 safe=0 input=Actual decision=Monitor read_us=200125 ram=17498705920 rss=34258944 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=304813 attempt=1 safe=0 input=Actual decision=Monitor read_us=300296 ram=17462558720 rss=41459712 pinned=0 vram_free=7884636160 vram_charged=701104128 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=402112 attempt=1 safe=0 input=Actual decision=Monitor read_us=400548 ram=17445089280 rss=41824256 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false
+at_us=502823 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=500724 ram=17445089280 rss=42041344 pinned=0 vram_free=7881752576 vram_charged=703987712 disk=279009042432 full_us=4367094 group_us=0 oom=false signal_us=502827 reaped_us=549893
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none cuda_free_min=7510949888
+UTC 2026-12-22T21:47:40.909110+00:00
+
+Validation record UTC 2026-12-22
+21:26 plan T1 to T3, first tests failed E0583 missing device, then passed
+21:32 negative selected VRAM reader E0425, 21:33 missing supervised inspection E0432, then passed
+21:35:31 first physical inspection before conservative capacity correction
+at_us=18744 attempt=0 safe=0 input=Actual decision=Idle read_us=3 ram=17998729216 rss=3035136 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279316754432 full_us=4245438 group_us=0 oom=false
+at_us=120996 attempt=1 safe=0 input=Actual decision=Admit read_us=100150 ram=17995034624 rss=3043328 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279316754432 full_us=4245438 group_us=0 oom=false
+at_us=219135 attempt=1 safe=0 input=Actual decision=Monitor read_us=200274 ram=18022715392 rss=6381568 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279316754432 full_us=4245438 group_us=0 oom=false
+at_us=416809 attempt=1 safe=0 input=Actual decision=Monitor read_us=300414 ram=17984323584 rss=13647872 pinned=0 vram_free=7913603072 vram_charged=673185792 disk=279316754432 full_us=4245438 group_us=0 oom=false
+at_us=435647 attempt=1 safe=0 input=Actual decision=Retreat(Requested) read_us=416815 ram=17996201984 rss=13479936 pinned=0 vram_free=7913603072 vram_charged=673185792 disk=279316754432 full_us=4245438 group_us=0 oom=false signal_us=435663 reaped_us=484590
+model=RTX4070Laptop cc=8.9 api=13030 nvidia=1 intel=1 total_bytes=8214937600 max_threads=1024 block=[1024, 1024, 64] grid=[2147483647, 65535, 65535] shared=49152 warp=32 sm=36 order=stable context=none
+21:36:54 regression 3576 MiB minus 1 byte of driver capacity, 1000 MiB charged, free global 7 GiB
+Expected Err(Device(Memory)), got Ok(Profile) before correction. No physical allocation.
+21:37:11 corrected minimum across all samples, 161 driver tests passed, then 10 ABI and channel controls added
+21:38:29 pilot both selection modes, masked GPU, invalid selectors, unavailable tool and isolation checks passed
+21:40:02 first full suite and two separate offline construction roots. No new dependencies.
+21:41:59 initial acceptance attempt blocked, code dbc7c9233cbde8f96ccb2ee5ef451118dff412f6
+SHA256 hc-guard 26f0790c05186f6415df654542e3224714141d308a2cf46b528f7bc1a9348a13
+UTC 2026-12-22T21:41:59.631575+00:00
+name, memory.total [MiB], memory.free [MiB], driver_version, compute_cap
+NVIDIA GeForce RTX 4070 Laptop GPU, 8188 MiB, 7551 MiB, 610.57.04, 8.9
+
+Run auto exit 1
+at_us=35496 attempt=0 safe=0 input=Actual decision=Idle read_us=6 ram=14695563264 rss=9863168 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279094951936 full_us=4351421 group_us=0 oom=false
+at_us=131408 attempt=1 safe=0 input=Actual decision=Admit read_us=100067 ram=14683164672 rss=9998336 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279094951936 full_us=4351421 group_us=0 oom=false
+at_us=244220 attempt=1 safe=0 input=Actual decision=Monitor read_us=200177 ram=14685888512 rss=12783616 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279094951936 full_us=4351421 group_us=0 oom=false
+at_us=425239 attempt=1 safe=0 input=Actual decision=Interrupt(Missing) fault=Deadline signal_us=425246 reaped_us=489674
+Erro: inspeção recusada (Unexpected) — Solução: corrija a causa e repita a admissão
+Late sensor while the driver initialized. Reaction 181026 us, release 245454 us, no profile.
+21:43:33 meter E0583 and 21:44:58 shutdown E0599 before implementation
+21:44:24 direct NVML pilot, then ten consecutive new processes passed before adding exit acknowledgement
+21:45:58 new complete suite, coverage and two fresh network-isolated roots after the fix
+No deadline extension. Active meter queries by bytes, one NVML initialization per monitored session.
+NVML table nvmlInit_v2 nvmlShutdown nvmlDeviceGetCount_v2 nvmlDeviceGetHandleByIndex_v2 nvmlDeviceGetUUID nvmlDeviceGetMemoryInfo_v2
+PCI display names without addresses, checked with lspci
+Intel Corporation Raptor Lake-S UHD Graphics
+NVIDIA Corporation AD106M [GeForce RTX 4070 Max-Q / Mobile]
+Driver table cuInit cuDriverGetVersion cuDeviceGetCount cuDeviceGet cuDeviceGetName cuDeviceGetUuid_v2 cuDeviceGetAttribute cuDeviceTotalMem_v2 cuCtxGetCurrent cuDevicePrimaryCtxGetState
+Calls to create or retain context, allocate, launch, simulate, publish: 0
+Time us, amounts bytes. Peak declared RSS 512 MiB VRAM 528 MiB (16 MiB payload) and disk 1 MiB.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 106 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.76s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Compiling hermeneutic-schema v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-05/crates/schema)
+   Compiling hermeneutic-driver v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-05/crates/driver)
+   Compiling xtask v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-05/xtask)
+   Compiling hermeneutic-core v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-05/crates/engine)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 2.98s
+
+Informative changes in separate source copies
+M1 device/identity given_a_hidden_selected_card killed
+M2 device/identity given_a_duplicate_with_a_different_model killed
+M3 device/identity given_a_wrong_model_when_the_selector_matches killed
+M4 device/identity given_two_reference_cards killed
+M5 device/profile given_the_exact_probe killed
+M6 device/profile given_an_incompatible_architecture killed
+M7 device/profile given_a_nonstandard_warp killed
+M8 device/bindings/nvml given_reordered_vram killed
+M9 device/mod given_driver_access_denied killed
+M10 bin/hc-guard/inspection given_a_smaller_cuda_total killed
+M11 bin/hc-guard/inspection given_unavailable_vram killed
+M12 bin/hc-guard/inspection given_a_lost_sensor_after_spawn killed
+
+UTC command elapsed_s peak_group_RSS_MiB min_available_MiB samples exit
+2026-12-22T21:40:02+00:00 cargo 0.12 0 16847 0 0
+2026-12-22T21:40:02+00:00 cargo 0.12 0 16853 0 0
+2026-12-22T21:40:02+00:00 cargo 10.24 255 16698 84 0
+2026-12-22T21:40:12+00:00 cargo 0.12 0 16742 0 0
+2026-12-22T21:40:13+00:00 cargo 0.12 0 16750 0 0
+2026-12-22T21:40:13+00:00 cargo 0.48 171 16720 3 0
+2026-12-22T21:40:13+00:00 cargo 1.81 225 16662 14 0
+2026-12-22T21:40:15+00:00 bash 11.8 287 16648 97 0
+2026-12-22T21:40:27+00:00 cargo 8.55 1086 16046 70 0
+2026-12-22T21:40:36+00:00 cargo 0.24 187 16261 1 0
+2026-12-22T21:40:36+00:00 cargo 0.12 0 16238 0 0
+2026-12-22T21:40:36+00:00 bash 39.41 1069 15008 326 0
+2026-12-22T21:41:30+00:00 node 0.48 107 14590 3 0
+2026-12-22T21:41:30+00:00 npm 3.86 338 14070 31 0
+2026-12-22T21:41:34+00:00 npm 0.24 71 14493 1 0
+2026-12-22T21:41:34+00:00 bash 0.12 0 14497 0 0
+2026-12-22T21:41:42+00:00 git 0.12 0 13267 0 0
+2026-12-22T21:41:46+00:00 python3 7.59 287 13870 62 0
+2026-12-22T21:41:59+00:00 python3 0.6 48 13962 4 1
+2026-12-22T21:43:33+00:00 cargo 0.24 179 17284 1 101
+2026-12-22T21:44:14+00:00 cargo 0.12 0 17259 0 0
+2026-12-22T21:44:14+00:00 cargo 3.62 250 17176 29 0
+2026-12-22T21:44:22+00:00 cargo 1.93 232 17164 15 0
+2026-12-22T21:44:24+00:00 hc-guard 0.6 28 17251 4 0
+2026-12-22T21:44:33+00:00 python3 5.9 45 17138 48 0
+2026-12-22T21:44:58+00:00 cargo 0.24 199 17096 1 101
+2026-12-22T21:45:26+00:00 cargo 0.12 0 17229 0 0
+2026-12-22T21:45:26+00:00 cargo 0.6 205 17140 4 0
+2026-12-22T21:45:27+00:00 cargo 1.81 247 17108 14 0
+2026-12-22T21:45:58+00:00 cargo 0.12 0 15943 0 0
+2026-12-22T21:45:58+00:00 cargo 0.12 0 15888 0 0
+2026-12-22T21:45:58+00:00 cargo 7.34 205 15801 60 0
+2026-12-22T21:46:05+00:00 cargo 0.12 0 16612 0 0
+2026-12-22T21:46:05+00:00 cargo 0.12 0 16608 0 0
+2026-12-22T21:46:06+00:00 cargo 0.48 173 16624 3 0
+2026-12-22T21:46:06+00:00 cargo 2.17 232 16571 17 0
+2026-12-22T21:46:08+00:00 bash 10.0 289 16302 82 0
+2026-12-22T21:46:18+00:00 cargo 0.12 0 16611 0 0
+2026-12-22T21:46:18+00:00 cargo 0.12 0 16623 0 0
+2026-12-22T21:46:19+00:00 cargo 0.12 0 16653 0 0
+2026-12-22T21:46:19+00:00 bash 38.67 1072 14915 320 0
+2026-12-22T21:47:00+00:00 node 0.36 107 16670 2 0
+2026-12-22T21:47:00+00:00 npm 3.62 332 16447 29 0
+2026-12-22T21:47:04+00:00 npm 0.12 0 16656 0 0
+2026-12-22T21:47:04+00:00 bash 0.12 0 16659 0 0
+2026-12-22T21:47:10+00:00 git 0.12 0 16607 0 0
+2026-12-22T21:47:17+00:00 python3 7.96 274 16313 65 0
+2026-12-22T21:47:25+00:00 python3 4.46 48 16528 36 0
+2026-12-22T21:47:30+00:00 python3 4.58 48 16582 37 0
+2026-12-22T21:47:34+00:00 python3 6.27 51 16529 51 0

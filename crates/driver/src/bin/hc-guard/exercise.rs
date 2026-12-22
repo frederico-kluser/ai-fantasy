@@ -17,6 +17,9 @@ const PEAK: Footprint = Footprint {
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Failure {
     Admission,
+    Device(hermeneutic_driver::device::Error),
+    Gate(Decision),
+    Sensor(Sensor),
     Spawn,
     Stop,
     Unexpected,
@@ -128,9 +131,17 @@ pub(super) struct Lab {
 
 impl Lab {
     pub fn new() -> Self {
+        Self::at(POINT)
+    }
+
+    pub fn inspection() -> Self {
+        Self::at(0)
+    }
+
+    fn at(point: u64) -> Self {
         // Preallocate even the cancellation records, and print only after release.
         Self {
-            gate: Monitor::new(POINT),
+            gate: Monitor::new(point),
             records: Vec::with_capacity(32),
         }
     }
@@ -229,3 +240,6 @@ impl Lab {
         Ok(())
     }
 }
+
+#[path = "inspection.rs"]
+mod inspection;

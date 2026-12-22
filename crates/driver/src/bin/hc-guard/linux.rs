@@ -1,8 +1,12 @@
 //! The only signal target is an owned, unreaped Child.
 
 use super::exercise::{Failure, Host, Observation, Timing};
+use super::inspect::Probe;
+use hermeneutic_driver::device::{Error, LocalId, Profile};
 use hermeneutic_driver::telemetry::{Sampler, Worker};
+use std::io::Write;
 use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::Duration;
 use std::{env, thread};
 
@@ -10,15 +14,62 @@ pub(super) struct Linux {
     reader: Sampler,
     live: Option<Owned>,
     next: u64,
+    inbox: Option<Receiver<Result<Profile, Error>>>,
 }
 
 impl Linux {
     pub fn new() -> std::io::Result<Self> {
-        Ok(Self {
-            reader: Sampler::start()?,
+        Ok(Self::with(Sampler::start()?))
+    }
+
+    pub fn for_device(id: LocalId) -> std::io::Result<Self> {
+        Ok(Self::with(Sampler::start_for(id)?))
+    }
+
+    pub fn finish(self) -> Result<(), Failure> {
+        if self.live.is_some() {
+            return Err(Failure::Stop);
+        }
+        self.reader.close().map_err(Failure::Sensor)
+    }
+
+    fn with(reader: Sampler) -> Self {
+        Self {
+            reader,
             live: None,
             next: 0,
-        })
+            inbox: None,
+        }
+    }
+}
+
+impl Probe for Linux {
+    fn request(&mut self, id: LocalId) -> Result<(), Error> {
+        let owned = self.live.as_mut().ok_or(Error::Protocol)?;
+        let output = owned.child.stdout.take().ok_or(Error::Protocol)?;
+        let (sender, inbox) = mpsc::sync_channel(1);
+        thread::Builder::new()
+            .name("hc-reply".into())
+            .spawn(move || {
+                let _ = sender.send(Profile::receive(output));
+            })
+            .map_err(|_| Error::Protocol)?;
+        self.inbox = Some(inbox);
+        let pipe = owned.child.stdin.as_mut().ok_or(Error::Protocol)?;
+        pipe.write_all(&owned.attempt.to_le_bytes())
+            .map_err(|_| Error::Protocol)?;
+        id.send(pipe)
+    }
+
+    fn reply(&mut self) -> Option<Result<Profile, Error>> {
+        let Some(inbox) = &self.inbox else {
+            return Some(Err(Error::Protocol));
+        };
+        match inbox.try_recv() {
+            Ok(response) => Some(response),
+            Err(TryRecvError::Empty) => None,
+            Err(TryRecvError::Disconnected) => Some(Err(Error::Protocol)),
+        }
     }
 }
 
@@ -79,7 +130,8 @@ impl Owned {
             .arg(env::current_exe()?)
             .arg("--idle-child")
             .stdin(Stdio::piped())
-            .stdout(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
             .spawn()?;
         Ok(Self {
             child,
