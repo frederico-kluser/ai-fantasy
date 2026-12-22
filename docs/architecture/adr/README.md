@@ -59,6 +59,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0062](<0062-village-payroll.md>) | Apurar o trabalho antes de liquidar a folha | Proposto em [contratos e folha](<../../engineering/village-payroll.md>) |
 | [0063](<0063-village-market.md>) | Autorizar e liquidar vendas locais de grão | Proposto em [mercado de grãos](<../../engineering/village-market.md>) |
 | [0065](<0065-village-values.md>) | Preservar motivos pessoais e pontuar benefícios uma vez | Proposto em [valor pessoal](<../../engineering/village-values.md>) |
+| [0067](<0067-village-demography.md>) | Separar eventos dirigidos, exposição e balanço de identidades | Proposto em [demografia da vila](<../../engineering/village-demography.md>) |
 
 ## Substituídos (histórico)
 

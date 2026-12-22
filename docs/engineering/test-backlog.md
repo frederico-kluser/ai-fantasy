@@ -824,6 +824,14 @@ _(a preencher pela tarefa)_
 
 - Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.
 
+## VID-07 — Fechamento e retomada entre gerações
+
+### Automatizar na integração
+
+- **B** given a pregnant traveller when a child is born in transit then the regional book preserves both identities — migração regional.
+- **B** given several inherited care obligations when the estate is split then each pending responsibility retains its history — ECO-08.
+- **C** given an autonomous population when a generation replaces its founders then annual exposures match every residence and interruption — VIL-07.
+
 ## ECO-04 — Formar preços em mercados locais
 
 ### Automatizar na integração
