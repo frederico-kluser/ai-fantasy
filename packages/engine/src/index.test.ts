@@ -598,6 +598,7 @@ describe("engine entry point", () => {
       "villageEpisodeAt",
       "villageFamilySchema",
       "villageFoundationSchema",
+      "villageGoalsAt",
       "villageHousingOpeningSchema",
       "villageHousingSchema",
       "villageIdentityRegistrySchema",

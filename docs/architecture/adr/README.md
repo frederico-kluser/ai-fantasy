@@ -65,6 +65,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0068](<0068-village-material-goals.md>) | Separar carência atual de preferência material duradoura | Proposto em [metas de moradia e posses](<../../engineering/village-material-goals.md>) |
 | [0069](<0069-village-leisure.md>) | Confirmar lazer e prática depois da escolha pessoal | Proposto em [lazer e companhia](<../../engineering/village-leisure.md>) |
 | [0070](<0070-village-population.md>) | Gerar a população e medir a exposição por identidade | Proposto em [população fundadora](<../../engineering/village-population.md>) |
+| [0072](<0072-village-goals.md>) | Organizar a disputa de projetos na agenda de cada morador | Proposto em [agenda pessoal](<../../engineering/village-goals.md>) |
 
 ## Substituídos (histórico)
 
