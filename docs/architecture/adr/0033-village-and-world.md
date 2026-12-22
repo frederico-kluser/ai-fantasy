@@ -75,6 +75,9 @@
   Os episódios funcionais, as restrições e as reservas de cuidado estão em
   [capacidade e cuidado](<../../engineering/village-health.md>) e no
   [ADR 0056](<0056-village-health.md>) (VID-03, 2026-12-22).
+  A mudança de lar durante a gestação, o ingresso do bebê e a continuidade
+  do cuidado estão em [nascimentos](<../../engineering/village-births.md>)
+  e no [ADR 0060](<0060-village-births.md>) (VID-05, 2026-12-22).
   As curvas individuais de recuperação e as pistas públicas de tensão estão
   em [emoções na vila](<../../engineering/village-emotions.md>) e no
   [ADR 0057](<0057-village-emotions.md>) (PSI-03, 2026-12-22).

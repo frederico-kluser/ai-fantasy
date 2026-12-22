@@ -106,6 +106,11 @@ export function appointmentsOf(
 const BASE_MINUTES = { NONE: 0, PARTIAL: 40, FULL: 80 } as const;
 const EPISODE_MINUTES = { INJURY: 80, ILLNESS: 80, INCAPACITY: 120 } as const;
 
+/** The shared VID-03 daily demand, independent of any appointment or role. */
+export function careDemandMinutes(dependency: CareDependency): number {
+  return BASE_MINUTES[dependency];
+}
+
 /** A single minute of attention can cover concurrent needs of the same person only once. */
 export function countCare(
   state: VillageNeedsState,
@@ -113,7 +118,7 @@ export function countCare(
   active: readonly HealthEpisode[],
   appointments: readonly CareAppointment[],
 ): CareMinutes {
-  let required: number = BASE_MINUTES[dependency];
+  let required = careDemandMinutes(dependency);
   for (const episode of active) required = Math.max(required, EPISODE_MINUTES[episode.cause]);
   let reserved = 0;
   let received = 0;

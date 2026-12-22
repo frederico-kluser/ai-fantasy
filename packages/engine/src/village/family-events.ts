@@ -10,6 +10,7 @@ import type {
   VillageFamily,
 } from "./family-types.ts";
 import type { ResidentId, VillageFactId } from "./ids.ts";
+import { knownBirthInstant } from "./life-birth.ts";
 import type { VillageLifeState } from "./life-types.ts";
 
 /** Scratch indices for one replay, discarded in full on any refusal. */
@@ -33,13 +34,20 @@ function roleKey(link: FamilyLink): string {
     : `${kind}:${source}:${target}`;
 }
 
+function existsAt(life: VillageLifeState, resident: ResidentId, at: Instant): boolean {
+  const row = life.residents[resident];
+  if (row === undefined) return false;
+  const birth = knownBirthInstant(row.birth);
+  return birth === null || birth <= at;
+}
+
 function openRole(
   life: VillageLifeState,
   history: RoleHistory,
   link: FamilyLink,
 ): FamilyErrorCode | null {
   const { kind, source, target } = link;
-  if (life.residents[source] === undefined || life.residents[target] === undefined) {
+  if (!existsAt(life, source, link.at) || !existsAt(life, target, link.at)) {
     return "UNKNOWN_RESIDENT";
   }
   if (source === target) return "SELF_LINK";
@@ -120,7 +128,8 @@ export function familyAt(
   at: Instant,
 ): FamilyView | null {
   if (!Number.isSafeInteger(at) || at < family.since || at > family.instant) return null;
-  if (family.variation[resident] === undefined) return null;
+  const future = new Set(family.arrivals?.filter((row) => row.at > at).map((row) => row.resident));
+  if (family.variation[resident] === undefined || future.has(resident)) return null;
   const roles = activeAt(family.events, at);
   const incoming = (kind: FamilyLink["kind"]) =>
     roles
@@ -134,7 +143,9 @@ export function familyAt(
       .sort(byId);
   return {
     parents: family.ancestry.filter((bond) => bond.child === resident).map((bond) => bond.parent),
-    children: family.ancestry.filter((bond) => bond.parent === resident).map((bond) => bond.child),
+    children: family.ancestry
+      .filter((bond) => bond.parent === resident && !future.has(bond.child))
+      .map((bond) => bond.child),
     adopters: incoming("ADOPTION"),
     adoptedChildren: outgoing("ADOPTION"),
     legalParents: incoming("LEGAL_PARENT"),
