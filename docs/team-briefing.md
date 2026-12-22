@@ -1,5 +1,7 @@
 # AI Fantasy: o projeto inteiro, explicado para o time
 
+**Apresentação histórica.** O planejamento de 22/12/2026 está no [produto](<product.md>) e no [roteiro do motor Rust e GPU](<../ROADMAP.md>).
+
 > **Documento de apresentação**, escrito em 2026-11-09 para explicar o AI Fantasy a quem chega
 > ao time. Ele conta o que o projeto é, como vai funcionar, com que tecnologias, como vamos
 > construir e o que esperamos alcançar. É um **resumo que aponta para as fontes**: em caso de

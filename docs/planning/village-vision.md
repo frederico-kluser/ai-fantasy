@@ -1,5 +1,7 @@
 # AI Fantasy — uma vila por 50 anos
 
+> **Decisões da vila de 18/12.** Consulte [D-44 a D-47](<decisions.md#motor-nativo-em-rust-e-gpu>) para a nova plataforma e a delimitação entre motor e aplicação.
+
 **18 de dezembro de 2026** · Hermeneutic Core · [Roteiro de entrega](<../../ROADMAP.md>) · [Pesquisa incorporada](<research-findings.md>) · [ADR 0033](<../architecture/adr/0033-village-and-world.md>)
 
 Este caderno reúne as escolhas da conversa com o maintainer. As decisões 01 a 20 definem a direção. As análises, os experimentos e a ordem sugerida para desenvolvê-la são propostas. Os números de desempenho se referem à revisão `0e047c5`.

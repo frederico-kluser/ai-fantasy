@@ -5,10 +5,13 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 
 ## Vigentes
 
+**Motor nativo.** O [ADR 0090](<0090-native-gpu-engine.md>) define a nova entrega. O índice abaixo mantém as decisões da base TypeScript e as propostas de domínio da vila para rastrear os casos herdados.
+
 | ADR | Título | Status |
 | --- | --- | --- |
-| [0013](<0013-product-is-a-conversation-simulator.md>) | O produto é um simulador de fatias de conversa | Aceito |
-| [0014](<0014-typescript-core-and-local-web.md>) | Núcleo em TypeScript puro, site web local e WebAssembly só sob medição | Aceito |
+| [0090](<0090-native-gpu-engine.md>) | Motor Rust e simulação integral na GPU | Direção aceita em 22/12/2026. Qualificação pendente. |
+| [0013](<0013-product-is-a-conversation-simulator.md>) | O produto é um simulador de fatias de conversa | Protótipo. Substituído por [0090](<0090-native-gpu-engine.md>) no motor nativo. |
+| [0014](<0014-typescript-core-and-local-web.md>) | Núcleo em TypeScript puro, site web local e WebAssembly só sob medição | Protótipo. Substituído por [0090](<0090-native-gpu-engine.md>) no motor nativo. |
 | [0015](<0015-ai-via-openrouter-without-local-models.md>) | IA via OpenRouter, sem modelos locais por agora | Aceito |
 | [0016](<0016-engine-decides-models-translate.md>) | O motor decide; os modelos só traduzem | Aceito |
 | [0017](<0017-determinism-replay-and-forced-paths.md>) | Determinismo, replay exato e forçar caminho | Aceito |

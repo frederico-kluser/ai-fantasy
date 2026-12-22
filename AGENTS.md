@@ -8,19 +8,20 @@
 ## 1. Identidade e estado
 
 - **Projeto:** AI Fantasy (`frederico-kluser/ai-fantasy`).
-- **Produto:** simulador web de conversas com NPCs que simulam pessoas. **O motor é o
-  produto** e se chama **Hermeneutic Core**. Definição canônica: [`docs/product.md`](docs/product.md).
-- **Estado.** F0 a F5 concluídas e 22 de 23 tarefas obrigatórias integradas. A F6 inclui
-  a rubrica no site, o painel e as 20 cenas douradas. A EVAL-03 está em andamento.
-  A PERF-01 depende do benchmark. O plano anterior de região em Rust foi descartado (D-09).
-- **Retomada.** A segunda rodada voltou em 2026-12-17 (D-33), com os testes enxutos de D-32
-  ([ADR 0022](docs/architecture/adr/0022-lean-tests-in-the-second-round.md)). O
-  [relatório da rodada](docs/evaluation/2026-12-17.md) registra a medição e a avaliação humana
-  pendente. Consulte o [diário da construção](docs/planning/build-log.md), §8, o
-  [ROADMAP](ROADMAP.md) e o [guia dos agentes](docs/planning/prompts/README.md).
-  Escrever código exige pedido explícito do maintainer para a tarefa.
-- **Decisões:** [`docs/planning/decisions.md`](docs/planning/decisions.md) (D-09 em diante) e
-  [ADRs](docs/architecture/adr/README.md) 0013–0022.
+- **Produto.** Hermeneutic Core, biblioteca nativa Rust para gerar, observar e continuar
+  mundos. Toda a simulação executa na GPU. A aplicação que consumirá os dados fica fora
+  do escopo. Consulte [produto](docs/product.md) e [ADR 0090](docs/architecture/adr/0090-native-gpu-engine.md).
+- **Estado.** O [ROADMAP](ROADMAP.md) de 22/12/2026 estabelece a fila do motor nativo.
+  A primeira ficha é [RIG-01](docs/planning/prompts/RIG-01.md). O protótipo TypeScript
+  e o [roteiro anterior](ROADMAP-legacy.md) são referências. Escrever código exige
+  pedido explícito do maintainer para a tarefa.
+- **Retomada.** Ler o [guia](docs/planning/prompts/README.md), a ficha e a
+  [qualificação cumulativa](docs/engineering/gpu-qualification.md). Toda falha ou prova
+  ausente bloqueia a sequência até correção e revalidação. Respeitar os limites de RAM
+  e VRAM e interromper o trabalho em pressão crítica.
+- **Decisões.** [D-44 a D-47](docs/planning/decisions.md#motor-nativo-em-rust-e-gpu)
+  definem a plataforma e o aceite nativo. As regras de TypeScript, TSDoc, site, IA,
+  navegador e comandos npm abaixo descrevem o protótipo enquanto ele permanecer no repositório.
 - **Licença:** código MIT; pesos de modelos não são distribuídos (ADR 0019).
 
 ## 2. Regra zero: o motor decide, os modelos só traduzem
@@ -75,6 +76,10 @@ cada worktree pelo Git.
 
 ## 4. Ordem de leitura obrigatória
 
+Incluir o [ADR 0090](docs/architecture/adr/0090-native-gpu-engine.md) e o
+[protocolo de aceite](docs/engineering/gpu-qualification.md) ao ler o produto.
+Os documentos de conversa e IA abaixo servem para identificar regras herdadas.
+
 1. [`docs/product.md`](docs/product.md) — o que é o produto e o que fica de fora.
 2. [`docs/architecture/simulation-model.md`](docs/architecture/simulation-model.md) — as regras do motor.
 3. [`docs/architecture/dialogue-acts.md`](docs/architecture/dialogue-acts.md) e
@@ -88,6 +93,13 @@ cada worktree pelo Git.
 7. O prompt da tarefa em [`docs/planning/prompts/`](docs/planning/prompts/README.md).
 
 ## 5. Arquitetura em uma vista
+
+Na biblioteca Rust, a CPU administra recursos, arquivos e submissão. Os kernels Rust
+da GPU resolvem geração, eventos, escolhas, transições e projeções. Sem GPU compatível,
+a execução para com erro explícito. Documentar APIs em Rustdoc. Ver a
+[fronteira de execução](docs/architecture/adr/0090-native-gpu-engine.md#fronteira-de-execução).
+
+O diagrama a seguir registra o protótipo.
 
 ```text
 apps/web (React + Vite) ──► packages/engine (Web Worker, puro e determinístico)
@@ -113,6 +125,9 @@ apps/web (React + Vite) ──► packages/engine (Web Worker, puro e determiní
 - Teste instável é bug; não silencie com nova tentativa ou `skip` sem issue.
 
 ## 7. Comandos
+
+A construção e os comandos do produto nativo serão definidos em RIG-02 e RIG-03.
+Os comandos existentes abaixo verificam o protótipo e a documentação.
 
 Node 24 (`.node-version`; com fnm: `fnm use 24`). Lista completa no [README](README.md#como-rodar).
 

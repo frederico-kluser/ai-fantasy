@@ -1,27 +1,24 @@
 # AI Fantasy
 
-**Simulador web de conversas com NPCs que simulam pessoas. O motor decide tudo; a IA só dá voz.**
+**Hermeneutic Core · Motor de simulação de mundos em planejamento para Rust e GPU.**
 
 <p align="center">
   <a href="https://github.com/frederico-kluser/ai-fantasy/actions/workflows/ci.yml"><img src="https://github.com/frederico-kluser/ai-fantasy/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://securityscorecards.dev/viewer/?uri=github.com/frederico-kluser/ai-fantasy"><img src="https://api.securityscorecards.dev/projects/github.com/frederico-kluser/ai-fantasy/badge" alt="OpenSSF Scorecard"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
-  <a href="ROADMAP.md"><img src="https://img.shields.io/badge/status-validation-blue.svg" alt="Status: em validação"></a>
+  <a href="ROADMAP.md"><img src="https://img.shields.io/badge/status-roadmap-blue.svg" alt="Planejamento do motor nativo"></a>
 </p>
 
-> **Simulador local jogável, em validação.** Abra uma cena com falas prontas ou configure
-> a chave do OpenRouter para jogar com fala livre e encenação. O andamento está no
-> [ROADMAP](<ROADMAP.md>) e no [relatório de validação](<docs/evaluation/2026-12-17.md>).
+**O próximo produto é uma biblioteca Rust nativa.** A GPU gera o Mundo Base e executa as regras de cada simulação. A biblioteca permite inspecionar o passado, acompanhar mudanças e continuar uma campanha salva. A aplicação final fica a cargo de quem usar o motor.
 
-**Próxima entrega planejada.** Acompanhar 50 anos de uma vila fundada com 100 a 300 pessoas.
-O [ROADMAP](<ROADMAP.md#dag>) liga as [20 decisões de produto](<docs/planning/village-vision.md>)
-a 125 tarefas. A [síntese da pesquisa](<docs/planning/research-findings.md>) explica como
-testar a reconstrução de vidas, a economia e as mudanças de escala. A descrição abaixo
-cobre o simulador disponível hoje.
+- [Plano completo e primeira tarefa](<ROADMAP.md>) · [Decisão de plataforma](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Qualificação na RTX 4070 Laptop](<docs/engineering/gpu-qualification.md>).
+- **Estado da transição.** O código disponível é o protótipo TypeScript. A implementação Rust e as medições na GPU continuam pendentes. O [inventário anterior](<ROADMAP-legacy.md>) preserva os casos de referência.
+
+As seções abaixo descrevem como inspecionar o protótipo existente. O produto nativo será independente de navegador, servidor e modelos de linguagem.
 
 ## O que é
 
-O **AI Fantasy** é um simulador de conversas em que cada personagem se comporta como gente. A
+O **protótipo do AI Fantasy** é um simulador de conversas em que cada personagem se comporta como gente. A
 cada fala dita ou ouvida, o motor (**Hermeneutic Core**) recalcula o corpo, as emoções, as
 vontades, os laços e a percepção de cada um, considerando o lugar, o horário, o clima e quem está
 por perto, e decide por porcentagens o que acontece. Um modelo de linguagem só transforma o
@@ -47,9 +44,11 @@ Definição canônica: [`docs/product.md`](<docs/product.md>).
 | Modelo de texto | encena um ato já decidido como fala e gesto | `deepseek/deepseek-v4.1-flash-1214` |
 
 Nenhuma das duas decide nada. O site roda em `localhost`; um servidor local guarda a chave e fala
-com o OpenRouter. Modelos locais (LFM3) ficam para o futuro.
+com o OpenRouter. Essa integração pertence ao protótipo.
 
 ## Princípios
+
+Esta lista descreve as decisões da versão TypeScript. O [novo contrato](<ROADMAP.md#decisões>) mantém o determinismo e muda a plataforma.
 
 1. **O motor decide; os modelos só traduzem** ([ADR 0016](<docs/architecture/adr/0016-engine-decides-models-translate.md>)).
 2. **Determinismo:** mesma seed e mesmas entradas, mesma conversa; replay exato
@@ -74,6 +73,8 @@ com o OpenRouter. Modelos locais (LFM3) ficam para o futuro.
 | Validar o produto | [avaliação](<docs/engineering/evaluation.md>) |
 
 ## Como rodar
+
+Estas instruções são exclusivas do protótipo. A biblioteca Rust ainda não possui comandos de instalação publicados.
 
 Requisitos: **Node.js 24** (versão em `.node-version`) e npm 11. Tudo roda em `127.0.0.1`.
 
@@ -139,11 +140,8 @@ Código sob [MIT](<LICENSE>). Pesos de modelos não são distribuídos com o pro
 
 ## English overview
 
-**AI Fantasy** is a web simulator of conversations with NPCs that behave like people. Its engine
-(**Hermeneutic Core**) recalculates each character's body, emotions, Maslow-based drives, bonds
-and momentary perception on every line spoken or heard — weighing place, time of day, weather
-and who is nearby — and decides outcomes with seeded probabilities. Two models reached through
-OpenRouter only translate: a System One decision model turns free text into labels, and a text
-model turns resolved acts into living dialogue. The engine is the product and is meant to power
-better NPC systems for games and mods. Status: the TypeScript monorepo, its quality gates and CI
-are in place (task FND-01); the engine comes next.
+AI Fantasy is planning a native Rust simulation engine called **Hermeneutic Core**.
+GPU kernels will generate a base world and advance its history. A Rust client will
+be able to inspect a revision, fork it and continue from a saved state. The existing
+TypeScript prototype supplies reference cases. The [roadmap](<ROADMAP.md>) defines
+the new scope and the evidence required before each task can advance.

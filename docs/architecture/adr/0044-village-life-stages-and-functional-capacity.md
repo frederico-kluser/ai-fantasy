@@ -25,7 +25,7 @@ As transições de etapa e de capacidade também precisam ser reproduzíveis e
 ocorrer uma única vez, inclusive quando um aniversário cai durante um encontro
 ou quando a campanha é salva e reaberta. O modelo deve separar capacidade
 funcional do corpo de parâmetros clínicos, diagnóstico e simulação de órgãos,
-que pertencem a outras tarefas. [R09](<../studies/AI-Fantasy-Pesquisa.md#r09--vidas-domicílios-e-migração>)
+que pertencem a outras tarefas. [R09](<../../studies/AI-Fantasy-Pesquisa.md#r09--vidas-domicílios-e-migração>)
 pede instante de nascimento, incerteza de fundadores, calendário, capacidades e
 transições funcionais no estado causal, intervalo e imputação registrados uma
 vez quando só a faixa é conhecida, e a descrição visual fora do hash causal.
@@ -156,7 +156,7 @@ vez quando só a faixa é conhecida, e a descrição visual fora do hash causal.
 - [Estágios de vida, idade e capacidade funcional](<../../engineering/village-life-stages.md>).
 - [Tempo civil e identidade estável](<../../engineering/village-time.md>).
 - [Fundação, moradores e locais](<../../engineering/village-foundation.md>).
-- [Pesquisa, R09](<../studies/AI-Fantasy-Pesquisa.md#r09--vidas-domicílios-e-migração>).
+- [Pesquisa, R09](<../../studies/AI-Fantasy-Pesquisa.md#r09--vidas-domicílios-e-migração>).
 - [Visão da vila](<../../planning/village-vision.md>).
 - [Relatório de VID-01](<../../evaluation/2026-12-19-vid-01-life-stages.md>) e
-  [caso reproduzível](<../../eval/village/life/README.md>).
+  [caso reproduzível](<../../../eval/village/life/README.md>).

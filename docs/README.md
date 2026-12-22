@@ -6,12 +6,14 @@ e o planejamento do AI Fantasy. O [README raiz](<../README.md>) apresenta o proj
 
 ## Comece por aqui
 
+O [produto nativo](<product.md>) está em planejamento. A [decisão de plataforma](<architecture/adr/0090-native-gpu-engine.md>) e os [critérios de qualificação](<engineering/gpu-qualification.md>) regem as tarefas Rust. O [arquivo do protótipo](<../ROADMAP-legacy.md>) conserva os testes e as decisões anteriores.
+
 | Se você… | Leia |
 | --- | --- |
-| quer a visão completa, para apresentar ao time | [apresentação do projeto](<team-briefing.md>) |
+| quer apresentar a nova entrega ao time | [marcos e escopo](<../ROADMAP.md#marcos>) · [apresentação histórica](<team-briefing.md>) |
 | é novo no projeto | [produto](<product.md>) → [glossário](<glossary.md>) |
-| vai mexer no motor | [modelo de simulação](<architecture/simulation-model.md>) → [atos de conversa](<architecture/dialogue-acts.md>) → [presets](<architecture/presets.md>) |
-| vai mexer com IA | [integração de IA](<architecture/ai-integration.md>) |
+| vai consultar regras do protótipo | [modelo de simulação](<architecture/simulation-model.md>) → [atos de conversa](<architecture/dialogue-acts.md>) → [presets](<architecture/presets.md>) |
+| vai consultar a IA do protótipo | [integração de IA](<architecture/ai-integration.md>) |
 | vai escrever código | [arquitetura](<architecture/overview.md>) → [regras](<engineering/development-rules.md>) → [testes](<engineering/testing-strategy.md>) → [qualidade](<engineering/code-quality.md>) |
 | vai executar uma tarefa | [ROADMAP](<../ROADMAP.md>) → [guia dos agentes](<planning/prompts/README.md>) |
 | quer entender a vila e a evolução até o mundo | [Caderno das 20 decisões](<planning/village-vision.md>) · [ADR 0033](<architecture/adr/0033-village-and-world.md>) |
@@ -19,7 +21,7 @@ e o planejamento do AI Fantasy. O [README raiz](<../README.md>) apresenta o proj
 | vai conferir as referências e os controles | [Revisão independente](<planning/research-audit-2026-12-18.md>) · [Prompt de pesquisa](<planning/deep-research.md>) · [PES-01](<planning/prompts/PES-01.md>) · [RET-00](<planning/prompts/RET-00.md>) · [Hipóteses históricas](<engineering/historical-validation.md>) · [Fontes históricas](<engineering/historical-sources.md>) · [Harmonização histórica](<engineering/historical-harmonization.md>) · [Independência da narração](<engineering/independence-control.md>) |
 | vai conferir a reconstrução de passados | [Oráculo finito de reconstrução](<engineering/reconstruction-oracle.md>) · [Artefatos e limites](<../eval/reconstruction/oracle/README.md>) · [Contrato para APR-01](<../eval/reconstruction/oracle/apr-01-contract.md>) |
 | vai copiar, migrar ou restaurar campanhas | [procedimento local](<engineering/campaign-recovery.md>) · [ensaio de recuperação](<evaluation/2026-12-22-ent-01-campaign-recovery.md>) |
-| vai validar o produto | [avaliação](<engineering/evaluation.md>) |
+| vai validar o motor | [qualificação Rust e GPU](<engineering/gpu-qualification.md>) · [avaliação de conversas do protótipo](<engineering/evaluation.md>) |
 | quer saber por quê | [decisões](<planning/decisions.md>) → [ADRs](<architecture/adr/README.md>) |
 | vai revisar um PR | [checklist de revisão](<engineering/development-rules.md#14-checklist-rápido-de-revisão>) |
 
