@@ -115,6 +115,15 @@ capacidade livre no instante, com lugar, capacidade, vagas livres, custo e
 proprietário ativos. As alternativas são uma observação de capacidade, não uma
 oferta nem uma promessa de acesso.
 
+### Origem e integridade dos direitos
+
+Na leitura, confira o prefixo de títulos e ocupações com a fundação. Os títulos
+só terminam por transferência. Toda ocupação termina por um fato explícito.
+Uma concessão com prazo deve admitir `TERM_END`. Todo direito após a abertura
+precisa de uma única transição que o criou. A data de início de um direito
+também pode ser a de encerramento. Nesse caso o intervalo é vazio e o fato
+continua no histórico, sem vigência em consultas por período.
+
 ## 4. Transições e regras locais
 
 Cada operação recebe um `fact` (`VillageFactId`) estável, único entre transições
@@ -142,7 +151,7 @@ As regras locais explícitas são:
    sua ocupação ativa no mesmo lugar por `VOLUNTARY_EXIT` e recebem ocupação
    nova no destino. Dependente é filho direto do principal no parentesco da
    fundação e precisa morar junto com ele. O destino precisa ser uma casa
-   (`HOME`); o principal precisa ser titular ativo do destino ou ter um `USE`
+   (`HOME`); um dos moradores em mudança precisa ter o título do destino ou o principal precisa ter um `USE`
    `DWELLING` ativo ali. Sem autorização, o erro é `MOVE_NOT_AUTHORIZED` com a
    cadeia do destino. Mudar para o mesmo lugar é `INVALID_INPUT`. Capacidade e
    conflito de ocupação são conferidos contra o estado candidato inteiro.
@@ -220,6 +229,13 @@ sem cláusula de transferência devolve `RIGHT_NOT_ENDABLE` com a cadeia
 `[título, uso, ocupações]`; a casa continua do vendedor e o uso continua ativo.
 
 ## 7. Casos de referência, testes e reprodução
+
+Na retomada do PR #112, verificar estes casos adicionais antes da integração.
+
+- Recusar um arquivo que apaga uma ocupação da fundação ou troca o titular inicial.
+- Recusar título com expiração implícita e direito concedido sem fato de origem.
+- Recusar concessão com prazo se o contrato exclui `TERM_END`.
+- Manter no histórico os dois fatos de uma revenda simultânea e omitir o título intermediário das consultas de vigência.
 
 Os testes de `packages/engine/src/village/housing.test.ts` cobrem o caso
 doméstico de duas famílias:

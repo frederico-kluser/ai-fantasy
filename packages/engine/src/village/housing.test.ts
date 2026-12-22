@@ -568,3 +568,64 @@ describe("village housing rights (LAR-05)", () => {
     });
   });
 });
+
+describe("housing provenance", () => {
+  it("given the foundation when an import drops its last occupancy then it is refused", () => {
+    const foundation = baseFoundation();
+    const home = baseHousing(foundation);
+    const rights = home.rights.slice(0, -1);
+    const result = parseVillageHousing({ ...home, rights, nextRight: rights.length }, foundation);
+    expect(result).toMatchObject({ ok: false, error: { field: "foundation" } });
+  });
+
+  it("given an opening title when the owner changes without a sale then the import fails", () => {
+    const foundation = baseFoundation();
+    const home = baseHousing(foundation);
+    const rights = [{ ...home.rights[0], holder: residentId(4) }, ...home.rights.slice(1)];
+    expect(parseVillageHousing({ ...home, rights }, foundation)).toMatchObject({
+      ok: false,
+      error: { field: "foundation" },
+    });
+  });
+
+  it("given a title when an import makes it expire without a sale then the import fails", () => {
+    const foundation = baseFoundation();
+    const home = baseHousing(foundation);
+    const rights = [{ ...home.rights[0], until: instant(100) }, ...home.rights.slice(1)];
+    expect(parseVillageHousing({ ...home, rights }, foundation)).toMatchObject({
+      ok: false,
+      error: { field: "until" },
+    });
+  });
+
+  it("given an invitation when the grant disappears then the orphan right is refused", () => {
+    const foundation = baseFoundation();
+    const { housing } = grantOk(foundation, baseHousing(foundation), {});
+    expect(parseVillageHousing({ ...housing, transitions: [] }, foundation)).toMatchObject({
+      ok: false,
+      error: { field: "created" },
+    });
+  });
+
+  it("given a contract without a term clause when granting a fixed term then it fails", () => {
+    const foundation = baseFoundation();
+    const request = houseGrant({ endCauses: ["TRANSFER"], until: 100 });
+    expect(grantHousingRight(foundation, baseHousing(foundation), request)).toMatchObject({
+      ok: false,
+      error: { field: "until" },
+    });
+  });
+
+  it("given a simultaneous resale when querying a period then the intermediate title has no duration", () => {
+    const foundation = baseFoundation();
+    const home = baseHousing(foundation);
+    const sold = value(transferHousingTitle(foundation, home, titleTransfer({})));
+    const resale = titleTransfer({ seller: 4, buyer: 5, fact: 101 });
+    const { housing } = value(transferHousingTitle(foundation, sold.housing, resale));
+    const intermediate = sold.transition.created[0];
+    expect(housing.transitions).toHaveLength(2);
+    expect(
+      rightsInPeriod(housing, instant(900), instant(1100)).map((right) => right.id),
+    ).not.toContain(intermediate);
+  });
+});

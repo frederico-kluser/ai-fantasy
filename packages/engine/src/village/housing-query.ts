@@ -44,7 +44,7 @@ export function rightsOfResident(
 function overlapsPeriod(right: HousingRight, from: Instant, until: Instant | null): boolean {
   if (until !== null && right.from >= until) return false;
   const end = rightEndAt(right);
-  return end === null || end > from;
+  return end === null || end > Math.max(from, right.from);
 }
 
 /** Rights whose active interval intersects `[from, until)`; null until is open. */

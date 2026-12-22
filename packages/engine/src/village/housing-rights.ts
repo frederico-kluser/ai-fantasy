@@ -1,9 +1,8 @@
 /**
  * Housing rights operations under the title holder (ADR 0048, LAR-05):
  * invitations as use or possession rights, title transfers that preserve every
- * still-valid right, and knowledge notices kept apart from validity. A title
- * transfer ends an occupancy right never; it may end another right only when
- * that right's contract authorizes the transfer cause.
+ * still-valid right, and knowledge notices kept apart from validity. A sale
+ * preserves occupancy. Other rights may end only by a contractual clause.
  */
 import { itemAt } from "../domain/lookup.ts";
 import { err, ok, type Result } from "../domain/result.ts";
@@ -84,6 +83,9 @@ function grantPeriodFailure(request: HousingGrantRequest): HousingError | null {
     request.until !== null &&
     (!validHousingInt(request.until) || request.until <= request.effectiveAt)
   ) {
+    return housingFailure("INVALID_INPUT", { field: "until" });
+  }
+  if (request.until !== null && !request.endCauses.includes("TERM_END")) {
     return housingFailure("INVALID_INPUT", { field: "until" });
   }
   if (!grantScopeValid(request.kind, request.scope)) {

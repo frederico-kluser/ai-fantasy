@@ -95,7 +95,15 @@ function rightEndFailure(right: HousingRight): HousingError | null {
 
 function rightValidityFailure(right: HousingRight): HousingError | null {
   if (!validHousingInt(right.from)) return invalidRight(right, "validity");
-  if (right.until !== null && (!validHousingInt(right.until) || right.until <= right.from)) {
+  if (right.until === null) return null;
+  if (
+    right.kind === "TITLE" ||
+    right.kind === "OCCUPANCY" ||
+    !right.endCauses.includes("TERM_END")
+  ) {
+    return invalidRight(right, "until");
+  }
+  if (!validHousingInt(right.until) || right.until <= right.from) {
     return invalidRight(right, "validity");
   }
   return null;
@@ -187,6 +195,38 @@ function titleFailure(housing: VillageHousing): HousingError | null {
   return null;
 }
 
+function openingMatches(foundation: VillageFoundation, right: HousingRight): boolean {
+  if (right.from !== 0) return false;
+  const owner = foundation.ownerships[right.id];
+  if (owner !== undefined) {
+    return right.kind === "TITLE" && owner.place === right.place && owner.resident === right.holder;
+  }
+  const resident = foundation.residences[right.id - foundation.ownerships.length];
+  if (resident === undefined || right.kind !== "OCCUPANCY") return false;
+  return (
+    resident.resident === right.holder &&
+    foundation.households[resident.household]?.home === right.place
+  );
+}
+
+// A lost founding right must not be disguised by renumbering a later grant.
+function originFailure(
+  foundation: VillageFoundation,
+  housing: VillageHousing,
+): HousingError | null {
+  const initial = foundation.ownerships.length + foundation.residences.length;
+  if (housing.rights.length < initial)
+    return housingFailure("INVALID_HOUSING", { field: "foundation" });
+  const created = new Set(housing.transitions.flatMap((change) => change.created));
+  for (const right of housing.rights) {
+    if (right.id < initial && !openingMatches(foundation, right)) {
+      return invalidRight(right, "foundation");
+    }
+    if (created.has(right.id) !== right.id >= initial) return invalidRight(right, "created");
+  }
+  return null;
+}
+
 function occupancyConflictFailure(housing: VillageHousing): HousingError | null {
   for (const right of housing.rights) {
     if (right.kind !== "OCCUPANCY") continue;
@@ -268,6 +308,7 @@ export function checkVillageHousing(
     checkHousingEndReferences(housing) ??
     titleFailure(housing) ??
     occupancyConflictFailure(housing) ??
-    capacityFailure(foundation, housing);
+    capacityFailure(foundation, housing) ??
+    originFailure(foundation, housing);
   return failure === null ? ok(housing) : err(failure);
 }
