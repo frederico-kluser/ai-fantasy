@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import {
   aBond,
   aCharacter,
@@ -171,7 +172,7 @@ describe("applyDeltas (simulation-model §9)", () => {
       ),
     );
 
-    fc.assert(
+    return assertProperty(
       fc.property(arbitraryCharacter(2, 0, [1]), deltas, (character, list) => {
         const [after] = applyDeltas([character], finalizeDeltas(list));
 

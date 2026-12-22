@@ -650,6 +650,13 @@ _(a preencher pela tarefa)_
 - Conferir que o relógio interno da cena legada continua em ticks de cinco segundos e que o evento externo usa o instante absoluto da vila; o resto corporal guardado não desloca a agenda nem o vencimento.
 - Conferir que nenhum estado de encontro é persistido em arquivo, rota ou campanha nesta etapa e que o adaptador não chama modelo, relógio, rede nem sorteio fora do motor.
 
+## ARQ-04 — Abrir ramos independentes da mesma campanha
+
+- Medir clonagem e cópia integral no mesmo corte longo e nas duas populações do piloto.
+- Ensaiar falta de espaço e interrupção do processo entre a verificação e a renomeação.
+- No navegador, alternar a consulta de dois observadores em ramos com a mesma chave de choque.
+- Em ENT-01, restaurar um ramo a partir de cópia em outro volume e preservar a pasta de origem.
+
 ## LAR-05 — Separar propriedade, uso, posse e moradia
 
 ### Automatizar depois
@@ -714,3 +721,29 @@ _(a preencher pela tarefa)_
 - **B** given two opposite updates with different days of retention when the latest version fades first then the superseded account does not return — `indexVillageClaims` (`packages/engine/src/village/claims.ts`)
 - **B** given a teller who forgot a citation before the next encounter when passing the message then its attributed source remains unknown — `indexVillageClaims` (`claims.ts`)
 - **C** given a family with different arrival times and interrupted work when replaying the 96 E1 combinations then only delivered corrections change beliefs while payment order remains fixed — integração com LAR-07.
+
+## VID-02 — Integrar sono, alimentação, água e higiene
+
+### Automatizar se a integração exigir
+
+- **B** given two residents sharing the last ration when both request it at once then the household admits exactly one use.
+- **B** given a birthday during sleep when the next task starts then its eligibility uses the updated position.
+- **C** given an encounter during a personal interval when the clock returns to the village then only residual seconds reach the household counters.
+
+### Verificar à mão
+
+- Comparar o perfil 1 com uma amostra nova antes de alterar as taxas ou as quantidades de alívio.
+- Integrar a assistência de VID-03 e conferir a origem dos minutos prestados antes de admitir consumo assistido.
+- Conferir em PSI-03 que um alívio pontual não equivale à satisfação sustentada de uma necessidade.
+
+## ECO-01 — Distinguir lotes de bens únicos
+
+### Automatizar na integração
+
+- **B** given several goods in one household when a recipe reserves and releases a lot then only the free units can be consumed — `economyAt` and ECO-02
+- **B** given two generations of heirs when an estate is disputed then the same tool stays under custody until each assignment becomes effective — ECO-07 and ECO-08
+- **C** given a damaged and an expired lot when a market quotes both then price changes preserve the physical quantities and condition — ECO-04
+
+### Verificar à mão
+
+- Conferir a contabilidade por titular em ECO-09 depois de introduzir oficinas com cotistas.

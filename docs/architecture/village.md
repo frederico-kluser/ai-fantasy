@@ -53,6 +53,9 @@
 > A escolha pessoal entre trabalho, descanso, alimentação e lazer está em
 > [rotinas da vila](<../engineering/village-routines.md>) e no
 > [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
+> As regras de consumo, sono e interrupção por urgência estão em
+> [necessidades da vila](<../engineering/village-needs.md>) e no
+> [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
@@ -65,6 +68,9 @@
 > notícias separadas da data de efeito estão em
 > [direitos de moradia](<../engineering/village-rights.md>) e no
 > [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
+> Os lotes por origem, a transmissão de cotas e o reparo de ferramentas estão em
+> [economia da vila](<../engineering/village-economy.md>) e no
+> [ADR 0054](<adr/0054-village-economy.md>) (ECO-01).
 > A gravação local em blocos canônicos, o índice atômico e a separação entre
 > arquivo histórico, projeção privada e cache de apresentação estão em
 > [armazenamento da vila](<../engineering/village-storage.md>) e no
@@ -262,6 +268,13 @@ dela. O registro por período e as transições de ocupação estão em
 [direitos de moradia](<../engineering/village-rights.md>) e no
 [ADR 0048](<adr/0048-village-housing-rights.md>).
 
+**Inventário econômico (ECO-01).** Cada unidade física pertence a uma raiz do lote de abertura.
+Uma baixa identifica as porções e a operação no livro. A ferramenta mantém uma identidade
+durante o empréstimo, o reparo e a divisão de suas 10.000 cotas. O imóvel conserva o ID do
+lugar e os direitos de moradia no instante consultado. Consulte o
+[contrato econômico](<../engineering/village-economy.md>) e o
+[ADR 0054](<adr/0054-village-economy.md>).
+
 ### 3.3 Instituição
 
 **Definição.** Instituição é um arranjo persistente de direitos, deveres, cargos e procedimentos
@@ -343,6 +356,9 @@ liquidação parcial e chaves de operação, estão em
 O fechamento individual de tempo e moeda, as alternativas preteridas e a disputa
 por um recurso exclusivo estão em [rotinas da vila](<../engineering/village-routines.md>)
 e no [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
+A opção de avançar uma atividade até o primeiro alarme ou limiar e baixar
+um recurso no consumo está em [necessidades da vila](<../engineering/village-needs.md>)
+e no [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
 Os instantâneos versionados, o log por páginas com assinatura canônica, o manifesto confirmado
 e a reaplicação apenas do trecho posterior estão em
 [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -430,6 +446,10 @@ A1 a A5.
   ficam fora dessa cadeia. O contrato está em
   [armazenamento da vila](<../engineering/village-storage.md>) e no
   [ADR 0045](<adr/0045-village-chunked-storage.md>) (ARQ-03).
+- **Ramos.** O corte fixa campanha, ancestral, revisão e confirmação. Os identificadores
+  de arquivo e cache são separados das chaves de sorteio. Apenas a história confirmada
+  até o corte compõe o prefixo. Consulte [ramos da vila](<../engineering/village-branches.md>)
+  e o [ADR 0047](<adr/0047-independent-village-branches.md>) (ARQ-04).
 - **Limite técnico.** O orçamento é declarado antes da execução, em unidades de operação do
   perfil (BASE-03). Ao estourar, a operação para, a observação é marcada incompleta e a última
   revisão íntegra fica preservada (§7.5).
@@ -1009,6 +1029,9 @@ regra.
 - [Rotinas da vila](<../engineering/village-routines.md>) e
   [ADR 0049](<adr/0049-village-routines.md>) (LAR-06), com o
   [caso reproduzível](<../../eval/village/routines/README.md>).
+- [Necessidades da vila](<../engineering/village-needs.md>) e
+  [ADR 0053](<adr/0053-village-needs.md>) (VID-02), com o
+  [caso reproduzível](<../../eval/village/needs/README.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e
@@ -1016,6 +1039,9 @@ regra.
   [caso reproduzível](<../../eval/village/encounters/README.md>).
 - [Direitos de moradia da vila](<../engineering/village-rights.md>) e
   [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
+- [Inventário econômico](<../engineering/village-economy.md>) e
+  [ADR 0054](<adr/0054-village-economy.md>) (ECO-01), com o
+  [ensaio dos dois lares](<../evaluation/2026-12-22-eco-01-village-economy.md>).
 - [Memória individual](<../engineering/village-episodes.md>) e
   [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01), com a
   [verificação dos episódios](<../evaluation/2026-12-22-psi-01-village-episodes.md>).

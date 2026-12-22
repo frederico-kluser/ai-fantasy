@@ -190,6 +190,7 @@ export * from "./storage.ts";
 export { parseVillageFoundation, villageFoundationSchema } from "./foundation-schema.ts";
 export * from "./ledger.ts";
 export * from "./life.ts";
+export * from "./needs.ts";
 export * from "./visits.ts";
 export { parseVillageVisits, villageVisitsSchema } from "./visits-schema.ts";
 export { checkEncounter, decideEncounter, openEncounter } from "./encounter.ts";
@@ -245,5 +246,7 @@ export {
   type EncounterInterruptionRecord,
   type EncounterSilenceRecord,
 } from "./encounter-archive.ts";
+export * from "./branch.ts";
 export * from "./housing.ts";
 export * from "./routines.ts";
+export * from "./economy.ts";

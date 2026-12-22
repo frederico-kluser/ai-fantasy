@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { cellAt, gridOf } from "../../test/support/space.ts";
 import { canSee, cellsBetween, hasLineOfSight } from "./sight.ts";
 
@@ -54,7 +55,7 @@ describe("cellsBetween: the supercover (simulation-model §3.1)", () => {
 
   it("given any two cells when listing the cells between both ways then the sets are the same", () => {
     const sorted = (cells: readonly number[]): number[] => [...cells].sort((a, b) => a - b);
-    fc.assert(
+    return assertProperty(
       fc.property(
         fc.integer({ min: 1, max: 48 }),
         fc.integer({ min: 1, max: 48 }),

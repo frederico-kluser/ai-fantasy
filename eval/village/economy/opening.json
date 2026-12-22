@@ -1,0 +1,18 @@
+{
+  "formatVersion": 1,
+  "accounts": [
+    { "account": 0, "holder": { "kind": "HOUSEHOLD", "household": 0 } },
+    { "account": 1, "holder": { "kind": "HOUSEHOLD", "household": 1 } }
+  ],
+  "resources": [
+    { "resource": 0, "kind": "CURRENCY" },
+    { "resource": 1, "kind": "GOODS" },
+    { "resource": 2, "kind": "GOODS" }
+  ],
+  "balances": [
+    { "account": 0, "resource": 0, "amount": 20 },
+    { "account": 0, "resource": 1, "amount": 10 },
+    { "account": 0, "resource": 2, "amount": 2 },
+    { "account": 1, "resource": 0, "amount": 130 }
+  ]
+}

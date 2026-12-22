@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { arbitraryRaisedLowDeficit, someDrives } from "../../test/support/character.ts";
 import { effectiveWeight, pressureOf, suppression } from "./maslow.ts";
 
@@ -84,7 +85,7 @@ describe("Maslow precedence (simulation-model §5.3)", () => {
   );
 
   it("given any drives when raising a low-level deficit then no higher-level effective weight rises (invariant 6)", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(arbitraryRaisedLowDeficit(), ({ before, after, higher }) => {
         expect(effectiveWeight(after, higher)).toBeLessThanOrEqual(effectiveWeight(before, higher));
       }),

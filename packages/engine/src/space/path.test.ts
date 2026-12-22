@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { costOfPath, isLegalPath, referenceCost } from "../../test/support/paths.ts";
 import { arbitraryTwoCells, cellAt, gridOf } from "../../test/support/space.ts";
 import { err, ok } from "../domain/result.ts";
@@ -130,7 +131,7 @@ describe("findPath: occupied and closed cells (simulation-model §3.1)", () => {
 
 describe("findPath: properties (simulation-model §3.1)", () => {
   it("given any grid and two cells when finding a path then its cost is the cheapest possible", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(arbitraryTwoCells(7), ({ grid, from, to }) => {
         fc.pre(grid.cells[from] === "FLOOR");
 
@@ -142,7 +143,7 @@ describe("findPath: properties (simulation-model §3.1)", () => {
   });
 
   it("given any grid, two cells and people around when finding a path then every step is legal", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(
         arbitraryTwoCells(7),
         fc.array(fc.nat(), { maxLength: 6 }),
@@ -157,7 +158,7 @@ describe("findPath: properties (simulation-model §3.1)", () => {
   });
 
   it("given any grid, two cells and people around when finding a path then its cost is the cheapest possible", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(
         arbitraryTwoCells(7),
         fc.array(fc.nat(), { maxLength: 6 }),
