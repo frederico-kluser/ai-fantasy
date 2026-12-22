@@ -584,6 +584,18 @@ _(a preencher pela tarefa)_
 - Repetir `node scripts/eval/village-life.ts` depois de qualquer mudança no perfil de idade e comparar o hash e as transições com o relatório de VID-01.
 - Conferir que abrir uma campanha histórica continua usando o formato legado, sem converter a faixa em data e sem alterar o hash causal.
 
+## VID-04 — Representar parentesco e predisposições herdadas
+
+### Automatizar depois
+
+- **B** given a suppressed civil birthday when a parental role begins on the next valid day then adulthood starts on that day — `parentAgeFailure` (`packages/engine/src/village/family-graph.ts`)
+- **B** given a birth during a campaign when VID-05 extends the family then existing receipts and previous care assignments stay unchanged — integração de VID-05 com `VillageFamily`
+- **B** given a deceased carer when VID-06 closes the assignment then the child keeps the earlier care history and known parents — integração de VID-06 com `recordFamilyEvents`
+
+### Verificar à mão
+
+- Repetir `node scripts/eval/village-family.ts` após mudar o perfil de idade ou de variação e confrontar os recibos e o hash com o relatório da VID-04.
+
 ## LAR-02 — Simular saídas, encontros e retorno a casa
 
 ### Automatizar depois
@@ -735,3 +747,15 @@ _(a preencher pela tarefa)_
 - **B** given all ten catalogue entries when a campaign changes baselines under stress then their private causes expire independently — `advanceVillageEmotions` (`packages/engine/src/village/emotions.ts`)
 - **B** given mixed body interruptions over a full year when comparing all activity boundaries then every weighted age equals the per-second reference — `advanceVillageEmotions` (`emotions.ts`)
 - **C** given multiple residents simultaneously reporting tension when the observer leaves or loses access then the next opportunity follows the visibility policy — integração com os consumidores da projeção.
+
+## ECO-01 — Distinguir lotes de bens únicos
+
+### Automatizar na integração
+
+- **B** given several goods in one household when a recipe reserves and releases a lot then only the free units can be consumed — `economyAt` and ECO-02
+- **B** given two generations of heirs when an estate is disputed then the same tool stays under custody until each assignment becomes effective — ECO-07 and ECO-08
+- **C** given a damaged and an expired lot when a market quotes both then price changes preserve the physical quantities and condition — ECO-04
+
+### Verificar à mão
+
+- Conferir a contabilidade por titular em ECO-09 depois de introduzir oficinas com cotistas.

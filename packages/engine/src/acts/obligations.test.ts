@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import {
   aboutFact,
   aHistoryFact,
@@ -265,7 +266,7 @@ describe("expireObligations (simulation-model §10, OBLIGATION_TTL_TICKS)", () =
   });
 
   it("given any creation tick when checked every tick then the obligation ends within 12 ticks (invariant 12)", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(fc.nat({ max: 10000 }), fc.nat({ max: 40 }), (tick, after) => {
         const owed = { ...anObligation(2, 1, 4), tick };
         const { pending } = expireObligations([owed], tick + after);

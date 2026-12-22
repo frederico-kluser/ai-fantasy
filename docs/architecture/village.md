@@ -60,6 +60,9 @@
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
 > [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>) (VID-01).
+> A filiação conhecida, os vínculos de criação e a variação individual
+> estão em [família na vila](<../engineering/village-family.md>) e no
+> [ADR 0050](<adr/0050-village-family.md>) (VID-04).
 > A agenda individual, o índice de presença, a mudança de local com tempo de
 > indisponibilidade e os encontros com atenção separada estão em
 > [visitas da vila](<../engineering/village-visits.md>) e no
@@ -68,6 +71,9 @@
 > notícias separadas da data de efeito estão em
 > [direitos de moradia](<../engineering/village-rights.md>) e no
 > [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
+> Os lotes por origem, a transmissão de cotas e o reparo de ferramentas estão em
+> [economia da vila](<../engineering/village-economy.md>) e no
+> [ADR 0054](<adr/0054-village-economy.md>) (ECO-01).
 > A gravação local em blocos canônicos, o índice atômico e a separação entre
 > arquivo histórico, projeção privada e cache de apresentação estão em
 > [armazenamento da vila](<../engineering/village-storage.md>) e no
@@ -242,6 +248,16 @@ separados de parâmetros clínicos, diagnóstico e simulação de órgãos. Os d
 [estágios de vida](<../engineering/village-life-stages.md>) e no
 [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>).
 
+**Ascendência e criação (VID-04).** Cada morador pode ter genitores conhecidos,
+responsáveis legais, adotantes, cuidadores e pessoas com quem vive. Cada papel
+social começa e termina por fato próprio. Mudar de responsável preserva a
+ascendência e os vínculos anteriores. O motor confere idades e ciclos e combina
+duas sensibilidades iniciais com sorteios individuais reproduzíveis. Crenças,
+competências, moralidade e resultados sociais ficam fora dessa conta. A consulta
+ao grafo respeita o tempo observado e o acesso de um NPC à informação continua
+dependendo de evidência própria. Consulte [família na vila](<../engineering/village-family.md>)
+e o [ADR 0050](<adr/0050-village-family.md>).
+
 **Decisão e limite epistêmico.** O morador decide com o que sabe: sua cópia dos fatos, seus
 sinais percebidos, seus laços e suas necessidades. Ele não lê o estado público inteiro, não lê a
 memória de outro morador, não conhece o futuro e não recebe do narrador uma intenção ou emoção
@@ -264,6 +280,13 @@ observáveis. A data de efeito de uma transição fica separada da data em que u
 dela. O registro por período e as transições de ocupação estão em
 [direitos de moradia](<../engineering/village-rights.md>) e no
 [ADR 0048](<adr/0048-village-housing-rights.md>).
+
+**Inventário econômico (ECO-01).** Cada unidade física pertence a uma raiz do lote de abertura.
+Uma baixa identifica as porções e a operação no livro. A ferramenta mantém uma identidade
+durante o empréstimo, o reparo e a divisão de suas 10.000 cotas. O imóvel conserva o ID do
+lugar e os direitos de moradia no instante consultado. Consulte o
+[contrato econômico](<../engineering/village-economy.md>) e o
+[ADR 0054](<adr/0054-village-economy.md>).
 
 ### 3.3 Instituição
 
@@ -1029,6 +1052,9 @@ regra.
   [caso reproduzível](<../../eval/village/encounters/README.md>).
 - [Direitos de moradia da vila](<../engineering/village-rights.md>) e
   [ADR 0048](<adr/0048-village-housing-rights.md>) (LAR-05).
+- [Inventário econômico](<../engineering/village-economy.md>) e
+  [ADR 0054](<adr/0054-village-economy.md>) (ECO-01), com o
+  [ensaio dos dois lares](<../evaluation/2026-12-22-eco-01-village-economy.md>).
 - [Memória individual](<../engineering/village-episodes.md>) e
   [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01), com a
   [verificação dos episódios](<../evaluation/2026-12-22-psi-01-village-episodes.md>).
@@ -1037,6 +1063,9 @@ regra.
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).
 - [Estágios de vida](<../engineering/village-life-stages.md>) e
   [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>) (VID-01).
+- [Filiação e família de criação](<../engineering/village-family.md>) e
+  [ADR 0050](<adr/0050-village-family.md>) (VID-04), com a
+  [verificação de parentesco](<../evaluation/2026-12-22-vid-04-village-family.md>).
 - [Armazenamento local em blocos](<../engineering/village-storage.md>) e
   [ADR 0045](<adr/0045-village-chunked-storage.md>) (ARQ-03), com a
   [verificação do armazenamento](<../evaluation/2026-12-19-arq-03-village-storage.md>).

@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { encodeUtf8 } from "./utf8.ts";
 
 const REPLACEMENT = [0xef, 0xbf, 0xbd];
@@ -52,7 +53,7 @@ describe("UTF-8 encoding (simulation-model §15)", () => {
 
   it("given any UTF-16 string when encoding then the bytes equal the WHATWG TextEncoder output", () => {
     const encoder = new TextEncoder();
-    fc.assert(
+    return assertProperty(
       fc.property(fc.string({ unit: anyCodePoint }), (text) => {
         expect([...encodeUtf8(text)]).toStrictEqual([...encoder.encode(text)]);
       }),
