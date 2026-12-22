@@ -44,6 +44,35 @@ O par raiz e manifesto da revisão final foi `438f9c32fe7d8226` e
 no ramo 7. O perfil de idades não sorteia ações no futuro. Os dois controles
 de próxima escolha exercitam os endereços de sorteio das chaves preservadas.
 
+## Conferência adicional com o navegador e dois volumes
+
+Os dois controles a seguir foram executados na revisão `73d36f3`. A abertura
+pela interface usou o servidor local, Chromium 161.0.8219.4 e a IA falsa.
+Os diretórios de dados eram temporários e independentes.
+
+1. Criar 300 fundadores com semente 30412. Em duas abas, abrir a revisão 1.
+   Pausar o painel da primeira, avançar até 01/01/0051 e atualizar a leitura.
+   Confirmar a recusa da escrita com a revisão antiga na segunda aba. Reabrir,
+   fechar o servidor, inspecionar a origem, copiar e restaurar com confirmação.
+   Em outro navegador sem atalhos locais, usar **Abrir por código**. A revisão
+   204 manteve os grupos de idade 0, 0, 60 e 240, o bloco `5209be6db685337a` e
+   o estado `20a6aff7f624dd3e`. As quatro provas, histórias e inventários
+   coincidiram nos 409 arquivos. O ensaio exercita o envelhecimento da coorte
+   fixa. A validação de nascimentos, mortes e mobilidade cabe a VIL-05.
+2. Com a pasta mista de 14 arquivos de ENT-01, copiar de um volume APFS para
+   uma imagem APFS separada de 96 MiB no disco externo e repetir no sentido
+   inverso. Conferir que os identificadores de dispositivo são diferentes.
+   Restaurar em pasta nova no outro volume e inspecionar com os dois leitores
+   nativos. As duas fatias e os ramos 0 e 7 reabriram nas duas direções.
+   Origem e mídia conservaram seus bytes. Na cópia e na restauração, as
+   permissões foram `0700` nas pastas e `0600` nos arquivos. Os volumes
+   compartilham o disco físico, portanto a falha desse disco continua fora
+   do controle.
+
+O primeiro controle levou 43,1 s, com pico de 1.628 MiB e 5.942 MiB recuperáveis
+no ponto de menor folga. O segundo levou 15,5 s, com pico de 289 MiB e
+mínimo de 6.013 MiB. Os tempos incluem a preparação do ambiente temporário.
+
 ## Recusas
 
 Cada controle deixou o destino ausente e os bytes de sua própria origem
@@ -125,6 +154,6 @@ A mídia 1 é uma referência sintética. A sessão histórica de motor 0.2.0
 continuou recusada. Nenhuma regra foi convertida para tentar executá-la.
 O ensaio avalia uma interrupção controlada antes da troca de manifesto,
 com o operador como único escritor. Perda de energia, escrita concorrente,
-suporte a outros volumes e a recuperação de campanhas longas precisam de
+outros sistemas de arquivos e perfis de campanha mais longos precisam de
 controles próprios. Para voltar, use a pasta original ou a mídia anterior
 conforme o [procedimento](<../engineering/campaign-recovery.md>).
