@@ -258,5 +258,6 @@ export * from "./routines.ts";
 export * from "./economy.ts";
 export * from "./mortality.ts";
 export * from "./production.ts";
+export * from "./market.ts";
 export * from "./payroll.ts";
 export * from "./values.ts";

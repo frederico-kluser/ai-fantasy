@@ -303,6 +303,12 @@ recebe o fato. O morador só conhece a notícia quando há um recibo pessoal.
 Consulte [óbito e notícia](<../engineering/village-mortality.md>) e o
 [ADR 0061](<adr/0061-village-mortality.md>).
 
+A [conferência demográfica de VID-07](<../engineering/village-demography.md>)
+reabre dez anos de vidas. O livro fecha com as identidades vivas, a
+exposição de cada uma e os movimentos brutos entre origem, trânsito e
+destino. O [ADR 0067](<adr/0067-village-demography.md>) separa os registros
+dirigidos e as trajetórias com riscos sorteados.
+
 **Direitos de moradia (LAR-05).** Casa e lugar guardam título exclusivo, uso, posse e ocupação
 como direitos distintos, cada um com titular, escopo, vigência, autorização de transferência e
 causa de encerramento. Transferir o título preserva os direitos ainda válidos; uma ocupação nunca

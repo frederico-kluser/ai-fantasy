@@ -836,6 +836,22 @@ _(a preencher pela tarefa)_
 
 - Comparar por causa os retornos, a perda de tempo livre e a concentração de pedidos adiados após a meia-noite em rotinas realistas. Preservar o controle sintético de dez retornos ao boato.
 
+## VID-07 — Fechamento e retomada entre gerações
+
+### Automatizar na integração
+
+- **B** given a pregnant traveller when a child is born in transit then the regional book preserves both identities — migração regional.
+- **B** given several inherited care obligations when the estate is split then each pending responsibility retains its history — ECO-08.
+- **C** given an autonomous population when a generation replaces its founders then annual exposures match every residence and interruption — VIL-07.
+
+## ECO-04 — Formar preços em mercados locais
+
+### Automatizar na integração
+
+- **B** given competing plans for wages and grain when both settle at a day boundary then the coordinator closes the prior commitments once before opening another round — ECO-03 and `runVillageMarket`
+- **B** given a household whose representative moves when a new market opens then eligibility follows the latest authorized household revision — LAR-05 and ECO-05
+- **C** given a full year with days of missing quotes when aggregating prices then the series preserves days with zero trades separately — ECO-09
+
 ## ECO-03 — Contratar pessoas e remunerar trabalho
 
 ### Automatizar na integração

@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "cases": [
+    {
+      "asks": [6, 9, 12],
+      "bids": [13, 10, 5],
+      "price": 9,
+      "pairs": [
+        [3, 0],
+        [4, 1]
+      ]
+    },
+    { "asks": [6, 13, 14], "bids": [10, 10, 10], "price": 8, "pairs": [[3, 0]] },
+    { "asks": [11, 12, 13], "bids": [10, 10, 9], "price": null, "pairs": [] },
+    { "asks": [], "bids": [8, 7, 6], "price": null, "pairs": [] }
+  ]
+}
