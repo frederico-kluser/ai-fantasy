@@ -437,6 +437,10 @@ A1 a A5.
   ficam fora dessa cadeia. O contrato está em
   [armazenamento da vila](<../engineering/village-storage.md>) e no
   [ADR 0045](<adr/0045-village-chunked-storage.md>) (ARQ-03).
+- **Ramos.** O corte fixa campanha, ancestral, revisão e confirmação. Os identificadores
+  de arquivo e cache são separados das chaves de sorteio. Apenas a história confirmada
+  até o corte compõe o prefixo. Consulte [ramos da vila](<../engineering/village-branches.md>)
+  e o [ADR 0047](<adr/0047-independent-village-branches.md>) (ARQ-04).
 - **Limite técnico.** O orçamento é declarado antes da execução, em unidades de operação do
   perfil (BASE-03). Ao estourar, a operação para, a observação é marcada incompleta e a última
   revisão íntegra fica preservada (§7.5).
