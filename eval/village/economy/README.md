@@ -69,3 +69,25 @@ O ensaio compara a cadeia completa, a safra de 6 kg, a parada no segundo
 32.400, a retomada por mais 30 minutos, a disputa do último lote e a perda
 de 3 kg na interrupção. Cada comparação inverte pedidos, residentes e
 ofertas. O controle negativo acrescenta um quilo indevido de alimento.
+
+## Contratos e folha de ECO-03
+
+O [documento de folha](<payroll.json>) contém a abertura de caixa e os
+dados de trabalho sobre a mesma fundação das duas famílias. A unidade 7
+tem conta 2, 20 kg de grão e ferramenta 50. A pessoa 0 aceita a oferta
+200 com a resposta 201. O trabalho 101 começa no segundo 30.600, termina
+no 34.200 e pode render 120 unidades ao lar 0. A folha vence em 86.400.
+
+```bash
+npx vitest run --project engine --project scripts src/village/payroll.test.ts src/village/production.test.ts src/village/health.test.ts src/index.test.ts scripts/eval/village-payroll.test.ts scripts/eval/village-production.test.ts scripts/eval/village-health.test.ts --maxWorkers=1
+node scripts/eval/village-payroll.ts
+```
+
+O ensaio altera saúde, caixa, modalidade, saída e presença. Para cada uma
+das sete variantes, reabre o documento, inverte os turnos e pedidos e
+compara o fechamento inteiro. A retomada contém duas etapas. O controle
+negativo retira o direito a receber sem alterar a dívida correspondente.
+A medição externa acima se aplica com `observeVillagePayroll` de
+`scripts/eval/village-payroll.ts`. Consulte o
+[contrato](<../../../docs/engineering/village-payroll.md>) e a
+[medição](<../../../docs/evaluation/2026-12-22-eco-03-village-payroll.md>).

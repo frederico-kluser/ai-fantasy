@@ -44,7 +44,12 @@ const WAIT: RoutineOption = {
   order: null,
 };
 
-function leisureCovers(visits: VillageVisits, resident: ResidentId, offer: RoutineOffer): boolean {
+/** Continuous leisure, shared by the original invitation and its later confirmation. */
+export function leisureCovers(
+  visits: VillageVisits,
+  resident: ResidentId,
+  offer: Pick<RoutineOffer, "from" | "until" | "place">,
+): boolean {
   let cursor = offer.from;
   for (const stay of agendaOfResident(visits, resident)) {
     if (stay.until <= cursor) continue;

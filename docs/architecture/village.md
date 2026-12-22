@@ -65,6 +65,9 @@
 > A recuperação entre atividades e a expressão observável de tensão estão
 > em [emoções na vila](<../engineering/village-emotions.md>) e no
 > [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03).
+> A agenda pessoal de retornos à mesma hipótese está em
+> [reflexão privada](<../engineering/village-reflections.md>) e no
+> [ADR 0064](<adr/0064-village-reflections.md>) (PSI-08).
 > Os estágios de vida, a capacidade funcional, a dependência de cuidados e as
 > datas aproximadas estão em
 > [estágios de vida](<../engineering/village-life-stages.md>) e no
@@ -309,6 +312,12 @@ recebe o fato. O morador só conhece a notícia quando há um recibo pessoal.
 Consulte [óbito e notícia](<../engineering/village-mortality.md>) e o
 [ADR 0061](<adr/0061-village-mortality.md>).
 
+A [conferência demográfica de VID-07](<../engineering/village-demography.md>)
+reabre dez anos de vidas. O livro fecha com as identidades vivas, a
+exposição de cada uma e os movimentos brutos entre origem, trânsito e
+destino. O [ADR 0067](<adr/0067-village-demography.md>) separa os registros
+dirigidos e as trajetórias com riscos sorteados.
+
 **Direitos de moradia (LAR-05).** Casa e lugar guardam título exclusivo, uso, posse e ocupação
 como direitos distintos, cada um com titular, escopo, vigência, autorização de transferência e
 causa de encerramento. Transferir o título preserva os direitos ainda válidos; uma ocupação nunca
@@ -332,6 +341,13 @@ material livre. O menor limite entre trabalho, capacidade e insumo determina
 os lotes completos. O diário liga os créditos às baixas físicas, às sobras e
 às perdas. Consulte o [contrato de produção](<../engineering/village-production.md>)
 e o [ADR 0058](<adr/0058-village-production.md>).
+
+**Contratos e folha (ECO-03).** A unidade responde com caixa próprio pelo
+serviço prestado. O turno precisa de aceite, acesso, capacidade funcional e
+insumo. Uma saída preserva a remuneração acumulada. O livro registra a
+transferência e a folha registra o valor que continua devido ao lar.
+Consulte o [contrato de trabalho](<../engineering/village-payroll.md>) e
+o [ADR 0062](<adr/0062-village-payroll.md>).
 
 ### 3.3 Instituição
 
@@ -1112,6 +1128,9 @@ regra.
 - [Emoções e estresse](<../engineering/village-emotions.md>) e
   [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03), com o
   [ensaio de recuperação](<../evaluation/2026-12-22-psi-03-village-emotions.md>).
+- [Reflexão privada](<../engineering/village-reflections.md>) e
+  [ADR 0064](<adr/0064-village-reflections.md>) (PSI-08), com o
+  [ensaio de ruminação](<../evaluation/2026-12-22-psi-08-village-reflections.md>).
 - [Avanço da vila](<../engineering/village-advance.md>) e
   [ADR 0038](<adr/0038-village-advance.md>) (TEM-05).
 - [Encontros locais](<../engineering/village-encounters.md>) e
@@ -1122,6 +1141,9 @@ regra.
 - [Inventário econômico](<../engineering/village-economy.md>) e
   [ADR 0054](<adr/0054-village-economy.md>) (ECO-01), com o
   [ensaio dos dois lares](<../evaluation/2026-12-22-eco-01-village-economy.md>).
+- [Contratos e folha](<../engineering/village-payroll.md>) e
+  [ADR 0062](<adr/0062-village-payroll.md>) (ECO-03), com a
+  [verificação de salários](<../evaluation/2026-12-22-eco-03-village-payroll.md>).
 - [Produção da oficina](<../engineering/village-production.md>) e
   [ADR 0058](<adr/0058-village-production.md>) (ECO-02), com o
   [ensaio da cadeia do grão](<../evaluation/2026-12-22-eco-02-village-production.md>).
