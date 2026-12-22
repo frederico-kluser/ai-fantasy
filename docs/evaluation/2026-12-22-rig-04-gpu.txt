@@ -1,0 +1,325 @@
+id=RIG-04
+revision=ceb19c319b9c7256093b792dcc43f970b658ace1
+module=0528afa386976a03e1884a71cf561d8bc094a752f74355f310d985dd5ec72757
+T1.1=pass linux::ownership::given_an_existing_worker_when_trying_to_spawn_again_then_the_second_start_is_refused ... ok
+T1.2=pass tests::given_all_scenarios_when_exercised_then_only_the_owned_attempt_is_stopped ... ok
+T1.3=pass given_a_cold_monitor_when_starting_then_a_baseline_is_required ... ok
+T1.4=pass given_a_commit_for_an_older_revision_when_active_then_it_cannot_replace_the_checkpoint ... ok
+T1.5=pass given_a_confirmed_revision_when_the_next_publication_hits_pressure_then_the_last_revision_wins ... ok
+T1.6=pass given_a_group_over_the_cap_when_running_then_work_is_cancelled ... ok
+T1.7=pass given_a_pending_reservation_when_growing_then_outstanding_promises_are_counted ... ok
+T1.8=pass given_a_probe_above_sixteen_mib_when_admitting_then_a_large_gpu_does_not_override_the_limit ... ok
+T1.9=pass given_a_projected_ten_gib_when_starting_then_even_the_first_allocation_is_blocked ... ok
+T1.10=pass given_a_recovered_attempt_when_an_old_message_arrives_then_it_cannot_grow_the_budget ... ok
+T1.11=pass given_a_resident_group_at_capacity_when_promising_one_byte_then_growth_is_blocked ... ok
+T1.12=pass given_a_retreat_when_capacity_returns_then_fresh_readings_alone_never_restart ... ok
+T1.13=pass given_an_active_attempt_when_growing_inside_the_budget_then_a_new_permit_is_issued ... ok
+T1.14=pass given_an_overflow_when_counting_a_peak_then_the_monitor_fails_closed ... ok
+T1.15=pass given_enough_free_vram_when_group_usage_would_exceed_the_limit_then_the_group_cap_still_applies ... ok
+T1.16=pass given_exactly_ten_gib_remaining_on_disk_when_publishing_then_the_floor_passes ... ok
+T1.17=pass given_excessive_pinned_memory_when_starting_then_no_allocation_is_allowed ... ok
+T1.18=pass given_five_gib_when_monitoring_then_the_same_sample_interrupts ... ok
+T1.19=pass given_insufficient_disk_when_publishing_then_the_previous_generation_is_retained ... ok
+T1.20=pass given_one_byte_of_extra_headroom_when_starting_then_the_strict_boundary_passes ... ok
+T1.21=pass given_probe_bytes_missing_from_total_vram_when_checked_then_the_request_is_invalid ... ok
+T1.22=pass given_six_gib_when_monitoring_then_a_retreat_preserves_the_safe_point ... ok
+T1.23=pass given_ten_gib_when_monitoring_then_admission_closes_immediately ... ok
+T1.24=pass given_the_pinned_subset_when_at_both_limits_then_the_subset_is_not_added_twice ... ok
+T1.25=pass given_the_published_device_example_when_4052_mib_are_requested_then_the_floor_is_respected ... ok
+T1.26=pass given_the_published_device_example_when_4053_mib_are_requested_then_growth_is_blocked ... ok
+T1.27=pass given_twelve_gib_when_admitting_then_only_the_reserved_peak_is_authorized ... ok
+T1.28=pass given_unaccounted_pinned_bytes_when_starting_then_the_budget_is_invalid ... ok
+T1.29=pass given_a_pid_argument_when_running_the_probe_then_it_is_refused ... ok
+T1.30=pass a input=Ten observed=Retreat(Ram) signal=99666us release=100778us recovery_point=41
+T1.31=pass a input=Six observed=Retreat(Ram) signal=102941us release=104080us recovery_point=41
+T1.32=pass a input=Five observed=Interrupt(Ram) signal=99940us release=101009us recovery_point=41
+T1.33=pass a input=Pause observed=Retreat(Requested) signal=97834us release=98907us recovery_point=41
+T1.34=pass b input=Ten observed=Retreat(Ram) signal=98399us release=99641us recovery_point=41
+T1.35=pass b input=Six observed=Retreat(Ram) signal=95261us release=96447us recovery_point=41
+T1.36=pass b input=Five observed=Interrupt(Ram) signal=103858us release=104929us recovery_point=41
+T1.37=pass b input=Pause observed=Retreat(Requested) signal=100299us release=101366us recovery_point=41
+T1.38=pass c input=Ten observed=Retreat(Ram) signal=104398us release=105580us recovery_point=41
+T1.39=pass c input=Six observed=Retreat(Ram) signal=101070us release=102300us recovery_point=41
+T1.40=pass c input=Five observed=Interrupt(Ram) signal=100444us release=101625us recovery_point=41
+T1.41=pass c input=Pause observed=Retreat(Requested) signal=100848us release=102068us recovery_point=41
+T1.42=pass full15 input=Ten observed=Retreat(Ram) signal=100149us release=101267us recovery_point=41
+T1.43=pass full15 input=Six observed=Retreat(Ram) signal=99885us release=101040us recovery_point=41
+T1.44=pass full15 input=Five observed=Interrupt(Ram) signal=100914us release=102152us recovery_point=41
+T1.45=pass full15 input=Pause observed=Retreat(Requested) signal=99954us release=101084us recovery_point=41
+T1.46=pass observe five idle samples attempt=0 decision=Idle
+T2.1=pass telemetry::reader::tests::given_a_closed_reader_when_a_late_response_arrives_then_it_stays_closed ... ok
+T2.2=pass telemetry::reader::tests::given_a_dead_reader_when_submitting_then_the_deadline_fault_is_latched ... ok
+T2.3=pass telemetry::reader::tests::given_a_disconnected_response_channel_when_reading_then_the_supervisor_closes ... ok
+T2.4=pass telemetry::reader::tests::given_a_late_poll_when_no_time_remains_then_the_query_is_not_started ... ok
+T2.5=pass telemetry::reader::tests::given_a_new_reader_when_measuring_then_the_first_query_has_a_bounded_wait ... ok
+T2.6=pass telemetry::reader::tests::given_a_normal_poll_when_the_last_request_was_100_ms_ago_then_only_125_ms_remain ... ok
+T2.7=pass telemetry::reader::tests::given_a_reported_sensor_failure_when_receiving_then_its_cause_is_preserved ... ok
+T2.8=pass telemetry::tests::given_a_complete_snapshot_when_converted_then_every_charge_is_in_bytes ... ok
+T2.9=pass telemetry::tests::given_a_different_adapter_when_reading_then_the_sample_is_rejected ... ok
+T2.10=pass telemetry::tests::given_a_kib_overflow_when_converting_then_the_sensor_is_rejected ... ok
+T2.11=pass telemetry::tests::given_a_legacy_cgroup_when_reading_then_the_required_v2_fields_are_missing ... ok
+T2.12=pass telemetry::tests::given_a_missing_file_when_collecting_then_the_whole_reading_is_rejected ... ok
+T2.13=pass telemetry::tests::given_a_missing_volume_when_checking_then_telemetry_is_unavailable ... ok
+T2.14=pass telemetry::tests::given_a_relative_group_escape_when_reading_then_only_the_cgroup_tree_is_allowed ... ok
+T2.15=pass telemetry::tests::given_a_shared_scope_when_collecting_then_the_worker_is_rejected ... ok
+T2.16=pass telemetry::tests::given_an_incorrect_ram_unit_when_converting_then_the_sensor_is_rejected ... ok
+T2.17=pass telemetry::tests::given_an_overstated_free_metric_when_reading_then_the_sensor_is_rejected ... ok
+T2.18=pass telemetry::tests::given_an_unlimited_child_when_collecting_then_context_creation_is_forbidden ... ok
+T2.19=pass telemetry::tests::given_an_unsafe_clock_conversion_when_converting_then_overflow_is_rejected ... ok
+T2.20=pass telemetry::tests::given_an_unsupported_gpu_metric_when_reading_then_the_sensor_is_rejected ... ok
+T2.21=pass telemetry::tests::given_the_wrong_scope_when_collecting_then_the_worker_is_rejected ... ok
+T2.22=pass telemetry::tests::given_two_adapter_rows_when_reading_then_the_measurement_is_ambiguous ... ok
+T2.23=pass linux::ownership::given_a_critical_stop_when_two_children_exist_then_the_other_one_stays_alive ... ok
+T2.24=pass linux::ownership::given_a_normal_stop_when_a_pipe_reader_is_owned_then_eof_ends_it_cleanly ... ok
+T2.25=pass linux::ownership::given_an_old_stop_order_when_the_current_attempt_is_live_then_the_current_child_is_untouched ... ok
+T2.26=pass linux::ownership::given_an_owned_pid_when_building_the_reference_then_only_that_child_is_measured ... ok
+T2.27=pass tests::given_a_failed_sensor_when_reporting_then_the_specific_fault_is_preserved ... ok
+T2.28=pass tests::given_a_preflight_error_when_reading_idle_counters_then_the_error_is_visible ... ok
+T2.29=pass tests::given_a_release_over_500_ms_when_reaping_then_the_next_attempt_is_blocked ... ok
+T2.30=pass tests::given_a_signal_over_250_ms_when_reaping_then_the_next_attempt_is_blocked ... ok
+T2.31=pass tests::given_an_interrupt_when_a_new_attempt_starts_then_the_report_preserves_the_original_order ... ok
+T2.32=pass tests::given_healthy_idle_samples_when_observing_then_the_probe_never_creates_a_context_or_worker ... ok
+T2.33=pass tests::given_telemetry_loss_after_admission_when_observing_then_only_the_live_child_is_killed ... ok
+T2.34=pass tests::given_telemetry_loss_before_admission_when_starting_then_no_worker_is_created ... ok
+T2.35=pass given_a_future_observation_when_checking_the_age_then_clock_wrap_is_refused ... ok
+T2.36=pass given_a_repeated_sample_when_requesting_more_then_the_old_observation_cannot_be_reused ... ok
+T2.37=pass given_a_sample_started_before_admission_when_growing_then_the_pre_admission_reading_is_rejected ... ok
+T2.38=pass given_a_sampling_gap_when_fresh_values_return_then_the_gap_itself_is_unsafe ... ok
+T2.39=pass given_a_stale_sensor_when_a_new_order_arrives_then_it_is_rejected ... ok
+T2.40=pass given_a_stop_when_an_old_sample_is_delivered_after_release_then_it_cannot_prime_recovery ... ok
+T2.41=pass given_an_active_attempt_when_another_caller_tries_release_then_ownership_is_preserved ... ok
+T2.42=pass given_an_explicit_pause_when_waiting_for_release_then_only_the_matching_identity_is_accepted ... ok
+T2.43=pass given_telemetry_loss_when_a_reservation_is_requested_then_the_previous_reading_is_not_reused ... ok
+T2.44=pass given_a_closed_supervisor_pipe_when_running_the_idle_child_then_it_exits ... ok
+T2.45=pass a input=Lost observed=Interrupt(Missing) signal=99655us release=100819us recovery_point=41
+T2.46=pass b input=Lost observed=Interrupt(Missing) signal=95289us release=96448us recovery_point=41
+T2.47=pass c input=Lost observed=Interrupt(Missing) signal=99449us release=100582us recovery_point=41
+T2.48=pass full15 input=Lost observed=Interrupt(Missing) signal=103298us release=104515us recovery_point=41
+T2.49=pass NVIDIA sensor unavailable before launch: fault=Device attempt=0 Interrupt(Missing) exit 1
+T3.1=pass telemetry::tests::given_a_missing_full_counter_when_collecting_then_some_is_not_an_alternative ... ok
+T3.2=pass telemetry::tests::given_a_parent_only_when_sampling_then_own_rss_and_pressure_are_not_omitted ... ok
+T3.3=pass telemetry::tests::given_a_past_oom_when_collecting_then_the_counter_is_preserved ... ok
+T3.4=pass telemetry::tests::given_two_full_counters_when_collecting_then_the_reading_is_ambiguous ... ok
+T3.5=pass tests::given_an_unplanned_failure_when_injecting_pressure_then_it_cannot_pass_as_a_control ... ok
+T3.6=pass given_a_decreasing_counter_when_monitoring_then_a_reset_is_unsafe ... ok
+T3.7=pass given_a_group_oom_event_when_ram_is_available_then_immediate_cancellation_wins ... ok
+T3.8=pass given_a_higher_cumulative_pressure_when_the_last_increment_is_small_then_the_whole_window_counts ... ok
+T3.9=pass given_fifteen_gib_when_full_system_stall_reaches_fifty_ms_then_interrupt_in_this_poll ... ok
+T3.10=pass given_group_stall_when_the_system_is_healthy_then_interrupt_in_this_poll ... ok
+T3.11=pass given_split_stalls_when_their_total_reaches_the_limit_then_short_polls_do_not_hide_them ... ok
+T3.12=pass given_stalls_outside_the_window_when_another_increment_arrives_then_only_recent_time_counts ... ok
+T3.13=pass a input=Stall observed=Interrupt(SystemPressure) signal=98049us release=99255us recovery_point=41
+T3.14=pass b input=Stall observed=Interrupt(SystemPressure) signal=119551us release=120613us recovery_point=41
+T3.15=pass c input=Stall observed=Interrupt(SystemPressure) signal=102421us release=103588us recovery_point=41
+T3.16=pass full15 input=Stall observed=Interrupt(SystemPressure) signal=100988us release=102140us recovery_point=41
+
+Run a, raw host readings and injected decisions
+at_us=17708 attempt=0 safe=41 input=Actual decision=Idle read_us=3 ram=14148243456 rss=7725056 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=118862 attempt=1 safe=41 input=Twelve decision=Admit read_us=100123 ram=14156181504 rss=7888896 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=219864 attempt=1 safe=41 input=Actual decision=Monitor read_us=200323 ram=14138040320 rss=11128832 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=319524 attempt=1 safe=41 input=Ten decision=Retreat(Ram) read_us=300540 ram=14118416384 rss=11358208 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=319530 reaped_us=320642
+at_us=422661 attempt=1 safe=41 input=Actual decision=Idle read_us=400698 ram=14103420928 rss=9281536 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=525304 attempt=2 safe=41 input=Twelve decision=Admit read_us=500821 ram=14101008384 rss=9428992 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=624488 attempt=2 safe=41 input=Actual decision=Monitor read_us=601055 ram=14065455104 rss=11849728 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=727422 attempt=2 safe=41 input=Six decision=Retreat(Ram) read_us=701224 ram=14065389568 rss=11481088 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=727429 reaped_us=728568
+at_us=822497 attempt=2 safe=41 input=Actual decision=Idle read_us=801246 ram=14070247424 rss=8630272 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=923363 attempt=3 safe=41 input=Twelve decision=Admit read_us=901298 ram=14077972480 rss=8949760 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1021563 attempt=3 safe=41 input=Actual decision=Monitor read_us=1001379 ram=14075518976 rss=12165120 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1121497 attempt=3 safe=41 input=Five decision=Interrupt(Ram) read_us=1101438 ram=14099910656 rss=11927552 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=1121503 reaped_us=1122572
+at_us=1234590 attempt=3 safe=41 input=Actual decision=Idle read_us=1201544 ram=14082236416 rss=8790016 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1322209 attempt=4 safe=41 input=Twelve decision=Admit read_us=1301629 ram=14093783040 rss=8835072 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1423539 attempt=4 safe=41 input=Actual decision=Monitor read_us=1401824 ram=14087331840 rss=11980800 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1523188 attempt=4 safe=41 input=Lost decision=Interrupt(Missing) read_us=1501975 ram=14082543616 rss=11632640 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=1523194 reaped_us=1524358
+at_us=1627010 attempt=4 safe=41 input=Actual decision=Idle read_us=1602293 ram=14081404928 rss=8626176 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1726255 attempt=5 safe=41 input=Twelve decision=Admit read_us=1702388 ram=14055800832 rss=9416704 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1825881 attempt=5 safe=41 input=Actual decision=Monitor read_us=1802560 ram=14050045952 rss=11546624 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1923924 attempt=5 safe=41 input=Stall decision=Interrupt(SystemPressure) read_us=1902742 ram=14045720576 rss=11751424 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=1923930 reaped_us=1925136
+at_us=2026911 attempt=5 safe=41 input=Actual decision=Idle read_us=2002930 ram=14056173568 rss=9842688 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=2126966 attempt=6 safe=41 input=Twelve decision=Admit read_us=2103124 ram=14045310976 rss=9695232 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=2229690 attempt=6 safe=41 input=Actual decision=Monitor read_us=2203268 ram=14045495296 rss=12414976 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=2327517 attempt=6 safe=41 input=Pause decision=Retreat(Requested) read_us=2303341 ram=14048968704 rss=12767232 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=2327524 reaped_us=2328597
+bystander_running_before_cleanup True
+bystander_clean_eof true
+reaction_us 99666 102941 99940 99655 98049 97834
+decision_to_signal_us 6 7 6 6 6 7
+recovery_observed_us 100778 104080 101009 100819 99255 98907
+max_sample_gap_us 100318
+
+Run b, raw host readings and injected decisions
+at_us=26035 attempt=0 safe=41 input=Actual decision=Idle read_us=3 ram=14000799744 rss=8843264 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=126667 attempt=1 safe=41 input=Twelve decision=Admit read_us=100067 ram=13971042304 rss=8802304 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=223618 attempt=1 safe=41 input=Actual decision=Monitor read_us=200277 ram=13969207296 rss=12476416 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=321999 attempt=1 safe=41 input=Ten decision=Retreat(Ram) read_us=300403 ram=13968920576 rss=11993088 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=322017 reaped_us=323259
+at_us=420859 attempt=1 safe=41 input=Actual decision=Idle read_us=400462 ram=13965852672 rss=9555968 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=523226 attempt=2 safe=41 input=Twelve decision=Admit read_us=500524 ram=13981491200 rss=9535488 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=629513 attempt=2 safe=41 input=Actual decision=Monitor read_us=600592 ram=13969420288 rss=11677696 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=724769 attempt=2 safe=41 input=Six decision=Retreat(Ram) read_us=700757 ram=13943615488 rss=12181504 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=724774 reaped_us=725960
+at_us=826531 attempt=2 safe=41 input=Actual decision=Idle read_us=800818 ram=13890994176 rss=8818688 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=923378 attempt=3 safe=41 input=Twelve decision=Admit read_us=900897 ram=13911621632 rss=8818688 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1026570 attempt=3 safe=41 input=Actual decision=Monitor read_us=1001026 ram=13905584128 rss=12013568 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1130423 attempt=3 safe=41 input=Five decision=Interrupt(Ram) read_us=1101161 ram=13906776064 rss=12369920 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=1130428 reaped_us=1131499
+at_us=1226664 attempt=3 safe=41 input=Actual decision=Idle read_us=1201234 ram=13897912320 rss=9773056 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1319985 attempt=4 safe=41 input=Twelve decision=Admit read_us=1301263 ram=13897289728 rss=8527872 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1425189 attempt=4 safe=41 input=Actual decision=Monitor read_us=1401327 ram=13879848960 rss=11272192 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1520473 attempt=4 safe=41 input=Lost decision=Interrupt(Missing) read_us=1501503 ram=13872500736 rss=11509760 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=1520478 reaped_us=1521637
+at_us=1620994 attempt=4 safe=41 input=Actual decision=Idle read_us=1601543 ram=13869408256 rss=9633792 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1726815 attempt=5 safe=41 input=Twelve decision=Admit read_us=1701649 ram=13875314688 rss=9486336 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1823713 attempt=5 safe=41 input=Actual decision=Monitor read_us=1801709 ram=13847097344 rss=13144064 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1943253 attempt=5 safe=41 input=Stall decision=Interrupt(SystemPressure) read_us=1901771 ram=13840732160 rss=13123584 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=1943264 reaped_us=1944326
+at_us=2023878 attempt=5 safe=41 input=Actual decision=Idle read_us=2001866 ram=13822423040 rss=10756096 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=2124756 attempt=6 safe=41 input=Twelve decision=Admit read_us=2102006 ram=13832450048 rss=11218944 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=2224231 attempt=6 safe=41 input=Actual decision=Monitor read_us=2202138 ram=13801816064 rss=13537280 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=2324524 attempt=6 safe=41 input=Pause decision=Retreat(Requested) read_us=2302232 ram=13784252416 rss=12378112 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=2324530 reaped_us=2325597
+bystander_running_before_cleanup True
+bystander_clean_eof true
+reaction_us 98399 95261 103858 95289 119551 100299
+decision_to_signal_us 18 5 5 5 11 6
+recovery_observed_us 99641 96447 104929 96448 120613 101366
+max_sample_gap_us 100210
+
+Run c, raw host readings and injected decisions
+at_us=19620 attempt=0 safe=41 input=Actual decision=Idle read_us=3 ram=13754925056 rss=8044544 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=126378 attempt=1 safe=41 input=Twelve decision=Admit read_us=100166 ram=13736599552 rss=8957952 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=221869 attempt=1 safe=41 input=Actual decision=Monitor read_us=200303 ram=13719707648 rss=11792384 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=326262 attempt=1 safe=41 input=Ten decision=Retreat(Ram) read_us=300487 ram=13696380928 rss=11530240 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=326267 reaped_us=327449
+at_us=427873 attempt=1 safe=41 input=Actual decision=Idle read_us=400621 ram=13685587968 rss=9261056 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=520734 attempt=2 safe=41 input=Twelve decision=Admit read_us=500749 ram=13662117888 rss=9117696 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=627239 attempt=2 safe=41 input=Actual decision=Monitor read_us=600957 ram=13655625728 rss=12652544 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=728291 attempt=2 safe=41 input=Six decision=Retreat(Ram) read_us=701087 ram=13633994752 rss=12435456 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=728309 reaped_us=729539
+at_us=828476 attempt=2 safe=41 input=Actual decision=Idle read_us=801194 ram=13623160832 rss=10117120 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=929045 attempt=3 safe=41 input=Twelve decision=Admit read_us=901325 ram=13602287616 rss=9809920 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1026693 attempt=3 safe=41 input=Actual decision=Monitor read_us=1001526 ram=13586833408 rss=13189120 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1127132 attempt=3 safe=41 input=Five decision=Interrupt(Ram) read_us=1101743 ram=13589032960 rss=12804096 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=1127137 reaped_us=1128318
+at_us=1227304 attempt=3 safe=41 input=Actual decision=Idle read_us=1201932 ram=13582995456 rss=10293248 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1328234 attempt=4 safe=41 input=Twelve decision=Admit read_us=1302073 ram=13549838336 rss=9846784 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1428294 attempt=4 safe=41 input=Actual decision=Monitor read_us=1402165 ram=13527896064 rss=12333056 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1527739 attempt=4 safe=41 input=Lost decision=Interrupt(Missing) read_us=1502314 ram=13524705280 rss=12472320 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=1527743 reaped_us=1528876
+at_us=1621866 attempt=4 safe=41 input=Actual decision=Idle read_us=1602425 ram=13500866560 rss=10366976 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1725053 attempt=5 safe=41 input=Twelve decision=Admit read_us=1702619 ram=13499641856 rss=10223616 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1825872 attempt=5 safe=41 input=Actual decision=Monitor read_us=1802776 ram=13493633024 rss=13139968 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=1928289 attempt=5 safe=41 input=Stall decision=Interrupt(SystemPressure) read_us=1902990 ram=13470330880 rss=12902400 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=1928293 reaped_us=1929460
+at_us=2024781 attempt=5 safe=41 input=Actual decision=Idle read_us=2003221 ram=13459435520 rss=9490432 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=2124601 attempt=6 safe=41 input=Twelve decision=Admit read_us=2103317 ram=13452169216 rss=9105408 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=2222864 attempt=6 safe=41 input=Actual decision=Monitor read_us=2203459 ram=13444673536 rss=12509184 pinned=0 vram_free=7914651648 vram_charged=672137216 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=2323695 attempt=6 safe=41 input=Pause decision=Retreat(Requested) read_us=2303614 ram=13441216512 rss=12832768 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false signal_us=2323712 reaped_us=2324932
+bystander_running_before_cleanup True
+bystander_clean_eof true
+reaction_us 104398 101070 100444 99449 102421 100848
+decision_to_signal_us 5 18 5 4 4 17
+recovery_observed_us 105580 102300 101625 100582 103588 102068
+max_sample_gap_us 100231
+
+Run full15, raw host readings and injected decisions
+at_us=17124 attempt=0 safe=41 input=Actual decision=Idle read_us=3 ram=17231339520 rss=8257536 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=117840 attempt=1 safe=41 input=Twelve decision=Admit read_us=100138 ram=17238450176 rss=8527872 pinned=0 vram_free=7924088832 vram_charged=662700032 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=216911 attempt=1 safe=41 input=Actual decision=Monitor read_us=200280 ram=17215447040 rss=11386880 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=317047 attempt=1 safe=41 input=Ten decision=Retreat(Ram) read_us=300536 ram=17234817024 rss=11788288 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false signal_us=317060 reaped_us=318178
+at_us=419772 attempt=1 safe=41 input=Actual decision=Idle read_us=400770 ram=17230286848 rss=9449472 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=516260 attempt=2 safe=41 input=Twelve decision=Admit read_us=500883 ram=17222131712 rss=9060352 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=623396 attempt=2 safe=41 input=Actual decision=Monitor read_us=600987 ram=17226915840 rss=11591680 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=723274 attempt=2 safe=41 input=Six decision=Retreat(Ram) read_us=701065 ram=17229262848 rss=11886592 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false signal_us=723281 reaped_us=724436
+at_us=818753 attempt=2 safe=41 input=Actual decision=Idle read_us=801123 ram=17227534336 rss=9379840 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=926682 attempt=3 safe=41 input=Twelve decision=Admit read_us=901181 ram=17235472384 rss=9678848 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=1022399 attempt=3 safe=41 input=Actual decision=Monitor read_us=1001296 ram=17238151168 rss=11333632 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=1123307 attempt=3 safe=41 input=Five decision=Interrupt(Ram) read_us=1101405 ram=17233805312 rss=12156928 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false signal_us=1123313 reaped_us=1124551
+at_us=1221461 attempt=3 safe=41 input=Actual decision=Idle read_us=1201536 ram=17246679040 rss=8855552 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=1322008 attempt=4 safe=41 input=Twelve decision=Admit read_us=1301724 ram=17235873792 rss=9519104 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=1420031 attempt=4 safe=41 input=Actual decision=Monitor read_us=1401945 ram=17215516672 rss=10829824 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=1523326 attempt=4 safe=41 input=Lost decision=Interrupt(Missing) read_us=1502059 ram=17212055552 rss=11235328 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false signal_us=1523329 reaped_us=1524546
+at_us=1622117 attempt=4 safe=41 input=Actual decision=Idle read_us=1602272 ram=17218265088 rss=9162752 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=1724749 attempt=5 safe=41 input=Twelve decision=Admit read_us=1702389 ram=17225281536 rss=9420800 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=1824129 attempt=5 safe=41 input=Actual decision=Monitor read_us=1802564 ram=17225269248 rss=12435456 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=1925101 attempt=5 safe=41 input=Stall decision=Interrupt(SystemPressure) read_us=1902790 ram=17215725568 rss=12382208 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false signal_us=1925117 reaped_us=1926269
+at_us=2023863 attempt=5 safe=41 input=Actual decision=Idle read_us=2002919 ram=17222574080 rss=10018816 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=2127939 attempt=6 safe=41 input=Twelve decision=Admit read_us=2103076 ram=17210994688 rss=9191424 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=2224338 attempt=6 safe=41 input=Actual decision=Monitor read_us=2203221 ram=17207779328 rss=11874304 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false
+at_us=2324287 attempt=6 safe=41 input=Pause decision=Retreat(Requested) read_us=2303376 ram=17222668288 rss=11943936 pinned=0 vram_free=7925137408 vram_charged=661651456 disk=279425409024 full_us=3786667 group_us=0 oom=false signal_us=2324292 reaped_us=2325422
+bystander_running_before_cleanup True
+bystander_clean_eof true
+reaction_us 100149 99885 100914 103298 100988 99954
+decision_to_signal_us 13 7 6 3 16 5
+recovery_observed_us 101267 101040 102152 104515 102140 101084
+max_sample_gap_us 100256
+
+Idle measurements
+at_us=16147 attempt=0 safe=41 input=Actual decision=Idle read_us=0 ram=14166876160 rss=2883584 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=118789 attempt=0 safe=41 input=Actual decision=Idle read_us=100147 ram=14139432960 rss=2887680 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=217526 attempt=0 safe=41 input=Actual decision=Idle read_us=200283 ram=14161195008 rss=2895872 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=316055 attempt=0 safe=41 input=Actual decision=Idle read_us=300354 ram=14144241664 rss=2904064 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+at_us=420528 attempt=0 safe=41 input=Actual decision=Idle read_us=400413 ram=14143287296 rss=2904064 pinned=0 vram_free=7916748800 vram_charged=670040064 disk=279444979712 full_us=3786664 group_us=0 oom=false
+
+No NVIDIA tool
+at_us=294 attempt=0 safe=41 input=Actual decision=Interrupt(Missing) fault=Device
+
+UTC validation record, 2026-12-22
+20:52:41 plan and idle sensor pilot, nvidia-smi 48.67ms, 19.21ms, 13.86ms
+20:54:31 red capacity E0432; 20:56:00 corrected syntax of test fixture; 20:56:05 37 tests passed
+20:58:04 red telemetry E0583; 20:59:17 19 sensor tests passed
+20:59:55 red missing guard binary; 21:01:30 66 tests passed
+21:01:38-21:02:00 initial real measurements 6/6, before hardening
+21:02:16 preliminary host coverage 1238/1556 lines, 190/260 branches, blocked
+21:03:43 stale owner regression reproduced; 21:04:11 80 driver tests passed
+21:05:16 old concurrent and old pre-recovery observations incorrectly accepted as Reserve and Idle
+21:05:27 85 driver tests passed with observation start checked against last decision
+21:05:49-21:05:57 release idle, unavailable sensor and runs a,b,c; 21:07:46-21:07:49 full15 with measured RAM above 15 GiB
+21:08:01 final workspace checks and two isolated roots; both graph and lockfile inventories equal
+No GPU context, kernel, device allocations or real emergency. RAM and PSI faults apply only to monitor input.
+Probe peak request RSS 512 MiB, locked 0, VRAM 528 MiB including 16 MiB payload, disk 1 MiB
+Measured columns bytes, monotonic usec. End of child by EOF on retreat, kill only the owned Child on emergency.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.77s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Compiling hermeneutic-schema v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-04/crates/schema)
+   Compiling hermeneutic-driver v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-04/crates/driver)
+   Compiling xtask v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-04/xtask)
+   Compiling hermeneutic-core v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-04/crates/engine)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 4.25s
+
+Mutation tests on temporary source copies
+M1 capacity/budget given_a_projected_ten_gib killed
+M2 capacity/budget given_five_gib killed
+M3 capacity/budget given_the_published_device_example_when_4052 killed
+M4 capacity/pressure given_fifteen_gib killed
+M5 capacity/pressure given_group_stall killed
+M6 capacity/mod given_a_sample_started_before killed
+M7 capacity/mod given_a_commit_for_an_older killed
+M8 bin/hc-guard/linux given_an_old_stop_order killed
+
+UTC command elapsed_s peak_group_RSS_MiB min_available_MiB samples exit
+2026-12-22T21:05:26+00:00 cargo 0.12 0 13839 0 0
+2026-12-22T21:05:26+00:00 cargo 1.09 215 13611 8 0
+2026-12-22T21:05:27+00:00 cargo 0.36 120 13624 2 0
+2026-12-22T21:05:27+00:00 cargo 1.45 216 13520 11 0
+2026-12-22T21:05:49+00:00 hc-guard 0.48 3 13481 3 0
+2026-12-22T21:05:49+00:00 bwrap 0.12 0 13481 0 1
+2026-12-22T21:05:49+00:00 python3 2.41 45 13374 19 0
+2026-12-22T21:05:52+00:00 python3 2.41 45 13156 19 0
+2026-12-22T21:05:54+00:00 python3 2.41 45 12810 19 0
+2026-12-22T21:07:46+00:00 true 0.12 0 16434 0 0
+2026-12-22T21:07:46+00:00 python3 2.41 24 16397 19 0
+2026-12-22T21:08:01+00:00 cargo 0.12 0 16394 0 0
+2026-12-22T21:08:01+00:00 cargo 0.12 0 16397 0 0
+2026-12-22T21:08:01+00:00 cargo 8.79 233 16247 72 0
+2026-12-22T21:08:10+00:00 cargo 0.12 0 16332 0 0
+2026-12-22T21:08:10+00:00 cargo 0.48 186 16257 3 0
+2026-12-22T21:08:11+00:00 cargo 0.48 266 16189 3 0
+2026-12-22T21:08:11+00:00 cargo 1.81 225 16233 14 0
+2026-12-22T21:08:13+00:00 bash 11.45 286 16219 94 0
+2026-12-22T21:08:24+00:00 cargo 8.91 1040 15964 73 0
+2026-12-22T21:08:33+00:00 cargo 0.24 146 16908 1 0
+2026-12-22T21:08:34+00:00 cargo 0.12 0 16904 0 0
+2026-12-22T21:08:34+00:00 bash 39.42 1063 13810 326 0
+2026-12-22T21:09:29+00:00 node 0.36 109 17375 2 0
+2026-12-22T21:09:29+00:00 npm 3.97 349 17165 32 0
+2026-12-22T21:09:33+00:00 npm 0.12 0 17335 0 0
+2026-12-22T21:09:34+00:00 bash 0.12 0 17338 0 0
+2026-12-22T21:09:41+00:00 git 0.12 0 17519 0 0
+2026-12-22T21:09:47+00:00 cargo 0.36 7 17534 2 0
+2026-12-22T21:09:47+00:00 python3 4.22 230 17384 34 0
