@@ -1,0 +1,9 @@
+{
+  "formatVersion": 1,
+  "meeting": 19,
+  "archiveFact": 0,
+  "intention": { "motive": "BORROW", "alternative": "STAY_SILENT" },
+  "omission": { "kind": "OTHER_DEBT", "value": 60 },
+  "signed": true,
+  "terms": { "kind": "LOAN", "resource": 0, "quantity": 100, "days": 10 }
+}

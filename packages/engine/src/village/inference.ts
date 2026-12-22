@@ -1,12 +1,10 @@
 /** Private nested belief inference and the first shared plan probes (MEN-01, ADR 0066). */
-import { div } from "../domain/math.ts";
 import { err, ok, type Result } from "../domain/result.ts";
 import type { VillageClaimReview } from "./claims.ts";
 import { InferenceBudget } from "./inference-budget.ts";
-import { follow, type Perspective } from "./inference-path.ts";
+import { follow, readPerspective, type Perspective } from "./inference-path.ts";
 import {
   inferenceSchema,
-  MAX_DEPTH,
   type Decision,
   type Probe,
   type InferenceQuery,
@@ -34,24 +32,6 @@ function validRequests({ resident, requests }: Decision) {
     if (row.kind !== "WAIT" && row.path[0] === resident) return false;
   }
   return true;
-}
-
-function personal(context: VillageInferenceContext, input: Decision): Perspective | null {
-  const { formation, claims } = context;
-  const { at, resident, proposition } = input;
-  if (formation.resident !== resident || formation.at !== at) return null;
-  const result = claims.read({ resident, proposition, at });
-  if (!result.ok) return null;
-  const view = result.value;
-  if (view.resident !== resident || view.cut !== at || view.proposition !== proposition)
-    return null;
-  return {
-    view,
-    depthLimit: Math.min(MAX_DEPTH, div(input.intelligence, 2500)),
-    readsConflict: input.perceptiveness - div(formation.tracks.trustInOthers.effective, 4) >= 6000,
-    confidenceScale: 5000 + div(input.selfConfidence, 2),
-    budget: new InferenceBudget(input.limit),
-  };
 }
 
 function observations({ alternatives, acceptedVersion, reason }: VillageClaimReview) {
@@ -103,7 +83,7 @@ export function inferVillageBeliefs(
   const parsed = inferenceSchema.safeParse(raw);
   if (!parsed.success || !validRequests(parsed.data)) return err({ code: "INVALID_INFERENCE" });
   const input = parsed.data;
-  const person = personal(context, input);
+  const person = readPerspective(context, input, new InferenceBudget(input.limit));
   if (!person) return err({ code: "INVALID_VIEW" });
   const { formatVersion, resident, at, proposition, requests } = input;
   const queries = requests.sort((a, b) => a.id - b.id).map((row) => evaluate(person, row));

@@ -15,6 +15,7 @@ import {
   ARCHIVE_ORIGINS,
   ARCHIVE_PERSPECTIVES,
   type ArchiveAlias,
+  type ArchiveAttribute,
   type ArchiveAuthor,
   type ArchiveClaim,
   type ArchiveDiagnostic,
@@ -24,10 +25,21 @@ import {
   type ArchiveFact,
   type ArchiveField,
   type ArchiveNews,
+  type ArchivePerspective,
   type ArchiveReader,
   type ArchiveSubject,
   type VillageArchive,
 } from "./archive-types.ts";
+
+/** A relayed copy is still limited by what the first witness perceived. */
+export function perceptibleField(
+  perspective: ArchivePerspective,
+  attribute: ArchiveAttribute,
+): boolean {
+  if (perspective === "DIRECT") return true;
+  if (perspective === "FRAGMENT" && attribute === "FLAG") return true;
+  return attribute === "COUNT";
+}
 
 /** Builds a diagnostic failure value without wrapping it in a Result. */
 export function archiveFailure(

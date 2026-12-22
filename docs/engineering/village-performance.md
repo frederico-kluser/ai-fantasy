@@ -9,6 +9,10 @@
 > [ficha de orçamento](<../../eval/village/performance/budget-sheet.json>), que o mantém em
 > forma legível por máquina. Os números de R16 e R05 são hipóteses de dimensionamento, não
 > resultados.
+>
+> **VIL-03 · 2026-12-22.** O [piloto de um ano](<../evaluation/2026-12-22-vil-03-village-pilot.md>)
+> mediu o perfil M1 USB e congelou as metas da ficha. O [registro de VIL-05](#17-registro-de-vil-05)
+> usa UTC com precisão de milissegundos. A versão 1 continua comparando datas civis.
 
 ## 1. Escopo e referência
 
@@ -375,9 +379,9 @@ agregados, contagens, hashes, identificadores e limitações.
 ## 10. Ficha de orçamento
 
 A ficha viva está em [eval/village/performance/budget-sheet.json](<../../eval/village/performance/budget-sheet.json>),
-com `protocol: village-performance-v1`, data de revisão `2026-12-18` e os dois perfis da §3. Cada
+com `protocol: village-performance-v1`, revisão de 22/12/2026, os dois perfis da §3 e o perfil M1 USB. Cada
 linha tem dimensão, unidade, responsável pela medição, revisor, hipótese inicial, fonte e campo
-`frozen` (nulo até VIL-03). Os responsáveis são tarefas e papéis; a revisão de VIL-03 congela e a
+`frozen` preenchido por VIL-03. Os responsáveis são tarefas e papéis; a revisão de VIL-03 congela e a
 VIL-07 confere o parecer. A ficha mantém **linhas distintas** para média, p95, pico de
 memória, bytes por ano e tempo de retomada — este último separado em última revisão e ano antigo
 —, além de diagnóstico, persistência, apresentação, operações, conclusão e busca.
@@ -400,9 +404,8 @@ memória, bytes por ano e tempo de retomada — este último separado em última
 | `completion` | Conclusão e censura | % de tentativas, com contagens por classe | VIL-03 · VIL-05 | Todas as tentativas contam; limite atendido sem tentativa técnica não concluída. E3: 299 histórias independentes sem falha para < 1% (limite superior de 95%); retomada: 59 sem exceder o teto. |
 | `search` | Custo de busca de E3 e E4 | operações e tentativas por história; MiB de pico | RET-07 · APR-03 · REG-06 | Bancada inicial de E3: 64 tentativas, 128 partículas quando aplicável e 10.000 retrocessos por componente; ajustar na bancada e congelar antes da validação. |
 
-Os valores da tabela são o envelope inicial, não um contrato de desempenho. A ficha será
-preenchida por VIL-03 com o limite congelado, `freezeDate`, `reviewDate` e a evidência do relatório
-do piloto; até isso, todos os campos `frozen` ficam nulos. A média e o p95 do motor, o pico de
+A tabela acima preserva as hipóteses iniciais. A ficha recebeu os limites de VIL-03,
+`freezeDate`, `reviewDate` e o hash do relatório do piloto. A média e o p95 do motor, o pico de
 memória, os bytes por ano e cada tempo de retomada não podem ser deduzidos uns dos outros. O
 espaço de uma campanha de 50 anos é reportado junto com os bytes por ano, mas não é o mesmo
 número: um é taxa, o outro é volume acumulado. O tempo de retomada de um ano antigo não se
@@ -669,8 +672,8 @@ Decisões locais tomadas por falta de número explícito no prompt ou no contrat
   é reescrito, migrado ou reavaliado por este protocolo. O motor de conversa e o passo de 16 ms
   continuam regidos por suas versões; a vila não importa esse orçamento.
 - **Limites.** Este documento fixa o protocolo, não mede a vila. As hipóteses de R16/R05 são
-  dimensionamento inicial; VIL-03 pode reduzi-las ou apontar incerteza, e VIL-05 só as aplica
-  depois do congelamento. Naturalidade, plausibilidade histórica, retorno e viabilidade de
+  dimensionamento inicial. VIL-03 registrou a incerteza do piloto e VIL-05 só aplica as metas
+  depois do registro de acesso. Naturalidade, plausibilidade histórica, retorno e viabilidade de
   cinquenta anos continuam sem parecer. Nenhuma inferência paga é autorizada por BASE-03.
 - **Reversão.** Reverter o PR que introduziu este protocolo restaura os documentos, a ficha e o
   validador anteriores, sem migrar dados nem alterar campanhas publicadas. Se uma medição futura
@@ -678,3 +681,62 @@ Decisões locais tomadas por falta de número explícito no prompt ou no contrat
   superior), preservando a ficha, as reservas e os relatórios da versão anterior; reservas já
   abertas não são reabertas com regra nova. Em uma divergência, impede-se a promoção da
   combinação afetada, guarda-se o menor caso e repete-se o controle em cópia.
+
+## 17. Registro de VIL-05
+
+A [análise prévia](<village-pilot-analysis.md>) e a
+[medição](<../evaluation/2026-12-22-vil-03-village-pilot.md>) sustentam a
+[ficha congelada](<../../eval/village/performance/budget-sheet.json>).
+O [plano de reserva](<../../eval/village/performance/reservation-plan-v2.json>)
+mantém hipóteses, limites e evidências separados dos resultados que virão.
+O [ADR 0077](<../architecture/adr/0077-village-pilot.md>) introduz o registro
+`village-performance-v2` para VIL-05. As regras das seções 1 a 16 continuam
+valendo. Para essa reserva os instantes usam UTC com três casas decimais
+e sufixo Z. Não há conversão de registros antigos.
+
+### Condições fixas
+
+Usar uma fundação da rotina em cada extremo, com as regras da revisão
+integrada de VIL-04. Preservar os dois blocos inteiros, os descendentes
+e os retornos. O perfil de crescimento deve ser identificado antes do
+primeiro acesso. As outras dez chaves alocadas no espaço de confirmação
+ficam excluídas. Não se pode trocá-las por um resultado lento ou extinto.
+A carga não inclui modelos. Em cada ano comparar saldos, fluxos, decisões,
+hash lógico, agenda, sorteio e população. Destacar os anos 1 a 10 e 41 a
+50. Uma extinção endógena recebe o diagnóstico natural correspondente.
+
+| Modo | Intervenção sobre a mesma trajetória |
+| --- | --- |
+| CONTINUOUS | Avançar continuamente sem leitor e sem gravação externa. |
+| PUBLISH | Gravar as revisões em mídia real e manter o leitor desligado. |
+| REOPEN | Retomar de dados verificados nos anos 10 e 49 e abrir uma revisão de dez anos atrás. |
+| DIAGNOSTIC | Ligar o rastro frequente ao longo da campanha. |
+| DECADE_VIEW | Inspecionar o fim de uma década, desligar e conferir também a agenda do ano seguinte. |
+| FAILED_READER | Simular um erro explícito no leitor, manter o mundo e confrontar os cortes. |
+
+O [gerador da ordem](<../../scripts/eval/pilot-reserve.ts>) usa 25079
+para permutar os modos, roda a lista em cada repetição e inverte a ordem
+entre os tamanhos. Alterna o primeiro tamanho a cada rodada. As 60
+tentativas são controles de engenharia. Dois blocos não suportam uma
+alegação de cauda. Não há avaliador humano nem inferência de naturalidade.
+Identificar à parte as referências e os aquecimentos descartados. Referência
+e medidas pertencem ao mesmo acesso exclusivo. Usar chaves de aquecimento
+externas à confirmação.
+
+### Custódia e parada
+
+O responsável de VIL-05 confere a integração da ficha e o registro de
+revisão. Verifica os hashes SHA-256 da ficha, plano, evidência e lista
+ordenada, incluindo a quebra de linha final. Confirma os limites
+antes de gerar qualquer entrada. Registrar o primeiro acesso em arquivo
+privado de criação exclusiva, exigir `frozenAt ≤ reviewedAt < openedAt`,
+comparar a identidade com o registro revisado por `accessReceipt` e
+impedir a reutilização do ID. A ata pública inclui os instantes e os
+hashes. O relógio do coletor não entra no motor.
+
+Cada tentativa tem os limites congelados para o tamanho inicial. O teto
+de CPU acompanha o de parede. A CPU dos leitores entra separadamente.
+Uma falha técnica ou limite encerra a coleta, preserva as revisões
+íntegras e mantém o restante no denominador das planejadas. Reportar a
+falha no mesmo ID. Retomar o desenvolvimento com chaves excluídas e
+registrar outro plano e reserva antes de repetir a confirmação.

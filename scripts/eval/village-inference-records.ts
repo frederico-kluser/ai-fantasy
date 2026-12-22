@@ -29,9 +29,12 @@ export function reopen(journal: Journal): Journal {
   return { ...copy, archive: must(parseVillageArchive(copy.archive)) };
 }
 
-function fact(at: number, version: number) {
+function fact(at: number, version: number, participants = [0, 1, 2]) {
   const moment = instantOf(at);
-  const readers = [0, 1, 2].map((id) => ({ kind: "RESIDENT" as const, resident: residentOf(id) }));
+  const readers = participants.map((id) => ({
+    kind: "RESIDENT" as const,
+    resident: residentOf(id),
+  }));
   return must(
     consolidateArchiveFact(emptyVillageArchive(), {
       kind: "OCCURRENCE",
@@ -166,6 +169,38 @@ export function competing(at: number, proposition: number, diagnosis: Intent): J
       at,
       version: 2,
       trust: 10000,
+      diagnosis: "RUMOR",
+      cue: "SPEAKER",
+    });
+  }
+  return journal;
+}
+
+/** A vacancy is advertised to zero while a different private exchange may say it has closed. */
+export function vacancy(at: number, proposition: number, version: number) {
+  return tell(secretPrefix(at, proposition, version), proposition, {
+    source: 0,
+    resident: 0,
+    at,
+    version: 1,
+    trust: 0,
+    diagnosis: "RUMOR",
+    cue: "SPEAKER",
+  });
+}
+
+/** Five independent identified speakers. Their support counts define a synthetic frequency. */
+export function accessReports(at: number, proposition: number, positive: number) {
+  const event = fact(at, 1, [0, 1, 2, 3, 4, 5]);
+  let journal: Journal = { archive: event.archive, claims: [], impressions: [] };
+  for (let id = 1; id <= 5; id++) {
+    const report = witness(journal.archive, id, at);
+    journal = tell({ ...journal, archive: report.archive }, proposition, {
+      source: report.news.id,
+      resident: 0,
+      at,
+      version: id <= positive ? 1 : 2,
+      trust: 0,
       diagnosis: "RUMOR",
       cue: "SPEAKER",
     });

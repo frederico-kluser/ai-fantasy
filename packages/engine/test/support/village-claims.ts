@@ -76,11 +76,11 @@ class PaymentRecorder {
     this.archive = this.seed.archive;
   }
 
-  witness(resident: number) {
-    const source = factNewsSource(this.seed.fact.id);
+  witness(resident: number, at = 100) {
+    const source = factNewsSource(this.seed.fact.id, "DIRECT", at);
     const added = recordNewsOk(
       this.archive,
-      newsInput({ source, recipient: resident, receivedAt: 100 }),
+      newsInput({ source, recipient: resident, receivedAt: at }),
     );
     this.archive = added.archive;
     this.claims.push({
