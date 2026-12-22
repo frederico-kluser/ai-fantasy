@@ -16,7 +16,7 @@ Em falha, pare a fila, preserve a última revisão válida e corrija a causa.
 ## 2. Antes de começar
 
 1. Ler [AGENTS.md](<../../../AGENTS.md>), [produto](<../../product.md>), [ADR 0090](<../../architecture/adr/0090-native-gpu-engine.md>), [protocolo de aceite](<../../engineering/gpu-qualification.md>) e o [contrato de execução](<../../../ROADMAP.md#contrato-de-execução>).
-2. Conferir a evidência de cada tarefa anterior em `origin/main`, inclusive regressões reabertas. Confirmar que o ID está na fila nativa. [RIG-01](<RIG-01.md>) é a entrada. O antigo PR de CUL-01 não libera nem impede tarefas nativas.
+2. Na raiz limpa, atualizar a referência de `origin/main` e seguir a [verificação nativa](<../../engineering/native-evidence.md>). Confirmar a tarefa com `cargo xtask roadmap next`. Conferir a evidência de cada tarefa anterior, inclusive regressões reabertas. Confirmar que o ID está na fila nativa. [RIG-01](<RIG-01.md>) é a entrada. O antigo PR de CUL-01 não libera nem impede tarefas nativas.
 3. Reutilizar a worktree correta se já existir. Criar as demais em `../ai-fantasy.worktrees/` com o ID em minúsculas. A `main` fica no repositório original. Conferir as mudanças locais antes de sincronizar por merge.
 
    ```bash

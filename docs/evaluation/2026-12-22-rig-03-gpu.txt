@@ -1,0 +1,152 @@
+id=RIG-03
+revision=6804528a6638a12655f80cba4d8c50e4396ae7ed
+module=801b19caeda3ecdf8cdeb214fa82e21e69d5a9a2f92fe9c2c86b8d6b0ba479ab
+T1.1=pass given_three_rows_when_one_is_confirmed_then_only_the_second_is_available ... ok
+T1.2=pass given_an_open_pr_for_two_when_reviewed_then_the_third_is_still_blocked ... ok
+T1.3=pass given_two_proposals_when_only_one_is_allowed_then_the_extra_row_is_named ... ok
+T1.4=pass given_a_final_candidate_when_reviewed_then_only_the_confirmed_tree_can_close ... ok
+T1.5=pass given_a_pending_build_when_authorizing_then_progress_stops ... ok
+T1.6=pass given_a_green_build_from_another_app_when_authorizing_then_progress_stops ... ok
+T1.7=pass given_a_confirmed_build_when_authorizing_then_the_build_gate_passes ... ok
+T1.8=pass given_a_known_regression_when_the_index_still_says_done_then_progress_stops ... ok
+T1.9=pass given_an_unknown_regression_id_when_authorizing_then_the_blocker_is_not_ignored ... ok
+T1.10=pass given_no_regressions_when_authorizing_then_the_issue_gate_passes ... ok
+T1.11=pass given_a_successful_squash_when_confirming_the_pr_then_the_exact_identity_is_required ... ok
+T1.12=pass given_a_review_request_when_confirming_the_pr_then_progress_stops ... ok
+T1.13=pass given_an_open_pr_when_checking_live_status_then_review_is_not_integration ... ok
+T1.14=pass given_a_red_pr_build_when_confirming_the_pr_then_progress_stops ... ok
+T1.15=pass given_an_identical_revision_with_another_tree_when_checked_then_progress_stops ... ok
+T1.16=pass given_a_real_revision_and_tree_when_checked_then_the_source_gate_passes ... ok
+T1.17=pass given_a_cross_reference_in_a_legacy_row_when_counting_then_only_the_first_column_matters ... ok
+T1.18=pass given_an_absent_review_result_when_authorizing_then_unknown_is_not_success ... ok
+T1.19=pass given_an_injection_instead_of_a_base_oid_when_parsing_then_git_is_not_called ... ok
+T1.20=pass given_a_symbolic_head_when_parsing_then_the_cli_requires_an_exact_object ... ok
+T1.21=pass given_a_blocker_when_the_plan_is_valid_then_no_next_id_is_available ... ok
+T1.22=pass given_an_empty_blocker_when_checked_then_the_reason_is_required ... ok
+T1.23=pass given_a_placeholder_blocker_when_checked_then_the_reason_is_required ... ok
+T1.24=pass given_an_unchanged_prefix_when_reviewed_then_no_task_is_proposed ... ok
+T1.25=pass given_a_squash_when_audited_then_the_proof_is_valid_without_authorization ... ok
+T1.26=pass given_an_open_pr_when_checked_then_only_review_is_allowed ... ok
+T1.27=pass build pr expected=0 exit=0
+T1.28=pass build push expected=0 exit=0
+T1.29=pass build push-bad expected=1 exit=1
+T1.30=pass build no-node expected=0 exit=0
+T1.31=pass build NATIVE expected=1 exit=1
+T1.32=pass build DOCS expected=1 exit=1
+T1.33=pass build PREFLIGHT expected=1 exit=1
+T1.34=pass build NODE expected=1 exit=1
+T1.35=pass build MUTATION expected=1 exit=1
+T1.36=pass build E2E expected=1 exit=1
+T1.37=pass build NATIVE=skipped expected=1 exit=1
+T1.38=pass build NATIVE=cancelled expected=1 exit=1
+T1.39=pass build NATIVE=pending expected=1 exit=1
+T1.40=pass build NATIVE= expected=1 exit=1
+T2.1=pass given_the_documentary_baseline_when_reviewed_then_the_final_run_is_confirmed ... ok
+T2.2=pass given_the_cross_build_when_reviewed_then_the_archived_module_is_confirmed ... ok
+T2.3=pass given_a_reused_documentary_attachment_when_checked_then_another_id_is_blocked ... ok
+T2.4=pass given_a_reused_cross_build_attachment_when_checked_then_another_id_is_blocked ... ok
+T2.5=pass given_a_substituted_device_artifact_when_checked_then_the_module_is_named ... ok
+T2.6=pass given_a_duplicate_field_when_parsing_then_the_record_is_invalid ... ok
+T2.7=pass given_a_missing_profile_when_parsing_then_the_record_is_invalid ... ok
+T2.8=pass given_an_empty_population_when_parsing_then_zero_of_zero_is_invalid ... ok
+T2.9=pass given_verbose_output_after_the_matrix_when_verifying_then_unambiguous_records_pass ... ok
+T2.10=pass given_a_second_revision_in_raw_output_when_verifying_then_ambiguity_fails ... ok
+T2.11=pass given_an_extra_outcome_when_verifying_then_the_unplanned_case_fails ... ok
+T2.12=pass given_a_different_pr_when_checked_then_the_number_must_match ... ok
+T2.13=pass given_a_different_branch_when_checked_then_the_card_must_match ... ok
+T2.14=pass given_a_report_from_another_revision_when_checked_then_the_tree_is_rejected ... ok
+T2.15=pass given_an_extra_change_after_testing_when_checked_then_the_receipt_is_stale ... ok
+T2.16=pass given_a_missing_attachment_when_checked_then_the_id_and_field_are_reported ... ok
+T2.17=pass given_a_replaced_attachment_when_checked_then_the_blob_is_rejected ... ok
+T2.18=pass given_a_rewritten_report_after_squash_when_audited_then_the_change_is_detected ... ok
+T2.19=pass given_a_modified_checkout_when_authorizing_then_github_is_never_contacted ... ok
+T2.20=pass given_an_unrecognized_flag_when_requesting_authorization_then_usage_fails ... ok
+T2.21=pass given_an_incomplete_matrix_when_checked_then_the_missing_combination_is_named ... ok
+T2.22=pass given_a_different_module_when_checked_then_the_first_consumer_is_rejected ... ok
+T2.23=pass given_a_duplicate_receipt_when_checked_then_the_ambiguity_is_rejected ... ok
+T2.24=pass given_an_empty_receipt_when_checked_then_the_evidence_is_rejected ... ok
+T2.25=pass given_a_different_contract_when_checked_then_the_acceptance_is_invalid ... ok
+T2.26=pass given_an_unknown_protocol_when_checked_then_the_acceptance_is_invalid ... ok
+T2.27=pass given_an_outdated_base_when_checked_then_the_receipt_is_rejected ... ok
+T2.28=pass given_seventeen_combinations_and_an_omission_when_checked_then_the_exact_missing_case_is_named ... ok
+T2.29=pass given_an_extra_report_when_checked_then_the_unlinked_proof_is_rejected ... ok
+T2.30=pass given_a_later_documentation_edit_when_auditing_then_a_report_stays_immutable ... ok
+T2.31=pass given_an_empty_criterion_mapping_when_checked_then_the_field_is_named ... ok
+T2.32=pass given_a_rewritten_acceptance_test_when_reviewed_then_the_original_card_is_required ... ok
+T2.33=pass given_an_unversioned_root_when_audited_then_the_repository_exit_code_is_returned ... ok
+T3.1=pass given_a_missing_row_when_checked_then_the_first_gap_and_count_are_reported ... ok
+T3.2=pass given_a_skipped_requirement_when_checked_then_the_immediate_predecessor_is_named ... ok
+T3.3=pass given_an_early_release_when_checked_then_the_prefix_is_rejected ... ok
+T3.4=pass given_two_criteria_when_checked_then_three_are_required ... ok
+T3.5=pass given_a_missing_second_scenario_when_checked_then_the_test_is_named ... ok
+T3.6=pass given_an_incorrect_successor_when_checked_then_the_next_id_is_named ... ok
+T3.7=pass given_a_future_dependency_when_checked_then_the_cycle_is_named ... ok
+T3.8=pass given_a_repeated_id_when_checked_then_the_offending_row_is_named ... ok
+T3.9=pass given_two_available_tasks_when_checked_then_the_first_out_of_order_row_is_named ... ok
+T3.10=pass given_acceptance_after_failure_when_checked_then_the_gap_blocks_the_queue ... ok
+
+Primary runs in UTC on the Linux reference host. One supervised job, no GPU dispatch.
+20:23:28 CLI before implementation 10 failed, 1 passed. Exit 101.
+20:24:18 expanded CLI before implementation 27 failed, 1 passed. Exit 101.
+20:28:54 first real audit rejected 137/136 due to the PR 158 cross-reference.
+20:29:10 legacy cross-reference reduced to 2/1. Exit 101. Corrected by using the first column.
+20:29:18 auditoria 2/136 · sem autorização
+20:29:22 2/136 · autorizado RIG-03
+20:29:35 preliminary coverage 679/795 lines and 58/94 branches. Blocked until corrected.
+20:30:29 red case identified 17/18 without T2.7. Added the exact missing combination.
+20:31:17 red case reported the tree before an orphan report. Now checks orphan reports first.
+20:32:31 before adding native to build, NATIVE=failure returned exit 0. Refused.
+20:35:47 changed acceptance text returned exit 0 and unversioned checkout returned 1. Corrected to 1 and 4.
+20:36:11 both regressions passed and previous receipts rechecked.
+20:36:22-20:37:27 host + device + two isolated reruns. No failures.
+20:38:08-20:38:17 complexity, mutation, offline audit, and live confirmation against 48943b4.
+PR 160 base e1d96f1 source d390d99 tree d03b82c squash ed97301 build success
+PR 162 base ed97301 source d855f22 tree 67fd765 squash 48943b4 build success
+Main build 51158636538 success
+
+Final test output, including the baseline:
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.79s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Compiling xtask v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-03/xtask)
+   Compiling hermeneutic-schema v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-03/crates/schema)
+   Compiling hermeneutic-driver v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-03/crates/driver)
+   Compiling hermeneutic-core v0.0.0 (/home/ondokai/Projects/ai-fantasy.worktrees/rig-03/crates/engine)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 1.42s
+graph sha256 9f3762bf5106e11ef03f7bfac2bf930999da16d7ab83aa171847cc6589d31907 in both isolated roots
+locks checked before/after, host and device package lists and versions identical
+
+Targeted mutants in separate copies:
+M1 git given_a_different_pr_when killed
+M2 git given_a_replaced_attachment_when killed
+M3 git given_an_extra_change_after_testing killed
+M4 git given_a_rewritten_acceptance_test killed
+M5 live given_a_pending_build killed
+M6 index given_three_rows killed
+M7 receipt given_an_empty_population killed
+
+UTC command elapsed_s peak_group_RSS_MiB min_available_MiB samples exit
+2026-12-22T20:36:22+00:00 cargo 0.12 0 18863 0 0
+2026-12-22T20:36:22+00:00 cargo 0.12 0 18881 0 0
+2026-12-22T20:36:22+00:00 cargo 8.19 234 18672 67 0
+2026-12-22T20:36:30+00:00 cargo 0.12 0 18738 0 0
+2026-12-22T20:36:31+00:00 cargo 0.6 183 18714 4 0
+2026-12-22T20:36:31+00:00 cargo 0.36 180 18702 2 0
+2026-12-22T20:36:32+00:00 cargo 1.93 224 18653 15 0
+2026-12-22T20:36:34+00:00 bash 8.55 281 18636 70 0
+2026-12-22T20:36:42+00:00 cargo 9.64 1143 17770 79 0
+2026-12-22T20:36:52+00:00 cargo 0.12 0 18691 0 0
+2026-12-22T20:36:52+00:00 cargo 0.12 0 18699 0 0
+2026-12-22T20:36:52+00:00 bash 35.04 1083 17736 290 0
+2026-12-22T20:37:35+00:00 node 0.36 115 18755 2 0
+2026-12-22T20:37:35+00:00 npm 3.62 342 18394 29 0
+2026-12-22T20:37:39+00:00 npm 0.12 0 18589 0 0
+2026-12-22T20:37:39+00:00 bash 0.12 0 18553 0 0
+2026-12-22T20:37:49+00:00 git 0.12 0 18752 0 0
+2026-12-22T20:38:08+00:00 cargo 0.6 183 18656 4 0
+2026-12-22T20:38:09+00:00 python3 4.94 250 18610 40 0
+2026-12-22T20:38:14+00:00 cargo 0.36 6 18752 2 0
+2026-12-22T20:38:14+00:00 xtask 3.49 60 18704 28 0

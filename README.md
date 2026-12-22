@@ -22,7 +22,10 @@ Com a [cadeia de compilação preparada](<docs/engineering/native-build.md>), ex
 cargo build --release --frozen -p hermeneutic-core
 cargo test --workspace --frozen
 cargo xtask graph
+cargo xtask roadmap audit
 ```
+
+A auditoria local confere os recibos no checkout limpo. Para confirmar a primeira ficha liberada, consulte o [procedimento de integração](<docs/engineering/native-evidence.md>) e use `cargo xtask roadmap next` na versão integrada.
 
 A função `hermeneutic_core::build_info()` informa a versão e a arquitetura exigida. Consulte a [construção do dispositivo](<docs/engineering/native-build.md#construir-e-verificar-sem-rede>) para gerar a biblioteca da GPU. O pacote de dispositivo não entra na compilação do host.
 

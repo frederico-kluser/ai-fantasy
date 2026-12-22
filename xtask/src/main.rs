@@ -3,21 +3,38 @@
 use std::{env, process::ExitCode};
 
 fn main() -> ExitCode {
-    if !env::args_os().skip(1).eq(["graph"]) {
-        eprintln!("Erro: comando inválido — Solução: execute cargo xtask graph");
-        return ExitCode::from(2);
-    }
-    let result = env::current_dir()
-        .map_err(|e| e.to_string())
-        .and_then(|root| xtask::graph::audit(&root));
+    let args: Vec<_> = env::args_os().skip(1).collect();
+    let args: Vec<_> = args
+        .iter()
+        .map(|a| a.to_str().unwrap_or_default())
+        .collect();
+    let result = match args.as_slice() {
+        ["graph"] => Some(
+            env::current_dir()
+                .map_err(|e| e.to_string())
+                .and_then(|root| xtask::graph::audit(&root)),
+        ),
+        ["roadmap", args @ ..] => xtask::roadmap::check(args),
+        _ => None,
+    };
     match result {
-        Ok(report) => {
+        Some(Ok(report)) => {
             print!("{report}");
             ExitCode::SUCCESS
         }
-        Err(reason) => {
-            eprintln!("Erro: {reason} — Solução: confira os manifests, as travas e os inventários");
-            ExitCode::FAILURE
+        Some(Err(reason)) => {
+            eprintln!("Erro: {reason} — Solução: confira os insumos e repita a verificação");
+            ExitCode::from(match reason.as_str() {
+                "fora de um repositório git" => 4,
+                text if text.contains("ferramenta ausente") => 3,
+                _ => 1,
+            })
+        }
+        None => {
+            eprintln!(
+                "Erro: comando inválido — Solução: execute cargo xtask graph, roadmap audit, roadmap next ou roadmap pr BASE HEAD PR BRANCH"
+            );
+            ExitCode::from(2)
         }
     }
 }

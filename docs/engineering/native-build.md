@@ -85,9 +85,11 @@ Nenhum pacote de registro entra nas travas de produto desta revisão. A prepara�
 
 Uma alteração de dependências exige rever a origem, o destino, as obrigações de licença, as travas e as duas árvores, incluindo caminhos indiretos. Editar os inventários somente após revisar o impacto e reproduzir as alterações proibidas em cópias temporárias. A verificação não escreve as expectativas nem corrige a árvore que inspeciona.
 
+Os [testes de recibos](<native-evidence.md>) usam arquivos versionados e criam históricos temporários com Git. A API do motor continua independente de Git. O modo de confirmação online é separado dos testes e requer a CLI `gh` autenticada.
+
 ## Reprodução em duas raízes limpas
 
-O ensaio abaixo usa Bash, Bubblewrap, GNU tar, jq e ferramentas do sistema Linux da máquina de referência. Os controladores ficam do lado de fora. Dentro de cada ambiente há um compilador por vez, as bibliotecas do sistema, cinco executáveis de ligação e montagem, a cópia de fontes, os caches de compilação e diretórios temporários. O isolamento desliga a rede, limpa o ambiente e mantém as fontes somente para leitura. A receita considera o layout local com bibliotecas em `/usr/lib`. Em outra distribuição, rever os caminhos e registrar a diferença.
+O ensaio abaixo usa Bash, Bubblewrap, GNU tar, jq e ferramentas do sistema Linux da máquina de referência. Os controladores ficam do lado de fora. Dentro de cada ambiente há um compilador por vez, as bibliotecas do sistema, cinco executáveis de ligação e montagem, Git para os repositórios sintéticos dos testes, a cópia de fontes, os caches de compilação e diretórios temporários. O isolamento desliga a rede, limpa o ambiente e mantém as fontes somente para leitura. A receita considera o layout local com bibliotecas em `/usr/lib`. Em outra distribuição, rever os caminhos e registrar a diferença.
 
 Executar os dois blocos abaixo na mesma sessão, com o código ensaiado em HEAD. Criar uma área nova e popular a pasta de preparação uma única vez. Não copiar o perfil pessoal do Cargo. Na máquina de referência a preparação precisou dos metadados e fontes do registro consultados por `build-std`. O diretório exibido no início guarda as saídas para auditoria.
 
@@ -107,7 +109,7 @@ run_in_box() {
   local tool=$1
   shift
   local bin args=() flags='-D warnings' out=host
-  for bin in ar as cc gcc ld;do args+=(--ro-bind "/usr/bin/$bin" "/usr/bin/$bin");done
+  for bin in ar as cc gcc ld git;do args+=(--ro-bind "/usr/bin/$bin" "/usr/bin/$bin");done
   if [[ "$tool" == "$nightly" ]];then
     flags+=' -Ctarget-cpu=sm_89 -Ctarget-feature=+ptx78'
     out=device
@@ -131,7 +133,9 @@ for label in a b; do
   name=engine-$label
   base="$proof/$label"
   mkdir -p "$base"/{source,cargo,artifacts,home}
-  git archive HEAD .cargo/config.toml Cargo.{toml,lock} rust-toolchain.toml crates kernels xtask |
+  git archive HEAD .cargo/config.toml Cargo.{toml,lock} rust-toolchain.toml crates kernels xtask \
+    docs/engineering/gpu-qualification.md docs/architecture/adr/0090-native-gpu-engine.md \
+    docs/evaluation/2026-12-22-rig-0{1,2}-gpu.{md,txt} |
     tar -xf - -C "$base/source"
   cp -r "$proof/prepared/registry" "$base/cargo/"
   sha256sum "$base/source"/{,kernels/}Cargo.lock > "$base/before"

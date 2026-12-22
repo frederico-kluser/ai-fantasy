@@ -30,11 +30,13 @@ Criar verificador Rust para a ordem publicada, relatórios, versão do protocolo
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] Toda adulteração do conjunto de teste produz falha e identifica ID e campo.
-- [ ] Um check pendente ou relatório de outra revisão jamais produz autorização. O CI comum consegue conferir o recibo offline.
-- [ ] Os [oito defeitos de estrutura e os seis casos de decisão](<../../engineering/gpu-qualification.md#casos-de-controle-do-verificador>) possuem saídas verificadas.
+- [x] Toda adulteração do conjunto de teste produz falha e identifica ID e campo.
+- [x] Um check pendente ou relatório de outra revisão jamais produz autorização. O CI comum consegue conferir o recibo offline.
+- [x] Os [oito defeitos de estrutura e os seis casos de decisão](<../../engineering/gpu-qualification.md#casos-de-controle-do-verificador>) possuem saídas verificadas.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-22-rig-03-gpu.md>) · [PR 163](https://github.com/frederico-kluser/ai-fantasy/pull/163)
 
 Anexar matriz de decisões, relatório de autoavaliação e prova do agregador. Corrigir o validador antes de utilizá-lo nos demais PRs.
 
