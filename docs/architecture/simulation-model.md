@@ -1073,8 +1073,13 @@ A vila conserva a [formação de traços](<../engineering/village-traits.md>)
 e o [repertório aprendido](<../engineering/village-skills.md>) em
 registros separados. A sensibilidade estável ao ritmo modula a duração
 da memória de uma técnica. Parentesco e personalidade não fornecem
-os gestos necessários para executá-la. O registro das conversas
-existentes mantém as regras desta seção.
+os gestos necessários para executá-la.
+
+A [conduta diante de um costume](<../engineering/village-customs.md>)
+considera a lembrança do gesto, a experiência pessoal, o modelo observado
+e as pressões conhecidas. O gesto feito sob ameaça não altera por si só
+a aprovação íntima, o domínio da técnica ou os traços. O registro das
+conversas existentes mantém as regras desta seção.
 
 1. Cada ato escolhido emite **sinais de traço** (tabela em
    [atos de conversa](<dialogue-acts.md>), seção 10): forte = ±10000; leve = ±5000.

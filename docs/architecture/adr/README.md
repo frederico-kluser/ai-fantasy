@@ -78,6 +78,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0081](<0081-village-plans.md>) | Conferir cada passo de um plano aprendido | Proposto em [planos do morador](<../../engineering/village-plans.md>) |
 | [0084](<0084-village-relationships.md>) | Reconstruir cada lado da relação pelos próprios recibos | Proposto em [relações dirigidas](<../../engineering/village-relationships.md>) |
 | [0085](<0085-village-skills.md>) | Vincular cada técnica à exposição e à prática do titular | Proposto em [aprendizagem](<../../engineering/village-skills.md>) |
+| [0088](<0088-village-customs.md>) | Explicar a conduta pública a partir do percurso individual | Proposto em [costumes](<../../engineering/village-customs.md>) |
 
 ## Substituídos (histórico)
 

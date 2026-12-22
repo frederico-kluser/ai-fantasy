@@ -428,6 +428,15 @@ observado são registrados separadamente. Quem sofre coerção conserva sua pró
 família e vínculos; a coerção não é apagada da história. Uma instituição emergente é resultado
 das regras e das ações, não um enredo predeterminado.
 
+**Costumes e dissenso (CUL-01).** O motor distingue o gesto observado, a
+aprovação íntima derivada da própria experiência e a pressão percebida.
+Grupos simultâneos podem discordar. Cada influência remete ao exemplo
+presenciado, ao cuidado efetivo ou ao aviso recebido em um vínculo datado.
+Uma ameaça pode mudar a conduta em público sem conceder consentimento.
+A testemunha só conhece o ato visível. Consulte o
+[contrato de costumes](<../engineering/village-customs.md>) e o
+[ADR 0088](<adr/0088-village-customs.md>).
+
 ### 3.4 Época
 
 **Instante e calendário.** A época é um instante de origem imutável e o tempo transcorrido é um

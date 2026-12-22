@@ -596,7 +596,7 @@ Observar novas formas de poder e cooperação a partir dos direitos e das açõe
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [CUL-01](<docs/planning/prompts/CUL-01.md>) | [Transmitir e contestar costumes](#cul-01) | [MEN-07](#men-07), [DIL-02](#dil-02) | Disponível |
+| [CUL-01](<docs/planning/prompts/CUL-01.md>) | [Transmitir e contestar costumes](#cul-01) | [MEN-07](#men-07), [DIL-02](#dil-02) | Em andamento em `feat/cul-01-transmit-norms-through-observed-conduct` |
 | [CUL-02](<docs/planning/prompts/CUL-02.md>) | [Formar, manter e dissolver relações domésticas](#cul-02) | [CUL-01](#cul-01), [VID-05](#vid-05), [LAR-05](#lar-05) | Aguarda |
 | [POD-01](<docs/planning/prompts/POD-01.md>) | [Representar autoridade, delegação e contestação](#pod-01) | [CUL-01](#cul-01), [ECO-03](#eco-03) | Aguarda |
 | [POD-02](<docs/planning/prompts/POD-02.md>) | [Simular sucessão, perda de poder e transformação institucional](#pod-02) | [POD-01](#pod-01), [ECO-08](#eco-08), [CUL-02](#cul-02) | Aguarda |

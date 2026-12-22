@@ -1031,7 +1031,7 @@ _(a preencher pela tarefa)_
 
 - **B** given otherwise identical histories when a late reminder lacks personal support then a present choice and its alternatives remain unchanged — DIL-03
 - **B** given a renegotiated loan and a personal promise when only one bears the repayment reference then only that obligation can close — ECO-06
-- **C** given different contact histories across cohorts when a custom favors reconciliation then the injured party still controls consent — CUL-01
+- **C** given different contact histories across cohorts when a custom favors reconciliation then the injured party still controls consent — controle bilateral coberto em [CUL-01](<../../packages/engine/src/village/customs.test.ts>), comparação entre coortes em VIL-04
 
 ### Verificar à mão
 
@@ -1042,7 +1042,7 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given a visible customary gesture when the learner complies under pressure then no private endorsement follows from technical mastery — CUL-01
+- **B** given a visible customary gesture when the learner complies under pressure then no private endorsement follows from technical mastery — coberto em [CUL-01](<../../packages/engine/src/village/customs.test.ts>)
 - **B** given a successful sample when a household sells its next production then book the new output and charge the recipe once — TEC-01
 - **C** given a remnant workshop record after migration when one resident regains access then measure recovery by exposure and practice — VIL-04
 
@@ -1050,3 +1050,9 @@ _(a preencher pela tarefa)_
 
 - Conferir se um leitor consegue distinguir o que a pessoa viu,
   o que entendeu e o que repetiu, sem ler a avaliação privada do mestre.
+
+## CUL-01 — Transmitir e contestar costumes
+
+- **B** given a contested obligation when a delegate loses office then the right to enforce and the memory of a threat remain distinct — POD-01
+- **C** given several changes of caregivers when a couple discusses forming a household then social approval still cannot substitute for either person's consent — CUL-02
+- **C** given two cohorts with different exposures when one gesture disappears then compare retention by opportunity and practice without imposing a frequency target — VIL-04
