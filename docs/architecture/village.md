@@ -526,6 +526,16 @@ A comprovação financeira exige o lançamento correspondente. Consulte
 [atos estruturados](<../engineering/village-exchanges.md>) e o
 [ADR 0076](<adr/0076-village-exchanges.md>).
 
+**Consequências da conversa (DIL-02).** A dupla conserva um histórico
+por sentido. A retratação só muda a versão de quem a recebeu. Uma
+testemunha identificada pode reacender o conflito. O ofendido controla
+o contato e o perdão. Uma promessa diretamente ouvida e aceita só
+recupera confiança mediante prova pessoal de cumprimento posterior.
+A mesma quitação tem um único efeito. O coordenador confere a permissão
+dos dois lados antes de autorizar contato direto. Consulte
+[relações dirigidas](<../engineering/village-relationships.md>) e o
+[ADR 0084](<adr/0084-village-relationships.md>).
+
 **Agenda, presença e atenção.** A agenda individual de jornada, visita, descanso e lazer, o
 índice de presença formado pela ocupação inicial e pelas estadias planejadas, a mudança de local
 como evento lógico com tempo de indisponibilidade configurável e o encontro com atenção separada

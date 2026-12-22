@@ -68,20 +68,20 @@ function scene(fragment: boolean) {
   return { ...state, forced: [{ selector, outcome: Number(fragment) }] };
 }
 
-export function exchangeAt(fragment = true, label = request) {
+export function exchangeAt(fragment = true, label = request, start = at, meetingId = 19) {
   const attention = [0, 4, 5];
   let visits = emptyVillageVisits();
-  const span = [at, at + 3600] as const;
+  const span = [start, start + 3600] as const;
   for (const resident of attention)
     visits = stay(foundation, visits, 10 + resident, resident, span);
-  visits = meeting(foundation, visits, 19, attention, span);
+  visits = meeting(foundation, visits, meetingId, attention, span);
   const state = must(
     openEncounter({
       foundation,
       visits,
       scene: scene(fragment),
-      meetingId: factOf(19),
-      at: instantOf(at),
+      meetingId: factOf(meetingId),
+      at: instantOf(start),
     }),
   );
   return decideWith(state, label);

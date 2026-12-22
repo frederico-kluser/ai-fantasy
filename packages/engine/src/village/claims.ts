@@ -5,9 +5,13 @@ import { BP_MAX, BIPOLAR_MIN, type Bp } from "../domain/bp.ts";
 import { err, ok, type Result } from "../domain/result.ts";
 import type { ArchiveAuthor, ArchiveNewsId } from "./archive-types.ts";
 import type { Instant } from "./calendar.ts";
-import { claimAddress, claimHistory, signalsAt } from "./claim-history.ts";
+import { claimAddress, claimHistory, signalsAt, type PrivateAssertion } from "./claim-history.ts";
 import { reviewSignals } from "./claim-review.ts";
-import { prepareEpisodeRevision, type VillageEpisodeError } from "./episodes.ts";
+import {
+  prepareEpisodeRevision,
+  type EpisodeRevision,
+  type VillageEpisodeError,
+} from "./episodes.ts";
 import type { ResidentId, VillageFactId } from "./ids.ts";
 import { instantSchema } from "./schema.ts";
 
@@ -76,7 +80,21 @@ export type VillageClaimError = VillageEpisodeError | { readonly code: "INVALID_
 /** Coordinator-side index. Only the result of a scoped read goes to the resident. */
 export interface VillageClaimIndex {
   readonly diagnostics: readonly VillageClaimDiagnostic[];
+  /** Coordinator-only times of personal deliveries and linked withdrawals through the cut. */
+  readonly revisionTimes: (request: unknown) => Result<readonly Instant[], VillageClaimError>;
   readonly read: (request: unknown) => Result<VillageClaimReview, VillageClaimError>;
+}
+
+function rememberedCuts(revision: EpisodeRevision, rows: readonly PrivateAssertion[], at: Instant) {
+  const times = new Set<Instant>();
+  for (const row of rows) {
+    if (row.at > at) break;
+    const copy = revision.recall(row.receipt, row.at);
+    if (!copy || copy.version === null || !copy.details.length) continue;
+    times.add(row.at);
+    if (row.withdrawnAt !== undefined && row.withdrawnAt <= at) times.add(row.withdrawnAt);
+  }
+  return [...times].sort((a, b) => a - b);
 }
 
 /** Validate a revision and rebuild its private evidence and diagnostic origins. */
@@ -93,6 +111,13 @@ export function indexVillageClaims(
   if (history === null) return err({ code: "INVALID_CLAIMS" });
   return ok({
     diagnostics: history.diagnostics,
+    revisionTimes(request: unknown) {
+      const input = question.safeParse(request);
+      if (!input.success) return err({ code: "INVALID_READ" });
+      const { resident, proposition, at } = input.data;
+      const statements = history.topics.get(claimAddress(resident, proposition)) ?? [];
+      return ok(rememberedCuts(revision.value, statements, at));
+    },
     read(request: unknown) {
       const input = question.safeParse(request);
       if (!input.success) return err({ code: "INVALID_READ" });
