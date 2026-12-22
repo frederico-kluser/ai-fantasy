@@ -98,8 +98,29 @@ pelo menos 6.753 MiB recuperáveis.
 | Artefato | SHA-256 |
 | --- | --- |
 | Executor da fila | `33edcd1f5800b4eaf518db70aa2c1306ef2532debb2c0e0cfe137d6ab87fd7d0` |
-| Ensaio | `302232c7ad4d68967ffba48894527d77f87d06729a34e6319efdba7697db2a82` |
+| Ensaio da medição original | `302232c7ad4d68967ffba48894527d77f87d06729a34e6319efdba7697db2a82` |
 | Documento de folha | `93fd13fbfd55f229414dc4ca529bdf5043efc73137b215130fa76cfa5a0c2d83` |
+
+## Verificação cruzada após VID-06
+
+Com a base `8f09b58`, rodei
+`npx vitest run scripts/eval/village-payroll-exit.test.ts`. Faltava o módulo
+no primeiro ensaio. A nova execução junto da folha e de mortalidade passou
+em 62 testes de quatro arquivos, com pico de 447 MiB e mínimo recuperável
+de 6.926 MiB. O [ensaio](<../../scripts/eval/village-payroll-exit.ts>)
+reabre a conta do lar e a da oficina antes do turno. Em uma trajetória
+independente, um acidente encerra a atividade 101 em 32.417. VID-06 apura
+a interrupção com os mesmos 1.817 segundos da dispensa de ECO-03. Antecipar
+o acidente por um segundo quebra a comparação, mesmo com 30 minutos pagos
+ou a pagar. A conta do lar mantém um único direito de 60 e saldo a receber
+de 50. Uma ordem pessoal extra para a mesma conta retornou `INVALID_PAYMENT`.
+Nenhum pagamento entrou no espólio. Esta verificação compara dois motivos
+de encerramento em execuções separadas.
+
+| Artefato após extrair a abertura | SHA-256 |
+| --- | --- |
+| Folha | `1992512d1d4bdbd6d908a74cbb1ceb7298e48c55f7651c7802bf2b8ff8d751bf` |
+| Verificação cruzada | `92ccb4d73f0fdef2ffb70103f9f42a0349e213955cb4b0561891b172fca7a15f` |
 
 ## Limites e reversão
 

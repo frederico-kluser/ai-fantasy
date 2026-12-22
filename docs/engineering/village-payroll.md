@@ -32,6 +32,9 @@
 12. Abrir diretamente o fechamento da dispensa para conciliação externa.
     Conferir a identidade do trabalho entre diário e folha, a diferença
     de 50 nas duas contas e a preservação dos segundos do corte.
+13. Conferir o mesmo turno contra uma morte acidental no instante da
+    dispensa. Exigir uma única conta a receber no lar, zero pagamento
+    duplicado no espólio e detecção do desvio de um segundo no corte.
 
 ## Escopo
 

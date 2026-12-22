@@ -113,13 +113,17 @@ function balanced(result: VillagePayroll) {
   );
 }
 
-function run(data: Case) {
+function open(data: Case) {
   const foundation = loadFoundation();
   const housing = unwrap(createVillageHousing(foundation, loadOpening()));
   const { life, visits } = openHousehold();
   const opening = unwrap(parseVillageLedgerFoundation(data.opening));
   const ledger = unwrap(createVillageLedger(foundation, opening));
-  return unwrap(runVillagePayroll({ foundation, housing, ledger, life, visits }, data.request));
+  return { foundation, housing, ledger, life, visits };
+}
+
+function run(data: Case) {
+  return unwrap(runVillagePayroll(open(data), data.request));
 }
 
 function observe(data: Case) {
@@ -137,6 +141,11 @@ function observe(data: Case) {
 function cases() {
   const raw: unknown = JSON.parse(readFileSync(file, "utf8"));
   return variants(fixture.parse(raw));
+}
+
+/** Rebuild the opening ledger before any claim or payment enters the books. */
+export function openDismissalPayroll() {
+  return open(cases().dismissal);
 }
 
 /** Expose the 1,817-second cutoff and its one wage record to estate reconciliation. */
