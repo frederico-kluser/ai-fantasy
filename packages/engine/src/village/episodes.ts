@@ -16,6 +16,7 @@ import type {
   ArchiveAttribute,
   ArchiveFactKind,
   ArchiveNews,
+  ArchiveNewsId,
   ArchiveOrigin,
   ArchivePerspective,
   ArchiveReader,
@@ -32,7 +33,7 @@ export interface VillageEpisodeDetail {
   readonly value: number;
 }
 
-/** A private impression at the authorized cut. Belief revision follows in PSI-02. */
+/** A private impression at the authorized cut. PSI-02 evaluates claims separately. */
 export interface VillageMemoryEpisode {
   readonly kind: "MEMORY";
   readonly alias: ArchiveAlias;
@@ -81,7 +82,8 @@ const requestSchema = z.strictObject({
 
 // Synthetic calibration for the village only. See docs/engineering/village-episodes.md.
 const DETAIL_THRESHOLD = 3000;
-const NAME_THRESHOLD = 5000;
+/** Private name retention threshold, shared by the two perception stages. */
+export const NAME_THRESHOLD = 5000;
 const MAX_HALF_LIFE_DAYS = 3650;
 
 const impressionsSchema = z.strictObject({
@@ -161,7 +163,7 @@ function receiptOrder(left: Episode, right: Episode): number {
 function privateEpisodes(
   archive: VillageArchive,
   impressions: ReadonlyMap<number, PersonalImpression>,
-): PrivateEpisodes {
+): { readonly byResident: PrivateEpisodes; readonly byReceipt: readonly Episode[] } {
   // Dense news ids let us look up parents before the subsequent time sort.
   // Receipt order can differ from insertion order in reconstructed histories.
   const episodes: Episode[] = [];
@@ -170,13 +172,13 @@ function privateEpisodes(
     episodes.push({ ...personal, news, peak: receiptFidelity(news, episodes) });
   }
   const byResident = new Map<ResidentId, Episode[]>();
-  for (const episode of episodes.sort(receiptOrder)) {
+  for (const episode of episodes.toSorted(receiptOrder)) {
     const { resident } = episode.news.receipt;
     const bucket = byResident.get(resident);
     if (bucket === undefined) byResident.set(resident, [episode]);
     else bucket.push(episode);
   }
-  return byResident;
+  return { byResident, byReceipt: episodes };
 }
 
 function canRecall(perspective: ArchivePerspective, attribute: ArchiveAttribute): boolean {
@@ -185,7 +187,7 @@ function canRecall(perspective: ArchivePerspective, attribute: ArchiveAttribute)
   return attribute === "COUNT";
 }
 
-function memoryOf(episode: Episode, fidelity: Bp, alias: ArchiveAlias): VillageMemoryEpisode {
+function memoryOf(episode: Episode, fidelity: Bp): Omit<VillageMemoryEpisode, "alias"> {
   const { news, importance, reportedBy } = episode;
   // A relay cannot supply a detail that its original witness could not perceive.
   const perspective = news.perception.perspective;
@@ -197,7 +199,6 @@ function memoryOf(episode: Episode, fidelity: Bp, alias: ArchiveAlias): VillageM
     : [];
   return {
     kind: "MEMORY",
-    alias,
     receivedAt: news.receipt.receivedAt,
     perspective: news.lineage.parent === null ? perspective : "TOLD",
     importance,
@@ -214,7 +215,8 @@ function memoriesAt(episodes: readonly Episode[], at: Instant): VillageMemoryEpi
   for (const episode of episodes) {
     if (episode.news.receipt.receivedAt > at) break;
     const fidelity = fidelityAt(episode, at);
-    if (fidelity > 0) entries.push(memoryOf(episode, fidelity, archiveAlias(entries.length + 1)));
+    if (fidelity > 0)
+      entries.push({ alias: archiveAlias(entries.length + 1), ...memoryOf(episode, fidelity) });
   }
   return entries;
 }
@@ -241,6 +243,45 @@ function readAt(
   return ok({ projectionVersion: 1, observer, cut: at, entries });
 }
 
+/** A validated coordinator snapshot. Technical ids stay internal to this module and PSI-02. */
+export interface EpisodeRevision {
+  readonly archive: VillageArchive;
+  readonly index: VillageEpisodeIndex;
+  readonly recall: (
+    receipt: ArchiveNewsId,
+    at: Instant,
+  ) => Omit<VillageMemoryEpisode, "alias"> | null;
+}
+
+/** Reconstruct once. Only the result of a scoped read reaches a decision. */
+export function prepareEpisodeRevision(
+  archive: unknown,
+  impressions: unknown = { formatVersion: 1, impressions: [] },
+): Result<EpisodeRevision, VillageEpisodeError> {
+  const parsed = parseVillageArchive(archive);
+  if (!parsed.ok) return err({ code: "INVALID_ARCHIVE" });
+  const observations = impressionsOf(parsed.value, impressions);
+  if (observations === null) return err({ code: "INVALID_IMPRESSIONS" });
+  const { byResident, byReceipt } = privateEpisodes(parsed.value, observations);
+  const index: VillageEpisodeIndex = {
+    read(request: unknown) {
+      const input = requestSchema.safeParse(request);
+      if (!input.success) return err({ code: "INVALID_READ" });
+      return readAt(parsed.value, byResident, input.data);
+    },
+  };
+  return ok({
+    archive: parsed.value,
+    index,
+    recall(receipt: ArchiveNewsId, at: Instant) {
+      const episode = byReceipt[receipt];
+      if (episode === undefined || episode.news.receipt.receivedAt > at) return null;
+      const fidelity = fidelityAt(episode, at);
+      return fidelity === 0 ? null : memoryOf(episode, fidelity);
+    },
+  });
+}
+
 /**
  * Opens one revision, validating its archive and optional version-1 impressions
  * ({ news, resident, importance, reportedBy } at receipt). The coordinator
@@ -255,20 +296,10 @@ function readAt(
  */
 export function indexVillageEpisodes(
   archive: unknown,
-  impressions: unknown = { formatVersion: 1, impressions: [] },
+  impressions?: unknown,
 ): Result<VillageEpisodeIndex, VillageEpisodeError> {
-  const parsed = parseVillageArchive(archive);
-  if (!parsed.ok) return err({ code: "INVALID_ARCHIVE" });
-  const observations = impressionsOf(parsed.value, impressions);
-  if (observations === null) return err({ code: "INVALID_IMPRESSIONS" });
-  const episodes = privateEpisodes(parsed.value, observations);
-  return ok({
-    read(request: unknown) {
-      const input = requestSchema.safeParse(request);
-      if (!input.success) return err({ code: "INVALID_READ" });
-      return readAt(parsed.value, episodes, input.data);
-    },
-  });
+  const revision = prepareEpisodeRevision(archive, impressions);
+  return revision.ok ? ok(revision.value.index) : revision;
 }
 
 /** Resolves only an alias already present in this history. Missing entries are indistinguishable. */
