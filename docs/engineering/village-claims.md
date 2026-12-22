@@ -125,6 +125,10 @@ e os limites ainda exigem medição na vila completa.
    de 1 antes e depois do corte e a ausência de entregas para 2 e o
    outro domicílio. Preservar o ensaio de dez ecos do pagamento.
 
+A [reflexão privada](<village-reflections.md>) consulta apenas a revisão
+pessoal no instante da lembrança. O retorno de uma hipótese jamais
+acrescenta uma entrega às alegações.
+
 Os casos adicionais ficam no [backlog](<test-backlog.md>). Consulte o
 [ADR 0052](<../architecture/adr/0052-village-private-claims.md>), o
 [cenário de E1](<../../eval/village/claims/README.md>) e a

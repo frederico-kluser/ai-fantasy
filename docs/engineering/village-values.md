@@ -109,6 +109,10 @@ contrato, consumidores distintos podem comparar dois benefícios mantendo
 o mesmo horizonte e a mesma disponibilidade. Previsão, planejamento,
 escolha ou execução de ato ficam a cargo dos consumidores.
 
+A leitura de [metas materiais](<village-material-goals.md>) usa a história
+dos ideais para ponderar carências de moradia e o apreço pela casa ou
+objeto para estimar o ganho de manter ou recuperar o acesso.
+
 Consulte o [caso reproduzível](<../../eval/village/values/README.md>),
 a [medição](<../evaluation/2026-12-22-psi-05-village-values.md>) e o
 [ADR 0065](<../architecture/adr/0065-village-values.md>).
