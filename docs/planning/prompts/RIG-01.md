@@ -30,11 +30,13 @@ Inventariar os 125 IDs antigos, a pausa e as pontas locais por revisão. Selecio
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] 125 destinos rastreáveis e ao menos um vetor completo em cada um dos cinco domínios.
-- [ ] Zero dependências de cliente, serviço remoto ou execução antiga no contrato público.
-- [ ] Recontar a matriz e identificar as 60 integrações históricas sem atribuir a elas crédito de implementação nativa.
+- [x] 125 destinos rastreáveis e ao menos um vetor completo em cada um dos cinco domínios.
+- [x] Zero dependências de cliente, serviço remoto ou execução antiga no contrato público.
+- [x] Recontar a matriz e identificar as 60 integrações históricas sem atribuir a elas crédito de implementação nativa.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-22-rig-01-gpu.md>) · [PR 160](https://github.com/frederico-kluser/ai-fantasy/pull/160)
 
 Anexar matriz de origem e vetores legíveis. Em lacuna, recuperar a fonte ou documentar a retirada antes de congelar o conjunto.
 
