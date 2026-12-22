@@ -9,8 +9,13 @@
  * scripts/mutation-changed.ts lists what never goes through mutation.
  */
 
+import { env } from "node:process";
+
+import { workerCount } from "./scripts/worker-count.ts";
+
 /** @type {import("@stryker-mutator/api/core").PartialStrykerOptions} */
 export const strykerBase = {
+  concurrency: workerCount(env["GITHUB_ACTIONS"]),
   testRunner: "vitest",
   plugins: ["@stryker-mutator/vitest-runner"],
   vitest: { configFile: "vitest.config.ts" },

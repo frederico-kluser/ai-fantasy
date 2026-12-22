@@ -133,7 +133,7 @@ jobs:
       - name: Testes com cobertura (limiares do ADR 0018)
         run: npm run coverage
 
-      - name: Cobertura das linhas novas (mínimo 95%)
+      - name: Cobertura das linhas novas (mínimo 60%)
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}

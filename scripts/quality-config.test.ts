@@ -1,14 +1,16 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { afterAll, describe, expect, it } from "vitest";
 
+import browserConfig from "../playwright.config.ts";
 import rootConfig from "../vitest.config.ts";
 
 import { NEW_LINES_COVERAGE_MIN } from "./quality-gates.ts";
+import { workerCount } from "./worker-count.ts";
 
 /**
  * The quality gates are configuration; these tests pin the numbers of ADR 0018 and
@@ -82,6 +84,7 @@ describe("mutation thresholds (ADR 0022)", () => {
     async (packageDir) => {
       expect(await importStrykerConfig(packageDir)).toMatchObject({
         default: {
+          concurrency: workerCount(process.env["GITHUB_ACTIONS"]),
           testRunner: "vitest",
           coverageAnalysis: "perTest",
           incremental: true,
@@ -98,4 +101,34 @@ describe("mutation thresholds (ADR 0022)", () => {
       },
     });
   });
+});
+
+describe("bounded test workers", () => {
+  it("given a many-core host when running the root suite then at most two workers are started", () => {
+    expect(rootConfig.test?.maxWorkers).toBe(2);
+  });
+
+  it.each(["packages/engine", "packages/ai", "apps/server", "apps/web"])(
+    "given a direct test in %s when bypassing the root config then worker count remains bounded",
+    (dir) => {
+      const path = join(repoRoot, dir, "package.json");
+      const manifest: unknown = JSON.parse(readFileSync(path, "utf8"));
+      expect(manifest).toMatchObject({ scripts: { test: "vitest run --maxWorkers=2" } });
+    },
+  );
+
+  it("given browser tests when starting Chromium then only one worker runs", () => {
+    expect(browserConfig.workers).toBe(1);
+  });
+
+  it.each([
+    [undefined, 1],
+    ["false", 1],
+    ["true", 2],
+  ] as const)(
+    "given GITHUB_ACTIONS=%s when starting Stryker then use %i runners",
+    (flag, count) => {
+      expect(workerCount(flag)).toBe(count);
+    },
+  );
 });

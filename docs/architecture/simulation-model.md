@@ -989,6 +989,11 @@ Em cada **ponto de decisão** (fim de um ato ou de um tick de silêncio), na ord
 
 ## 12. Memória, fatos e perspectiva
 
+As regras de transição desta seção se aplicam às fatias da conversa. A
+[memória individual na vila](<../engineering/village-episodes.md>) reaproveita
+a fidelidade inicial e guarda os episódios por recibo. A leitura no tempo
+civil não sofre o limite de 50 cópias entre fatias.
+
 - Cada ato vira um **fato** no registro: `id`, tick, autor, ato, tom, tópico, alvos, volume,
   faixa de resultado, ofensor e marca de mentira. Acontecimentos da história gerada entram como
   fatos anteriores à primeira fatia; quem sabe deles ganha cópia `DIRECT` com fidelidade 8000
