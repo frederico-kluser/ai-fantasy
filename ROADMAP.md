@@ -103,7 +103,7 @@ As 20 escolhas de produto permanecem. A numeração acompanha a conversa de prod
 | Resultado verificável | Tarefa de saída | Evidência para avançar |
 | --- | --- | --- |
 | Prova inicial da reconstrução | [RET-00](#ret-00) | Quatro, um e zero passados possíveis conforme a evidência, com massas exatas e diagnóstico de esgotamento. Resultado independente da aceitação da vila. |
-| Primeiro mês | [LAR-07](#lar-07) | Dois lares, um empréstimo, tempo para trabalho e lazer, um encontro, retomada no dia 15 sem divergência. |
+| Primeiro mês | [LAR-07](#lar-07) | Dois lares, um empréstimo, tempo para trabalho e lazer, um encontro, retomada no dia 15 sem divergência. [Evidência dos 96 casos de E1](<docs/evaluation/2026-12-22-lar-07-first-month.md>). |
 | Vida familiar | [VID-07](#vid-07), [DIL-03](#dil-03), [ECO-09](#eco-09) | Uma década com balanço demográfico, sucessão, memórias e obrigações auditáveis. |
 | **Vila de 50 anos** | [VIL-07](#vil-07) | Concluir as 72 tarefas da cadeia de dependências da vila, incluindo o parecer. Acompanhar os dois extremos de população inicial e casos individuais. |
 | Narrativa opcional | [NAR-07](#nar-07) | Ausência, falha, uso frequente ou troca do narrador deixam a trajetória intacta. |
@@ -340,7 +340,7 @@ Entregar uma história auditável de trabalho, lazer, dívida e moradia, ainda s
 | [LAR-04](<docs/planning/prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | ✅ livros, reservas e obrigações em [docs/engineering/village-ledgers.md](<docs/engineering/village-ledgers.md>), caso em [eval/village/ledgers](<eval/village/ledgers/README.md>) no PR #109 |
 | [LAR-05](<docs/planning/prompts/LAR-05.md>) | [Separar propriedade, uso, posse e moradia](#lar-05) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ Venda com ocupação preservada, despejo com alternativas e notícias datadas em [verificação de LAR-05](<docs/evaluation/2026-12-22-lar-05-village-rights.md>) no PR #120 |
 | [LAR-06](<docs/planning/prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ tempo, renda, alternativas e fila de uso sem sobreposição em [verificação de LAR-06](<docs/evaluation/2026-12-22-lar-06-village-routines.md>) no PR #119 |
-| [LAR-07](<docs/planning/prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | Disponível |
+| [LAR-07](<docs/planning/prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | ✅ Primeiro mês com 96 cruzamentos sem divergência e 16 sementes de decisões livres em [verificação de LAR-07](<docs/evaluation/2026-12-22-lar-07-first-month.md>) no PR #129 |
 
 ```mermaid
 flowchart LR
@@ -426,13 +426,13 @@ Dar a cada pessoa uma versão própria da história e objetivos que possam durar
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
 | [PSI-01](<docs/planning/prompts/PSI-01.md>) | [Separar a história da memória dos moradores](#psi-01) | [LAR-03](#lar-03), [ARQ-02](#arq-02) | ✅ episódios privados, esquecimento e dívida preservada em [verificação de PSI-01](<docs/evaluation/2026-12-22-psi-01-village-episodes.md>) no PR #117 |
-| [PSI-02](<docs/planning/prompts/PSI-02.md>) | [Revisar crenças, rumores e correções](#psi-02) | [PSI-01](#psi-01) | Disponível |
+| [PSI-02](<docs/planning/prompts/PSI-02.md>) | [Revisar crenças, rumores e correções](#psi-02) | [PSI-01](#psi-01) | ✅ Dez ecos conservaram a mesma raiz e a retratação de E1 mudou só a leitura de quem a ouviu em [verificação de PSI-02](<docs/evaluation/2026-12-22-psi-02-village-claims.md>) no PR #131 |
 | [PSI-03](<docs/planning/prompts/PSI-03.md>) | [Fazer emoções e estresse persistirem pelo tempo certo](#psi-03) | [VID-02](#vid-02), [PSI-01](#psi-01) | ✅ Recuperação emocional por atividade e transporte dos restos conferidos em janelas de 12 e 24 horas em [verificação de PSI-03](<docs/evaluation/2026-12-22-psi-03-village-emotions.md>) no PR #127 |
 | [PSI-04](<docs/planning/prompts/PSI-04.md>) | [Formar traços a partir da infância e da convivência](#psi-04) | [VID-04](#vid-04), [PSI-03](#psi-03) | Disponível |
 | [PSI-05](<docs/planning/prompts/PSI-05.md>) | [Atribuir valor pessoal a pessoas, coisas e ideais](#psi-05) | [PSI-04](#psi-04), [LAR-05](#lar-05) | Aguarda |
 | [PSI-06](<docs/planning/prompts/PSI-06.md>) | [Transformar necessidades em desejos de moradia e posses](#psi-06) | [PSI-05](#psi-05), [LAR-06](#lar-06) | Aguarda |
 | [PSI-07](<docs/planning/prompts/PSI-07.md>) | [Dar preferências, amizades e custo ao lazer](#psi-07) | [PSI-05](#psi-05), [LAR-06](#lar-06) | Aguarda |
-| [PSI-08](<docs/planning/prompts/PSI-08.md>) | [Permitir reflexão espontânea e ruminação](#psi-08) | [PSI-02](#psi-02), [PSI-03](#psi-03) | Aguarda |
+| [PSI-08](<docs/planning/prompts/PSI-08.md>) | [Permitir reflexão espontânea e ruminação](#psi-08) | [PSI-02](#psi-02), [PSI-03](#psi-03) | Disponível |
 
 ```mermaid
 flowchart LR
@@ -536,9 +536,9 @@ Fechar as contas de uma economia em que famílias usam recursos, assumem riscos 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
 | [ECO-01](<docs/planning/prompts/ECO-01.md>) | [Distinguir lotes de bens únicos](#eco-01) | [LAR-05](#lar-05) | ✅ Lotes com origem, reparo, cotas e direitos de imóveis reconciliados em 11 cortes em [verificação de ECO-01](<docs/evaluation/2026-12-22-eco-01-village-economy.md>) no PR #124 |
-| [ECO-02](<docs/planning/prompts/ECO-02.md>) | [Converter trabalho e recursos em produção](#eco-02) | [ECO-01](#eco-01), [LAR-06](#lar-06) | Disponível |
-| [ECO-03](<docs/planning/prompts/ECO-03.md>) | [Contratar pessoas e remunerar trabalho](#eco-03) | [ECO-02](#eco-02), [VID-03](#vid-03) | Aguarda |
-| [ECO-04](<docs/planning/prompts/ECO-04.md>) | [Formar preços em mercados locais](#eco-04) | [ECO-02](#eco-02), [LAR-04](#lar-04) | Aguarda |
+| [ECO-02](<docs/planning/prompts/ECO-02.md>) | [Converter trabalho e recursos em produção](#eco-02) | [ECO-01](#eco-01), [LAR-06](#lar-06) | ✅ Colheita, moagem e alimento reconciliados com reservas, perdas e trabalho realizado em seis cenários em [verificação de ECO-02](<docs/evaluation/2026-12-22-eco-02-village-production.md>) no PR #130 |
+| [ECO-03](<docs/planning/prompts/ECO-03.md>) | [Contratar pessoas e remunerar trabalho](#eco-03) | [ECO-02](#eco-02), [VID-03](#vid-03) | Disponível |
+| [ECO-04](<docs/planning/prompts/ECO-04.md>) | [Formar preços em mercados locais](#eco-04) | [ECO-02](#eco-02), [LAR-04](#lar-04) | Disponível |
 | [ECO-05](<docs/planning/prompts/ECO-05.md>) | [Disputar orçamento entre moradia, consumo e lazer](#eco-05) | [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07) | Aguarda |
 | [ECO-06](<docs/planning/prompts/ECO-06.md>) | [Ligar promessas financeiras a crédito e inadimplência](#eco-06) | [ECO-04](#eco-04), [DIL-01](#dil-01), [MEN-04](#men-04) | Aguarda |
 | [ECO-07](<docs/planning/prompts/ECO-07.md>) | [Transferir patrimônio preservando vínculos e direitos](#eco-07) | [ECO-06](#eco-06), [ECO-05](#eco-05), [PSI-05](#psi-05) | Aguarda |

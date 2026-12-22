@@ -168,7 +168,17 @@ export {
   type TransferLine,
 } from "./transactions.ts";
 export * from "./archive.ts";
-export * from "./episodes.ts";
+export {
+  indexVillageEpisodes,
+  villageEpisodeAt,
+  type VillageEpisodeDetail,
+  type VillageEpisodeError,
+  type VillageEpisodeHistory,
+  type VillageEpisodeIndex,
+  type VillageHistoricalFact,
+  type VillageMemoryEpisode,
+} from "./episodes.ts";
+export * from "./claims.ts";
 export {
   archiveProjectionSchema,
   parseVillageArchive,
@@ -244,3 +254,4 @@ export * from "./housing.ts";
 export * from "./routines.ts";
 export * from "./economy.ts";
 export * from "./mortality.ts";
+export * from "./production.ts";

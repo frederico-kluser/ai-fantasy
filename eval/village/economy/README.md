@@ -49,3 +49,23 @@ const average=elapsed.reduce((sum,x)=>sum+x,0)/elapsed.length;
 console.log(JSON.stringify({node:process.version,runs:elapsed.length,average,p95:elapsed[18],elapsed,reference},null,2));
 JS
 ```
+
+## Cadeia de produção de ECO-02
+
+A [oficina sintética](<production.json>) usa a mesma fundação e moradia.
+A conta 2 fornece 130 unidades monetárias e começa sem mercadorias.
+Os turnos 100, 101 e 102 oferecem trabalho na oficina 3. A fonte 90
+contém 10 kg de potencial no dia zero. A chave de sorteio usa as palavras
+4 e 8. O [contrato](<../../../docs/engineering/village-production.md>)
+explica os pedidos e a [medição](<../../../docs/evaluation/2026-12-22-eco-02-village-production.md>)
+registra o resultado.
+
+```bash
+npx vitest run --project engine --project scripts src/village/production.test.ts src/village/economy.test.ts src/index.test.ts scripts/eval/village-production.test.ts --maxWorkers=1
+node scripts/eval/village-production.ts
+```
+
+O ensaio compara a cadeia completa, a safra de 6 kg, a parada no segundo
+32.400, a retomada por mais 30 minutos, a disputa do último lote e a perda
+de 3 kg na interrupção. Cada comparação inverte pedidos, residentes e
+ofertas. O controle negativo acrescenta um quilo indevido de alimento.

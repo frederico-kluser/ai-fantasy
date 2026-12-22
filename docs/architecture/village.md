@@ -36,6 +36,9 @@
 > As leituras privadas e o esquecimento a partir de recibos estão em
 > [memória da vila](<../engineering/village-episodes.md>) e no
 > [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01).
+> A concorrência de versões e a retratação por destinatário estão em
+> [crenças da vila](<../engineering/village-claims.md>) e no
+> [ADR 0052](<adr/0052-village-private-claims.md>) (PSI-02).
 > Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
 > retomada que reaplica só o sufixo estão em
 > [checkpoints da vila](<../engineering/village-checkpoints.md>) e no
@@ -297,6 +300,12 @@ durante o empréstimo, o reparo e a divisão de suas 10.000 cotas. O imóvel con
 lugar e os direitos de moradia no instante consultado. Consulte o
 [contrato econômico](<../engineering/village-economy.md>) e o
 [ADR 0054](<adr/0054-village-economy.md>).
+
+**Produção da oficina (ECO-02).** Cada pedido ocupa um turno aceito e reserva
+material livre. O menor limite entre trabalho, capacidade e insumo determina
+os lotes completos. O diário liga os créditos às baixas físicas, às sobras e
+às perdas. Consulte o [contrato de produção](<../engineering/village-production.md>)
+e o [ADR 0058](<adr/0058-village-production.md>).
 
 ### 3.3 Instituição
 
@@ -595,6 +604,13 @@ A [memória individual](<../engineering/village-episodes.md>) e o
 [ADR 0051](<adr/0051-village-private-episodes.md>) definem a leitura dos recibos de
 cada morador por instante. Só a projeção pronta entra na decisão. Esquecer um
 detalhe mantém o arquivo e as referências das obrigações no livro de contas.
+
+A [revisão privada de crenças](<../engineering/village-claims.md>) compara
+versões usando os relatos que esse morador consegue recordar. Cada origem
+reconhecida conta uma vez. Ecos anônimos compatíveis compartilham um apoio
+incerto. Um empate mantém a dúvida. Só o destinatário que reconhece o vínculo
+com o relato anterior aplica uma retratação. O diagnóstico técnico conserva
+a origem real, que pode estar oculta para o morador.
 
 ### 5.4 Relato
 
@@ -1055,6 +1071,9 @@ regra.
 - [Rotinas da vila](<../engineering/village-routines.md>) e
   [ADR 0049](<adr/0049-village-routines.md>) (LAR-06), com o
   [caso reproduzível](<../../eval/village/routines/README.md>).
+- [Primeiro mês de autonomia](<../engineering/village-first-month.md>) e
+  [ADR 0055](<adr/0055-village-first-month.md>) (LAR-07), com os
+  [quatro resultados do protocolo E1](<../evaluation/2026-12-22-lar-07-first-month.md>).
 - [Necessidades da vila](<../engineering/village-needs.md>) e
   [ADR 0053](<adr/0053-village-needs.md>) (VID-02), com o
   [caso reproduzível](<../../eval/village/needs/README.md>).
@@ -1074,9 +1093,15 @@ regra.
 - [Inventário econômico](<../engineering/village-economy.md>) e
   [ADR 0054](<adr/0054-village-economy.md>) (ECO-01), com o
   [ensaio dos dois lares](<../evaluation/2026-12-22-eco-01-village-economy.md>).
+- [Produção da oficina](<../engineering/village-production.md>) e
+  [ADR 0058](<adr/0058-village-production.md>) (ECO-02), com o
+  [ensaio da cadeia do grão](<../evaluation/2026-12-22-eco-02-village-production.md>).
 - [Memória individual](<../engineering/village-episodes.md>) e
   [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01), com a
   [verificação dos episódios](<../evaluation/2026-12-22-psi-01-village-episodes.md>).
+- [Crenças e correções](<../engineering/village-claims.md>) e
+  [ADR 0052](<adr/0052-village-private-claims.md>) (PSI-02), com a
+  [retratação de E1](<../evaluation/2026-12-22-psi-02-village-claims.md>).
 - [Pontos de restauração e replay incremental](<../engineering/village-checkpoints.md>) e
   [ADR 0041](<adr/0041-village-checkpoints.md>) (ARQ-02), com o
   [arquivo de exemplo](<../../eval/village/checkpoints/README.md>).

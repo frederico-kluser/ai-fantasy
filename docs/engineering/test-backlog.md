@@ -726,6 +726,21 @@ _(a preencher pela tarefa)_
 - **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
 - **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)
 
+## PSI-02 — Revisar crenças, rumores e correções
+
+### Automatizar depois
+
+- **B** given two opposite updates with different days of retention when the latest version fades first then the superseded account does not return — `indexVillageClaims` (`packages/engine/src/village/claims.ts`)
+- **B** given a teller who forgot a citation before the next encounter when passing the message then its attributed source remains unknown — `indexVillageClaims` (`claims.ts`)
+- **C** given a family with different arrival times and interrupted work when replaying the 96 E1 combinations then only delivered corrections change beliefs while payment order remains fixed — integração com LAR-07.
+
+## LAR-07 — Demonstrar o primeiro mês de autonomia
+
+### Automatizar se a integração exigir
+
+- **B** given the same household after renegotiation when reopening its ledger then the original due date survives the amendment — ECO-06 and `runMonth` (`scripts/eval/village-first-month.ts`)
+- **C** given several independent foundations when a month elapses then the report separates gift frequencies by foundation and shock block — independent frequency study after VIL-07
+
 ## VID-02 — Integrar sono, alimentação, água e higiene
 
 ### Automatizar se a integração exigir
@@ -766,7 +781,6 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given several goods in one household when a recipe reserves and releases a lot then only the free units can be consumed — `economyAt` and ECO-02
 - **B** given two generations of heirs when an estate is disputed then the same tool stays under custody until each assignment becomes effective — ECO-07 and ECO-08
 - **C** given a damaged and an expired lot when a market quotes both then price changes preserve the physical quantities and condition — ECO-04
 
@@ -781,3 +795,15 @@ _(a preencher pela tarefa)_
 - **B** given two generations of dependents when the same household loses two caregivers then the new allocation names each uncovered minute — VID-07
 - **B** given a disputed inheritance when a creditor also owns the dwelling then succession retains the separate roles and outstanding balance — ECO-08
 - **C** given a finer time grid when two hazards exchange priority then the report identifies the first displaced event — revisão dos parâmetros de R09
+
+## ECO-02 — Converter trabalho e recursos em produção
+
+### Automatizar na integração
+
+- **B** given a workshop with several deferred wages when the till is empty then only enforceable claims enter payroll — ECO-03
+- **B** given a partially processed lot when a second owner purchases it then the earlier work cannot be claimed twice — ECO-04
+- **C** given a rotation of crops when one season closes then natural balances reconcile before renewal — ECO-09
+
+### Verificar à mão
+
+- Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.

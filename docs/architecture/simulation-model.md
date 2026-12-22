@@ -996,7 +996,10 @@ Em cada **ponto de decisão** (fim de um ato ou de um tick de silêncio), na ord
 As regras de transição desta seção se aplicam às fatias da conversa. A
 [memória individual na vila](<../engineering/village-episodes.md>) reaproveita
 a fidelidade inicial e guarda os episódios por recibo. A leitura no tempo
-civil não sofre o limite de 50 cópias entre fatias.
+civil não sofre o limite de 50 cópias entre fatias. Para a vila, a
+[revisão de crenças](<../engineering/village-claims.md>) calcula a confiança
+com pistas da própria memória. Uma correção requer um recibo vinculado ao
+relato do destinatário. A história do mundo permanece intacta.
 
 - Cada ato vira um **fato** no registro: `id`, tick, autor, ato, tom, tópico, alvos, volume,
   faixa de resultado, ofensor e marca de mentira. Acontecimentos da história gerada entram como

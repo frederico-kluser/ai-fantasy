@@ -1,0 +1,110 @@
+{
+  "opening": {
+    "formatVersion": 1,
+    "accounts": [
+      { "account": 0, "holder": { "kind": "HOUSEHOLD", "household": 0 } },
+      { "account": 1, "holder": { "kind": "HOUSEHOLD", "household": 1 } },
+      { "account": 2, "holder": { "kind": "RESIDENT", "resident": 2 } }
+    ],
+    "resources": [
+      { "resource": 0, "kind": "CURRENCY" },
+      { "resource": 1, "kind": "GOODS" },
+      { "resource": 2, "kind": "GOODS" },
+      { "resource": 3, "kind": "GOODS" },
+      { "resource": 4, "kind": "GOODS" }
+    ],
+    "balances": [{ "account": 2, "resource": 0, "amount": 130 }]
+  },
+  "plan": {
+    "formatVersion": 1,
+    "drawKey": { "low": 4, "high": 8 },
+    "resources": { "grain": 1, "flour": 2, "bran": 3, "food": 4 },
+    "inventory": {
+      "formatVersion": 1,
+      "catalog": [
+        { "resource": 1, "unit": "KILOGRAM" },
+        { "resource": 2, "unit": "KILOGRAM" },
+        { "resource": 3, "unit": "KILOGRAM" },
+        { "resource": 4, "unit": "KILOGRAM" }
+      ],
+      "lots": [],
+      "buildings": [],
+      "tools": [
+        {
+          "id": 50,
+          "place": 3,
+          "author": 0,
+          "quality": 9000,
+          "condition": 2000,
+          "holder": 0,
+          "custodian": 0
+        },
+        {
+          "id": 51,
+          "place": 3,
+          "author": 4,
+          "quality": 9000,
+          "condition": 2000,
+          "holder": 4,
+          "custodian": 4
+        }
+      ],
+      "events": []
+    },
+    "source": {
+      "id": 90,
+      "place": 3,
+      "account": 2,
+      "from": 0,
+      "until": 86400,
+      "quantity": 10,
+      "yield": 10
+    },
+    "routines": [
+      {
+        "formatVersion": 1,
+        "day": 0,
+        "resident": 0,
+        "account": 0,
+        "currency": 0,
+        "fatigue": 0,
+        "hunger": 20,
+        "leisureCooldown": 3600,
+        "offers": [
+          {
+            "eventId": 100,
+            "place": 3,
+            "from": 28800,
+            "until": 30600,
+            "preference": 10,
+            "activity": "WORK",
+            "payment": { "counterparty": 2, "operationId": 100, "amount": 1, "at": 86400 }
+          },
+          {
+            "eventId": 101,
+            "place": 3,
+            "from": 30600,
+            "until": 34200,
+            "preference": 10,
+            "activity": "WORK",
+            "payment": { "counterparty": 2, "operationId": 101, "amount": 1, "at": 86400 }
+          },
+          {
+            "eventId": 102,
+            "place": 3,
+            "from": 34200,
+            "until": 36000,
+            "preference": 10,
+            "activity": "WORK",
+            "payment": { "counterparty": 2, "operationId": 102, "amount": 1, "at": 86400 }
+          }
+        ]
+      }
+    ],
+    "orders": [
+      { "recipe": "HARVEST", "work": 100, "requested": 10, "output": 10 },
+      { "recipe": "MILL", "work": 101, "requested": 10, "output": 11, "tool": 50, "lot": 10 },
+      { "recipe": "BAKE", "work": 102, "requested": 8, "output": 13, "tool": 50, "lot": 11 }
+    ]
+  }
+}
