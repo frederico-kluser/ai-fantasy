@@ -50,6 +50,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0054](<0054-village-economy.md>) | Preservar a origem dos lotes e a identidade dos bens singulares | Proposto em [economia da vila](<../../engineering/village-economy.md>) |
 | [0056](<0056-village-health.md>) | Projetar capacidade funcional e cuidado no relógio da vila | Proposto em [capacidade e cuidado](<../../engineering/village-health.md>) |
 | [0057](<0057-village-emotions.md>) | Recuperar emoções e estresse pelo tempo de atividade | Proposto em [emoções na vila](<../../engineering/village-emotions.md>) |
+| [0061](<0061-village-mortality.md>) | Encerrar a exposição e conservar as obrigações de quem morre | Proposto em [óbito e pendências](<../../engineering/village-mortality.md>) |
 
 ## Substituídos (histórico)
 

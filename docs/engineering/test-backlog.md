@@ -773,3 +773,11 @@ _(a preencher pela tarefa)_
 ### Verificar à mão
 
 - Conferir a contabilidade por titular em ECO-09 depois de introduzir oficinas com cotistas.
+
+## VID-06 — Encerrar a vida e cancelar compromissos futuros
+
+### Automatizar na integração
+
+- **B** given two generations of dependents when the same household loses two caregivers then the new allocation names each uncovered minute — VID-07
+- **B** given a disputed inheritance when a creditor also owns the dwelling then succession retains the separate roles and outstanding balance — ECO-08
+- **C** given a finer time grid when two hazards exchange priority then the report identifies the first displaced event — revisão dos parâmetros de R09

@@ -18,7 +18,8 @@ const resident = id<ResidentId>();
 const at = id<Instant>();
 const interval = { from: at, until: at };
 
-const episode = z
+/** Functional episode shared by the activity and life-course clocks. */
+export const healthEpisodeSchema = z
   .strictObject({
     ...interval,
     fact,
@@ -52,12 +53,12 @@ const care = z
 
 const registry = z.strictObject({
   formatVersion: z.literal(1),
-  episodes: z.array(episode),
+  episodes: z.array(healthEpisodeSchema),
   care: z.array(care),
 });
 
 /** Stable ids on a validated functional record. */
-export type HealthEpisode = z.output<typeof episode>;
+export type HealthEpisode = z.output<typeof healthEpisodeSchema>;
 export type CareBooking = z.output<typeof care>;
 export type HealthRegistry = z.output<typeof registry>;
 export type VillageHealthRequest = z.input<typeof registry>;

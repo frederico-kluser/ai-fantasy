@@ -291,3 +291,13 @@ describe("village archive (ARQ-01)", () => {
     });
   });
 });
+
+it("given an eligible recipient without a receipt when reading the archive then a death notice remains private", () => {
+  const readers = [ARCHIVIST, residentReader(3)];
+  const entry = recordFactOk(
+    emptyVillageArchive(),
+    factInput({ kind: "DEATH", fields: [field({ attribute: "DEATH_NOTICE", readers })] }),
+  );
+  expect(projectOk(entry.archive, residentReader(3), 300).facts).toEqual([]);
+  expect(projectOk(entry.archive, ARCHIVIST, 300).facts).toHaveLength(1);
+});
