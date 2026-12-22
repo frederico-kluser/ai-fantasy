@@ -6,13 +6,68 @@
 .target sm_89
 .address_size 64
 
-	// .globl	hc_probe_v1             // -- Begin function hc_probe_v1
-                                        // @hc_probe_v1
-.visible .entry hc_probe_v1()
+	// .globl	hc_abi_v1               // -- Begin function hc_abi_v1
+.global .align 4 .b8 anon_$_cadeaa2af4a733f5d1229d9b1d1894d9_$_0[128] = {72, 67, 65, 66, 1, 0, 0, 0, 1, 2, 3, 4, 32, 0, 0, 0, 8, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 8, 0, 0, 0, 16, 0, 0, 0, 20, 0, 0, 0, 24, 0, 0, 0, 28, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 8, 0, 0, 0, 4, 0, 0, 0, 64, 9, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 192, 0, 0, 0, 224, 4, 0, 0, 0, 9, 0, 0, 33};
+                                        // @hc_abi_v1
+.visible .entry hc_abi_v1(
+	.param .u64 .ptr .align 1 hc_abi_v1_param_0,
+	.param .u32 hc_abi_v1_param_1
+)
 {
-
+	.reg .pred 	%p<6>;
+	.reg .b16 	%rs<6>;
+	.reg .b32 	%r<9>;
+	.reg .b64 	%rd<11>;
 
 // %bb.0:
+	ld.param.b64 	%rd3, [hc_abi_v1_param_0];
+	cvta.to.global.u64 	%rd1, %rd3;
+	ld.param.b32 	%r2, [hc_abi_v1_param_1];
+	mov.u32 	%r1, %tid.x;
+	setp.le.u32 	%p1, %r2, %r1;
+	setp.gt.u32 	%p2, %r2, 33;
+	or.pred 	%p3, %p1, %p2;
+	@%p3 bra 	$L__BB0_5;
+// %bb.1:
+	setp.ne.b32 	%p4, %r1, 0;
+	@%p4 bra 	$L__BB0_4;
+// %bb.2:
+	add.s64 	%rd2, %rd1, 64;
+	mov.b64 	%rd10, 0;
+	mov.b64 	%rd4, anon_$_cadeaa2af4a733f5d1229d9b1d1894d9_$_0;
+$L__BB0_3:                              // %static-memcpy-expansion-main-body
+                                        // =>This Inner Loop Header: Depth=1
+	add.s64 	%rd5, %rd4, %rd10;
+	ld.global.nc.b8 	%rs1, [%rd5];
+	add.s64 	%rd6, %rd2, %rd10;
+	st.volatile.global.b8 	[%rd6], %rs1;
+	add.s64 	%rd10, %rd10, 1;
+	setp.lt.u64 	%p5, %rd10, 128;
+	@%p5 bra 	$L__BB0_3;
+$L__BB0_4:
+	mul.wide.u32 	%rd7, %r1, 32;
+	add.s64 	%rd8, %rd1, %rd7;
+	mov.u32 	%r3, %ntid.x;
+	shl.b32 	%r4, %r3, 6;
+	or.b32 	%r5, %r4, %r1;
+	ld.volatile.global.b8 	%rs2, [%rd8+192];
+	st.volatile.global.b8 	[%rd8+1248], %rs2;
+	ld.volatile.global.b16 	%rs3, [%rd8+194];
+	st.volatile.global.b16 	[%rd8+1250], %rs3;
+	ld.volatile.global.b32 	%r6, [%rd8+196];
+	st.volatile.global.b32 	[%rd8+1252], %r6;
+	ld.volatile.global.b64 	%rd9, [%rd8+200];
+	st.volatile.global.b64 	[%rd8+1256], %rd9;
+	ld.volatile.global.b16 	%rs4, [%rd8+208];
+	st.volatile.global.b16 	[%rd8+1264], %rs4;
+	ld.volatile.global.b16 	%rs5, [%rd8+210];
+	st.volatile.global.b16 	[%rd8+1266], %rs5;
+	ld.volatile.global.b32 	%r7, [%rd8+212];
+	st.volatile.global.b32 	[%rd8+1268], %r7;
+	ld.volatile.global.b32 	%r8, [%rd8+216];
+	st.volatile.global.b32 	[%rd8+1272], %r8;
+	st.volatile.global.b16 	[%rd8+1276], %r5;
+$L__BB0_5:
 	ret;
                                         // -- End function
 }

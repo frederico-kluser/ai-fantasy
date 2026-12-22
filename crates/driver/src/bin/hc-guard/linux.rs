@@ -2,17 +2,25 @@
 
 use super::exercise::{Failure, Host, Observation, Timing};
 use super::inspect::{Loader, Probe};
+use hermeneutic_driver::device::probe::Job;
 use hermeneutic_driver::device::{Error, LocalId, Profile};
 use hermeneutic_driver::device::{
     image::Image,
     link::{Fault, Receipt, Stage},
 };
 use hermeneutic_driver::telemetry::{Sampler, Worker};
-use std::io::Write;
+use std::io::{Read, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::Duration;
 use std::{env, thread};
+
+#[derive(PartialEq, Eq)]
+enum Grant {
+    Idle,
+    Requested,
+    Sent,
+}
 
 pub(super) struct Linux {
     reader: Sampler,
@@ -20,6 +28,9 @@ pub(super) struct Linux {
     next: u64,
     inbox: Option<Receiver<Result<Profile, Error>>>,
     image: Option<Image>,
+    pub(super) job: Job,
+    requests: Option<Receiver<()>>,
+    grant: Grant,
     result: Option<Receiver<Result<Receipt, Fault>>>,
 }
 
@@ -51,8 +62,33 @@ impl Linux {
             inbox: None,
             result: None,
             image: None,
+            job: Job::Load,
+            requests: None,
+            grant: Grant::Idle,
         }
     }
+}
+
+fn protocol() -> Fault {
+    Fault {
+        step: Stage::Protocol,
+        code: -1,
+        cleanup: [0; 3],
+        progress: Default::default(),
+    }
+}
+
+fn receive(mut pipe: impl Read, request: mpsc::SyncSender<()>) -> Result<Receipt, Fault> {
+    let mut data = [0];
+    pipe.read_exact(&mut data).map_err(|_| protocol())?;
+    if &data == b"P" {
+        request.send(()).map_err(|_| protocol())?;
+        pipe.read_exact(&mut data).map_err(|_| protocol())?;
+    }
+    if &data != b"R" {
+        return Err(protocol());
+    }
+    Receipt::receive(pipe)
 }
 
 impl Probe for Linux {
@@ -60,6 +96,8 @@ impl Probe for Linux {
         let owned = self.live.as_mut().ok_or(Error::Protocol)?;
         let mut output = owned.child.stdout.take().ok_or(Error::Protocol)?;
         let loading = self.image.is_some();
+        let (request, requests) = mpsc::sync_channel(1);
+        self.requests = Some(requests);
         let (reply, result) = mpsc::sync_channel(1);
         self.result = Some(result);
         let (sender, inbox) = mpsc::sync_channel(1);
@@ -68,7 +106,7 @@ impl Probe for Linux {
             .spawn(move || {
                 let _ = sender.send(Profile::receive(&mut output));
                 if loading {
-                    let _ = reply.send(Receipt::receive(output));
+                    let _ = reply.send(receive(output, request));
                 }
             })
             .map_err(|_| Error::Protocol)?;
@@ -97,19 +135,40 @@ impl Loader for Linux {
         let owned = self.live.as_mut().ok_or(Error::Protocol)?;
         let pipe = owned.child.stdin.as_mut().ok_or(Error::Protocol)?;
         pipe.write_all(image.digest().as_bytes())
-            .map_err(|_| Error::Protocol)
+            .map_err(|_| Error::Protocol)?;
+        self.job.send(pipe).map_err(|_| Error::Protocol)
+    }
+
+    fn pending(&mut self) -> bool {
+        if self.grant == Grant::Idle
+            && self
+                .requests
+                .as_ref()
+                .is_some_and(|rx| rx.try_recv().is_ok())
+        {
+            self.grant = Grant::Requested;
+        }
+        self.grant == Grant::Requested
+    }
+
+    fn permit(&mut self) -> Result<(), Error> {
+        if self.grant != Grant::Requested || self.job.count() == 0 {
+            return Err(Error::Protocol);
+        }
+        let child = &mut self.live.as_mut().ok_or(Error::Protocol)?.child;
+        let pipe = child.stdin.as_mut().ok_or(Error::Protocol)?;
+        pipe.write_all(b"Y").map_err(|_| Error::Protocol)?;
+        self.grant = Grant::Sent;
+        Ok(())
     }
 
     fn loaded(&mut self) -> Option<Result<Receipt, Fault>> {
-        let invalid = Some(Err(Fault {
-            step: Stage::Protocol,
-            code: -1,
-            cleanup: [0; 3],
-        }));
+        let invalid = Some(Err(protocol()));
         let Some(channel) = &self.result else {
             return invalid;
         };
         match channel.try_recv() {
+            Ok(Ok(_)) if (self.grant == Grant::Sent) != (self.job.count() != 0) => invalid,
             Ok(result) => Some(result),
             Err(TryRecvError::Empty) => None,
             Err(TryRecvError::Disconnected) => invalid,

@@ -1,5 +1,6 @@
 //! Supervised preflight and optional, separately admitted PTX load. No arbitrary commands.
 
+use super::challenge::Challenge;
 use super::exercise::{Host, Lab};
 use super::linux::Linux;
 use hermeneutic_driver::device::{self, Error, LocalId, Profile};
@@ -18,6 +19,8 @@ pub(super) trait Probe: Host {
 
 pub(super) trait Loader: Probe {
     fn activate(&mut self) -> Result<(), Error>;
+    fn pending(&mut self) -> bool;
+    fn permit(&mut self) -> Result<(), Error>;
     fn loaded(&mut self) -> Option<Result<Receipt, Fault>>;
 }
 
@@ -40,8 +43,12 @@ fn resolve(explicit: bool) -> Result<LocalId, Error> {
 }
 
 pub(super) fn load(dir: &std::ffi::OsStr, explicit: bool) -> ExitCode {
+    open(dir, explicit, Challenge::default())
+}
+
+pub(super) fn open(dir: &std::ffi::OsStr, explicit: bool, challenge: Challenge) -> ExitCode {
     match Image::open(std::path::Path::new(dir)) {
-        Ok(image) => run(explicit, Some(image)),
+        Ok(image) => run(explicit, Some((image, challenge))),
         Err(issue) => {
             eprintln!(
                 "Erro: módulo recusado ({issue:?}) — Solução: confira a imagem e o manifesto revisados"
@@ -51,7 +58,7 @@ pub(super) fn load(dir: &std::ffi::OsStr, explicit: bool) -> ExitCode {
     }
 }
 
-pub(super) fn run(explicit: bool, image: Option<Image>) -> ExitCode {
+pub(super) fn run(explicit: bool, image: Option<(Image, Challenge)>) -> ExitCode {
     let id = match resolve(explicit) {
         Ok(id) => id,
         Err(error) => {
@@ -65,9 +72,10 @@ pub(super) fn run(explicit: bool, image: Option<Image>) -> ExitCode {
         eprintln!("Erro: supervisor indisponível — Solução: verifique os recursos locais");
         return ExitCode::FAILURE;
     };
-    if let Some(image) = image {
+    if let Some((image, challenge)) = image {
+        host.job = challenge.job;
         host.arm(image);
-        return module(host, id, image);
+        return module(host, id, image, challenge);
     }
     let mut lab = Lab::inspection();
     let result = lab.inspect(&mut host, id);
@@ -76,7 +84,7 @@ pub(super) fn run(explicit: bool, image: Option<Image>) -> ExitCode {
     report(&lab, result)
 }
 
-fn module(mut host: Linux, id: LocalId, image: Image) -> ExitCode {
+fn module(mut host: Linux, id: LocalId, image: Image, challenge: Challenge) -> ExitCode {
     let mut lab = Lab::inspection();
     let result = lab.load(&mut host, id);
     let closed = host.finish();
@@ -89,17 +97,7 @@ fn module(mut host: Linux, id: LocalId, image: Image) -> ExitCode {
     if status != ExitCode::SUCCESS {
         return status;
     }
-    let result = writeln!(
-        io::stdout().lock(),
-        "load=ok sha256={} entry=hc_probe_v1 sm=89 missing=500 context_free={} module_free={} launches=0 live=0",
-        image.digest(),
-        proof.context_free,
-        proof.module_free
-    );
-    if result.is_err() {
-        return ExitCode::FAILURE;
-    }
-    ExitCode::SUCCESS
+    challenge.report(image, proof)
 }
 
 fn report(lab: &Lab, result: Result<Profile, super::exercise::Failure>) -> ExitCode {
@@ -126,6 +124,14 @@ fn report(lab: &Lab, result: Result<Profile, super::exercise::Failure>) -> ExitC
             ExitCode::FAILURE
         }
     }
+}
+
+fn reservation(input: &mut impl Read, output: &mut impl Write) -> bool {
+    let mut reply = [0; 1];
+    output.write_all(b"P").is_ok()
+        && output.flush().is_ok()
+        && input.read_exact(&mut reply).is_ok()
+        && &reply == b"Y"
 }
 
 fn work(input: &mut impl Read, mut output: impl Write) -> Result<(), Error> {
@@ -157,7 +163,10 @@ fn work(input: &mut impl Read, mut output: impl Write) -> Result<(), Error> {
     input
         .read_exact(&mut digest[1..])
         .map_err(|_| Error::Protocol)?;
-    let result = prepared?.load(&digest);
+    let job = hermeneutic_driver::device::probe::Job::receive(&mut *input)
+        .map_err(|_| Error::Protocol)?;
+    let result = prepared?.run(&digest, job, || reservation(input, &mut output));
+    output.write_all(b"R").map_err(|_| Error::Protocol)?;
     Receipt::send(result, &mut output).map_err(|_| Error::Protocol)?;
     // Keep the worker available for the last supervised measurement.
     match input.read(&mut [0; 1]) {

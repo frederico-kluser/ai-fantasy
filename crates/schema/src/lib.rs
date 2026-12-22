@@ -1,4 +1,4 @@
-//! Fixed-width build metadata shared by host and device crates.
+//! Fixed-width metadata and qualification records shared by host and device crates.
 #![no_std]
 
 /// The NVIDIA architecture required by this build, independent of the installed driver.
@@ -15,3 +15,5 @@ pub struct ComputeCapability {
 pub const SM_89: ComputeCapability = ComputeCapability { major: 8, minor: 9 };
 
 const _: () = assert!(size_of::<ComputeCapability>() == 4);
+
+pub mod probe;

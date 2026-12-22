@@ -1,0 +1,283 @@
+//! The only kernel launch site. Handles never leave the current thread or context.
+
+use super::{Error, Fault, Library, Link, Raw, Session, Stage, c_int, c_void, ok, populated};
+use crate::device::probe::{
+    Job,
+    dispatch::{self, Engine, Event, Output},
+};
+use std::{ptr, time::Instant};
+
+#[cfg(test)]
+#[path = "../../tests/launch.rs"]
+mod tests;
+
+table! {
+    Operations,
+    prepare:c"cuFuncLoad"(Raw),
+    count:c"cuFuncGetParamCount"(Raw,*mut usize),
+    param:c"cuFuncGetParamInfo"(Raw,usize,*mut usize,*mut usize),
+    allocate:c"cuMemAlloc_v2"(*mut u64,usize),
+    release:c"cuMemFree_v2"(u64),
+    upload:c"cuMemcpyHtoD_v2"(u64,*const c_void,usize),
+    download:c"cuMemcpyDtoH_v2"(*mut c_void,u64,usize),
+    create:c"cuEventCreate"(*mut Raw,u32),
+    destroy:c"cuEventDestroy_v2"(Raw),
+    record:c"cuEventRecord"(Raw,Raw),
+    wait:c"cuEventSynchronize"(Raw),
+    elapsed:c"cuEventElapsedTime_v2"(*mut f32,Raw,Raw),
+    drain:c"cuCtxSynchronize"(),
+}
+
+table! {
+    Launcher,
+    launch:c"cuLaunchKernel"(Raw,u32,u32,u32,u32,u32,u32,u32,Raw,*mut Raw,*mut Raw),
+}
+
+// The standalone launch surface makes it possible to audit the argument
+// packing without making the rest of the driver callable by tests.
+trait Invoke {
+    /// # Safety
+    /// Live function from this context. The two arguments have been
+    /// independently checked against the driver's parameter metadata.
+    unsafe fn invoke(&self, function: Raw, job: Job, args: &mut [Raw; 2]) -> i32;
+}
+
+impl Invoke for Launcher {
+    unsafe fn invoke(&self, function: Raw, job: Job, args: &mut [Raw; 2]) -> i32 {
+        // SAFETY: the caller holds both argument values until launch returns.
+        // Exactly one block on the default stream, no dynamic shared memory.
+        unsafe {
+            (self.launch)(
+                function,
+                1,
+                1,
+                1,
+                job.block(),
+                1,
+                1,
+                0,
+                ptr::null_mut(),
+                args.as_mut_ptr(),
+                ptr::null_mut(),
+            )
+        }
+    }
+}
+
+#[derive(Default)]
+struct Buffer {
+    address: u64,
+    len: usize,
+}
+
+impl Buffer {
+    fn check(&self, len: usize) -> Result<(), i32> {
+        if self.address == 0 || !self.address.is_multiple_of(8) || self.len != len || len == 0 {
+            return Err(-1);
+        }
+        self.address.checked_add(len as u64).ok_or(-1)?;
+        Ok(())
+    }
+}
+
+fn parameter(index: usize, offset: usize, size: usize) -> Result<(), i32> {
+    match (index, offset, size) {
+        (0, 0, 8) | (1, 8, 4) => Ok(()),
+        _ => Err(-1),
+    }
+}
+
+fn elapsed_ns(ms: f32) -> Result<u64, i32> {
+    if !ms.is_finite() || ms < 0.0 {
+        return Err(-1);
+    }
+    Ok((f64::from(ms) * 1_000_000.0).ceil() as u64)
+}
+
+struct Kernel<'a, 'b> {
+    session: &'a mut Session<'b>,
+    calls: Operations,
+    launcher: &'a dyn Invoke,
+    data: Buffer,
+    events: [Raw; 2],
+    clock: Instant,
+}
+
+pub(super) fn run(
+    session: &mut Session<'_>,
+    job: Job,
+    permit: impl FnOnce() -> bool,
+) -> Result<Output, Fault> {
+    if job.count() == 0 {
+        return Ok(Output::default());
+    }
+    let calls = Library::open(c"/usr/lib/libcuda.so.1")
+        .and_then(Operations::load)
+        .map_err(|_| Fault::at(Stage::Parameters, -1))?;
+    let launcher = Library::open(c"/usr/lib/libcuda.so.1")
+        .and_then(Launcher::load)
+        .map_err(|_| Fault::at(Stage::Parameters, -1))?;
+    let mut kernel = Kernel {
+        launcher: &launcher,
+        session,
+        calls,
+        data: Buffer::default(),
+        events: [ptr::null_mut(); 2],
+        clock: Instant::now(),
+    };
+    dispatch::run(&mut kernel, job, permit)
+}
+
+impl Kernel<'_, '_> {
+    fn argument(&self, index: usize) -> Result<(), i32> {
+        let (mut pos, mut size) = (usize::MAX, 0);
+        // SAFETY: live function, index below the verified count, two exclusive
+        // initialized size_t outputs. The driver never retains these addresses.
+        ok(unsafe { (self.calls.param)(self.session.function, index, &mut pos, &mut size) })?;
+        parameter(index, pos, size)
+    }
+}
+
+impl Engine for Kernel<'_, '_> {
+    fn parameters(&mut self) -> Result<(), i32> {
+        let f = self.session.function;
+        populated(f)?;
+        let mut count = 0;
+        // SAFETY: borrowed function, live context. Resolve lazy loading before
+        // timing or allocating, then obtain a count in an exclusive size_t.
+        unsafe {
+            ok((self.calls.prepare)(f))?;
+            ok((self.calls.count)(f, &mut count))?;
+        }
+        if count != 2 {
+            return Err(-1);
+        }
+        self.argument(0)?;
+        self.argument(1)
+    }
+
+    fn available(&mut self) -> Result<u64, i32> {
+        self.session.free()
+    }
+
+    fn allocate(&mut self, size: usize) -> Result<(), i32> {
+        if size != 2368 || self.data.address != 0 {
+            return Err(-1);
+        }
+        let mut address = 0;
+        // SAFETY: one bounded allocation, current admitted context, initialized
+        // CUdeviceptr output. Only this transfer can release the returned handle.
+        ok(unsafe { (self.calls.allocate)(&mut address, size) })?;
+        if address == 0 {
+            return Err(-1);
+        }
+        self.data = Buffer { address, len: size };
+        Ok(())
+    }
+
+    fn upload(&mut self, data: &[u8]) -> Result<(), i32> {
+        self.data.check(data.len())?;
+        // SAFETY: entire initialized slice and distinct live device allocation
+        // of the same length. Synchronous transfer, no host borrow escapes.
+        ok(unsafe { (self.calls.upload)(self.data.address, data.as_ptr().cast(), data.len()) })
+    }
+
+    fn event(&mut self, event: Event) -> Result<(), i32> {
+        let handle = &mut self.events[event as usize];
+        if !handle.is_null() {
+            return Err(-1);
+        }
+        // SAFETY: unique null-initialized output and current context.
+        // CU_EVENT_BLOCKING_SYNC enables timing and avoids a busy host wait.
+        ok(unsafe { (self.calls.create)(handle, 1) })?;
+        populated(*handle)
+    }
+
+    fn now_us(&self) -> u64 {
+        self.clock
+            .elapsed()
+            .as_micros()
+            .try_into()
+            .unwrap_or(u64::MAX)
+    }
+
+    fn record(&mut self, event: Event) -> Result<(), i32> {
+        let handle = self.events[event as usize];
+        populated(handle)?;
+        // SAFETY: a live event on this context's default stream. Both events
+        // and the intervening launch use this single ordered stream.
+        ok(unsafe { (self.calls.record)(handle, ptr::null_mut()) })
+    }
+
+    fn submit(&mut self, job: Job) -> Result<(), i32> {
+        self.data.check(2368)?;
+        populated(self.session.function)?;
+        let mut ptr_value = self.data.address;
+        let mut count = job.count();
+        if count == 0 || count > 33 || count > job.block() {
+            return Err(-1);
+        }
+        let mut args: [Raw; 2] = [
+            ptr::from_mut(&mut ptr_value).cast(),
+            ptr::from_mut(&mut count).cast(),
+        ];
+        // SAFETY: the verified function has (CUdeviceptr, u32) parameters.
+        // The driver copies argument values during this call. Only the opaque
+        // device address and count reach the GPU. The allocation stays live
+        // through synchronization. The validated one-block geometry covers
+        // at most 33 distinct rows and the entry checks both bounds.
+        ok(unsafe { self.launcher.invoke(self.session.function, job, &mut args) })
+    }
+
+    fn wait(&mut self) -> Result<(), i32> {
+        let handle = self.events[Event::End as usize];
+        populated(handle)?;
+        // SAFETY: live completion event, already recorded after submission.
+        ok(unsafe { (self.calls.wait)(handle) })
+    }
+
+    fn elapsed(&mut self) -> Result<u64, i32> {
+        let [a, b] = self.events;
+        populated(a)?;
+        populated(b)?;
+        let mut ms = f32::NAN;
+        // SAFETY: both events completed on this context, timing enabled,
+        // exclusive aligned float output. Timing is never simulation state.
+        ok(unsafe { (self.calls.elapsed)(&mut ms, a, b) })?;
+        elapsed_ns(ms)
+    }
+
+    fn download(&mut self, bytes: &mut [u8]) -> Result<(), i32> {
+        self.data.check(bytes.len())?;
+        // SAFETY: submission completed, device allocation still live, output
+        // exclusively borrowed and exactly sized for this synchronous copy.
+        ok(unsafe {
+            (self.calls.download)(bytes.as_mut_ptr().cast(), self.data.address, bytes.len())
+        })
+    }
+
+    fn drain(&mut self) -> i32 {
+        // SAFETY: this private context is still current and accepts no new work.
+        unsafe { (self.calls.drain)() }
+    }
+
+    fn close(&mut self, event: Event) -> i32 {
+        let handle = std::mem::replace(&mut self.events[event as usize], ptr::null_mut());
+        if handle.is_null() {
+            return -1;
+        }
+        // SAFETY: this event was created by the matched table, all work is
+        // quiescent and the handle was removed before the single release.
+        unsafe { (self.calls.destroy)(handle) }
+    }
+
+    fn release(&mut self) -> i32 {
+        let old = std::mem::take(&mut self.data);
+        if old.address == 0 {
+            return -1;
+        }
+        // SAFETY: no pending launches or copies. Exact allocation base,
+        // removed before release. No interior or host pointer can reach free.
+        unsafe { (self.calls.release)(old.address) }
+    }
+}

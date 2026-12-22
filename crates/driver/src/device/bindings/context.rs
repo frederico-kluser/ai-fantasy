@@ -1,4 +1,4 @@
-//! Linux CUDA ABI. No entry that can launch a kernel in this table.
+//! Linux CUDA ABI. Isolated diagnostic launches are confined to the execution submodule.
 //! All handles stay on their originating thread. Only the owning context
 //! may unload the module. The function is borrowed until unload.
 
@@ -43,6 +43,8 @@ pub(in crate::device) fn load(
     driver: &Driver,
     device: i32,
     image: Image,
+    job: crate::device::probe::Job,
+    permit: impl FnOnce() -> bool,
 ) -> Result<Receipt, Fault> {
     let table = Library::open(c"/usr/lib/libcuda.so.1")
         .and_then(Cuda::load)
@@ -55,7 +57,7 @@ pub(in crate::device) fn load(
         module: ptr::null_mut(),
         function: ptr::null_mut(),
     };
-    link::qualify(&mut session, image)
+    link::qualify(&mut session, image, |s| execution::run(s, job, permit))
 }
 
 impl Link for Session<'_> {
@@ -93,7 +95,7 @@ impl Link for Session<'_> {
         populated(self.module)?;
         // SAFETY: stable C string and a live module in the current context.
         // The output cannot escape Session or outlive the borrowed module.
-        ok(unsafe { (self.table.find)(&mut self.function, self.module, c"hc_probe_v1".as_ptr()) })?;
+        ok(unsafe { (self.table.find)(&mut self.function, self.module, c"hc_abi_v1".as_ptr()) })?;
         populated(self.function)
     }
 
@@ -139,3 +141,5 @@ impl Link for Session<'_> {
 #[cfg(test)]
 #[path = "../tests/context.rs"]
 mod tests;
+
+mod execution;

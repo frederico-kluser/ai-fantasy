@@ -12,7 +12,7 @@
 **O próximo produto é uma biblioteca Rust nativa.** A GPU gera o Mundo Base e executa as regras de cada simulação. A biblioteca permite inspecionar o passado, acompanhar mudanças e continuar uma campanha salva. A aplicação final fica a cargo de quem usar o motor.
 
 - [Plano completo e primeira tarefa](<ROADMAP.md>) · [Decisão de plataforma](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Qualificação na RTX 4070 Laptop](<docs/engineering/gpu-qualification.md>).
-- **Estado da transição.** O workspace Rust compila a biblioteca do host e a biblioteca NVPTX separadamente. A seleção da placa, a consulta de capacidades e a carga do PTX usam o driver real. A execução de kernels e a simulação ainda precisam de prova. O [inventário anterior](<ROADMAP-legacy.md>) preserva os casos de referência.
+- **Estado da transição.** O workspace Rust compila a biblioteca do host e a biblioteca NVPTX separadamente. A seleção da placa, a consulta de capacidades e a carga do PTX usam o driver real. A sonda de ABI executa na GPU. A simulação de mundos ainda precisa de implementação. O [inventário anterior](<ROADMAP-legacy.md>) preserva os casos de referência.
 
 ## Construir a biblioteca Rust
 
@@ -27,7 +27,7 @@ cargo xtask roadmap audit
 
 A auditoria local confere os recibos no checkout limpo. Para confirmar a primeira ficha liberada, consulte o [procedimento de integração](<docs/engineering/native-evidence.md>) e use `cargo xtask roadmap next` na versão integrada.
 
-A [sonda de memória](<docs/engineering/native-supervision.md>) confere a máquina em repouso e testa a interrupção de uma carga ociosa. A [inspeção da GPU](<docs/engineering/native-device.md>) confere a RTX 4070 Laptop e os limites de memória antes de criar contexto. A [receita do módulo](<docs/engineering/native-module.md>) reproduz o PTX, valida a arquitetura e as entradas, carrega a sonda e confere a liberação dos recursos.
+A [sonda de memória](<docs/engineering/native-supervision.md>) confere a máquina em repouso e testa a interrupção de uma carga ociosa. A [inspeção da GPU](<docs/engineering/native-device.md>) confere a RTX 4070 Laptop e os limites de memória antes de criar contexto. A [receita do módulo](<docs/engineering/native-module.md>) reproduz o PTX, valida a arquitetura e as entradas, carrega a sonda e confere a liberação dos recursos. A [prova de ABI](<docs/engineering/native-abi.md>) executa a primeira leitura e escrita na GPU e verifica campos e sentinelas byte a byte.
 
 A função `hermeneutic_core::build_info()` informa a versão e a arquitetura exigida. Consulte a [construção do dispositivo](<docs/engineering/native-build.md#construir-e-verificar-sem-rede>) para gerar a biblioteca da GPU. O pacote de dispositivo não entra na compilação do host.
 

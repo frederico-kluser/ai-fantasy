@@ -1,5 +1,6 @@
 //! Guard qualification. Accepts no arbitrary command, process or cgroup.
 
+mod challenge;
 mod exercise;
 mod inspect;
 mod linux;
@@ -18,6 +19,9 @@ fn main() -> ExitCode {
     if args == ["inspect"] || args == ["inspect", "--stdin"] {
         return inspect::run(args.len() == 2, None);
     }
+    if args.first().is_some_and(|value| value == "abi") {
+        return challenge::run(&args[1..]);
+    }
     if args.first().is_some_and(|value| value == "load")
         && (args.len() == 2 || args.len() == 3 && args[2] == "--stdin")
     {
@@ -25,7 +29,7 @@ fn main() -> ExitCode {
     }
     if args != ["observe"] && args != ["exercise"] {
         eprintln!(
-            "Erro: comando inválido — Solução: use hc-guard observe, exercise, inspect [--stdin] ou load DIR [--stdin]"
+            "Erro: comando inválido — Solução: use hc-guard observe, exercise, inspect [--stdin] load DIR ou abi DIR N BLOCO PADRÃO [--stdin]"
         );
         return ExitCode::from(2);
     }

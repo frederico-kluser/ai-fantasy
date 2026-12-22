@@ -168,6 +168,22 @@ impl Ready {
     ///
     /// Reject a stale worker, a missing entry or any resource failure.
     pub fn load(self, digest: &[u8; 64]) -> Result<link::Receipt, link::Fault> {
+        self.run(digest, probe::Job::Load, || false)
+    }
+
+    /// Execute one reviewed diagnostic on this worker. A nonempty frame
+    /// requires a fresh permission immediately before device reservation.
+    ///
+    /// # Errors
+    ///
+    /// Reject an unexpected digest, failed admission or incomplete operation.
+    /// The supervisor must still verify the returned bytes against the job.
+    pub fn run(
+        self,
+        digest: &[u8; 64],
+        job: probe::Job,
+        permit: impl FnOnce() -> bool,
+    ) -> Result<link::Receipt, link::Fault> {
         if !crate::telemetry::Worker::isolated(self.attempt) {
             return Err(link::Fault::at(link::Stage::Protocol, -1));
         }
@@ -175,6 +191,8 @@ impl Ready {
         if image.digest().as_bytes() != digest {
             return Err(link::Fault::at(link::Stage::Protocol, -1));
         }
-        bindings::load(&self.api, self.device, image)
+        bindings::load(&self.api, self.device, image, job, permit)
     }
 }
+
+pub mod probe;

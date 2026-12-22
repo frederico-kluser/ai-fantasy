@@ -21,7 +21,7 @@ extern "C" fn attribute(_: *mut i32, key: i32, _: Raw) -> i32 {
     if key == 6 { 0 } else { 1 }
 }
 
-fn inert(driver: &Driver) -> Session<'_> {
+pub(super) fn inert(driver: &Driver) -> Session<'_> {
     Session {
         driver,
         device: 0,

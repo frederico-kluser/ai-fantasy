@@ -1,0 +1,300 @@
+//! No host implementation of the kernel. Exercise ownership and failures only.
+
+use super::*;
+use crate::device::link::{Fault, Stage};
+use crate::device::probe::dispatch::{self, Engine, Event};
+
+#[derive(Default)]
+struct Fake {
+    seen: Vec<Stage>,
+    fail: Option<Stage>,
+    low: bool,
+    dirty: bool,
+    host_delay: u64,
+    elapsed_ns: Option<u64>,
+}
+
+impl Fake {
+    fn step(&mut self, s: Stage) -> Result<(), i32> {
+        self.seen.push(s);
+        if self.fail == Some(s) {
+            Err(904)
+        } else {
+            Ok(())
+        }
+    }
+    fn cleanup(&mut self, s: Stage) -> i32 {
+        let failed = self.step(s).is_err();
+        if self.dirty || failed { 54 } else { 0 }
+    }
+}
+
+impl Engine for Fake {
+    fn parameters(&mut self) -> Result<(), i32> {
+        self.step(Stage::Parameters)
+    }
+    fn available(&mut self) -> Result<u64, i32> {
+        self.step(Stage::Memory)?;
+        Ok(if self.low { 2 << 30 } else { 6 << 30 })
+    }
+    fn allocate(&mut self, size: usize) -> Result<(), i32> {
+        assert_eq!(size, 2368);
+        self.step(Stage::Allocate)
+    }
+    fn upload(&mut self, bytes: &[u8]) -> Result<(), i32> {
+        assert_eq!(bytes.len(), 2368);
+        self.step(Stage::Upload)
+    }
+    fn event(&mut self, e: Event) -> Result<(), i32> {
+        self.step(match e {
+            Event::Start => Stage::StartEvent,
+            Event::End => Stage::EndEvent,
+        })
+    }
+    fn now_us(&self) -> u64 {
+        self.seen.len() as u64 + u64::from(self.seen.contains(&Stage::Wait)) * self.host_delay
+    }
+    fn record(&mut self, e: Event) -> Result<(), i32> {
+        self.step(match e {
+            Event::Start => Stage::Start,
+            Event::End => Stage::End,
+        })
+    }
+    fn submit(&mut self, job: Job) -> Result<(), i32> {
+        assert_eq!(job.count(), 33);
+        self.step(Stage::Submit)
+    }
+    fn wait(&mut self) -> Result<(), i32> {
+        self.step(Stage::Wait)
+    }
+    fn elapsed(&mut self) -> Result<u64, i32> {
+        self.step(Stage::Timing)?;
+        Ok(self.elapsed_ns.unwrap_or(6000))
+    }
+    fn download(&mut self, bytes: &mut [u8]) -> Result<(), i32> {
+        self.step(Stage::Download)?;
+        bytes.fill(0);
+        Ok(())
+    }
+    fn drain(&mut self) -> i32 {
+        self.cleanup(Stage::Drain)
+    }
+    fn close(&mut self, e: Event) -> i32 {
+        self.cleanup(match e {
+            Event::Start => Stage::CloseStart,
+            Event::End => Stage::CloseEnd,
+        })
+    }
+    fn release(&mut self) -> i32 {
+        self.cleanup(Stage::Free)
+    }
+}
+
+fn attempt(host: &mut Fake, grant: bool) -> Result<dispatch::Output, Fault> {
+    dispatch::run(host, Job::Abi(plan(33)), || grant)
+}
+
+#[test]
+fn given_a_completed_submission_when_closing_then_the_order_is_reversed_and_output_still_needs_verification()
+ {
+    use Stage::*;
+    let mut fake = Fake::default();
+    let result = attempt(&mut fake, true).unwrap();
+    assert!(result.progress.submitted && result.progress.confirmed);
+    assert_eq!(result.progress.gpu_ns, 6000);
+    assert!(plan(33).verify(&result.bytes).is_err());
+    assert_eq!(
+        fake.seen,
+        [
+            Parameters, Memory, Allocate, Upload, StartEvent, EndEvent, Start, Submit, End, Wait,
+            Timing, Download, CloseEnd, CloseStart, Free
+        ]
+    );
+}
+
+#[test]
+fn given_no_live_rows_when_executing_then_no_driver_call_requires_memory() {
+    let mut fake = Fake::default();
+    let result = dispatch::run(&mut fake, Job::Abi(plan(0)), || false).unwrap();
+    assert_eq!(result, dispatch::Output::default());
+    assert!(fake.seen.is_empty());
+}
+
+#[test]
+fn given_no_supervisor_permission_when_preparing_then_even_the_reservation_is_blocked() {
+    let mut fake = Fake::default();
+    assert_eq!(attempt(&mut fake, false).unwrap_err().step, Stage::Permit);
+    assert_eq!(fake.seen, [Stage::Parameters]);
+}
+
+#[test]
+fn given_low_memory_after_authorization_when_preparing_then_the_device_allocation_is_refused() {
+    let mut fake = Fake {
+        low: true,
+        ..Fake::default()
+    };
+    assert_eq!(attempt(&mut fake, true).unwrap_err().step, Stage::Memory);
+    assert!(!fake.seen.contains(&Stage::Allocate));
+}
+
+fn failing(stage: Stage) -> Fake {
+    Fake {
+        fail: Some(stage),
+        ..Fake::default()
+    }
+}
+
+#[test]
+fn given_a_bad_kernel_parameter_when_preparing_then_no_allocation_can_be_attempted() {
+    let mut fake = failing(Stage::Parameters);
+    assert_eq!(
+        attempt(&mut fake, true).unwrap_err().step,
+        Stage::Parameters
+    );
+    assert_eq!(fake.seen, [Stage::Parameters]);
+}
+
+#[test]
+fn given_allocation_failure_when_releasing_then_no_unknown_handle_is_passed_to_free() {
+    let mut fake = failing(Stage::Allocate);
+    assert_eq!(attempt(&mut fake, true).unwrap_err().step, Stage::Allocate);
+    assert!(!fake.seen.contains(&Stage::Free));
+}
+
+#[test]
+fn given_an_upload_failure_when_releasing_then_only_the_allocation_is_owned() {
+    let mut fake = failing(Stage::Upload);
+    assert_eq!(attempt(&mut fake, true).unwrap_err().step, Stage::Upload);
+    assert!(fake.seen.ends_with(&[Stage::Upload, Stage::Free]));
+}
+
+#[test]
+fn given_the_second_event_failed_when_unwinding_then_only_the_first_event_is_destroyed() {
+    let mut fake = failing(Stage::EndEvent);
+    assert_eq!(attempt(&mut fake, true).unwrap_err().step, Stage::EndEvent);
+    assert!(
+        fake.seen
+            .ends_with(&[Stage::EndEvent, Stage::CloseStart, Stage::Free])
+    );
+}
+
+#[test]
+fn given_submission_failure_when_unwinding_then_the_start_event_is_drained_first() {
+    let mut fake = failing(Stage::Submit);
+    let fault = attempt(&mut fake, true).unwrap_err();
+    assert!(!fault.progress.submitted);
+    assert_eq!(fault.step, Stage::Submit);
+    assert!(fake.seen.ends_with(&[
+        Stage::Drain,
+        Stage::CloseEnd,
+        Stage::CloseStart,
+        Stage::Free
+    ]));
+}
+
+#[test]
+fn given_an_event_record_failure_after_launch_when_unwinding_then_drain_before_free() {
+    let mut fake = failing(Stage::End);
+    let fault = attempt(&mut fake, true).unwrap_err();
+    assert!(fault.progress.submitted && !fault.progress.confirmed);
+    assert_eq!(fault.step, Stage::End);
+    assert!(fake.seen.ends_with(&[
+        Stage::Drain,
+        Stage::CloseEnd,
+        Stage::CloseStart,
+        Stage::Free
+    ]));
+}
+
+#[test]
+fn given_a_completion_error_when_releasing_then_no_readback_passes() {
+    let mut fake = failing(Stage::Wait);
+    let fault = attempt(&mut fake, true).unwrap_err();
+    assert_eq!((fault.step, fault.code), (Stage::Wait, 904));
+    assert!(fault.progress.submitted && !fault.progress.confirmed);
+    assert!(!fake.seen.contains(&Stage::Download));
+    assert!(fake.seen.contains(&Stage::Drain));
+}
+
+#[test]
+fn given_a_failed_readback_and_cleanup_when_recording_then_every_release_error_survives() {
+    let mut fake = Fake {
+        dirty: true,
+        ..failing(Stage::Download)
+    };
+    let fault = attempt(&mut fake, true).unwrap_err();
+    assert_eq!((fault.step, fault.code), (Stage::Download, 904));
+    assert_eq!(fault.progress.release, [0, 54, 54, 54]);
+}
+
+#[test]
+fn given_a_failed_free_when_the_submission_completed_then_no_positive_result_survives() {
+    let mut fake = failing(Stage::Free);
+    let fault = attempt(&mut fake, true).unwrap_err();
+    assert_eq!((fault.step, fault.code), (Stage::Free, 54));
+    assert_eq!(fault.progress.release, [0, 0, 0, 54]);
+}
+
+#[test]
+fn given_an_uncertain_drain_when_unwinding_then_the_context_must_reclaim_in_flight_resources() {
+    let mut fake = Fake {
+        dirty: true,
+        ..failing(Stage::Wait)
+    };
+    let fault = attempt(&mut fake, true).unwrap_err();
+    assert_eq!(fault.progress.release, [54, -2, -2, -2]);
+    assert!(!fake.seen.contains(&Stage::Free));
+}
+
+#[test]
+fn given_a_batch_at_the_gpu_deadline_when_confirmed_then_it_can_be_read() {
+    let mut fake = Fake {
+        elapsed_ns: Some(100_000_000),
+        ..Fake::default()
+    };
+    assert!(attempt(&mut fake, true).is_ok());
+}
+
+#[test]
+fn given_one_nanosecond_over_the_gpu_deadline_when_confirmed_then_no_readback_is_allowed() {
+    let mut fake = Fake {
+        elapsed_ns: Some(100_000_001),
+        ..Fake::default()
+    };
+    let failure = attempt(&mut fake, true).unwrap_err();
+    assert_eq!(failure.step, Stage::Deadline);
+    assert!(failure.progress.confirmed);
+    assert!(!fake.seen.contains(&Stage::Download));
+    assert!(
+        fake.seen
+            .ends_with(&[Stage::CloseEnd, Stage::CloseStart, Stage::Free])
+    );
+}
+
+#[test]
+fn given_a_host_delay_over_the_deadline_with_a_short_kernel_when_confirmed_then_time_is_still_rejected()
+ {
+    let mut fake = Fake {
+        host_delay: 100_001,
+        ..Fake::default()
+    };
+    assert_eq!(attempt(&mut fake, true).unwrap_err().step, Stage::Deadline);
+}
+
+#[test]
+fn given_a_timing_fault_or_an_early_event_error_when_finishing_then_no_data_is_confirmed() {
+    assert_eq!(
+        attempt(&mut failing(Stage::Timing), true).unwrap_err().step,
+        Stage::Timing
+    );
+    assert_eq!(
+        attempt(&mut failing(Stage::StartEvent), true)
+            .unwrap_err()
+            .step,
+        Stage::StartEvent
+    );
+    assert_eq!(
+        attempt(&mut failing(Stage::Start), true).unwrap_err().step,
+        Stage::Start
+    );
+}

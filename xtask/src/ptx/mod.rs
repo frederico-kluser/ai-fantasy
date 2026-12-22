@@ -12,15 +12,17 @@ use std::path::Path;
 
 const FILE: &str = "hermeneutic_kernels.ptx";
 const GOLDEN: &str = "kernels/probe/reviewed";
-const INPUTS: [&str; 8] = [
+const INPUTS: [&str; 10] = [
     ".cargo/config.toml",
     "kernels/Cargo.lock",
     "kernels/Cargo.toml",
     "kernels/rust-toolchain.toml",
     "kernels/src/lib.rs",
     "kernels/probe/mod.rs",
+    "kernels/probe/abi.rs",
     "crates/schema/Cargo.toml",
     "crates/schema/src/lib.rs",
+    "crates/schema/src/probe.rs",
 ];
 
 /// Run a cold build in a previously absent directory. For review, leave

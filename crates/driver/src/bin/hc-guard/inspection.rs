@@ -90,9 +90,16 @@ impl Lab {
                     .map(|receipt| (profile, receipt))
                     .map_err(Failure::Module);
             }
+            let pending = host.pending();
             last = self.check(host, last)?;
             if self.available(&profile) < PEAK.device + 2 * super::GIB {
                 return self.interrupt(host, last, Failure::Device(Error::Memory));
+            }
+            if pending {
+                if let Err(error) = host.permit() {
+                    return self.interrupt(host, last, Failure::Device(error));
+                }
+                self.reservation = Some(last.at_us);
             }
         }
         self.interrupt(host, last, Failure::Late)
