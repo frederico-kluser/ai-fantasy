@@ -44,7 +44,7 @@ export function recovered(track: EmotionTrack, period: number): number {
 export function elapsedRecovery(body: VillageNeedsState, from: number): number | null {
   const end = body.life.instant;
   if (end < from) return null;
-  let cursor = end;
+  let cursor: number = end;
   let age = 0;
   // The open activity comes last. Walk backward only over the new suffix,
   // without copying the household's whole history for every small cut.

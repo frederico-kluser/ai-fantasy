@@ -68,7 +68,11 @@ A última regressão reproduziu a aceitação de pressão atribuída a um sinal
 de tédio sem efeito sobre ela. Após a correção e a redução da leitura aos
 intervalos novos, os 54 testes passaram em 6,29 s com pico de 413 MiB. A
 suíte inclui 16 casos de emoções, 3 da API pública, 2 do ensaio e os
-controles de memória e necessidades.
+controles de memória e necessidades. A verificação de tipos assinalou
+a diferença entre o instante de vida e o número usado para percorrer os
+intervalos. Após tipar o contador em segundos, as três configurações do
+motor passaram. ESLint e Prettier conferiram os arquivos TypeScript e o
+ensaio repetiu os hashes acima.
 
 ## Reprodução, limites e reversão
 
