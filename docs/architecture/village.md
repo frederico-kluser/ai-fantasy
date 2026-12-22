@@ -53,6 +53,9 @@
 > As regras de consumo, sono e interrupção por urgência estão em
 > [necessidades da vila](<../engineering/village-needs.md>) e no
 > [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
+> As restrições funcionais, a leitura de sinais e as reservas de cuidado estão
+> em [capacidade e cuidado](<../engineering/village-health.md>) e no
+> [ADR 0056](<adr/0056-village-health.md>) (VID-03).
 > A recuperação entre atividades e a expressão observável de tensão estão
 > em [emoções na vila](<../engineering/village-emotions.md>) e no
 > [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03).
@@ -378,6 +381,12 @@ e no [ADR 0049](<adr/0049-village-routines.md>) (LAR-06).
 A opção de avançar uma atividade até o primeiro alarme ou limiar e baixar
 um recurso no consumo está em [necessidades da vila](<../engineering/village-needs.md>)
 e no [ADR 0053](<adr/0053-village-needs.md>) (VID-02).
+Um episódio funcional pode interromper o turno e cessar no mesmo dia.
+A reserva de cuidado ocupa tempo de ambas as pessoas. A leitura do
+atendimento efetivo e o sinal acessível a um observador estão em
+[capacidade e cuidado](<../engineering/village-health.md>) e no
+[ADR 0056](<adr/0056-village-health.md>) (VID-03).
+
 O tempo de atividade realmente percorrido determina a recuperação das
 [emoções e do estresse](<../engineering/village-emotions.md>). Uma nova
 percepção pode mudar a curva pessoal. A pista de tensão que outra pessoa
@@ -1045,9 +1054,15 @@ regra.
 - [Rotinas da vila](<../engineering/village-routines.md>) e
   [ADR 0049](<adr/0049-village-routines.md>) (LAR-06), com o
   [caso reproduzível](<../../eval/village/routines/README.md>).
+- [Primeiro mês de autonomia](<../engineering/village-first-month.md>) e
+  [ADR 0055](<adr/0055-village-first-month.md>) (LAR-07), com os
+  [quatro resultados do protocolo E1](<../evaluation/2026-12-22-lar-07-first-month.md>).
 - [Necessidades da vila](<../engineering/village-needs.md>) e
   [ADR 0053](<adr/0053-village-needs.md>) (VID-02), com o
   [caso reproduzível](<../../eval/village/needs/README.md>).
+- [Capacidade funcional e cuidado](<../engineering/village-health.md>) e
+  [ADR 0056](<adr/0056-village-health.md>) (VID-03), com o
+  [caso reproduzível](<../../eval/village/health/README.md>).
 - [Emoções e estresse](<../engineering/village-emotions.md>) e
   [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03), com o
   [ensaio de recuperação](<../evaluation/2026-12-22-psi-03-village-emotions.md>).

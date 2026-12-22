@@ -1,0 +1,1742 @@
+{
+  "formatVersion": 1,
+  "groups": [
+    {
+      "late": false,
+      "delivered": false,
+      "size": 24,
+      "restores": 12,
+      "readers": 16,
+      "brokenReaders": 8,
+      "initial": "a2394f4f4694239e",
+      "prefix": "95485cb60833fdad",
+      "final": "6f9f68ce3e36a391",
+      "cut": {
+        "cash": 2,
+        "balances": [2, 14],
+        "debt": 0,
+        "arrears": [],
+        "pending": 0
+      },
+      "balances": [2, 14],
+      "arrears": 0,
+      "receiptHash": "d8c5f45f639ef28a",
+      "agendaHash": "5cd46f4aed5cf0c7",
+      "beliefs": [
+        {
+          "resident": 0,
+          "perspective": "DIRECT",
+          "standing": null,
+          "offenders": [0, 2],
+          "strength": null,
+          "heardAt": [],
+          "receipts": [0]
+        },
+        {
+          "resident": 1,
+          "perspective": "TOLD",
+          "standing": "ACCEPTED",
+          "offenders": [],
+          "strength": 6441,
+          "heardAt": [1],
+          "receipts": [1]
+        },
+        {
+          "resident": 2,
+          "perspective": "DIRECT",
+          "standing": null,
+          "offenders": [0, 2],
+          "strength": null,
+          "heardAt": [],
+          "receipts": []
+        }
+      ],
+      "firstSpeech": "a7145927721f5bf2",
+      "next": {
+        "key": {
+          "low": 11,
+          "high": 23
+        },
+        "address": {
+          "version": 1,
+          "domain": "DIRECT_CHOICE",
+          "instant": 2592000,
+          "purpose": 4,
+          "entity": 0,
+          "cause": 1000,
+          "position": 0
+        },
+        "spec": {
+          "kind": "UNIFORM",
+          "bound": 100
+        },
+        "rejectionLimit": 64,
+        "attempt": 0,
+        "ceiling": 4294967200,
+        "value": 3830533849,
+        "outcome": 49,
+        "support": {
+          "kind": "UNIFORM",
+          "count": 100
+        },
+        "mass": 100,
+        "nextAddress": {
+          "version": 1,
+          "domain": "DIRECT_CHOICE",
+          "instant": 2592000,
+          "purpose": 4,
+          "entity": 0,
+          "cause": 1000,
+          "position": 1
+        }
+      },
+      "evidence": {
+        "clock": 2592000,
+        "lease": {
+          "title": 4,
+          "user": 0,
+          "occupants": [0, 1, 2, 3],
+          "grant": 901,
+          "payment": 1001,
+          "amount": 7
+        },
+        "shelter": {
+          "holder": 0,
+          "unhousedSeconds": 0,
+          "from": 1,
+          "until": 2592001
+        },
+        "accounts": [
+          [
+            {
+              "resource": 0,
+              "amount": 2,
+              "reserved": 0,
+              "free": 2
+            }
+          ],
+          [
+            {
+              "resource": 0,
+              "amount": 14,
+              "reserved": 0,
+              "free": 14
+            }
+          ]
+        ],
+        "entries": [
+          {
+            "id": 0,
+            "instant": 0,
+            "operationId": null,
+            "line": null,
+            "kind": "OPENING",
+            "resource": 0,
+            "amount": 16,
+            "from": {
+              "kind": "SOURCE",
+              "source": "FOUNDATION"
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "obligation": null
+          },
+          {
+            "instant": 0,
+            "operationId": 1000,
+            "line": 0,
+            "kind": "LOAN",
+            "resource": 0,
+            "amount": 7,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "obligation": 0,
+            "id": 1
+          },
+          {
+            "instant": 1,
+            "operationId": 1001,
+            "line": 0,
+            "kind": "TRANSFER",
+            "resource": 0,
+            "amount": 7,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "obligation": null,
+            "id": 2
+          },
+          {
+            "instant": 1295999,
+            "operationId": 1002,
+            "line": 0,
+            "kind": "TRANSFER",
+            "resource": 0,
+            "amount": 9,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "obligation": null,
+            "id": 3
+          },
+          {
+            "instant": 1295999,
+            "operationId": 1003,
+            "line": 0,
+            "kind": "PAYMENT",
+            "resource": 0,
+            "amount": 7,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "obligation": 0,
+            "id": 4
+          }
+        ],
+        "payments": [
+          {
+            "operationId": 1000,
+            "kind": "LOAN",
+            "instant": 0,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1001,
+            "kind": "TRANSFER",
+            "instant": 1,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1002,
+            "kind": "TRANSFER",
+            "instant": 1295999,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1003,
+            "kind": "PAYMENT",
+            "instant": 1295999,
+            "status": "APPLIED"
+          }
+        ],
+        "lateEvents": [],
+        "work": 14400,
+        "leisure": 3600,
+        "shift": {
+          "from": 1247400,
+          "chosen": {
+            "activity": "WORK",
+            "eventId": 4281,
+            "place": 3,
+            "seconds": 14400,
+            "net": 9,
+            "score": 15,
+            "paymentAt": 1295999,
+            "order": {
+              "kind": "TRANSFER",
+              "operationId": 1002,
+              "from": 1,
+              "to": 0,
+              "resource": 0,
+              "amount": 9
+            }
+          },
+          "foregone": {
+            "activity": "REST",
+            "eventId": 4280,
+            "place": 0,
+            "seconds": 3600,
+            "net": 0,
+            "score": 14,
+            "paymentAt": null,
+            "order": null
+          },
+          "refused": []
+        },
+        "access": [
+          {
+            "eventId": 4296,
+            "reason": "ENTRY_DENIED"
+          }
+        ],
+        "meeting": {
+          "at": 1333800,
+          "prefixAt": 1333815,
+          "finalAt": 1333815,
+          "publishedAt": 1333830,
+          "facts": [
+            {
+              "kind": "ACT",
+              "at": 1333800,
+              "tick": 0,
+              "fact": 1,
+              "archiveFact": 0,
+              "author": 0,
+              "resident": 0,
+              "label": {
+                "act": "TELL",
+                "tone": "NEUTRAL",
+                "targets": [1],
+                "topic": {
+                  "type": "EVENT",
+                  "fact": 0
+                },
+                "intensity": 5000,
+                "volume": "NORMAL",
+                "isFalse": true
+              },
+              "ticks": 3,
+              "listeners": [
+                {
+                  "character": 1,
+                  "resident": 1,
+                  "perspective": "DIRECT"
+                }
+              ]
+            }
+          ],
+          "news": [
+            {
+              "id": 0,
+              "occurrence": 0,
+              "resident": 0,
+              "at": 1333800,
+              "perspective": "DIRECT"
+            },
+            {
+              "id": 1,
+              "occurrence": 0,
+              "resident": 1,
+              "at": 1333800,
+              "perspective": "DIRECT"
+            }
+          ],
+          "receivers": [
+            {
+              "household": 0,
+              "residents": [0, 1, 2, 3],
+              "informed": [0, 1]
+            },
+            {
+              "household": 1,
+              "residents": [4, 5, 6, 7],
+              "informed": []
+            }
+          ]
+        },
+        "interruption": {
+          "plannedSeconds": 15,
+          "completedSeconds": 5,
+          "bodySeconds": 2,
+          "cancelledTicks": 2,
+          "interruptedAt": 1333807
+        }
+      }
+    },
+    {
+      "late": false,
+      "delivered": true,
+      "size": 24,
+      "restores": 12,
+      "readers": 16,
+      "brokenReaders": 8,
+      "initial": "a2394f4f4694239e",
+      "prefix": "95485cb60833fdad",
+      "final": "a23aa7cb649f531a",
+      "cut": {
+        "cash": 2,
+        "balances": [2, 14],
+        "debt": 0,
+        "arrears": [],
+        "pending": 0
+      },
+      "balances": [2, 14],
+      "arrears": 0,
+      "receiptHash": "d8c5f45f639ef28a",
+      "agendaHash": "5cd46f4aed5cf0c7",
+      "beliefs": [
+        {
+          "resident": 0,
+          "perspective": "DIRECT",
+          "standing": null,
+          "offenders": [0, 2],
+          "strength": null,
+          "heardAt": [],
+          "receipts": [0, 2]
+        },
+        {
+          "resident": 1,
+          "perspective": "TOLD",
+          "standing": "ACCEPTED",
+          "offenders": [0, 2],
+          "strength": 6441,
+          "heardAt": [2],
+          "receipts": [1, 3]
+        },
+        {
+          "resident": 2,
+          "perspective": "DIRECT",
+          "standing": null,
+          "offenders": [0, 2],
+          "strength": null,
+          "heardAt": [],
+          "receipts": []
+        }
+      ],
+      "firstSpeech": "a7145927721f5bf2",
+      "next": {
+        "key": {
+          "low": 11,
+          "high": 23
+        },
+        "address": {
+          "version": 1,
+          "domain": "DIRECT_CHOICE",
+          "instant": 2592000,
+          "purpose": 4,
+          "entity": 0,
+          "cause": 1000,
+          "position": 0
+        },
+        "spec": {
+          "kind": "UNIFORM",
+          "bound": 100
+        },
+        "rejectionLimit": 64,
+        "attempt": 0,
+        "ceiling": 4294967200,
+        "value": 3830533849,
+        "outcome": 49,
+        "support": {
+          "kind": "UNIFORM",
+          "count": 100
+        },
+        "mass": 100,
+        "nextAddress": {
+          "version": 1,
+          "domain": "DIRECT_CHOICE",
+          "instant": 2592000,
+          "purpose": 4,
+          "entity": 0,
+          "cause": 1000,
+          "position": 1
+        }
+      },
+      "evidence": {
+        "clock": 2592000,
+        "lease": {
+          "title": 4,
+          "user": 0,
+          "occupants": [0, 1, 2, 3],
+          "grant": 901,
+          "payment": 1001,
+          "amount": 7
+        },
+        "shelter": {
+          "holder": 0,
+          "unhousedSeconds": 0,
+          "from": 1,
+          "until": 2592001
+        },
+        "accounts": [
+          [
+            {
+              "resource": 0,
+              "amount": 2,
+              "reserved": 0,
+              "free": 2
+            }
+          ],
+          [
+            {
+              "resource": 0,
+              "amount": 14,
+              "reserved": 0,
+              "free": 14
+            }
+          ]
+        ],
+        "entries": [
+          {
+            "amount": 16,
+            "from": {
+              "kind": "SOURCE",
+              "source": "FOUNDATION"
+            },
+            "id": 0,
+            "instant": 0,
+            "kind": "OPENING",
+            "line": null,
+            "obligation": null,
+            "operationId": null,
+            "resource": 0,
+            "to": {
+              "account": 1,
+              "kind": "ACCOUNT"
+            }
+          },
+          {
+            "amount": 7,
+            "from": {
+              "account": 1,
+              "kind": "ACCOUNT"
+            },
+            "id": 1,
+            "instant": 0,
+            "kind": "LOAN",
+            "line": 0,
+            "obligation": 0,
+            "operationId": 1000,
+            "resource": 0,
+            "to": {
+              "account": 0,
+              "kind": "ACCOUNT"
+            }
+          },
+          {
+            "amount": 7,
+            "from": {
+              "account": 0,
+              "kind": "ACCOUNT"
+            },
+            "id": 2,
+            "instant": 1,
+            "kind": "TRANSFER",
+            "line": 0,
+            "obligation": null,
+            "operationId": 1001,
+            "resource": 0,
+            "to": {
+              "account": 1,
+              "kind": "ACCOUNT"
+            }
+          },
+          {
+            "amount": 9,
+            "from": {
+              "account": 1,
+              "kind": "ACCOUNT"
+            },
+            "id": 3,
+            "instant": 1295999,
+            "kind": "TRANSFER",
+            "line": 0,
+            "obligation": null,
+            "operationId": 1002,
+            "resource": 0,
+            "to": {
+              "account": 0,
+              "kind": "ACCOUNT"
+            }
+          },
+          {
+            "amount": 7,
+            "from": {
+              "account": 0,
+              "kind": "ACCOUNT"
+            },
+            "id": 4,
+            "instant": 1295999,
+            "kind": "PAYMENT",
+            "line": 0,
+            "obligation": 0,
+            "operationId": 1003,
+            "resource": 0,
+            "to": {
+              "account": 1,
+              "kind": "ACCOUNT"
+            }
+          }
+        ],
+        "payments": [
+          {
+            "operationId": 1000,
+            "kind": "LOAN",
+            "instant": 0,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1001,
+            "kind": "TRANSFER",
+            "instant": 1,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1002,
+            "kind": "TRANSFER",
+            "instant": 1295999,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1003,
+            "kind": "PAYMENT",
+            "instant": 1295999,
+            "status": "APPLIED"
+          }
+        ],
+        "lateEvents": [],
+        "work": 14400,
+        "leisure": 3600,
+        "shift": {
+          "chosen": {
+            "activity": "WORK",
+            "eventId": 4281,
+            "net": 9,
+            "order": {
+              "amount": 9,
+              "from": 1,
+              "kind": "TRANSFER",
+              "operationId": 1002,
+              "resource": 0,
+              "to": 0
+            },
+            "paymentAt": 1295999,
+            "place": 3,
+            "score": 15,
+            "seconds": 14400
+          },
+          "foregone": {
+            "activity": "REST",
+            "eventId": 4280,
+            "net": 0,
+            "order": null,
+            "paymentAt": null,
+            "place": 0,
+            "score": 14,
+            "seconds": 3600
+          },
+          "from": 1247400,
+          "refused": []
+        },
+        "access": [
+          {
+            "eventId": 4296,
+            "reason": "ENTRY_DENIED"
+          }
+        ],
+        "meeting": {
+          "at": 1333800,
+          "prefixAt": 1333815,
+          "finalAt": 1333830,
+          "publishedAt": 1333830,
+          "facts": [
+            {
+              "kind": "ACT",
+              "at": 1333800,
+              "tick": 0,
+              "fact": 1,
+              "archiveFact": 0,
+              "author": 0,
+              "resident": 0,
+              "label": {
+                "act": "TELL",
+                "tone": "NEUTRAL",
+                "targets": [1],
+                "topic": {
+                  "type": "EVENT",
+                  "fact": 0
+                },
+                "intensity": 5000,
+                "volume": "NORMAL",
+                "isFalse": true
+              },
+              "ticks": 3,
+              "listeners": [
+                {
+                  "character": 1,
+                  "resident": 1,
+                  "perspective": "DIRECT"
+                }
+              ]
+            },
+            {
+              "kind": "ACT",
+              "at": 1333815,
+              "tick": 3,
+              "fact": 2,
+              "archiveFact": 1,
+              "author": 0,
+              "resident": 0,
+              "label": {
+                "act": "TELL",
+                "tone": "NEUTRAL",
+                "targets": [1],
+                "topic": {
+                  "type": "EVENT",
+                  "fact": 0
+                },
+                "intensity": 5000,
+                "volume": "NORMAL",
+                "isFalse": false
+              },
+              "ticks": 3,
+              "listeners": [
+                {
+                  "character": 1,
+                  "resident": 1,
+                  "perspective": "DIRECT"
+                }
+              ]
+            }
+          ],
+          "news": [
+            {
+              "id": 0,
+              "occurrence": 0,
+              "resident": 0,
+              "at": 1333800,
+              "perspective": "DIRECT"
+            },
+            {
+              "id": 1,
+              "occurrence": 0,
+              "resident": 1,
+              "at": 1333800,
+              "perspective": "DIRECT"
+            },
+            {
+              "id": 2,
+              "occurrence": 1,
+              "resident": 0,
+              "at": 1333815,
+              "perspective": "DIRECT"
+            },
+            {
+              "id": 3,
+              "occurrence": 1,
+              "resident": 1,
+              "at": 1333815,
+              "perspective": "DIRECT"
+            }
+          ],
+          "receivers": [
+            {
+              "household": 0,
+              "residents": [0, 1, 2, 3],
+              "informed": [0, 1]
+            },
+            {
+              "household": 1,
+              "residents": [4, 5, 6, 7],
+              "informed": []
+            }
+          ]
+        },
+        "interruption": {
+          "plannedSeconds": 15,
+          "completedSeconds": 5,
+          "bodySeconds": 2,
+          "cancelledTicks": 2,
+          "interruptedAt": 1333807
+        }
+      }
+    },
+    {
+      "late": true,
+      "delivered": false,
+      "size": 24,
+      "restores": 12,
+      "readers": 16,
+      "brokenReaders": 8,
+      "initial": "a2394f4f4694239e",
+      "prefix": "95485cb60833fdad",
+      "final": "1c9d03a99bd327d7",
+      "cut": {
+        "cash": 0,
+        "balances": [0, 16],
+        "debt": 7,
+        "arrears": [
+          {
+            "at": 1295999,
+            "amount": 7,
+            "operationId": 1003
+          }
+        ],
+        "pending": 1
+      },
+      "balances": [2, 14],
+      "arrears": 1,
+      "receiptHash": "f06f73d9ba485ffb",
+      "agendaHash": "5cd46f4aed5cf0c7",
+      "beliefs": [
+        {
+          "resident": 0,
+          "perspective": "DIRECT",
+          "standing": null,
+          "offenders": [0, 2],
+          "strength": null,
+          "heardAt": [],
+          "receipts": [0]
+        },
+        {
+          "resident": 1,
+          "perspective": "TOLD",
+          "standing": "ACCEPTED",
+          "offenders": [],
+          "strength": 6441,
+          "heardAt": [1],
+          "receipts": [1]
+        },
+        {
+          "resident": 2,
+          "perspective": "DIRECT",
+          "standing": null,
+          "offenders": [0, 2],
+          "strength": null,
+          "heardAt": [],
+          "receipts": []
+        }
+      ],
+      "firstSpeech": "a7145927721f5bf2",
+      "next": {
+        "key": {
+          "low": 11,
+          "high": 23
+        },
+        "address": {
+          "version": 1,
+          "domain": "DIRECT_CHOICE",
+          "instant": 2592000,
+          "purpose": 4,
+          "entity": 0,
+          "cause": 1000,
+          "position": 0
+        },
+        "spec": {
+          "kind": "UNIFORM",
+          "bound": 100
+        },
+        "rejectionLimit": 64,
+        "attempt": 0,
+        "ceiling": 4294967200,
+        "value": 3830533849,
+        "outcome": 49,
+        "support": {
+          "kind": "UNIFORM",
+          "count": 100
+        },
+        "mass": 100,
+        "nextAddress": {
+          "version": 1,
+          "domain": "DIRECT_CHOICE",
+          "instant": 2592000,
+          "purpose": 4,
+          "entity": 0,
+          "cause": 1000,
+          "position": 1
+        }
+      },
+      "evidence": {
+        "clock": 2592000,
+        "lease": {
+          "title": 4,
+          "user": 0,
+          "occupants": [0, 1, 2, 3],
+          "grant": 901,
+          "payment": 1001,
+          "amount": 7
+        },
+        "shelter": {
+          "holder": 0,
+          "unhousedSeconds": 0,
+          "from": 1,
+          "until": 2592001
+        },
+        "accounts": [
+          [
+            {
+              "resource": 0,
+              "amount": 2,
+              "reserved": 0,
+              "free": 2
+            }
+          ],
+          [
+            {
+              "resource": 0,
+              "amount": 14,
+              "reserved": 0,
+              "free": 14
+            }
+          ]
+        ],
+        "entries": [
+          {
+            "id": 0,
+            "instant": 0,
+            "operationId": null,
+            "line": null,
+            "kind": "OPENING",
+            "resource": 0,
+            "amount": 16,
+            "from": {
+              "kind": "SOURCE",
+              "source": "FOUNDATION"
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "obligation": null
+          },
+          {
+            "instant": 0,
+            "operationId": 1000,
+            "line": 0,
+            "kind": "LOAN",
+            "resource": 0,
+            "amount": 7,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "obligation": 0,
+            "id": 1
+          },
+          {
+            "instant": 1,
+            "operationId": 1001,
+            "line": 0,
+            "kind": "TRANSFER",
+            "resource": 0,
+            "amount": 7,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "obligation": null,
+            "id": 2
+          },
+          {
+            "instant": 1296000,
+            "operationId": 1002,
+            "line": 0,
+            "kind": "TRANSFER",
+            "resource": 0,
+            "amount": 9,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "obligation": null,
+            "id": 3
+          },
+          {
+            "instant": 1296000,
+            "operationId": 1004,
+            "line": 0,
+            "kind": "PAYMENT",
+            "resource": 0,
+            "amount": 7,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "obligation": 0,
+            "id": 4
+          }
+        ],
+        "payments": [
+          {
+            "operationId": 1000,
+            "kind": "LOAN",
+            "instant": 0,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1001,
+            "kind": "TRANSFER",
+            "instant": 1,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1002,
+            "kind": "TRANSFER",
+            "instant": 1296000,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1003,
+            "kind": "PAYMENT",
+            "instant": 1295999,
+            "status": "REFUSED"
+          },
+          {
+            "operationId": 1004,
+            "kind": "PAYMENT",
+            "instant": 1296000,
+            "status": "APPLIED"
+          }
+        ],
+        "lateEvents": [
+          {
+            "at": 1295999,
+            "amount": 7,
+            "operationId": 1003
+          }
+        ],
+        "work": 14400,
+        "leisure": 3600,
+        "shift": {
+          "from": 1247400,
+          "chosen": {
+            "activity": "WORK",
+            "eventId": 4281,
+            "place": 3,
+            "seconds": 14400,
+            "net": 9,
+            "score": 15,
+            "paymentAt": 1296000,
+            "order": {
+              "kind": "TRANSFER",
+              "operationId": 1002,
+              "from": 1,
+              "to": 0,
+              "resource": 0,
+              "amount": 9
+            }
+          },
+          "foregone": {
+            "activity": "REST",
+            "eventId": 4280,
+            "place": 0,
+            "seconds": 3600,
+            "net": 0,
+            "score": 14,
+            "paymentAt": null,
+            "order": null
+          },
+          "refused": []
+        },
+        "access": [
+          {
+            "eventId": 4296,
+            "reason": "ENTRY_DENIED"
+          }
+        ],
+        "meeting": {
+          "at": 1333800,
+          "prefixAt": 1333815,
+          "finalAt": 1333815,
+          "publishedAt": 1333830,
+          "facts": [
+            {
+              "kind": "ACT",
+              "at": 1333800,
+              "tick": 0,
+              "fact": 1,
+              "archiveFact": 0,
+              "author": 0,
+              "resident": 0,
+              "label": {
+                "act": "TELL",
+                "tone": "NEUTRAL",
+                "targets": [1],
+                "topic": {
+                  "type": "EVENT",
+                  "fact": 0
+                },
+                "intensity": 5000,
+                "volume": "NORMAL",
+                "isFalse": true
+              },
+              "ticks": 3,
+              "listeners": [
+                {
+                  "character": 1,
+                  "resident": 1,
+                  "perspective": "DIRECT"
+                }
+              ]
+            }
+          ],
+          "news": [
+            {
+              "id": 0,
+              "occurrence": 0,
+              "resident": 0,
+              "at": 1333800,
+              "perspective": "DIRECT"
+            },
+            {
+              "id": 1,
+              "occurrence": 0,
+              "resident": 1,
+              "at": 1333800,
+              "perspective": "DIRECT"
+            }
+          ],
+          "receivers": [
+            {
+              "household": 0,
+              "residents": [0, 1, 2, 3],
+              "informed": [0, 1]
+            },
+            {
+              "household": 1,
+              "residents": [4, 5, 6, 7],
+              "informed": []
+            }
+          ]
+        },
+        "interruption": {
+          "plannedSeconds": 15,
+          "completedSeconds": 5,
+          "bodySeconds": 2,
+          "cancelledTicks": 2,
+          "interruptedAt": 1333807
+        }
+      }
+    },
+    {
+      "late": true,
+      "delivered": true,
+      "size": 24,
+      "restores": 12,
+      "readers": 16,
+      "brokenReaders": 8,
+      "initial": "a2394f4f4694239e",
+      "prefix": "95485cb60833fdad",
+      "final": "ebebcb5af8284472",
+      "cut": {
+        "cash": 0,
+        "balances": [0, 16],
+        "debt": 7,
+        "arrears": [
+          {
+            "at": 1295999,
+            "amount": 7,
+            "operationId": 1003
+          }
+        ],
+        "pending": 1
+      },
+      "balances": [2, 14],
+      "arrears": 1,
+      "receiptHash": "f06f73d9ba485ffb",
+      "agendaHash": "5cd46f4aed5cf0c7",
+      "beliefs": [
+        {
+          "resident": 0,
+          "perspective": "DIRECT",
+          "standing": null,
+          "offenders": [0, 2],
+          "strength": null,
+          "heardAt": [],
+          "receipts": [0, 2]
+        },
+        {
+          "resident": 1,
+          "perspective": "TOLD",
+          "standing": "ACCEPTED",
+          "offenders": [0, 2],
+          "strength": 6441,
+          "heardAt": [2],
+          "receipts": [1, 3]
+        },
+        {
+          "resident": 2,
+          "perspective": "DIRECT",
+          "standing": null,
+          "offenders": [0, 2],
+          "strength": null,
+          "heardAt": [],
+          "receipts": []
+        }
+      ],
+      "firstSpeech": "a7145927721f5bf2",
+      "next": {
+        "key": {
+          "low": 11,
+          "high": 23
+        },
+        "address": {
+          "version": 1,
+          "domain": "DIRECT_CHOICE",
+          "instant": 2592000,
+          "purpose": 4,
+          "entity": 0,
+          "cause": 1000,
+          "position": 0
+        },
+        "spec": {
+          "kind": "UNIFORM",
+          "bound": 100
+        },
+        "rejectionLimit": 64,
+        "attempt": 0,
+        "ceiling": 4294967200,
+        "value": 3830533849,
+        "outcome": 49,
+        "support": {
+          "kind": "UNIFORM",
+          "count": 100
+        },
+        "mass": 100,
+        "nextAddress": {
+          "version": 1,
+          "domain": "DIRECT_CHOICE",
+          "instant": 2592000,
+          "purpose": 4,
+          "entity": 0,
+          "cause": 1000,
+          "position": 1
+        }
+      },
+      "evidence": {
+        "clock": 2592000,
+        "lease": {
+          "title": 4,
+          "user": 0,
+          "occupants": [0, 1, 2, 3],
+          "grant": 901,
+          "payment": 1001,
+          "amount": 7
+        },
+        "shelter": {
+          "holder": 0,
+          "unhousedSeconds": 0,
+          "from": 1,
+          "until": 2592001
+        },
+        "accounts": [
+          [
+            {
+              "resource": 0,
+              "amount": 2,
+              "reserved": 0,
+              "free": 2
+            }
+          ],
+          [
+            {
+              "resource": 0,
+              "amount": 14,
+              "reserved": 0,
+              "free": 14
+            }
+          ]
+        ],
+        "entries": [
+          {
+            "id": 0,
+            "instant": 0,
+            "operationId": null,
+            "line": null,
+            "kind": "OPENING",
+            "resource": 0,
+            "amount": 16,
+            "from": {
+              "kind": "SOURCE",
+              "source": "FOUNDATION"
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "obligation": null
+          },
+          {
+            "instant": 0,
+            "operationId": 1000,
+            "line": 0,
+            "kind": "LOAN",
+            "resource": 0,
+            "amount": 7,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "obligation": 0,
+            "id": 1
+          },
+          {
+            "instant": 1,
+            "operationId": 1001,
+            "line": 0,
+            "kind": "TRANSFER",
+            "resource": 0,
+            "amount": 7,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "obligation": null,
+            "id": 2
+          },
+          {
+            "instant": 1296000,
+            "operationId": 1002,
+            "line": 0,
+            "kind": "TRANSFER",
+            "resource": 0,
+            "amount": 9,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "obligation": null,
+            "id": 3
+          },
+          {
+            "instant": 1296000,
+            "operationId": 1004,
+            "line": 0,
+            "kind": "PAYMENT",
+            "resource": 0,
+            "amount": 7,
+            "from": {
+              "kind": "ACCOUNT",
+              "account": 0
+            },
+            "to": {
+              "kind": "ACCOUNT",
+              "account": 1
+            },
+            "obligation": 0,
+            "id": 4
+          }
+        ],
+        "payments": [
+          {
+            "operationId": 1000,
+            "kind": "LOAN",
+            "instant": 0,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1001,
+            "kind": "TRANSFER",
+            "instant": 1,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1002,
+            "kind": "TRANSFER",
+            "instant": 1296000,
+            "status": "APPLIED"
+          },
+          {
+            "operationId": 1003,
+            "kind": "PAYMENT",
+            "instant": 1295999,
+            "status": "REFUSED"
+          },
+          {
+            "operationId": 1004,
+            "kind": "PAYMENT",
+            "instant": 1296000,
+            "status": "APPLIED"
+          }
+        ],
+        "lateEvents": [
+          {
+            "at": 1295999,
+            "amount": 7,
+            "operationId": 1003
+          }
+        ],
+        "work": 14400,
+        "leisure": 3600,
+        "shift": {
+          "from": 1247400,
+          "chosen": {
+            "activity": "WORK",
+            "eventId": 4281,
+            "place": 3,
+            "seconds": 14400,
+            "net": 9,
+            "score": 15,
+            "paymentAt": 1296000,
+            "order": {
+              "kind": "TRANSFER",
+              "operationId": 1002,
+              "from": 1,
+              "to": 0,
+              "resource": 0,
+              "amount": 9
+            }
+          },
+          "foregone": {
+            "activity": "REST",
+            "eventId": 4280,
+            "place": 0,
+            "seconds": 3600,
+            "net": 0,
+            "score": 14,
+            "paymentAt": null,
+            "order": null
+          },
+          "refused": []
+        },
+        "access": [
+          {
+            "eventId": 4296,
+            "reason": "ENTRY_DENIED"
+          }
+        ],
+        "meeting": {
+          "at": 1333800,
+          "prefixAt": 1333815,
+          "finalAt": 1333830,
+          "publishedAt": 1333830,
+          "facts": [
+            {
+              "kind": "ACT",
+              "at": 1333800,
+              "tick": 0,
+              "fact": 1,
+              "archiveFact": 0,
+              "author": 0,
+              "resident": 0,
+              "label": {
+                "act": "TELL",
+                "tone": "NEUTRAL",
+                "targets": [1],
+                "topic": {
+                  "type": "EVENT",
+                  "fact": 0
+                },
+                "intensity": 5000,
+                "volume": "NORMAL",
+                "isFalse": true
+              },
+              "ticks": 3,
+              "listeners": [
+                {
+                  "character": 1,
+                  "resident": 1,
+                  "perspective": "DIRECT"
+                }
+              ]
+            },
+            {
+              "kind": "ACT",
+              "at": 1333815,
+              "tick": 3,
+              "fact": 2,
+              "archiveFact": 1,
+              "author": 0,
+              "resident": 0,
+              "label": {
+                "act": "TELL",
+                "tone": "NEUTRAL",
+                "targets": [1],
+                "topic": {
+                  "type": "EVENT",
+                  "fact": 0
+                },
+                "intensity": 5000,
+                "volume": "NORMAL",
+                "isFalse": false
+              },
+              "ticks": 3,
+              "listeners": [
+                {
+                  "character": 1,
+                  "resident": 1,
+                  "perspective": "DIRECT"
+                }
+              ]
+            }
+          ],
+          "news": [
+            {
+              "id": 0,
+              "occurrence": 0,
+              "resident": 0,
+              "at": 1333800,
+              "perspective": "DIRECT"
+            },
+            {
+              "id": 1,
+              "occurrence": 0,
+              "resident": 1,
+              "at": 1333800,
+              "perspective": "DIRECT"
+            },
+            {
+              "id": 2,
+              "occurrence": 1,
+              "resident": 0,
+              "at": 1333815,
+              "perspective": "DIRECT"
+            },
+            {
+              "id": 3,
+              "occurrence": 1,
+              "resident": 1,
+              "at": 1333815,
+              "perspective": "DIRECT"
+            }
+          ],
+          "receivers": [
+            {
+              "household": 0,
+              "residents": [0, 1, 2, 3],
+              "informed": [0, 1]
+            },
+            {
+              "household": 1,
+              "residents": [4, 5, 6, 7],
+              "informed": []
+            }
+          ]
+        },
+        "interruption": {
+          "plannedSeconds": 15,
+          "completedSeconds": 5,
+          "bodySeconds": 2,
+          "cancelledTicks": 2,
+          "interruptedAt": 1333807
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "commonThrough": 1,
+    "firstDifference": 2
+  },
+  "order": [
+    66, 12, 29, 15, 77, 49, 26, 35, 46, 27, 84, 86, 68, 81, 93, 73, 16, 71, 89, 76, 39, 65, 55, 75,
+    38, 45, 18, 11, 22, 50, 58, 30, 74, 69, 47, 3, 62, 9, 1, 83, 79, 5, 31, 21, 82, 41, 13, 48, 52,
+    56, 17, 36, 92, 72, 42, 8, 14, 4, 44, 94, 70, 23, 63, 33, 19, 34, 57, 91, 61, 2, 59, 90, 37, 51,
+    24, 95, 85, 6, 67, 64, 28, 60, 20, 54, 32, 87, 40, 25, 7, 10, 53, 88, 80, 78, 43, 0
+  ],
+  "spontaneous": {
+    "runs": [
+      {
+        "seed": 1,
+        "asked": true,
+        "accepted": true,
+        "help": 7,
+        "consent": true,
+        "met": true,
+        "arrears": 0,
+        "balances": [9, 7],
+        "final": "552278e9d48698ee"
+      },
+      {
+        "seed": 2,
+        "asked": true,
+        "accepted": true,
+        "help": 7,
+        "consent": false,
+        "met": false,
+        "arrears": 0,
+        "balances": [9, 7],
+        "final": "3a4db32eaef675f1"
+      },
+      {
+        "seed": 3,
+        "asked": true,
+        "accepted": true,
+        "help": 7,
+        "consent": true,
+        "met": true,
+        "arrears": 0,
+        "balances": [9, 7],
+        "final": "12e1d9ff347459d3"
+      },
+      {
+        "seed": 4,
+        "asked": true,
+        "accepted": false,
+        "help": 0,
+        "consent": true,
+        "met": true,
+        "arrears": 1,
+        "balances": [2, 14],
+        "final": "82ade177b6fb071e"
+      },
+      {
+        "seed": 5,
+        "asked": true,
+        "accepted": true,
+        "help": 7,
+        "consent": false,
+        "met": false,
+        "arrears": 0,
+        "balances": [9, 7],
+        "final": "c98697172acad9e8"
+      },
+      {
+        "seed": 6,
+        "asked": true,
+        "accepted": false,
+        "help": 0,
+        "consent": true,
+        "met": true,
+        "arrears": 1,
+        "balances": [2, 14],
+        "final": "e6767cc22a75c5c9"
+      },
+      {
+        "seed": 7,
+        "asked": true,
+        "accepted": true,
+        "help": 7,
+        "consent": true,
+        "met": true,
+        "arrears": 0,
+        "balances": [9, 7],
+        "final": "ad286456a6b76121"
+      },
+      {
+        "seed": 8,
+        "asked": true,
+        "accepted": false,
+        "help": 0,
+        "consent": true,
+        "met": true,
+        "arrears": 1,
+        "balances": [2, 14],
+        "final": "2aa3b2d38e6154ab"
+      },
+      {
+        "seed": 9,
+        "asked": true,
+        "accepted": true,
+        "help": 7,
+        "consent": true,
+        "met": true,
+        "arrears": 0,
+        "balances": [9, 7],
+        "final": "a3b4846ef6ea2318"
+      },
+      {
+        "seed": 10,
+        "asked": false,
+        "accepted": false,
+        "help": 0,
+        "consent": true,
+        "met": true,
+        "arrears": 1,
+        "balances": [2, 14],
+        "final": "56a31f28df869da9"
+      },
+      {
+        "seed": 11,
+        "asked": true,
+        "accepted": true,
+        "help": 7,
+        "consent": false,
+        "met": false,
+        "arrears": 0,
+        "balances": [9, 7],
+        "final": "85fdf149467883db"
+      },
+      {
+        "seed": 12,
+        "asked": false,
+        "accepted": false,
+        "help": 0,
+        "consent": false,
+        "met": false,
+        "arrears": 1,
+        "balances": [2, 14],
+        "final": "01ce9292d6b24f57"
+      },
+      {
+        "seed": 13,
+        "asked": true,
+        "accepted": true,
+        "help": 7,
+        "consent": true,
+        "met": true,
+        "arrears": 0,
+        "balances": [9, 7],
+        "final": "e263d88fde2c55cc"
+      },
+      {
+        "seed": 14,
+        "asked": true,
+        "accepted": false,
+        "help": 0,
+        "consent": false,
+        "met": false,
+        "arrears": 1,
+        "balances": [2, 14],
+        "final": "35814d31971433db"
+      },
+      {
+        "seed": 15,
+        "asked": false,
+        "accepted": false,
+        "help": 0,
+        "consent": true,
+        "met": true,
+        "arrears": 1,
+        "balances": [2, 14],
+        "final": "f2f118f3c8cfdf48"
+      },
+      {
+        "seed": 16,
+        "asked": true,
+        "accepted": false,
+        "help": 0,
+        "consent": true,
+        "met": true,
+        "arrears": 1,
+        "balances": [2, 14],
+        "final": "675612460446acfb"
+      }
+    ],
+    "conserved": 16,
+    "asks": 13,
+    "gifts": 8,
+    "voluntaryMeetings": 11,
+    "acceptedInvitations": 11
+  }
+}

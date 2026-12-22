@@ -19,11 +19,16 @@ interface Plan {
   readonly alarm: Instant | null;
 }
 
-function admissible(state: VillageNeedsState, action: NeedsActivity): VillageNeedsError | null {
+function admissible(
+  state: VillageNeedsState,
+  action: NeedsActivity,
+  assisted: boolean,
+): VillageNeedsError | null {
   if (action.until <= state.life.instant) return { code: "INVALID_INSTANT" };
   const position = lifePositionOf(state.life, state.resident);
   if (position === null) return { code: "INVALID_LIFE" };
-  if ("operationId" in action && position.care === "FULL") return { code: "CARE_REQUIRED" };
+  if (!assisted && "operationId" in action && position.care === "FULL")
+    return { code: "CARE_REQUIRED" };
   if (action.activity !== "WORK") return null;
   if (position.capabilities.work === 0) return { code: "UNFIT_FOR_WORK" };
   if (alreadyUsed(state, action.payment.operationId)) return { code: "DUPLICATE_OPERATION" };
@@ -91,8 +96,12 @@ function preview(state: VillageNeedsState, action: Routine, until: Instant): Nee
   return ok({ stay: sleep.value.stay, wage: null, alarm: null });
 }
 
-function plan(state: VillageNeedsState, action: NeedsActivity): NeedsResult<Plan> {
-  const failure = admissible(state, action);
+function plan(
+  state: VillageNeedsState,
+  action: NeedsActivity,
+  assisted: boolean,
+): NeedsResult<Plan> {
+  const failure = admissible(state, action, assisted);
   if (failure !== null) return err(failure);
   if (action.activity === "WAIT") return ok({ stay: null, wage: null, alarm: null });
   if (action.activity === "DRINK" || action.activity === "WASH") return planWater(state, action);
@@ -111,8 +120,16 @@ export function startVillageActivity(
   if (state.active !== null) return err({ code: "BUSY" });
   const parsed = needsActivity.safeParse(request);
   if (!parsed.success) return err({ code: "INVALID_ACTIVITY" });
-  const action = parsed.data;
-  const prepared = plan(state, action);
+  return admitActivity(state, parsed.data, false);
+}
+
+/** Internal admission after validating the request and any VID-03 care evidence. */
+export function admitActivity(
+  state: VillageNeedsState,
+  action: NeedsActivity,
+  assisted: boolean,
+): NeedsResult<VillageNeedsState> {
+  const prepared = plan(state, action, assisted);
   if (!prepared.ok) return prepared;
   const charged = consume(state, action);
   if (!charged.ok) return charged;
