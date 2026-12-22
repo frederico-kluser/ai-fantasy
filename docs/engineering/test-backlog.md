@@ -807,3 +807,11 @@ _(a preencher pela tarefa)_
 ### Verificar à mão
 
 - Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.
+
+## PSI-05 — Atribuir valor pessoal a pessoas, coisas e ideais
+
+### Automatizar na integração
+
+- **B** given a shared rented home when purchase becomes affordable then shelter stays credited once and privacy can change — PSI-06 e ECO-05
+- **B** given a joint walk when the partner declines then the social benefit is unavailable and the time cost is recomputed — PSI-07
+- **C** given two promises linked to one option when a plan breaks both then each independent obligation has its own receipt — MEN-02 e DIL-01

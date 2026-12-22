@@ -269,6 +269,14 @@ sinais percebidos, seus laços e suas necessidades. Ele não lê o estado públi
 memória de outro morador, não conhece o futuro e não recebe do narrador uma intenção ou emoção
 para explicar um resultado. Atribuir um pensamento a outra pessoa é hipótese privada, não fato.
 
+**Valor pessoal (PSI-05).** A experiência recebida por cada pessoa sustenta
+seu histórico de apego, dever e identidade. Troca, utilidade, confiança
+e raiva têm medidas independentes. Ao avaliar uma alternativa, o motor
+reúne benefícios por destinatário, dimensão, período e causa antes de aplicar
+a supressão. O diagnóstico antecede a escolha. Consulte
+[valor pessoal](<../engineering/village-values.md>) e o
+[ADR 0065](<adr/0065-village-values.md>).
+
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
 aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e memórias passadas; o
