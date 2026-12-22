@@ -66,6 +66,9 @@ export interface VillageFamily extends FamilySeed {
   readonly formatVersion: typeof FAMILY_FORMAT_VERSION;
   readonly profile: typeof FAMILY_PROFILE_VERSION;
   readonly cohort: string;
+  /** Members born after the opening. Absent in unchanged VID-04 cohorts. */
+  readonly arrivals?:
+    undefined | readonly { readonly resident: ResidentId; readonly at: Instant }[];
   readonly since: Instant;
   readonly instant: Instant;
   readonly variation: readonly FamilyVariation[];

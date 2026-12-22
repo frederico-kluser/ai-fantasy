@@ -144,6 +144,11 @@ A ajuda suficiente libera o consumo assistido durante o dia. A contagem
 não gasta uma nova cota de minutos por refeição. Em outro dia o cálculo usa
 as reservas daquele novo dia.
 
+Em [VID-05](<village-births.md>), a tabela de dependência também informa
+a demanda diária do caso. Um vínculo de cuidado pode atribuir um
+responsável à demanda e ainda faltar atendimento em VID-03. A reserva e o
+comparecimento continuam exigindo seus próprios registros.
+
 ### Interrupção e retomada
 
 A atividade aceita continua com `advanceVillageNeeds`. O primeiro início de

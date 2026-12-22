@@ -78,7 +78,7 @@ function transitionsBetween(
 
 /**
  * Recomputes the canonical timeline of a dated resident between creation
- * (`since`) and the closed `instant`: initial position at `since`, transitions
+ * (`since`) and the closed `instant`: initial position at entry or birth, transitions
  * of every step whose observed birthday falls in `(since, instant]` and the
  * final position. A missing or repeated transition is diagnosed by comparison.
  */
@@ -95,7 +95,8 @@ export function expectedTimeline(
   if (range.since > range.instant) {
     return err(lifeFailure("INVALID_LIFE_STATE", { resident, field: "range" }));
   }
-  const startAge = ageInYears(calendar, birthInstant, range.since);
+  const entered = birthInstant > range.since ? birthInstant : range.since;
+  const startAge = ageInYears(calendar, birthInstant, entered);
   if (!startAge.ok) return err(timeFailure(startAge.error, resident));
   const endAge = ageInYears(calendar, birthInstant, range.instant);
   if (!endAge.ok) return err(timeFailure(endAge.error, resident));
