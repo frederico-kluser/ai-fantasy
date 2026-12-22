@@ -830,7 +830,7 @@ _(a preencher pela tarefa)_
 
 - **B** given a private hypothesis with no new clue when extending a plan then no additional observation or real draw is consumed — MEN-03 and MEN-06
 - **B** given repeated disclosures from a single teller when evaluating success then the private frequency remains separated from the rate of success — MEN-04
-- **C** given several competing hypotheses when stress reduces the available search then the observed baseline and opportunity set survive — MEN-03 and MEN-04
+- **C** given several competing hypotheses when stress reduces the available search then the observed baseline and opportunity set survive — coberto em [MEN-03](<../../packages/engine/src/village/outcomes.test.ts>) e [MEN-04](<../../packages/engine/src/village/risk.test.ts>)
 
 ### Verificar à mão
 
@@ -950,6 +950,20 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given equal expected values with different losses when adding risk tolerance then the two terminal distributions remain distinct — MEN-04
+- **B** given equal expected values with different losses when adding risk tolerance then the two terminal distributions remain distinct — coberto em [MEN-04](<../../packages/engine/src/village/risk.test.ts>)
 - **B** given an interrupted real plan when a new personal receipt discredits the next step then release its commitments before changing the goal — MEN-06
 - **C** given held-out action sequences when deeper planning is available then compare regret, abandoned proposals and time with the short recipe — MEN-06 e VIL-07
+
+## MEN-04 — Ponderar ganho, risco, coragem e estresse
+
+### Automatizar na integração
+
+- **B** given a moral objection and an unavailable act when an emergency increases the stakes then only the eligible comparison can change — MEN-05
+- **B** given a disappointed proposal with a personal receipt when the same plan is retried then experience increases once and the next occasion has a fresh draw address — MEN-06
+- **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — MEN-07
+- **C** given held-out mission outcomes when comparing private forecasts and confidence then report calibration by exposure and context — VIL-07
+
+### Verificar à mão
+
+- Conferir se o leitor identifica o custo de esperar, o risco para um bem
+  e o ganho do dependente sem consultar o diagnóstico de outra pessoa.

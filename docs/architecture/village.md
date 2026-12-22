@@ -322,6 +322,16 @@ A projeção não reserva tempo nem utiliza sorteios reais. Consulte a
 [projeção pessoal](<../engineering/village-outcomes.md>) e o
 [ADR 0075](<adr/0075-village-outcomes.md>).
 
+**Decidir sob risco (MEN-04).** A pessoa pode recorrer às próprias
+tentativas para estimar a chance de uma missão. Os efeitos sobre
+pessoas e bens entram uma vez por alvo e desfecho. O painel mantém
+separados a chance, a confiança, a exposição a perdas, a tolerância e
+o custo de esperar. A impulsividade dispersa a escolha e a paralisia
+pode favorecer a espera. A comparação privada mantém as recusas.
+Só a proposta recebe um sorteio endereçado. Consulte a
+[regra de risco](<../engineering/village-risk.md>) e o
+[ADR 0079](<adr/0079-village-risk.md>).
+
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
 aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e memórias passadas; o
