@@ -796,6 +796,14 @@ _(a preencher pela tarefa)_
 
 - Conferir a contabilidade por titular em ECO-09 depois de introduzir oficinas com cotistas.
 
+## VID-05 — Acompanhar fertilidade, gestação, nascimento e cuidado
+
+### Automatizar quando o coordenador exigir
+
+- **B** given a second plan with a managed group move when a new caregiver joins the child then earlier absences remain attributable to the original interval.
+- **B** given an unassigned dwelling when a later vacancy becomes available then a new right does not alter the initial shortage.
+- **C** given independent opportunities across several generations when reconciling annual totals then the directed cases remain outside frequency estimates.
+
 ## ECO-02 — Converter trabalho e recursos em produção
 
 ### Automatizar na integração

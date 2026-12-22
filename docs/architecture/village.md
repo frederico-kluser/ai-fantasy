@@ -59,6 +59,9 @@
 > As restrições funcionais, a leitura de sinais e as reservas de cuidado estão
 > em [capacidade e cuidado](<../engineering/village-health.md>) e no
 > [ADR 0056](<adr/0056-village-health.md>) (VID-03).
+> O ingresso de novos moradores e a atribuição de apoio estão em
+> [nascimentos](<../engineering/village-births.md>) e no
+> [ADR 0060](<adr/0060-village-births.md>) (VID-05).
 > A recuperação entre atividades e a expressão observável de tensão estão
 > em [emoções na vila](<../engineering/village-emotions.md>) e no
 > [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03).
@@ -253,6 +256,12 @@ individual retroativa e não muda o estado causal. Capacidade funcional e cuidad
 separados de parâmetros clínicos, diagnóstico e simulação de órgãos. Os detalhes estão em
 [estágios de vida](<../engineering/village-life-stages.md>) e no
 [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>).
+
+**Ingresso por nascimento (VID-05).** O caso acompanha a pessoa durante
+a mudança. A consolidação atribui uma identidade datada, estende as coortes
+de vida e parentesco e registra o direito de ocupação ou uma pendência.
+Cada dependente tem um demonstrativo de responsabilidade. A perda de um
+cuidador conserva os vínculos passados e expõe qualquer demanda descoberta.
 
 **Ascendência e criação (VID-04).** Cada morador pode ter genitores conhecidos,
 responsáveis legais, adotantes, cuidadores e pessoas com quem vive. Cada papel
@@ -1080,6 +1089,9 @@ regra.
 - [Capacidade funcional e cuidado](<../engineering/village-health.md>) e
   [ADR 0056](<adr/0056-village-health.md>) (VID-03), com o
   [caso reproduzível](<../../eval/village/health/README.md>).
+- [Nascimentos e cuidado](<../engineering/village-births.md>) e
+  [ADR 0060](<adr/0060-village-births.md>) (VID-05), com o
+  [ensaio de retomada](<../evaluation/2026-12-22-vid-05-village-births.md>).
 - [Emoções e estresse](<../engineering/village-emotions.md>) e
   [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03), com o
   [ensaio de recuperação](<../evaluation/2026-12-22-psi-03-village-emotions.md>).
