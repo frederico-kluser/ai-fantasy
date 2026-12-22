@@ -2,6 +2,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { Browser } from "@playwright/test";
 import { inspectPilot } from "./pilot-browser.ts";
+import { classifyPilotFailure, failureReason } from "./pilot-interrupt.ts";
 import { profile, type Cell, type Pair } from "./pilot-plan.ts";
 import { measurePilotStorage, type PilotStorageMetrics } from "./pilot-storage.ts";
 import { peakMiB } from "./pilot-storage-contract.ts";
@@ -122,8 +123,8 @@ export async function samplePair(
     const result = await collect(browser, pair, reference, limit);
     return { ...result, status: "completed" as const, source };
   } catch (error) {
-    const reason = error instanceof Error ? error.message : "UNKNOWN";
-    const status = reason.startsWith("censored-") ? reason : "failed-contract";
+    const reason = failureReason(error);
+    const status = classifyPilotFailure(error);
     process.stdout.write(
       JSON.stringify({ ...pair, source, status, reason, ...limit.progress() }) + "\n",
     );

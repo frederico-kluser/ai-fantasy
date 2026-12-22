@@ -1,0 +1,78 @@
+{
+  "protocol": "village-performance-v2",
+  "reserveId": "vil-05-m1-v1",
+  "profile": {
+    "id": "m1-8c-16g-usb-v1",
+    "role": "medido em VIL-03, reservado para VIL-05",
+    "hardware": "Mac mini M1, oito núcleos, 16 GiB, APFS externo USB, macOS 27.2, Node 24.22.3, Chromium 161.0.8219.4"
+  },
+  "responsible": "VIL-05",
+  "reviewer": "VIL-07",
+  "unit": "fundação completa com descendentes e ramos",
+  "scope": "VIL-04, crescimento e migração com atividade cotidiana, 100 e 300 iniciais, 50 anos de 365 dias. Sem IA.",
+  "limits": [
+    {
+      "population": 100,
+      "meanSec": 15,
+      "p95Sec": 30,
+      "diagnosticSec": 1,
+      "writeSec": 12,
+      "bytesMiB": 16,
+      "screenMs": 960,
+      "combinedSec": 60,
+      "campaignMin": 50
+    },
+    {
+      "population": 200,
+      "meanSec": 30,
+      "p95Sec": 60,
+      "diagnosticSec": 2,
+      "writeSec": 12,
+      "bytesMiB": 16,
+      "screenMs": 960,
+      "combinedSec": 120,
+      "campaignMin": 100
+    },
+    {
+      "population": 300,
+      "meanSec": 45,
+      "p95Sec": 90,
+      "diagnosticSec": 2,
+      "writeSec": 18,
+      "bytesMiB": 16,
+      "screenMs": 950,
+      "combinedSec": 180,
+      "campaignMin": 150
+    }
+  ],
+  "operationLimits": {
+    "instant": 65536,
+    "year": 4194304,
+    "waves": 64,
+    "phases": 7,
+    "children": 256
+  },
+  "campaignLimits": {
+    "wallAndCpuMin": [50, 100, 150],
+    "peakMiB": 2304,
+    "diskGB": [16, 32, 48],
+    "latestMs": 2000,
+    "oldMs": 15000,
+    "requiredCompletionPercent": 100
+  },
+  "years": 50,
+  "days": 18250,
+  "rounds": 5,
+  "orderSeed": 25079,
+  "modes": ["CONTINUOUS", "PUBLISH", "REOPEN", "DIAGNOSTIC", "DECADE_VIEW", "FAILED_READER"],
+  "scheduledLow": [971100, 971300],
+  "high": 7705,
+  "excludedLow": [770000, 870000],
+  "excludedHigh": 7703,
+  "allocationHash": "0ba203eb6153fc3d8fbbe111542e3772a57909bee4b9d03127376ec589d10036",
+  "attempts": 60,
+  "evidenceHash": "aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018",
+  "pilotCaptureHash": "9f10ade16f5729097de48adf40649041237cb183057c93880683ec0e092d10fb",
+  "calibration": "12 blocos do piloto v1. Cinco repetições técnicas por condição. Efeito de 1 s no delta anual de diagnóstico, cálculo aproximado de um par, sem inferência populacional.",
+  "policy": "Parar e registrar o primeiro limite ou diferença. Preservar todos os desfechos e o último corte íntegro. Não reabrir nem trocar a reserva."
+}

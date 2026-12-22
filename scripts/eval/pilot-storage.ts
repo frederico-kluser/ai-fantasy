@@ -1,8 +1,8 @@
 /** Annual VIL-03 storage sampler. One fresh reader per checkpoint, never concurrent. */
 import { execFile } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { canonicalize, hashState } from "@ai-fantasy/engine";
@@ -11,6 +11,7 @@ import {
   anchorSchema,
   elapsed,
   FRAME_LIMIT,
+  INDEX_NAME,
   peakMiB,
   readSchema,
   storageFailure,
@@ -110,15 +111,27 @@ async function collect(directory: string, frames: readonly PilotFrame[]) {
  * Persist the day-181 and day-365 cuts, verify both in two new Node processes,
  * and return the recovered states in their original order. Timings never enter the archive.
  */
-export async function measurePilotStorage(frames: readonly PilotFrame[]): Promise<{
+export async function measurePilotStorage(
+  frames: readonly PilotFrame[],
+  parent = tmpdir(),
+): Promise<{
   readonly metrics: PilotStorageMetrics;
   readonly restored: readonly unknown[];
 }> {
   const start = process.hrtime.bigint();
-  const directory = mkdtempSync(join(tmpdir(), "ai-fantasy-vil03-"));
-  const result = await collect(directory, frames).finally(() => {
-    rmSync(directory, { recursive: true, force: true });
+  const directory = mkdtempSync(join(parent, "ai-fantasy-vil03-"));
+  const result = await collect(directory, frames).catch((cause: unknown) => {
+    if (existsSync(join(directory, INDEX_NAME))) {
+      const short = basename(directory);
+      process.stderr.write(
+        `Erro: publicação interrompida — Solução: confira o índice preservado em TMPDIR/${short}.\n`,
+      );
+    } else {
+      rmSync(directory, { recursive: true, force: true });
+    }
+    throw cause;
   });
+  rmSync(directory, { recursive: true, force: true });
   const metrics = summarize(result.archive, result.old, result.latest, start);
   return { metrics, restored: result.restored };
 }

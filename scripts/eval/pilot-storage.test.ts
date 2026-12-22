@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { canonicalize, hashState } from "@ai-fantasy/engine";
@@ -100,4 +100,15 @@ it("given a full workspace when the next index would exceed its quota then the w
   expect(() => {
     checkDiskLimit(256 * 1024 * 1024, 1);
   }).toThrow("PILOT_STORAGE_DISK_LIMIT");
+});
+
+it("given a torn extension when storage stops after June then keep the previously published index", async () => {
+  const parent = isolatedDirectory();
+  const corrupt = { ...latest, state: { invalid: 0.5 } };
+  await expect(measurePilotStorage([old, corrupt], parent)).rejects.toThrow(/safe integer/);
+  const [kept] = readdirSync(parent);
+  expect(kept).toMatch(/^ai-fantasy-vil03-/);
+  const index = readFileSync(join(parent, String(kept), "index.json"), "utf8");
+  expect(index).toContain('"revision":1');
+  expect(index).not.toContain('"revision":2');
 });

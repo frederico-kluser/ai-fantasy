@@ -143,3 +143,19 @@ exercita o mesmo [coletor](<../../scripts/eval/pilot-storage.ts>) sem executar o
 ```bash
 npx vitest run --project scripts scripts/eval/pilot-storage.test.ts --maxWorkers=1
 ```
+
+## Interrupção após um corte publicado
+
+A revisão de falhas posterior à captura encontrou duas limitações da
+instrumentação em `5639048`. O coletor podia registrar uma cota como falha
+de contrato e removia a pasta mesmo com índice publicado antes da falha.
+Nenhum dos 60 pares foi interrompido. A versão corrigida conserva o
+diretório temporário com índice quando uma extensão ou leitura falha.
+A mensagem identifica a pasta pelo nome relativo. Conferir os hashes
+desde o último índice íntegro antes de inspecionar a cópia.
+
+Falta de espaço, cota e tamanho de trecho contam como censura por disco.
+A perda do processo leitor ou do navegador conta como falha do ambiente.
+Um digest inválido continua falha de contrato. O executável da captura
+e a versão de tratamento de falhas são distinguíveis pelo histórico.
+Nenhum dado da medição original foi refeito.

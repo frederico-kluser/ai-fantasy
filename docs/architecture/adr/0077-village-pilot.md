@@ -47,3 +47,20 @@ um perfil. Um novo orçamento exige outro plano e outra reserva.
 Suspender o coletor, preservar o último corte confirmado e abrir uma
 correção com o menor caso divergente ou reverter o PR. Os arquivos de
 campanhas existentes e os formatos de sessão permanecem intactos.
+
+## Registro temporal da reserva
+
+A ficha v1 e os relatórios v1 preservam sua comparação por dia civil.
+Para o registro de acesso de VIL-05, `village-performance-v2` exige a precisão
+de milissegundos em UTC em todos os instantes. A data civil da ficha
+corresponde ao dia UTC do respectivo marco. O intervalo entre revisão e
+primeiro acesso deve ser positivo. Uma data sem hora, uma reserva já aberta
+ou duas marcas iguais no acesso invalidam a autorização. Não há conversão
+de entradas v1 para legitimar uma abertura. A ficha, a revisão registrada e
+o plano têm hashes próprios, conferidos no início do ensaio.
+
+O registro de acesso com hora resolve a ambiguidade de eventos distintos no
+mesmo dia. A versão anterior continua exigindo dias distintos. A autorização
+exige o commit integrado da ficha e a verificação da revisão antes de gerar
+qualquer população da reserva. O responsável preserva uma via exclusiva do
+primeiro acesso e interrompe a coleta se houver uma anterior para o mesmo ID.
