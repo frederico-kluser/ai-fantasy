@@ -2,9 +2,99 @@
 
 **Revisão após a pesquisa de 18 de dezembro de 2026** · 125 tarefas · 18 frentes · 235 dependências diretas · 53 níveis. O plano parte do motor de conversas e termina em [ENT-06](#ent-06). As tabelas do [DAG](#dag) registram o andamento das tarefas e as evidências das 424 situações de teste e dos 299 critérios de aceite.
 
-[Começar pelo contrato](#base-01) · [O que mudou](#o-que-a-pesquisa-mudou) · [Ensaios](#protocolos-de-decisão) · [Fontes e decisões](<docs/planning/research-findings.md>) · [Decisões](#decisões) · [Marcos](#marcos) · [DAG](#dag) · [Paralelismo](#paralelismo) · [Prompts completos](#prompts-completos) · [Histórico](#histórico)
+[Retomar o trabalho](#retomada) · [Rota até a entrega](#rota-até-a-entrega) · [Contrato inicial](#base-01) · [O que mudou](#o-que-a-pesquisa-mudou) · [Ensaios](#protocolos-de-decisão) · [Fontes e decisões](<docs/planning/research-findings.md>) · [Decisões](#decisões) · [Marcos](#marcos) · [DAG](#dag) · [Paralelismo](#paralelismo) · [Prompts completos](#prompts-completos) · [Histórico](#histórico)
 
 > **Primeira entrega escolhida — uma vila com 100 a 300 habitantes iniciais durante 50 anos.** Qualquer pessoa pode ser acompanhada desde a infância, ter uma ideia, formar relações, poupar para comprar uma casa, falhar, mudar de opinião e deixar bens ou costumes para a próxima geração. A vila inteira evolui sem jogador, Decision 2 ou LLM. A família serve de ensaio. O primeiro parecer de entrega é [VIL-07](#vil-07).
+
+## Retomada
+
+**Pausa de 22/12/2026.** A `main` em `e7da73d` integrou [ECO-06 no PR #155](https://github.com/frederico-kluser/ai-fantasy/pull/155). Das 125 tarefas, **60 estão integradas, 5 podem prosseguir e 60 aguardam dependências**. Na cadeia da primeira entrega, [VIL-07](#vil-07), faltam **17 de 72**. As outras 48 pendências levam até [ENT-06](#ent-06). O plano anterior das conversas tem contagem própria.
+
+**Comece pelo [PR #158 de CUL-01](https://github.com/frederico-kluser/ai-fantasy/pull/158).** Ficou aberto. A [execução de CI](https://github.com/frederico-kluser/ai-fantasy/actions/runs/51057092190) foi cancelada na pausa. Confirme o estado atual e repita as verificações pendentes na revisão que será integrada. O ✅ na branch do PR ainda depende do merge. Para medir o progresso em outra data, consulte a versão do [DAG](#dag) em `origin/main`.
+
+### Trabalho salvo
+
+Na pausa, `origin` continha apenas `main` e a branch de CUL-01. As demais pontas desta tabela estão **somente no repositório local**. Os diretórios ficam em `../ai-fantasy.worktrees/`. Um clone de `origin` sozinho deixaria trabalho para trás. O roteiro e o patch estão na branch local `docs/roadmap-retomada`.
+
+| Tarefa e diretório | Branch e último commit na pausa | Próxima ação e prova de aceite |
+| --- | --- | --- |
+| [CUL-01](#cul-01) · `cul-01` | `feat/cul-01-transmit-norms-through-observed-conduct` · `a5f6322` | Rever o #158. Conferir as 242 situações e a preservação do passado após troca de grupo. A integração libera CUL-02 e POD-01. |
+| [DIL-03](#dil-03) · `dil-03` | `test/dil-03-compare-life-histories-under-matched-conditions` · `e4ab18c` | Sincronizar e preparar PR. Reproduzir 48 trajetórias em 72 pares. Demonstrar a causa de cada diferença e a igualdade nos controles cegos. |
+| [TEC-01](#tec-01) · `tec-01` | `feat/tec-01-diffuse-production-techniques-through-learning` · `30bd331` | Integrar a [regressão do inventor](#regressão-do-inventor) quando CUL-01 estiver disponível. Repetir o controle de leitura dos registros antigos e conferir custos e adoção. |
+| [OBSERV-03](#observ-03) · `observ-03` | `feat/observ-03-compare-village-distributions-and-timelines` · `a939150` | Revalidar o painel após sincronizar. Conferir as lacunas, a soma pelos lançamentos e a alternativa textual. A projeção pública deve continuar dentro de `apps/web`. |
+| [ECO-07](#eco-07) · `eco-07` | `feat/eco-07-transfer-valued-property-and-usage-rights` · `01a3fc9` | Só a preparação da branch foi registrada. Começar pelo teste vermelho da venda com emprego preservado. Incluir ofertas incompatíveis e doação sentimental. Distinguir quem possui, usa e é dono em cada data. |
+| [RET-00](#ret-00) · `ret-00` | `fix/ret-00-preserve-joined-asset-boundaries` · `9bd7702` | Correção separada de tarefa já contabilizada. Preparar PR antes de reutilizar a junção de intervalos. Conferir os titulares nas duas extremidades e as 256 junções válidas em 4.096 casos. |
+
+### Como voltar ao trabalho
+
+1. Confira o repositório e o PR a partir da raiz. Compare cada ponta com a tabela. Se já houver um squash, confira o PR e a evidência na `main` antes de reaplicar qualquer mudança.
+2. Reutilize a worktree correspondente. Se houver alterações locais, preserve-as antes de sincronizar. Na branch da tarefa, faça `git merge origin/main`. Ao resolver conflitos, mantenha as evidências que já entraram no DAG e confira as exportações do motor, os testes e o backlog das duas revisões.
+3. Leia o [guia](<docs/planning/prompts/README.md>) e o prompt do ID. Consulte o relatório de cada branch em `docs/evaluation/2026-12-22-<id-em-minúsculas>-*.md`. ECO-07 ainda precisa produzir o seu. Refaça primeiro o menor caso alterado e depois os [gates](#contrato-de-execução) na mesma revisão.
+4. Abra um PR por tarefa com evidência e plano de reversão. Registre a prova na linha do ID e libere apenas sucessores com **todas** as dependências atendidas. Após os checks verdes, integre por squash, confira a `main` e só então remova a branch integrada. Atualize este resumo ao fazer uma nova pausa.
+
+```bash
+git fetch origin
+git worktree list
+git branch -avv
+gh pr list --state open
+gh pr view 158 --json state,headRefOid,mergeStateStatus,url
+gh pr checks 158
+git -C ../ai-fantasy.worktrees/cul-01 status --short --branch
+```
+
+**Recuperação em outra máquina.** A cópia local desta pausa fica em `.work/roadmap-20261222/retomada-2026-12-22.bundle`, fora do Git. Copie o arquivo junto com o projeto. Em um clone novo, use os comandos abaixo a partir da raiz, ajustando o caminho do arquivo. Eles recuperam as referências em `retomada/` sem alterar a `main`. Compare as pontas com a tabela antes de criar as worktrees ausentes pelo [guia](<docs/planning/prompts/README.md>), usando como base `retomada/<branch>` para cada trabalho recuperado.
+
+```bash
+arquivo=.work/roadmap-20261222/retomada-2026-12-22.bundle
+git bundle verify "$arquivo"
+git fetch --no-tags "$arquivo" 'refs/heads/*:refs/remotes/retomada/*'
+git branch -r --list 'retomada/*'
+```
+
+**Execução com pouca memória.** Use Node 24 e uma carga por vez. No Acer, acompanhe `MemAvailable` em `/proc/meminfo`. Com 10 GiB disponíveis, suspenda o início de novas cargas. Interrompa a carga em curso ao chegar a 5 GiB ou antes se houver pressão crítica. No Mac mini, a rodada usou um trabalhador, limite de 2.600 MiB por carga e 2.304 MiB para VIL-04 a VIL-07. Interrompa se a pressão sair do nível normal ou se a memória recuperável cair abaixo de 3.584 MiB. Para o teste dirigido, use `npm run test -- --maxWorkers=1 <arquivo>`. Para o navegador, `npm run e2e -- --workers=1`. Sem cota no GitHub, registre as provas locais por commit e deixe o PR aberto até os checks obrigatórios passarem.
+
+### Regressão do inventor
+
+O ensaio conjunto revelou que um inventor no mesmo grupo do aprendiz podia receber `INVALID_EVIDENCE` por falta de uma relação consigo mesmo. O [patch com teste e correção](<docs/planning/retomada-2026-12-22-inventor.patch>) reproduz os dois arquivos validados no ensaio. Ele ainda precisa entrar no código de TEC-01. A ordem sugerida aqui evita adicionar uma dependência artificial ao DAG.
+
+Na worktree de TEC-01, **depois de incorporar CUL-01 pela main**, confira se o caso já foi corrigido. O exemplo supõe as worktrees `tec-01` e `roadmap-retomada` lado a lado. Se o roteiro já estiver integrado, use o arquivo em `docs/planning/` da própria branch. Se a verificação de aplicação falhar, compare os dois trechos com o código atual. Preserve a regressão ao adaptar a correção.
+
+```bash
+patch=../roadmap-retomada/docs/planning/retomada-2026-12-22-inventor.patch
+git apply --check "$patch"
+```
+
+Se a verificação passar, aplique primeiro o teste e confira a falha esperada. Em seguida, aplique a correção e repita os dois testes. Formate as mudanças, atualize a especificação e o relatório de TEC-01 e rode os gates completos antes de submeter.
+
+```bash
+git apply --include='packages/engine/src/village/techniques.test.ts' "$patch"
+npm run test -- --maxWorkers=1 packages/engine/src/village/techniques.test.ts
+git apply --include='packages/engine/src/village/custom-example.ts' "$patch"
+npm run test -- --maxWorkers=1 packages/engine/src/village/techniques.test.ts packages/engine/src/village/customs.test.ts
+```
+
+**Resultado esperado.** A descoberta mantém a autoria e o evento 12, com influência e prestígio externos iguais a zero. No encontro 54, o inventor age por experiência após a prática. Sem prática, espera. Com erro, falta a opção. O pertencimento ao grupo preserva os três resultados.
+
+**Limite da evidência.** O ensaio temporário reuniu ECO-06, DIL-03, CUL-01, TEC-01, OBSERV-03, a correção de RET-00 e o patch sobre a base `343c5ba`. No Mac mini, passaram 5.236 testes em 339 arquivos, com 92,71% de linhas e 81,13% de ramos cobertos. Esses números descrevem aquela combinação. Cada PR precisa de verificação própria após a sincronização.
+
+### Rota até a entrega
+
+Esta é uma ordem possível para trabalhar em série a partir de `e7da73d`. Dentro de cada linha, siga da esquerda para a direita. O [DAG](#dag) permite antecipar uma tarefa quando seus pré-requisitos já estiverem integrados.
+
+| Etapa | Ordem sugerida | O que precisa ficar demonstrado |
+| --- | --- | --- |
+| 1 · Retomar as cinco frentes | [CUL-01](#cul-01) → [DIL-03](#dil-03) → [TEC-01](#tec-01) → [OBSERV-03](#observ-03) → [ECO-07](#eco-07) | História, costumes e prática afetam decisões de forma rastreável. Direitos e indicadores podem ser auditados. |
+| 2 · Fechar família e poder | [ECO-08](#eco-08) → [CUL-02](#cul-02) → [POD-01](#pod-01) → [OBSERV-02](#observ-02) | Heranças, vínculos, autoridade e histórico de bens continuam verificáveis ao mudar o foco. |
+| 3 · Integrar os ciclos da vila | [ECO-09](#eco-09) → [POD-02](#pod-02) → [POD-03](#pod-03) → [TEC-02](#tec-02) → [VIL-04](#vil-04) | Fechar uma década de contas, integrar instituições, medir inovação e reconciliar população e fluxos. |
+| 4 · Decidir a primeira entrega | [VIL-05](#vil-05) → [VIL-06](#vil-06) → [VIL-07](#vil-07) | Medir 50 anos nos dois extremos, comparar vilas gêmeas e publicar um parecer limitado ao que foi medido. |
+| 5 · Narrativa, história e aprendizado | [NAR-01 a 07](#p09) → [HIS-03 a 05](#p10) → [APR-01 a 05](#p11) | Preservar a trajetória com e sem narrador, separar calibração da reserva e medir o ganho frente à referência. |
+| 6 · Região e retorno | [REG-01 a 06](#p12) → [RET-01 a 07](#p13) | Reconciliar fluxos e recuperar uma história admissível com probabilidades verificadas, inclusive no ensaio cego. |
+| 7 · Países e mundo | [PAI-01 a 05](#p14) → [MUN-01 a 05](#p15) | Medir erro, cobertura e custo em cada escala e na troca de foco. |
+| 8 · Usos e encerramento | [USO-01 a 05](#p16) → [ENT-02 a 06](#p17) | Confirmar os três usos, instalação, privacidade, acessibilidade, compatibilidade e reversão. Encerrar em [ENT-06](#ent-06). |
+
+**Antes de abrir a reserva.** [VIL-03](<docs/evaluation/2026-12-22-vil-03-village-pilot.md>) mediu um piloto de um ano. Mantenha a reserva fechada até integrar VIL-04, OBSERV-02 e OBSERV-03. Confira o [protocolo de VIL-05](<docs/engineering/village-performance.md#17-registro-de-vil-05>), a [ficha congelada](<eval/village/performance/budget-sheet.json>) e o [plano v2](<eval/village/performance/reservation-plan-v2.json>). Registre a abertura após a revisão. Preserve as fundações de 100 e 300 habitantes e registre interrupções por memória como tentativas censuradas.
+
+**Avaliação humana e conclusão.** A [avaliação histórica das conversas](<docs/evaluation/2026-12-17.md>) segue separada. Em VIL-07, distinga funcionamento, plausibilidade e percepção humana. Em [NAR-07](#nar-07) e [ENT-03](#ent-03), informe quantos leitores participaram e marque a avaliação como pendente se faltarem dados. Com bloqueio crítico em ENT-06, emita parecer parcial e reabra os IDs responsáveis. Publicar uma versão é uma decisão separada.
 
 ## O que a pesquisa mudou
 
@@ -222,7 +312,7 @@ Para cada ausência, compare **G + p × R + F** ao custo direto **D** na mesma u
 - **Um PR por tarefa.** Branch própria e mensagem convencional. Integração por squash após verificações verdes. Sincronização por merge. Os arquivos em `docs/planning/prompts/` e as cópias abaixo devem ter o mesmo conteúdo. Modificar as duas cópias, o índice e as arestas afetadas na mesma revisão.
 - **Teste primeiro e enxuto.** Antes da implementação liste os casos. Para código, guarde o teste vermelho do comportamento central e das invariantes, depois verde e refatoração. Cenários extras vão para o [backlog](<docs/engineering/test-backlog.md>). Para documentação, valide exemplos e links. Uma alteração em uma hipótese exige identificar a amostra que já foi vista. As [regras](<docs/engineering/development-rules.md>) e a [estratégia de testes](<docs/engineering/testing-strategy.md>) continuam valendo.
 - **Provas técnicas.** Um artefato de execução informa tarefa, revisão, versão dos esquemas e regras, perfil, sementes, cenário, relógio simulado, hashes inicial e final, custo observado, causa de término e intervalo da primeira divergência. Registre em cada caso entrada, esperado, observado e como repetir. Acompanhe a média e o p95 sem impor um orçamento de conversa à vila.
-- **Gates.** Lint, tipos, testes, E2E, cobertura, licenças, documentação, governança e varredura de segredos conforme o repositório. Linhas/ramos mínimos de 80%/70%, no motor 85%/75%, linhas novas 60%. A mutação publica evidência. Enquanto vigorar a suspensão de execução local de testes, simulações, smoke e benchmarks da rodada anterior, use o CI remoto para as execuções autorizadas. Não invente comandos para módulos futuros.
+- **Gates.** Lint, tipos, testes, E2E, cobertura, licenças, documentação, governança e varredura de segredos conforme o repositório. Linhas/ramos mínimos de 80%/70%, no motor 85%/75%, linhas novas 60%. A mutação publica evidência. Na retomada de 22/12, o maintainer autorizou execução local e no Mac mini. Siga os [limites de memória e a sequência de verificação](#como-voltar-ao-trabalho). A indisponibilidade do CI mantém pendentes os checks obrigatórios. Não invente comandos para módulos futuros.
 - **Segurança.** Nenhum teste de PR depende de chave, rede de inferência, modelo real ou relógio real. A demonstração opcional com modelos usa somente o servidor local em 127.0.0.1, chave no ambiente do servidor, limites explícitos e autorização própria. O código usa os papéis `systemOne` e `textModel`. Nunca grave conteúdo privado em relatório público.
 - **Reversão.** Conserve a versão anterior, a semente, o perfil e o último marco verificado. Use PR de reversão para a menor mudança causal confirmada. Versão incompatível não ganha leitura permissiva. Dados de treinamento, perfis candidatos e relatos ficam separados do estado autorizado.
 - **Pesquisa.** O [pedido de pesquisa](<docs/planning/deep-research.md>) contém um índice atualizado para futuras consultas. O relatório mantém o retrato anterior. O DAG desta página rege a execução. Cada prompt informa quais seções R01 a R16 sustentam seus controles. A revisão de fontes de [PES-01](#pes-01) está na [auditoria de 2026-12-18](<docs/planning/research-audit-2026-12-18.md>); a vila pode avançar em paralelo. Uma falha no teste ou no critério complementar também bloqueia a tarefa. Documente a divergência e refaça o controle antes de liberar os dependentes.
