@@ -799,3 +799,11 @@ _(a preencher pela tarefa)_
 ### Verificar à mão
 
 - Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.
+
+## ECO-04 — Formar preços em mercados locais
+
+### Automatizar na integração
+
+- **B** given competing plans for wages and grain when both settle at a day boundary then the coordinator closes the prior commitments once before opening another round — ECO-03 and `runVillageMarket`
+- **B** given a household whose representative moves when a new market opens then eligibility follows the latest authorized household revision — LAR-05 and ECO-05
+- **C** given a full year with days of missing quotes when aggregating prices then the series preserves days with zero trades separately — ECO-09

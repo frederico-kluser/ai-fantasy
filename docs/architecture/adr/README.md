@@ -53,6 +53,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0056](<0056-village-health.md>) | Projetar capacidade funcional e cuidado no relógio da vila | Proposto em [capacidade e cuidado](<../../engineering/village-health.md>) |
 | [0057](<0057-village-emotions.md>) | Recuperar emoções e estresse pelo tempo de atividade | Proposto em [emoções na vila](<../../engineering/village-emotions.md>) |
 | [0058](<0058-village-production.md>) | Vincular a produção à agenda, à fonte e ao estoque livre | Proposto em [produção da vila](<../../engineering/village-production.md>) |
+| [0063](<0063-village-market.md>) | Autorizar e liquidar vendas locais de grão | Proposto em [mercado de grãos](<../../engineering/village-market.md>) |
 
 ## Substituídos (histórico)
 
