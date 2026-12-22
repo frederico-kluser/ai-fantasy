@@ -339,7 +339,7 @@ Entregar uma história auditável de trabalho, lazer, dívida e moradia, ainda s
 | [LAR-03](<docs/planning/prompts/LAR-03.md>) | [Conectar o motor de conversas ao calendário](#lar-03) | [LAR-02](#lar-02), [ARQ-01](#arq-01) | ✅ adaptador de encontro, continuação, projeção e fatos temporais em [docs/engineering/village-encounters.md](<docs/engineering/village-encounters.md>), caso em [eval/village/encounters](<eval/village/encounters/README.md>) no PR #111 |
 | [LAR-04](<docs/planning/prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | ✅ livros, reservas e obrigações em [docs/engineering/village-ledgers.md](<docs/engineering/village-ledgers.md>), caso em [eval/village/ledgers](<eval/village/ledgers/README.md>) no PR #109 |
 | [LAR-05](<docs/planning/prompts/LAR-05.md>) | [Separar propriedade, uso, posse e moradia](#lar-05) | [LAR-02](#lar-02), [LAR-04](#lar-04) | Disponível |
-| [LAR-06](<docs/planning/prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | Disponível |
+| [LAR-06](<docs/planning/prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | Em andamento em `feat/lar-06-allocate-daily-time-and-earnings` |
 | [LAR-07](<docs/planning/prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | Aguarda |
 
 ```mermaid

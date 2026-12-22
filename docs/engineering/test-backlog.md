@@ -649,3 +649,17 @@ _(a preencher pela tarefa)_
 - Conferir que um ato emitido antes da chegada do terceiro não aparece na projeção nem nas cópias privadas do entrante, enquanto o ouvinte da emissão continua vendo o fato.
 - Conferir que o relógio interno da cena legada continua em ticks de cinco segundos e que o evento externo usa o instante absoluto da vila; o resto corporal guardado não desloca a agenda nem o vencimento.
 - Conferir que nenhum estado de encontro é persistido em arquivo, rota ou campanha nesta etapa e que o adaptador não chama modelo, relógio, rede nem sorteio fora do motor.
+
+## LAR-06 — Disputar tempo entre jornada, descanso e lazer
+
+### Automatizar se a integração exigir
+
+- **B** given a resident with two jobs at the same score when their priorities change then the lower fact id breaks the tie until a preference changes — `allocateVillageDay`
+- **B** given alternating urgent arrivals when the queue stays open then the trace distinguishes an emergency from uninterrupted eligible waiting — `runRoutineQueue`
+- **C** given a rest crossing a calendar reform when clipping prior stays then the day still closes in village seconds — `allocateVillageDay`
+
+### Verificar à mão
+
+- Integrar a leitura de fome e fadiga com VID-02 e medir quais escolhas passam a mudar durante o dia.
+- Comparar reservas com e sem compromisso de um bloco quando o turno for cancelado ou perder acesso depois da concessão.
+- Revisar com LAR-07 a distinção entre saldo disponível, renda por turno e obrigações vencidas.
