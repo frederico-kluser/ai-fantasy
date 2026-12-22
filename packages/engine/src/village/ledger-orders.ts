@@ -23,6 +23,7 @@ import type {
   LedgerOrder,
   LedgerOutcome,
   LedgerReceipt,
+  PaymentOrder,
   VillageLedger,
 } from "./ledger-types.ts";
 import { TRANSACTION_INT_MAX } from "./transaction-types.ts";
@@ -232,6 +233,32 @@ export function runLedgerOrders(
   ledger: VillageLedger,
   input: LedgerInput,
 ): Result<LedgerOutcome, LedgerError> {
+  return resolveLedger(ledger, input, false);
+}
+
+/** Internal entry point. Only the contract service can issue an allocated repayment. */
+export function postContractPayment(
+  ledger: VillageLedger,
+  instant: Instant,
+  payment: PaymentOrder,
+) {
+  return resolveLedger(ledger, { instant, orders: [payment] }, true);
+}
+
+function protectedOrder(ledger: VillageLedger, order: NormalizedLedgerOrder, managed: boolean) {
+  if (order.kind === "PAYMENT")
+    return Boolean(ledger.obligations[order.obligation]?.credit) !== managed;
+  if (order.kind !== "RELEASE") return false;
+  return ledger.obligations.some(
+    (row) => row.outstanding > 0 && row.credit?.guarantee?.id === order.reservation,
+  );
+}
+
+function resolveLedger(
+  ledger: VillageLedger,
+  input: LedgerInput,
+  managed: boolean,
+): Result<LedgerOutcome, LedgerError> {
   if (!isLedgerInt(input.instant)) {
     return err(ledgerFailure("INVALID_INSTANT", { instant: input.instant }));
   }
@@ -245,6 +272,8 @@ export function runLedgerOrders(
   const normalized = normalizeLedgerOrders(rawOrders as readonly LedgerOrder[]);
   if (!normalized.ok) return err(normalized.error);
   const classified = classifyOrders(ledger, normalized.value, input.instant);
+  if (classified.fresh.some((row) => protectedOrder(ledger, row, managed)))
+    return err(ledgerFailure("INVALID_INPUT", { field: "credit" }));
   const bound = boundFailure(ledger, classified.fresh, input.instant);
   if (bound !== null) return err(bound);
   const draft = draftFromLedger(ledger);
@@ -258,11 +287,10 @@ export function runLedgerOrders(
     draft,
   };
   applyFreshOrders(context, classified.fresh, input.instant, issued);
-  const entries = draft.entries.slice(ledger.entries.length);
   return ok({
     ledger: ledgerFromDraft(ledger, draft),
     issued: sortReceipts(issued),
     replayed: classified.replayed,
-    entries: [...entries],
+    entries: draft.entries.slice(ledger.entries.length),
   });
 }

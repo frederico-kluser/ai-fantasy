@@ -91,3 +91,11 @@ A medição externa acima se aplica com `observeVillagePayroll` de
 `scripts/eval/village-payroll.ts`. Consulte o
 [contrato](<../../../docs/engineering/village-payroll.md>) e a
 [medição](<../../../docs/evaluation/2026-12-22-eco-03-village-payroll.md>).
+
+## Crédito e mora de ECO-06
+
+A [ficha de reprodução](<credit.md>) usa o caixa de
+[dois domicílios](<credit.json>), uma oferta percebida e o painel local
+de risco. Compara a cobrança vencida, o perdão, a prorrogação de apenas
+uma prestação e o pagamento integral. O histórico de notícia afeta o
+próximo limite. Somente lançamentos autorizados alteram o saldo.

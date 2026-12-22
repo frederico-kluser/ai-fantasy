@@ -147,7 +147,8 @@ exige liquidação pelo coordenador antes de abrir o orçamento.
 | `opening` | Moeda já presente após os recebimentos e pagamentos anteriores |
 | `reserved` | Parte indisponível segundo [LAR-04](<village-ledgers.md>) |
 | `credit` | Total recebido em `LOAN` na moeda e no período |
-| `priorPrincipal` | Total amortizado no período antes desta decisão |
+| `priorPrincipal` | Principal amortizado no período antes desta decisão, descontada a parcela dos encargos |
+| `priorCharges` | Encargos quitados no período em [ECO-06](<village-credit.md>), presente apenas se positivo e já refletido no caixa de abertura |
 | `principal` | `priorPrincipal` mais cobranças efetivamente pagas nesta decisão |
 | `stockPurchases`, `stockSales` | Fluxos comerciais da rodada comprovados em moeda |
 | `available` | `opening` menos reserva, serviço pago e novos pagamentos de principal |

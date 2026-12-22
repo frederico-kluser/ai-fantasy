@@ -29,6 +29,8 @@ export const LEDGER_ENTRY_KINDS = [
   "TRANSFER",
   "LOAN",
   "PAYMENT",
+  "CHARGE",
+  "FORGIVENESS",
 ] as const;
 
 /** Kind of one double-entry journal line. */
@@ -59,6 +61,9 @@ export const LEDGER_ORDER_KINDS = [
 
 /** Kind of one ledger order and of its receipt. */
 export type LedgerOrderKind = (typeof LEDGER_ORDER_KINDS)[number];
+
+/** ECO-06 records nominal changes internally. Neither is a raw cash order. */
+export const LEDGER_RECEIPT_KINDS = [...LEDGER_ORDER_KINDS, "CHARGE", "FORGIVENESS"] as const;
 
 /** Status of an operation receipt. */
 export const LEDGER_RECEIPT_STATUSES = ["APPLIED", "REFUSED", "CONFLICT"] as const;
@@ -161,6 +166,18 @@ export interface LedgerObligation {
   readonly openedAt: Instant;
   /** Deadline resolved by TEM-01 at the contracting instant. */
   readonly deadline: Deadline;
+  /** A managed loan binds its original schedule and any indivisible pledge. */
+  readonly credit?:
+    | {
+        readonly seal: string;
+        readonly guarantee: LedgerReservation | null;
+        readonly installments: readonly {
+          readonly id: number;
+          readonly amount: number;
+          readonly charge: number;
+        }[];
+      }
+    | undefined;
 }
 
 /** Counterparty of a journal entry: an account or an external source/sink. */
@@ -169,13 +186,16 @@ export type LedgerParty =
   | { readonly kind: "SOURCE"; readonly source: LedgerSource }
   | { readonly kind: "SINK"; readonly sink: LedgerSink };
 
-/** One double-entry movement with its origin, destination and obligation link. */
+/** One movement of cash, goods or a nominal claim between the two parties. */
 export interface LedgerEntry {
   readonly id: LedgerEntryId;
   readonly instant: Instant;
   readonly operationId: OperationId | null;
+  /** Zero-based position in the operation. V1 posts a single line, openings have no position. */
   readonly line: number | null;
   readonly kind: LedgerEntryKind;
+  /** Existing charge added or discharged by this entry, included in amount. */
+  readonly allocation?: { readonly installment: number; readonly charges: number } | undefined;
   readonly resource: ResourceId;
   readonly amount: number;
   readonly from: LedgerParty;
@@ -238,7 +258,7 @@ export type LedgerConflict =
 export interface LedgerReceipt {
   readonly operationId: OperationId;
   readonly contentHash: string;
-  readonly kind: LedgerOrderKind;
+  readonly kind: (typeof LEDGER_RECEIPT_KINDS)[number];
   readonly status: LedgerReceiptStatus;
   readonly instant: Instant;
   readonly entries: readonly LedgerEntryId[];
