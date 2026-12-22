@@ -991,7 +991,7 @@ _(a preencher pela tarefa)_
 
 - **B** given a moral objection and an unavailable act when an emergency increases the stakes then only the eligible comparison can change — coberto em [MEN-05](<../../packages/engine/src/village/principles.test.ts>)
 - **B** given a disappointed proposal with a personal receipt when the same plan is retried then experience increases once and the next occasion has a fresh draw address — coberto em [MEN-06](<../../packages/engine/src/village/plans.test.ts>)
-- **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — MEN-07
+- **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — [técnicas separadas em MEN-07](<../../packages/engine/src/village/skills.test.ts>) e ligação com as previsões de produção em TEC-01
 - **C** given held-out mission outcomes when comparing private forecasts and confidence then report calibration by exposure and context — VIL-07
 
 ### Verificar à mão
@@ -1003,7 +1003,7 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given partially observed tuition when the apprentice recognizes only one prerequisite then no other step is learned privately — MEN-07
+- **B** given partially observed tuition when the apprentice recognizes only one prerequisite then no other step is learned privately — coberto em [MEN-07](<../../packages/engine/src/village/skills.test.ts>)
 - **C** given competing learned routes when a tool changes lawful owner then the current rights decide admission without revealing the alternative route — ECO-07
 - **C** given held-out testimony and personal trials when comparing planning depth then report opportunity loss, interruptions and elapsed cost by exposure — VIL-07
 
@@ -1024,3 +1024,16 @@ _(a preencher pela tarefa)_
 
 - Comparar um pedido de reparação recusado e uma resposta ainda
   desconhecida sem consultar o histórico privado do interlocutor.
+
+## MEN-07 — Transmitir estratégias e conhecimentos entre gerações
+
+### Automatizar na integração
+
+- **B** given a visible customary gesture when the learner complies under pressure then no private endorsement follows from technical mastery — CUL-01
+- **B** given a successful sample when a household sells its next production then book the new output and charge the recipe once — TEC-01
+- **C** given a remnant workshop record after migration when one resident regains access then measure recovery by exposure and practice — VIL-04
+
+### Verificar à mão
+
+- Conferir se um leitor consegue distinguir o que a pessoa viu,
+  o que entendeu e o que repetiu, sem ler a avaliação privada do mestre.

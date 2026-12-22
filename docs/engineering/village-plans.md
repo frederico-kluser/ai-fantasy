@@ -224,3 +224,12 @@ experiência deve mudar a estimativa para 3.333 e favorecer o emprego.
 Manter a causa do abandono. Comparar em separado os recibos de proposta
 de MEN-04 para a mesma receita nas duas datas. Exigir outro endereço
 de sorteio apenas quando a nova proposta for solicitada.
+
+## Ações aprendidas por contato
+
+Para ofertas que exigem uma técnica, o coordenador usa
+`composeLearnedVillagePlan` de [MEN-07](<village-skills.md>).
+O repertório do mesmo titular e instante fornece as provas de prática.
+Uma ficha de oferta não pode inventar sua causa, dono ou data de
+aprendizagem. As demais etapas de autorização conservam as regras
+deste documento.
