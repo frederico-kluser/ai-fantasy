@@ -61,6 +61,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0064](<0064-village-reflections.md>) | Reservar tempo para a reflexão privada | Proposto em [reflexão privada](<../../engineering/village-reflections.md>) |
 | [0065](<0065-village-values.md>) | Preservar motivos pessoais e pontuar benefícios uma vez | Proposto em [valor pessoal](<../../engineering/village-values.md>) |
 | [0067](<0067-village-demography.md>) | Separar eventos dirigidos, exposição e balanço de identidades | Proposto em [demografia da vila](<../../engineering/village-demography.md>) |
+| [0068](<0068-village-material-goals.md>) | Separar carência atual de preferência material duradoura | Proposto em [metas de moradia e posses](<../../engineering/village-material-goals.md>) |
 | [0069](<0069-village-leisure.md>) | Confirmar lazer e prática depois da escolha pessoal | Proposto em [lazer e companhia](<../../engineering/village-leisure.md>) |
 
 ## Substituídos (histórico)

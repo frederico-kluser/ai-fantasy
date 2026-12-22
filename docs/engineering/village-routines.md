@@ -147,6 +147,11 @@ a enumeração e as quatro políticas para o par fechado. Conhecimento e
 consentimento vêm das entradas registradas. O árbitro de um recurso não
 recebe os estados privados dos moradores.
 
+A leitura de [metas materiais](<village-material-goals.md>) usa o saldo
+de fechamento após descontar o dinheiro reservado. Ela reaproveita a
+validação de conta, moeda, agenda e livro desta rotina. As propostas
+não modificam o fechamento nem consomem o mesmo saldo em paralelo.
+
 ## Evidência
 
 O [relatório da execução](<../evaluation/2026-12-22-lar-06-village-routines.md>)
