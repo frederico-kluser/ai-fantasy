@@ -189,8 +189,8 @@ export function missionContext(replay = false, later = false, urgent = false) {
 }
 
 /** A fresh MEN-03 projection for each set of integer utilities, with WAIT fixed at zero. */
-export function grid(number: number) {
-  const context = setup(number, false);
+export function grid(number: number, replay = false, urgent = false) {
+  const context = setup(number, replay, urgent);
   const archive = emptyVillageArchive();
   const values = must(
     villageValuesAt({ ...context, archive }, { ...personal, experiences: [] }, instantOf(START)),
@@ -201,7 +201,8 @@ export function grid(number: number) {
       id: 10 * (index + 1),
       steps: [{ id: 1, seconds: 120, gain: index === 0 ? score - 3 : score, gate: null }],
     }));
-    const outlook = must(projectVillageOutcomes(context, { ...profile, plans }));
+    const request = { ...profile, plans };
+    const outlook = must(projectVillageOutcomes(context, replay ? roundTrip(request) : request));
     return { outlook, values, archive };
   };
 }

@@ -237,10 +237,29 @@ function readAt(
   return ok({ projectionVersion: 1, observer, cut: at, entries });
 }
 
+/** Recover a PSI-01 alias at receipt, before later loss of details can change it. */
+function receivedMemory(episodes: PrivateEpisodes, entry: Episode): VillageMemoryEpisode | null {
+  const { resident, receivedAt } = entry.news.receipt;
+  let position = 0;
+  for (const row of episodes.get(resident) ?? []) {
+    const fidelity = fidelityAt(row, receivedAt);
+    if (!fidelity) continue;
+    position += 1;
+    if (row === entry) return { alias: archiveAlias(position), ...memoryOf(entry, fidelity) };
+  }
+  return null;
+}
+
 /** A validated coordinator snapshot. Technical ids stay internal to this module and PSI-02. */
 export interface EpisodeRevision {
   readonly archive: VillageArchive;
   readonly index: VillageEpisodeIndex;
+  /** Resolve one ARQ-01 alias of the same resident and cut without exposing technical ids. */
+  readonly original: (
+    resident: ResidentId,
+    at: Instant,
+    alias: ArchiveAlias,
+  ) => VillageMemoryEpisode | null;
   readonly recall: (
     receipt: ArchiveNewsId,
     at: Instant,
@@ -267,6 +286,17 @@ export function prepareEpisodeRevision(
   return ok({
     archive: parsed.value,
     index,
+    original(resident: ResidentId, at: Instant, alias: ArchiveAlias) {
+      // ARQ-01 orders a resident's visible copies by insertion, PSI-01 by time of receipt.
+      let position = 0;
+      for (const entry of byReceipt) {
+        const receipt = entry.news.receipt;
+        if (receipt.resident !== resident || receipt.receivedAt > at) continue;
+        position += 1;
+        if (position === alias) return receivedMemory(byResident, entry);
+      }
+      return null;
+    },
     recall(receipt: ArchiveNewsId, at: Instant) {
       const episode = byReceipt[receipt];
       if (episode === undefined || episode.news.receipt.receivedAt > at) return null;

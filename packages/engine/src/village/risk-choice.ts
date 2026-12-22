@@ -73,10 +73,10 @@ function bucketsOf(rows: Row[], options: Assessment[]) {
   return [...buckets.values()].sort((a, b) => (a.key < b.key ? -1 : 1));
 }
 
-function group(bucket: Bucket, index: number, baseWeight: number): Group {
+function group(bucket: Bucket, index: number): Group {
   const members = bucket.rows.map(({ source, id }) => ({ source, id }));
   for (const row of bucket.rows) row.group = index;
-  return { members, utility: bucket.utility, baseWeight, weight: baseWeight };
+  return { members, utility: bucket.utility, baseWeight: 0, weight: 0 };
 }
 
 function transfer(groups: Group[], paralysis: number) {
@@ -96,23 +96,33 @@ export function fallbackUnit(count: number) {
   return Math.min(BP_SCALE, div(MAX_DRAW_BOUND, count));
 }
 
-/** Give each effect one ticket. Keep its aliases visible but out of the draw. */
-export function distribute(rows: Row[], options: Assessment[], { impulsivity, paralysis }: Policy) {
-  const buckets = bucketsOf(rows, options);
+/** Price a complete list of effects. Callers own these mutable copies of the groups. */
+export function weighEffects(
+  groups: Group[],
+  { impulsivity, paralysis }: Pick<Policy, "impulsivity" | "paralysis">,
+) {
   const temperature = itemAt(TEMPERATURES, Math.min(4, div(impulsivity * 5, BP_SCALE)));
-  const overflow = Math.max(0, buckets.length - LIMIT);
-  if (buckets.length > MAX_DRAW_BOUND) return null;
-  const scale = overflow ? fallbackUnit(buckets.length) : 0;
-  const peak = buckets.reduce((top, row) => Math.max(top, row.utility), Number.MIN_SAFE_INTEGER);
-  const groups = buckets.map((bucket, index) => {
-    const gap = peak - bucket.utility;
-    const mass = overflow ? Number(gap === 0) * scale : weight(gap, temperature);
-    return group(bucket, index, mass);
-  });
+  const overflow = Math.max(0, groups.length - LIMIT);
+  if (groups.length > MAX_DRAW_BOUND) return null;
+  const scale = overflow ? fallbackUnit(groups.length) : 0;
+  const peak = groups.reduce((top, row) => Math.max(top, row.utility), Number.MIN_SAFE_INTEGER);
+  for (const group of groups) {
+    const gap = peak - group.utility;
+    group.baseWeight = overflow ? Number(gap === 0) * scale : weight(gap, temperature);
+    group.weight = group.baseWeight;
+  }
   if (!transfer(groups, paralysis)) return null;
-  for (const [index, bucket] of buckets.entries())
-    itemAt(bucket.rows, 0).weight = itemAt(groups, index).weight;
   const best = groups.find((row) => row.utility === peak)?.members[0];
   if (!best) return null;
   return { temperature, overflow, groups, best };
+}
+
+/** Give each effect one ticket. Keep its aliases visible but out of the draw. */
+export function distribute(rows: Row[], options: Assessment[], policy: Policy) {
+  const buckets = bucketsOf(rows, options);
+  const result = weighEffects(buckets.map(group), policy);
+  if (!result) return null;
+  for (const [index, bucket] of buckets.entries())
+    itemAt(bucket.rows, 0).weight = itemAt(result.groups, index).weight;
+  return result;
 }
