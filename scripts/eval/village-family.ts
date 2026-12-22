@@ -49,7 +49,8 @@ function lifeSeed(identity: ResidentIdentity): LifeSeedResident {
   return { resident, birth: { certainty: "APPROXIMATE", interval } };
 }
 
-function scenario() {
+/** Open the common two-sibling cohort for VID-04 and PSI-04. */
+export function openFamilyScenario() {
   const foundation = loadFoundation();
   const fact = value(allocateVillageFact(foundation.identities));
   const sibling = value(
@@ -88,7 +89,8 @@ function facts(identities: VillageIdentityRegistry) {
   };
 }
 
-function roleChanges(input: ReturnType<typeof scenario>) {
+/** Independent role facts, with the first move scheduled on the initial anniversary. */
+export function familyRoleChanges(input: ReturnType<typeof openFamilyScenario>) {
   const { resident } = input;
   const fact = facts(input.registry);
   const open = (kind: FamilyLinkKind, from: number, to: number, at: Instant): FamilyLink => ({
@@ -131,9 +133,9 @@ function summarizeVariation(family: VillageFamily, sibling: ResidentId) {
 
 /** Compare a single batch with a reopened prefix and the same move one year later. */
 export function observeFamily() {
-  const input = scenario();
+  const input = openFamilyScenario();
   const { life, family, resident, sibling } = input;
-  const { initial, moved, cycle } = roleChanges(input);
+  const { initial, moved, cycle } = familyRoleChanges(input);
   const next = value(advanceLife(life, MOVE));
   const continuous = value(recordFamilyEvents(next, family, [...initial, ...moved]));
   const prefix = value(recordFamilyEvents(life, family, initial));
