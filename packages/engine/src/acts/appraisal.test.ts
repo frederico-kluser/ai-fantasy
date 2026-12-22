@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import {
   aboutFact,
   aHistoryFact,
@@ -732,7 +733,7 @@ describe("appraiseAct: importance and ranges (simulation-model §12 and §18)", 
       arbitraryCharacter(2, 1, [1, 3]),
       arbitraryCharacter(3, 2, [1, 2]),
     );
-    fc.assert(
+    return assertProperty(
       fc.property(
         characters,
         fc.constantFrom(...ACT_IDS),

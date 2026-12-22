@@ -11,7 +11,7 @@
     "./bench": "./bench/run.ts"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --maxWorkers=2",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.pure.json && tsc -p bench/tsconfig.json",
     "mutation": "stryker run"
   },
@@ -19,6 +19,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "fast-check": "^4.11.0"
+    "fast-check": "^5.0.1"
   }
 }

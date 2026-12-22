@@ -31,6 +31,9 @@
   O arquivo canônico de fatos, as cópias privadas e as projeções versionadas
   estão em [arquivo da vila](<../../engineering/village-archive.md>) e no
   [ADR 0039](<0039-village-archive-and-projections.md>) (ARQ-01, 2026-12-19).
+  O índice de recibos e as projeções de memória individual estão em
+  [memória da vila](<../../engineering/village-episodes.md>) e no
+  [ADR 0051](<0051-village-private-episodes.md>) (PSI-01, 2026-12-22).
   Os instantâneos versionados, o log por páginas, o manifesto confirmado e a
   retomada que reaplica só o sufixo estão em
   [checkpoints da vila](<../../engineering/village-checkpoints.md>) e no
@@ -51,6 +54,10 @@
   As visitas, a presença, a mudança de local com indisponibilidade e os encontros com
   atenção própria estão em [visitas da vila](<../../engineering/village-visits.md>) e no
   [ADR 0042](<0042-village-visits-and-local-encounters.md>) (LAR-02, 2026-12-19).
+  Os direitos de moradia, uso, posse e título, as transições de ocupação e as
+  notícias separadas da data de efeito estão em
+  [direitos de moradia](<../../engineering/village-rights.md>) e no
+  [ADR 0048](<0048-village-housing-rights.md>) (LAR-05, 2026-12-19).
   A gravação local em blocos canônicos, o índice atômico, a revisão esperada e a
   separação entre histórico, projeção privada e cache de apresentação estão em
   [armazenamento da vila](<../../engineering/village-storage.md>) e no
@@ -59,9 +66,15 @@
   intercalamento de eventos externos estão em
   [encontros locais](<../../engineering/village-encounters.md>) e no
   [ADR 0046](<0046-village-local-encounters.md>) (LAR-03, 2026-12-19).
+  A escolha entre trabalho, descanso, alimentação e lazer está em
+  [rotinas da vila](<../../engineering/village-routines.md>) e no
+  [ADR 0049](<0049-village-routines.md>) (LAR-06, 2026-12-22).
+  A ligação entre necessidades, estoque e interrupções está em
+  [necessidades da vila](<../../engineering/village-needs.md>) e no
+  [ADR 0053](<0053-village-needs.md>) (VID-02, 2026-12-22).
 - **Data** — 2026-12-18
 - **Decisor da direção** — maintainer do AI Fantasy
-- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045 e 0046
+- **Relacionado** — D-36 a D-43, BASE-01, BASE-02, BASE-03, BASE-04, BASE-05, HIS-01, RET-00, ADRs 0013 a 0017, 0019, 0022, 0028, 0040, 0041, 0042, 0043, 0044, 0045, 0046, 0048, 0049, 0051 e 0053
 
 ## Contexto
 
@@ -107,6 +120,8 @@ O calendário, a API pública, os esquemas e os perfis recebem especificações 
 - O [manifesto legado](<../../../eval/legacy/README.md>) congela versões, sementes, comandos tipados,
   cópias privadas, oito fluxos e recibos da conversa; a versão suportada repete exatamente e a
   desconhecida é recusada antes de alterar o arquivo (BASE-02).
+- Dois [ramos independentes](<../../engineering/village-branches.md>) conservam o prefixo
+  até a revisão escolhida e podem reabrir os sufixos em ordens opostas (ARQ-04).
 - Ligar ou desligar narração, diagnóstico e exportação preserva a mesma trajetória.
 - O controle de BASE-05 isola as portas de inferência disponíveis antes do calendário: zero
   chamadas de modelo na criação programada, evolução, reprodução e escrita, com adaptador que

@@ -252,3 +252,43 @@ Ferramentas e versões no [ADR 0020](<../architecture/adr/0020-base-tools-and-li
   `fc.assert(propriedade, { seed })`.
 - Os relatórios ficam fora do git: `coverage/`, `reports/` de cada pacote (mutação), `.vitest/`,
   `playwright-report/` e `test-results/`.
+
+## 18. Memória durante as verificações
+
+Lista de verificação das ferramentas antes de executar a suíte inteira.
+
+- Conferir no Vitest da raiz o limite de dois workers para testes e cobertura.
+- Conferir nos quatro comandos de teste por workspace o limite de dois workers, inclusive fora da raiz.
+- Conferir no Playwright um worker para os casos que abrem o navegador.
+- Conferir um processo de mutação por pacote na máquina de desenvolvimento.
+- Executar o ESLint por partes, com o mesmo conjunto de arquivos e zero avisos.
+- Medir o consumo e interromper o grupo de processos se a máquina entrar em
+  pressão de memória. A execução interrompida fica pendente até a verificação
+  completa.
+
+O limite local do Stryker é um executor. No GitHub Actions são dois. O lint
+faz uma chamada por pacote e uma para o restante da árvore. Cada processo
+libera o programa de tipos antes de passar ao próximo. Em máquinas compartilhadas,
+`npm run coverage -- --maxWorkers=1` reduz o paralelismo de testes mais uma vez.
+Esses limites valem por comando. Execute os comandos em fila e monitore também
+a memória do sistema.
+
+No teste de ordenação da listagem de campanhas, seis sincronizações de arquivo
+consecutivas excederam o limite de cinco segundos no volume externo. Os arquivos
+do cenário são preparados diretamente no diretório temporário. Os casos das
+rotas de gravação e da escrita atômica continuam exercitando a persistência.
+
+## 19. Compatibilidade dos testes de propriedades
+
+Para atualizar o fast-check, rode o teste do ponto de entrada do motor, os
+casos que geram impulsos e os testes de propriedades com a seed comum. Verifique
+também a tipagem e o lint do gerador de personagens. A preparação global
+precisa funcionar tanto com a versão do lockfile da base quanto com a candidata.
+
+O motor usa o namespace `import * as fc from "fast-check"` para acessar as
+exportações nomeadas. Os tipos dos valores gerados vêm dos próprios arbitrários.
+O alias tipado `assertProperty` de `test/support/property.ts` preserva o
+retorno de `fc.assert` nas duas versões. Cada teste o devolve ao Vitest. Assim o executor
+observa tanto uma falha síncrona como a rejeição de uma promessa na versão
+que executa as propriedades de forma assíncrona. A atualização da ferramenta
+não muda os sorteios nem os presets do motor.

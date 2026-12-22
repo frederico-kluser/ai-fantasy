@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { aDrawer, aLabel, anActFact, forcing, ids } from "../../test/support/acts.ts";
 import {
   aBody,
@@ -161,7 +162,7 @@ describe("decideDepartures (simulation-model §11 item 1)", () => {
       player: fc.integer({ min: 0, max: 1 }),
       outcome: fc.integer({ min: 0, max: 1 }),
     });
-    fc.assert(
+    return assertProperty(
       fc.property(scenario, ({ characters, player, outcome }) => {
         const drawer = aDrawer([
           { selector: { kind: "PURPOSE", purpose: "LEAVE_DECISION" }, outcome },
