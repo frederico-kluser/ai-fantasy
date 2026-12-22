@@ -4,7 +4,7 @@ import type { DrawReceipt } from "./draws.ts";
 import type { EconomyLot, EconomyTool, LotPortion } from "./economy-types.ts";
 import type { ResidentId, VillageFactId, VillagePlaceId } from "./ids.ts";
 import type { LedgerReservationId, VillageLedger } from "./ledger-types.ts";
-import type { Plan, WorkOrder } from "./production-schema.ts";
+import type { Plan, WorkOrder, WorkshopPlan } from "./production-schema.ts";
 import type { RoutinePending } from "./routine-schema.ts";
 import type { RoutineDecision } from "./routine-types.ts";
 import type { AccountId, OperationId, ResourceId } from "./transaction-types.ts";
@@ -108,7 +108,7 @@ export interface Job extends Allocation {
 }
 
 export interface Workshop {
-  readonly plan: Plan;
+  readonly plan: WorkshopPlan;
   ledger: VillageLedger;
   nextOperation: number;
   sourceRemaining: number;
