@@ -30,11 +30,13 @@ Consultar a API do driver em Rust. Identificar dispositivo por seletor estável 
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] Recibo físico confirma capacidade 8.9 e capacidade de memória medida antes da criação.
-- [ ] Nenhuma GPU substituta ou caminho de CPU executa uma simulação recusada.
-- [ ] O relatório identifica a placa de referência sem expor número de série, identificador privado ou caminho pessoal.
+- [x] Recibo físico confirma capacidade 8.9 e capacidade de memória medida antes da criação.
+- [x] Nenhuma GPU substituta ou caminho de CPU executa uma simulação recusada.
+- [x] O relatório identifica a placa de referência sem expor número de série, identificador privado ou caminho pessoal.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-22-rig-05-gpu.md>) · [PR 165](https://github.com/frederico-kluser/ai-fantasy/pull/165)
 
 Guardar matriz de capacidades e erros tipados. Em seleção ambígua, exigir identificação local explícita antes do contexto.
 
