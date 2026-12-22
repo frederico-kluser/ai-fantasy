@@ -1,6 +1,6 @@
 /** Separate a personal expectation from willingness to bear the downside (MEN-04). */
 import { err, ok, type Result } from "../domain/result.ts";
-import { drawAddress, drawVillage } from "./draws.ts";
+import { drawConduct } from "./risk-lottery.ts";
 import { distribute, order } from "./risk-choice.ts";
 import { trialHistory } from "./risk-evidence.ts";
 import {
@@ -104,21 +104,5 @@ export function proposeVillageAction(
   if (!lottery.success) return err({ code: "INVALID_DRAW" });
   const comparison = assessVillageRisk(context, raw);
   if (!comparison.ok) return comparison;
-  const panel = comparison.value;
-  const { key, cause } = lottery.data;
-  const address = drawAddress({
-    domain: "DIRECT_CHOICE",
-    purpose: 84,
-    entity: panel.resident,
-    instant: panel.at,
-    cause,
-    position: 0,
-  });
-  const weights = panel.groups.map((group) => group.weight);
-  const result = drawVillage(key, address, { kind: "WEIGHTED", weights });
-  if (!result.ok) return err({ code: "INVALID_DRAW" });
-  const { outcome, receipt } = result.value;
-  const selected = panel.groups[outcome]?.members[0];
-  if (!selected) return err({ code: "INVALID_DRAW" });
-  return ok({ panel, selected, receipt });
+  return drawConduct(comparison.value, lottery.data);
 }

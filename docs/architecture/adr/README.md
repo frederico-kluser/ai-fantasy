@@ -72,6 +72,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0075](<0075-village-outcomes.md>) | Comparar futuros curtos com pistas pessoais | Proposto em [futuros percebidos](<../../engineering/village-outcomes.md>) |
 | [0076](<0076-village-exchanges.md>) | Registrar o sentido do ato e limitar a leitura à percepção | Proposto em [atos estruturados](<../../engineering/village-exchanges.md>) |
 | [0079](<0079-village-risk.md>) | Separar chance percebida e disposição de arriscar | Proposto em [risco pessoal](<../../engineering/village-risk.md>) |
+| [0080](<0080-village-principles.md>) | Tratar convicção como custo e remorso como consequência percebida | Proposto em [convicção e reparação](<../../engineering/village-principles.md>) |
 
 ## Substituídos (histórico)
 
