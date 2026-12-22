@@ -10,5 +10,11 @@ publish.workspace = true
 [dependencies]
 hermeneutic-schema.workspace = true
 
-[lints]
-workspace = true
+# One audited module needs the Linux loader and CUDA Driver API (ADR 0090).
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"

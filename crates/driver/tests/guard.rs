@@ -22,3 +22,49 @@ fn given_a_closed_supervisor_pipe_when_running_the_idle_child_then_it_exits() {
     assert!(output.status.success());
     assert!(output.stdout.is_empty());
 }
+
+fn stdin(args: &[&str], bytes: &[u8]) -> std::process::Output {
+    use std::io::Write;
+    use std::process::Stdio;
+
+    let mut child = Command::new(env!("CARGO_BIN_EXE_hc-guard"))
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(bytes).unwrap();
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn given_a_private_incomplete_selector_when_inspecting_then_diagnostics_do_not_echo_it() {
+    let output = stdin(&["inspect", "--stdin"], b"GPU-12345678");
+    assert_eq!(output.status.code(), Some(1));
+    assert!(output.stdout.is_empty());
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert!(error.contains("InvalidSelector"));
+    assert!(!error.contains("12345678"));
+}
+
+#[test]
+fn given_an_incomplete_attempt_when_bypassing_the_parent_then_no_query_is_possible() {
+    let output = stdin(&["--idle-child"], &[1, 2, 3]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(output.stdout.is_empty());
+}
+
+#[test]
+fn given_a_private_selector_as_argument_when_inspecting_then_argument_mode_is_rejected() {
+    let output = Command::new(env!("CARGO_BIN_EXE_hc-guard"))
+        .args(["inspect", "GPU-12345678"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert!(
+        !String::from_utf8(output.stderr)
+            .unwrap()
+            .contains("12345678")
+    );
+}

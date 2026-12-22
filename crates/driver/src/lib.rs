@@ -11,3 +11,5 @@ pub const TARGET: ComputeCapability = SM_89;
 pub mod capacity;
 
 pub mod telemetry;
+
+pub mod device;

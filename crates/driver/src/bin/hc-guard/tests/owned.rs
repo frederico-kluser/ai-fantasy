@@ -69,3 +69,31 @@ fn given_an_owned_pid_when_building_the_reference_then_only_that_child_is_measur
         format!("hc-probe-{}-2.scope", std::process::id())
     );
 }
+
+#[test]
+fn given_no_worker_when_requesting_a_profile_then_no_private_handoff_occurs() {
+    let id = LocalId::parse("GPU-11111111-1111-1111-1111-111111111111").unwrap();
+    let mut host = Linux::for_device(id).unwrap();
+
+    assert_eq!(host.request(id), Err(Error::Protocol));
+    assert_eq!(host.reply(), Some(Err(Error::Protocol)));
+}
+
+#[test]
+fn given_an_empty_worker_channel_when_polling_then_wait_only_while_connected() {
+    let mut host = Linux::new().unwrap();
+    let (sender, inbox) = mpsc::sync_channel(1);
+    host.inbox = Some(inbox);
+    assert_eq!(host.reply(), None);
+    drop(sender);
+    assert_eq!(host.reply(), Some(Err(Error::Protocol)));
+}
+
+#[test]
+fn given_the_worker_cannot_reply_when_receiving_then_device_faults_keep_their_type() {
+    let mut host = Linux::new().unwrap();
+    let (sender, inbox) = mpsc::sync_channel(1);
+    sender.send(Err(Error::Limits)).unwrap();
+    host.inbox = Some(inbox);
+    assert_eq!(host.reply(), Some(Err(Error::Limits)));
+}

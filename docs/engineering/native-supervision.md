@@ -4,9 +4,9 @@
 
 ## O que está coberto
 
-O [monitor Rust](<../../crates/driver/src/capacity/mod.rs>) administra uma tentativa por vez. Recebe contadores, tempos monotônicos e comandos. Uma leitura saudável isolada nunca inicia um trabalho. A ferramenta [hc-guard](<../../crates/driver/src/bin/hc-guard/main.rs>) demonstra o protocolo em processos ociosos e só aceita as duas operações de diagnóstico abaixo. Não abre contexto CUDA, executa regras ou grava uma campanha. A revisão 41 usada nos ensaios é uma referência lógica de teste.
+O [monitor Rust](<../../crates/driver/src/capacity/mod.rs>) administra uma tentativa por vez. Recebe contadores, tempos monotônicos e comandos. Uma leitura saudável isolada nunca inicia um trabalho. A ferramenta [hc-guard](<../../crates/driver/src/bin/hc-guard/main.rs>) demonstra o protocolo em processos ociosos com as duas operações abaixo e também supervisiona a [inspeção da GPU](<native-device.md>). Os três diagnósticos dispensam criação de contexto CUDA, execução de regras e gravação de campanha. A revisão 41 usada nos ensaios é uma referência lógica de teste.
 
-A política de capacidade é independente das ferramentas do sistema. O coletor de referência requer Linux com cgroup v2 e PSI, `/usr/bin/df` e `/usr/bin/nvidia-smi`. O ensaio de parada requer ainda o gerenciador de usuário do systemd e `/usr/bin/systemd-run`. A CLI de desenvolvimento roda no host sem servidor ou janela. O primeiro coletor observa o ordinal NVIDIA zero da máquina de referência. A seleção formal e a validação do dispositivo pertencem à RIG-05.
+A política de capacidade é independente das ferramentas do sistema. O coletor de referência requer Linux com cgroup v2 e PSI, `/usr/bin/df` e `/usr/bin/nvidia-smi`. O ensaio de parada requer ainda o gerenciador de usuário do systemd e `/usr/bin/systemd-run`. A CLI de desenvolvimento roda no host sem servidor ou janela. O primeiro coletor observa o ordinal NVIDIA zero da máquina de referência. O comando `inspect` da RIG-05 acompanha o seletor estável em cada amostra.
 
 ## Executar em repouso
 

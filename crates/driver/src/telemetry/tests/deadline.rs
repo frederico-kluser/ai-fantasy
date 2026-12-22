@@ -68,3 +68,16 @@ fn given_a_reported_sensor_failure_when_receiving_then_its_cause_is_preserved() 
 
     assert_eq!(sampler.read(None), Err(Sensor::Device));
 }
+
+#[test]
+fn given_a_command_that_does_not_exist_when_selecting_then_the_driver_is_unavailable() {
+    assert_eq!(query("/dev/null/missing", &[]), Err(Error::Unavailable));
+}
+
+#[test]
+fn given_a_permission_failure_when_querying_then_it_is_distinct_from_a_missing_driver() {
+    assert_eq!(command_error(Some(4)), Error::Permission);
+    assert_eq!(command_error(Some(9)), Error::Unavailable);
+    assert_eq!(command_error(Some(6)), Error::NoDevice);
+    assert_eq!(command_error(None), Error::Inventory);
+}

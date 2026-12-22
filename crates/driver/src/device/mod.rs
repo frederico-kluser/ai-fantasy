@@ -1,0 +1,121 @@
+//! Reference-adapter selection and anonymous, context-free device reports.
+
+#[allow(
+    unsafe_code,
+    reason = "Narrow audited Linux CUDA and dynamic-loader ABI"
+)]
+mod bindings;
+mod identity;
+mod profile;
+
+#[cfg(test)]
+mod tests;
+
+pub use identity::LocalId;
+use identity::{Adapter, pick};
+pub use profile::Profile;
+use profile::{Api, Limits, Stats, verify};
+
+const MODEL: &str = "NVIDIA GeForce RTX 4070 Laptop GPU";
+
+/// A selection error does not authorize a simulation, fallback or new context.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Error {
+    /// CUDA library or required driver version unavailable.
+    Unavailable,
+    /// Library present but the required entry point is absent.
+    MissingSymbol,
+    /// No CUDA device is present.
+    NoDevice,
+    /// The operating system or driver denied access.
+    Permission,
+    /// Multiple eligible adapters, no selector.
+    Ambiguous,
+    /// Duplicate stable identity in the inventory.
+    Duplicate,
+    /// Malformed or null local identifier.
+    InvalidSelector,
+    /// The selected adapter disappeared or was not visible.
+    UnknownSelector,
+    /// Another model cannot stand in for the reference.
+    Model,
+    /// The compute architecture does not match the compiled target.
+    Capability,
+    /// The probe geometry is unsupported.
+    Limits,
+    /// Insufficient device memory.
+    Memory,
+    /// A context was already active during the preflight.
+    Context,
+    /// The inventory, counter, or shape was invalid.
+    Inventory,
+    /// Invalid or incomplete private handoff.
+    Protocol,
+    /// Unclassified CUDA status. Never attach raw command output or a local ID.
+    Driver(i32),
+}
+
+fn status(code: i32) -> Result<(), Error> {
+    match code {
+        0 => Ok(()),
+        2 => Err(Error::Memory),
+        100 => Err(Error::NoDevice),
+        101 => Err(Error::UnknownSelector),
+        800 => Err(Error::Permission),
+        3 | 803 | 804 => Err(Error::Unavailable),
+        other => Err(Error::Driver(other)),
+    }
+}
+
+/// Resolve the locally requested identity from NVIDIA inventory output.
+///
+/// # Errors
+///
+/// Rejects ambiguity, malformed input or a missing or incompatible card.
+pub(crate) fn from_inventory(text: &str, requested: Option<LocalId>) -> Result<LocalId, Error> {
+    let mut candidates = Vec::new();
+    for (n, line) in text.lines().enumerate() {
+        let (token, model) = line.split_once(',').ok_or(Error::Inventory)?;
+        let id = LocalId::parse(token.trim())?;
+        let device = n.try_into().map_err(|_| Error::Inventory)?;
+        candidates.push(Adapter::Nvidia {
+            id,
+            reference: model.trim() == MODEL,
+            device,
+        });
+    }
+    Ok(pick(&candidates, requested)?.id)
+}
+
+// Count Intel graphics separately. CUDA does not enumerate the integrated GPU.
+fn intel_count() -> Result<usize, Error> {
+    let mut count = 0;
+    let entries = std::fs::read_dir("/sys/class/drm").map_err(|_| Error::Inventory)?;
+    for entry in entries {
+        let entry = entry.map_err(|_| Error::Inventory)?;
+        let name = entry.file_name();
+        if !is_card(name.to_str().unwrap_or_default()) {
+            continue;
+        }
+        let path = entry.path().join("device/vendor");
+        let vendor = std::fs::read_to_string(path).map_err(|_| Error::Inventory)?;
+        count += usize::from(vendor.trim() == "0x8086");
+    }
+    Ok(count)
+}
+
+fn is_card(name: &str) -> bool {
+    name.strip_prefix("card")
+        .is_some_and(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Read a profile in an admitted, isolated probe worker before context creation.
+///
+/// # Errors
+///
+/// Driver and identity failures are returned as distinct typed errors.
+/// The caller must also check free VRAM through the live monitor.
+pub fn inspect(selected: LocalId) -> Result<Profile, Error> {
+    let api = bindings::Driver::open()?;
+    verify(&api, selected, intel_count()?)
+}

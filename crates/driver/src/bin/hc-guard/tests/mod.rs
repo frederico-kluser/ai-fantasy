@@ -8,6 +8,12 @@ use hermeneutic_driver::telemetry::Sensor;
 struct Fake {
     us: u64,
     starts: u64,
+    low_device: bool,
+    small_cuda: bool,
+    requests: usize,
+    ready: u64,
+    write_error: Option<hermeneutic_driver::device::Error>,
+    read_error: Option<hermeneutic_driver::device::Error>,
     worker: Option<u64>,
     kills: Vec<u64>,
     eof: Vec<u64>,
@@ -29,11 +35,14 @@ impl Host for Fake {
             at_us: self.us,
             free: Available {
                 ram: 15 * GIB,
-                device: 7 * GIB,
+                device: if self.low_device { 2 * GIB } else { 7 * GIB },
                 disk: 20 * GIB,
             },
             pressure: Pressure::default(),
-            used: Footprint::default(),
+            used: Footprint {
+                device: if self.small_cuda { 1000 * MIB } else { 0 },
+                ..Footprint::default()
+            },
         };
         Observation {
             now: self.us,
@@ -181,3 +190,5 @@ fn given_a_failed_sensor_when_reporting_then_the_specific_fault_is_preserved() {
 
     assert!(String::from_utf8(bytes).unwrap().contains("fault=Disk"));
 }
+
+mod inspect;

@@ -73,3 +73,17 @@ pub(super) fn read_usage(read: Read<'_>, worker: Option<Worker>) -> Result<Group
     let extra = child(read, worker, &parent).ok_or(Sensor::Scope)?;
     own.combined(extra).ok_or(Sensor::Scope)
 }
+
+pub(super) fn isolated(read: Read<'_>, pid: u32, attempt: u64) -> Option<()> {
+    let status = read("/proc/self/status")?;
+    let parent = status.lines().find_map(|l| l.strip_prefix("PPid:"))?;
+    let owner = parent.trim().parse().ok()?;
+    let worker = Worker {
+        pid,
+        owner,
+        attempt,
+    };
+    let origin = membership(read, &owner.to_string())?;
+    child(read, worker, &origin)?;
+    Some(())
+}
