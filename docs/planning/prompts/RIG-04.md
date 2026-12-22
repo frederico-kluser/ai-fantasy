@@ -30,11 +30,13 @@ Amostrar RAM disponível, pressão de memória, VRAM livre, espaço e reserva do
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] O monitor reage até a próxima amostra, em no máximo 250 ms no ensaio controlado, e nunca encerra processo de terceiros.
-- [ ] Nenhum cenário de risco inicia nova alocação. A retomada depende de nova admissão e ordem explícita.
-- [ ] As decisões de recuo preservam o último ponto seguro e a telemetria registra a ordem de parada antes de qualquer nova admissão.
+- [x] O monitor reage até a próxima amostra, em no máximo 250 ms no ensaio controlado, e nunca encerra processo de terceiros.
+- [x] Nenhum cenário de risco inicia nova alocação. A retomada depende de nova admissão e ordem explícita.
+- [x] As decisões de recuo preservam o último ponto seguro e a telemetria registra a ordem de parada antes de qualquer nova admissão.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-22-rig-04-gpu.md>) · [PR 164](https://github.com/frederico-kluser/ai-fantasy/pull/164)
 
 Entregar série temporal com decisões e motivos. Se atrasar, reduzir o intervalo e isolar a coleta em processo supervisor.
 
