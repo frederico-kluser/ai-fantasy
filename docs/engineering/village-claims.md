@@ -119,6 +119,11 @@ e os limites ainda exigem medição na vila completa.
    última, nenhuma versão superada pode voltar a valer. Verificar também
    que uma citação sem atribuição inicial não revela a fonte e que uma
    vantagem insuficiente conserva a dúvida.
+9. Reabrir as duas variantes do mês de LAR-07 e comparar os prefixos.
+   Usar os recibos diretos de fala 1 e 3 da pessoa 1 para retirar o
+   relato da negação no instante da segunda entrega. Conferir a cópia
+   de 1 antes e depois do corte e a ausência de entregas para 2 e o
+   outro domicílio. Preservar o ensaio de dez ecos do pagamento.
 
 Os casos adicionais ficam no [backlog](<test-backlog.md>). Consulte o
 [ADR 0052](<../architecture/adr/0052-village-private-claims.md>), o
