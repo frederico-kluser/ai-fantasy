@@ -475,14 +475,14 @@ Seguir um raciocínio falível até a decisão, o ato de conversa e suas consequ
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [MEN-01](<docs/planning/prompts/MEN-01.md>) | [Limitar o raciocínio sobre a mente alheia](#men-01) | [PSI-02](#psi-02), [PSI-04](#psi-04) | Disponível |
-| [MEN-02](<docs/planning/prompts/MEN-02.md>) | [Organizar projetos de vida e objetivos conflitantes](#men-02) | [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08) | Disponível |
-| [MEN-03](<docs/planning/prompts/MEN-03.md>) | [Imaginar futuros com conhecimento incompleto](#men-03) | [MEN-01](#men-01), [MEN-02](#men-02) | Aguarda |
+| [MEN-01](<docs/planning/prompts/MEN-01.md>) | [Limitar o raciocínio sobre a mente alheia](#men-01) | [PSI-02](#psi-02), [PSI-04](#psi-04) | ✅ O segredo privado só alterou a leitura após a primeira pista e a consulta cíclica respeitou o teto de 64 nós em [verificação de MEN-01](<docs/evaluation/2026-12-22-men-01-village-inference.md>) no PR #143 |
+| [MEN-02](<docs/planning/prompts/MEN-02.md>) | [Organizar projetos de vida e objetivos conflitantes](#men-02) | [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08) | ✅ Metas persistentes, adiamento e reservas sem sobreposição em [verificação de MEN-02](<docs/evaluation/2026-12-22-men-02-village-goals.md>) no PR #144 |
+| [MEN-03](<docs/planning/prompts/MEN-03.md>) | [Imaginar futuros com conhecimento incompleto](#men-03) | [MEN-01](#men-01), [MEN-02](#men-02) | Disponível |
 | [MEN-04](<docs/planning/prompts/MEN-04.md>) | [Ponderar ganho, risco, coragem e estresse](#men-04) | [MEN-03](#men-03) | Aguarda |
 | [MEN-05](<docs/planning/prompts/MEN-05.md>) | [Permitir ruptura excepcional de princípios](#men-05) | [MEN-04](#men-04) | Aguarda |
 | [MEN-06](<docs/planning/prompts/MEN-06.md>) | [Montar e revisar planos por ações conhecidas](#men-06) | [MEN-04](#men-04) | Aguarda |
 | [MEN-07](<docs/planning/prompts/MEN-07.md>) | [Transmitir estratégias e conhecimentos entre gerações](#men-07) | [MEN-06](#men-06), [PSI-04](#psi-04) | Aguarda |
-| [DIL-01](<docs/planning/prompts/DIL-01.md>) | [Resolver o significado de uma conversa sem palavras](#dil-01) | [MEN-01](#men-01), [MEN-02](#men-02), [LAR-03](#lar-03) | Aguarda |
+| [DIL-01](<docs/planning/prompts/DIL-01.md>) | [Resolver o significado de uma conversa sem palavras](#dil-01) | [MEN-01](#men-01), [MEN-02](#men-02), [LAR-03](#lar-03) | Disponível |
 | [DIL-02](<docs/planning/prompts/DIL-02.md>) | [Sustentar confiança, conflito e reparação no tempo](#dil-02) | [DIL-01](#dil-01), [MEN-05](#men-05) | Aguarda |
 | [DIL-03](<docs/planning/prompts/DIL-03.md>) | [Verificar que uma história de vida muda decisões](#dil-03) | [DIL-02](#dil-02), [MEN-07](#men-07), [VID-07](#vid-07) | Aguarda |
 
@@ -539,7 +539,7 @@ Fechar as contas de uma economia em que famílias usam recursos, assumem riscos 
 | [ECO-02](<docs/planning/prompts/ECO-02.md>) | [Converter trabalho e recursos em produção](#eco-02) | [ECO-01](#eco-01), [LAR-06](#lar-06) | ✅ Colheita, moagem e alimento reconciliados com reservas, perdas e trabalho realizado em seis cenários em [verificação de ECO-02](<docs/evaluation/2026-12-22-eco-02-village-production.md>) no PR #130 |
 | [ECO-03](<docs/planning/prompts/ECO-03.md>) | [Contratar pessoas e remunerar trabalho](#eco-03) | [ECO-02](#eco-02), [VID-03](#vid-03) | ✅ Sete folhas reconciliadas, 1.817 segundos de trabalho até o corte e cobrança duplicada recusada no espólio em [verificação de ECO-03](<docs/evaluation/2026-12-22-eco-03-village-payroll.md>) no PR #136 |
 | [ECO-04](<docs/planning/prompts/ECO-04.md>) | [Formar preços em mercados locais](#eco-04) | [ECO-02](#eco-02), [LAR-04](#lar-04) | ✅ As 2.166 permutações repetiram os mesmos pares com preços 9 e 8 e dois mercados sem cotação em [verificação de ECO-04](<docs/evaluation/2026-12-22-eco-04-village-market.md>) no PR #137 |
-| [ECO-05](<docs/planning/prompts/ECO-05.md>) | [Disputar orçamento entre moradia, consumo e lazer](#eco-05) | [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07) | Disponível |
+| [ECO-05](<docs/planning/prompts/ECO-05.md>) | [Disputar orçamento entre moradia, consumo e lazer](#eco-05) | [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07) | ✅ Caixa do lar, consumo autorizado e cuidado com patrimônios separados em [verificação de ECO-05](<docs/evaluation/2026-12-22-eco-05-village-budget.md>) no PR #145 |
 | [ECO-06](<docs/planning/prompts/ECO-06.md>) | [Ligar promessas financeiras a crédito e inadimplência](#eco-06) | [ECO-04](#eco-04), [DIL-01](#dil-01), [MEN-04](#men-04) | Aguarda |
 | [ECO-07](<docs/planning/prompts/ECO-07.md>) | [Transferir patrimônio preservando vínculos e direitos](#eco-07) | [ECO-06](#eco-06), [ECO-05](#eco-05), [PSI-05](#psi-05) | Aguarda |
 | [ECO-08](<docs/planning/prompts/ECO-08.md>) | [Resolver dívidas e heranças entre gerações](#eco-08) | [ECO-07](#eco-07), [VID-07](#vid-07) | Aguarda |
