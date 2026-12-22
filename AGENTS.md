@@ -128,7 +128,9 @@ apps/web (React + Vite) ──► packages/engine (Web Worker, puro e determiní
 
 No [workspace nativo](docs/engineering/native-build.md), use `cargo build --frozen`,
 `cargo test --workspace --frozen` e `cargo xtask graph`. A compilação do dispositivo
-usa o alvo e a nightly da documentação. RIG-03 acrescenta o verificador de recibos.
+usa o alvo e a nightly da documentação. Confira a [fila e os recibos](docs/engineering/native-evidence.md)
+com `cargo xtask roadmap audit`. Só `cargo xtask roadmap next` na revisão integrada
+e com GitHub disponível confirma a primeira tarefa liberada.
 Os comandos existentes abaixo verificam o protótipo e a documentação.
 
 Node 24 (`.node-version`; com fnm: `fnm use 24`). Lista completa no [README](README.md#como-rodar).
@@ -146,10 +148,10 @@ npm run mutation          # completa; mutation:changed só nos arquivos mudados
 npm run bench
 npm run docs:lint
 npm run governance        # arquivos obrigatórios e espelho CLAUDE.md ↔ AGENTS.md
-npm run check             # os gates do CI, na mesma ordem
+npm run check             # gates do protótipo e governança
 ```
 
-O `check` não roda dois passos que só o CI faz: os links da documentação (lychee) e as
+Além da verificação nativa separada, ficam fora do `check` os links da documentação (lychee) e as
 mensagens dos commits (o hook `commit-msg` e o `oss-gate.sh` cobrem isso na máquina).
 
 `npm run smoke:live` (manual, exige `OPENROUTER_API_KEY`; nunca no CI) chega com a AI-02/AI-03.

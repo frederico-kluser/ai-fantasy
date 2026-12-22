@@ -4,13 +4,13 @@
 # Princípios:
 #  - o job `build` é o agregador e o required status check do ruleset;
 #  - `node`, `e2e` e `mutation` só correm quando existe package.json;
-#  - nenhum job depende de modelos, chaves, GPU ou rede fora do GitHub e do npm;
+#  - nenhum job depende de modelos, chaves, GPU ou simulação física;
 #  - actions fixadas por SHA (ver oss-pin-actions.sh).
 #
-# Ordem (testing-strategy §13): instalar → lint → tipos → testes com cobertura →
+# Ordem (testing-strategy `13): instalar → lint → tipos → testes com cobertura →
 # cobertura das linhas novas → licenças → E2E → benchmark (se o motor mudou) →
 # mutação incremental → documentação e governança → `build`. `node`, `e2e`,
-# `mutation` e `docs` rodam em paralelo; `build` agrega todos.
+# `mutation`, `native` e `docs` rodam em paralelo; `build` agrega todos.
 # `npm run check` repete localmente todos esses passos, menos dois que só o CI faz:
 # os links da documentação (lychee) e as mensagens dos commits (job `build`; na
 # máquina, o hook commit-msg e o oss-gate.sh fazem esse papel).
@@ -62,6 +62,63 @@ jobs:
       # não precisa de npm ci). O mesmo script roda no `npm run check`.
       - name: Governança mínima
         run: npm run governance
+
+  native:
+    name: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CARGO_BUILD_JOBS: "1"
+      CARGO_INCREMENTAL: "0"
+      RUST_TEST_THREADS: "1"
+      RUSTDOCFLAGS: "-D warnings"
+      EVENT: ${{ github.event_name }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Preparar as distribuições fixadas e as fontes da biblioteca Rust
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy --no-self-update
+          rustup toolchain install nightly-2026-12-20 --profile minimal \
+            --component rustfmt,clippy,rust-src,llvm-tools,llvm-bitcode-linker --no-self-update
+          cargo +nightly-2026-12-20 build --locked --release --manifest-path kernels/Cargo.toml \
+            --target nvptx64-nvidia-cuda -Zbuild-std=core
+
+      - name: Conferir a fila e os recibos offline
+        run: |
+          if [[ "$EVENT" == pull_request ]]; then
+            cargo xtask roadmap pr "$BASE_SHA" "$HEAD_SHA" "$PR_NUMBER" "$HEAD_BRANCH"
+          else
+            cargo xtask roadmap audit
+          fi
+
+      - name: Construção, testes e inventários do host
+        run: |
+          cargo xtask graph
+          cargo fmt --all -- --check
+          cargo build --frozen --release -p hermeneutic-core
+          cargo clippy --frozen --workspace --all-targets -- -D warnings
+          cargo test --frozen --workspace
+          cargo doc --frozen --workspace --no-deps
+
+      - name: Construção cruzada e análise de NVPTX
+        run: |
+          args=(--frozen --release --manifest-path kernels/Cargo.toml --target nvptx64-nvidia-cuda -Zbuild-std=core)
+          cargo +nightly-2026-12-20 fmt --manifest-path kernels/Cargo.toml -- --check
+          cargo +nightly-2026-12-20 clippy "${args[@]}" -- -D warnings
+          RUSTDOCFLAGS="-D warnings -Ctarget-cpu=sm_89 -Ctarget-feature=+ptx78" \
+            cargo +nightly-2026-12-20 doc "${args[@]}" --no-deps
+
+      - name: Medir linhas e ramos instrumentáveis do host
+        run: bash .github/scripts/native-coverage.sh "${BASE_SHA:-HEAD^}"
 
   preflight:
     name: preflight
@@ -235,7 +292,7 @@ jobs:
 
   build:
     name: build
-    needs: [preflight, docs, node, e2e, mutation]
+    needs: [preflight, native, docs, node, e2e, mutation]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -251,6 +308,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           HAS_NODE: ${{ needs.preflight.outputs.has_node }}
           PREFLIGHT: ${{ needs.preflight.result }}
+          NATIVE: ${{ needs.native.result }}
           DOCS: ${{ needs.docs.result }}
           NODE: ${{ needs.node.result }}
           E2E: ${{ needs.e2e.result }}
@@ -266,6 +324,7 @@ jobs:
             fail=1
           }
           require preflight "$PREFLIGHT" success
+          require native "$NATIVE" success
           require docs "$DOCS" success
           if [ "$HAS_NODE" = "true" ]; then
             require node "$NODE" success
@@ -309,6 +368,7 @@ jobs:
 
       - name: Resumo
         env:
+          NATIVE: ${{ needs.native.result }}
           DOCS: ${{ needs.docs.result }}
           NODE: ${{ needs.node.result }}
           E2E: ${{ needs.e2e.result }}
@@ -316,6 +376,7 @@ jobs:
         run: |
           {
             echo "### CI"
+            echo "- native (Rust, NVPTX, cobertura e recibos): ${NATIVE}"
             echo "- docs: ${DOCS}"
             echo "- node (lint, tipos, testes, cobertura, licenças, benchmark): ${NODE}"
             echo "- e2e: ${E2E}"
