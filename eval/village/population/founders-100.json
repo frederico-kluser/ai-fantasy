@@ -1,0 +1,33 @@
+{
+  "formatVersion": 1,
+  "population": 100,
+  "key": {
+    "low": 711,
+    "high": 70
+  },
+  "households": 25,
+  "children": 25,
+  "parentsPerChild": 2,
+  "homeCapacity": 6,
+  "adultAge": {
+    "min": 18,
+    "max": 64
+  },
+  "childAge": {
+    "min": 1,
+    "max": 17
+  },
+  "workers": 50,
+  "workshops": 2,
+  "placesPerWorkshop": 32,
+  "nameCount": 16,
+  "resources": {
+    "cashPerHome": 80,
+    "cashSpread": 10,
+    "foodPerPerson": 30,
+    "waterPerPerson": 45,
+    "cashPerWorkshop": 900,
+    "grainPerWorkshop": 300,
+    "costPerHome": 600
+  }
+}

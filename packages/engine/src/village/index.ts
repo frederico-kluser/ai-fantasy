@@ -260,3 +260,4 @@ export * from "./production.ts";
 export * from "./market.ts";
 export * from "./payroll.ts";
 export * from "./values.ts";
+export * from "./population.ts";

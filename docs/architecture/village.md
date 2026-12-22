@@ -744,6 +744,10 @@ registra o motivo.
 | Limite técnico | Orçamento por perfil e operação, declarado em [village-performance](<../engineering/village-performance.md>) (BASE-03). | Não é número deste contrato nem motivo para apagar morador (§7.5). |
 | Campanhas publicadas | Mantidas em suas versões e formatos originais. | Preservação das campanhas, sessões e evidências da modalidade de conversa; sem migração destrutiva. |
 
+A [fundação de VIL-01](<../engineering/village-population.md>) registra os parâmetros,
+as referências, os recibos e o bloco de avaliação. O registro de exposição inclui o
+trânsito e separa os visitantes conforme o §7.3.
+
 ### 7.2 Fundação, nascimentos, óbitos e fluxos
 
 O balanço de moradores de uma localidade é:
