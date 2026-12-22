@@ -1,0 +1,9 @@
+{
+  "protocol": "village-performance-v2",
+  "reserveId": "vil-05-m1-v1",
+  "planHash": "242085d2c0d3e0bf88240f99eea3e243b7d145e408f742e21de30f885565f73b",
+  "budgetHash": "6039fa15906e96680f5bb461a3c64167d5beb260b3b0325d2a79ff0d9e0d656f",
+  "evidenceHash": "aabf26dfb5c3c2c945bda04756cfb8d1283a86b86e4d24261ffd4149ad9bd018",
+  "frozenAt": "2026-12-22T09:33:57.727Z",
+  "reviewedAt": "2026-12-22T09:38:16.062Z"
+}

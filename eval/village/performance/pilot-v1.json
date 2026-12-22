@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "registeredAt": "2026-12-22T09:05:26Z",
+  "base": "d3644debdaae243dcb13980537eb497cfe6b517c",
+  "engine": "0.12.0",
+  "presets": "0.1.0",
+  "profile": "m1-8c-16g-usb-v1",
+  "days": 365,
+  "branch": 181,
+  "crisis": 120,
+  "populations": [100, 200, 300],
+  "densities": ["QUIET", "ROUTINE", "FAIR", "CRISIS"],
+  "repeats": 5,
+  "orderSeed": 25077,
+  "pilotLow": 770000,
+  "warmupLow": 870000,
+  "high": 7703,
+  "limits": {
+    "wallMs": 180000,
+    "cpuMs": 180000,
+    "restoreMs": 15000,
+    "memoryMiB": 2304,
+    "diskMiB": 256,
+    "segmentMiB": 32,
+    "perInstant": 65536,
+    "perBatch": 4194304,
+    "children": 256,
+    "maxWave": 63,
+    "phases": 7
+  }
+}

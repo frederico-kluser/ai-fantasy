@@ -946,6 +946,29 @@ _(a preencher pela tarefa)_
 
 - Comparar uma vocação adiada por uma obrigação de cuidado e uma pausa por escolha livre. Verificar se o motivo perceptível e o custo de esperar ficam claros ao leitor.
 
+## ENT-01 — Cópia e recuperação de campanhas
+
+### Automatizar na integração
+
+- **B** given a campaign with a newer calendar profile when a compatible reader is added then both media retain their original draw receipts — VIL-04
+- **B** given an interrupted copy on a disposable volume when the machine restarts then an operator can distinguish unconfirmed files from a recoverable campaign — ENT-04
+
+### Verificar à mão
+
+- Restaurar em outro volume local e verificar as permissões de acesso com a conta de uso real antes de mudar o `DATA_DIR`. Trabalhar apenas com campanhas sintéticas.
+
+## VIL-03 — Medir o piloto de um ano e congelar orçamento
+
+### Automatizar na integração
+
+- **B** given a thriving generation when opening a decade-old revision then compare its agenda and next draw after migration — VIL-05
+- **B** given an unavailable reader when advancing through a crisis then retain all settlements and measurements — VIL-05
+- **C** given separately reserved foundations when estimating restore tails then keep the full denominator of 59 independent attempts — VIL-07
+
+### Verificar à mão
+
+- Comparar o mesmo perfil em SSD interno identificado e em equipamento portátil. Registrar pressão de memória, cache, alimentação e versão do navegador.
+
 ## DIL-01 — Resolver o significado de uma conversa sem palavras
 
 ### Automatizar na integração
@@ -966,7 +989,7 @@ _(a preencher pela tarefa)_
 
 ### Automatizar na integração
 
-- **B** given a moral objection and an unavailable act when an emergency increases the stakes then only the eligible comparison can change — MEN-05
+- **B** given a moral objection and an unavailable act when an emergency increases the stakes then only the eligible comparison can change — coberto em [MEN-05](<../../packages/engine/src/village/principles.test.ts>)
 - **B** given a disappointed proposal with a personal receipt when the same plan is retried then experience increases once and the next occasion has a fresh draw address — coberto em [MEN-06](<../../packages/engine/src/village/plans.test.ts>)
 - **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — MEN-07
 - **C** given held-out mission outcomes when comparing private forecasts and confidence then report calibration by exposure and context — VIL-07
@@ -988,3 +1011,16 @@ _(a preencher pela tarefa)_
 
 - Conferir se uma pessoa identifica o custo pago, a reserva devolvida
   e a razão do último abandono sem consultar o estado de outra pessoa.
+
+## MEN-05 — Permitir ruptura excepcional de princípios
+
+### Automatizar na integração
+
+- **B** given a rejected repair when meeting again after a long absence then the listener controls renewed contact independently of the author's remorse — DIL-02
+- **B** given an accepted proposal of compensation when a later payment settles the debt then neither trust nor forgiveness is automatic and settlement has one effect — DIL-02 e ECO-06
+- **C** given independent held-out promises across cohorts when varying the durable conviction change then compare future violation rates at equivalent opportunities — VIL-07
+
+### Verificar à mão
+
+- Comparar um pedido de reparação recusado e uma resposta ainda
+  desconhecida sem consultar o histórico privado do interlocutor.

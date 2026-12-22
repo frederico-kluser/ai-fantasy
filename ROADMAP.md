@@ -479,11 +479,11 @@ Seguir um raciocínio falível até a decisão, o ato de conversa e suas consequ
 | [MEN-02](<docs/planning/prompts/MEN-02.md>) | [Organizar projetos de vida e objetivos conflitantes](#men-02) | [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08) | ✅ Metas persistentes, adiamento e reservas sem sobreposição em [verificação de MEN-02](<docs/evaluation/2026-12-22-men-02-village-goals.md>) no PR #144 |
 | [MEN-03](<docs/planning/prompts/MEN-03.md>) | [Imaginar futuros com conhecimento incompleto](#men-03) | [MEN-01](#men-01), [MEN-02](#men-02) | ✅ A notícia recebida mudou a escolha da aula de 4 para o trabalho de 3 sem movimentar recursos nem alterar o sorteio. em [verificação de MEN-03](<docs/evaluation/2026-12-22-men-03-village-outcomes.md>) no PR #148 |
 | [MEN-04](<docs/planning/prompts/MEN-04.md>) | [Ponderar ganho, risco, coragem e estresse](#men-04) | [MEN-03](#men-03) | ✅ O efeito sobre o filho elevou a missão de 2 para 8 e a espera sob pressão caiu de −8 para −18. em [verificação de MEN-04](<docs/evaluation/2026-12-22-men-04-village-risk.md>) no PR #150 |
-| [MEN-05](<docs/planning/prompts/MEN-05.md>) | [Permitir ruptura excepcional de princípios](#men-05) | [MEN-04](#men-04) | Disponível |
+| [MEN-05](<docs/planning/prompts/MEN-05.md>) | [Permitir ruptura excepcional de princípios](#men-05) | [MEN-04](#men-04) | ✅ As 16 combinações separaram benefício, urgência e convicção. A culpa dependeu do recibo percebido da execução. As 20 repetições coincidiram. em [verificação de MEN-05](<docs/evaluation/2026-12-22-men-05-village-principles.md>) no PR #153 |
 | [MEN-06](<docs/planning/prompts/MEN-06.md>) | [Montar e revisar planos por ações conhecidas](#men-06) | [MEN-04](#men-04) | Em andamento em `feat/men-06-compose-and-revise-feasible-plans` |
 | [MEN-07](<docs/planning/prompts/MEN-07.md>) | [Transmitir estratégias e conhecimentos entre gerações](#men-07) | [MEN-06](#men-06), [PSI-04](#psi-04) | Aguarda |
 | [DIL-01](<docs/planning/prompts/DIL-01.md>) | [Resolver o significado de uma conversa sem palavras](#dil-01) | [MEN-01](#men-01), [MEN-02](#men-02), [LAR-03](#lar-03) | ✅ A percepção parcial preservou o sigilo dos termos e só o desembolso comprovado transferiu as 100 moedas. em [verificação de DIL-01](<docs/evaluation/2026-12-22-dil-01-village-exchanges.md>) no PR #149 |
-| [DIL-02](<docs/planning/prompts/DIL-02.md>) | [Sustentar confiança, conflito e reparação no tempo](#dil-02) | [DIL-01](#dil-01), [MEN-05](#men-05) | Aguarda |
+| [DIL-02](<docs/planning/prompts/DIL-02.md>) | [Sustentar confiança, conflito e reparação no tempo](#dil-02) | [DIL-01](#dil-01), [MEN-05](#men-05) | Disponível |
 | [DIL-03](<docs/planning/prompts/DIL-03.md>) | [Verificar que uma história de vida muda decisões](#dil-03) | [DIL-02](#dil-02), [MEN-07](#men-07), [VID-07](#vid-07) | Aguarda |
 
 ```mermaid
@@ -651,10 +651,10 @@ Operar uma vila sem chave, inspecionar causas e demonstrar a faixa de 100 a 300 
 | --- | --- | --- | --- |
 | [VIL-01](<docs/planning/prompts/VIL-01.md>) | [Fundar uma população por parâmetros explícitos](#vil-01) | [LAR-07](#lar-07), [VID-07](#vid-07) | ✅ As 325 configurações fecharam lares, vínculos e recursos, com até 300 fundadores e saldo de 305 no censo dirigido em [verificação de VIL-01](<docs/evaluation/2026-12-22-vil-01-village-population.md>) no PR #142 |
 | [VIL-02](<docs/planning/prompts/VIL-02.md>) | [Indexar relações e compromissos ativos](#vil-02) | [VIL-01](#vil-01), [PSI-01](#psi-01) | ✅ Contatos, prazos remotos e empates confirmados contra varredura integral em [verificação de VIL-02](<docs/evaluation/2026-12-22-vil-02-village-contacts.md>) no PR #146 |
-| [VIL-03](<docs/planning/prompts/VIL-03.md>) | [Medir o piloto de um ano e congelar orçamento](#vil-03) | [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05) | Disponível |
+| [VIL-03](<docs/planning/prompts/VIL-03.md>) | [Medir o piloto de um ano e congelar orçamento](#vil-03) | [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05) | ✅ Os 60 pares anuais e os 60 ramos de junho fecharam a conta em 12 fundações. A ficha foi congelada e a reserva segue fechada. em [verificação de VIL-03](<docs/evaluation/2026-12-22-vil-03-village-pilot.md>) no PR #151 |
 | [OBSERV-01](<docs/planning/prompts/OBSERV-01.md>) | [Criar e acompanhar uma vila no navegador](#observ-01) | [VIL-01](#vil-01), [ARQ-04](#arq-04) | ✅ Configuração, pausa e retomada por teclado com publicação confirmada em [verificação de OBSERV-01](<docs/evaluation/2026-12-22-observ-01-village-observatory.md>) no PR #147 |
 | [OBSERV-02](<docs/planning/prompts/OBSERV-02.md>) | [Explorar a vida de um morador e de seus bens](#observ-02) | [OBSERV-01](#observ-01), [DIL-03](#dil-03), [ECO-07](#eco-07) | Aguarda |
-| [OBSERV-03](<docs/planning/prompts/OBSERV-03.md>) | [Comparar indicadores coletivos com histórias individuais](#observ-03) | [OBSERV-01](#observ-01), [VIL-03](#vil-03) | Aguarda |
+| [OBSERV-03](<docs/planning/prompts/OBSERV-03.md>) | [Comparar indicadores coletivos com histórias individuais](#observ-03) | [OBSERV-01](#observ-01), [VIL-03](#vil-03) | Disponível |
 | [VIL-04](<docs/planning/prompts/VIL-04.md>) | [Integrar crescimento, migração e ciclos coletivos](#vil-04) | [VIL-03](#vil-03), [ECO-09](#eco-09), [POD-02](#pod-02), [TEC-02](#tec-02) | Aguarda |
 | [VIL-05](<docs/planning/prompts/VIL-05.md>) | [Validar cinquenta anos nos dois tamanhos de vila](#vil-05) | [VIL-04](#vil-04), [OBSERV-02](#observ-02), [OBSERV-03](#observ-03) | Aguarda |
 | [VIL-06](<docs/planning/prompts/VIL-06.md>) | [Comparar vilas gêmeas com e sem inovação](#vil-06) | [VIL-05](#vil-05), [BASE-04](#base-04) | Aguarda |
@@ -1039,7 +1039,7 @@ Fechar o produto completo com evidência reproduzível, limites conhecidos e rec
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [ENT-01](<docs/planning/prompts/ENT-01.md>) | [Ensaiar migração, cópia e recuperação de campanhas](#ent-01) | [ARQ-04](#arq-04), [OBSERV-01](#observ-01) | Disponível |
+| [ENT-01](<docs/planning/prompts/ENT-01.md>) | [Ensaiar migração, cópia e recuperação de campanhas](#ent-01) | [ARQ-04](#arq-04), [OBSERV-01](#observ-01) | ✅ As três restaurações conferiram. Os oito controles de falha preservaram a origem. A campanha de 300 fundadores reabriu por código na revisão 204. em [verificação de ENT-01](<docs/evaluation/2026-12-22-ent-01-campaign-recovery.md>) no PR #152 |
 | [ENT-02](<docs/planning/prompts/ENT-02.md>) | [Revisar privacidade e limites das integrações](#ent-02) | [ENT-01](#ent-01), [NAR-06](#nar-06), [USO-01](#uso-01) | Aguarda |
 | [ENT-03](<docs/planning/prompts/ENT-03.md>) | [Validar uso humano e acessibilidade de ponta a ponta](#ent-03) | [MUN-05](#mun-05), [USO-05](#uso-05) | Aguarda |
 | [ENT-04](<docs/planning/prompts/ENT-04.md>) | [Medir uma campanha completa e sua recuperação](#ent-04) | [MUN-05](#mun-05), [ENT-02](#ent-02) | Aguarda |

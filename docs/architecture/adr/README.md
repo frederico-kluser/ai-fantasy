@@ -71,7 +71,10 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0074](<0074-village-contacts.md>) | Reconstruir os contatos a cada leitura confirmada | Proposto em [índices de contato](<../../engineering/village-contacts.md>) |
 | [0075](<0075-village-outcomes.md>) | Comparar futuros curtos com pistas pessoais | Proposto em [futuros percebidos](<../../engineering/village-outcomes.md>) |
 | [0076](<0076-village-exchanges.md>) | Registrar o sentido do ato e limitar a leitura à percepção | Proposto em [atos estruturados](<../../engineering/village-exchanges.md>) |
+| [0077](<0077-village-pilot.md>) | Medir um ano em pares e congelar as metas antes da confirmação | Proposto em [piloto anual](<../../engineering/village-pilot.md>) |
+| [0078](<0078-local-campaign-recovery.md>) | Restaurar campanhas em uma pasta local independente | Proposto em [cópia e recuperação](<../../engineering/campaign-recovery.md>) |
 | [0079](<0079-village-risk.md>) | Separar chance percebida e disposição de arriscar | Proposto em [risco pessoal](<../../engineering/village-risk.md>) |
+| [0080](<0080-village-principles.md>) | Tratar convicção como custo e remorso como consequência percebida | Proposto em [convicção e reparação](<../../engineering/village-principles.md>) |
 | [0081](<0081-village-plans.md>) | Conferir cada passo de um plano aprendido | Proposto em [planos do morador](<../../engineering/village-plans.md>) |
 
 ## Substituídos (histórico)
