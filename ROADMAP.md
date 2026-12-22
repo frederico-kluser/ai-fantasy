@@ -1,6 +1,6 @@
 # ROADMAP — AI Fantasy · Hermeneutic Core
 
-**Revisão após a pesquisa de 18 de dezembro de 2026** · 125 tarefas · 18 frentes · 235 dependências diretas · 53 níveis. O plano parte do motor de conversas e termina em [ENT-06](#ent-06). As 424 situações de teste e os 299 critérios de aceite são compromissos para futuras tarefas. Nenhuma tarefa do novo DAG foi iniciada.
+**Revisão após a pesquisa de 18 de dezembro de 2026** · 125 tarefas · 18 frentes · 235 dependências diretas · 53 níveis. O plano parte do motor de conversas e termina em [ENT-06](#ent-06). As tabelas do [DAG](#dag) registram o andamento das tarefas e as evidências das 424 situações de teste e dos 299 critérios de aceite.
 
 [Começar pelo contrato](#base-01) · [O que mudou](#o-que-a-pesquisa-mudou) · [Ensaios](#protocolos-de-decisão) · [Fontes e decisões](<docs/planning/research-findings.md>) · [Decisões](#decisões) · [Marcos](#marcos) · [DAG](#dag) · [Paralelismo](#paralelismo) · [Prompts completos](#prompts-completos) · [Histórico](#histórico)
 
@@ -20,7 +20,7 @@ A [pesquisa recebida](<docs/studies/AI-Fantasy-Pesquisa.md>) e os [ensaios origi
 | Testar cedo dinheiro, ocupação, consentimento e informação | [E1](#e1) combina as quatro dimensões com recuperação no dia 15. [E2](#e2) separa a notícia da venda do efeito da tecnologia. |
 | Cobrar evidência antes de aumentar a complexidade | [E3](#e3) separa reconstrução e reprodução. [E4](#e4) mede perda de informação, ganho sobre uma referência simples e custo total da mudança de escala. |
 
-### Por onde começar quando houver autorização
+### Ordem inicial das dependências
 
 1. [BASE-01](#base-01) fixa o contrato da vila. Em paralelo, [PES-01](#pes-01) confere as fontes primárias das decisões de maior risco. O relatório entregue já orienta os prompts. A [conferência independente de 2026-12-18](<docs/planning/research-audit-2026-12-18.md>) registra o resultado.
 2. Com BASE-01 integrado, prepare a referência histórica das conversas em [BASE-02](#base-02), o desenho dos ensaios em [BASE-03](#base-03) e as comparações da história humana em [BASE-04](#base-04).
@@ -338,8 +338,8 @@ Entregar uma história auditável de trabalho, lazer, dívida e moradia, ainda s
 | [LAR-02](<docs/planning/prompts/LAR-02.md>) | [Simular saídas, encontros e retorno a casa](#lar-02) | [LAR-01](#lar-01) | ✅ agenda, presença, trânsito e encontros em [docs/engineering/village-visits.md](<docs/engineering/village-visits.md>), caso em [eval/village/visits](<eval/village/visits/README.md>) no PR #107 |
 | [LAR-03](<docs/planning/prompts/LAR-03.md>) | [Conectar o motor de conversas ao calendário](#lar-03) | [LAR-02](#lar-02), [ARQ-01](#arq-01) | ✅ adaptador de encontro, continuação, projeção e fatos temporais em [docs/engineering/village-encounters.md](<docs/engineering/village-encounters.md>), caso em [eval/village/encounters](<eval/village/encounters/README.md>) no PR #111 |
 | [LAR-04](<docs/planning/prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | ✅ livros, reservas e obrigações em [docs/engineering/village-ledgers.md](<docs/engineering/village-ledgers.md>), caso em [eval/village/ledgers](<eval/village/ledgers/README.md>) no PR #109 |
-| [LAR-05](<docs/planning/prompts/LAR-05.md>) | [Separar propriedade, uso, posse e moradia](#lar-05) | [LAR-02](#lar-02), [LAR-04](#lar-04) | Disponível |
-| [LAR-06](<docs/planning/prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | Disponível |
+| [LAR-05](<docs/planning/prompts/LAR-05.md>) | [Separar propriedade, uso, posse e moradia](#lar-05) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ Venda com ocupação preservada, despejo com alternativas e notícias datadas em [verificação de LAR-05](<docs/evaluation/2026-12-22-lar-05-village-rights.md>) no PR #120 |
+| [LAR-06](<docs/planning/prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ tempo, renda, alternativas e fila de uso sem sobreposição em [verificação de LAR-06](<docs/evaluation/2026-12-22-lar-06-village-routines.md>) no PR #119 |
 | [LAR-07](<docs/planning/prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | Aguarda |
 
 ```mermaid
@@ -379,7 +379,7 @@ Tornar a idade uma causa e verificar a continuidade dos lares quando nascem e mo
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
 | [VID-01](<docs/planning/prompts/VID-01.md>) | [Representar infância, maturidade e envelhecimento](#vid-01) | [LAR-01](#lar-01) | ✅ estágios de vida, capacidade funcional, incerteza de nascimento e eventos em [docs/engineering/village-life-stages.md](<docs/engineering/village-life-stages.md>), caso em [eval/village/life](<eval/village/life/README.md>) no PR #108 |
-| [VID-02](<docs/planning/prompts/VID-02.md>) | [Integrar sono, alimentação, água e higiene](#vid-02) | [VID-01](#vid-01), [LAR-06](#lar-06) | Aguarda |
+| [VID-02](<docs/planning/prompts/VID-02.md>) | [Integrar sono, alimentação, água e higiene](#vid-02) | [VID-01](#vid-01), [LAR-06](#lar-06) | Disponível |
 | [VID-03](<docs/planning/prompts/VID-03.md>) | [Modelar saúde funcional, lesões e recuperação](#vid-03) | [VID-02](#vid-02) | Aguarda |
 | [VID-04](<docs/planning/prompts/VID-04.md>) | [Representar parentesco e predisposições herdadas](#vid-04) | [VID-01](#vid-01), [TEM-02](#tem-02) | Disponível |
 | [VID-05](<docs/planning/prompts/VID-05.md>) | [Acompanhar fertilidade, gestação, nascimento e cuidado](#vid-05) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | Aguarda |
@@ -535,7 +535,7 @@ Fechar as contas de uma economia em que famílias usam recursos, assumem riscos 
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [ECO-01](<docs/planning/prompts/ECO-01.md>) | [Distinguir lotes de bens únicos](#eco-01) | [LAR-05](#lar-05) | Aguarda |
+| [ECO-01](<docs/planning/prompts/ECO-01.md>) | [Distinguir lotes de bens únicos](#eco-01) | [LAR-05](#lar-05) | Disponível |
 | [ECO-02](<docs/planning/prompts/ECO-02.md>) | [Converter trabalho e recursos em produção](#eco-02) | [ECO-01](#eco-01), [LAR-06](#lar-06) | Aguarda |
 | [ECO-03](<docs/planning/prompts/ECO-03.md>) | [Contratar pessoas e remunerar trabalho](#eco-03) | [ECO-02](#eco-02), [VID-03](#vid-03) | Aguarda |
 | [ECO-04](<docs/planning/prompts/ECO-04.md>) | [Formar preços em mercados locais](#eco-04) | [ECO-02](#eco-02), [LAR-04](#lar-04) | Aguarda |
