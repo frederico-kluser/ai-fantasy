@@ -49,6 +49,8 @@ function visibleFieldsOf(fact: ArchiveFact, request: ArchiveReadRequest): Archiv
   const visible: ArchiveField[] = [];
   for (const field of fact.fields) {
     if (field.visibleAt > request.at) continue;
+    // Eligibility to receive a death notice grants no direct knowledge of the event.
+    if (field.attribute === "DEATH_NOTICE" && request.observer.kind === "RESIDENT") continue;
     if (!archiveReaderAllowed(field.readers, request.observer)) continue;
     visible.push(field);
   }

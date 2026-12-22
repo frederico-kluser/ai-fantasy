@@ -42,7 +42,14 @@ export const ARCHIVE_FACT_KINDS = [
 export type ArchiveFactKind = (typeof ARCHIVE_FACT_KINDS)[number];
 
 /** Closed vocabulary of per-field attributes. */
-export const ARCHIVE_ATTRIBUTES = ["AMOUNT", "COUNT", "FLAG", "TERM", "VALUE"] as const;
+export const ARCHIVE_ATTRIBUTES = [
+  "AMOUNT",
+  "COUNT",
+  "FLAG",
+  "TERM",
+  "VALUE",
+  "DEATH_NOTICE",
+] as const;
 
 /** Attribute name of one archived field. */
 export type ArchiveAttribute = (typeof ARCHIVE_ATTRIBUTES)[number];

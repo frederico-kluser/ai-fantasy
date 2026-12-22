@@ -796,6 +796,22 @@ _(a preencher pela tarefa)_
 
 - Conferir a contabilidade por titular em ECO-09 depois de introduzir oficinas com cotistas.
 
+## VID-06 — Encerrar a vida e cancelar compromissos futuros
+
+### Automatizar na integração
+
+- **B** given two generations of dependents when the same household loses two caregivers then the new allocation names each uncovered minute — VID-07
+- **B** given a disputed inheritance when a creditor also owns the dwelling then succession retains the separate roles and outstanding balance — ECO-08
+- **C** given a finer time grid when two hazards exchange priority then the report identifies the first displaced event — revisão dos parâmetros de R09
+
+## VID-05 — Acompanhar fertilidade, gestação, nascimento e cuidado
+
+### Automatizar quando o coordenador exigir
+
+- **B** given a second plan with a managed group move when a new caregiver joins the child then earlier absences remain attributable to the original interval.
+- **B** given an unassigned dwelling when a later vacancy becomes available then a new right does not alter the initial shortage.
+- **C** given independent opportunities across several generations when reconciling annual totals then the directed cases remain outside frequency estimates.
+
 ## ECO-02 — Converter trabalho e recursos em produção
 
 ### Automatizar na integração
@@ -819,3 +835,11 @@ _(a preencher pela tarefa)_
 ### Verificar à mão
 
 - Medir no conjunto reservado a proporção de blefes suspeitos e alarmes falsos por familiaridade e acesso a pistas.
+
+## PSI-05 — Atribuir valor pessoal a pessoas, coisas e ideais
+
+### Automatizar na integração
+
+- **B** given a shared rented home when purchase becomes affordable then shelter stays credited once and privacy can change — PSI-06 e ECO-05
+- **B** given a joint walk when the partner declines then the social benefit is unavailable and the time cost is recomputed — PSI-07
+- **C** given two promises linked to one option when a plan breaks both then each independent obligation has its own receipt — MEN-02 e DIL-01

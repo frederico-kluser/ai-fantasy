@@ -62,6 +62,9 @@
 > As restrições funcionais, a leitura de sinais e as reservas de cuidado estão
 > em [capacidade e cuidado](<../engineering/village-health.md>) e no
 > [ADR 0056](<adr/0056-village-health.md>) (VID-03).
+> O ingresso de novos moradores e a atribuição de apoio estão em
+> [nascimentos](<../engineering/village-births.md>) e no
+> [ADR 0060](<adr/0060-village-births.md>) (VID-05).
 > A recuperação entre atividades e a expressão observável de tensão estão
 > em [emoções na vila](<../engineering/village-emotions.md>) e no
 > [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03).
@@ -257,6 +260,12 @@ separados de parâmetros clínicos, diagnóstico e simulação de órgãos. Os d
 [estágios de vida](<../engineering/village-life-stages.md>) e no
 [ADR 0044](<adr/0044-village-life-stages-and-functional-capacity.md>).
 
+**Ingresso por nascimento (VID-05).** O caso acompanha a pessoa durante
+a mudança. A consolidação atribui uma identidade datada, estende as coortes
+de vida e parentesco e registra o direito de ocupação ou uma pendência.
+Cada dependente tem um demonstrativo de responsabilidade. A perda de um
+cuidador conserva os vínculos passados e expõe qualquer demanda descoberta.
+
 **Ascendência e criação (VID-04).** Cada morador pode ter genitores conhecidos,
 responsáveis legais, adotantes, cuidadores e pessoas com quem vive. Cada papel
 social começa e termina por fato próprio. Mudar de responsável preserva a
@@ -272,12 +281,27 @@ sinais percebidos, seus laços e suas necessidades. Ele não lê o estado públi
 memória de outro morador, não conhece o futuro e não recebe do narrador uma intenção ou emoção
 para explicar um resultado. Atribuir um pensamento a outra pessoa é hipótese privada, não fato.
 
+**Valor pessoal (PSI-05).** A experiência recebida por cada pessoa sustenta
+seu histórico de apego, dever e identidade. Troca, utilidade, confiança
+e raiva têm medidas independentes. Ao avaliar uma alternativa, o motor
+reúne benefícios por destinatário, dimensão, período e causa antes de aplicar
+a supressão. O diagnóstico antecede a escolha. Consulte
+[valor pessoal](<../engineering/village-values.md>) e o
+[ADR 0065](<adr/0065-village-values.md>).
+
 **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
 registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
 aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e memórias passadas; o
 identificador não é reutilizado e o morador não é apagado. Retirar um morador para ajustar a
 contagem de população é proibido (§7.4). O estado de residência e o trânsito são explícitos
 (§7.3).
+
+Na VID-06, a primeira passagem ou o choque encerra a exposição e o
+trabalho. O espólio registra o saldo, as obrigações, os direitos de moradia,
+os salários vencidos e as pessoas que ainda precisam de cuidado. O arquivista
+recebe o fato. O morador só conhece a notícia quando há um recibo pessoal.
+Consulte [óbito e notícia](<../engineering/village-mortality.md>) e o
+[ADR 0061](<adr/0061-village-mortality.md>).
 
 **Direitos de moradia (LAR-05).** Casa e lugar guardam título exclusivo, uso, posse e ocupação
 como direitos distintos, cada um com titular, escopo, vigência, autorização de transferência e
@@ -1076,6 +1100,9 @@ regra.
 - [Capacidade funcional e cuidado](<../engineering/village-health.md>) e
   [ADR 0056](<adr/0056-village-health.md>) (VID-03), com o
   [caso reproduzível](<../../eval/village/health/README.md>).
+- [Nascimentos e cuidado](<../engineering/village-births.md>) e
+  [ADR 0060](<adr/0060-village-births.md>) (VID-05), com o
+  [ensaio de retomada](<../evaluation/2026-12-22-vid-05-village-births.md>).
 - [Emoções e estresse](<../engineering/village-emotions.md>) e
   [ADR 0057](<adr/0057-village-emotions.md>) (PSI-03), com o
   [ensaio de recuperação](<../evaluation/2026-12-22-psi-03-village-emotions.md>).

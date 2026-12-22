@@ -49,6 +49,7 @@ export const villageFamilySchema = familySeedSchema.extend({
   formatVersion: z.literal(FAMILY_FORMAT_VERSION),
   profile: z.literal(FAMILY_PROFILE_VERSION),
   cohort: z.string().regex(/^[0-9a-f]{16}$/),
+  arrivals: z.array(z.strictObject({ resident, at: instantSchema })).optional(),
   since: instantSchema,
   instant: instantSchema,
   variation: z.array(variation),

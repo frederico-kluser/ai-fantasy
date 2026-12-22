@@ -115,8 +115,12 @@ registrada. `FAMILY_CYCLE`, `IMPOSSIBLE_AGE` e `UNVERIFIED_AGE` indicam o
 vínculo ou o fato recusado. `VARIATION_MISMATCH` indica divergência em
 relação aos valores calculados. A última revisão válida continua íntegra.
 
-O cenário usa uma coorte fixa. O ingresso de um novo morador e as saídas
-durante a campanha dependem de VID-05 e VID-06. Para reverter esta etapa,
+A abertura histórica preserva a coorte fixa. Em [VID-05](<village-births.md>)
+a extensão `arrivals` lista os ingressos posteriores à abertura, com morador
+e segundo derivados das datas de nascimento. A lista acompanha o novo hash
+da coorte. Um vínculo anterior ao nascimento é recusado. Antes do ingresso,
+a consulta da pessoa devolve `null` e a dos pais omite o novo filho. O
+documento sem ingresso conserva a forma anterior. Para reverter esta etapa,
 desative o consumidor do documento e volte à revisão anterior da biblioteca.
 A fundação, o estado de vida e as sessões de conversa conservam seus
 formatos. Guarde um documento v1 já emitido junto do estado de vida

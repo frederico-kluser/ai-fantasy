@@ -44,7 +44,14 @@ export const HOUSING_END_CAUSES = [
 export type HousingEndCause = (typeof HOUSING_END_CAUSES)[number];
 
 /** Closed vocabulary of housing rights transitions (fact kinds). */
-export const HOUSING_TRANSITION_KINDS = ["GRANT", "TRANSFER", "MOVE", "EXIT", "EVICTION"] as const;
+export const HOUSING_TRANSITION_KINDS = [
+  "GRANT",
+  "TRANSFER",
+  "MOVE",
+  "EXIT",
+  "EVICTION",
+  "BIRTH",
+] as const;
 
 /** Kind of one housing transition. */
 export type HousingTransitionKind = (typeof HOUSING_TRANSITION_KINDS)[number];
