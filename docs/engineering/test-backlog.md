@@ -824,6 +824,18 @@ _(a preencher pela tarefa)_
 
 - Verificar a reconciliação da produção por recurso e por titular ao longo de dez anos em ECO-09.
 
+## ECO-03 — Contratar pessoas e remunerar trabalho
+
+### Automatizar na integração
+
+- **B** given an outstanding wage when the worker dies then the estate reconciles that work exactly once — VID-06 and ECO-07
+- **B** given arrears from a previous payday when cash arrives then collections preserve the original service and payment ids — ECO-05 and ECO-09
+- **C** given several linked units when profits are distributed then wages and household transfers are counted separately — ECO-09
+
+### Verificar à mão
+
+- Confirmar os saldos por conta e recurso na reconciliação anual com remuneração atrasada.
+
 ## PSI-05 — Atribuir valor pessoal a pessoas, coisas e ideais
 
 ### Automatizar na integração
