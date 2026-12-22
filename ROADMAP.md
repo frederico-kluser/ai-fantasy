@@ -539,7 +539,7 @@ Fechar as contas de uma economia em que famílias usam recursos, assumem riscos 
 | [ECO-02](<docs/planning/prompts/ECO-02.md>) | [Converter trabalho e recursos em produção](#eco-02) | [ECO-01](#eco-01), [LAR-06](#lar-06) | ✅ Colheita, moagem e alimento reconciliados com reservas, perdas e trabalho realizado em seis cenários em [verificação de ECO-02](<docs/evaluation/2026-12-22-eco-02-village-production.md>) no PR #130 |
 | [ECO-03](<docs/planning/prompts/ECO-03.md>) | [Contratar pessoas e remunerar trabalho](#eco-03) | [ECO-02](#eco-02), [VID-03](#vid-03) | ✅ Sete folhas reconciliadas, 1.817 segundos de trabalho até o corte e cobrança duplicada recusada no espólio em [verificação de ECO-03](<docs/evaluation/2026-12-22-eco-03-village-payroll.md>) no PR #136 |
 | [ECO-04](<docs/planning/prompts/ECO-04.md>) | [Formar preços em mercados locais](#eco-04) | [ECO-02](#eco-02), [LAR-04](#lar-04) | ✅ As 2.166 permutações repetiram os mesmos pares com preços 9 e 8 e dois mercados sem cotação em [verificação de ECO-04](<docs/evaluation/2026-12-22-eco-04-village-market.md>) no PR #137 |
-| [ECO-05](<docs/planning/prompts/ECO-05.md>) | [Disputar orçamento entre moradia, consumo e lazer](#eco-05) | [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07) | Disponível |
+| [ECO-05](<docs/planning/prompts/ECO-05.md>) | [Disputar orçamento entre moradia, consumo e lazer](#eco-05) | [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07) | ✅ Caixa do lar, consumo autorizado e cuidado com patrimônios separados em [verificação de ECO-05](<docs/evaluation/2026-12-22-eco-05-village-budget.md>) no PR #145 |
 | [ECO-06](<docs/planning/prompts/ECO-06.md>) | [Ligar promessas financeiras a crédito e inadimplência](#eco-06) | [ECO-04](#eco-04), [DIL-01](#dil-01), [MEN-04](#men-04) | Aguarda |
 | [ECO-07](<docs/planning/prompts/ECO-07.md>) | [Transferir patrimônio preservando vínculos e direitos](#eco-07) | [ECO-06](#eco-06), [ECO-05](#eco-05), [PSI-05](#psi-05) | Aguarda |
 | [ECO-08](<docs/planning/prompts/ECO-08.md>) | [Resolver dívidas e heranças entre gerações](#eco-08) | [ECO-07](#eco-07), [VID-07](#vid-07) | Aguarda |
@@ -650,9 +650,9 @@ Operar uma vila sem chave, inspecionar causas e demonstrar a faixa de 100 a 300 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
 | [VIL-01](<docs/planning/prompts/VIL-01.md>) | [Fundar uma população por parâmetros explícitos](#vil-01) | [LAR-07](#lar-07), [VID-07](#vid-07) | ✅ As 325 configurações fecharam lares, vínculos e recursos, com até 300 fundadores e saldo de 305 no censo dirigido em [verificação de VIL-01](<docs/evaluation/2026-12-22-vil-01-village-population.md>) no PR #142 |
-| [VIL-02](<docs/planning/prompts/VIL-02.md>) | [Indexar relações e compromissos ativos](#vil-02) | [VIL-01](#vil-01), [PSI-01](#psi-01) | Disponível |
-| [VIL-03](<docs/planning/prompts/VIL-03.md>) | [Medir o piloto de um ano e congelar orçamento](#vil-03) | [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05) | Aguarda |
-| [OBSERV-01](<docs/planning/prompts/OBSERV-01.md>) | [Criar e acompanhar uma vila no navegador](#observ-01) | [VIL-01](#vil-01), [ARQ-04](#arq-04) | Disponível |
+| [VIL-02](<docs/planning/prompts/VIL-02.md>) | [Indexar relações e compromissos ativos](#vil-02) | [VIL-01](#vil-01), [PSI-01](#psi-01) | ✅ Contatos, prazos remotos e empates confirmados contra varredura integral em [verificação de VIL-02](<docs/evaluation/2026-12-22-vil-02-village-contacts.md>) no PR #146 |
+| [VIL-03](<docs/planning/prompts/VIL-03.md>) | [Medir o piloto de um ano e congelar orçamento](#vil-03) | [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05) | Disponível |
+| [OBSERV-01](<docs/planning/prompts/OBSERV-01.md>) | [Criar e acompanhar uma vila no navegador](#observ-01) | [VIL-01](#vil-01), [ARQ-04](#arq-04) | ✅ Configuração, pausa e retomada por teclado com publicação confirmada em [verificação de OBSERV-01](<docs/evaluation/2026-12-22-observ-01-village-observatory.md>) no PR #147 |
 | [OBSERV-02](<docs/planning/prompts/OBSERV-02.md>) | [Explorar a vida de um morador e de seus bens](#observ-02) | [OBSERV-01](#observ-01), [DIL-03](#dil-03), [ECO-07](#eco-07) | Aguarda |
 | [OBSERV-03](<docs/planning/prompts/OBSERV-03.md>) | [Comparar indicadores coletivos com histórias individuais](#observ-03) | [OBSERV-01](#observ-01), [VIL-03](#vil-03) | Aguarda |
 | [VIL-04](<docs/planning/prompts/VIL-04.md>) | [Integrar crescimento, migração e ciclos coletivos](#vil-04) | [VIL-03](#vil-03), [ECO-09](#eco-09), [POD-02](#pod-02), [TEC-02](#tec-02) | Aguarda |
@@ -1039,7 +1039,7 @@ Fechar o produto completo com evidência reproduzível, limites conhecidos e rec
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [ENT-01](<docs/planning/prompts/ENT-01.md>) | [Ensaiar migração, cópia e recuperação de campanhas](#ent-01) | [ARQ-04](#arq-04), [OBSERV-01](#observ-01) | Aguarda |
+| [ENT-01](<docs/planning/prompts/ENT-01.md>) | [Ensaiar migração, cópia e recuperação de campanhas](#ent-01) | [ARQ-04](#arq-04), [OBSERV-01](#observ-01) | Disponível |
 | [ENT-02](<docs/planning/prompts/ENT-02.md>) | [Revisar privacidade e limites das integrações](#ent-02) | [ENT-01](#ent-01), [NAR-06](#nar-06), [USO-01](#uso-01) | Aguarda |
 | [ENT-03](<docs/planning/prompts/ENT-03.md>) | [Validar uso humano e acessibilidade de ponta a ponta](#ent-03) | [MUN-05](#mun-05), [USO-05](#uso-05) | Aguarda |
 | [ENT-04](<docs/planning/prompts/ENT-04.md>) | [Medir uma campanha completa e sua recuperação](#ent-04) | [MUN-05](#mun-05), [ENT-02](#ent-02) | Aguarda |
