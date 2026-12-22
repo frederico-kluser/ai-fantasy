@@ -62,6 +62,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0065](<0065-village-values.md>) | Preservar motivos pessoais e pontuar benefícios uma vez | Proposto em [valor pessoal](<../../engineering/village-values.md>) |
 | [0067](<0067-village-demography.md>) | Separar eventos dirigidos, exposição e balanço de identidades | Proposto em [demografia da vila](<../../engineering/village-demography.md>) |
 | [0069](<0069-village-leisure.md>) | Confirmar lazer e prática depois da escolha pessoal | Proposto em [lazer e companhia](<../../engineering/village-leisure.md>) |
+| [0071](<0071-village-budget.md>) | Autorizar uma cesta por caixa doméstico | Proposto em [orçamento doméstico](<../../engineering/village-budget.md>) |
 
 ## Substituídos (histórico)
 

@@ -529,6 +529,7 @@ describe("engine entry point", () => {
       "runLedgerOrders",
       "runRoutineQueue",
       "runTransaction",
+      "runVillageBudget",
       "runVillageMarket",
       "runVillagePayroll",
       "runVillageProduction",
