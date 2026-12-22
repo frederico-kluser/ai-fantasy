@@ -30,11 +30,13 @@ Definir biblioteca, adaptador de driver, tipos comuns sem biblioteca padrão, ke
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] O esqueleto da biblioteca compila sem servidor, JavaScript, interpretador de scripts ou segredo de rede.
-- [ ] Toda dependência direta e transitiva tem versão, destino, licença compatível e justificativa auditável.
-- [ ] O grafo do dispositivo pode ser reconstruído a partir das versões fixadas e exclui toda dependência exclusiva de host.
+- [x] O esqueleto da biblioteca compila sem servidor, JavaScript, interpretador de scripts ou segredo de rede.
+- [x] Toda dependência direta e transitiva tem versão, destino, licença compatível e justificativa auditável.
+- [x] O grafo do dispositivo pode ser reconstruído a partir das versões fixadas e exclui toda dependência exclusiva de host.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-22-rig-02-gpu.md>) · [PR 162](https://github.com/frederico-kluser/ai-fantasy/pull/162)
 
 Publicar inventários por alvo e instruções de construção. Se um pacote arrastar runtime externo, isolar ou trocar a dependência.
 

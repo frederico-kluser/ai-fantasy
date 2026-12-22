@@ -1,0 +1,183 @@
+RIG-02 d855f22fb6148ffbc1c057f2349b05f84b96352f
+Scope: Linux x86_64, one build job and one test thread, memory and pressure supervision outside the build group.
+Host and device toolchains
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustc 1.103.0-nightly (1e69bab43 2026-12-19)
+binary: rustc
+commit-hash: 1e69bab43cb8b77ced5a2ef44759136a3b084c0d
+commit-date: 2026-12-19
+host: x86_64-unknown-linux-gnu
+release: 1.103.0-nightly
+LLVM version: 23.1.8
+cargo 1.103.0-nightly (27b02cce6 2026-12-18)
+
+Selected output (normalized roots only):
+A = B graphs 9f3762bf5106e11ef03f7bfac2bf930999da16d7ab83aa171847cc6589d31907
+A = B versions d5fcd9b74e8e302384c3d32b04f784e763312ca370d07d4a3843eab42a5e5756
+A = B host.packages 39eb20148df0efee21ab2fe9b51c2b19fbfa9690d0d9435328b7eb8a4930eb52
+A = B device.packages e02add340b5b65f57d1f45ace44a0497e643cfabaa36871c7671afa2bd51a42a
+A = B source/Cargo.lock 3f09c423ae376d1cb13497df7ab4c20fbaa600ff66d071655d0c3041490490c4
+A = B source/kernels/Cargo.lock 1cda89ce815c364edc13c2238f9da7699367349a69adbdd81f347c71148c06dc
+
+Cargo.toml [x86_64-unknown-linux-gnu]
+hermeneutic-core v0.0.0 (./crates/engine) | MIT | features=[]
+|-- hermeneutic-driver v0.0.0 (./crates/driver) | MIT | features=[]
+|   `-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+`-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+
+hermeneutic-driver v0.0.0 (./crates/driver) | MIT | features=[]
+`-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+
+hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+
+xtask v0.0.0 (./xtask) | MIT | features=[]
+Cargo.toml [all]
+hermeneutic-core v0.0.0 (./crates/engine) | MIT | features=[]
+|-- hermeneutic-driver v0.0.0 (./crates/driver) | MIT | features=[]
+|   `-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+`-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+
+hermeneutic-driver v0.0.0 (./crates/driver) | MIT | features=[]
+`-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+
+hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+
+xtask v0.0.0 (./xtask) | MIT | features=[]
+kernels/Cargo.toml [nvptx64-nvidia-cuda]
+hermeneutic-kernels v0.0.0 (./kernels) | MIT | features=[]
+`-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+kernels/Cargo.toml [all]
+hermeneutic-kernels v0.0.0 (./kernels) | MIT | features=[]
+`-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+
+Build a
+host hermeneutic-schema@0.0.0 hermeneutic_schema lib False
+   libhermeneutic_schema-d8047265a177e474.rlib dc0da4ead1afb7b61d8c8b8150897e39e2c6b5ecf3ba85fb22e4b496c1c398dc
+host hermeneutic-driver@0.0.0 hermeneutic_driver lib False
+   libhermeneutic_driver-fa919f98d9fe6912.rlib 2617300370545f49e94f7ded53dc7d12a61e308a9e2c2589b61a992b730e896a
+host hermeneutic-core@0.0.0 hermeneutic_core lib False
+   libhermeneutic_core.rlib 13da122fa456334fa8325ebb4093779fd127d69ccda78d901a827568642ae51e
+device compiler_builtins@0.1.160 build-script-build custom-build False
+device 0.0.0 core lib False
+   libcore-76fbb5a8509d7472.rlib a62d57d480b9d9f891342e329e2704c0f133b65b79d2793f5052f67ac1855299
+device compiler_builtins@0.1.160 compiler_builtins lib False
+   libcompiler_builtins-f669e3d9b2ab2dce.rlib e445302953c60c0008056af1d393e70e3af104b1827f4152e37dad271c68d6a7
+device hermeneutic-schema@0.0.0 hermeneutic_schema lib False
+   libhermeneutic_schema-411f8e24cf567104.rlib c9225aa6481a30a194f058472bd62c06cf92109e708817cfc884c3c29fffb655
+device hermeneutic-kernels@0.0.0 hermeneutic_kernels rlib False
+   libhermeneutic_kernels-006414920bc777ea.rlib cc5f406cb86ef7ba750d9ad1442ad2778d533cc1a81640886206becef5f83b65
+test given_a_host_build_when_inspected_then_it_names_the_compiled_gpu_target ... ok
+test given_a_forbidden_dependency_when_compared_then_the_first_extra_line_is_reported ... ok
+test given_a_substitution_when_compared_then_the_target_and_first_change_are_reported ... ok
+test given_an_omitted_dependency_when_compared_then_the_first_missing_line_is_reported ... ok
+test given_identical_inventories_when_compared_then_the_graph_passes ... ok
+test given_no_inventory_when_compared_then_the_empty_graph_is_not_accepted ... ok
+test given_a_dev_dependency_when_hidden_in_schema_then_it_is_rejected ... ok
+test given_a_different_version_when_locked_then_the_inventory_is_still_required ... ok
+test given_a_driver_when_added_to_kernels_then_the_device_graph_is_rejected ... ok
+test given_a_missing_device_lock_when_inspected_then_no_partial_report_is_emitted ... ok
+test given_a_windows_edge_when_inspected_on_linux_then_the_all_target_pass_rejects_it ... ok
+test given_a_wrong_command_when_called_then_the_exit_code_signals_invalid_use ... ok
+test given_an_unreviewed_license_when_resolved_then_the_graph_is_rejected ... ok
+test given_test_tooling_when_added_to_the_product_then_the_host_graph_is_rejected ... ok
+test given_two_clean_roots_when_resolved_then_their_normalized_inventories_match ... ok
+test crates/engine/src/lib.rs - (line 5) ... ok
+Build b
+host hermeneutic-schema@0.0.0 hermeneutic_schema lib False
+   libhermeneutic_schema-d8047265a177e474.rlib 401a59563fa2eb3575d89d06c9f3436acd74322ddae18dc6ff108fc37e5352af
+host hermeneutic-driver@0.0.0 hermeneutic_driver lib False
+   libhermeneutic_driver-fa919f98d9fe6912.rlib 49e9fec78aefb4c3531b74f375622fca64263615ae0a1bd321cc11c1ade5b4c9
+host hermeneutic-core@0.0.0 hermeneutic_core lib False
+   libhermeneutic_core.rlib 2aa3721ce9df1bf22f64c4aabcc4a90f35e836883eca0df996e8dcad09c4735c
+device compiler_builtins@0.1.160 build-script-build custom-build False
+device 0.0.0 core lib False
+   libcore-76fbb5a8509d7472.rlib a62d57d480b9d9f891342e329e2704c0f133b65b79d2793f5052f67ac1855299
+device compiler_builtins@0.1.160 compiler_builtins lib False
+   libcompiler_builtins-f669e3d9b2ab2dce.rlib e445302953c60c0008056af1d393e70e3af104b1827f4152e37dad271c68d6a7
+device hermeneutic-schema@0.0.0 hermeneutic_schema lib False
+   libhermeneutic_schema-4fdfe95a99e5384b.rlib 986b211fc0ddcd994eb48343d5062b0fe4071640a3c3ce016b035519355cf636
+device hermeneutic-kernels@0.0.0 hermeneutic_kernels rlib False
+   libhermeneutic_kernels-0c4894754324429b.rlib fc351834f0f9cdc4ec3445551b3f6cce6677d7bd2087ce2e0b6e602ae4988c9d
+test given_a_host_build_when_inspected_then_it_names_the_compiled_gpu_target ... ok
+test given_a_forbidden_dependency_when_compared_then_the_first_extra_line_is_reported ... ok
+test given_a_substitution_when_compared_then_the_target_and_first_change_are_reported ... ok
+test given_an_omitted_dependency_when_compared_then_the_first_missing_line_is_reported ... ok
+test given_identical_inventories_when_compared_then_the_graph_passes ... ok
+test given_no_inventory_when_compared_then_the_empty_graph_is_not_accepted ... ok
+test given_a_dev_dependency_when_hidden_in_schema_then_it_is_rejected ... ok
+test given_a_different_version_when_locked_then_the_inventory_is_still_required ... ok
+test given_a_driver_when_added_to_kernels_then_the_device_graph_is_rejected ... ok
+test given_a_missing_device_lock_when_inspected_then_no_partial_report_is_emitted ... ok
+test given_a_windows_edge_when_inspected_on_linux_then_the_all_target_pass_rejects_it ... ok
+test given_a_wrong_command_when_called_then_the_exit_code_signals_invalid_use ... ok
+test given_an_unreviewed_license_when_resolved_then_the_graph_is_rejected ... ok
+test given_test_tooling_when_added_to_the_product_then_the_host_graph_is_rejected ... ok
+test given_two_clean_roots_when_resolved_then_their_normalized_inventories_match ... ok
+test crates/engine/src/lib.rs - (line 5) ... ok
+
+Rust distributions
+1.100.1-x86_64-unknown-linux-gnu 626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799 COPYRIGHT-library.html
+nightly-2026-12-20-x86_64-unknown-linux-gnu 616159a339ed00105f53a286715c94f055435452833b93b2bc9773d9452f484a COPYRIGHT-library.html
+nightly rust-src Cargo.lock 08293e4fa3c754ec2546c49d23981dfbfb497ef8e1bca0120050e08fb78a465b
+Resolved by rust-src, not compiled for the device: name version SPDX-as-declared archive-sha256
+addr2line 0.27.1 Apache-2.0 OR MIT e567177890eb1617b1f774005b66b26b2377afd138a2ca37aae7d8f0c81429d4
+adler2 2.0.1 0BSD OR MIT OR Apache-2.0 320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa
+cfg-if 1.0.4 MIT OR Apache-2.0 9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801
+foldhash 0.2.0 Zlib 77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb
+getopts 0.2.24 MIT OR Apache-2.0 cfe4fbac503b8d1f88e6676011885f34b7174f46e59956bba534ba83abded4df
+gimli 0.34.0 MIT OR Apache-2.0 1033caf0b349c518623b5396bfb2cf0bddf44f0306d543a250e5743297aafd10
+hashbrown 0.17.1 MIT OR Apache-2.0 ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a
+libc 0.2.191 MIT OR Apache-2.0 65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a
+memchr 2.8.3 Unlicense OR MIT cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98
+miniz_oxide 0.9.1 MIT OR Zlib OR Apache-2.0 b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c
+object 0.39.1 Apache-2.0 OR MIT 2e5a6c098c7a3b6547378093f5cc30bc54fd361ce711e05293a5cc589562739b
+rustc-demangle 0.1.28 MIT/Apache-2.0 b74b56ffa8bb2830709a538c2cbcae9aa062db0d2a42563bfb09bdaae44020eb
+rustc-literal-escaper 0.0.8 Apache-2.0 OR MIT bfe6f213fb658c8fb95baabd5420393438cf5a98d707f5dd701d9197c705f71e
+
+First observations and corrections
+cargo test -p hermeneutic-core (before API) E0432
+cargo test -p xtask (before graph) E0432
+stub comparator: 4 failed, 1 passed; stub CLI: 8 failed, 0 passed
+line comparison: expected 2, got 1 for added and missing dependencies; corrected line splitting
+rustc-LLVM ERROR: PTX version 7.0 does not support target 'sm_89'. Minimum required PTX version is 7.8.
+error: mixing `-Ctarget-cpu` will cause an ABI mismatch in crate `hermeneutic_kernels`
+error: hermeneutic-kernels requires the nvptx64-nvidia-cuda target
+M5 before asserting absence of writes: survived
+M1 given_a_host_build killed
+M2 given_no_inventory killed
+M3 given_a_substitution killed
+M4 given_a_windows_edge killed
+M5 given_a_missing_device_lock killed
+
+Native coverage, test fixtures excluded
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+crates/engine/src/lib.rs            4                 0   100.00%           1                 0   100.00%           7                 0   100.00%           0                 0         -
+xtask/src/graph.rs                 79                 7    91.14%           8                 2    75.00%          56                 4    92.86%           8                 1    87.50%
+xtask/src/main.rs                  18                 1    94.44%           3                 1    66.67%          14                 1    92.86%           2                 0   100.00%
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                             101                 8    92.08%          12                 3    75.00%          77                 5    93.51%          10                 1    90.00%
+UTC, elapsed seconds, samples, peak RSS MiB (zero samples means unavailable), minimum available MiB, exit
+final-clean 2026-12-22T20:03:54+00:00 33.85 280 1126 17932 0
+block1 2026-12-22T20:04:28+00:00 0.84 6 100 19372 0
+block2 2026-12-22T20:04:28+00:00 0.36 2 44 19431 0
+block5 2026-12-22T20:04:29+00:00 1.08 8 245 19410 0
+host-negative 2026-12-22T20:04:30+00:00 0.12 0 n/a 19403 101
+Canonical roots (/engine) in two distinct namespaces. Identical inventories, all artifacts compared by relative filename and SHA-256.
+canonical #1 2026-12-22T20:04:50+00:00 10.96 90 1095 18415 0
+canonical #2 2026-12-22T20:05:01+00:00 11.09 91 1097 18411 0
+e445302953c60c0008056af1d393e70e3af104b1827f4152e37dad271c68d6a7  device/nvptx64-nvidia-cuda/release/build/compiler_builtins/f669e3d9b2ab2dce/out/libcompiler_builtins-f669e3d9b2ab2dce.rlib
+a62d57d480b9d9f891342e329e2704c0f133b65b79d2793f5052f67ac1855299  device/nvptx64-nvidia-cuda/release/build/core/76fbb5a8509d7472/out/libcore-76fbb5a8509d7472.rlib
+929ee0db1406696089dce5eb3738fdedbe589ecea0158bc68c313357fe7558eb  device/nvptx64-nvidia-cuda/release/build/hermeneutic-kernels/f3f1908c4ce3fe88/out/libhermeneutic_kernels-f3f1908c4ce3fe88.rlib
+f4b028c659bb35a691c8a386cf4f8faa0a454d7cc3a0f1e5f8fda2b5d33bf4d9  device/nvptx64-nvidia-cuda/release/build/hermeneutic-schema/c392e01a108fed1d/out/libhermeneutic_schema-c392e01a108fed1d.rlib
+8910fa079cf489baff3944b47a6596c9725d9f4aca1d404e88e7db7e6a416b87  host/release/build/hermeneutic-core/f10581c94f6bfe3f/out/libhermeneutic_core-f10581c94f6bfe3f.rlib
+203002cef5258c82904d9cec75f5929a07c760710065aa66903ed43fd3140dcb  host/release/build/hermeneutic-driver/fa919f98d9fe6912/out/libhermeneutic_driver-fa919f98d9fe6912.rlib
+f16c635c41bbd4d32f92a2ab600a164dd15d957d0e6216c16b310064b81c80e5  host/release/build/hermeneutic-schema/d8047265a177e474/out/libhermeneutic_schema-d8047265a177e474.rlib
+8910fa079cf489baff3944b47a6596c9725d9f4aca1d404e88e7db7e6a416b87  host/release/libhermeneutic_core.rlib
