@@ -379,7 +379,7 @@ Tornar a idade uma causa e verificar a continuidade dos lares quando nascem e mo
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
 | [VID-01](<docs/planning/prompts/VID-01.md>) | [Representar infância, maturidade e envelhecimento](#vid-01) | [LAR-01](#lar-01) | ✅ estágios de vida, capacidade funcional, incerteza de nascimento e eventos em [docs/engineering/village-life-stages.md](<docs/engineering/village-life-stages.md>), caso em [eval/village/life](<eval/village/life/README.md>) no PR #108 |
-| [VID-02](<docs/planning/prompts/VID-02.md>) | [Integrar sono, alimentação, água e higiene](#vid-02) | [VID-01](#vid-01), [LAR-06](#lar-06) | Disponível |
+| [VID-02](<docs/planning/prompts/VID-02.md>) | [Integrar sono, alimentação, água e higiene](#vid-02) | [VID-01](#vid-01), [LAR-06](#lar-06) | Em andamento em `feat/vid-02-couple-basic-needs-to-household-resources` |
 | [VID-03](<docs/planning/prompts/VID-03.md>) | [Modelar saúde funcional, lesões e recuperação](#vid-03) | [VID-02](#vid-02) | Aguarda |
 | [VID-04](<docs/planning/prompts/VID-04.md>) | [Representar parentesco e predisposições herdadas](#vid-04) | [VID-01](#vid-01), [TEM-02](#tem-02) | Disponível |
 | [VID-05](<docs/planning/prompts/VID-05.md>) | [Acompanhar fertilidade, gestação, nascimento e cuidado](#vid-05) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | Aguarda |
