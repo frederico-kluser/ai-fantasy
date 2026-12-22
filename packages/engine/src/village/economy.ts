@@ -2,7 +2,7 @@
 import { err, ok, type Result } from "../domain/result.ts";
 import type { Instant } from "./calendar.ts";
 import { authorizeLot, debitLot, deliverLot, mergeLots, splitLot } from "./economy-lots.ts";
-import { openInventory, reconciled } from "./economy-opening.ts";
+import { occupiedFacts, openInventory, reconciled } from "./economy-opening.ts";
 import {
   economySchema,
   type EconomyEvent,
@@ -67,17 +67,6 @@ function apply(state: Inventory, event: EconomyEvent): Failure {
     case "REPAIR":
       return repairTool(state, event);
   }
-}
-
-function occupiedFacts(ctx: EconomyContext): Set<VillageFactId> {
-  const { residents, households, places } = ctx.foundation.identities;
-  return new Set([
-    ...residents.map((row) => row.createdBy),
-    ...households.map((row) => row.createdBy),
-    ...places.map((row) => row.createdBy),
-    ...ctx.housing.transitions.map((row) => row.fact),
-    ...ctx.housing.notices.map((row) => row.fact),
-  ]);
 }
 
 function replay(

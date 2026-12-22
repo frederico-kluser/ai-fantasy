@@ -294,6 +294,12 @@ lugar e os direitos de moradia no instante consultado. Consulte o
 [contrato econômico](<../engineering/village-economy.md>) e o
 [ADR 0054](<adr/0054-village-economy.md>).
 
+**Produção da oficina (ECO-02).** Cada pedido ocupa um turno aceito e reserva
+material livre. O menor limite entre trabalho, capacidade e insumo determina
+os lotes completos. O diário liga os créditos às baixas físicas, às sobras e
+às perdas. Consulte o [contrato de produção](<../engineering/village-production.md>)
+e o [ADR 0058](<adr/0058-village-production.md>).
+
 ### 3.3 Instituição
 
 **Definição.** Instituição é um arranjo persistente de direitos, deveres, cargos e procedimentos
@@ -1080,6 +1086,9 @@ regra.
 - [Inventário econômico](<../engineering/village-economy.md>) e
   [ADR 0054](<adr/0054-village-economy.md>) (ECO-01), com o
   [ensaio dos dois lares](<../evaluation/2026-12-22-eco-01-village-economy.md>).
+- [Produção da oficina](<../engineering/village-production.md>) e
+  [ADR 0058](<adr/0058-village-production.md>) (ECO-02), com o
+  [ensaio da cadeia do grão](<../evaluation/2026-12-22-eco-02-village-production.md>).
 - [Memória individual](<../engineering/village-episodes.md>) e
   [ADR 0051](<adr/0051-village-private-episodes.md>) (PSI-01), com a
   [verificação dos episódios](<../evaluation/2026-12-22-psi-01-village-episodes.md>).
