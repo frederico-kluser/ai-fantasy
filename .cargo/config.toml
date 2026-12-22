@@ -1,0 +1,11 @@
+[build]
+jobs = 1
+
+[env]
+RUST_TEST_THREADS = "1"
+
+[target.nvptx64-nvidia-cuda]
+rustflags = ["-C", "target-cpu=sm_89", "-C", "target-feature=+ptx78"]
+
+[alias]
+xtask = "run --frozen --quiet --package xtask --"
