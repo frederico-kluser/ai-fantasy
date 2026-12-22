@@ -1,0 +1,32 @@
+{
+  "formatVersion": 1,
+  "key": { "low": 11, "high": 23 },
+  "resident": 0,
+  "fact": 720,
+  "episodes": [],
+  "shocks": [
+    { "at": 36000, "fact": 711, "cause": "DISASTER" },
+    { "at": 36000, "fact": 710, "cause": "ACCIDENT" }
+  ],
+  "activities": [
+    { "eventId": 700, "kind": "WORK", "from": 28800, "until": 34200 },
+    { "eventId": 701, "kind": "WORK", "from": 34200, "until": 36900 },
+    { "eventId": 702, "kind": "OFFER", "from": 36000, "until": 39600 }
+  ],
+  "payments": [
+    {
+      "eventId": 700,
+      "at": 86400,
+      "order": {
+        "kind": "TRANSFER",
+        "operationId": 22,
+        "from": 1,
+        "to": 0,
+        "resource": 0,
+        "amount": 9
+      }
+    }
+  ],
+  "witnesses": [1],
+  "messages": [{ "source": 1, "recipient": 3, "at": 36120 }]
+}
