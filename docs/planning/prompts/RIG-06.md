@@ -30,11 +30,13 @@ Produzir PTX a partir de código Rust sem biblioteca padrão, com alvo nvptx64-n
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] A cadeia reproduz módulo carregável na GPU de referência sem código de simulação em outra linguagem.
-- [ ] Lista de entradas, arquitetura e resumo de conteúdo são validados antes da primeira execução.
-- [ ] Uma troca de arquitetura ou de símbolo invalida o módulo anterior antes da execução e identifica qual campo divergiu.
+- [x] A cadeia reproduz módulo carregável na GPU de referência sem código de simulação em outra linguagem.
+- [x] Lista de entradas, arquitetura e resumo de conteúdo são validados antes da primeira execução.
+- [x] Uma troca de arquitetura ou de símbolo invalida o módulo anterior antes da execução e identifica qual campo divergiu.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-22-rig-06-gpu.md>) · [PR 166](https://github.com/frederico-kluser/ai-fantasy/pull/166)
 
 Arquivar receita e diagnóstico de carga. Em incompatibilidade, fixar versões compatíveis e repetir a construção limpa.
 

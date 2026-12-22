@@ -1,7 +1,10 @@
 //! Supervise a single profile request. Never emit a reply before release.
 
 use super::{Cause, Decision, Event, Failure, Injection, Lab, Order, PEAK};
-use crate::inspect::Probe;
+use crate::inspect::{Loader, Probe};
+use hermeneutic_driver::device::link::Receipt;
+
+type Pending = (Event, Result<Profile, Error>);
 use hermeneutic_driver::device::{Error, LocalId, Profile};
 
 impl Lab {
@@ -10,6 +13,11 @@ impl Lab {
         host: &mut impl Probe,
         id: LocalId,
     ) -> Result<Profile, Failure> {
+        let (last, reply) = self.preflight(host, id)?;
+        self.finish(host, last, reply)
+    }
+
+    fn preflight(&mut self, host: &mut impl Probe, id: LocalId) -> Result<Pending, Failure> {
         let baseline = self.poll(host, Order::Observe, Injection::Actual);
         if baseline.decision != Decision::Idle {
             return Err(Failure::Gate(baseline.decision));
@@ -35,23 +43,67 @@ impl Lab {
         Ok(event)
     }
 
-    fn wait_profile(&mut self, host: &mut impl Probe, mut last: Event) -> Result<Profile, Failure> {
-        // Keep the entire run inside the 32 records preallocated in Lab.
+    fn wait_profile(&mut self, host: &mut impl Probe, mut last: Event) -> Result<Pending, Failure> {
+        // Keep the entire run inside the 64 records preallocated in Lab.
         for _ in 0..24 {
             if let Some(reply) = host.reply() {
-                return self.finish(host, last, reply);
+                return Ok((last, reply));
             }
             last = self.check(host, last)?;
         }
         self.interrupt(host, last, Failure::Late)
     }
 
-    fn interrupt(
+    pub(crate) fn load(
+        &mut self,
+        host: &mut impl Loader,
+        id: LocalId,
+    ) -> Result<(Profile, Receipt), Failure> {
+        let (last, reply) = self.preflight(host, id)?;
+        let profile = match reply {
+            Ok(value) => value,
+            Err(error) => {
+                self.close(host, last)?;
+                return Err(Failure::Device(error));
+            }
+        };
+        let ready = self.check(host, last)?;
+        if self.available(&profile) < PEAK.device + 2 * super::GIB {
+            return self.interrupt(host, ready, Failure::Device(Error::Memory));
+        }
+        if let Err(error) = host.activate() {
+            return self.interrupt(host, ready, Failure::Device(error));
+        }
+        self.wait_module(host, ready, profile)
+    }
+
+    fn wait_module(
+        &mut self,
+        host: &mut impl Loader,
+        mut last: Event,
+        profile: Profile,
+    ) -> Result<(Profile, Receipt), Failure> {
+        for _ in 0..24 {
+            if let Some(result) = host.loaded() {
+                self.finish(host, last, Ok(profile))?;
+                return result
+                    .map(|receipt| (profile, receipt))
+                    .map_err(Failure::Module);
+            }
+            last = self.check(host, last)?;
+            if self.available(&profile) < PEAK.device + 2 * super::GIB {
+                return self.interrupt(host, last, Failure::Device(Error::Memory));
+            }
+        }
+        self.interrupt(host, last, Failure::Late)
+    }
+
+    fn interrupt<T>(
         &mut self,
         host: &mut impl Probe,
         last: Event,
         failure: Failure,
-    ) -> Result<Profile, Failure> {
+    ) -> Result<T, Failure> {
         // No new sensor wait on a broken pipe or an unresponsive driver.
         let event = self.gate.step(last.at_us, None, Order::Observe);
         self.records.push(super::Record {
@@ -74,6 +126,15 @@ impl Lab {
         last: Event,
         reply: Result<Profile, Error>,
     ) -> Result<Profile, Failure> {
+        self.close(host, last)?;
+        let profile = reply.map_err(Failure::Device)?;
+        if self.available(&profile) < PEAK.device + 2 * super::GIB {
+            return Err(Failure::Device(Error::Memory));
+        }
+        Ok(profile)
+    }
+
+    fn close(&mut self, host: &mut impl Probe, last: Event) -> Result<(), Failure> {
         let stop = self.poll(host, Order::Pause(last.attempt), Injection::Actual);
         self.stop(host, last.at_us, stop)?;
         if stop.decision != Decision::Retreat(Cause::Requested) {
@@ -81,12 +142,7 @@ impl Lab {
         }
         self.gate
             .released(stop.attempt)
-            .map_err(|_| Failure::Unexpected)?;
-        let profile = reply.map_err(Failure::Device)?;
-        if self.available(&profile) < PEAK.device + 2 * super::GIB {
-            return Err(Failure::Device(Error::Memory));
-        }
-        Ok(profile)
+            .map_err(|_| Failure::Unexpected)
     }
 
     pub(crate) fn available(&self, profile: &Profile) -> u64 {

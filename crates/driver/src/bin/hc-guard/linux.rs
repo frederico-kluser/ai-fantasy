@@ -1,8 +1,12 @@
 //! The only signal target is an owned, unreaped Child.
 
 use super::exercise::{Failure, Host, Observation, Timing};
-use super::inspect::Probe;
+use super::inspect::{Loader, Probe};
 use hermeneutic_driver::device::{Error, LocalId, Profile};
+use hermeneutic_driver::device::{
+    image::Image,
+    link::{Fault, Receipt, Stage},
+};
 use hermeneutic_driver::telemetry::{Sampler, Worker};
 use std::io::Write;
 use std::process::{Child, Command, Stdio};
@@ -15,6 +19,8 @@ pub(super) struct Linux {
     live: Option<Owned>,
     next: u64,
     inbox: Option<Receiver<Result<Profile, Error>>>,
+    image: Option<Image>,
+    result: Option<Receiver<Result<Receipt, Fault>>>,
 }
 
 impl Linux {
@@ -24,6 +30,10 @@ impl Linux {
 
     pub fn for_device(id: LocalId) -> std::io::Result<Self> {
         Ok(Self::with(Sampler::start_for(id)?))
+    }
+
+    pub fn arm(&mut self, image: Image) {
+        self.image = Some(image);
     }
 
     pub fn finish(self) -> Result<(), Failure> {
@@ -39,6 +49,8 @@ impl Linux {
             live: None,
             next: 0,
             inbox: None,
+            result: None,
+            image: None,
         }
     }
 }
@@ -46,12 +58,18 @@ impl Linux {
 impl Probe for Linux {
     fn request(&mut self, id: LocalId) -> Result<(), Error> {
         let owned = self.live.as_mut().ok_or(Error::Protocol)?;
-        let output = owned.child.stdout.take().ok_or(Error::Protocol)?;
+        let mut output = owned.child.stdout.take().ok_or(Error::Protocol)?;
+        let loading = self.image.is_some();
+        let (reply, result) = mpsc::sync_channel(1);
+        self.result = Some(result);
         let (sender, inbox) = mpsc::sync_channel(1);
         thread::Builder::new()
             .name("hc-reply".into())
             .spawn(move || {
-                let _ = sender.send(Profile::receive(output));
+                let _ = sender.send(Profile::receive(&mut output));
+                if loading {
+                    let _ = reply.send(Receipt::receive(output));
+                }
             })
             .map_err(|_| Error::Protocol)?;
         self.inbox = Some(inbox);
@@ -73,12 +91,45 @@ impl Probe for Linux {
     }
 }
 
+impl Loader for Linux {
+    fn activate(&mut self) -> Result<(), Error> {
+        let image = self.image.ok_or(Error::Protocol)?;
+        let owned = self.live.as_mut().ok_or(Error::Protocol)?;
+        let pipe = owned.child.stdin.as_mut().ok_or(Error::Protocol)?;
+        pipe.write_all(image.digest().as_bytes())
+            .map_err(|_| Error::Protocol)
+    }
+
+    fn loaded(&mut self) -> Option<Result<Receipt, Fault>> {
+        let invalid = Some(Err(Fault {
+            step: Stage::Protocol,
+            code: -1,
+            cleanup: [0; 3],
+        }));
+        let Some(channel) = &self.result else {
+            return invalid;
+        };
+        match channel.try_recv() {
+            Ok(result) => Some(result),
+            Err(TryRecvError::Empty) => None,
+            Err(TryRecvError::Disconnected) => invalid,
+        }
+    }
+}
+
 impl Host for Linux {
     fn observe(&mut self) -> Observation {
         let delay = self.next.saturating_sub(self.reader.now_us());
         thread::sleep(Duration::from_micros(delay));
         self.next = self.reader.now_us().saturating_add(100_000);
-        let worker = self.live.as_ref().map(|c| Worker::of(&c.child, c.attempt));
+        let worker = self.live.as_ref().map(|c| {
+            let worker = Worker::of(&c.child, c.attempt);
+            if self.image.is_some() {
+                worker.for_context()
+            } else {
+                worker
+            }
+        });
         let sample = self.reader.read(worker);
         Observation {
             now: self.reader.now_us(),
@@ -90,7 +141,7 @@ impl Host for Linux {
         if self.live.is_some() {
             return Err(Failure::Spawn);
         }
-        self.live = Some(Owned::start(attempt).map_err(|_| Failure::Spawn)?);
+        self.live = Some(Owned::start(attempt, self.image.is_some()).map_err(|_| Failure::Spawn)?);
         Ok(())
     }
 
@@ -121,14 +172,20 @@ struct Owned {
 }
 
 impl Owned {
-    fn start(attempt: u64) -> std::io::Result<Self> {
+    fn start(attempt: u64, context: bool) -> std::io::Result<Self> {
+        let limit = if context {
+            Worker::CONTEXT_LIMIT
+        } else {
+            Worker::LIMIT
+        };
         let child = Command::new("/usr/bin/systemd-run")
             .args(["--user", "--quiet", "--scope", "--expand-environment=no"])
             .arg(format!("--unit={}", Worker::scope(attempt)))
-            .arg(format!("--property=MemoryMax={}", Worker::LIMIT))
+            .arg(format!("--property=MemoryMax={limit}"))
             .args(["--property=MemorySwapMax=0", "--"])
             .arg(env::current_exe()?)
             .arg("--idle-child")
+            .env("CUDA_CACHE_DISABLE", "1")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())

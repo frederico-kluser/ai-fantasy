@@ -14,7 +14,7 @@ A regressão de cada fronteira deve ser visível antes de instalar a verificaç�
 
 Para validar a admissão, a leitura de pressão e a parada de um filho ocioso, consulte a [supervisão de carga](<native-supervision.md>). A [inspeção do dispositivo](<native-device.md>) usa o mesmo supervisor para conferir a arquitetura, os limites e a VRAM pelo driver NVIDIA.
 
-O [workspace principal](<../../Cargo.toml>) entrega a biblioteca `hermeneutic-core` para Linux x86-64. Sua primeira consulta, `build_info()`, informa a versão compilada, a interface de driver exigida e a arquitetura 8.9. Funciona mesmo sem placa. Ainda faltam a criação do contexto, a geração de PTX carregável e as chamadas de simulação. Um arquivo `rlib` para NVPTX demonstra compilação cruzada. Executar um kernel terá outra prova.
+O [workspace principal](<../../Cargo.toml>) entrega a biblioteca `hermeneutic-core` para Linux x86-64. Sua primeira consulta, `build_info()`, informa a versão compilada, a interface de driver exigida e a arquitetura 8.9. Funciona mesmo sem placa. A [sonda de carga](<native-module.md>) reproduz uma imagem `cdylib` em PTX e a carrega em contexto próprio. A execução de regras terá outra prova.
 
 O [pacote de dispositivo](<../../kernels/Cargo.toml>) é um workspace independente. O host o exclui da resolução padrão. Ambos compartilham [tipos de largura fixa](<../../crates/schema/src/lib.rs>) sem `std`. O perfil do dispositivo recusa a compilação para a CPU. Falhas de compilação, verificação ou limites de recursos bloqueiam a sequência.
 
@@ -26,7 +26,7 @@ Usar Linux x86-64, Rustup e o ligador de sistema. Os comandos abaixo partem da r
 | --- | --- | --- |
 | [Host](<../../rust-toolchain.toml>) | Rust 1.100.1, Cargo 1.100.1, edição 2024, resolver 3, Clippy e rustfmt | Compilar a biblioteca e executar o verificador. |
 | [Dispositivo](<../../kernels/rust-toolchain.toml>) | nightly-2026-12-20, Rust e Cargo 1.103.0-nightly, edição 2024, resolver 3 | Reconstruir `core` no mesmo alvo dos kernels com `rust-src`. |
-| LLVM da nightly | `llvm-tools` e `llvm-bitcode-linker`, LLVM 23.1.8 | Instrumentar testes e preparar o caminho do módulo. O ligador de bitcode ainda não foi homologado para publicação de PTX. |
+| LLVM da nightly | `llvm-tools` e `llvm-bitcode-linker`, LLVM 23.1.8 | Instrumentar testes e ligar o módulo da sonda em PTX. |
 | [Configuração compartilhada](<../../.cargo/config.toml>) | `nvptx64-nvidia-cuda`, `sm_89` e `+ptx78` | Aplicar a mesma arquitetura e versão de PTX às dependências do dispositivo. |
 | [Trava do host](<../../Cargo.lock>) e [trava do dispositivo](<../../kernels/Cargo.lock>) | Formato Cargo 4 e dependências internas exatas | Fixar versões em cada raiz. Os pacotes locais usam a versão inicial do projeto, sem publicação. |
 
@@ -40,7 +40,7 @@ cargo +nightly-2026-12-20 build --locked --release --manifest-path kernels/Cargo
   --target nvptx64-nvidia-cuda -Zbuild-std=core
 ```
 
-O alvo usa `core` da mesma nightly. Uma biblioteca pré-compilada para arquitetura diferente compromete o contrato binário. A prova de RIG-06 ainda deve identificar símbolos, gerar, carregar e comparar o módulo na placa de referência.
+O alvo usa `core` da mesma nightly. Uma biblioteca pré-compilada para arquitetura diferente compromete o contrato binário. A [receita de RIG-06](<native-module.md#receita>) confere as opções de todas as unidades, os símbolos e os bytes produzidos.
 
 ## Construir e verificar sem rede
 
@@ -111,7 +111,7 @@ run_in_box() {
   local tool=$1
   shift
   local bin args=() flags='-D warnings' out=host
-  for bin in ar as cc gcc ld git;do args+=(--ro-bind "/usr/bin/$bin" "/usr/bin/$bin");done
+  for bin in ar as cc gcc ld git sha256sum;do args+=(--ro-bind "/usr/bin/$bin" "/usr/bin/$bin");done
   if [[ "$tool" == "$nightly" ]];then
     flags+=' -Ctarget-cpu=sm_89 -Ctarget-feature=+ptx78'
     out=device
@@ -128,7 +128,7 @@ run_in_box() {
 }
 ```
 
-Em cada raiz os caminhos do pacote e do cache são independentes. Conceitos como revisão de compilador e entradas da árvore precisam coincidir. A comparação de binários PTX fica para a RIG-06.
+Em cada raiz os caminhos do pacote e do cache são independentes. Conceitos como revisão de compilador e entradas da árvore precisam coincidir. Comparar também o PTX com o [arquivo revisado](<../../kernels/probe/reviewed/hermeneutic_kernels.ptx>).
 
 ```bash
 for label in a b; do
@@ -160,7 +160,8 @@ for label in a b; do
   sha256sum "$base/graphs"
   sha256sum -c "$base/before"
 done
-for result in graphs versions host.packages device.packages source/Cargo.lock source/kernels/Cargo.lock; do
+for result in graphs versions host.packages device.packages source/Cargo.lock source/kernels/Cargo.lock \
+  "artifacts/device/$gpu/release/hermeneutic_kernels.ptx"; do
   cmp "$proof/a/$result" "$proof/b/$result"
 done
 ```

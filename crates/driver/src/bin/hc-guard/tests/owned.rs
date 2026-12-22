@@ -97,3 +97,79 @@ fn given_the_worker_cannot_reply_when_receiving_then_device_faults_keep_their_ty
     host.inbox = Some(inbox);
     assert_eq!(host.reply(), Some(Err(Error::Limits)));
 }
+
+fn reviewed() -> Image {
+    let root =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../kernels/probe/reviewed");
+    Image::open(&root).unwrap()
+}
+
+#[test]
+fn given_a_pending_worker_reply_when_polling_then_the_supervisor_never_blocks() {
+    let mut host = Linux::new().unwrap();
+    let (sender, receiver) = mpsc::sync_channel(1);
+    host.result = Some(receiver);
+    assert_eq!(host.loaded(), None);
+    let result = Receipt {
+        context_free: 5000000000,
+        module_free: 4999000000,
+    };
+    sender.send(Ok(result)).unwrap();
+    assert_eq!(host.loaded(), Some(Ok(result)));
+    drop(sender);
+    assert!(host.loaded().unwrap().is_err());
+}
+
+#[test]
+fn given_a_missing_worker_when_armed_then_the_handshake_is_rejected() {
+    let mut host = Linux::new().unwrap();
+    assert_eq!(host.activate(), Err(Error::Protocol));
+    host.arm(reviewed());
+
+    assert_eq!(host.activate(), Err(Error::Protocol));
+    assert!(host.loaded().unwrap().is_err());
+    assert_eq!(host.finish(), Ok(()));
+}
+
+#[test]
+fn given_an_unreaped_child_when_finishing_then_success_is_refused() {
+    assert_eq!(host_with_worker().finish(), Err(Failure::Stop));
+}
+
+#[test]
+fn given_a_piped_child_when_sending_the_digest_then_truncated_replies_are_rejected() {
+    let child = Command::new("git")
+        .arg("stripspace")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let id = LocalId::parse("GPU-11111111-1111-1111-1111-111111111111").unwrap();
+    let mut host = Linux::new().unwrap();
+    host.arm(reviewed());
+    host.live = Some(Owned {
+        child,
+        attempt: 1,
+        reaped: false,
+    });
+
+    host.request(id).unwrap();
+    host.activate().unwrap();
+    let mut owned = host.live.take().unwrap();
+    owned.signal(false).unwrap();
+    owned.child.wait().unwrap();
+    assert_eq!(
+        host.inbox.take().unwrap().recv().unwrap(),
+        Err(Error::Protocol)
+    );
+    assert_eq!(
+        host.result
+            .take()
+            .unwrap()
+            .recv()
+            .unwrap()
+            .unwrap_err()
+            .step,
+        Stage::Protocol
+    );
+}

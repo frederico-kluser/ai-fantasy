@@ -116,6 +116,7 @@ jobs:
           cargo +nightly-2026-12-20 clippy "${args[@]}" -- -D warnings
           RUSTDOCFLAGS="-D warnings -Ctarget-cpu=sm_89 -Ctarget-feature=+ptx78" \
             cargo +nightly-2026-12-20 doc "${args[@]}" --no-deps
+          cargo xtask ptx "$RUNNER_TEMP/reviewed-ptx"
 
       - name: Medir linhas e ramos instrumentáveis do host
         run: bash .github/scripts/native-coverage.sh "${BASE_SHA:-HEAD^}"

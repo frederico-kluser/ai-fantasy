@@ -1,4 +1,4 @@
-//! Linux x86-64, CUDA Driver API and NVML. No context creation, activation or launch.
+//! Linux x86-64, CUDA Driver API and NVML. See the isolated loading submodule for context use.
 //! All output pointers refer to exclusive, initialized, aligned local objects.
 //! These device queries complete synchronously and never retain host pointers.
 
@@ -205,3 +205,6 @@ mod tests;
 
 mod nvml;
 pub(crate) use nvml::Meter;
+
+mod context;
+pub(super) use context::load;

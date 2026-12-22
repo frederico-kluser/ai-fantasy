@@ -50,7 +50,7 @@ cuda_free_min = mínimo de livre_conservadora em toda a tentativa
 mínimo_para_sonda = (512 + 16 + 2048) × 1048576
 ```
 
-Falhar se o total CUDA ou `cuda_free_min` ficar abaixo do mínimo. Esse cálculo pode cobrar a mesma reserva duas vezes. É uma escolha conservadora. A margem de 2.048 MiB e os outros limites do monitor continuam cumulativos. A estimativa da sonda inclui 512 MiB para contexto e módulos e 16 MiB para buffers. Nesta etapa nenhum desses recursos é criado. Mesmo depois de admitida, toda alocação continua falível.
+Falhar se o total CUDA ou `cuda_free_min` ficar abaixo do mínimo. Esse cálculo pode cobrar a mesma reserva duas vezes. É uma escolha conservadora. A margem de 2.048 MiB e os outros limites do monitor continuam cumulativos. A estimativa da sonda inclui 512 MiB para contexto e módulos e 16 MiB para buffers. O comando `inspect` termina antes de criar esses recursos. A [carga supervisionada](<native-module.md>) repete o perfil no próprio filho e renova a medição antes do contexto. Mesmo depois de admitida, toda alocação continua falível.
 
 ## Inventário de operações inseguras
 

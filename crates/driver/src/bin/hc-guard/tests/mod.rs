@@ -8,6 +8,10 @@ use hermeneutic_driver::telemetry::Sensor;
 struct Fake {
     us: u64,
     starts: u64,
+    loads: u64,
+    load_error: Option<hermeneutic_driver::device::Error>,
+    module_error: Option<hermeneutic_driver::device::link::Fault>,
+    loaded_at: u64,
     low_device: bool,
     small_cuda: bool,
     requests: usize,

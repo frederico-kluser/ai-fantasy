@@ -162,3 +162,136 @@ fn given_a_sensor_fault_during_an_unfinished_probe_when_polling_then_stop_immedi
     assert!(Lab::inspection().inspect(&mut host, key()).is_err());
     assert_eq!(host.kills, [1]);
 }
+
+use crate::inspect::Loader;
+use hermeneutic_driver::device::link::{Fault, Receipt, Stage};
+
+impl Loader for Fake {
+    fn activate(&mut self) -> Result<(), Error> {
+        assert!(self.us >= 400_000);
+        self.loads += 1;
+        self.load_error.map_or(Ok(()), Err)
+    }
+
+    fn loaded(&mut self) -> Option<Result<Receipt, Fault>> {
+        if self.us < self.loaded_at {
+            return None;
+        }
+        Some(self.module_error.map_or_else(
+            || {
+                Ok(Receipt {
+                    context_free: 6 * GIB,
+                    module_free: 6 * GIB,
+                })
+            },
+            Err,
+        ))
+    }
+}
+
+#[test]
+fn given_a_valid_inspection_when_loading_then_only_a_fresh_reading_can_authorize() {
+    let mut host = Fake {
+        loaded_at: 900_000,
+        ..Fake::default()
+    };
+    let result = Lab::inspection().load(&mut host, key()).unwrap();
+
+    assert_eq!(host.loads, 1);
+    assert_eq!(host.requests, 1);
+    assert_eq!(result.1.context_free, 6 * GIB);
+    assert_eq!(host.us, 1_000_000);
+    assert_eq!(host.eof, [1]);
+}
+
+#[test]
+fn given_a_missing_sensor_after_the_profile_when_loading_then_no_context_is_requested() {
+    let mut host = Fake {
+        missing_at: Some(400_000),
+        ..Fake::default()
+    };
+    assert!(Lab::inspection().load(&mut host, key()).is_err());
+    assert_eq!(host.loads, 0);
+    assert_eq!(host.kills, [1]);
+}
+
+#[test]
+fn given_low_cuda_capacity_when_the_supervisor_receives_the_profile_then_creation_is_refused() {
+    let mut host = Fake {
+        small_cuda: true,
+        ..Fake::default()
+    };
+    assert_eq!(
+        Lab::inspection().load(&mut host, key()),
+        Err(Failure::Device(Error::Memory))
+    );
+    assert_eq!(host.loads, 0);
+}
+
+#[test]
+fn given_a_sensor_loss_while_the_jit_is_busy_when_monitoring_then_kill_the_owned_worker() {
+    let mut host = Fake {
+        missing_at: Some(600_000),
+        loaded_at: u64::MAX,
+        ..Fake::default()
+    };
+    assert!(Lab::inspection().load(&mut host, key()).is_err());
+    assert_eq!(host.loads, 1);
+    assert_eq!(host.kills, [1]);
+}
+
+#[test]
+fn given_a_stalled_jit_when_the_attempt_expires_then_a_missing_confirmation_is_an_error() {
+    let mut host = Fake {
+        loaded_at: u64::MAX,
+        ..Fake::default()
+    };
+    assert_eq!(Lab::inspection().load(&mut host, key()), Err(Failure::Late));
+    assert_eq!(host.kills, [1]);
+}
+
+#[test]
+fn given_a_failed_symbol_when_the_worker_exits_cleanly_then_the_fault_is_preserved() {
+    let error = Fault {
+        step: Stage::Entry,
+        code: 500,
+        cleanup: [0; 3],
+    };
+    let mut host = Fake {
+        module_error: Some(error),
+        ..Fake::default()
+    };
+    assert_eq!(
+        Lab::inspection().load(&mut host, key()),
+        Err(Failure::Module(error))
+    );
+    assert_eq!(host.eof, [1]);
+}
+
+#[test]
+fn given_an_unwritable_command_when_authorizing_then_no_unobserved_child_remains() {
+    let mut host = Fake {
+        load_error: Some(Error::Protocol),
+        ..Fake::default()
+    };
+    assert_eq!(
+        Lab::inspection().load(&mut host, key()),
+        Err(Failure::Device(Error::Protocol))
+    );
+    assert_eq!(host.kills, [1]);
+}
+
+#[test]
+fn given_a_preflight_error_when_a_module_is_requested_then_no_loader_command_is_sent() {
+    let mut host = Fake {
+        read_error: Some(Error::Permission),
+        ..Fake::default()
+    };
+    assert_eq!(
+        Lab::inspection().load(&mut host, key()),
+        Err(Failure::Device(Error::Permission))
+    );
+    assert_eq!(host.loads, 0);
+    assert_eq!(host.eof, [1]);
+    assert!(host.kills.is_empty());
+}

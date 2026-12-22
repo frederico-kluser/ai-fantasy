@@ -118,3 +118,81 @@ fn given_standard_nvml_statuses_when_checking_then_permission_and_absence_are_di
     assert_eq!(check(15), Err(Error::NoDevice));
     assert_eq!(check(999), Err(Error::Inventory));
 }
+
+fn inert(shutdown: extern "C" fn() -> i32) -> Meter {
+    extern "C" fn init() -> i32 {
+        0
+    }
+    extern "C" fn count(_: *mut u32) -> i32 {
+        0
+    }
+    extern "C" fn device(_: u32, _: *mut Device) -> i32 {
+        0
+    }
+    extern "C" fn uuid(_: Device, _: *mut c_char, _: u32) -> i32 {
+        4
+    }
+    extern "C" fn memory(_: Device, _: *mut Memory) -> i32 {
+        4
+    }
+    Meter {
+        active: true,
+        table: Nvml {
+            init,
+            shutdown,
+            count,
+            device,
+            uuid,
+            memory,
+            _library: Library::open(c"libc.so.6").unwrap(),
+        },
+    }
+}
+
+extern "C" fn healthy() -> i32 {
+    0
+}
+
+#[test]
+fn given_a_null_nvml_handle_when_status_is_success_then_the_read_fails_closed() {
+    assert_eq!(inert(healthy).device(0), Err(Error::Inventory));
+}
+
+#[test]
+fn given_no_nvml_count_when_sampling_then_no_fake_reading_is_accepted() {
+    assert_eq!(inert(healthy).read(id(2)), Err(Error::NoDevice));
+}
+
+#[test]
+fn given_a_failed_shutdown_when_closing_then_the_status_is_returned_without_a_retry() {
+    extern "C" fn failure() -> i32 {
+        4
+    }
+    assert_eq!(inert(failure).close(), Err(Error::Permission));
+}
+
+#[test]
+fn given_a_closed_meter_when_dropping_then_the_shutdown_is_not_repeated() {
+    let mut meter = inert(healthy);
+    assert_eq!(meter.release(), Ok(()));
+    assert!(!meter.active);
+    assert_eq!(meter.release(), Ok(()));
+}
+
+#[test]
+fn given_a_zero_memory_counter_when_measuring_then_the_meter_rejects_it() {
+    let empty = Memory {
+        version: VERSION,
+        ..Memory::default()
+    };
+    assert_eq!(empty.charge(), Err(Error::Inventory));
+}
+
+#[test]
+fn given_an_impossible_used_value_when_measuring_then_the_meter_rejects_it() {
+    let memory = Memory {
+        used: u64::MAX,
+        ..snapshot()
+    };
+    assert_eq!(memory.charge(), Err(Error::Inventory));
+}

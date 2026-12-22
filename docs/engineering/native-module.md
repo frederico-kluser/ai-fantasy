@@ -1,0 +1,67 @@
+# Reproduzir e carregar o módulo Rust
+
+[RIG-06](<../planning/prompts/RIG-06.md>) · [Ferramentas e travas](<native-build.md>) · [Inspeção da placa](<native-device.md>) · [Limites da máquina](<gpu-qualification.md#orçamento-verificável>)
+
+## O que a carga demonstra
+
+O comando `hc-guard load` verifica o pacote, cria um contexto isolado na RTX 4070 Laptop, liga o módulo e confere uma função da sonda. O contador esperado é `launches=0`. Esse caminho é um diagnóstico de construção e carga. A prova de um despacho exige um vetor de entrada, resultados medidos na GPU e confirmação da conclusão.
+
+O fonte mantido é [Rust sem biblioteca padrão](<../../kernels/probe/mod.rs>). O [PTX](<../../kernels/probe/reviewed/hermeneutic_kernels.ptx>) é a saída exata do compilador para a [plataforma NVPTX](https://doc.rust-lang.org/rustc/platform-support/nvptx64-nvidia-cuda.html). A revisão inclui esse arquivo e o [manifesto](<../../kernels/probe/reviewed/manifest.txt>) para que outra máquina possa repetir a comparação offline. Edições manuais de PTX invalidam a prova.
+
+## Receita
+
+Preparar as [distribuições fixadas](<native-build.md#preparar-as-ferramentas>), inclusive o cache do sysroot e `/usr/bin/sha256sum`. Na raiz de uma árvore limpa, manter uma única carga sob supervisão e espaço suficiente para os diretórios novos. O destino de cada compilação precisa estar ausente.
+
+```bash
+set -eu
+proof=$(mktemp -d)
+cargo xtask graph
+cargo xtask ptx "$proof/a"
+cargo xtask ptx "$proof/b"
+for file in hermeneutic_kernels.ptx manifest.txt; do
+  cmp "$proof/a/$file" "$proof/b/$file"
+  cmp "$proof/a/$file" "kernels/probe/reviewed/$file"
+  sha256sum "$proof/a/$file"
+done
+cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
+guard="${CARGO_TARGET_DIR:-target}/release/hc-guard"
+"$guard" load "$proof/a"
+"$guard" load "$proof/b"
+```
+
+Para qualificar a reprodução, repetir `cargo xtask ptx` em duas [raízes limpas](<native-build.md#reprodução-em-duas-raízes-limpas>) de nomes diferentes com caches independentes, sem rede. Disponibilizar `rustup`, o host estável e a nightly no mesmo ambiente de cada compilação. O compilador selecionado para o dispositivo precisa ser o da nightly mesmo com um `rustc` estável anterior no `PATH`. Compilar no CI é independente da etapa física, que requer o [ambiente do driver](<native-device.md#o-que-uma-inspeção-comprova>). Se houver mais de uma placa elegível, usar o [seletor privado](<native-device.md#seleção-local-e-privacidade>) com `load DIR --stdin`.
+
+### Da fonte ao manifesto
+
+1. O [construtor](<../../xtask/src/ptx/mod.rs>) compara os resumos dos insumos antes e depois da construção. A lista inclui a configuração, a trava, os perfis, as raízes Rust e os arquivos compartilhados. Toda inclusão de uma fonte exige atualizar `INPUTS` e renovar a prova.
+2. Conferir o commit e a versão de `rustc`, o host x86-64 e o LLVM. Usar os executáveis `cargo` e `rustc` desse sysroot, sem wrappers. Registrar os hashes desses dois binários, do ligador de bitcode, de `llc` e do arquivo raiz de `core`. O último é uma identificação adicional, não um inventário completo da distribuição Rust.
+3. Recompilar `core` com `-Zbuild-std=core` no alvo `nvptx64-nvidia-cuda`. Usar `--release --frozen --jobs 1 -vv` sem incremental. No [rastro real do compilador](<../../xtask/src/ptx/recipe.rs>), conferir uma invocação por unidade, o caminho do compilador, o alvo, `sm_89`, `+ptx78`, otimização 3, abort em pânico e verificação de overflow. Exigir `cdylib` no kernel. Ausência, duplicidade ou mistura bloqueia o pacote mesmo quando o último argumento produz os bytes esperados.
+4. Enumerar entradas externas únicas, conferir nomes, tamanho e SHA-256. Comparar o manifesto inteiro e cada byte do PTX. A normalização é a identidade. Caminhos, horários e nomes de pessoas ficam fora do manifesto. A distribuição instalada e o checkout revisado são a base de confiança. O SHA não autentica a autoria.
+5. Se uma mudança deliberada alterar a referência, a comparação falha. Manter as candidatas em diretórios separados. Conferir diferenças de fonte e de ABI, duas construções frias, os símbolos e os resumos. Só depois de revisar a candidata copiar os dois arquivos gerados para `kernels/probe/reviewed/` na branch da tarefa. Recompilar o host, repetir os controles e anexar o ensaio físico ao PR. Uma divergência externa permanece bloqueada.
+
+## Do pacote ao fechamento
+
+O [leitor](<../../crates/driver/src/device/image/mod.rs>) exige dois arquivos regulares com até 1 MiB de PTX e 16 KiB de manifesto. A abertura em Linux x86-64 impede seguir um link no componente final e esperar indefinidamente um produtor de FIFO. Checar UTF-8, NUL, `.version 7.8`, `.target sm_89`, `.address_size 64`, entradas, manifesto, bytes e SHA-256 antes da seleção. O supervisor calcula o resumo sobre os próprios bytes conferidos. O filho só pode usar a imagem imutável embutida, com um único NUL final. O protocolo transfere o resumo, nunca um caminho local ou ponteiro.
+
+1. Repetir admissão, isolamento e inspeção do driver no próprio filho. Exigir nova amostra do supervisor após o perfil e antes da autorização. O valor `context=none` descreve a inspeção. Usar sempre o menor espaço livre conservador observado, pelo menos 2.576 MiB antes da autorização.
+2. A [sessão de carga](<../../crates/driver/src/device/link/mod.rs>) usa o mesmo dispositivo, processo e thread. Desabilitar o cache de compilação CUDA. Ler o espaço livre do contexto antes e depois da carga. Exigir pelo menos 2.064 MiB, que incluem a reserva para a sonda. Acompanhar também a pressão global em paralelo.
+3. Confirmar o símbolo `hc_probe_v1` e a versão binária 89. Uma segunda consulta exige o erro 500 para `hc_not_exported`. Manter ambos os controles em toda carga. Nenhum buffer de domínio é necessário.
+4. Invalidar o empréstimo da função, descarregar o módulo, destruir o contexto próprio e conferir inatividade. O [protocolo do filho](<../../crates/driver/src/device/link/wire.rs>) leva a primeira falha, os três resultados de liberação ou os valores positivos comprovados. Resposta truncada, erro na saída, telemetria vencida ou processo órfão bloqueiam o ensaio. `live=0` se refere aos recursos próprios da tentativa. Só publicar sucesso após o encerramento confirmado do filho e do coletor.
+
+## Inventário de operações inseguras
+
+Usar também o [inventário do seletor e da NVML](<native-device.md#inventário-de-operações-inseguras>). As chamadas novas se concentram no [adaptador de contexto](<../../crates/driver/src/device/bindings/context.rs>). Toda saída é local, inicializada, alinhada e exclusiva. Cada chamada exige sucesso e validação do valor antes do uso.
+
+| Operação | Contrato e teste negativo |
+| --- | --- |
+| Exportação Rust e pânico | `unsafe(no_mangle)` liga um símbolo único à ABI `ptx-kernel`. O manipulador de pânico chama `trap` sem acesso a dados nem retorno. Rejeitar nomes duplicados e o alvo do host. |
+| [Criação e destruição de contexto](https://docs.nvidia.com/cuda/archive/12.6.3/cuda-driver-api/group__CUDA__CTX.html) | `cuCtxCreate_v2` usa o dispositivo conferido e espera bloqueante. Conservar o contexto corrente na thread até `cuCtxDestroy_v2`. Conferir falha de criação, identificador nulo, destruição e contexto residual. |
+| [Memória](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__MEM.html) | `cuMemGetInfo_v2` recebe duas saídas `size_t` independentes. Rejeitar total nulo, livre acima do total ou margem esgotada. |
+| [Módulo](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__MODULE.html) | `cuModuleLoadData` só recebe a imagem estática validada. `cuModuleGetFunction` usa nomes C estáticos e funções emprestadas. Chamar `cuModuleUnload` uma vez mesmo quando a busca falha. Preservar o erro de carga, de busca ou de liberação. |
+| [Atributo da função](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__EXEC.html) | `cuFuncGetAttribute` consulta `CU_FUNC_ATTRIBUTE_BINARY_VERSION` em função viva. Uma resposta diferente de 89 invalida toda a tentativa. |
+
+## Controles e recuperação
+
+Ensaiar separadamente um alvo trocado e dois argumentos de CPU na mesma compilação, em cópias isoladas. Conferir o erro em `target-cpu` e a ausência de pacote aprovado. Em cópias privadas dos dois arquivos gerados, remover a entrada e depois trocar o seu nome. Cada `load` deve recusar o campo `Symbol` antes da seleção. Testar alterações independentes em `Architecture`, `Address`, `Version`, `Manifest`, `Digest` e `Content`. Um dispositivo oculto precisa impedir a carga válida. Consultar também os [casos de falha no proprietário](<../../crates/driver/src/device/link/tests/mod.rs>).
+
+Em erro, conservar o diagnóstico, interromper a fila, conferir se os recursos foram liberados e corrigir a origem. Repetir a receita com outro destino e admissão nova. O retorno seguro é a última revisão integrada do pacote e de seu consumidor juntos. A carga não modifica campanha ou estado do mundo.

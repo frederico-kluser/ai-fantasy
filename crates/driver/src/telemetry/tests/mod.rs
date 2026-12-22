@@ -29,6 +29,7 @@ fn input(path: &str) -> Option<String> {
 fn worker() -> Worker {
     Worker {
         owner: 9,
+        limit: Worker::LIMIT,
         pid: 123,
         attempt: 1,
     }
@@ -250,4 +251,30 @@ fn given_the_parent_and_the_expected_scope_when_the_child_checks_then_only_this_
     };
     assert_eq!(group::isolated(&read, 123, 1), Some(()));
     assert_eq!(group::isolated(&read, 123, 2), None);
+}
+
+#[test]
+fn given_a_cuda_worker_when_using_the_context_budget_then_an_idle_worker_still_has_the_lower_limit()
+{
+    let read = |name: &str| {
+        if name.ends_with("/memory.max") {
+            Some((384 * MIB).to_string())
+        } else {
+            input(name)
+        }
+    };
+    assert!(group::read_usage(&read, Some(worker().for_context())).is_ok());
+    assert!(group::read_usage(&read, Some(worker())).is_err());
+}
+
+#[test]
+fn given_a_context_budget_exceeded_when_checking_the_scope_then_it_is_rejected() {
+    let read = |name: &str| {
+        if name.ends_with("/memory.max") {
+            Some((384 * MIB + 1).to_string())
+        } else {
+            input(name)
+        }
+    };
+    assert!(group::read_usage(&read, Some(worker().for_context())).is_err());
 }

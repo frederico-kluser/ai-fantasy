@@ -34,7 +34,7 @@ extern "C" fn primary(_: i32, _: *mut u32, _: *mut i32) -> i32 {
     0
 }
 
-fn empty() -> Driver {
+pub(super) fn empty() -> Driver {
     Driver {
         init,
         version: scalar,

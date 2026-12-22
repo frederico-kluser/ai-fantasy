@@ -42,6 +42,7 @@ pub struct Worker {
     owner: u32,
     pid: u32,
     attempt: u64,
+    limit: u64,
 }
 
 impl Worker {
@@ -52,6 +53,16 @@ impl Worker {
             owner: process::id(),
             pid: child.id(),
             attempt,
+            limit: Self::LIMIT,
+        }
+    }
+
+    /// Use the separate cap for a worker admitted to create a CUDA context.
+    #[must_use]
+    pub fn for_context(self) -> Self {
+        Self {
+            limit: Self::CONTEXT_LIMIT,
+            ..self
         }
     }
 
@@ -73,6 +84,8 @@ impl Worker {
 
     /// Maximum RSS charge reserved for the diagnostic child.
     pub const LIMIT: u64 = 128 * MIB;
+    /// GPU worker cap within the 512 MiB simultaneous reservation.
+    pub const CONTEXT_LIMIT: u64 = 384 * MIB;
 }
 
 fn scope_name(owner: u32, attempt: u64) -> String {
