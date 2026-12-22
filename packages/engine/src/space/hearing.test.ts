@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import {
   arbitraryTwoCells,
   arbitraryWallBetween,
@@ -155,7 +156,7 @@ describe("hearers (simulation-model §8.2)", () => {
 
 describe("hearing invariants (simulation-model §18, invariant 5)", () => {
   it("given any grid and two cells more than 1 apart when whispering then the listener never hears it directly", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(arbitraryTwoCells(12), ({ grid, from, to }) => {
         fc.pre(cellDistance(grid, from, to) > 1);
 
@@ -165,7 +166,7 @@ describe("hearing invariants (simulation-model §18, invariant 5)", () => {
   });
 
   it("given a full wall between speaker and listener when speaking normally then nobody hears, not even a fragment", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(
         arbitraryWallBetween(),
         fc.integer({ min: 0, max: 10000 }),
@@ -177,7 +178,7 @@ describe("hearing invariants (simulation-model §18, invariant 5)", () => {
   });
 
   it("given any grid and two cells when hearing both ways then the earshot is the same", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(
         arbitraryTwoCells(12),
         fc.constantFrom(WHISPER, QUIET_NORMAL, SHOUT),

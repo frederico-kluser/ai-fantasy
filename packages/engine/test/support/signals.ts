@@ -3,7 +3,7 @@
  * presets, random perceptions and the range check of the perceptions
  * (invariant 2 of simulation-model §18).
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 import type { Perception } from "../../src/character/perception.ts";
 import { toBp } from "../../src/domain/bp.ts";

@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import {
   arbitraryMoveScenario,
   occupant,
@@ -254,7 +255,7 @@ describe("moveTick: broken placements are programming errors (simulation-model ย
 
 describe("moveTick: invariant 11 (simulation-model ยง18)", () => {
   it("given any scene when ticks pass then nobody stands on a cell that cannot be crossed or shares a cell", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(arbitraryMoveScenario(), ({ grid, occupants }) => {
         expect(placementProblems(grid, occupants, runTicks(grid, occupants, 12))).toStrictEqual([]);
       }),

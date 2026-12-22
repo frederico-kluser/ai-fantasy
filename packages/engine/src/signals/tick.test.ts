@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { aDrawer, forcing } from "../../test/support/acts.ts";
 import {
   aBody,
@@ -468,7 +469,7 @@ describe("signalsTick: shape and ranges (simulation-model §18 invariant 2)", ()
 
   it("given random characters and seeds when ticking then every value stays in range", () => {
     const cells = fc.uniqueArray(fc.integer({ min: 0, max: 48 }), { minLength: 3, maxLength: 3 });
-    fc.assert(
+    return assertProperty(
       fc.property(
         cells.chain(([a = 0, b = 1, c = 2]) =>
           fc.record({

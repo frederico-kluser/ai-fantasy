@@ -1,6 +1,7 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
+import { assertProperty } from "../../test/support/property.ts";
 import { approach, BP_SCALE, clampInt, div, mulBp, relax } from "./math.ts";
 
 const NOT_SAFE_INTEGERS = [1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1];
@@ -52,7 +53,7 @@ describe("div (simulation-model §2)", () => {
   );
 
   it("given safe integers when dividing then a equals div(a, b) times b plus the remainder", () => {
-    fc.assert(
+    return assertProperty(
       fc.property(
         fc.maxSafeInteger(),
         fc.maxSafeInteger().filter((b) => b !== 0),
