@@ -476,7 +476,7 @@ Seguir um raciocínio falível até a decisão, o ato de conversa e suas consequ
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
 | [MEN-01](<docs/planning/prompts/MEN-01.md>) | [Limitar o raciocínio sobre a mente alheia](#men-01) | [PSI-02](#psi-02), [PSI-04](#psi-04) | Disponível |
-| [MEN-02](<docs/planning/prompts/MEN-02.md>) | [Organizar projetos de vida e objetivos conflitantes](#men-02) | [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08) | Disponível |
+| [MEN-02](<docs/planning/prompts/MEN-02.md>) | [Organizar projetos de vida e objetivos conflitantes](#men-02) | [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08) | Em andamento em `feat/men-02-manage-competing-long-term-goals` |
 | [MEN-03](<docs/planning/prompts/MEN-03.md>) | [Imaginar futuros com conhecimento incompleto](#men-03) | [MEN-01](#men-01), [MEN-02](#men-02) | Aguarda |
 | [MEN-04](<docs/planning/prompts/MEN-04.md>) | [Ponderar ganho, risco, coragem e estresse](#men-04) | [MEN-03](#men-03) | Aguarda |
 | [MEN-05](<docs/planning/prompts/MEN-05.md>) | [Permitir ruptura excepcional de princípios](#men-05) | [MEN-04](#men-04) | Aguarda |
