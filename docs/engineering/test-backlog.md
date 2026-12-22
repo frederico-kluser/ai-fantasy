@@ -726,6 +726,14 @@ _(a preencher pela tarefa)_
 - **B** given a series of fifty years of receipts when rebuilding an index after a checkpoint then each resident keeps exactly the same summaries as in the continuous run — `indexVillageEpisodes` (`episodes.ts`)
 - **C** given different importance inputs for siblings who witnessed the same act when reading after a year then their fading follows their own half-lives — `indexVillageEpisodes` (`episodes.ts`)
 
+## PSI-02 — Revisar crenças, rumores e correções
+
+### Automatizar depois
+
+- **B** given two opposite updates with different days of retention when the latest version fades first then the superseded account does not return — `indexVillageClaims` (`packages/engine/src/village/claims.ts`)
+- **B** given a teller who forgot a citation before the next encounter when passing the message then its attributed source remains unknown — `indexVillageClaims` (`claims.ts`)
+- **C** given a family with different arrival times and interrupted work when replaying the 96 E1 combinations then only delivered corrections change beliefs while payment order remains fixed — integração com LAR-07.
+
 ## LAR-07 — Demonstrar o primeiro mês de autonomia
 
 ### Automatizar se a integração exigir
@@ -768,6 +776,14 @@ _(a preencher pela tarefa)_
 - **B** given all ten catalogue entries when a campaign changes baselines under stress then their private causes expire independently — `advanceVillageEmotions` (`packages/engine/src/village/emotions.ts`)
 - **B** given mixed body interruptions over a full year when comparing all activity boundaries then every weighted age equals the per-second reference — `advanceVillageEmotions` (`emotions.ts`)
 - **C** given multiple residents simultaneously reporting tension when the observer leaves or loses access then the next opportunity follows the visibility policy — integração com os consumidores da projeção.
+
+## PSI-04 — Formar traços a partir da infância e da convivência
+
+### Automatizar depois
+
+- **B** given years of alternating signals at both scale limits when changing caregivers then every actual step links to a fresh interval — `formVillageTraits` (`packages/engine/src/village/formation.ts`)
+- **B** given siblings with an imputed birthday when a civil calendar changes then only the observed eighteenth anniversary ends the caregiver adjustment — `formVillageTraits` (`formation.ts`)
+- **C** given a long private history when rebuilding fifty years then compare the cost per authorized receipt against an indexed projection of that same cut — `formVillageTraits` (`formation.ts`)
 
 ## ECO-01 — Distinguir lotes de bens únicos
 
