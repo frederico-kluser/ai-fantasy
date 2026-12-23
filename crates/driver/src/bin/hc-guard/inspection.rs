@@ -73,11 +73,13 @@ impl Lab {
 
     fn wait_profile(&mut self, host: &mut impl Probe, mut last: Event) -> Result<Pending, Failure> {
         // Keep the entire run inside the 64 records preallocated in Lab.
-        for _ in 0..24 {
+        for tick in 0..=24 {
+            if tick != 0 {
+                last = self.check(host, last)?;
+            }
             if let Some(reply) = host.reply() {
                 return Ok((last, reply));
             }
-            last = self.check(host, last)?;
         }
         self.interrupt(host, last, Failure::Late)
     }
@@ -112,12 +114,16 @@ impl Lab {
         profile: Profile,
     ) -> Result<(Profile, Receipt), Failure> {
         let mut window = LoadWindow::new(host.permits());
-        while window.poll() {
+        loop {
+            // Read once after each accepted observation, including the last.
             if let Some(result) = host.loaded() {
                 self.finish(host, last, Ok(profile))?;
                 return result
                     .map(|receipt| (profile, receipt))
                     .map_err(Failure::Module);
+            }
+            if !window.poll() {
+                return self.interrupt(host, last, Failure::Late);
             }
             let pending = host.pending();
             last = self.check(host, last)?;
@@ -132,7 +138,6 @@ impl Lab {
                 self.reservation = Some(last.at_us);
             }
         }
-        self.interrupt(host, last, Failure::Late)
     }
 
     fn interrupt<T>(

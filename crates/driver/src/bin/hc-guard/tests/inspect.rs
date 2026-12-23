@@ -419,3 +419,55 @@ fn given_exactly_enough_disk_when_a_cache_is_enabled_then_a_regular_batch_fits()
     assert!(lab.load(&mut host, key()).is_ok());
     assert_eq!(host.starts, 1);
 }
+
+#[test]
+fn given_a_device_reply_during_the_last_observation_when_checking_then_consume_without_an_extra_wait()
+ {
+    let mut host = Fake {
+        ready: 2_700_000,
+        ..Fake::default()
+    };
+    let result = Lab::inspection().inspect(&mut host, key());
+    assert_eq!(result, Ok(response()));
+    assert_eq!(host.us, 2_800_000);
+    assert_eq!(host.eof, [1]);
+}
+#[test]
+fn given_a_confirmed_transfer_during_the_last_sample_when_checking_then_consume_without_waiting_again()
+ {
+    let mut host = Fake {
+        pending_at: Some(2_400_000),
+        loaded_at: 2_800_000,
+        ..Fake::default()
+    };
+    assert!(Lab::inspection().load(&mut host, key()).is_ok());
+    assert_eq!(host.permitted, [2_500_000]);
+    assert_eq!(host.us, 2_900_000);
+    assert_eq!(host.eof, [1]);
+}
+#[test]
+fn given_no_transfer_at_the_last_sample_when_checking_then_keep_the_original_deadline() {
+    let mut host = Fake {
+        pending_at: Some(2_400_000),
+        loaded_at: 2_800_001,
+        ..Fake::default()
+    };
+    assert_eq!(Lab::inspection().load(&mut host, key()), Err(Failure::Late));
+    assert_eq!(host.permitted, [2_500_000]);
+    assert_eq!(host.us, 2_800_000);
+    assert_eq!(host.kills, [1]);
+}
+#[test]
+fn given_lost_telemetry_when_a_transfer_becomes_visible_then_the_final_reply_is_discarded() {
+    let mut host = Fake {
+        loaded_at: 2_800_000,
+        missing_at: Some(2_800_000),
+        ..Fake::default()
+    };
+    assert_eq!(
+        Lab::inspection().load(&mut host, key()),
+        Err(Failure::Unexpected)
+    );
+    assert!(host.eof.is_empty());
+    assert_eq!(host.kills, [1]);
+}

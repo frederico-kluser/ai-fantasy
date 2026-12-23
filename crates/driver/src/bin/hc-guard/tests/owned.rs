@@ -331,3 +331,29 @@ fn given_a_disconnected_stage_when_polled_then_no_grant_or_unplanned_read_occurs
     assert_eq!(h.next, 100_000);
     assert_eq!(h.permit(), Err(Error::Protocol));
 }
+
+#[test]
+fn given_a_single_simulation_module_when_requesting_then_sample_before_granting() {
+    use hermeneutic_driver::device::probe::Batch;
+    let mut h = host_with_worker();
+    h.job = Job::Batch(Batch::new(hermeneutic_schema::batch::Mode::Chronicle, 1, 64).unwrap());
+    h.next = 100_000;
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.requests = Some(rx);
+    tx.send(()).unwrap();
+    assert!(h.pending());
+    assert_eq!(h.next, 0);
+    assert_eq!(h.sent, 0);
+}
+#[test]
+fn given_a_qualification_probe_when_requesting_then_the_scheduled_sample_is_kept() {
+    let mut h = host_with_worker();
+    h.job = abi();
+    h.next = 100_000;
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.requests = Some(rx);
+    tx.send(()).unwrap();
+    assert!(h.pending());
+    assert_eq!(h.next, 100_000);
+    assert_eq!(h.sent, 0);
+}

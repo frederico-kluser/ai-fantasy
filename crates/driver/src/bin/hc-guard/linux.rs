@@ -45,7 +45,7 @@ impl Linux {
         let Some(requests) = &self.requests else {
             return false;
         };
-        if !self.job.program() {
+        if !matches!(self.job, Job::Batch(_)) {
             return requests.try_recv().is_ok();
         }
         let delay = self.next.saturating_sub(self.reader.now_us()).min(100_000);
