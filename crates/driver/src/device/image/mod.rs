@@ -84,6 +84,10 @@ fn release(name: &str) -> Result<Bundle, Issue> {
         "chronicle" => Ok(bundle!("chronicle/")),
         "interval" => Ok(bundle!("interval/")),
         "reunion" => Ok(bundle!("reunion/")),
+        "insight" => Ok(bundle!("insight/")),
+        "menu" => Ok(bundle!("menu/")),
+        "utility" => Ok(bundle!("utility/")),
+        "verdict" => Ok(bundle!("verdict/")),
         _ => Err(Issue::Manifest),
     }
 }

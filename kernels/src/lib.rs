@@ -72,6 +72,8 @@ mod history;
 mod home;
 #[cfg(all(target_arch = "nvptx64", feature = "impact"))]
 mod impact;
+#[cfg(all(target_arch = "nvptx64", feature = "insight"))]
+mod insight;
 #[cfg(all(target_arch = "nvptx64", feature = "interval"))]
 mod interval;
 #[cfg(all(target_arch = "nvptx64", feature = "inventory"))]
@@ -80,6 +82,8 @@ mod inventory;
 mod journey;
 #[cfg(all(target_arch = "nvptx64", feature = "market"))]
 mod market;
+#[cfg(all(target_arch = "nvptx64", feature = "menu"))]
+mod menu;
 #[cfg(all(target_arch = "nvptx64", feature = "milling"))]
 mod milling;
 #[cfg(all(target_arch = "nvptx64", any(feature = "mind", feature = "journey")))]
@@ -147,10 +151,18 @@ mod risk;
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     )
 ))]
 mod rules;
+#[cfg(all(target_arch = "nvptx64", feature = "utility"))]
+mod utility;
+#[cfg(all(target_arch = "nvptx64", feature = "verdict"))]
+mod verdict;
 #[cfg(all(target_arch = "nvptx64", feature = "voice"))]
 mod voice;
 
@@ -166,8 +178,13 @@ mod village;
 #[cfg(all(target_arch = "nvptx64", feature = "vital"))]
 mod vital;
 
-#[cfg(all(target_arch = "nvptx64", any(feature = "voice", feature = "space")))]
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(feature = "voice", feature = "space", feature = "insight")
+))]
 mod acoustics;
+#[cfg(all(target_arch = "nvptx64", any(feature = "utility", feature = "verdict")))]
+mod alternative;
 #[cfg(all(target_arch = "nvptx64", any(feature = "chronicle", feature = "cast")))]
 mod backstory;
 #[cfg(all(
@@ -188,11 +205,23 @@ mod changes;
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     )
 ))]
 mod light;
-#[cfg(all(target_arch = "nvptx64", any(feature = "floor", feature = "impact")))]
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(
+        feature = "floor",
+        feature = "impact",
+        feature = "insight",
+        feature = "utility"
+    )
+))]
 mod motivation;
 #[cfg(all(target_arch = "nvptx64", any(feature = "cast", feature = "reunion")))]
 mod opening;
@@ -207,12 +236,18 @@ mod opening;
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     )
 ))]
 mod people;
-#[cfg(all(target_arch = "nvptx64", feature = "response"))]
+#[cfg(all(target_arch = "nvptx64", any(feature = "response", feature = "menu")))]
 mod persuasion;
+#[cfg(all(target_arch = "nvptx64", any(feature = "menu", feature = "utility")))]
+mod preference;
 #[cfg(all(
     target_arch = "nvptx64",
     any(
@@ -225,7 +260,11 @@ mod persuasion;
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     )
 ))]
 mod ray;
@@ -238,7 +277,11 @@ mod ray;
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     )
 ))]
 mod scene;
@@ -254,7 +297,11 @@ mod scene;
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     )
 ))]
 mod streams;
@@ -269,7 +316,11 @@ mod streams;
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     )
 ))]
 mod terrain;
@@ -279,7 +330,11 @@ mod terrain;
         feature = "voice",
         feature = "response",
         feature = "impact",
-        feature = "chronicle"
+        feature = "chronicle",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     )
 ))]
 mod utterance;
@@ -289,7 +344,11 @@ mod utterance;
         feature = "voice",
         feature = "response",
         feature = "impact",
-        feature = "chronicle"
+        feature = "chronicle",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     )
 ))]
 mod verbs;
@@ -303,7 +362,11 @@ mod verbs;
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     )
 ))]
 mod weather;

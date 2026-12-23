@@ -62,6 +62,10 @@ impact = ["social"]
 chronicle = ["social"]
 interval = ["social"]
 reunion = ["social"]
+insight = ["social"]
+menu = ["social"]
+utility = ["social"]
+verdict = ["social"]
 
 [lints.rust]
 unsafe_code = "deny"

@@ -54,6 +54,10 @@ const BUNDLES: &[&str] = &[
     "chronicle",
     "interval",
     "reunion",
+    "insight",
+    "menu",
+    "utility",
+    "verdict",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
@@ -157,6 +161,10 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "chronicle"
             | "interval"
             | "reunion"
+            | "insight"
+            | "menu"
+            | "utility"
+            | "verdict"
     ) {
         paths.push(String::from("kernels/src/ray.rs"));
     }
@@ -172,6 +180,10 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "chronicle"
             | "interval"
             | "reunion"
+            | "insight"
+            | "menu"
+            | "utility"
+            | "verdict"
     ) {
         paths.push(String::from("kernels/src/streams.rs"));
     }
@@ -186,6 +198,10 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "chronicle"
             | "interval"
             | "reunion"
+            | "insight"
+            | "menu"
+            | "utility"
+            | "verdict"
     ) {
         paths.push(String::from("kernels/src/terrain.rs"));
     }
@@ -200,6 +216,10 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "chronicle"
             | "interval"
             | "reunion"
+            | "insight"
+            | "menu"
+            | "utility"
+            | "verdict"
     ) {
         paths.push(String::from("kernels/src/light.rs"));
     }
@@ -214,34 +234,65 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "chronicle"
             | "interval"
             | "reunion"
+            | "insight"
+            | "menu"
+            | "utility"
+            | "verdict"
     ) {
         paths.push(String::from("kernels/src/people.rs"));
     }
     if matches!(
         name,
-        "pulse" | "floor" | "voice" | "response" | "impact" | "chronicle" | "interval" | "reunion"
+        "pulse"
+            | "floor"
+            | "voice"
+            | "response"
+            | "impact"
+            | "chronicle"
+            | "interval"
+            | "reunion"
+            | "insight"
+            | "menu"
+            | "utility"
+            | "verdict"
     ) {
         paths.push(String::from("kernels/src/weather.rs"));
     }
     if matches!(
         name,
-        "floor" | "voice" | "response" | "impact" | "chronicle" | "interval" | "reunion"
+        "floor"
+            | "voice"
+            | "response"
+            | "impact"
+            | "chronicle"
+            | "interval"
+            | "reunion"
+            | "insight"
+            | "menu"
+            | "utility"
+            | "verdict"
     ) {
         paths.push(String::from("kernels/src/scene.rs"));
     }
-    if matches!(name, "floor" | "impact") {
+    if matches!(name, "floor" | "impact" | "insight" | "utility") {
         paths.push(String::from("kernels/src/motivation.rs"));
     }
-    if matches!(name, "voice" | "response" | "impact" | "chronicle") {
+    if matches!(
+        name,
+        "voice" | "response" | "impact" | "chronicle" | "insight" | "menu" | "utility" | "verdict"
+    ) {
         paths.push(String::from("kernels/src/verbs.rs"));
     }
-    if matches!(name, "voice" | "response" | "impact" | "chronicle") {
+    if matches!(
+        name,
+        "voice" | "response" | "impact" | "chronicle" | "insight" | "menu" | "utility" | "verdict"
+    ) {
         paths.push(String::from("kernels/src/utterance.rs"));
     }
-    if matches!(name, "voice" | "space") {
+    if matches!(name, "voice" | "space" | "insight") {
         paths.push(String::from("kernels/src/acoustics.rs"));
     }
-    if name == "response" {
+    if matches!(name, "response" | "menu") {
         paths.push(String::from("kernels/src/persuasion.rs"));
     }
     if name == "impact" {
@@ -255,6 +306,12 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
     }
     if matches!(name, "interval" | "reunion") {
         paths.push(String::from("kernels/src/campaign.rs"));
+    }
+    if matches!(name, "menu" | "utility") {
+        paths.push(String::from("kernels/src/preference.rs"));
+    }
+    if matches!(name, "utility" | "verdict") {
+        paths.push(String::from("kernels/src/alternative.rs"));
     }
 }
 

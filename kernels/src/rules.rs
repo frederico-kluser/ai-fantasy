@@ -25,6 +25,13 @@ pub(crate) struct List {
     width: u32,
 }
 impl List {
+    #[cfg(feature = "social")]
+    #[inline(never)]
+    pub fn fields<const N: usize>(self, i: u32) -> [u32; N] {
+        assert!(i < self.n && N <= self.width as usize);
+        let pos = self.start + i * self.width;
+        core::array::from_fn(|k| self.r.arg(pos + k as u32))
+    }
     #[cfg(any(
         feature = "entropy",
         feature = "pulse",
@@ -35,7 +42,11 @@ impl List {
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     ))]
     pub fn selector(self, i: u32) -> [u32; 4] {
         assert!(i < self.n && self.width == 4);
@@ -77,7 +88,11 @@ impl Call {
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     ))]
     pub fn reserve(&mut self, n: u32) -> Check<u32> {
         let at = self.len;
@@ -95,7 +110,11 @@ impl Call {
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     ))]
     pub fn fill(&self, i: u32, x: u32) {
         assert!(i < self.len);
@@ -112,7 +131,11 @@ impl Call {
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     ))]
     pub fn team(&self) -> Row {
         self.r
@@ -208,7 +231,11 @@ pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     ))]
     if r.team() {
         r.clear_workspace();

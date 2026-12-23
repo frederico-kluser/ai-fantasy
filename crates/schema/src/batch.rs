@@ -97,6 +97,14 @@ pub enum Mode {
     Interval = 41,
     /// Reopen a campaign and place its participating cast.
     Reunion = 42,
+    /// Inspect private opportunities, intentions and eligible topics.
+    Insight = 43,
+    /// Generate admissible choices in stable preference order.
+    Menu = 44,
+    /// Compute private action scores from memories, needs, perception and commitments.
+    Utility = 45,
+    /// Select a distinct social act from signed utilities and log its draw.
+    Verdict = 46,
 }
 
 impl Mode {
@@ -146,6 +154,10 @@ impl Mode {
             40 => Some(Self::Chronicle),
             41 => Some(Self::Interval),
             42 => Some(Self::Reunion),
+            43 => Some(Self::Insight),
+            44 => Some(Self::Menu),
+            45 => Some(Self::Utility),
+            46 => Some(Self::Verdict),
             _ => None,
         }
     }
@@ -168,6 +180,10 @@ impl Mode {
             Self::Chronicle => 32_768,
             Self::Interval => 32_768,
             Self::Reunion => 32_768,
+            Self::Insight => 32_768,
+            Self::Menu => 32_768,
+            Self::Utility => 32_768,
+            Self::Verdict => 32_768,
             _ => 256,
         }
     }
@@ -191,6 +207,10 @@ impl Mode {
             Self::Chronicle => 131_072,
             Self::Interval => 131_072,
             Self::Reunion => 131_072,
+            Self::Insight => 131_072,
+            Self::Menu => 131_072,
+            Self::Utility => 131_072,
+            Self::Verdict => 131_072,
             _ => 512,
         }
     }
@@ -219,6 +239,10 @@ impl Mode {
             Self::Chronicle => 65_536,
             Self::Interval => 65_536,
             Self::Reunion => 65_536,
+            Self::Insight => 65_536,
+            Self::Menu => 65_536,
+            Self::Utility => 65_536,
+            Self::Verdict => 65_536,
             _ => self.stride() - FENCE,
         }
     }
@@ -277,6 +301,10 @@ impl Mode {
             Self::Chronicle => c"hc_chronicle_v1",
             Self::Interval => c"hc_interval_v1",
             Self::Reunion => c"hc_reunion_v1",
+            Self::Insight => c"hc_insight_v1",
+            Self::Menu => c"hc_menu_v1",
+            Self::Utility => c"hc_utility_v1",
+            Self::Verdict => c"hc_verdict_v1",
         }
     }
     /// Maximum records under both the transfer budget and the dispatch deadline.
@@ -306,6 +334,10 @@ impl Mode {
                 | Self::Chronicle
                 | Self::Interval
                 | Self::Reunion
+                | Self::Insight
+                | Self::Menu
+                | Self::Utility
+                | Self::Verdict
         )
     }
     /// Reviewed subdirectory inside a release. The empty label is the primary image.
@@ -353,6 +385,10 @@ impl Mode {
             Self::Chronicle => "chronicle",
             Self::Interval => "interval",
             Self::Reunion => "reunion",
+            Self::Insight => "insight",
+            Self::Menu => "menu",
+            Self::Utility => "utility",
+            Self::Verdict => "verdict",
         }
     }
 }

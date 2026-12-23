@@ -230,6 +230,10 @@ fn main() {
             include_str!("../../../eval/native/interval.txt"),
         ),
         ("reunion", include_str!("../../../eval/native/reunion.txt")),
+        ("insight", include_str!("../../../eval/native/insight.txt")),
+        ("menu", include_str!("../../../eval/native/menu.txt")),
+        ("utility", include_str!("../../../eval/native/utility.txt")),
+        ("verdict", include_str!("../../../eval/native/verdict.txt")),
     ];
     let mut checked = 0;
     for (name, source) in all {

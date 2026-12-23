@@ -218,6 +218,14 @@ pub enum Rule {
     Interlude = 127,
     /// Open a new scene for a subset of the continuing cast.
     Resume = 128,
+    /// Enumerate listeners and salient topics for each possible target.
+    Insight = 129,
+    /// Expand the targets, tones, requests and legal lie variants in a shortlist.
+    Candidates = 130,
+    /// Evaluate each of the fourteen terms and retain its causal references.
+    Utility = 131,
+    /// Rank distinct labels, adjust weights and draw one action.
+    Verdict = 132,
 }
 
 impl Rule {
@@ -327,6 +335,10 @@ impl Rule {
             126 => Some(Self::Versions),
             127 => Some(Self::Interlude),
             128 => Some(Self::Resume),
+            129 => Some(Self::Insight),
+            130 => Some(Self::Candidates),
+            131 => Some(Self::Utility),
+            132 => Some(Self::Verdict),
             _ => None,
         }
     }
@@ -388,6 +400,10 @@ impl Rule {
             Self::Remember | Self::Versions => Mode::Chronicle,
             Self::Interlude => Mode::Interval,
             Self::Resume => Mode::Reunion,
+            Self::Insight => Mode::Insight,
+            Self::Candidates => Mode::Menu,
+            Self::Utility => Mode::Utility,
+            Self::Verdict => Mode::Verdict,
         }
     }
 }

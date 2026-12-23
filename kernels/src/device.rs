@@ -24,7 +24,11 @@ pub(crate) struct Row {
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     ))]
     pub lane: u32,
     pub width: u32,
@@ -77,7 +81,11 @@ impl Row {
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     ))]
     pub fn sync(self) {
         // SAFETY: every lane in this block reaches the same barriers.
@@ -94,7 +102,11 @@ impl Row {
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     ))]
     pub fn team(self) -> bool {
         matches!(
@@ -110,6 +122,10 @@ impl Row {
                 | Mode::Chronicle
                 | Mode::Interval
                 | Mode::Reunion
+                | Mode::Insight
+                | Mode::Menu
+                | Mode::Utility
+                | Mode::Verdict
         )
     }
     #[cfg(any(
@@ -123,7 +139,11 @@ impl Row {
         feature = "impact",
         feature = "chronicle",
         feature = "interval",
-        feature = "reunion"
+        feature = "reunion",
+        feature = "insight",
+        feature = "menu",
+        feature = "utility",
+        feature = "verdict"
     ))]
     pub fn clear_workspace(self) {
         self.sync();
@@ -156,7 +176,11 @@ impl Row {
             feature = "impact",
             feature = "chronicle",
             feature = "interval",
-            feature = "reunion"
+            feature = "reunion",
+            feature = "insight",
+            feature = "menu",
+            feature = "utility",
+            feature = "verdict"
         ))]
         if self.team() && self.lane != 0 {
             return;
@@ -226,7 +250,11 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
             feature = "impact",
             feature = "chronicle",
             feature = "interval",
-            feature = "reunion"
+            feature = "reunion",
+            feature = "insight",
+            feature = "menu",
+            feature = "utility",
+            feature = "verdict"
         ))]
         lane,
         width,
@@ -317,7 +345,11 @@ fn simulate(row: Row) {
     feature = "impact",
     feature = "chronicle",
     feature = "interval",
-    feature = "reunion"
+    feature = "reunion",
+    feature = "insight",
+    feature = "menu",
+    feature = "utility",
+    feature = "verdict"
 ))]
 macro_rules! independent {
     ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
@@ -419,3 +451,11 @@ independent!("chronicle", hc_chronicle_v1, Chronicle, chronicle);
 independent!("interval", hc_interval_v1, Interval, interval);
 #[cfg(feature = "reunion")]
 independent!("reunion", hc_reunion_v1, Reunion, reunion);
+#[cfg(feature = "insight")]
+independent!("insight", hc_insight_v1, Insight, insight);
+#[cfg(feature = "menu")]
+independent!("menu", hc_menu_v1, Menu, menu);
+#[cfg(feature = "utility")]
+independent!("utility", hc_utility_v1, Utility, utility);
+#[cfg(feature = "verdict")]
+independent!("verdict", hc_verdict_v1, Verdict, verdict);
