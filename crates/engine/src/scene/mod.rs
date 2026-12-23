@@ -52,6 +52,11 @@ pub enum Failure {
     /// Failed to read or publish an archive.
     Io,
 }
+impl From<std::io::Error> for Failure {
+    fn from(_: std::io::Error) -> Self {
+        Self::Io
+    }
+}
 impl From<Error> for Failure {
     fn from(error: Error) -> Self {
         Self::Transport(error)

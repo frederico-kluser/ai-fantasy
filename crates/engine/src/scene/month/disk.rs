@@ -34,7 +34,7 @@ impl Month {
     /// The new name may be visible if the final directory sync fails.
     #[cfg(unix)]
     pub fn publish(&self, path: impl AsRef<std::path::Path>) -> Check<()> {
-        archive::persist(path.as_ref(), |output| self.save(output))
+        crate::checkpoint::persist(path.as_ref(), |output| self.save(output))
     }
 }
 impl Plan {

@@ -150,38 +150,6 @@ impl Session {
     /// [Failure::Io]. If the final directory sync fails the new name may
     /// already be visible. The previous revision is never overwritten.
     pub fn publish(&self, path: impl AsRef<std::path::Path>) -> Check<()> {
-        persist(path.as_ref(), |output| self.save(output))
+        crate::checkpoint::persist(path.as_ref(), |output| self.save(output))
     }
-}
-
-#[cfg(unix)]
-pub(super) fn persist(
-    dest: &std::path::Path,
-    save: impl FnOnce(&mut std::fs::File) -> Check<()>,
-) -> Check<()> {
-    use std::{
-        fs::{File, OpenOptions, hard_link, remove_file},
-        os::unix::fs::OpenOptionsExt,
-        path::Path,
-    };
-    let dir = dest
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    let temp = dir.join(format!(".hc-scene-{}.part", std::process::id()));
-    let mut output = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&temp)
-        .map_err(|_| Failure::Io)?;
-    let ready = save(&mut output)
-        .and_then(|()| output.sync_all().map_err(|_| Failure::Io))
-        .and_then(|()| hard_link(&temp, dest).map_err(|_| Failure::Io));
-    drop(output);
-    remove_file(temp).map_err(|_| Failure::Io)?;
-    ready?;
-    File::open(dir)
-        .and_then(|file| file.sync_all())
-        .map_err(|_| Failure::Io)
 }

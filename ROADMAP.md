@@ -19,7 +19,7 @@ A frente de [migração das simulações históricas](<docs/engineering/native-m
 
 | Cenário | O que já se pode verificar | Limite atual |
 | --- | --- | --- |
-| [Ano de uma vila](<docs/engineering/native-migration.md#usar-a-biblioteca-e-o-observador-local>) | Gerar os fundadores, avançar o calendário, consultar turnos, contatos e contas, reabrir e continuar um recorte. | 100 a 300 fundadores por vila, até o dia 365 do piloto. |
+| [Ano de uma vila](<docs/engineering/native-migration.md#usar-a-biblioteca-e-o-observador-local>) | Gerar os fundadores, avançar o calendário, consultar turnos, contatos e contas, reabrir e continuar um recorte. | 100 a 300 fundadores até o dia 365. [Medição](<docs/evaluation/2026-12-23-port-village.md>) com até 64 vilas por lote e verificação separada de 32 continuações. |
 | [Mês de dois lares](<docs/engineering/native-migration.md#primeiro-mês-no-contrato-histórico>) | Distinguir uma dívida vencida de um salário atrasado, reproduzir o dia 15 e comparar uma fala com a sua correção. | Fundação e agenda do experimento de 30 dias. |
 | [Cenas e campanhas](<docs/engineering/native-migration.md#sessões-observação-e-ramos>) | Gerar um elenco, acompanhar decisões, consultar perspectivas privadas e reabrir o grupo depois de um intervalo. | Até oito cenas independentes e 64 entradas por cena no lote. |
 

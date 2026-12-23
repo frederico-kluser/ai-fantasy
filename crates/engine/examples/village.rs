@@ -4,12 +4,7 @@ use hermeneutic_core::{
     Error, Gpu, Output,
     village::{Density, Plan, Village},
 };
-use std::{
-    fs::{self, File, OpenOptions},
-    os::unix::fs::OpenOptionsExt,
-    path::Path,
-    process::ExitCode,
-};
+use std::{fs::File, process::ExitCode};
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -38,27 +33,6 @@ fn create(g: &Gpu, args: &[&str]) -> Result<Output> {
     );
     check(g.villages(&[plan], 256))
 }
-fn publish(path: &str, v: Village<'_>) -> std::io::Result<()> {
-    let dest = Path::new(path);
-    let dir = dest
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or(Path::new("."));
-    let tmp = dir.join(format!(".hc-{}.part", std::process::id()));
-    let mut output = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(&tmp)?;
-    let staged = v
-        .save(&mut output)
-        .and_then(|_| output.sync_all())
-        .and_then(|_| fs::hard_link(&tmp, dest));
-    drop(output);
-    fs::remove_file(tmp)?;
-    staged?;
-    File::open(dir)?.sync_all()
-}
 fn snapshot(out: &Output) -> Result<Village<'_>> {
     out.village(0)
         .ok_or_else(|| "resposta sem vila válida".into())
@@ -79,7 +53,9 @@ fn report(out: &Output) -> Result<()> {
     Ok(())
 }
 fn save(out: &Output, path: &str) -> Result<()> {
-    publish(path, snapshot(out)?).map_err(|e| format!("publicação da vila ({e})"))?;
+    snapshot(out)?
+        .publish(path)
+        .map_err(|e| format!("publicação da vila ({e})"))?;
     report(out)
 }
 fn open(g: &Gpu, path: &str) -> Result<Output> {

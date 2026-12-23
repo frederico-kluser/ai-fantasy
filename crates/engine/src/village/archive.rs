@@ -23,6 +23,18 @@ impl<'a> Village<'a> {
         to.write_all(self.body())?;
         to.flush()
     }
+
+    /// Synchronize and publish a new private HCV1 file in a trusted
+    /// directory supporting hard links and directory synchronization.
+    /// This never replaces an existing revision.
+    ///
+    /// # Errors
+    /// Reports an existing destination, write, link or sync failure.
+    /// The name can already be visible on failure after linking.
+    #[cfg(unix)]
+    pub fn publish(self, path: impl AsRef<std::path::Path>) -> std::io::Result<()> {
+        crate::checkpoint::persist(path.as_ref(), |output| self.save(output))
+    }
 }
 
 fn read(mut from: impl Read) -> Result<Vec<u8>, Error> {
@@ -48,11 +60,39 @@ impl Gpu {
     /// # Errors
     /// Rejects truncation, extra bytes, changed state, or supervisor failure.
     pub fn reopen(&self, from: impl Read, block: u32) -> Result<Output, Error> {
-        let bytes = read(from)?;
-        let input = Record(&bytes[8..HEADER]);
-        let plan = Plan(std::array::from_fn(|i| input.word(i)));
-        let output = self.villages(&[plan], block)?;
-        confirm(&bytes, output.village(0).ok_or(Error::Reply)?)?;
+        self.reopen_villages(&mut [from], block)
+    }
+
+    /// Reconstruct one to 64 independent HCV1 snapshots on the GPU in a
+    /// single batch, preserving reader order. Each reader must end exactly
+    /// at the snapshot boundary. Validate all envelopes before submission,
+    /// then match every byte of every state before releasing any village.
+    /// Replaying a valid archive proves consistency, not authorship.
+    ///
+    /// # Errors
+    /// Returns [Error::Shape] before reading if the batch or block is
+    /// unsupported, [Error::Archive] for malformed storage and
+    /// [Error::Diverged] for any replay mismatch. Device and transport
+    /// errors fail the entire operation. Readers may have been consumed.
+    pub fn reopen_villages(&self, readers: &mut [impl Read], block: u32) -> Result<Output, Error> {
+        let count = u32::try_from(readers.len()).map_err(|_| Error::Shape)?;
+        crate::driver::device::probe::Batch::new(Mode::Village, count, block)
+            .map_err(|_| Error::Shape)?;
+        let archives = readers
+            .iter_mut()
+            .map(read)
+            .collect::<Result<Vec<_>, _>>()?;
+        let plans = archives
+            .iter()
+            .map(|bytes| {
+                let input = Record(&bytes[8..HEADER]);
+                Plan(std::array::from_fn(|i| input.word(i)))
+            })
+            .collect::<Vec<_>>();
+        let output = self.villages(&plans, block)?;
+        for (index, bytes) in archives.iter().enumerate() {
+            confirm(bytes, output.village(index).ok_or(Error::Reply)?)?;
+        }
         Ok(output)
     }
 
