@@ -25,6 +25,7 @@ impl Workshop {
         let via = match e.kind() {
             0 => 0,
             1 => 2,
+            6 => 3,
             _ => 1,
         };
         let by = if via == 0 { NONE } else { e.get(2) };
@@ -54,6 +55,27 @@ impl Workshop {
                 g.alias,
                 expires,
             ])?
+        }
+        Ok(())
+    }
+    #[cfg(feature = "milling")]
+    pub(super) fn idea(&mut self, c: &mut Call, e: Event, m: Method) -> Check {
+        for i in 0..m.n() {
+            let value = e.get(6 + i);
+            self.expose(
+                c,
+                e,
+                Gesture {
+                    p: e.p,
+                    at: e.at(),
+                    index: i + 1,
+                    observed: value,
+                    understood: value,
+                    quality: 10000,
+                    meeting: NONE,
+                    alias: NONE,
+                },
+            )?
         }
         Ok(())
     }

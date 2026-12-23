@@ -13,6 +13,9 @@ pub(super) struct Job {
     pub tool: u32,
     pub from: u32,
     pub until: u32,
+    pub fast: bool,
+    #[cfg(feature = "milling")]
+    pub completed: u32,
     pub worker: u32,
     pub place: u32,
     pub account: u32,
@@ -37,6 +40,9 @@ impl Job {
             tool: NONE,
             from: 0,
             until: 0,
+            fast: false,
+            #[cfg(feature = "milling")]
+            completed: 0,
             worker: 0,
             place: 0,
             account: 0,
@@ -84,7 +90,11 @@ impl Job {
         if self.recipe == 2 { 8 } else { 10 }
     }
     pub fn minutes(&self) -> u32 {
-        if self.recipe == 1 { 60 } else { 30 }
+        if self.recipe == 1 && !self.fast {
+            60
+        } else {
+            30
+        }
     }
     fn outputs(&self) -> Check<core::ops::RangeInclusive<u32>> {
         let end = self
@@ -154,13 +164,24 @@ impl Workshop {
         self.n += 1;
         Ok(())
     }
-    pub(super) fn bind(&mut self, c: &mut Call, prior: List, taken: List, blocked: List) -> Check {
+    pub(super) fn bind(
+        &mut self,
+        c: &mut Call,
+        prior: List,
+        taken: List,
+        blocked: List,
+        _study: Option<&Study>,
+    ) -> Check {
         let offers = c.table(3)?;
         let stays = c.table(6)?;
         let orders = c.table(9)?;
         require(orders.n <= JOBS as u32, Fault::Capacity)?;
         if self.hired {
             require(offers.n == 0 && orders.n == stays.n, Fault::Invalid)?;
+        }
+        #[cfg(feature = "milling")]
+        if let Some(input) = _study {
+            self.distinct(input, offers, prior)?
         }
         self.offers(offers, prior, blocked)?;
         self.validate_stays(stays, offers)?;

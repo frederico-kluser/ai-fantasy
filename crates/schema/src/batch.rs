@@ -65,6 +65,16 @@ pub enum Mode {
     Finance = 25,
     /// Compare the spending choices of a household in a cooperating block.
     Budget = 26,
+    /// Bind words and signatures to the listeners and prove loans separately.
+    Exchange = 27,
+    /// Replay trust, consequences and reciprocal consent at a stable cut.
+    Relation = 28,
+    /// Link private learning, experimentation and physical milling in a single launch.
+    Milling = 29,
+    /// Learned customs and private sanctions anchored in direct evidence.
+    Customs = 30,
+    /// Paired histories from a shared childhood, apprenticeship and workshop.
+    Journey = 31,
 }
 
 impl Mode {
@@ -98,6 +108,11 @@ impl Mode {
             24 => Some(Self::Market),
             25 => Some(Self::Finance),
             26 => Some(Self::Budget),
+            27 => Some(Self::Exchange),
+            28 => Some(Self::Relation),
+            29 => Some(Self::Milling),
+            30 => Some(Self::Customs),
+            31 => Some(Self::Journey),
             _ => None,
         }
     }
@@ -107,6 +122,9 @@ impl Mode {
         match self {
             Self::Village => 24,
             Self::Advance => 65_536 + 24,
+            Self::Milling => 1_024,
+            Self::Customs => 1_024,
+            Self::Journey => 1_024,
             _ => 256,
         }
     }
@@ -117,6 +135,9 @@ impl Mode {
             Self::Village => 65_536,
             Self::Advance => 131_072,
             Self::Budget => 32_768,
+            Self::Milling => 2_048,
+            Self::Customs => 2_048,
+            Self::Journey => 2_048,
             _ => 512,
         }
     }
@@ -124,6 +145,20 @@ impl Mode {
     #[must_use]
     pub const fn header(self) -> usize {
         FENCE + self.inputs()
+    }
+    /// Absolute status word of a rule, after its two-word ownership receipt.
+    #[must_use]
+    pub const fn status(self) -> usize {
+        self.header() + 2
+    }
+    /// Domain capacity in result words. No scratch area, status or guard is included.
+    #[must_use]
+    pub const fn values(self) -> usize {
+        match self {
+            Self::Village | Self::Advance => 0,
+            Self::Budget => crate::rule::MAX_OUTPUT,
+            _ => self.stride() - FENCE - self.status() - 2,
+        }
     }
     /// Kernel name in the pinned module.
     #[must_use]
@@ -155,6 +190,11 @@ impl Mode {
             Self::Market => c"hc_market_v1",
             Self::Finance => c"hc_finance_v1",
             Self::Budget => c"hc_budget_v1",
+            Self::Exchange => c"hc_exchange_v1",
+            Self::Relation => c"hc_relation_v1",
+            Self::Milling => c"hc_milling_v1",
+            Self::Customs => c"hc_customs_v1",
+            Self::Journey => c"hc_journey_v1",
         }
     }
     /// Record limit under the per-launch buffer budget.
@@ -196,6 +236,11 @@ impl Mode {
             Self::Market => "market",
             Self::Finance => "finance",
             Self::Budget => "budget",
+            Self::Exchange => "exchange",
+            Self::Relation => "relation",
+            Self::Milling => "milling",
+            Self::Customs => "customs",
+            Self::Journey => "journey",
         }
     }
 }

@@ -78,6 +78,7 @@ impl Copy {
         }
         Ok(r)
     }
+    #[cfg(feature = "mind")]
     fn write(self, c: &mut Call, details: List, position: [u32; 3]) -> Check {
         let [i, at, alias] = position;
         let perspective = if self.parent() == NONE {
@@ -128,6 +129,7 @@ impl Memory {
             .min_by_key(|&i| (self.row(i).at, i))
             .ok_or(Fault::Missing)
     }
+    #[cfg(feature = "mind")]
     fn visible(&self, who: u32, at: u32) -> u64 {
         let mut mask = 0;
         for i in 0..self.n {
@@ -138,6 +140,7 @@ impl Memory {
         }
         mask
     }
+    #[cfg(feature = "mind")]
     fn validate(&self, l: List) -> Check {
         let mut labels = [0; MAX];
         for i in 0..l.n {
@@ -155,6 +158,7 @@ impl Memory {
         }
         Ok(())
     }
+    #[cfg(feature = "mind")]
     fn original(&self, c: &mut Call, l: List, request: [u32; 3]) -> Check {
         let [who, at, alias] = request;
         let mut n = 0;
@@ -177,6 +181,7 @@ impl Memory {
         c.put(0)
     }
 }
+#[cfg(feature = "mind")]
 pub(super) fn run(c: &mut Call) -> Check {
     let (who, at, mode, index) = (c.next()?, c.next()?, c.range(0, 2)?, c.next()?);
     let log = Memory::read(c.table(5)?)?;

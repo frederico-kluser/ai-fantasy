@@ -52,6 +52,21 @@ O [teste do piloto](<../../crates/engine/examples/check_village.rs>) verifica as
 
 O [teste histórico](<../../crates/engine/examples/check_history.rs>) percorre os 18.250 dias e as 4.096 junções. O [teste de operações](<../../crates/engine/examples/check_rules.rs>) repete cada tabela com blocos de 64, 128 e 256 threads, ordem inversa, um último bloco incompleto e o teto de 16 MiB. Para `Basket`, um bloco por lar enumera todas as cestas. As threads escolhem seus melhores conjuntos e combinam os resultados em ordem estável. O teste adicional de 128 famílias com 12 ofertas percorre 524.288 combinações. Todas as respostas de orçamento passam por verificação de limpeza da memória temporária, inclusive as recusas. Os testes do host exercitam o protocolo com mensagens sintéticas. Eles não qualificam a execução de nenhuma regra de domínio.
 
-O modo `boundaries` varia o comprimento, os extremos assinados e sem sinal, o zero e os vizinhos de campos individuais. Cada módulo recebe 4.096 pares em posições espelhadas. Uma recusa precisa ser estável, com zero valores publicados. A comparação não atribui ao resultado de uma mutação o mesmo significado da referência original.
+O modo `boundaries` varia o comprimento, os extremos assinados e sem sinal, o zero e os vizinhos de campos individuais. Cada módulo recebe metade do limite de registros em pares espelhados. São 4.096 pares no formato comum, 1.024 no formato de 2.048 palavras e 64 em `Budget`. Uma recusa precisa ser estável, com zero valores publicados. A comparação não atribui ao resultado de uma mutação o mesmo significado da referência original.
 
 O [teste de exposição](<../../crates/engine/examples/check_exposure.rs>) percorre de 0 a 16.777.215 em ordem. A referência é o SHA-256 da concatenação dos inteiros sem sinal de 32 bits em ordem little-endian da função histórica [exposureThreshold](<../../packages/engine/src/village/mortality-risk.ts>) divididos por 31.536.000, sem cabeçalho. Cada divisão precisa ser exata. Como terceiro argumento opcional, o programa aceita o arquivo de 64 MiB para comparar os bytes antes de verificar o resumo. Os arquivos de teste e os tempos ficam fora do estado do mundo.
+
+## Referências das ramificações preservadas
+
+As referências das histórias ainda separadas foram executadas numa cópia isolada da árvore de base, com os arquivos correspondentes de cada revisão. Os números das operações e os casos de fronteira estão na [referência de chamadas](<native-rules.md>). A comparação usa inteiros e projeções funcionais, inclusive causas, origens, instantes e leitores. Não exige uma aplicação TypeScript para rodar a biblioteca.
+
+| Fonte | Pergunta verificada | Artefato |
+| --- | --- | --- |
+| DIL-03, `e4ab18c` | Quando a experiência, o acesso e uma correção mudam uma decisão ou a fala que se segue? | [48 trajetórias, 72 pares, 112 custos adicionais e 10 recusas](<../../eval/native/journey.txt>) |
+| CUL-01, `a5f6322` | O que uma testemunha vê quando aprovação e coerção produzem o mesmo gesto? | [911 registros com os 242 cruzamentos da grade](<../../eval/native/customs.txt>) |
+| TEC-01, `30bd331` | O aprendiz tem conhecimento, tempo, matéria-prima e acesso ao moinho? | [Pesquisa, adoção e controle do livro](<../../eval/native/milling.txt>) |
+| [Compatibilização de TEC-01 com CUL-01](<../planning/retomada-2026-12-22-inventor.patch>) | O inventor recebe influência social de si próprio? | O último caso privado de `Customs` atribui o gesto ao evento 12 e a influência zero. |
+
+No cenário de DIL-03, as 48 trajetórias usam a mesma abertura demográfica de dez anos. Quatro terminam em tarefa concluída e 44 em espera, incluindo quatro empates. Nos 72 pares, 12 mudam de decisão e 60 preservam a escolha. Quatro diferenças pertencem a cada eixo. O primeiro desvio de escolha ocorre em 315.360.300 segundos. Os 12 pares cegos preservam a trajetória. A [avaliação das duas histórias](<../../kernels/src/journey/compare.rs>) acontece no dispositivo. O teste cobre os efeitos da experiência a partir da abertura comum. A simulação do censo, a formação dos moradores e a visão do arquivo têm comparações próprias.
+
+Na grade de costumes, há 115 execuções, 115 recusas de conduta e 12 esperas. A coerção explica 90 atos, a experiência explica 140. A saída pública exige atenção e contém somente o ato. Os números que indicam recusa de conduta são escolhas de moradores. O código `Refusal` descreve rejeição de dados ou de uma operação.

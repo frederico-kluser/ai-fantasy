@@ -41,7 +41,7 @@ impl Event {
     }
     fn read(row: List, w: &Workshop) -> Check<Self> {
         require(
-            row.n >= 4 && row.at(0, 0) > 0 && row.at(1, 0) <= 5,
+            row.n >= 4 && row.at(0, 0) > 0 && row.at(1, 0) <= 6,
             Fault::Invalid,
         )?;
         let p = w.person(row.at(2, 0))?;
@@ -58,6 +58,14 @@ impl Event {
         Ok(e)
     }
     fn check(self, w: &Workshop) -> Check {
+        if self.kind() == 6 {
+            require(
+                w.experiment != NONE && self.get(4) == w.experiment,
+                Fault::Invalid,
+            )?;
+            require((7..=14).contains(&self.len()), Fault::Invalid)?;
+            return require((6..self.len()).all(|i| self.get(i) > 0), Fault::Invalid);
+        }
         if self.kind() == 0 {
             require(
                 self.len() == 9 && self.get(5) > 0 && self.get(8) <= 10000,
@@ -155,6 +163,8 @@ impl Workshop {
         match e.kind() {
             0 => self.study(c, e),
             1 => self.teach(c, e, from),
+            #[cfg(feature = "milling")]
+            6 => self.experiment(c, e, from),
             _ => self.perform(c, e, from),
         }
     }

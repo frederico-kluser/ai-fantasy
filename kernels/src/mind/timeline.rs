@@ -21,6 +21,7 @@ struct Timeline {
 }
 impl Timeline {
     fn prepare(l: List, m: &Memory) -> Check<Self> {
+        require(l.n <= 36, Fault::Capacity)?;
         let mut state = Self {
             rows: [Assertion::default(); 36],
             recorded: 0,
@@ -163,6 +164,15 @@ impl Timeline {
         vote.weigh(strength, if speaker == NONE { 0 } else { a.trust })?;
         Ok(vote)
     }
+    fn incorporate(&mut self, m: &Memory, i: u32) -> Check {
+        if self.linked(m, i)? {
+            self.supersede(m, i);
+            self.recorded |= 1 << i;
+            self.live |= 1 << i
+        }
+        Ok(())
+    }
+    #[cfg(feature = "mind")]
     fn query(&mut self, c: &mut Call, m: &Memory, [who, at, topic]: [u32; 3]) -> Check {
         let (mut cuts, mut n) = ([0; 36], 0);
         let mut left = self.events;
@@ -173,12 +183,7 @@ impl Timeline {
             left &= !(1 << i);
             let row = m.row(i);
             let before = self.live;
-            let changed = self.linked(m, i)?;
-            if changed {
-                self.supersede(m, i);
-                self.recorded |= 1 << i;
-                self.live |= 1 << i
-            }
+            self.incorporate(m, i)?;
             if row.at > at || row.who != who || self.rows[i as usize].topic != topic {
                 continue;
             }
@@ -192,16 +197,17 @@ impl Timeline {
         for &t in &cuts[..n] {
             c.put(t)?
         }
-        self.result(c, m, [who, at, topic], current)
+        let mut review = Review::new();
+        self.result(&mut review, m, [who, at, topic], current)?;
+        review.write(c)
     }
     fn result(
         &self,
-        c: &mut Call,
+        review: &mut Review,
         m: &Memory,
         [who, at, topic]: [u32; 3],
         mut current: u64,
     ) -> Check {
-        let mut review = Review::new();
         while current != 0 {
             let i = m.next(current)?;
             current &= !(1 << i);
@@ -210,12 +216,65 @@ impl Timeline {
                 review.consider(self.vote(m, i, at)?)?
             }
         }
-        review.write(c)
+        Ok(())
     }
 }
+#[cfg(feature = "mind")]
 pub(super) fn run(c: &mut Call) -> Check {
     let req = [c.next()?, c.next()?, c.range(1, NONE)?];
     let l = c.table(7)?;
     let m = Memory::read(l)?;
     Timeline::prepare(l, &m)?.query(c, &m, req)
+}
+
+#[cfg(feature = "journey")]
+pub(crate) struct Journal {
+    m: Memory,
+    line: Timeline,
+    who: u32,
+    topic: u32,
+}
+#[cfg(feature = "journey")]
+impl Journal {
+    pub(crate) fn read(rows: List, who: u32, topic: u32) -> Check<Self> {
+        let m = Memory::read(rows)?;
+        let line = Timeline::prepare(rows, &m)?;
+        Ok(Self {
+            m,
+            line,
+            who,
+            topic,
+        })
+    }
+    /// Simultaneous claims must all be present before the resident
+    /// revises a belief. Return only instants actually available to them.
+    pub(crate) fn advance(&mut self, until: u32) -> Check<Option<u32>> {
+        let mut at = None;
+        let line = &mut self.line;
+        while line.events != 0 {
+            let i = self.m.next(line.events)?;
+            let r = self.m.row(i);
+            if r.at > until || at.is_some_and(|when| when != r.at) {
+                break;
+            }
+            line.events &= !(1 << i);
+            let before = line.live;
+            line.incorporate(&self.m, i)?;
+            if r.who == self.who && line.rows[i as usize].topic == self.topic && before != line.live
+            {
+                at = Some(r.at)
+            }
+        }
+        Ok(at)
+    }
+    #[inline(never)]
+    pub(crate) fn review(&self, c: Option<&mut Call>, at: u32, want: u32) -> Check<(u32, u32)> {
+        let mut r = Review::new();
+        self.line
+            .result(&mut r, &self.m, [self.who, at, self.topic], self.line.live)?;
+        if let Some(out) = c {
+            r.write(out)?
+        }
+        r.prediction(want)
+    }
 }

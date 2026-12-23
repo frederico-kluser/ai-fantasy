@@ -10,7 +10,7 @@ pub(crate) struct Row {
     base: *mut u32,
     #[cfg(feature = "village")]
     prior: *const u32,
-    mode: Mode,
+    pub mode: Mode,
     pub index: u32,
     #[cfg(any(feature = "village", feature = "budget"))]
     pub lane: u32,
@@ -203,7 +203,12 @@ fn simulate(row: Row) {
     feature = "payroll",
     feature = "market",
     feature = "finance",
-    feature = "budget"
+    feature = "budget",
+    feature = "exchange",
+    feature = "relation",
+    feature = "milling",
+    feature = "customs",
+    feature = "journey"
 ))]
 macro_rules! independent {
     ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
@@ -273,3 +278,13 @@ independent!("market", hc_market_v1, Market, market);
 independent!("finance", hc_finance_v1, Finance, finance);
 #[cfg(feature = "budget")]
 independent!("budget", hc_budget_v1, Budget, budget);
+#[cfg(feature = "exchange")]
+independent!("exchange", hc_exchange_v1, Exchange, exchange);
+#[cfg(feature = "relation")]
+independent!("relation", hc_relation_v1, Relation, relation);
+#[cfg(feature = "milling")]
+independent!("milling", hc_milling_v1, Milling, milling);
+#[cfg(feature = "customs")]
+independent!("customs", hc_customs_v1, Customs, customs);
+#[cfg(feature = "journey")]
+independent!("journey", hc_journey_v1, Journey, journey);

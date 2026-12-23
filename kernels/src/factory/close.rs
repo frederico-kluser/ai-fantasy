@@ -149,6 +149,10 @@ impl Workshop {
         }
         j.active = false;
         j.progress = m.progress;
+        #[cfg(feature = "milling")]
+        {
+            j.completed = m.batches
+        }
         self.finished[self.done] = j.work;
         self.done += 1;
         self.jobs[i] = j;

@@ -188,6 +188,17 @@ fn main() {
         ("market", include_str!("../../../eval/native/market.txt")),
         ("finance", include_str!("../../../eval/native/finance.txt")),
         ("budget", include_str!("../../../eval/native/budget.txt")),
+        (
+            "exchange",
+            include_str!("../../../eval/native/exchange.txt"),
+        ),
+        (
+            "relation",
+            include_str!("../../../eval/native/relation.txt"),
+        ),
+        ("milling", include_str!("../../../eval/native/milling.txt")),
+        ("customs", include_str!("../../../eval/native/customs.txt")),
+        ("journey", include_str!("../../../eval/native/journey.txt")),
     ];
     let mut checked = 0;
     for (name, source) in all {

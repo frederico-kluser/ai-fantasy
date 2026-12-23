@@ -5,7 +5,15 @@ mod contact;
 mod exercise;
 mod journal;
 mod note;
-use crate::rules::{Call, Check, Fault, List, NONE, Rule, require};
+#[cfg(feature = "milling")]
+mod training;
+#[cfg(feature = "milling")]
+use crate::milling::Study;
+#[cfg(not(feature = "milling"))]
+type Study = ();
+#[cfg(feature = "skill")]
+use crate::rules::Rule;
+use crate::rules::{Call, Check, Fault, List, NONE, require};
 use catalog::{Catalog, Method};
 use journal::{Event, Receipt};
 use note::Note;
@@ -17,6 +25,7 @@ const SUPPLY: usize = 32;
 struct Workshop {
     cut: u32,
     time: u32,
+    experiment: u32,
     people: List,
     until: [u32; PEOPLE],
     active: u32,
@@ -33,9 +42,16 @@ struct Workshop {
     focus: (u32, u32),
 }
 impl Workshop {
-    fn execute(c: &mut Call) -> Check {
+    #[inline(never)]
+    fn execute(c: &mut Call, experiment: u32, study: Option<&mut Study>) -> Check {
         let (cut, time) = (c.next()?, c.next()?);
         require(time <= cut, Fault::Conflict)?;
+        #[cfg(feature = "milling")]
+        let mut study = study;
+        #[cfg(feature = "milling")]
+        if let Some(s) = study.as_mut() {
+            s.ledger_at = time
+        }
         let people = c.table(4)?;
         require(people.n <= PEOPLE as u32, Fault::Capacity)?;
         let mut until = [0; PEOPLE];
@@ -65,6 +81,7 @@ impl Workshop {
         let ledger = c.table(1)?;
         let catalog = Catalog::read(c)?;
         let mut workshop = Self {
+            experiment,
             cut,
             time,
             people,
@@ -82,7 +99,7 @@ impl Workshop {
             count: 0,
             focus: (NONE, 0),
         };
-        workshop.replay(c)
+        workshop.replay(c, study)
     }
     fn person(&self, id: u32) -> Check<usize> {
         (0..self.people.n)
@@ -101,7 +118,7 @@ impl Workshop {
         let rhythm = u64::from(self.people.at(p as u32, 2));
         u32::try_from(u64::from(at) + keep + keep * rhythm / 10000).map_err(|_| Fault::Range)
     }
-    fn replay(&mut self, c: &mut Call) -> Check {
+    fn replay(&mut self, c: &mut Call, _study: Option<&mut Study>) -> Check {
         let mut timeline = [None; EVENTS];
         journal::schedule(c, self, &mut timeline)?;
         self.focus = (c.next()?, c.next()?);
@@ -112,6 +129,10 @@ impl Workshop {
             let row = self.apply(c, event)?;
             rows[n] = row;
             n += 1;
+        }
+        #[cfg(feature = "milling")]
+        if let Some(s) = _study {
+            self.account(s, &timeline, &rows[..n])?
         }
         if self.focus.0 != NONE {
             return self.details(c);
@@ -128,6 +149,11 @@ impl Workshop {
         Ok(())
     }
 }
+#[cfg(feature = "milling")]
+pub(crate) fn research(c: &mut Call, alt: u32, study: Option<&mut Study>) -> Check {
+    Workshop::execute(c, alt, study)
+}
+#[cfg(feature = "skill")]
 fn learned(c: &mut Call) -> Check {
     let (owner, at) = (c.next()?, c.next()?);
     require(
@@ -162,9 +188,10 @@ fn learned(c: &mut Call) -> Check {
     }
     Ok(())
 }
+#[cfg(feature = "skill")]
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     match code {
-        Rule::Skills => Workshop::execute(c),
+        Rule::Skills => Workshop::execute(c, NONE, None),
         Rule::Learned => learned(c),
         _ => Err(Fault::Unknown),
     }

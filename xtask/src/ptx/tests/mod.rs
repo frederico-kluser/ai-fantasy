@@ -273,3 +273,5 @@ fn given_a_b128_argument_when_creating_a_ptx78_receipt_then_the_build_is_refused
     let text = b".visible .entry main(.param .b128 part)\n";
     assert_eq!(entries(text), Err("tipo PTX incompatível com 7.8".into()));
 }
+
+mod shared;

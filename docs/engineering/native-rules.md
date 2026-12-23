@@ -4,10 +4,11 @@ A [migração](<native-migration.md>) liga cada operação às fontes histórica
 
 ## Formato comum
 
-- De 1 a 8.192 pedidos por lançamento. O orçamento cooperativo aceita até 128 famílias. Um lote aceita operações diferentes do mesmo módulo. Um lote que misture módulos exige separação antes do envio. Larguras permitidas de 64, 128 e 256 threads.
+- De 1 a 8.192 pedidos por lançamento. O orçamento cooperativo aceita até 128 famílias. Os módulos de 2.048 palavras admitem até 2.048 pedidos. Um lote aceita operações diferentes do mesmo módulo. Um lote que misture módulos exige separação antes do envio. Larguras permitidas de 64, 128 e 256 threads.
 - Uma linha comum de 512 palavras de 32 bits em ordem de bytes little-endian. Os campos de aplicação são inteiros sem sinal, com complemento de dois para campos assinados. `-1` em um campo opcional representa ausência e em uma coluna assinada representa o número negativo.
 - Nas tabelas abaixo, `[a b]` indica quantidade de linhas seguida dos pares `a b`. Os demais grupos repetidos usam a mesma convenção. IDs de pessoas e os índices de linhas começam em zero. Um conjunto de até 32 IDs pode ser uma máscara, com o bit menos significativo representando o ID zero. Os IDs nos grupos maiores podem ser remapeados por uma tabela de identidade estável do recorte.
-- O transporte reserva 16 palavras de proteção de cada lado. A entrada contém o número da operação, a quantidade de campos e até 254 campos. A GPU publica a marca de conclusão, o índice e a largura, o código da decisão, o comprimento do resultado e até 220 valores. A linha de uma operação recusada contém o motivo e zero valores. Truncamento, corrupção do transporte ou recuo invalidam todo o lote.
+- O transporte reserva 16 palavras de proteção de cada lado. Na linha comum a entrada contém o número da operação, a quantidade de campos e até 254 campos. A GPU publica a marca de conclusão, o índice e a largura, o código da decisão, o comprimento do resultado e até 220 valores. A linha de uma operação recusada contém o motivo e zero valores. Truncamento, corrupção do transporte ou recuo invalidam todo o lote.
+- Nas linhas de 2.048 palavras, `Milling`, `Customs` e `Journey` recebem até 1.022 campos e devolvem até 988 valores. Consulte os limites de cada [formato de registro](<../../crates/schema/src/batch.rs>) com `Mode::inputs`, `Mode::values` e `Mode::limit`. A biblioteca reserva apenas o espaço usado por cada pedido e preenche a linha ao montar o lote.
 - As [amostras de referência](<../../eval/native/history.txt>) usam `operação entrada => motivo saída`. O motivo zero indica sucesso. Os demais são códigos do tipo `Refusal`. Qualquer quantidade, referência ou versão inválida precisa levar a uma recusa explícita dentro dos limites da operação. Exceder um limite de formato exige outro recorte causal autorizado. Truncar uma lista de participantes pode mudar o resultado.
 - A API é uma fronteira de confiança entre o programa que possui todos os dados e a GPU. O proprietário recebe inclusive o eco das entradas e o estado privado. Para expor informações a terceiros, oferecer somente os campos autorizados de uma projeção.
 
@@ -365,3 +366,68 @@ A entrada comum a `Service` e `Payroll` tem o instante vital e as tabelas seguin
 - A avaliação cobre até 16 pessoas, 20 posições de cada livro, 26 porções e 12 propostas. Uma linha ocupa 32.768 palavras incluindo a área temporária, que volta zerada. As threads do bloco distribuem até 4.096 subconjuntos. Cada uma calcula preferências e alternativas sem uma oferta. A redução conjunta maximiza a utilidade da comida e depois a utilidade total, minimiza o custo e usa a sequência de IDs para desempatar. A preferência individual usa pontos, custo e a primeira máscara em ordem numérica.
 - Detalhes 0 retorna `pontos instanteDoLivro próximaOperação disponível principal consumo poupança saldoFinal [saldo livre] [saldo livre saldoDoComprador] máscara [evento entrega consumo custoAlternativo comidaAlternativa pontosAlternativos máscaraAlternativa] [evento motivo]`. Os motivos são teto, dinheiro, estoque e classificação. As máscaras indexam propostas, começando na primeira.
 - Detalhes 1 retorna `[benefício] [pessoa pontos máscara]`. Benefício com `evento operação tipo pessoa unidades pontos custo`. A moradia de tipo 3 sai em `Dues`. Cada bem tem utilidade marginal e a soma das parcelas de custo preserva o preço, distribuindo os centavos restantes por maior resto e ID.
+
+## Conversa, prova de crédito e confiança
+
+[Módulo Exchange](<../../kernels/src/exchange/mod.rs>), [vetores](<../../eval/native/exchange.txt>), [módulo Relation](<../../kernels/src/relation/mod.rs>) e [vetores](<../../eval/native/relation.txt>).
+
+### Exchange
+
+A decisão, o evento da cena e o registro do arquivo têm de coincidir. O proprietário envia os trechos seguintes, nesta ordem.
+
+1. `encontro fato intenção assinatura condições`. A intenção contém `motivo alternativa projeto consulta cobrança omissão valorOmitido`. As condições contêm `tipo recurso quantidade dias`. Tipos 0 empréstimo, 1 pagamento e 2 item. Ausência usa quatro valores ausentes.
+2. `encontro instante pendência aguardando [atenção] [residente célula] largura altura visão [bloqueios]`. Até oito personagens e 48 por 48 células. Cada palavra de bloqueios representa 32 células na ordem da grade. O cálculo de visibilidade usa o [traçado de raios](<../../kernels/src/ray.rs>), incluindo os dois lados das quinas.
+3. `instante tick duração executado fato fatoDaCena autor residente rótulo [personagem residente perspectiva]`. O rótulo tem `ato tom objeto tópico pessoa volume intensidade falsidade destino culpado chaveDoTópico grupo [alvo]`. Índices nos catálogos da cena. Grupo 1 requer lista vazia. A chave do tópico identifica o conteúdo integral por igualdade no recorte.
+4. `tick duração fatoDaCena autor rótulo [personagem perspectiva tom]`. Segue a prova do arquivo com `fato ocorrido consolidado observação autor termo [participante] [notícia residente recebimento observador percepção perspectiva]`.
+5. `[residente instante projeto ativo] [residente instante consulta] [residente instante cobrança]`. Cada intenção precisa de uma causa compatível com as entradas privadas disponíveis.
+
+O resultado traz `encontro fato instante autor grupo [alvo] conteúdo intenção fatoDaCena assinatura [recibo residente origem instante perspectiva interpretação conteúdoId tom assinatura]`. O conteúdo tem `sentido ato objeto tópico sujeito condições`. Sentidos em ordem de código são pedido, oferta, promessa, relato, aceitação, recusa, silêncio e outro ato. Perspectivas são direta, vista, fragmento, relatada e silêncio.
+
+- `Interpret` recebe o registro e `leitor corte`. Zero indica ausência de percepção. Um traz `instante autor grupo [alvo] perspectiva assinatura tom presente` e o conteúdo quando disponível. A intenção e o valor omitido ficam privados.
+- `Disburse` acrescenta ao registro `operação corte calendário versão [conta pessoal titular] [residente lar] [operação instante dívida origem destino recurso valor] [dívida abertura credor devedor recurso principal causa vencimento]`. Exige uma única operação, a prova de audição direta e a correspondência de valores, titulares e prazo. Retorna `operação instante vencimento origem destino valor recurso dívida`.
+
+### Relationship
+
+Entrada com `residente outro início confiança corte`, confiança assinada, seguida dos grupos abaixo. Até 12 disputas, 12 promessas e 48 eventos.
+
+- `[proposição adversa prejudicado versãoAtual] [promessa encontro fato proposição] [proposição instante versão] [proposição instante testemunha]`. Uma nova testemunha pode reativar um conflito. Retificar a crença preserva a história do dano.
+- `[recebido percebido observador oficial profundidade perspectiva campos próprios marca valor termo código]`. Marcas 8020 a 8026 indicam fechamento, abertura, mediação, aceitação, recusa, perdão e recibo.
+- `[encontro fato instante perspectiva autor alvos alvo sentido sujeito condição recurso quantidade chaveDeIgualdade] [conta titular] [operação instante origem destino recurso valor moeda]`. O recebimento precisa de uma transferência demonstrável.
+- `donoDaConsciência amigo [causa instante tentativa oferta resposta respostaEm]`. Resposta zero pendente, 1 rejeitada, 2 aceita.
+
+Retorna `residente outro corte contato confiança reputação conflito mediador mediaçãoEm opções`, seguido das disputas, promessas e reparações. Cada disputa contém `proposição versão dano reativação dívida perdão [testemunha] [instante versão]`. Promessa com `id proposição instante recurso quantidade resposta respostaEm quitação operação`. Reparações usam o formato da entrada. `Consent` recebe as quatro primeiras palavras de cada direção. A permissão exige titulares recíprocos no mesmo instante e dois contatos diretos. Contato 0 direto, 1 fechado, 2 mediado.
+
+## Aprendizado e produção no mesmo lançamento
+
+[Módulo Milling](<../../kernels/src/milling/mod.rs>) e [vetores](<../../eval/native/milling.txt>).
+
+- `Research` recebe o ID da técnica alternativa e os campos de `Skills`. O evento 6, experimento, leva `técnica conta` e os passos até o fim do evento. A ideia correta registra origem própria 3. Exige prática posterior para habilitar o método. O motivo 11 recusa a repetição já conhecida.
+- `Milling` recebe `tradicional alternativa ofertada custoEmMinutos trabalhador ordem início fim últimaAlteraçãoDoEstoque [pessoa lugar início fim]`, os campos de `Skills` com foco ausente e os de `Produce`. Apenas uma ordem de moagem e dois métodos distintos. O alternativo depende do tradicional. O fim efetivo inclui interrupções. Livro, permanências, materiais e ordem do turno precisam corresponder.
+- A resposta começa pelo resumo de aprendizado. Cada baixa de prática inclui `1 evento lote [raiz quantidade]`. Um zero encerra as baixas. Seguem a saída física de `Produce` e `versão motivo minutos prática início ofertada custo trabalhador ordem técnica usada`. As versões 1 e 2 consomem 60 e 30 minutos por lote. Os motivos, na ordem, são melhoria, ausência de método, indisponibilidade, recusa e falta de treino. Uma oferta pode ser aceita e não resultar em produção.
+
+## Costumes e percepção do grupo
+
+[Módulo Customs](<../../kernels/src/customs/mod.rs>) e [vetores](<../../eval/native/customs.txt>).
+
+`Customs` recebe `versão residente corte população corteDoTreino inícioDaFamília fimDaFamília tamanhoDaFamília chegada [aluno]`. Versão 1. Depois vêm as tabelas seguintes.
+
+1. `[prática reconciliação técnica índice gesto] [vínculo grupo membro início fim] [norma grupo prática fundador início fim expectativa] [ocasião instante prática encontro outro]`. Expectativa 1 executar ou 2 recusar. A reconciliação requer outro participante.
+2. `[saídaDe instante] [pessoa outra instante confiança reputação direto] [cuidador instante fato] [vínculo encerramento] [encontro início fim atento]`. Intervalos de participação no grupo são semiabertos. A readmissão cria outro vínculo.
+3. `[técnica índice entendido observado instante recebido via por origem encontro expira] [técnica instante qualidade operação imitação oitoOrigens]`. As posições de passo ausentes usam -1. A prática prolonga uma memória viva. A experiência pessoal precede o prestígio do modelo.
+4. `[apelido tipo oficial ocorrido marca norma emissor custo causa]`. Tipos 0 ocorrência e 1 observação. Cada notícia tem `fato profundidade observador direta percebido destinatário recebido quantidade` e cinco grupos de `campo valor direto sujeito`, com preenchimento ausente para fragmentos. Campos 0 a 4 identificam marca, norma, emissor, custo e causa. A notícia completa precisa corresponder ao fato. Somente a marca 8801 admite sanção.
+
+A saída contém residente, corte, vínculos próprios e avisos. Aviso com `norma emissor custo causa instante grupo prática fundador início expectativa vínculoDoDestinatário vínculoDoEmissor`. Cada decisão começa com 1, os cinco campos da ocasião, `aprovação influência pressão total ato motivo [testemunha]`, um exemplo opcional, uma experiência opcional e os avisos aplicáveis com a postura. O zero final encerra o fluxo.
+
+- O ato 0 significa aguardar. Motivos em ordem são influência, coerção, experiência, indecisão e indisponibilidade. Cada postura distingue inatividade, conformidade e dissidência.
+- O exemplo presente tem `1 origem encontro instante por via recebido cuidador prestígio [grupo]`. A experiência presente tem `1 instante qualidade operação`. Zero indica ausência de cada um. Até 32 entradas por índice ordenado.
+- `Witnessed` acrescenta `leitor instante` e só emite blocos `1 residente instante encontro prática ato` para atos vistos. Um zero encerra a resposta. Um inventor mantém a origem da ideia e prestígio próprio zero.
+
+## Histórias pareadas
+
+[Módulo Journey](<../../kernels/src/journey/mod.rs>) e [vetores](<../../eval/native/journey.txt>). Este recorte de DIL-03 começa com o censo de uma década já fechado. A avaliação original mantém o mesmo calendário de ano fixo, uma técnica com um passo e um encontro direto. A biblioteca dispõe de operações separadas para mudanças de calendário, formação de outras turmas e encontros com obstáculos.
+
+- `Journey` recebe `residente nascimento anoEmSegundos abertura segundoCorte terceiroCorte fim proposição versãoAdversa versãoDesejada confiança custo variação perda duração acessoÀOficina`. Nascimento, confiança, variação e perda são assinados. O último corte decide o uso da ferramenta.
+- A aula tem `método ferramenta material ferramentasDisponíveis estoque retenção ritmo inícioDaVisita fimDaVisita segundos leitura observado entendido prática qualidade`. Usa uma unidade de material. O encontro seguinte recebe `início fim ouvinte [atento]`.
+- O braço privado recebe `posição [destinatário instante causa objeto estímulo] [notícia]`. Há um contato inicial e uma segunda lembrança. Notícias têm as sete colunas de `Claims`. O cálculo usa a mesma memória e revisão de evidências de `Mind`. Documentos que chegam no mesmo segundo entram juntos.
+- A resposta contém `aprendizado causa destreza expiração saldo`, dois sorteios com `palavra tentativa resultado`, `instante idade estímulo apego`, três decisões e o fechamento. Os sorteios usam as chaves fixadas pelo controle de DIL-03. Cada decisão traz `instante`, a revisão de testemunhos no formato de `Evidence`, `confiança [instante versão] probabilidade utilidade espera escolhida`. Em empate, a espera prevalece. Fechamento com `concluída passo reservasDurante fim contou ouviuRelato direto reservasRestantes reconciliado`.
+- `Contrast` recebe o mesmo cabeçalho e dois braços. Publica o efeito da aula uma vez e os dois resultados privados. Depois emite `eixo cego estímulo mudançaPrivada mudançaDeUtilidade mudançaDeEscolha antecipação trajetóriasIguais falaDiferente`. Eixos 0 intensidade do acontecimento, 1 acesso do residente, 2 destinatário da correção. O controle cego verifica se uma informação privada de outra pessoa mudou a trajetória. A comparação cobre os campos simulados desta operação.

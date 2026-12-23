@@ -305,3 +305,35 @@ fn given_a_budget_when_reading_then_never_expose_scratch_as_result_fields() {
     assert!(Mode::Budget.cooperative());
     assert!(row.village(0).is_none());
 }
+
+#[test]
+fn given_mixed_sizes_when_packing_then_bound_and_zero_pad_each_command() {
+    use crate::{Call, Rule};
+    assert_eq!(Call::new(Rule::Basket, &[0; 255]), Err(Error::Shape));
+    assert_eq!(Call::new(Rule::Research, &[0; 1023]), Err(Error::Shape));
+    let big = Call::new(Rule::Milling, &[7; 1022]).unwrap();
+    let small = Call::new(Rule::Research, &[4, 1]).unwrap();
+    let pair = [big, small];
+    let request = Request::calls(Mode::Milling, &pair, 128).unwrap();
+    assert_eq!(request.data.len(), 8192);
+    assert_eq!(&request.data[4092..4096], &7_u32.to_le_bytes());
+    assert_eq!(&request.data[4096..4100], &99_u32.to_le_bytes());
+    assert_eq!(&request.data[4100..4104], &2_u32.to_le_bytes());
+    assert_eq!(&request.data[4108..4112], &1_u32.to_le_bytes());
+    assert!(request.data[4112..].iter().all(|&b| b == 0));
+    assert!(Request::calls(Mode::Milling, &pair, 15).is_err());
+    assert!(Request::calls(Mode::Market, &pair, 128).is_err());
+}
+
+#[test]
+fn given_a_wide_response_when_reading_then_preserve_the_immediate_boundary() {
+    use crate::Rule;
+    let packet = |n| {
+        fixture(
+            Mode::Milling,
+            &[(16, Rule::Research as u32), (1043, n), (2031, 71)],
+        )
+    };
+    assert_eq!(packet(988).outcome(0).unwrap().values().last(), Some(71));
+    assert!(packet(989).outcome(0).is_none());
+}

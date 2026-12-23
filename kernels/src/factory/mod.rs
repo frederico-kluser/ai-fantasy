@@ -1,13 +1,22 @@
 //! ECO-02. Close by end time and work ID before admitting new groups.
 mod bind;
 mod close;
+#[cfg(feature = "milling")]
+mod debit;
 mod process;
 mod stock;
+#[cfg(feature = "milling")]
+use crate::milling::Study;
+#[cfg(not(feature = "milling"))]
+type Study = ();
 use crate::draws::Key;
-use crate::rules::{Call, Check, Fault, List, NONE, Rule, require};
+#[cfg(feature = "factory")]
+use crate::rules::Rule;
+use crate::rules::{Call, Check, Fault, List, NONE, require};
 use bind::Job;
 use stock::Lot;
-const JOBS: usize = 10;
+// TEC-01 accepts exactly one shift, so a one-row journal suffices.
+const JOBS: usize = if cfg!(feature = "factory") { 10 } else { 1 };
 const LOTS: usize = 18;
 const KEYS: usize = 32;
 const TOOLS: usize = 12;
@@ -49,7 +58,7 @@ struct Workshop {
 }
 impl Workshop {
     #[inline(never)]
-    fn execute(c: &mut Call, hired: bool) -> Check {
+    fn execute(c: &mut Call, hired: bool, study: Option<&Study>) -> Check {
         let start = if hired {
             c.range(0, 4294943999)?
         } else {
@@ -100,10 +109,19 @@ impl Workshop {
         let taken = c.table(1)?;
         let blocked = c.table(1)?;
         s.open(c, taken)?;
-        s.bind(c, prior, taken, blocked)?;
+        s.bind(c, prior, taken, blocked, study)?;
         s.focus = c.next()?;
+        #[cfg(feature = "milling")]
+        if let Some(input) = study {
+            s.materialize(c, input)?
+        }
         s.run(c)?;
-        s.summary(c)
+        s.summary(c)?;
+        #[cfg(feature = "milling")]
+        if let Some(input) = study {
+            input.publish(c, s.done > 0 && s.jobs[0].completed > 0)?
+        }
+        Ok(())
     }
     fn post(&mut self, j: &mut Job, at: u32) -> Check {
         require(
@@ -144,10 +162,15 @@ impl Workshop {
 fn find(t: List, id: u32) -> Check<u32> {
     (0..t.n).find(|&i| t.at(i, 0) == id).ok_or(Fault::Missing)
 }
+#[cfg(feature = "milling")]
+pub(crate) fn mill(c: &mut Call, study: &Study) -> Check {
+    Workshop::execute(c, false, Some(study))
+}
+#[cfg(feature = "factory")]
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     require(
         matches!(code, Rule::Produce | Rule::Contracted),
         Fault::Unknown,
     )?;
-    Workshop::execute(c, code == Rule::Contracted)
+    Workshop::execute(c, code == Rule::Contracted, None)
 }

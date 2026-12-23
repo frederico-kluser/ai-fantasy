@@ -6,7 +6,7 @@
 
 O comando `hc-guard load` verifica o pacote, cria um contexto isolado na RTX 4070 Laptop, liga o módulo e confere as duas funções da sonda. O contador esperado é `launches=0`. Esse caminho é um diagnóstico de construção e carga. A [sonda de ABI](<native-abi.md>) mede o contrato dos registros. O [despacho](<native-dispatch.md>) mede a transformação inteira e o ciclo de vida dos recursos.
 
-O fonte mantido é [Rust sem biblioteca padrão](<../../kernels/probe/mod.rs>). O [PTX](<../../kernels/probe/reviewed/hermeneutic_kernels.ptx>) é a saída exata do compilador para a [plataforma NVPTX](https://doc.rust-lang.org/rustc/platform-support/nvptx64-nvidia-cuda.html). A revisão inclui esse arquivo e o [manifesto](<../../kernels/probe/reviewed/manifest.txt>) para que outra máquina possa repetir a comparação offline. Edições manuais de PTX invalidam a prova.
+O fonte mantido é [Rust sem biblioteca padrão](<../../kernels/probe/mod.rs>). O [PTX](<../../kernels/probe/reviewed/hermeneutic_kernels.ptx>) é a saída exata do compilador para a [plataforma NVPTX](https://doc.rust-lang.org/rustc/platform-support/nvptx64-nvidia-cuda.html). A revisão inclui esse arquivo e o [manifesto](<../../kernels/probe/reviewed/manifest.txt>) para que outra máquina possa repetir a comparação offline. Cada família de [operações do motor](<native-rules.md>) tem um par de arquivos equivalente em seu subdiretório. Edições manuais de PTX invalidam a prova.
 
 ## Receita
 
@@ -30,6 +30,15 @@ guard="${CARGO_TARGET_DIR:-target}/release/hc-guard"
 ```
 
 Para qualificar a reprodução, repetir `cargo xtask ptx` em duas [raízes limpas](<native-build.md#reprodução-em-duas-raízes-limpas>) de nomes diferentes com caches independentes, sem rede. Disponibilizar `rustup`, o host estável e a nightly no mesmo ambiente de cada compilação. O compilador selecionado para o dispositivo precisa ser o da nightly mesmo com um `rustc` estável anterior no `PATH`. Compilar no CI é independente da etapa física, que requer o [ambiente do driver](<native-device.md#o-que-uma-inspeção-comprova>). Se houver mais de uma placa elegível, usar o [seletor privado](<native-device.md#seleção-local-e-privacidade>) com `load DIR --stdin`.
+
+### Uma construção fria por pacote
+
+`cargo xtask ptx DESTINO` exige um diretório novo. A primeira imagem da execução precisa registrar o compilador de cada uma das quatro unidades. As imagens seguintes compartilham somente `core`, `compiler_builtins` e `hermeneutic_schema` que a própria execução acabou de construir. A verificação envolve o [inventário](<../../xtask/src/ptx/shared.rs>) dos três pares de biblioteca e metadados passados com `--extern`.
+
+- Vincular os seis arquivos ao diretório de artefatos do pacote e registrar seus resumos. Recusar caminhos externos, unidades extras, duplicatas e divergência entre os identificadores da biblioteca e de seus metadados.
+- Antes de cada nova imagem, recalcular os resumos. Conferir que o Cargo identificou os mesmos três componentes como já construídos e invocou o compilador fixado exatamente uma vez para uma nova imagem do kernel. Revalidar os argumentos da arquitetura e as bibliotecas efetivamente referenciadas.
+- Ao terminar o conjunto, verificar novamente os hashes do compilador, das fontes e os bytes das candidatas. A primeira divergência com a revisão encerra a qualificação com falha. O comando não promove arquivos. Uma nova invocação começa sem as bibliotecas anteriores.
+- Para reproduzir uma família isolada, indicar `cargo xtask ptx DESTINO primary` ou substituir `primary` pelo nome do módulo em minúsculas. A construção isolada recompila as quatro unidades. O destino recebe diretamente o PTX e o manifesto. Comparar ambos com o par da construção completa.
 
 ### Da fonte ao manifesto
 

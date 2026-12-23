@@ -45,7 +45,7 @@ pub fn check(text: &str, executable: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn verify_flags(name: &str, args: &str) -> Result<(), String> {
+pub(super) fn verify_flags(name: &str, args: &str) -> Result<(), String> {
     let words: Vec<_> = args.split_whitespace().collect();
     if words.iter().filter(|v| **v == "--target").count() != 1
         || !words.windows(2).any(|v| v == ["--target", TARGET])

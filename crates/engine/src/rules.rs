@@ -1,28 +1,26 @@
 //! Independent simulation commands. One batch can mix different programs
 //! in the same family. No client-supplied device code is accepted.
 use crate::{Error, Gpu, Output, Record, Refusal, Rule};
-use hermeneutic_schema::rule::{MAX_INPUT, MAX_OUTPUT, RESULT, WORDS};
+use std::sync::Arc;
 
 /// One rule and its complete immutable input. Signed fields are transported
 /// in two's complement. Refer to the native migration guide for the layouts.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Call {
     rule: Rule,
-    fields: [u32; WORDS],
+    pub(crate) fields: Arc<[u32]>,
 }
 impl Call {
     /// Encode a bounded row without evaluating any domain condition on the CPU.
     ///
     /// # Errors
-    /// Rejects payloads longer than 254 words.
+    /// Rejects a payload exceeding the input size of its kernel.
     pub fn new(rule: Rule, payload: &[u32]) -> Result<Self, Error> {
-        if payload.len() > MAX_INPUT {
+        if payload.len() > rule.mode().inputs() - 2 {
             return Err(Error::Shape);
         }
-        let mut fields = [0; WORDS];
-        fields[0] = rule as u32;
-        fields[1] = payload.len() as u32;
-        fields[2..2 + payload.len()].copy_from_slice(payload);
+        let header = [rule as u32, payload.len() as u32];
+        let fields = header.into_iter().chain(payload.iter().copied()).collect();
         Ok(Self { rule, fields })
     }
     /// The requested operation.
@@ -33,7 +31,7 @@ impl Call {
 }
 
 impl Gpu {
-    /// Run up to the module limit (8,192 flat commands or 128 household budgets). Each command
+    /// Run up to the module limit in a single launch. Each command
     /// retains its own accepted state or a typed refusal without partial writes.
     ///
     /// # Errors
@@ -43,8 +41,7 @@ impl Gpu {
         if calls.len() > mode.limit() as usize || calls.iter().any(|c| c.rule.mode() != mode) {
             return Err(Error::Shape);
         }
-        let rows: Vec<_> = calls.iter().map(|c| c.fields).collect();
-        let out = self.run(mode, &rows, block)?;
+        let out = self.submit_calls(mode, calls, block)?;
         for i in 0..calls.len() {
             out.outcome(i).ok_or(Error::Reply)?;
         }
@@ -65,7 +62,7 @@ pub struct Outcome<'a> {
 impl Outcome<'_> {
     /// Iterate the result fields without copying the transport frame.
     pub fn values(self) -> impl ExactSizeIterator<Item = u32> {
-        (0..self.count).map(move |i| self.data.word(RESULT + 2 + i))
+        (0..self.count).map(move |i| self.data.word(self.rule.mode().status() + 2 + i))
     }
 }
 
@@ -79,9 +76,9 @@ impl Output {
         }
         let data = self.record(i)?;
         let rule = Rule::decode(data.word(16))?;
-        let code = data.word(RESULT);
-        let count = data.word(RESULT + 1) as usize;
-        if rule.mode() != self.mode || count > MAX_OUTPUT || code != 0 && count != 0 {
+        let code = data.word(self.mode.status());
+        let count = data.word(self.mode.status() + 1) as usize;
+        if rule.mode() != self.mode || count > self.mode.values() || code != 0 && count != 0 {
             return None;
         }
         let refusal = if code == 0 {

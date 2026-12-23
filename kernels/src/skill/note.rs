@@ -103,6 +103,7 @@ impl Workshop {
         self.notes[index] = *n;
         Ok(())
     }
+    #[inline(never)]
     pub(super) fn qualified(&self, p: usize, m: Method, at: u32) -> bool {
         let mut missing = self.catalog.deps[m.index];
         for n in &self.notes[..self.count] {
@@ -112,6 +113,7 @@ impl Workshop {
         }
         missing == 0
     }
+    #[inline(never)]
     pub(super) fn status(&self, n: &Note, m: Method, at: u32) -> u32 {
         let live = n.count();
         if live == 0 {

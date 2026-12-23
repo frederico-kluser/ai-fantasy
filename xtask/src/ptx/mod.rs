@@ -2,6 +2,7 @@
 //! Does not create a context or promote a new image.
 
 mod recipe;
+mod shared;
 
 #[cfg(test)]
 mod tests;
@@ -37,6 +38,11 @@ const BUNDLES: &[&str] = &[
     "market",
     "finance",
     "budget",
+    "exchange",
+    "relation",
+    "milling",
+    "customs",
+    "journey",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
@@ -67,36 +73,59 @@ const INPUTS: &[&str] = &[
 /// the candidate separate from the trusted files even if comparison fails.
 pub fn command(args: &[&str]) -> Option<Result<String, String>> {
     match args {
-        [name] => Some(all(Path::new(name))),
-        [name, "primary"] => Some(build(Path::new(name), "")),
-        [name, family] if BUNDLES.contains(family) => Some(build(Path::new(name), family)),
+        [name] => Some(build(Path::new(name), None)),
+        [name, "primary"] => Some(build(Path::new(name), Some(""))),
+        [name, family] if BUNDLES.contains(family) => Some(build(Path::new(name), Some(family))),
         _ => None,
     }
 }
 
-fn all(out: &Path) -> Result<String, String> {
-    let mut report = build(out, "")?;
-    for family in BUNDLES {
-        report.push_str(&build(&out.join(family), family)?);
-    }
-    Ok(report)
-}
-fn build(out: &Path, family: &str) -> Result<String, String> {
+fn build(out: &Path, only: Option<&str>) -> Result<String, String> {
     fs::create_dir(out).map_err(|_| "destino deve ser novo e gravável")?;
     let out = out.canonicalize().map_err(|_| "destino inválido")?;
-    let before = inputs(Path::new("."), family)?;
     let root = recipe::rustc(&["--print", "sysroot"])?;
     let base = Path::new(root.trim());
     let compiler = toolchain(base)?;
-    let image = compile(&out, base, family)?;
-    if before != inputs(Path::new("."), family)? {
-        return Err("fontes alteradas durante a compilação".into());
+    let mut proof = None;
+    let mut items = Vec::new();
+    for family in selection(only) {
+        let dest = if only.is_some() || family.is_empty() {
+            out.clone()
+        } else {
+            let dir = out.join(family);
+            fs::create_dir(&dir).map_err(|_| "subdiretório deve ser novo")?;
+            dir
+        };
+        let before = inputs(Path::new("."), family)?;
+        let ptx = compile(&out, base, family, &mut proof)?;
+        let record = manifest(&compiler, &before, &ptx)?;
+        fs::write(dest.join(FILE), ptx).map_err(|_| "escrita da candidata")?;
+        fs::write(dest.join("manifest.txt"), &record).map_err(|_| "escrita do manifesto")?;
+        items.push((family, dest, before, record));
     }
-    let receipt = manifest(&compiler, &before, &image)?;
-    fs::write(out.join(FILE), &image).map_err(|_| "escrita da candidata")?;
-    fs::write(out.join("manifest.txt"), &receipt).map_err(|_| "escrita do manifesto")?;
-    compare(&Path::new(GOLDEN).join(family), &image, &receipt)?;
-    Ok(receipt)
+    if toolchain(base)? != compiler {
+        return Err("compilador alterado durante a construção".into());
+    }
+    let mut report = String::new();
+    for (family, dest, before, record) in items {
+        if before != inputs(Path::new("."), family)? {
+            return Err("fontes alteradas durante a compilação".into());
+        }
+        let image = fs::read(dest.join(FILE)).map_err(|_| "PTX ausente após a construção")?;
+        let saved =
+            fs::read_to_string(dest.join("manifest.txt")).map_err(|_| "manifesto ausente")?;
+        compare_fields(&record, &saved)?;
+        compare(&Path::new(GOLDEN).join(family), &image, &record)?;
+        report.push_str(&record);
+    }
+    Ok(report)
+}
+
+fn selection(only: Option<&str>) -> Vec<&str> {
+    match only {
+        Some(name) => vec![name],
+        None => std::iter::once("").chain(BUNDLES.iter().copied()).collect(),
+    }
 }
 
 #[cfg(test)]
@@ -107,6 +136,21 @@ fn sources(root: &Path) -> Result<String, String> {
 fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
     let prefix = format!("kernels/src/{name}");
     let mut paths = vec![String::from("kernels/src/rules.rs")];
+    let shared: &[&str] = match name {
+        "milling" => &["skill", "factory"],
+        "journey" => &["mind"],
+        _ => &[],
+    };
+    for dependency in shared {
+        paths.extend(
+            family_sources(root, dependency)?
+                .into_iter()
+                .filter(|p| p != "kernels/src/rules.rs"),
+        );
+    }
+    if name == "exchange" {
+        paths.push(String::from("kernels/src/ray.rs"));
+    }
     if name == "family" {
         paths.push(String::from("kernels/src/history/calendar.rs"));
         paths.push(String::from("kernels/src/history/stages.rs"));
@@ -160,8 +204,37 @@ fn toolchain(base: &Path) -> Result<String, String> {
     ))
 }
 
-fn compile(out: &Path, base: &Path, family: &str) -> Result<Vec<u8>, String> {
+fn compile(
+    out: &Path,
+    base: &Path,
+    family: &str,
+    proof: &mut Option<shared::Dependencies>,
+) -> Result<Vec<u8>, String> {
     let target = out.join("artifacts");
+    if let Some(prior) = &proof {
+        prior.verify(recipe::sha_file)?
+    } else if target.exists() {
+        return Err("a construção deve começar sem cache de artefatos".into());
+    }
+    let raw = invoke(&target, base, family)?;
+    let log = std::str::from_utf8(&raw).map_err(|_| "inventário Cargo inválido")?;
+    let rustc = base.join("bin/rustc");
+    let tool = rustc.to_str().ok_or("caminho de compilador inválido")?;
+    if proof.is_none() {
+        recipe::check(log, tool)?
+    } else {
+        shared::follow(log, tool)?
+    }
+    let bound = shared::Dependencies::capture(log, &target, recipe::sha_file)?;
+    if proof.as_ref().is_some_and(|p| p != &bound) {
+        return Err("dependências diferentes no pacote".into());
+    }
+    *proof = Some(bound);
+    let file = target.join(TARGET).join("release").join(FILE);
+    fs::read(file).map_err(|_| "módulo PTX ausente".into())
+}
+
+fn invoke(target: &Path, base: &Path, family: &str) -> Result<Vec<u8>, String> {
     let flags = if family.is_empty() {
         Vec::new()
     } else {
@@ -188,7 +261,7 @@ fn compile(out: &Path, base: &Path, family: &str) -> Result<Vec<u8>, String> {
             "-vv",
             "--target-dir",
         ])
-        .arg(&target)
+        .arg(target)
         .args(flags)
         .env("CARGO_INCREMENTAL", "0")
         .env("CARGO_TERM_COLOR", "never")
@@ -197,10 +270,7 @@ fn compile(out: &Path, base: &Path, family: &str) -> Result<Vec<u8>, String> {
     if !result.status.success() {
         return Err("compilação NVPTX recusada".into());
     }
-    let log = std::str::from_utf8(&result.stderr).map_err(|_| "inventário Cargo inválido")?;
-    recipe::check(log, rustc.to_str().ok_or("caminho de compilador inválido")?)?;
-    let file = target.join(TARGET).join("release").join(FILE);
-    fs::read(file).map_err(|_| "módulo PTX ausente".into())
+    Ok(result.stderr)
 }
 
 fn manifest(toolchain: &str, sources: &str, image: &[u8]) -> Result<String, String> {

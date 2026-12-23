@@ -144,6 +144,15 @@ impl Workshop {
         }
     }
     pub(super) fn run(&mut self, c: &mut Call) -> Check {
+        if JOBS == 1 {
+            if self.n == 1 {
+                self.begin(0)?;
+                if self.jobs[0].active {
+                    self.close(c, 0)?
+                }
+            }
+            return Ok(());
+        }
         let mut k = 0;
         while k < self.n {
             self.finish(c, self.jobs[k].from)?;

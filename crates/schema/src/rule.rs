@@ -148,6 +148,28 @@ pub enum Rule {
     Dues = 92,
     /// Rank every feasible subset and publish personal shares or the settled household basket.
     Basket = 93,
+    /// Record the archive facts, recipients and their individual interpretations.
+    Exchange = 94,
+    /// Read only what a listener has received at the cut.
+    Interpret = 95,
+    /// Prove that a binding loan line matches a spoken proposal.
+    Disburse = 96,
+    /// Reconcile disputed evidence and promises with the personal record.
+    Relationship = 97,
+    /// Require matching time and mutual consent for direct discussion.
+    Consent = 98,
+    /// Allow a private hypothesis trial without teaching the discovery.
+    Research = 99,
+    /// Spend learning materials, choose a qualified method and mill available grain.
+    Milling = 100,
+    /// Replay memberships, warnings, experience, consent and observed conduct.
+    Customs = 101,
+    /// Project only the behavior that a named witness could observe.
+    Witnessed = 102,
+    /// Replay learning, corrections, planning and settlement in a single trajectory.
+    Journey = 103,
+    /// Compare two histories and locate their first private and public differences.
+    Contrast = 104,
 }
 
 impl Rule {
@@ -222,6 +244,17 @@ impl Rule {
             91 => Some(Self::Income),
             92 => Some(Self::Dues),
             93 => Some(Self::Basket),
+            94 => Some(Self::Exchange),
+            95 => Some(Self::Interpret),
+            96 => Some(Self::Disburse),
+            97 => Some(Self::Relationship),
+            98 => Some(Self::Consent),
+            99 => Some(Self::Research),
+            100 => Some(Self::Milling),
+            101 => Some(Self::Customs),
+            102 => Some(Self::Witnessed),
+            103 => Some(Self::Journey),
+            104 => Some(Self::Contrast),
             _ => None,
         }
     }
@@ -265,6 +298,11 @@ impl Rule {
             Self::Auction | Self::Quote => Mode::Market,
             Self::Income | Self::Dues => Mode::Finance,
             Self::Basket => Mode::Budget,
+            Self::Exchange | Self::Interpret | Self::Disburse => Mode::Exchange,
+            Self::Relationship | Self::Consent => Mode::Relation,
+            Self::Research | Self::Milling => Mode::Milling,
+            Self::Customs | Self::Witnessed => Mode::Customs,
+            Self::Journey | Self::Contrast => Mode::Journey,
         }
     }
 }

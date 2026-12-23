@@ -18,6 +18,8 @@ mod budget;
 mod cohort;
 #[cfg(all(target_arch = "nvptx64", feature = "credit"))]
 mod credit;
+#[cfg(all(target_arch = "nvptx64", feature = "customs"))]
+mod customs;
 #[cfg(all(target_arch = "nvptx64", feature = "daily"))]
 mod daily;
 #[cfg(target_arch = "nvptx64")]
@@ -40,11 +42,15 @@ mod disposition;
         feature = "disposition",
         feature = "risk",
         feature = "factory",
-        feature = "market"
+        feature = "market",
+        feature = "milling",
+        feature = "journey"
     )
 ))]
 mod draws;
-#[cfg(all(target_arch = "nvptx64", feature = "factory"))]
+#[cfg(all(target_arch = "nvptx64", feature = "exchange"))]
+mod exchange;
+#[cfg(all(target_arch = "nvptx64", any(feature = "factory", feature = "milling")))]
 mod factory;
 #[cfg(all(target_arch = "nvptx64", feature = "family"))]
 mod family;
@@ -58,9 +64,13 @@ mod history;
 mod home;
 #[cfg(all(target_arch = "nvptx64", feature = "inventory"))]
 mod inventory;
+#[cfg(all(target_arch = "nvptx64", feature = "journey"))]
+mod journey;
 #[cfg(all(target_arch = "nvptx64", feature = "market"))]
 mod market;
-#[cfg(all(target_arch = "nvptx64", feature = "mind"))]
+#[cfg(all(target_arch = "nvptx64", feature = "milling"))]
+mod milling;
+#[cfg(all(target_arch = "nvptx64", any(feature = "mind", feature = "journey")))]
 mod mind;
 #[cfg(all(target_arch = "nvptx64", feature = "moral"))]
 mod moral;
@@ -73,6 +83,8 @@ mod plan;
 mod probe;
 #[cfg(all(target_arch = "nvptx64", feature = "reason"))]
 mod reason;
+#[cfg(all(target_arch = "nvptx64", feature = "relation"))]
+mod relation;
 #[cfg(all(target_arch = "nvptx64", feature = "risk"))]
 mod risk;
 #[cfg(all(
@@ -101,13 +113,18 @@ mod risk;
         feature = "payroll",
         feature = "market",
         feature = "finance",
-        feature = "budget"
+        feature = "budget",
+        feature = "exchange",
+        feature = "relation",
+        feature = "milling",
+        feature = "customs",
+        feature = "journey"
     )
 ))]
 mod rules;
 #[cfg(all(target_arch = "nvptx64", feature = "settlement"))]
 mod settlement;
-#[cfg(all(target_arch = "nvptx64", feature = "skill"))]
+#[cfg(all(target_arch = "nvptx64", any(feature = "skill", feature = "milling")))]
 mod skill;
 #[cfg(all(target_arch = "nvptx64", feature = "village"))]
 mod village;

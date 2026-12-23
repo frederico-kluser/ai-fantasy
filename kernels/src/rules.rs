@@ -7,7 +7,6 @@ pub(crate) mod calendar;
 #[path = "history/stages.rs"]
 pub(crate) mod stages;
 use crate::device::Row;
-use hermeneutic_schema::rule::{MAX_INPUT, MAX_OUTPUT, RESULT};
 pub(crate) use hermeneutic_schema::rule::{Refusal as Fault, Rule};
 pub(crate) type Check<T = ()> = Result<T, Fault>;
 pub(crate) const NONE: u32 = u32::MAX;
@@ -82,8 +81,8 @@ impl Call {
     }
     #[inline(never)]
     pub fn put(&mut self, v: u32) -> Check {
-        require(self.len < MAX_OUTPUT as u32, Fault::Capacity)?;
-        self.r.put(RESULT as u32 + 2 + self.len, v);
+        require(self.len < self.r.mode.values() as u32, Fault::Capacity)?;
+        self.r.put(self.r.mode.status() as u32 + 2 + self.len, v);
         self.len += 1;
         Ok(())
     }
@@ -95,14 +94,14 @@ impl Call {
     }
     fn evaluate(&mut self, resolve: impl FnOnce(Rule, &mut Call) -> Check) -> Check {
         let n = self.r.arg(1);
-        require(n <= MAX_INPUT as u32, Fault::Invalid)?;
+        require(n <= self.r.mode.inputs() as u32 - 2, Fault::Invalid)?;
         self.end = 2 + n;
         let code = Rule::decode(self.r.arg(0)).ok_or(Fault::Unknown)?;
         resolve(code, self)?;
         require(self.at == self.end, Fault::Invalid)
     }
     fn publish(&self, result: Check) {
-        let p = RESULT as u32;
+        let p = self.r.mode.status() as u32;
         if let Err(reason) = result {
             for j in 0..self.len {
                 self.r.put(p + 2 + j, 0)

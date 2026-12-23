@@ -68,6 +68,11 @@ fn release(name: &str) -> Result<Bundle, Issue> {
         "market" => Ok(bundle!("market/")),
         "finance" => Ok(bundle!("finance/")),
         "budget" => Ok(bundle!("budget/")),
+        "exchange" => Ok(bundle!("exchange/")),
+        "relation" => Ok(bundle!("relation/")),
+        "milling" => Ok(bundle!("milling/")),
+        "customs" => Ok(bundle!("customs/")),
+        "journey" => Ok(bundle!("journey/")),
         _ => Err(Issue::Manifest),
     }
 }

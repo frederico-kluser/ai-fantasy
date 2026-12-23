@@ -14,7 +14,8 @@ impl Workshop {
         }
         0
     }
-    fn consume(&mut self, e: Event, m: Method) -> Check<u32> {
+    #[inline(never)]
+    pub(super) fn consume(&mut self, e: Event, m: Method) -> Check<u32> {
         let t = self.stock;
         let owns = |i| t.at(i, 0) == e.get(5) && t.at(i, 1) == e.get(2);
         if !(0..t.n).any(owns) {
@@ -80,11 +81,12 @@ impl Workshop {
         }
         Ok(correct)
     }
-    pub(super) fn perform(&mut self, c: &mut Call, e: Event, from: u32) -> Check<Receipt> {
+    pub(super) fn present(&self, e: Event, from: u32) -> bool {
         let t = self.stays;
-        let present =
-            (0..t.n).any(|i| t.at(i, 0) == e.get(2) && t.at(i, 1) <= from && t.at(i, 2) >= e.at());
-        if !present {
+        (0..t.n).any(|i| t.at(i, 0) == e.get(2) && t.at(i, 1) <= from && t.at(i, 2) >= e.at())
+    }
+    pub(super) fn perform(&mut self, c: &mut Call, e: Event, from: u32) -> Check<Receipt> {
+        if !self.present(e, from) {
             return Ok(e.receipt(4));
         }
         let m = e.method()?;

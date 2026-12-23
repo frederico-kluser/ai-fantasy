@@ -76,6 +76,14 @@ impl Gpu {
         }
         self.submit(Request::pack(mode, rows, block)?)
     }
+    pub(crate) fn submit_calls(
+        &self,
+        mode: Mode,
+        calls: &[crate::Call],
+        block: u32,
+    ) -> Result<Output, Error> {
+        self.submit(Request::calls(mode, calls, block)?)
+    }
     pub(crate) fn continue_checked(
         &self,
         rows: &[(Record<'_>, [u32; 24])],
@@ -116,6 +124,30 @@ struct Request {
 }
 
 impl Request {
+    fn calls(mode: Mode, calls: &[crate::Call], block: u32) -> Result<Self, Error> {
+        let n = u32::try_from(calls.len()).map_err(|_| Error::Shape)?;
+        let batch = Batch::new(mode, n, block).map_err(|_| Error::Shape)?;
+        let mut data = vec![0; batch.input_bytes()];
+        let rows = data.chunks_exact_mut(4 * mode.inputs());
+        for (call, row) in calls.iter().zip(rows) {
+            if call.rule().mode() != mode || call.fields.len() > mode.inputs() {
+                return Err(Error::Shape);
+            }
+            for (slot, word) in row
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .zip(call.fields.iter())
+            {
+                *slot = word.to_le_bytes()
+            }
+        }
+        Ok(Self {
+            mode,
+            job: Job::Batch(batch),
+            data,
+        })
+    }
     fn pack<const N: usize>(mode: Mode, rows: &[[u32; N]], block: u32) -> Result<Self, Error> {
         if N != mode.inputs() {
             return Err(Error::Shape);

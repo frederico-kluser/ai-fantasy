@@ -100,6 +100,21 @@ impl Review {
         }
         (out, n)
     }
+    #[cfg(feature = "journey")]
+    pub fn prediction(&self, wanted: u32) -> Check<(u32, u32)> {
+        let votes = self.independent();
+        require((1..=16).contains(&votes.count_ones()), Fault::Denied)?;
+        let (groups, n) = self.groups(votes);
+        let accepted = if diagnosis(&groups, n) == 0 {
+            groups[0].version
+        } else {
+            NONE
+        };
+        let hit = indices(votes)
+            .filter(|&i| self.slots[i as usize].version == wanted)
+            .count() as u32;
+        Ok((accepted, hit * 10000 / votes.count_ones()))
+    }
     pub fn write(&self, c: &mut Call) -> Check {
         let mask = self.independent();
         if mask.count_ones() > 16 {
@@ -150,6 +165,7 @@ fn diagnosis(g: &[Group; 16], n: usize) -> u32 {
         0
     }
 }
+#[cfg(feature = "mind")]
 pub(super) fn run(c: &mut Call) -> Check {
     let l = c.table(7)?;
     let mut review = Review::new();

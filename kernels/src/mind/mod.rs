@@ -3,7 +3,11 @@
 mod memory;
 mod review;
 mod timeline;
-use crate::rules::{Call, Check, Fault, List, NONE, Rule, require};
+#[cfg(feature = "mind")]
+use crate::rules::Rule;
+use crate::rules::{Call, Check, Fault, List, NONE, require};
+#[cfg(feature = "journey")]
+pub(crate) use timeline::Journal;
 const MAX: usize = 50;
 fn indices(bits: u64) -> impl Iterator<Item = u32> {
     let mut left = bits;
@@ -16,6 +20,7 @@ fn indices(bits: u64) -> impl Iterator<Item = u32> {
         Some(i)
     })
 }
+#[cfg(feature = "mind")]
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     match code {
         Rule::Episodes => memory::run(c),
