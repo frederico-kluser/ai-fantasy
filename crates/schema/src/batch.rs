@@ -81,6 +81,16 @@ pub enum Mode {
     Space = 33,
     /// Apply bodily change, arousal, private signals and personality in a scene.
     Pulse = 34,
+    /// Generate a full cast, past events and opening in one device invocation.
+    Cast = 35,
+    /// Select speakers, voluntary departures and forced exits in the current scene.
+    Floor = 36,
+    /// Check acts, attribute attention, interpret tone and settle obligations.
+    Voice = 37,
+    /// Resolve requests and inspect knowledge-dependent lie outcomes.
+    Response = 38,
+    /// Evaluate the different consequences of an act for participants and witnesses.
+    Impact = 39,
 }
 
 impl Mode {
@@ -122,6 +132,11 @@ impl Mode {
             32 => Some(Self::Entropy),
             33 => Some(Self::Space),
             34 => Some(Self::Pulse),
+            35 => Some(Self::Cast),
+            36 => Some(Self::Floor),
+            37 => Some(Self::Voice),
+            38 => Some(Self::Response),
+            39 => Some(Self::Impact),
             _ => None,
         }
     }
@@ -136,6 +151,11 @@ impl Mode {
             Self::Journey => 1_024,
             Self::Space => 1_024,
             Self::Pulse => 4_096,
+            Self::Cast => 4_096,
+            Self::Floor => 32_768,
+            Self::Voice => 32_768,
+            Self::Response => 32_768,
+            Self::Impact => 32_768,
             _ => 256,
         }
     }
@@ -151,6 +171,11 @@ impl Mode {
             Self::Journey => 2_048,
             Self::Space => 16_384,
             Self::Pulse => 65_536,
+            Self::Cast => 32_768,
+            Self::Floor => 131_072,
+            Self::Voice => 131_072,
+            Self::Response => 131_072,
+            Self::Impact => 131_072,
             _ => 512,
         }
     }
@@ -171,6 +196,11 @@ impl Mode {
             Self::Budget => 512,
             Self::Space => 4096,
             Self::Pulse => 57_344,
+            Self::Cast => 24_576,
+            Self::Floor => 65_536,
+            Self::Voice => 65_536,
+            Self::Response => 65_536,
+            Self::Impact => 65_536,
             _ => self.stride() - FENCE,
         }
     }
@@ -221,19 +251,37 @@ impl Mode {
             Self::Entropy => c"hc_entropy_v1",
             Self::Space => c"hc_space_v1",
             Self::Pulse => c"hc_pulse_v1",
+            Self::Cast => c"hc_cast_v1",
+            Self::Floor => c"hc_floor_v1",
+            Self::Voice => c"hc_voice_v1",
+            Self::Response => c"hc_response_v1",
+            Self::Impact => c"hc_impact_v1",
         }
     }
-    /// Record limit under the per-launch buffer budget.
+    /// Maximum records under both the transfer budget and the dispatch deadline.
     #[must_use]
     pub const fn limit(self) -> u32 {
-        (LIMIT / (4 * self.stride())) as u32
+        // The combined training and manufacturing pass is time-bound on SM 8.9.
+        match self {
+            Self::Milling => 512,
+            _ => (LIMIT / (4 * self.stride())) as u32,
+        }
     }
     /// Whether the kernel needs one block per instance instead of one thread.
     #[must_use]
     pub const fn cooperative(self) -> bool {
         matches!(
             self,
-            Self::Village | Self::Advance | Self::Budget | Self::Space | Self::Pulse
+            Self::Village
+                | Self::Advance
+                | Self::Budget
+                | Self::Space
+                | Self::Pulse
+                | Self::Cast
+                | Self::Floor
+                | Self::Voice
+                | Self::Response
+                | Self::Impact
         )
     }
     /// Reviewed subdirectory inside a release. The empty label is the primary image.
@@ -273,6 +321,11 @@ impl Mode {
             Self::Entropy => "entropy",
             Self::Space => "space",
             Self::Pulse => "pulse",
+            Self::Cast => "cast",
+            Self::Floor => "floor",
+            Self::Voice => "voice",
+            Self::Response => "response",
+            Self::Impact => "impact",
         }
     }
 }

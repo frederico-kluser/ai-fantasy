@@ -16,7 +16,12 @@ pub(crate) struct Row {
         feature = "village",
         feature = "budget",
         feature = "space",
-        feature = "pulse"
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
     ))]
     pub lane: u32,
     pub width: u32,
@@ -61,17 +66,50 @@ impl Row {
         feature = "village",
         feature = "budget",
         feature = "space",
-        feature = "pulse"
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
     ))]
     pub fn sync(self) {
         // SAFETY: every lane in this block reaches the same barriers.
         unsafe { core::arch::nvptx::_syncthreads() }
     }
-    #[cfg(any(feature = "budget", feature = "space", feature = "pulse"))]
+    #[cfg(any(
+        feature = "budget",
+        feature = "space",
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    ))]
     pub fn team(self) -> bool {
-        matches!(self.mode, Mode::Budget | Mode::Space | Mode::Pulse)
+        matches!(
+            self.mode,
+            Mode::Budget
+                | Mode::Space
+                | Mode::Pulse
+                | Mode::Cast
+                | Mode::Floor
+                | Mode::Voice
+                | Mode::Response
+                | Mode::Impact
+        )
     }
-    #[cfg(any(feature = "budget", feature = "space", feature = "pulse"))]
+    #[cfg(any(
+        feature = "budget",
+        feature = "space",
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    ))]
     pub fn clear_workspace(self) {
         self.sync();
         let mut i = self.mode.workspace() as u32 + self.lane;
@@ -92,7 +130,16 @@ impl Row {
         unsafe { core::sync::atomic::AtomicU32::from_ptr(self.base.add(at as usize)) }
     }
     fn complete(self) {
-        #[cfg(any(feature = "budget", feature = "space", feature = "pulse"))]
+        #[cfg(any(
+            feature = "budget",
+            feature = "space",
+            feature = "pulse",
+            feature = "cast",
+            feature = "floor",
+            feature = "voice",
+            feature = "response",
+            feature = "impact"
+        ))]
         if self.team() && self.lane != 0 {
             return;
         }
@@ -153,7 +200,12 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
             feature = "village",
             feature = "budget",
             feature = "space",
-            feature = "pulse"
+            feature = "pulse",
+            feature = "cast",
+            feature = "floor",
+            feature = "voice",
+            feature = "response",
+            feature = "impact"
         ))]
         lane,
         width,
@@ -236,7 +288,12 @@ fn simulate(row: Row) {
     feature = "journey",
     feature = "entropy",
     feature = "space",
-    feature = "pulse"
+    feature = "pulse",
+    feature = "cast",
+    feature = "floor",
+    feature = "voice",
+    feature = "response",
+    feature = "impact"
 ))]
 macro_rules! independent {
     ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
@@ -322,3 +379,13 @@ independent!("entropy", hc_entropy_v1, Entropy, entropy);
 independent!("space", hc_space_v1, Space, space);
 #[cfg(feature = "pulse")]
 independent!("pulse", hc_pulse_v1, Pulse, pulse);
+#[cfg(feature = "cast")]
+independent!("cast", hc_cast_v1, Cast, cast);
+#[cfg(feature = "floor")]
+independent!("floor", hc_floor_v1, Floor, floor);
+#[cfg(feature = "voice")]
+independent!("voice", hc_voice_v1, Voice, voice);
+#[cfg(feature = "response")]
+independent!("response", hc_response_v1, Response, response);
+#[cfg(feature = "impact")]
+independent!("impact", hc_impact_v1, Impact, impact);

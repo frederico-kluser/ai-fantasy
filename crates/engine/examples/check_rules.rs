@@ -213,6 +213,14 @@ fn main() {
         ("entropy", include_str!("../../../eval/native/entropy.txt")),
         ("space", include_str!("../../../eval/native/space.txt")),
         ("pulse", include_str!("../../../eval/native/pulse.txt")),
+        ("cast", include_str!("../../../eval/native/cast.txt")),
+        ("floor", include_str!("../../../eval/native/floor.txt")),
+        ("voice", include_str!("../../../eval/native/voice.txt")),
+        (
+            "response",
+            include_str!("../../../eval/native/response.txt"),
+        ),
+        ("impact", include_str!("../../../eval/native/impact.txt")),
     ];
     let mut checked = 0;
     for (name, source) in all {
@@ -248,6 +256,14 @@ fn verify(g: &Gpu, name: &str, source: &str, stress: bool) {
         assert!(dense.iter().all(|case| case.expected.len() > 10000));
         println!("exercising {limit} dense casts of eight people");
         compare(g, dense, 128, limit)
+    }
+    if name == "milling" {
+        let trained = &rows[80..82];
+        assert!(trained.iter().all(|case| case.call.rule() == Rule::Milling
+            && case.expected[0] == 0
+            && case.input.len() > 300));
+        println!("exercising {limit} combined learning and production journals");
+        compare(g, trained, 64, limit)
     }
     if name == "budget" {
         let twelve = &rows[102..104];

@@ -76,6 +76,11 @@ fn release(name: &str) -> Result<Bundle, Issue> {
         "entropy" => Ok(bundle!("entropy/")),
         "space" => Ok(bundle!("space/")),
         "pulse" => Ok(bundle!("pulse/")),
+        "cast" => Ok(bundle!("cast/")),
+        "floor" => Ok(bundle!("floor/")),
+        "voice" => Ok(bundle!("voice/")),
+        "response" => Ok(bundle!("response/")),
+        "impact" => Ok(bundle!("impact/")),
         _ => Err(Issue::Manifest),
     }
 }

@@ -12,13 +12,13 @@ fn given_a_budget_when_planning_the_grid_then_private_workspaces_never_overlap()
 }
 
 #[test]
-fn given_a_mill_when_planning_the_journal_then_all_sections_fit_in_one_launch() {
+fn given_a_mill_when_planning_the_journal_then_the_deadline_limits_the_batch() {
     let mode = Mode::Milling;
     assert_eq!(mode.inputs(), 1024);
     assert_eq!(mode.stride(), 2048);
-    assert_eq!(mode.limit(), 2048);
+    assert_eq!(mode.limit(), 512);
     assert!(!mode.cooperative());
-    assert_eq!(mode.limit() as usize * mode.stride() * 4, LIMIT);
+    assert_eq!(mode.limit() as usize * mode.stride() * 4, LIMIT / 4);
     assert_eq!(Mode::from_tag(mode as u32), Some(mode));
 }
 
@@ -44,4 +44,34 @@ fn given_a_dense_scene_when_delivered_then_temporary_signals_remain_private() {
     assert!(mode.values() > 32_000);
     assert_eq!(mode.status() + 2 + mode.values(), mode.workspace());
     assert!(mode.workspace() + 2_048 + 24 + 4_500 < mode.stride() - 16);
+}
+
+#[test]
+fn given_eight_actors_when_forged_then_all_drafts_and_private_events_fit() {
+    let mode = Mode::Cast;
+    assert_eq!(mode.inputs(), 4_096);
+    assert_eq!(mode.limit(), 128);
+    assert!(mode.cooperative());
+    assert_eq!(mode.values(), 20_460);
+    assert!(mode.workspace() + 3_528 <= mode.stride() - 16);
+    assert_eq!(Mode::from_tag(35), Some(mode));
+}
+
+fn assert_scene_geometry(mode: Mode) {
+    assert_eq!(Mode::from_tag(mode as u32), Some(mode));
+    assert!(mode.cooperative());
+    assert_eq!(mode.limit(), 32);
+    assert_eq!(mode.inputs(), 32_768);
+    assert_eq!(mode.values(), 32_748);
+    assert_eq!(mode.workspace(), 65_536);
+    assert_eq!(mode.limit() as usize * mode.stride() * 4, LIMIT);
+    assert_eq!(mode.status() + 2 + mode.values(), mode.workspace());
+}
+
+#[test]
+fn given_a_social_decision_when_initialized_then_every_temporary_has_a_private_slot() {
+    assert_scene_geometry(Mode::Floor);
+    assert_scene_geometry(Mode::Voice);
+    assert_scene_geometry(Mode::Response);
+    assert_scene_geometry(Mode::Impact);
 }

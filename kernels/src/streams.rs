@@ -101,6 +101,7 @@ impl Streams {
         }
         Self { seq: 0, state }
     }
+    #[cfg(any(feature = "pulse", feature = "entropy", feature = "social"))]
     pub fn read(c: &mut Call) -> Check<Self> {
         if c.range(0, 1)? == 0 {
             return Ok(Self::seeded(c.next()?, c.next()?, c.next()?));
@@ -162,10 +163,24 @@ pub struct Key {
 pub struct Options {
     pub likely: bool,
     pub entries: List,
+    #[cfg(feature = "social")]
+    pub front: Option<[u32; 4]>,
     #[cfg(feature = "pulse")]
     index: Option<ForcedIndex>,
 }
 impl Options {
+    #[cfg(feature = "cast")]
+    pub fn natural(c: &Call) -> Self {
+        Self {
+            likely: false,
+            entries: c.empty(),
+            #[cfg(feature = "pulse")]
+            index: None,
+            #[cfg(feature = "social")]
+            front: None,
+        }
+    }
+    #[cfg(any(feature = "pulse", feature = "entropy", feature = "social"))]
     pub fn read(c: &mut Call) -> Check<Self> {
         let likely = c.range(0, 1)? != 0;
         let entries = c.table(4)?;
@@ -177,26 +192,36 @@ impl Options {
             entries,
             #[cfg(feature = "pulse")]
             index: None,
+            #[cfg(feature = "social")]
+            front: None,
         })
     }
     fn forced(&self, seq: u32, key: Key) -> u32 {
+        #[cfg(feature = "social")]
+        if let Some(entry) = self.front
+            && matches_draw(entry, seq, key)
+        {
+            return entry[3];
+        }
         #[cfg(feature = "pulse")]
         if let Some(index) = &self.index {
             return index.select(seq, key);
         }
         let t = self.entries;
         for i in 0..t.n {
-            let [kind, id, who, result] = t.selector(i);
-            let select = if kind == 0 {
-                id == seq
-            } else {
-                id == key.purpose && (who == NONE || who == key.target)
-            };
-            if select {
-                return result;
+            let entry = t.selector(i);
+            if matches_draw(entry, seq, key) {
+                return entry[3];
             }
         }
         NONE
+    }
+}
+fn matches_draw([kind, id, who, _]: [u32; 4], seq: u32, key: Key) -> bool {
+    if kind == 0 {
+        id == seq
+    } else {
+        id == key.purpose && (who == NONE || who == key.target)
     }
 }
 pub struct Draw {
@@ -230,7 +255,7 @@ impl Draw {
     }
 }
 pub enum Chance<'a> {
-    #[cfg(feature = "entropy")]
+    #[cfg(any(feature = "entropy", feature = "cast"))]
     Raw(u32),
     Test(u32),
     Weights(&'a [u32]),
@@ -238,7 +263,7 @@ pub enum Chance<'a> {
 impl Chance<'_> {
     fn bound(&self) -> Check<u32> {
         match *self {
-            #[cfg(feature = "entropy")]
+            #[cfg(any(feature = "entropy", feature = "cast"))]
             Self::Raw(n) => Ok(n),
             Self::Test(p) => {
                 require(p <= 10_000, Fault::Range)?;
@@ -251,7 +276,7 @@ impl Chance<'_> {
     }
     fn possible(&self, n: u32) -> bool {
         match *self {
-            #[cfg(feature = "entropy")]
+            #[cfg(any(feature = "entropy", feature = "cast"))]
             Self::Raw(bound) => n < bound,
             Self::Test(p) => (n == 1 && p > 0) || (n == 0 && p < 10_000),
             Self::Weights(w) => w.get(n as usize).is_some_and(|&x| x > 0),
@@ -259,7 +284,7 @@ impl Chance<'_> {
     }
     fn pick(&self, value: u32, likely: bool) -> u32 {
         match *self {
-            #[cfg(feature = "entropy")]
+            #[cfg(any(feature = "entropy", feature = "cast"))]
             Self::Raw(bound) => {
                 if likely {
                     (bound - 1) / 2

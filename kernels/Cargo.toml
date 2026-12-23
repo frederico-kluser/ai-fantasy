@@ -53,6 +53,12 @@ journey = []
 entropy = []
 space = []
 pulse = []
+cast = []
+social = []
+floor = ["social"]
+voice = ["social"]
+response = ["social"]
+impact = ["social"]
 
 [lints.rust]
 unsafe_code = "deny"

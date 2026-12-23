@@ -2,10 +2,12 @@
 //! to the observer. Every perspective has separate storage and knowledge.
 use crate::device::Row;
 use crate::rules::{Call, Check, Fault, require};
+#[cfg(any(feature = "pulse", feature = "social"))]
 use crate::terrain::Grid;
 
 pub(crate) const WORDS: u32 = 287;
 pub(crate) const TRAITS: u32 = 1;
+#[cfg(any(feature = "pulse", feature = "social"))]
 pub(crate) const TEND: u32 = 11;
 pub(crate) const APT: u32 = 21;
 pub(crate) const SHIFT: u32 = 24;
@@ -15,6 +17,7 @@ pub(crate) const BODY: u32 = 54;
 pub(crate) const WEIGHT: u32 = 61;
 pub(crate) const NEED: u32 = 76;
 pub(crate) const TAGS: u32 = 91;
+#[cfg(any(feature = "pulse", feature = "social"))]
 pub(crate) const THREAT: u32 = 102;
 const LINK: u32 = 103;
 pub(crate) const AXIS: u32 = 1;
@@ -40,9 +43,11 @@ pub(crate) fn scale(x: i32) -> i32 {
 pub(crate) fn bipolar(x: i32) -> i32 {
     x.clamp(-10000, 10000)
 }
+#[cfg(any(feature = "pulse", feature = "social"))]
 pub(crate) fn bp(x: i32, rate: i32) -> i32 {
     x * rate / 10000
 }
+#[cfg(feature = "pulse")]
 pub(crate) fn mix(x: i32, target: i32, rate: i32) -> i32 {
     x + bp(target - x, rate)
 }
@@ -53,6 +58,58 @@ pub(crate) fn signed(c: &mut Call) -> Check<i32> {
 }
 
 impl People {
+    #[cfg(feature = "social")]
+    pub fn stage(c: &mut Call, grid: Grid, live: u32) -> Check<Self> {
+        let cast = c.table(WORDS)?;
+        require(live > 0 && cast.n == live.count_ones(), Fault::Invalid)?;
+        let r = c.team();
+        let at = r.mode.workspace() as u32 + 1024;
+        let people = Self { r, n: 8, at };
+        for id in 0..8 {
+            if live & (1 << id) == 0 {
+                continue;
+            }
+            let src = (live & ((1 << id) - 1)).count_ones();
+            let mut k = r.lane;
+            while k < WORDS {
+                r.put(at + WORDS * id + k, cast.at(src, k));
+                k += r.width
+            }
+        }
+        r.sync();
+        people.inspect(grid, live)?;
+        Ok(people)
+    }
+    #[cfg(feature = "social")]
+    fn inspect(self, g: Grid, live: u32) -> Check {
+        let r = self.r;
+        let at = r.mode.workspace() as u32;
+        let id = r.lane;
+        if id < 8 && live & (1 << id) != 0 {
+            let a = self.actor(id);
+            let cell = a.cell();
+            let duplicate = (0..id).any(|j| live & (1 << j) != 0 && self.actor(j).cell() == cell);
+            let ok = cell < g.n && g.kind(cell) < 4 && !duplicate && a.valid();
+            r.put(at + id, (!ok) as u32)
+        }
+        r.sync();
+        let bad = (0..8).any(|k| live & (1 << k) != 0 && r.get(at + k) != 0);
+        r.sync();
+        require(!bad, Fault::Invalid)
+    }
+
+    #[cfg(feature = "cast")]
+    pub fn create(c: &mut Call, n: u32) -> Check<Self> {
+        let base = c.reserve(1 + n * WORDS)?;
+        c.fill(base, n);
+        let r = c.team();
+        Ok(Self {
+            r,
+            n,
+            at: r.mode.status() as u32 + 3 + base,
+        })
+    }
+
     pub fn actor(self, id: u32) -> Actor {
         assert!(id < self.n);
         Actor {
@@ -61,6 +118,7 @@ impl People {
             id,
         }
     }
+    #[cfg(feature = "pulse")]
     pub fn read(c: &mut Call, g: Grid) -> Check<Self> {
         let input = c.table(WORDS)?;
         require((1..=8).contains(&input.n), Fault::Range)?;
@@ -83,6 +141,7 @@ impl People {
         all.validate(g)?;
         Ok(all)
     }
+    #[cfg(feature = "pulse")]
     fn validate(self, g: Grid) -> Check {
         let r = self.r;
         let errors = r.mode.workspace() as u32;
@@ -100,6 +159,7 @@ impl People {
     }
 }
 impl Actor {
+    #[cfg(any(feature = "pulse", feature = "social"))]
     pub fn cell(self) -> u32 {
         self.r.get(self.first)
     }
@@ -121,18 +181,22 @@ impl Actor {
     pub fn axis(self, target: u32, i: u32) -> i32 {
         self.get(self.link(target) + AXIS + i)
     }
+    #[cfg(any(feature = "pulse", feature = "social"))]
     pub fn effective(self, i: u32) -> i32 {
         bipolar(self.get(TRAITS + i) + bp(self.get(TEND + i), 3000))
     }
     pub fn greatest(self) -> i32 {
         (0..7).map(|i| self.get(BODY + i).abs()).max().unwrap_or(0)
     }
+    #[cfg(feature = "pulse")]
     pub fn aroused(self) -> bool {
         self.get(MOOD + 2).max(self.get(MOOD + 3)) >= 7000
     }
+    #[cfg(any(feature = "pulse", feature = "social"))]
     pub fn directed(self, id: u32, i: u32) -> i32 {
         self.get(self.link(id) + DIR + i).max(0)
     }
+    #[cfg(any(feature = "pulse", feature = "social"))]
     pub fn preview(self, id: u32) -> [i32; 4] {
         let trust = self.effective(1);
         let axis = |i| self.axis(id, i);
@@ -144,6 +208,7 @@ impl Actor {
         ]
     }
     #[inline(never)]
+    #[cfg(any(feature = "pulse", feature = "social"))]
     fn valid(self) -> bool {
         for k in TRAITS..LINK {
             let v = self.get(k);
@@ -158,6 +223,7 @@ impl Actor {
         }
         (0..8).all(|id| self.valid_link(self.link(id)))
     }
+    #[cfg(any(feature = "pulse", feature = "social"))]
     fn valid_link(self, b: u32) -> bool {
         for j in 0..23 {
             let x = self.get(b + j);

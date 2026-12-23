@@ -4,7 +4,7 @@ A [migração](<native-migration.md>) liga cada operação às fontes histórica
 
 ## Formato comum
 
-- De 1 a 8.192 pedidos por lançamento. O orçamento cooperativo aceita até 128 famílias. Os módulos de 2.048 palavras admitem até 2.048 pedidos. Um lote aceita operações diferentes do mesmo módulo. Um lote que misture módulos exige separação antes do envio. Larguras permitidas de 64, 128 e 256 threads.
+- De 1 a 8.192 pedidos por lançamento. O orçamento cooperativo aceita até 128 famílias. Os módulos `Customs` e `Journey` admitem até 2.048 pedidos. O limite de `Milling` é de 512 pedidos. Um lote aceita operações diferentes do mesmo módulo. Um lote que misture módulos exige separação antes do envio. Larguras permitidas de 64, 128 e 256 threads.
 - Uma linha comum de 512 palavras de 32 bits em ordem de bytes little-endian. Os campos de aplicação são inteiros sem sinal, com complemento de dois para campos assinados. `-1` em um campo opcional representa ausência e em uma coluna assinada representa o número negativo.
 - Nas tabelas abaixo, `[a b]` indica quantidade de linhas seguida dos pares `a b`. Os demais grupos repetidos usam a mesma convenção. IDs de pessoas e os índices de linhas começam em zero. Um conjunto de até 32 IDs pode ser uma máscara, com o bit menos significativo representando o ID zero. Os IDs nos grupos maiores podem ser remapeados por uma tabela de identidade estável do recorte.
 - O transporte reserva 16 palavras de proteção de cada lado. Na linha comum a entrada contém o número da operação, a quantidade de campos e até 254 campos. A GPU publica a marca de conclusão, o índice e a largura, o código da decisão, o comprimento do resultado e até 220 valores. A linha de uma operação recusada contém o motivo e zero valores. Truncamento, corrupção do transporte ou recuo invalidam todo o lote.
@@ -402,6 +402,7 @@ Retorna `residente outro corte contato confiança reputação conflito mediador 
 [Módulo Milling](<../../kernels/src/milling/mod.rs>) e [vetores](<../../eval/native/milling.txt>).
 
 - `Research` recebe o ID da técnica alternativa e os campos de `Skills`. O evento 6, experimento, leva `técnica conta` e os passos até o fim do evento. A ideia correta registra origem própria 3. Exige prática posterior para habilitar o método. O motivo 11 recusa a repetição já conhecida.
+- Divida cargas maiores em lotes de até 512 com `Mode::Milling.limit()`. Um lançamento de 2.048 registros atingiu 108,2 ms na RTX 4070 Laptop e acionou o limite de 100 ms. O teto de tempo permanece ativo, inclusive no lote menor.
 - `Milling` recebe `tradicional alternativa ofertada custoEmMinutos trabalhador ordem início fim últimaAlteraçãoDoEstoque [pessoa lugar início fim]`, os campos de `Skills` com foco ausente e os de `Produce`. Apenas uma ordem de moagem e dois métodos distintos. O alternativo depende do tradicional. O fim efetivo inclui interrupções. Livro, permanências, materiais e ordem do turno precisam corresponder.
 - A resposta começa pelo resumo de aprendizado. Cada baixa de prática inclui `1 evento lote [raiz quantidade]`. Um zero encerra as baixas. Seguem a saída física de `Produce` e `versão motivo minutos prática início ofertada custo trabalhador ordem técnica usada`. As versões 1 e 2 consomem 60 e 30 minutos por lote. Os motivos, na ordem, são melhoria, ausência de método, indisponibilidade, recusa e falta de treino. Uma oferta pode ser aceita e não resultar em produção.
 
@@ -483,3 +484,57 @@ Em cada grupo, a máscara de laços ou ausência precede os oito eixos. Seguem o
 A resposta contém o elenco atualizado, o estado dos oito fluxos, os detalhes de cada passo e o perfil final de cada participante. Cada passo devolve fase, luz, visão, ruído, etiquetas presentes, tabela de sorteios, `[emissão]` e `[leitura]`. A emissão usa os campos emissor, sinal e causa nas posições de bit 0, 3 e 8. A leitura usa observador, emissor, sinal, causa real e causa interpretada nas posições 0, 3, 6, 11 e 15. O perfil contém necessidade máxima, faixa, excitação, máscara de impulsos dominantes, quinze máximos de déficit, quinze pesos efetivos, quatro alvos e dez traços efetivos. Se o histórico exceder o espaço, o lote devolve a recusa de capacidade da cena sem expor alterações parciais.
 
 **Personality** recebe dez traços, dez tendências, dez desvios de base, dez triplas de evidência `atos fatias últimaFatia` e `[fatia ato tom objeto marcas medo raiva ameaça valorDado valorRecebido]`. As marcas indicam falsidade, obrigação, revelação alheia, interrupção e existência de resposta. A saída contém dez sinais por ato com ausência em -10.001, traços, tendências, triplas de evidência e novas linhas de base. A mudança permanente exige pelo menos trinta atos e duas fatias, com controle do sinal da tendência.
+
+## Elenco, passado e abertura
+
+[Cast](<../../kernels/src/cast/mod.rs>) aceita 128 formações por lote. Cada uma tem duas sementes, tentativa, abertura 0 ou 1, lugar, mapa, clima, etiqueta opcional, minuto, jogador opcional, controle manual, personagens, relações explícitas e travas de relações derivadas. As tabelas seguem os [catálogos](<../../kernels/src/cast/catalog.rs>) com índices a partir de zero. A identidade textual fica com o proprietário do elenco.
+
+- Uma a oito pessoas. Cada entrada contém `arquétipo dia impulso1 impulso2 etiqueta afinidade x y travado`. Impulsos, etiqueta e posição são opcionais. Se travado, seguem o rascunho de dez traços, três aptidões, quinze pesos, nove déficits sorteados e `[etiqueta valor]`. Os déficits sorteados têm índices 2, 3, 4, 8 a 13.
+- Até 28 relações explícitas. Cada entrada começa com `a b tipo travada`. Uma relação travada inclui dezesseis eixos, oito em cada direção. Depois vem `[evento autor segredo]`, com até 96 eventos no conjunto. O segredo é ausente para relação livre. As travas derivadas contêm os dois IDs e dezesseis eixos. A orientação é significativa.
+- O fechamento transitivo verifica ciclos. Irmãos e avós surgem dos vínculos de ascendência. A ordem de sorteio segue o par de IDs em ordem crescente. O retorno dos rascunhos preserva a ordem de edição para a próxima tentativa.
+- A saída inclui elenco, fluxos, sorteios, `[fato evento autor sujeito segredo ofensores importânciaDoAutor importânciaDoSujeito]`, marca de tensão acrescentada, rascunhos dos personagens e das relações. A importância ausente indica que o sujeito desconhece o fato. Cada relação devolve `a b derivada`, dezesseis eixos e `[segredo]`. Com abertura, seguem contexto, privacidade, jogador e modo manual.
+
+Os propósitos 12 a 26 registram traço, aptidão, peso, déficit, quantidade de associações, etiqueta, medo, valência, eixo, segredo, autor da tensão, evento de tensão, estado físico, estado emocional e posição inicial.
+
+## Registro social compartilhado
+
+Os módulos a seguir processam até 32 cenas por lote. Cada linha tem 131.072 palavras. Até 32.766 campos de entrada, até 32.748 de resposta e memória temporária privativa a partir da posição 65.536. A [leitura](<../../kernels/src/scene.rs>) valida posições, intervalos, identidades das memórias e referências antes de usar os campos como endereços. O bloco constrói um índice de cópias por par de fato e observador. Ao terminar, retira o conteúdo temporário inclusive nas recusas.
+
+A cena inicia com o contexto de `Pulse` e `privacidade tick fatia primeiroFato jogador manual silêncio turnoPedido saindo objetivos espera encerramento`. O jogador e o turno pedido são opcionais. Saídas e objetivos são máscaras. Espera vale zero, um ou dois para sem espera, aguardando ou aguardando após interrupção. Encerramento vale zero, um ou dois para em curso, sozinho ou silêncio. Seguem início dos fluxos, modo provável, `[tipo id alvo resultado]`, máscara dos presentes, elenco dos presentes em ordem de ID e as tabelas abaixo. A saída de alguém mantém as posições de bit dos demais.
+
+| Tabela | Campos por linha | Limite |
+| --- | --- | --- |
+| Fato | ID, tick, autor, faixa, segredo, ofensores e onze campos do ato. Um fato histórico tem tick ausente e substitui o ato por evento, sujeito e nove zeros. | 512 |
+| Memória | Dono, fato, perspectiva, fidelidade, pico, importância, ofensores alternativos opcionais, informante, detalhes perdidos, estado da crença, ofensores e força da crença. | 2.048 |
+| Evidência | Dono, fato, origem opcional, versão, informante, relato, ofensores e força. | 1.024 |
+| Obrigação | Devedor, credor, fato, ato, tipo e referência do assunto, tick e valência. `i32::MIN` quando a valência é ausente. | 128 |
+| Resposta decidida | Fato, devedor e faixa. | 128 |
+| Deslocamento | Pessoa, meta, referência e progresso. Meta 0 para célula, 1 para perto de alguém e 2 para saída. | 8 |
+| Histórico aplicado | Pessoa e fato. | 800 |
+| Compromisso | Pessoa, oferta, aceite, promitente, beneficiário, vencimento por fatia, estado e resolução opcional. | 96 |
+| Associação | Pessoa, classe, referência e valência. Classes 0 etiqueta, 1 coisa e 2 pessoa. | 128 |
+| Evidência de traço | Pessoa, traço, quantidade de atos e duas fatias opcionais. | 80 |
+
+Um ato ocupa `ato tom alvos tipo referência intensidade volume falso objeto destino culpado`. Alvos ausentes representam o grupo e zero significa lista vazia. Os tipos seguem os [assuntos](<../../packages/engine/src/presets/topics.ts>). O sentimento é uma emoção ou um eixo com deslocamento dez. Volume 0 para sussurro, 1 para voz normal e 2 para grito. Perspectivas 0 direta, 1 fragmento, 2 vista e 3 contada. Faixas 0 a 4 vão de aceite entusiasmado a recusa dura, passando por aceite, aceite parcial e recusa. Os propósitos de sorteio 3 a 11 indicam leitura errada, tom alternativo, fragmento, crença na mentira, detecção, faixa, saída, escolha do ato e seleção do autor.
+
+### Palavra, controle e partida
+
+[Floor](<../../kernels/src/floor/mod.rs>) lê a cena e um indicador de avaliar saídas antes da escolha. Devolve `[pessoa sair ficar atoDeSaída tom urgência pressão abertura pausa familiaridade risco hierarquia]`, rota, pessoa, interrupção, saída forçada, encerramento, fluxos e sorteios. A urgência ausente usa `i32::MIN`. As rotas 0 a 3 são silêncio, ação, espera do jogador e saída. O pedido de turno prevalece sobre o sorteio dos elegíveis. Quem já está saindo fica fora desse sorteio.
+
+**Enter** lê a cena e uma entrada. Os códigos são 0 continuar, 1 jogador e modo manual, 2 jogador pedindo o turno, 3 modo provável, 4 seletor e resultado forçado, 5 ato do jogador. Retorna rota, pessoa, interrupção, controle, modo provável, seletores, sorteios de turno e o ato quando determinado pela entrada ou saída. As rotas 0 a 4 significam espera, silêncio, saída, ato manual e decisão automática. Repetir uma espera conserva o fluxo.
+
+### Ato, audiência e resposta
+
+[Legality](<../../kernels/src/voice/validate.rs>) recebe a cena, autor, ato e `[alvo]` com a ordem original. Preservar a lista permite detectar repetições e ordem incorreta antes de usar a máscara. O resultado contém o primeiro [diagnóstico](<../../packages/engine/src/acts/validate.ts>) e o alvo. Ambos ausentes indicam ato válido.
+
+**Hearing** recebe cena, autor e ato. Pode avaliar uma hipótese sem publicá-la. Devolve fluxos, sorteios, duração, interrupção, índice da obrigação respondida e `[ouvinte perspectiva atenção interlocutor tom leituraErrada probabilidade]`. A atenção segue conversa aberta, destinatário, voz alta, parceiro, familiar, outro parceiro e conversa privada. Seguem as obrigações novas. A liquidação por resposta e o vencimento por tempo têm cada qual uma tabela de índices restantes e `[índice ignorada]`. As três avaliações partem do registro original.
+
+[Reply](<../../kernels/src/response/mod.rs>) recebe cena, devedor, manual e amostra em 0 a 9.999. Devolve fluxos, sorteios, `[índice humilhação chance cincoLarguras faixaDaAmostra]` e `[fato devedor faixa ato tons intensidade]`. A amostra só consulta o intervalo. O sorteio real segue o fluxo de resolução. Uma faixa pendente já conhecida continua sem novo sorteio.
+
+**Deception** recebe cena, autor, ato, ato respondido opcional, fato e máscaras de ouvintes, descobertas anteriores e sinais interpretados como mentira desse autor. Devolve referência da mentira, faixa da resposta, novos descobridores, fluxos, sorteios e `[pessoa desfecho importânciaSeDescoberta confiança ressentimento sinceridade previsibilidade]`. Os desfechos são detecção, manutenção, crença ou dúvida. Os últimos quatro campos são variações assinadas.
+
+### Consequências sociais
+
+[Reaction](<../../kernels/src/impact/mod.rs>) recebe cena, autor, ato, faixa opcional e `[pessoa perspectiva tomLido]`. A resposta inclui faixa realizada, máscara de ofensores, importâncias, valências percebidas e valências do tom original em pares com o ID, tabela de alterações e elenco final. O cálculo distingue o autor, o destinatário e as testemunhas. Os efeitos que atingem o mesmo campo se acumulam. A primeira ocorrência fixa a ordem de aplicação. Uma surpresa positiva também afeta a previsibilidade. Um eixo de relação pode mudar no máximo 1.500 unidades por ato.
+
+[Changes](<../../kernels/src/changes.rs>) recebe cena e `[classe pessoa alvo campo variação]`, até 2.048 alterações de magnitude até 100.000. As classes de 0 a 3 são emoção, eixo da relação, impulso e percepção. Um alvo é obrigatório para eixos, percepções e impulsos dirigidos. Devolve alterações reduzidas e elenco. Aplicar a primeira variação de percepção cria uma perspectiva a partir do vínculo que existe naquele ponto.

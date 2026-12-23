@@ -25,7 +25,15 @@ pub(crate) struct List {
     width: u32,
 }
 impl List {
-    #[cfg(any(feature = "entropy", feature = "pulse"))]
+    #[cfg(any(
+        feature = "entropy",
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    ))]
     pub fn selector(self, i: u32) -> [u32; 4] {
         assert!(i < self.n && self.width == 4);
         let pos = self.start + i * 4;
@@ -46,19 +54,54 @@ pub(crate) struct Call {
 }
 
 impl Call {
-    #[cfg(any(feature = "entropy", feature = "pulse"))]
+    #[cfg(feature = "cast")]
+    pub fn empty(&self) -> List {
+        List {
+            r: self.r,
+            start: 2,
+            n: 0,
+            width: 4,
+        }
+    }
+
+    #[cfg(any(
+        feature = "entropy",
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    ))]
     pub fn reserve(&mut self, n: u32) -> Check<u32> {
         let at = self.len;
         require(n <= self.r.mode.values() as u32 - at, Fault::Capacity)?;
         self.len += n;
         Ok(at)
     }
-    #[cfg(any(feature = "entropy", feature = "pulse"))]
+    #[cfg(any(
+        feature = "entropy",
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    ))]
     pub fn fill(&self, i: u32, x: u32) {
         assert!(i < self.len);
         self.r.put(self.r.mode.status() as u32 + 2 + i, x);
     }
-    #[cfg(any(feature = "budget", feature = "space", feature = "pulse"))]
+    #[cfg(any(
+        feature = "budget",
+        feature = "space",
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    ))]
     pub fn team(&self) -> Row {
         self.r
     }
@@ -141,7 +184,16 @@ pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
         len: 0,
     };
     let outcome = c.evaluate(apply);
-    #[cfg(any(feature = "budget", feature = "space", feature = "pulse"))]
+    #[cfg(any(
+        feature = "budget",
+        feature = "space",
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    ))]
     if r.team() {
         r.clear_workspace();
         if r.lane != 0 {

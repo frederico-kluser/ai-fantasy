@@ -16,6 +16,8 @@ pub(crate) struct Setting {
     tags: u32,
     start: u32,
     flags: u32,
+    #[cfg(feature = "social")]
+    pub wet: bool,
 }
 #[derive(Clone, Copy)]
 pub(crate) struct Now {
@@ -78,6 +80,8 @@ impl Setting {
             tags,
             start,
             flags,
+            #[cfg(feature = "social")]
+            wet: matches!(weather, 2 | 3),
         })
     }
     pub fn thermal(self, p: u32) -> i32 {

@@ -14,6 +14,8 @@ mod appraisal;
 mod archive;
 #[cfg(all(target_arch = "nvptx64", feature = "budget"))]
 mod budget;
+#[cfg(all(target_arch = "nvptx64", feature = "cast"))]
+mod cast;
 #[cfg(all(target_arch = "nvptx64", feature = "cohort"))]
 mod cohort;
 #[cfg(all(target_arch = "nvptx64", feature = "credit"))]
@@ -58,12 +60,16 @@ mod factory;
 mod family;
 #[cfg(all(target_arch = "nvptx64", feature = "finance"))]
 mod finance;
+#[cfg(all(target_arch = "nvptx64", feature = "floor"))]
+mod floor;
 #[cfg(all(target_arch = "nvptx64", feature = "goal"))]
 mod goal;
 #[cfg(all(target_arch = "nvptx64", feature = "history"))]
 mod history;
 #[cfg(all(target_arch = "nvptx64", feature = "home"))]
 mod home;
+#[cfg(all(target_arch = "nvptx64", feature = "impact"))]
+mod impact;
 #[cfg(all(target_arch = "nvptx64", feature = "inventory"))]
 mod inventory;
 #[cfg(all(target_arch = "nvptx64", feature = "journey"))]
@@ -89,6 +95,8 @@ mod pulse;
 mod reason;
 #[cfg(all(target_arch = "nvptx64", feature = "relation"))]
 mod relation;
+#[cfg(all(target_arch = "nvptx64", feature = "response"))]
+mod response;
 #[cfg(all(target_arch = "nvptx64", feature = "risk"))]
 mod risk;
 #[cfg(all(
@@ -125,10 +133,17 @@ mod risk;
         feature = "journey",
         feature = "entropy",
         feature = "space",
-        feature = "pulse"
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
     )
 ))]
 mod rules;
+#[cfg(all(target_arch = "nvptx64", feature = "voice"))]
+mod voice;
 
 #[cfg(all(target_arch = "nvptx64", feature = "settlement"))]
 mod settlement;
@@ -142,18 +157,104 @@ mod village;
 #[cfg(all(target_arch = "nvptx64", feature = "vital"))]
 mod vital;
 
-#[cfg(all(target_arch = "nvptx64", any(feature = "pulse", feature = "entropy")))]
-mod light;
-#[cfg(all(target_arch = "nvptx64", feature = "pulse"))]
-mod people;
+#[cfg(all(target_arch = "nvptx64", any(feature = "voice", feature = "space")))]
+mod acoustics;
+#[cfg(all(target_arch = "nvptx64", feature = "impact"))]
+mod changes;
 #[cfg(all(
     target_arch = "nvptx64",
-    any(feature = "exchange", feature = "space", feature = "pulse")
+    any(
+        feature = "pulse",
+        feature = "entropy",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    )
+))]
+mod light;
+#[cfg(all(target_arch = "nvptx64", any(feature = "floor", feature = "impact")))]
+mod motivation;
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    )
+))]
+mod people;
+#[cfg(all(target_arch = "nvptx64", feature = "response"))]
+mod persuasion;
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(
+        feature = "exchange",
+        feature = "space",
+        feature = "pulse",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    )
 ))]
 mod ray;
-#[cfg(all(target_arch = "nvptx64", any(feature = "entropy", feature = "pulse")))]
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    )
+))]
+mod scene;
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(
+        feature = "entropy",
+        feature = "pulse",
+        feature = "cast",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    )
+))]
 mod streams;
-#[cfg(all(target_arch = "nvptx64", any(feature = "pulse", feature = "space")))]
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(
+        feature = "pulse",
+        feature = "space",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    )
+))]
 mod terrain;
-#[cfg(all(target_arch = "nvptx64", feature = "pulse"))]
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(feature = "voice", feature = "response", feature = "impact")
+))]
+mod utterance;
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(feature = "voice", feature = "response", feature = "impact")
+))]
+mod verbs;
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(
+        feature = "pulse",
+        feature = "floor",
+        feature = "voice",
+        feature = "response",
+        feature = "impact"
+    )
+))]
 mod weather;

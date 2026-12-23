@@ -46,6 +46,11 @@ const BUNDLES: &[&str] = &[
     "entropy",
     "space",
     "pulse",
+    "cast",
+    "floor",
+    "voice",
+    "response",
+    "impact",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
@@ -137,23 +142,59 @@ fn sources(root: &Path) -> Result<String, String> {
 }
 
 fn shared_files(name: &str, paths: &mut Vec<String>) {
-    if matches!(name, "exchange" | "space" | "pulse") {
+    if matches!(
+        name,
+        "exchange" | "space" | "pulse" | "floor" | "voice" | "response" | "impact"
+    ) {
         paths.push(String::from("kernels/src/ray.rs"));
     }
-    if matches!(name, "entropy" | "pulse") {
+    if matches!(
+        name,
+        "entropy" | "pulse" | "cast" | "floor" | "voice" | "response" | "impact"
+    ) {
         paths.push(String::from("kernels/src/streams.rs"));
     }
-    if matches!(name, "pulse" | "space") {
+    if matches!(
+        name,
+        "pulse" | "space" | "floor" | "voice" | "response" | "impact"
+    ) {
         paths.push(String::from("kernels/src/terrain.rs"));
     }
-    if matches!(name, "pulse" | "entropy") {
+    if matches!(
+        name,
+        "pulse" | "entropy" | "floor" | "voice" | "response" | "impact"
+    ) {
         paths.push(String::from("kernels/src/light.rs"));
     }
-    if name == "pulse" {
+    if matches!(
+        name,
+        "pulse" | "cast" | "floor" | "voice" | "response" | "impact"
+    ) {
         paths.push(String::from("kernels/src/people.rs"));
     }
-    if name == "pulse" {
+    if matches!(name, "pulse" | "floor" | "voice" | "response" | "impact") {
         paths.push(String::from("kernels/src/weather.rs"));
+    }
+    if matches!(name, "floor" | "voice" | "response" | "impact") {
+        paths.push(String::from("kernels/src/scene.rs"));
+    }
+    if matches!(name, "floor" | "impact") {
+        paths.push(String::from("kernels/src/motivation.rs"));
+    }
+    if matches!(name, "voice" | "response" | "impact") {
+        paths.push(String::from("kernels/src/verbs.rs"));
+    }
+    if matches!(name, "voice" | "response" | "impact") {
+        paths.push(String::from("kernels/src/utterance.rs"));
+    }
+    if matches!(name, "voice" | "space") {
+        paths.push(String::from("kernels/src/acoustics.rs"));
+    }
+    if name == "response" {
+        paths.push(String::from("kernels/src/persuasion.rs"));
+    }
+    if name == "impact" {
+        paths.push(String::from("kernels/src/changes.rs"));
     }
 }
 

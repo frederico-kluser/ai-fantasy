@@ -192,6 +192,24 @@ pub enum Rule {
     Pulse = 114,
     /// Track actor responses over slices, crystallize traits and rebuild their baselines.
     Personality = 115,
+    /// Validate the family graph and locked drafts, generate actors and open the scene.
+    Cast = 116,
+    /// Compute opportunities, private urges, departure scores and the exact next turn.
+    Floor = 117,
+    /// Apply a control request and select the next route before resolving its act.
+    Enter = 118,
+    /// Check the ordered target list and return the first act diagnostic.
+    Legality = 119,
+    /// Compute individual readings, new and answered obligations and expiry.
+    Hearing = 120,
+    /// Preserve previously drawn responses and score requests in fact order.
+    Reply = 121,
+    /// Determine the lie, listeners, belief outcomes and evidence of discovery.
+    Deception = 122,
+    /// Resolve private readings and aggregate ordered consequences on the cast.
+    Reaction = 123,
+    /// Reduce concurrent deltas, clamp bonds and commit per-character changes.
+    Changes = 124,
 }
 
 impl Rule {
@@ -288,6 +306,15 @@ impl Rule {
             113 => Some(Self::Movement),
             114 => Some(Self::Pulse),
             115 => Some(Self::Personality),
+            116 => Some(Self::Cast),
+            117 => Some(Self::Floor),
+            118 => Some(Self::Enter),
+            119 => Some(Self::Legality),
+            120 => Some(Self::Hearing),
+            121 => Some(Self::Reply),
+            122 => Some(Self::Deception),
+            123 => Some(Self::Reaction),
+            124 => Some(Self::Changes),
             _ => None,
         }
     }
@@ -341,6 +368,11 @@ impl Rule {
                 Mode::Space
             }
             Self::Pulse | Self::Personality => Mode::Pulse,
+            Self::Cast => Mode::Cast,
+            Self::Floor | Self::Enter => Mode::Floor,
+            Self::Legality | Self::Hearing => Mode::Voice,
+            Self::Reply | Self::Deception => Mode::Response,
+            Self::Reaction | Self::Changes => Mode::Impact,
         }
     }
 }
