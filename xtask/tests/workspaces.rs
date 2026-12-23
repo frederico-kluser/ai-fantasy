@@ -37,8 +37,8 @@ fn given_a_driver_when_added_to_kernels_then_the_device_graph_is_rejected() {
     let dependency = "adapter = { package = \"hermeneutic-driver\", path = \"../crates/driver\" }";
     root.edit(
         "kernels/Cargo.toml",
-        "[lints.rust]",
-        &format!("{dependency}\n[lints.rust]"),
+        "[dependencies]",
+        &format!("[dependencies]\n{dependency}"),
     );
 
     root.reject(DEVICE);

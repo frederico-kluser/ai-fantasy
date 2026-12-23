@@ -184,14 +184,31 @@ impl Ready {
         job: probe::Job,
         permit: impl FnOnce() -> bool,
     ) -> Result<link::Receipt, link::Fault> {
-        if !crate::telemetry::Worker::isolated(self.attempt) {
+        self.execute(digest, job, &[], permit)
+    }
+
+    /// Execute an exact, fixed-size payload in the admitted worker.
+    /// No caller addresses or executable bytes can be supplied.
+    ///
+    /// # Errors
+    ///
+    /// Reject a wrong extent, unverified image, stale admission or driver failure.
+    pub fn execute(
+        self,
+        digest: &[u8; 64],
+        job: probe::Job,
+        input: &[u8],
+        permit: impl FnOnce() -> bool,
+    ) -> Result<link::Receipt, link::Fault> {
+        if job.payload_size() != input.len() || !crate::telemetry::Worker::isolated(self.attempt) {
             return Err(link::Fault::at(link::Stage::Protocol, -1));
         }
-        let image = image::Image::embedded().map_err(|_| link::Fault::at(link::Stage::Load, -1))?;
+        let image = image::Image::embedded_for(job.image())
+            .map_err(|_| link::Fault::at(link::Stage::Load, -1))?;
         if image.digest().as_bytes() != digest {
             return Err(link::Fault::at(link::Stage::Protocol, -1));
         }
-        bindings::load(&self.api, self.device, image, job, permit)
+        bindings::load(&self.api, self.device, image, (job, input), permit)
     }
 }
 

@@ -12,7 +12,8 @@ use std::path::Path;
 
 const FILE: &str = "hermeneutic_kernels.ptx";
 const GOLDEN: &str = "kernels/probe/reviewed";
-const INPUTS: [&str; 11] = [
+const BUNDLES: &[&str] = &["history", "archive"];
+const INPUTS: &[&str] = &[
     ".cargo/config.toml",
     "kernels/Cargo.lock",
     "kernels/Cargo.toml",
@@ -24,37 +25,94 @@ const INPUTS: [&str; 11] = [
     "crates/schema/Cargo.toml",
     "crates/schema/src/lib.rs",
     "crates/schema/src/probe.rs",
+    "crates/schema/src/batch.rs",
+    "crates/schema/src/rule.rs",
+    "kernels/src/device.rs",
+    "kernels/src/draws.rs",
+    "kernels/src/village/mod.rs",
+    "kernels/src/village/foundation.rs",
+    "kernels/src/village/calendar.rs",
+    "kernels/src/village/contacts.rs",
+    "kernels/src/village/ledger.rs",
+    "kernels/src/village/memory.rs",
+    "kernels/src/village/resume.rs",
 ];
 
 /// Run a cold build in a previously absent directory. For review, leave
 /// the candidate separate from the trusted files even if comparison fails.
 pub fn command(args: &[&str]) -> Option<Result<String, String>> {
-    let [name] = args else { return None };
-    Some(build(Path::new(name)))
+    match args {
+        [name] => Some(all(Path::new(name))),
+        [name, "primary"] => Some(build(Path::new(name), "")),
+        [name, family] if BUNDLES.contains(family) => Some(build(Path::new(name), family)),
+        _ => None,
+    }
 }
 
-fn build(out: &Path) -> Result<String, String> {
+fn all(out: &Path) -> Result<String, String> {
+    let mut report = build(out, "")?;
+    for family in BUNDLES {
+        report.push_str(&build(&out.join(family), family)?);
+    }
+    Ok(report)
+}
+fn build(out: &Path, family: &str) -> Result<String, String> {
     fs::create_dir(out).map_err(|_| "destino deve ser novo e gravável")?;
     let out = out.canonicalize().map_err(|_| "destino inválido")?;
-    let before = sources(Path::new("."))?;
+    let before = inputs(Path::new("."), family)?;
     let root = recipe::rustc(&["--print", "sysroot"])?;
     let base = Path::new(root.trim());
     let compiler = toolchain(base)?;
-    let image = compile(&out, base)?;
-    if before != sources(Path::new("."))? {
+    let image = compile(&out, base, family)?;
+    if before != inputs(Path::new("."), family)? {
         return Err("fontes alteradas durante a compilação".into());
     }
     let receipt = manifest(&compiler, &before, &image)?;
     fs::write(out.join(FILE), &image).map_err(|_| "escrita da candidata")?;
     fs::write(out.join("manifest.txt"), &receipt).map_err(|_| "escrita do manifesto")?;
-    compare(Path::new(GOLDEN), &image, &receipt)?;
+    compare(&Path::new(GOLDEN).join(family), &image, &receipt)?;
     Ok(receipt)
 }
 
+#[cfg(test)]
 fn sources(root: &Path) -> Result<String, String> {
+    inputs(root, "")
+}
+
+fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
+    let prefix = format!("kernels/src/{name}");
+    let mut paths = vec![String::from("kernels/src/rules.rs")];
+    for entry in fs::read_dir(root.join(&prefix)).map_err(|_| "família ausente")? {
+        let file = entry.map_err(|_| "fonte inválida")?;
+        let name = file
+            .file_name()
+            .into_string()
+            .map_err(|_| "nome inválido")?;
+        let stem = name.strip_suffix(".rs").ok_or("extensão inválida")?;
+        if !file.file_type().is_ok_and(|m| m.is_file())
+            || !stem.bytes().all(|v| v.is_ascii_alphanumeric() || v == b'_')
+        {
+            return Err("fonte inesperada".into());
+        }
+        paths.push(format!("{prefix}/{name}"))
+    }
+    paths.sort_unstable();
+    Ok(paths)
+}
+
+fn inputs(root: &Path, family: &str) -> Result<String, String> {
     let mut rows = String::new();
-    for name in INPUTS {
-        let hash = recipe::sha_file(&root.join(name))?;
+    let mut paths: Vec<String> = INPUTS
+        .iter()
+        .filter(|s| family.is_empty() || !s.contains("/village/"))
+        .map(|s| s.to_string())
+        .collect();
+    if !family.is_empty() {
+        paths.extend(family_sources(root, family)?);
+        rows.push_str(&format!("source.feature={family}\n"));
+    }
+    for name in paths {
+        let hash = recipe::sha_file(&root.join(&name))?;
         rows.push_str(&format!("source.{name}={hash}\n"));
     }
     Ok(rows)
@@ -73,8 +131,13 @@ fn toolchain(base: &Path) -> Result<String, String> {
     ))
 }
 
-fn compile(out: &Path, base: &Path) -> Result<Vec<u8>, String> {
+fn compile(out: &Path, base: &Path, family: &str) -> Result<Vec<u8>, String> {
     let target = out.join("artifacts");
+    let flags = if family.is_empty() {
+        Vec::new()
+    } else {
+        vec!["--no-default-features", "--features", family]
+    };
     let rustc = base.join("bin/rustc");
     let result = std::process::Command::new(base.join("bin/cargo"))
         .env("RUSTC", &rustc)
@@ -97,6 +160,7 @@ fn compile(out: &Path, base: &Path) -> Result<Vec<u8>, String> {
             "--target-dir",
         ])
         .arg(&target)
+        .args(flags)
         .env("CARGO_INCREMENTAL", "0")
         .env("CARGO_TERM_COLOR", "never")
         .output()

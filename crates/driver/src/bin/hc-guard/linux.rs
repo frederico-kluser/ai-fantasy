@@ -29,6 +29,7 @@ pub(super) struct Linux {
     inbox: Option<Receiver<Result<Profile, Error>>>,
     image: Option<Image>,
     pub(super) job: Job,
+    payload: Vec<u8>,
     requests: Option<Receiver<()>>,
     grant: Grant,
     result: Option<Receiver<Result<Receipt, Fault>>>,
@@ -45,6 +46,10 @@ impl Linux {
 
     pub fn arm(&mut self, image: Image) {
         self.image = Some(image);
+    }
+    pub fn supply(&mut self, job: Job, input: Vec<u8>) {
+        self.job = job;
+        self.payload = input;
     }
 
     pub fn finish(self) -> Result<(), Failure> {
@@ -63,6 +68,7 @@ impl Linux {
             result: None,
             image: None,
             job: Job::Load,
+            payload: Vec::new(),
             requests: None,
             grant: Grant::Idle,
         }
@@ -148,7 +154,8 @@ impl Loader for Linux {
         let pipe = owned.child.stdin.as_mut().ok_or(Error::Protocol)?;
         pipe.write_all(image.digest().as_bytes())
             .map_err(|_| Error::Protocol)?;
-        self.job.send(pipe).map_err(|_| Error::Protocol)
+        self.job.send(&mut *pipe).map_err(|_| Error::Protocol)?;
+        send_payload(pipe, std::mem::take(&mut self.payload))
     }
 
     fn pending(&mut self) -> bool {
@@ -186,6 +193,27 @@ impl Loader for Linux {
             Err(TryRecvError::Disconnected) => invalid,
         }
     }
+}
+
+// Large batches may exceed a pipe's capacity. Never block the sampler
+// on the worker. A failed write closes this duplicate, the worker rejects
+// a short read or the independent deadline cancels the attempt.
+fn send_payload(pipe: &std::process::ChildStdin, payload: Vec<u8>) -> Result<(), Error> {
+    use std::os::fd::AsFd;
+    if payload.is_empty() {
+        return Ok(());
+    }
+    let fd = pipe
+        .as_fd()
+        .try_clone_to_owned()
+        .map_err(|_| Error::Protocol)?;
+    thread::Builder::new()
+        .name("hc-input".into())
+        .spawn(move || {
+            let _ = std::fs::File::from(fd).write_all(&payload);
+        })
+        .map_err(|_| Error::Protocol)?;
+    Ok(())
 }
 
 impl Host for Linux {

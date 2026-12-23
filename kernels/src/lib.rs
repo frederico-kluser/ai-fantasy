@@ -1,4 +1,4 @@
-//! Rust-only device library and qualification image. No domain rules.
+//! Device-side Hermeneutic Core. The host can only submit bounded input records.
 #![no_std]
 #![feature(abi_ptx, stdarch_nvptx)]
 
@@ -11,3 +11,20 @@ pub use hermeneutic_schema::SM_89 as TARGET;
 #[cfg(target_arch = "nvptx64")]
 #[path = "../probe/mod.rs"]
 mod probe;
+
+#[cfg(all(target_arch = "nvptx64", feature = "archive"))]
+mod archive;
+#[cfg(target_arch = "nvptx64")]
+#[allow(
+    unsafe_code,
+    reason = "Typed CUDA entry points and checked address primitives"
+)]
+mod device;
+#[cfg(all(target_arch = "nvptx64", any(feature = "village", feature = "history")))]
+mod draws;
+#[cfg(all(target_arch = "nvptx64", feature = "history"))]
+mod history;
+#[cfg(all(target_arch = "nvptx64", any(feature = "history", feature = "archive")))]
+mod rules;
+#[cfg(all(target_arch = "nvptx64", feature = "village"))]
+mod village;

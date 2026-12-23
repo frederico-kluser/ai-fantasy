@@ -1,0 +1,108 @@
+//! A lane consumes exactly one immutable request. Declared ranges are
+//! checked before loops, always including the response capacity.
+use crate::device::Row;
+use hermeneutic_schema::rule::{MAX_INPUT, MAX_OUTPUT, RESULT};
+pub(crate) use hermeneutic_schema::rule::{Refusal as Fault, Rule};
+pub(crate) type Check<T = ()> = Result<T, Fault>;
+pub(crate) const NONE: u32 = u32::MAX;
+
+pub(crate) fn require(test: bool, why: Fault) -> Check {
+    if test { Ok(()) } else { Err(why) }
+}
+
+/// A borrowed table in the immutable region. Field indices are fixed by
+/// the operation and every counted row must have been present on admission.
+#[derive(Clone, Copy)]
+pub(crate) struct List {
+    r: Row,
+    start: u32,
+    pub n: u32,
+    width: u32,
+}
+impl List {
+    #[inline(never)]
+    pub fn at(self, i: u32, field: u32) -> u32 {
+        assert!(i < self.n && field < self.width);
+        self.r.arg(self.start + i * self.width + field)
+    }
+}
+
+pub(crate) struct Call {
+    r: Row,
+    at: u32,
+    end: u32,
+    len: u32,
+}
+
+impl Call {
+    #[inline(never)]
+    pub fn next(&mut self) -> Check<u32> {
+        require(self.at < self.end, Fault::Invalid)?;
+        self.at += 1;
+        Ok(self.r.arg(self.at - 1))
+    }
+    #[inline(never)]
+    pub fn range(&mut self, lo: u32, hi: u32) -> Check<u32> {
+        let v = self.next()?;
+        require(v >= lo && v <= hi, Fault::Range)?;
+        Ok(v)
+    }
+    #[inline(never)]
+    pub fn table(&mut self, width: u32) -> Check<List> {
+        let n = self.next()?;
+        require(n <= (self.end - self.at) / width, Fault::Invalid)?;
+        let list = List {
+            r: self.r,
+            start: self.at,
+            width,
+            n,
+        };
+        self.at += n * width;
+        Ok(list)
+    }
+    #[inline(never)]
+    pub fn put(&mut self, v: u32) -> Check {
+        require(self.len < MAX_OUTPUT as u32, Fault::Capacity)?;
+        self.r.put(RESULT as u32 + 2 + self.len, v);
+        self.len += 1;
+        Ok(())
+    }
+    pub fn emit<const N: usize>(&mut self, values: [u32; N]) -> Check {
+        for v in values {
+            self.put(v)?
+        }
+        Ok(())
+    }
+    fn evaluate(&mut self, resolve: impl FnOnce(Rule, &mut Call) -> Check) -> Check {
+        let n = self.r.arg(1);
+        require(n <= MAX_INPUT as u32, Fault::Invalid)?;
+        self.end = 2 + n;
+        let code = Rule::decode(self.r.arg(0)).ok_or(Fault::Unknown)?;
+        resolve(code, self)?;
+        require(self.at == self.end, Fault::Invalid)
+    }
+    fn publish(&self, result: Check) {
+        let p = RESULT as u32;
+        if let Err(reason) = result {
+            for j in 0..self.len {
+                self.r.put(p + 2 + j, 0)
+            }
+            self.r.put(p, reason as u32);
+            self.r.put(p + 1, 0);
+        } else {
+            self.r.put(p, 0);
+            self.r.put(p + 1, self.len);
+        }
+    }
+}
+
+pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
+    let mut c = Call {
+        r,
+        at: 2,
+        end: 2,
+        len: 0,
+    };
+    let outcome = c.evaluate(apply);
+    c.publish(outcome);
+}

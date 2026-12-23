@@ -1,0 +1,151 @@
+//! Wire tags for independent GPU rule calls. Inputs and outputs are little-endian u32 words.
+use crate::batch::Mode;
+
+/// Header is operation and actual payload length.
+pub const WORDS: usize = 256;
+/// No input outside the declared payload can influence a decision.
+pub const MAX_INPUT: usize = WORDS - 2;
+/// Absolute offset of status, count and results after the completion proof.
+pub const RESULT: usize = 16 + WORDS + 2;
+/// Number of values before the trailing guard.
+pub const MAX_OUTPUT: usize = 512 - 16 - RESULT - 2;
+
+/// Versioned non-executable operation id.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Rule {
+    /// Civil lookup, reverse lookup, birthdays, attained age and contract deadlines.
+    Calendar = 1,
+    /// Addressed uniform and weighted Philox selection with a full receipt.
+    Draw = 2,
+    /// Full Philox4x32-10 counter block.
+    Counter = 3,
+    /// Allocate identities and enforce the household birth ordinal.
+    Registry = 4,
+    /// Resolve revisions, cancellations, causal waves and reservations of event slots.
+    Agenda = 5,
+    /// Integrate signed passive counters, preserve remainders and find threshold wakes.
+    Advance = 6,
+    /// Deduplicate and order addressed receipts with idempotent replay.
+    LedgerOfDraws = 7,
+    /// Compare revision sequences and derive a branch cut and draw key.
+    Branch = 8,
+    /// Weighted finite reconstruction under observed evidence and a search budget.
+    Reconstruct = 9,
+    /// Join three holder windows in both associative orders.
+    Join = 10,
+    /// Compute the two directions of an exact 30-day care and work bridge.
+    Bridge = 11,
+    /// Close conditional counts without leaving the permitted support.
+    Reflection = 12,
+    /// Project direct facts and received news under field-specific visibility rights.
+    Project = 20,
+    /// Publish checked immutable revisions with request idempotency.
+    Publish = 21,
+    /// Seal a contiguous log and compare the visible prefix with an existing checkpoint.
+    Record = 22,
+    /// Legacy FNV-1a on canonical UTF-8 bytes, including chunked continuation.
+    Digest = 23,
+}
+
+impl Rule {
+    /// Validate a numeric tag from the wire.
+    #[must_use]
+    pub const fn decode(tag: u32) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Calendar),
+            2 => Some(Self::Draw),
+            3 => Some(Self::Counter),
+            4 => Some(Self::Registry),
+            5 => Some(Self::Agenda),
+            6 => Some(Self::Advance),
+            7 => Some(Self::LedgerOfDraws),
+            8 => Some(Self::Branch),
+            9 => Some(Self::Reconstruct),
+            10 => Some(Self::Join),
+            11 => Some(Self::Bridge),
+            12 => Some(Self::Reflection),
+            20 => Some(Self::Project),
+            21 => Some(Self::Publish),
+            22 => Some(Self::Record),
+            23 => Some(Self::Digest),
+            _ => None,
+        }
+    }
+    /// One module can process different rules in the same batch.
+    #[must_use]
+    pub const fn mode(self) -> Mode {
+        match self {
+            Self::Calendar
+            | Self::Draw
+            | Self::Counter
+            | Self::Registry
+            | Self::Agenda
+            | Self::Advance
+            | Self::LedgerOfDraws
+            | Self::Branch
+            | Self::Reconstruct
+            | Self::Join
+            | Self::Bridge
+            | Self::Reflection => Mode::History,
+            Self::Project | Self::Publish | Self::Record | Self::Digest => Mode::Archive,
+        }
+    }
+}
+
+/// Reason for a refused rule. On refusal the row has zero published data words.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Refusal {
+    /// Malformed input, inconsistent field or out-of-domain code.
+    Invalid = 1,
+    /// Unsupported range or integer overflow.
+    Range = 2,
+    /// Required record or participant is absent.
+    Missing = 3,
+    /// Incompatible or stale records.
+    Conflict = 4,
+    /// Reused identity, action or receipt.
+    Duplicate = 5,
+    /// Permission, consent or evidence is missing.
+    Denied = 6,
+    /// Bound exhausted before a complete result.
+    Budget = 7,
+    /// Insufficient available resources.
+    Funds = 8,
+    /// Forbidden cycle in a causal chain.
+    Cycle = 9,
+    /// Invalid chronological order or expiry.
+    Time = 10,
+    /// Several candidate values and no disambiguating version.
+    Ambiguous = 11,
+    /// Operation not in the selected module.
+    Unknown = 12,
+    /// Rejection limit reached.
+    Rejected = 13,
+    /// A physical or logical capacity is exhausted.
+    Capacity = 14,
+}
+impl Refusal {
+    /// Validate a numeric tag from the wire.
+    #[must_use]
+    pub const fn decode(tag: u32) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Invalid),
+            2 => Some(Self::Range),
+            3 => Some(Self::Missing),
+            4 => Some(Self::Conflict),
+            5 => Some(Self::Duplicate),
+            6 => Some(Self::Denied),
+            7 => Some(Self::Budget),
+            8 => Some(Self::Funds),
+            9 => Some(Self::Cycle),
+            10 => Some(Self::Time),
+            11 => Some(Self::Ambiguous),
+            12 => Some(Self::Unknown),
+            13 => Some(Self::Rejected),
+            14 => Some(Self::Capacity),
+            _ => None,
+        }
+    }
+}

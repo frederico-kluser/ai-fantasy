@@ -1,6 +1,8 @@
 //! Bounded GPU qualification. All expectations here are fixed diagnostic vectors.
 
+mod batch;
 mod bytes;
+pub use batch::Batch;
 mod command;
 mod progress;
 mod vector;

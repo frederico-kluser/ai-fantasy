@@ -111,6 +111,7 @@ struct Kernel<'a, 'b> {
 pub(super) fn run(
     session: &mut Session<'_>,
     job: Job,
+    input: &[u8],
     permit: impl FnOnce() -> bool,
 ) -> Result<Output, Fault> {
     if job.count() == 0 {
@@ -131,6 +132,12 @@ pub(super) fn run(
         events: [ptr::null_mut(); 2],
         clock: Instant::now(),
     };
+    if let Job::Batch(batch) = job {
+        let frame = batch
+            .frame(input)
+            .map_err(|_| Fault::at(Stage::Protocol, -1))?;
+        return dispatch::transfer(&mut kernel, job, frame, permit);
+    }
     dispatch::run(&mut kernel, job, permit)
 }
 
@@ -238,7 +245,7 @@ impl Engine for Kernel<'_, '_> {
         populated(self.session.function)?;
         let mut ptr_value = self.data.address;
         let mut count = job.count();
-        if job != self.session.job || !(1..=17).contains(&job.grid()) {
+        if job != self.session.job || job.grid() == 0 {
             return Err(-1);
         }
         let mut args: [Raw; 2] = [
@@ -249,7 +256,8 @@ impl Engine for Kernel<'_, '_> {
         // The driver copies argument values during this call. Only the opaque
         // device address and count reach the GPU. The allocation stays live
         // through synchronization. The job matches the resolved entry and
-        // the exact allocation. Both entries check the range before access.
+        // the exact allocation. The sealed job constructor bounds grid and
+        // allocation together. Every entry checks the range before access.
         ok(unsafe {
             self.launcher
                 .invoke(self.session.function, job, self.stream, &mut args)

@@ -1,0 +1,72 @@
+//! Borrowed, checked views of a single contiguous transfer.
+use super::{Mode, Receipt};
+
+/// Device interval and host submission window from one supervised launch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Timing {
+    /// Nanoseconds elapsed between the two recorded device events.
+    pub gpu_ns: u64,
+    /// Host microseconds between event submission and confirmed completion.
+    pub wall_us: u64,
+    /// Exact device buffer size. Does not include the CUDA context.
+    pub buffer_bytes: usize,
+    /// Free VRAM reported immediately before the allocation.
+    pub free_before: u64,
+}
+
+/// A confirmed device response. Reading never advances the simulation.
+#[derive(Debug)]
+pub struct Output {
+    pub(crate) mode: Mode,
+    bytes: Vec<u8>,
+    /// Execution measurements, excluded from deterministic world data.
+    pub timing: Timing,
+}
+
+impl Output {
+    pub(super) fn new(mode: Mode, proof: Receipt) -> Self {
+        let p = proof.progress;
+        let timing = Timing {
+            gpu_ns: p.gpu_ns,
+            wall_us: p.wall_us,
+            buffer_bytes: proof.bytes.len(),
+            free_before: p.free,
+        };
+        Self {
+            mode,
+            bytes: proof.bytes,
+            timing,
+        }
+    }
+    /// Number of independent simulations.
+    #[must_use]
+    pub fn count(&self) -> usize {
+        self.bytes.len() / (self.mode.stride() * 4)
+    }
+    /// Borrow results without copying the full batch.
+    #[must_use]
+    pub fn record(&self, index: usize) -> Option<Record<'_>> {
+        if index >= self.count() {
+            return None;
+        }
+        let step = self.mode.stride() * 4;
+        Some(Record(&self.bytes[index * step..(index + 1) * step]))
+    }
+}
+
+/// One row. No device address is exposed to the caller.
+#[derive(Clone, Copy, Debug)]
+pub struct Record<'a>(pub(crate) &'a [u8]);
+
+impl Record<'_> {
+    /// Read a word at an absolute row offset, including the transport header.
+    #[must_use]
+    pub fn get(self, i: usize) -> Option<u32> {
+        let start = i.checked_mul(4)?;
+        let bytes = self.0.get(start..)?.first_chunk::<4>()?;
+        Some(u32::from_le_bytes(*bytes))
+    }
+    pub(crate) fn word(self, i: usize) -> u32 {
+        self.get(i).expect("internal offset in validated layout")
+    }
+}

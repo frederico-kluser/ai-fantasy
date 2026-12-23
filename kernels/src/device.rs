@@ -1,0 +1,188 @@
+//! Raw addresses never leave this module. Each launch has one reviewed shape.
+use core::arch::nvptx::{_block_dim_x, _block_idx_x, _grid_dim_x, _thread_idx_x};
+use core::ptr::{read_volatile, write_volatile};
+use hermeneutic_schema::batch::{DONE, FENCE, Mode};
+
+/// One lane's bounded view of the row assigned by the launch geometry.
+/// For cooperative rows each phase uses single writers and CTA barriers.
+#[derive(Clone, Copy)]
+pub(crate) struct Row {
+    base: *mut u32,
+    #[cfg(feature = "village")]
+    prior: *const u32,
+    mode: Mode,
+    pub index: u32,
+    #[cfg(feature = "village")]
+    pub lane: u32,
+    pub width: u32,
+}
+
+impl Row {
+    #[cfg(feature = "village")]
+    pub fn resuming(self) -> bool {
+        !self.prior.is_null()
+    }
+    #[cfg(feature = "village")]
+    pub fn prior(self, i: u32) -> u32 {
+        assert!(self.resuming() && i < Mode::Village.stride() as u32);
+        // SAFETY: bind sets prior only for an immutable Village image in the
+        // request area of an Advance allocation. No lane can write there.
+        unsafe { read_volatile(self.prior.add(i as usize)) }
+    }
+    /// Read an initialized word, either immutable or produced before a barrier.
+    #[inline(always)]
+    pub fn get(self, at: u32) -> u32 {
+        assert!(at < (self.mode.stride() - FENCE) as u32);
+        // SAFETY: the entry creates this row only for an in-range index.
+        // Each read uses an aligned word inside the complete transfer.
+        unsafe { read_volatile(self.base.add(at as usize)) }
+    }
+    /// Write an owned word. Neither input nor guard words are writable.
+    #[inline(always)]
+    pub fn put(self, at: u32, value: u32) {
+        assert!(at >= self.mode.header() as u32 && at < (self.mode.stride() - FENCE) as u32);
+        // SAFETY: one writer per address between barriers, no host access
+        // during the launch. Bounds exclude both guards and the request.
+        unsafe { write_volatile(self.base.add(at as usize), value) }
+    }
+    #[inline(always)]
+    pub fn arg(self, i: u32) -> u32 {
+        assert!(i < self.mode.inputs() as u32);
+        self.get(FENCE as u32 + i)
+    }
+    /// Used only in block-uniform control flow for cooperative entry points.
+    #[inline(always)]
+    #[cfg(feature = "village")]
+    pub fn sync(self) {
+        // SAFETY: every lane in this block reaches the same barriers.
+        unsafe { core::arch::nvptx::_syncthreads() }
+    }
+    fn complete(self) {
+        let at = self.mode.header() as u32;
+        self.put(at + 1, (self.index << 16) | self.width);
+        self.put(at, DONE);
+    }
+}
+
+unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
+    // SAFETY: hardware registers of this one-dimensional GPU launch.
+    let (group, grid, width, lane) = unsafe {
+        (
+            _block_idx_x(),
+            _grid_dim_x(),
+            _block_dim_x(),
+            _thread_idx_x(),
+        )
+    };
+    if count == 0 || count > mode.limit() || !matches!(width, 64 | 128 | 256) {
+        return None;
+    }
+    let (index, blocks) = if mode.cooperative() {
+        (group, count)
+    } else {
+        (
+            group.wrapping_mul(width).wrapping_add(lane),
+            count.div_ceil(width),
+        )
+    };
+    if grid != blocks || index >= count {
+        return None;
+    }
+    // SAFETY: the host bound count * stride to the live allocation and
+    // checked alignment. An accepted row has its whole extent inside it.
+    let base = unsafe { base.add(index as usize * mode.stride()) };
+    #[cfg(feature = "village")]
+    let (base, prior, mode) = if mode == Mode::Advance {
+        // SAFETY: the second half has the exact Village layout. Its guard
+        // overlaps the immutable suffix of the prior, which is read-only.
+        unsafe {
+            (
+                base.add(Mode::Village.stride()),
+                base.add(FENCE).cast_const(),
+                Mode::Village,
+            )
+        }
+    } else {
+        (base, core::ptr::null(), mode)
+    };
+    Some(Row {
+        base,
+        #[cfg(feature = "village")]
+        prior,
+        mode,
+        index,
+        #[cfg(feature = "village")]
+        lane,
+        width,
+    })
+}
+
+/// VIL-03. Independent villages execute concurrently, with one CTA per village.
+///
+/// # Safety
+///
+/// The allocation contains exactly `count` initialized rows of the Village
+/// layout in device memory. It is aligned to four bytes and exclusively held
+/// until event and stream completion. A single 1-D grid with no Y/Z aliases.
+// SAFETY: one reviewed, versioned export. ABI checked by the supervisor.
+#[cfg(feature = "village")]
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn hc_village_v1(base: *mut u32, count: u32) {
+    // SAFETY: the loader binds this entry only to the Village layout.
+    let Some(row) = (unsafe { bind(base, count, Mode::Village) }) else {
+        return;
+    };
+    simulate(row)
+}
+
+/// Continue from a checked state and evaluate only its suffix.
+///
+/// # Safety
+///
+/// The caller supplies `count` exclusive, initialized, aligned Advance
+/// records and uses one one-dimensional block per record as for Village.
+// SAFETY: versioned symbol listed in the reviewed manifest.
+#[cfg(feature = "village")]
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn hc_advance_v1(base: *mut u32, count: u32) {
+    // SAFETY: exact dimensions are checked inside bind.
+    if let Some(row) = unsafe { bind(base, count, Mode::Advance) } {
+        simulate(row)
+    }
+}
+
+#[cfg(feature = "village")]
+#[inline(never)]
+fn simulate(row: Row) {
+    let accepted = crate::village::run(row);
+    row.sync();
+    if row.lane == 0 && accepted {
+        row.complete()
+    }
+}
+
+#[cfg(any(feature = "history", feature = "archive"))]
+macro_rules! independent {
+    ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
+        #[cfg(feature=$feature)]
+        /// One independent, bounded rule call per thread.
+        ///
+        /// # Safety
+        ///
+        /// The supervisor must hold a live, four-byte aligned buffer of
+        /// `count` complete, initialized records of the indicated type.
+        // SAFETY: versioned, reviewed entry. Its physical geometry is checked below.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "ptx-kernel" fn $name(base: *mut u32, count: u32) {
+            // SAFETY: the loader binds the typed image and exact allocation.
+            if let Some(row) = unsafe { bind(base, count, Mode::$mode) } {
+                crate::rules::execute(row, crate::$module::apply);
+                row.complete()
+            }
+        }
+    };
+}
+#[cfg(feature = "history")]
+independent!("history", hc_history_v1, History, history);
+#[cfg(feature = "archive")]
+independent!("archive", hc_archive_v1, Archive, archive);

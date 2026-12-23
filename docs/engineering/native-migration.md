@@ -1,0 +1,51 @@
+# Conversão do motor TypeScript para Rust na GPU
+
+## Contrato e plano de testes
+
+O pedido de 22/12/2026 após RIG-08 antecipa a migração das regras que o protótipo já executava. Base integrada `8dbe8f5`. A [matriz histórica](<../planning/native-matrix.md>) identifica a procedência. O [contrato nativo](<native-contract.md>) continua separando a execução das regras no dispositivo da supervisão no host. A conversão é uma entrega específica e mantém a fila do [roteiro](<../../ROADMAP.md#dag>) no mesmo ponto. A próxima ficha exige suas provas próprias.
+
+- Rastrear as rotinas de simulação de `packages/engine` e distinguir dados de teste, código de aplicação, contratos e regras. Incluir os casos das pontas preservadas. Interpretar a migração como preservação dos cálculos observáveis. O cliente web, os modelos e os serviços continuam fora do produto nativo.
+- Testar primeiro o canal de lotes, cardinalidade, tamanho exato, recusa de cabeçalho, alteração de entrada ou de borda, bloco incompatível, resposta parcial, ausência de GPU e erro depois do envio. Preservar a carga, a ABI e a transformação de RIG.
+- Comparar os 365 dias de cada uma das doze células de [VIL-03](<../evaluation/2026-12-22-vil-03-village-pilot.md>) com a revisão congelada. Incluir as fundações, o dia 181, as escolhas, os encontros, o trabalho, a liquidação, as mortes e o próximo sorteio. Variar semente, ordem, tamanho do lote e blocos de 64, 128 e 256 threads. Incluir lotes heterogêneos e entradas inválidas.
+- Exercitar separadamente os mecanismos que o piloto não chamava. Conferir as saídas dos vetores históricos e os controles negativos em GPU real. Comparar a continuidade com o estado reaberto, incluindo efeitos recusados. Não conceder equivalência a uma operação com cenários sem prova.
+- Medir em separado o tempo do kernel, o tempo da fila, o custo de inicialização, a memória do grupo e a ocupação global da placa. Rodar uma carga supervisionada por vez. Usar as [regras de recuo](<gpu-qualification.md#recuo-e-recuperação>) e abortar a coleta em divergência ou pressão de memória.
+
+## Usar a biblioteca e o observador local
+
+A biblioteca `hermeneutic-core` é o produto. O [exemplo village](<../../crates/engine/examples/village.rs>) é um consumidor de terminal. Cria uma vila, consulta o estado e grava novas revisões. Não exige servidor, chaves ou navegador. Os comandos a seguir pressupõem Linux x86-64, as [ferramentas fixadas](<native-build.md>), o [ambiente qualificado](<native-device.md>) e as reservas de memória do [supervisor](<native-supervision.md>). Execute um programa por vez, com mais de 10 GiB livres depois da reserva de trabalho.
+
+```bash
+export CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 CARGO_INCREMENTAL=0
+cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
+cargo build --frozen --release -p hermeneutic-core --examples
+bin="${CARGO_TARGET_DIR:-target}/release"
+modules=kernels/probe/reviewed
+save=$(mktemp -d)
+village() { "$bin/examples/village" "$bin/hc-guard" "$modules" "$@"; }
+village new 300 crisis 773300 7703 120 "$save/before.hc"
+village next "$save/before.hc" 121 "$save/after.hc"
+village read "$save/after.hc" day 120
+village read "$save/after.hc" person 0
+village read "$save/after.hc" home 0
+village next "$save/after.hc" 365 "$save/end.hc"
+village new 300 crisis 773300 7703 365 "$save/direct.hc"
+cmp "$save/direct.hc" "$save/end.hc"
+```
+
+O perfil `quiet` mantém turnos e crédito. `routine` acrescenta reuniões e refeições, `fair` traz feiras mensais e `crisis` concentra uma crise no dia 121. A ordem de argumentos de `new` é população de 100 a 300, perfil, duas palavras da semente, dias completos de 0 a 365 e novo arquivo. `next` recebe o dia absoluto de destino. O dia com índice 120 é o 121.º dia. Os IDs de fundador e lar começam em zero. `read` exibe uma visão de proprietário, que inclui dados privados. O modo de abertura 0600 e a criação exclusiva protegem os arquivos locais. A publicação exige um diretório com suporte a links físicos e sincronização.
+
+Em Rust, `Gpu::open` valida os bytes aprovados. `Gpu::villages` admite até 64 mundos num lançamento. `Output::village` devolve uma visão emprestada, sem cópia da vila inteira. `Village::save` registra a entrada e o estado com versão. `Gpu::reopen` reproduz o plano e verifica os bytes antes de expor uma visão confiável. `Gpu::advance` recebe até 32 estados verificados. A GPU recupera as atribuições da fundação, as memórias, os saldos, os totais e o diário já fechado, calcula os dias adicionais e valida o censo e os livros. As três larguras e a posição no lote podem mudar sem alterar o arquivo.
+
+A [referência de operações](<native-rules.md>) descreve os demais cálculos. Várias decisões independentes do mesmo grupo podem compartilhar um lançamento. Dentro de uma mesma vila, a atribuição de moradores, os turnos, a seleção de contatos e a memória são paralelos. A reserva de atenção em cada evento e a liquidação no mesmo livro mantêm a ordem causal na GPU.
+
+## Reprodução em hardware
+
+```bash
+"$bin/examples/check_village" "$bin/hc-guard" "$modules"
+"$bin/examples/check_history" "$bin/hc-guard" "$modules"
+"$bin/examples/check_rules" "$bin/hc-guard" "$modules"
+```
+
+O [teste do piloto](<../../crates/engine/examples/check_village.rs>) verifica as [referências](<../../eval/native/village.txt>) exportadas da revisão `8dbe8f5`. As quatro primeiras colunas são população, perfil e as duas palavras da semente. As duas seguintes são SHA-256 da projeção comum nos dias 181 e 365. A última é a assinatura histórica do estado TypeScript completo, para rastrear a origem. A projeção compara resultados de simulação, não a representação de objetos JS. Ela reúne fundadores, perda, estado dos vivos, saldos por conta, contagens, todos os turnos, contatos propostos, encontros iniciados, compras, fases, vítimas e sorteios de rotação. O exemplo também recusa adulteração e um lote com população 301. A mensagem de recusa do último caso é esperada e o status final precisa ser zero.
+
+O [teste histórico](<../../crates/engine/examples/check_history.rs>) percorre os 18.250 dias e as 4.096 junções. O [teste de operações](<../../crates/engine/examples/check_rules.rs>) repete cada tabela com blocos de 64, 128 e 256 threads, ordem inversa, um último bloco incompleto e o teto de 16 MiB. Os testes do host exercitam o protocolo com mensagens sintéticas. Eles não qualificam a execução de nenhuma regra de domínio.

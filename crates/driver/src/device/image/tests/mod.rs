@@ -153,3 +153,11 @@ fn given_a_second_target_directive_when_reading_then_the_target_is_ambiguous() {
 fn given_a_symlink_when_opening_then_the_loader_rejects_it_before_reading() {
     assert_eq!(read(Path::new("/proc/self/exe"), 1), Err(Issue::File));
 }
+#[test]
+fn given_a_different_module_when_matching_the_job_then_no_other_digest_is_accepted() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../kernels/probe/reviewed");
+    let history = Image::open_for(&root, "history").unwrap();
+    assert_ne!(history.digest(), Image::open(&root).unwrap().digest());
+    assert_eq!(Image::embedded_for("history"), Ok(history));
+    assert_eq!(Image::open_for(&root, "../"), Err(Issue::Manifest));
+}

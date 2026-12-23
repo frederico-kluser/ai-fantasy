@@ -18,6 +18,12 @@ doctest = false
 [dependencies]
 hermeneutic-schema = { version = "=0.0.0", path = "../crates/schema" }
 
+[features]
+default = ["village"]
+village = []
+history = []
+archive = []
+
 [lints.rust]
 unsafe_code = "deny"
 unsafe_op_in_unsafe_fn = "deny"

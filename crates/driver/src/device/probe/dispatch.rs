@@ -171,7 +171,18 @@ pub(crate) fn run(
     job: Job,
     permit: impl FnOnce() -> bool,
 ) -> Result<Output, Fault> {
-    let mut bytes = job.input();
+    transfer(engine, job, job.input(), permit)
+}
+
+pub(crate) fn transfer(
+    engine: &mut impl Engine,
+    job: Job,
+    mut bytes: Vec<u8>,
+    permit: impl FnOnce() -> bool,
+) -> Result<Output, Fault> {
+    if bytes.len() != job.size() {
+        return Err(Fault::at(Stage::Protocol, -1));
+    }
     if bytes.is_empty() {
         return Ok(Output::default());
     }

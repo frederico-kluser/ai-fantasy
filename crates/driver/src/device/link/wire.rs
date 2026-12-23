@@ -48,7 +48,7 @@ fn decode(v: u64) -> Result<i32, Fault> {
 }
 
 const VERSION: u64 = 3;
-const MAX_REPLY: usize = 64 * 1024;
+const MAX_REPLY: usize = hermeneutic_schema::batch::LIMIT;
 const WORDS: usize = 24;
 type Frame = [u64; WORDS];
 

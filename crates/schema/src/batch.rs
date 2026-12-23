@@ -1,0 +1,90 @@
+//! Fixed little-endian word layout for version one of the native simulation protocol.
+
+/// Maximum number of bytes in a single guarded device allocation.
+pub const LIMIT: usize = 16 * 1024 * 1024;
+/// Number of words in each leading and trailing guard.
+pub const FENCE: usize = 16;
+/// Done marker written after the last barrier of a complete record.
+pub const DONE: u32 = 0x4843_0101;
+/// Repeating guard byte on both sides of each record.
+pub const CANARY: u8 = 0xd3;
+
+/// Selects the fixed layout and compiled kernel. No user-supplied program.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u32)]
+pub enum Mode {
+    /// One village year per cooperative block.
+    Village = 1,
+    /// An immutable prior world followed by the same plan with a later day.
+    Advance = 2,
+    /// Time, identity, agenda, passive counters and reconstruction.
+    History = 3,
+    /// Facts, news, revision chains, checkpoint integrity and publication.
+    Archive = 4,
+}
+
+impl Mode {
+    /// Decode the protocol tag.
+    #[must_use]
+    pub const fn from_tag(tag: u32) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Village),
+            2 => Some(Self::Advance),
+            3 => Some(Self::History),
+            4 => Some(Self::Archive),
+            _ => None,
+        }
+    }
+    /// Number of read-only input words per record.
+    #[must_use]
+    pub const fn inputs(self) -> usize {
+        match self {
+            Self::Village => 24,
+            Self::Advance => 65_536 + 24,
+            Self::History | Self::Archive => 256,
+        }
+    }
+    /// Total number of words per record, including guards, input and status.
+    #[must_use]
+    pub const fn stride(self) -> usize {
+        match self {
+            Self::Village => 65_536,
+            Self::Advance => 131_072,
+            Self::History | Self::Archive => 512,
+        }
+    }
+    /// Index of the completion word. The second word identifies the physical owner.
+    #[must_use]
+    pub const fn header(self) -> usize {
+        FENCE + self.inputs()
+    }
+    /// Kernel name in the pinned module.
+    #[must_use]
+    pub const fn entry(self) -> &'static core::ffi::CStr {
+        match self {
+            Self::Village => c"hc_village_v1",
+            Self::Advance => c"hc_advance_v1",
+            Self::History => c"hc_history_v1",
+            Self::Archive => c"hc_archive_v1",
+        }
+    }
+    /// Record limit under the per-launch buffer budget.
+    #[must_use]
+    pub const fn limit(self) -> u32 {
+        (LIMIT / (4 * self.stride())) as u32
+    }
+    /// Number of cooperating threads required per independent instance, or one for flat grids.
+    #[must_use]
+    pub const fn cooperative(self) -> bool {
+        matches!(self, Self::Village | Self::Advance)
+    }
+    /// Reviewed subdirectory inside a release. The empty label is the primary image.
+    #[must_use]
+    pub const fn image(self) -> &'static str {
+        match self {
+            Self::Village | Self::Advance => "",
+            Self::History => "history",
+            Self::Archive => "archive",
+        }
+    }
+}

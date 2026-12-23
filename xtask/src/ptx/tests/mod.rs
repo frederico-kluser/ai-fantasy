@@ -243,8 +243,27 @@ fn given_a_foreign_compiler_when_checking_the_trace_then_the_package_is_refused(
 }
 
 #[test]
-fn given_the_qualified_pair_when_reviewed_then_both_rust_kernels_and_their_sources_are_bound() {
+fn given_the_reviewed_module_when_checked_then_every_kernel_and_source_is_bound() {
     let ptx = include_bytes!("../../../../kernels/probe/reviewed/hermeneutic_kernels.ptx");
-    assert_eq!(entries(ptx).unwrap(), "hc_abi_v1,hc_dispatch_v1");
+    assert_eq!(
+        entries(ptx).unwrap(),
+        "hc_abi_v1,hc_advance_v1,hc_dispatch_v1,hc_village_v1"
+    );
+    assert!(INPUTS.contains(&"kernels/src/village/mod.rs"));
     assert!(INPUTS.contains(&"kernels/probe/dispatch.rs"));
+}
+#[test]
+fn given_multi_module_builds_when_comparing_then_the_inventory_covers_each_family() {
+    for &family in BUNDLES {
+        let dest = project().join(GOLDEN).join(family);
+        let ptx = fs::read(dest.join(FILE)).unwrap();
+        let fields = fs::read_to_string(dest.join("manifest.txt")).unwrap();
+        let compiler = &fields[fields.find("channel=").unwrap()..fields.find("source.").unwrap()];
+        let sources = inputs(project(), family).unwrap();
+        assert_eq!(manifest(compiler, &sources, &ptx).unwrap(), fields);
+        assert!(ptx.len() <= 1_048_576);
+        assert!(fields.len() <= 16 * 1024);
+        assert!(entries(&ptx).unwrap().contains(&format!("hc_{family}_v1")));
+    }
+    assert!(command(&["a", "../"]).is_none());
 }
