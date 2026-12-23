@@ -6,6 +6,7 @@ mod commit;
 mod events;
 mod flow;
 mod hear;
+mod journal;
 mod layout;
 mod split;
 mod tape;

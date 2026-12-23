@@ -11,18 +11,14 @@ impl Script {
         let mut src = self.reserve(FENCE as u32 + 2, n);
         let flags = src.word()?;
         let steps = src.word()?;
-        require(
-            flags <= 7 && steps > 0 && steps <= program::STEPS,
-            Fault::Range,
-        )?;
-        self.set(FLAGS, if self.witness() { 2 } else { flags });
+        let from_seed = self.options(op, flags, steps)?;
         self.set(STEPS, steps);
         self.set(CURSOR, src.at);
         for _ in 0..steps {
             src.sized()?;
         }
         self.set(INPUT_END, src.at);
-        if op == Rule::Prologue {
+        if from_seed {
             let mut c = self.command(Rule::Create);
             c.copy(src.rest())?;
             return self.issue(c);
@@ -56,7 +52,11 @@ impl Script {
             w.packet(active)?;
             w.packet(hidden)?
         }
+        self.mark(&mut w)?;
         self.set(COUNT, w.room(1)?);
+        if self.v(STEPS) == 0 {
+            return self.complete_run(w, 0);
+        }
         self.set(OUT, w.at);
         self.input()
     }

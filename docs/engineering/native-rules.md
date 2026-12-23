@@ -615,6 +615,24 @@ A opção é o ID do observador de 0 a 7. A [projeção](<../../kernels/src/play
 
 A resposta projetada exclui o estado bruto. O chamador da API de baixo nível tem acesso ao pedido original no transporte. Ao atender um observador, entregar apenas os valores autorizados da resposta. O ID solicitado por si só não autentica esse observador.
 
+### Diário de sessão
+
+A operação `Journal` recebe origem, contagem, comandos com comprimento e os dados da origem. Origem zero usa a abertura de `Create` e admite de zero a 64 comandos. Origem um usa o estado confirmado de `Play` e admite de um a 64 comandos.
+
+- Na abertura, o resultado começa pela lista de sorteios de criação e pelo marcador da cena inicial. Na continuação esse cabeçalho já está no diário.
+- A seguir vêm a contagem e os passos no formato de `Play` com opção 1. Cada passo inclui mais duas palavras no final para o marcador. Seguem os dois grupos completos da cena final. Não há cópia integral do estado dentro de cada passo.
+- A [GPU calcula o marcador](<../../kernels/src/play/journal.rs>) FNV-1a de 64 bits sobre as palavras do estado em ordem little-endian, incluindo o tamanho de cada grupo. Escreve metade baixa e depois alta. As posições na memória, a geometria do lote e os tempos de execução ficam de fora.
+
+O [arquivo HCS1](<../../crates/engine/src/scene/archive.rs>) comporta até 16 MiB e 16.384 comandos, sujeitos aos limites dos estados e das tabelas. Todas as palavras têm 32 bits em ordem little-endian. Os campos aparecem na ordem abaixo.
+
+1. Oito bytes ASCII `HCS1LE\r\n`, revisão das regras 1 e quantidade de palavras do corpo.
+2. Receita com tamanho, sorteios da abertura e seu marcador.
+3. Quantidade de passos e, para cada passo, comando com tamanho e resposta com tamanho. Os prefixos indicam quantas palavras vêm a seguir.
+4. Comprimento total da cena final e seus dois grupos, cada um com seu tamanho.
+5. FNV-1a de 64 bits do corpo do arquivo, itens 2 a 4, para detectar danos acidentais de armazenamento. O leitor rejeita truncamento, excesso de bytes, versão desconhecida e contagens fora do limite antes de oferecer um resultado.
+
+Só a [reprodução](<../../crates/engine/src/scene/replay.rs>) entrega uma sessão confiável. Os marcadores não autenticam autoria ou origem. Um arquivo completo contém dados privados, inclusive versões diferentes do mesmo acontecimento.
+
 ### Confirmação e temporização
 
 Uma recusa descarta os passos anteriores da mesma cena. Código 14 indica que um limite de espaço foi atingido. O chamador pode dividir a sequência em cortes menores, preservando participantes, fatos e obrigações. Uma entrada após um encerramento leva a `Time`. Um erro de fila, transporte ou supervisão invalida todas as linhas.

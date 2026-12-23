@@ -98,6 +98,7 @@ impl Script {
         if self.v(FLAGS) & 4 != 0 {
             self.packet(w)?
         }
+        self.mark(w)?;
         w.seal(at);
         Ok(())
     }
@@ -112,6 +113,9 @@ impl Script {
         if n < self.v(STEPS) {
             return self.input();
         }
+        self.complete_run(w, n)
+    }
+    pub fn complete_run(self, mut w: Tape, n: u32) -> Check {
         if !self.witness() {
             self.packet(&mut w)?;
         }

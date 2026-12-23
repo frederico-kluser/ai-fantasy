@@ -240,6 +240,8 @@ pub enum Rule {
     Witness = 137,
     /// Open the cast and execute the whole script without a host cut.
     Prologue = 139,
+    /// Record canonical state markers, draws and events from creation or a prior cut.
+    Journal = 140,
 }
 
 impl Rule {
@@ -360,6 +362,7 @@ impl Rule {
             136 => Some(Self::Play),
             137 => Some(Self::Witness),
             139 => Some(Self::Prologue),
+            140 => Some(Self::Journal),
             _ => None,
         }
     }
@@ -427,7 +430,7 @@ impl Rule {
             Self::Verdict => Mode::Verdict,
             Self::Heading => Mode::Direction,
             Self::Tick => Mode::March,
-            Self::Play | Self::Witness | Self::Prologue => Mode::Play,
+            Self::Play | Self::Witness | Self::Prologue | Self::Journal => Mode::Play,
         }
     }
 }

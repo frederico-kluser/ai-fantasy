@@ -13,6 +13,7 @@ pub use hermeneutic_schema::batch::Mode;
 mod runner;
 pub use runner::{Error, Gpu, Output, Record, Timing};
 mod rules;
+pub mod scene;
 pub mod village;
 pub use hermeneutic_schema::rule::{Refusal, Rule};
 pub use rules::{Call, Outcome};

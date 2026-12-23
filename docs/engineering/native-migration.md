@@ -38,6 +38,31 @@ Em Rust, `Gpu::open` valida os bytes aprovados. `Gpu::villages` admite até 64 m
 
 A [referência de operações](<native-rules.md>) descreve os demais cálculos. Várias decisões independentes do mesmo grupo podem compartilhar um lançamento. Dentro de uma mesma vila, a atribuição de moradores, os turnos, a seleção de contatos e a memória são paralelos. A reserva de atenção em cada evento e a liquidação no mesmo livro mantêm a ordem causal na GPU.
 
+## Sessões, observação e ramos
+
+A biblioteca oferece um [contrato Rust de cena](<../../crates/engine/src/scene/mod.rs>) sobre os módulos residentes. O [elenco do ensaio](<../../crates/engine/examples/support/scene.rs>) monta os três personagens e as 12 entradas da gravação histórica com os nomes do catálogo. O [consumidor nativo](<../../crates/engine/examples/check_scene.rs>) usa apenas a biblioteca e o supervisor. Depois de compilar os exemplos conforme a seção anterior, execute em uma pasta privada nova.
+
+```bash
+session_dir=$(mktemp -d)
+for action in write read resume fork observe
+do
+  "$bin/examples/check_scene" "$bin/hc-guard" "$modules" "$action" "$session_dir" || break
+done
+```
+
+| Tarefa | Operações e limites |
+| --- | --- |
+| Criar | `Setup::new` recebe sementes do elenco e da cena, ambiente e pessoas. `Run::start` aceita até 64 comandos, inclusive nenhum para obter a abertura. A GPU resolve os traços, as relações, as posições e o passado, incluindo as travas de uma tentativa anterior. |
+| Continuar | `Run::resume` recebe a sessão confirmada e ao menos uma entrada nova. `Gpu::record` executa até oito pedidos de criação ou continuação no mesmo lote. Uma recusa pertence a uma cena. Uma falha de transporte rejeita o lote. `Gpu::scene` atende uma única solicitação. |
+| Inspecionar | `Session::steps` expõe comandos, rotas de decisão, tempos, esperas, sorteios, eventos e marcadores. `Session::state` contém dados privados. Uma aplicação deve autenticar o observador e entregar apenas sua saída de `Gpu::perspectives`. Essa operação recebe uma sessão confirmada e os comandos do trecho a observar. |
+| Gravar | `Session::save` escreve em um fluxo. `Session::publish` sincroniza um arquivo novo com modo `0600` em diretório confiável, usa ligação física no mesmo volume e sincroniza o diretório. Um nome ocupado bloqueia a publicação. A falha da sincronização final pode deixar o nome novo visível. |
+| Reabrir | `Gpu::reopen_scene` lê um [diário HCS1](<native-rules.md#diário-de-sessão>) e refaz a trajetória na GPU. Compara a abertura, cada entrada, todos os sorteios, eventos e marcadores, além de todos os campos do último estado. A conferência de dados divergentes informa o primeiro passo diferente. Uma recusa da GPU informa o motivo da recusa. |
+| Ramificar | `Gpu::fork_scene` reproduz até o passo escolhido, inclusive. Zero recupera a abertura. `Gpu::replay_step` avança um passo gravado a partir de um prefixo válido. Para alterar o futuro, aplique `Run::resume` ao ramo. Os bytes da fonte são preservados. |
+
+Na RTX 4070 Laptop, `write` gerou arquivos de 12.724 bytes na abertura, 13.940 após cinco entradas e 18.948 após doze. A criação, o corte e os doze passos rodaram junto com uma quarta cena que recusou a ação. A abertura teve 175 sorteios. Os comandos seguintes resultaram em 26 sorteios e 24 eventos até o tick 13. Outro processo reabriu o corte e aplicou as sete entradas restantes. O resultado foi idêntico ao arquivo de execução direta. Uma alteração da sexta entrada produziu outro marcador. O ensaio verifica também o retorno aos passos zero e cinco, o avanço da reprodução, o mesmo observador em dois blocos, uma pessoa ausente e os danos no arquivo.
+
+O protótipo serializava a sessão em JSONL e usava a representação textual do estado no cálculo do marcador. HCS1 usa os valores numéricos da GPU. Os formatos e seus marcadores são distintos. Ainda é preciso manter os arquivos históricos para verificar o comportamento entre versões. Identidades textuais e chamadas de serviços permanecem com o consumidor. O limite por lote de GPU e os limites do diário não certificam uma campanha sem limite de tempo.
+
 ## Reprodução em hardware
 
 ```bash
@@ -91,6 +116,7 @@ O recorte de cenas usa o mesmo protocolo binário sob supervisão. Um tick socia
 | `decision`, avaliação e escolha | [Utility](<../../eval/native/utility.txt>) compara 18.406 ações com as respectivas parcelas de utilidade, lembranças e razões. [Verdict](<../../eval/native/verdict.txt>) confere empates, duplicatas, efeitos do autocontrole e sorteios normais, forçados ou mais prováveis. Inclui notas assinadas extremas e opções com diferentes vínculos a uma obrigação. |
 | `acts/movement`, `scene/private-approach` e `scene/tendencies` | [Direction](<../../eval/native/direction.txt>) cobre saídas bloqueadas, destinos ocupados, aproximação privada, persistência do esforço, influência de uma resposta, mentira e variação da conduta. |
 | `scene/ticks` e `turns/state` | [March](<../../eval/native/march.txt>) reúne caminhada, vida, sinais, metas atingidas, vencimentos e saídas ordenadas. Inclui IDs descontínuos, duas pessoas saindo no mesmo instante e o cruzamento de 1.000 para uma necessidade dirigida dominante. Compara 138 ticks e cinco recusas. |
+| `session/record`, `session/log` e `session/replay` | [Journal](<../../kernels/src/play/journal.rs>) e a [sessão](<../../crates/engine/src/scene/session.rs>) conservam entradas, sorteios, eventos, marcadores e estado final. O arquivo tem revisão e formato próprios. |
 | `scene/create` e `generation/assemble` | [Create](<../../eval/native/cast.txt>) publica o estado completo a partir das sementes. [Prologue](<../../eval/native/play.txt>) também aplica o roteiro sem precisar devolver a cena inicial ao host. |
 | `scene/step`, `scene/act`, `scene/trace` e `scene/trace-projection` | [Play e Witness](<../../eval/native/play.txt>) encadeiam o roteiro, os efeitos e os diferentes pontos de vista. Uma cena pode aguardar enquanto outra escolhe, caminha ou encerra. |
 
