@@ -10,6 +10,48 @@ O pedido de 22/12/2026 após RIG-08 antecipa a migração das regras que o prot�
 - Exercitar separadamente os mecanismos que o piloto não chamava. Conferir as saídas dos vetores históricos e os controles negativos em GPU real. Comparar a continuidade com o estado reaberto, incluindo efeitos recusados. Não conceder equivalência a uma operação com cenários sem prova.
 - Medir em separado o tempo do kernel, o tempo da fila, o custo de inicialização, a memória do grupo e a ocupação global da placa. Rodar uma carga supervisionada por vez. Usar as [regras de recuo](<gpu-qualification.md#recuo-e-recuperação>) e abortar a coleta em divergência ou pressão de memória.
 
+## Inventário da entrada pública
+
+O [índice por função](<native-exports.csv>) parte da [entrada TypeScript](<../../packages/engine/src/index.ts>) de `8dbe8f5`. Com Node 24, importamos o módulo e separamos os 447 valores cujo `typeof` é `function` dos outros 236 valores exportados. Para cada nome, conferimos a identidade do valor com a exportação declarada no arquivo de origem. São 192 arquivos, sem duplicar as reexportações. Tipos apagados na execução, testes e funções internas ficam fora da contagem. As [ramificações preservadas](<#referências-das-ramificações-preservadas>) têm referências próprias.
+
+Procure o nome público em `export`. A coluna `source` é relativa a `packages/engine/src`. A coluna `related` aponta para a [regra](<../../crates/schema/src/rule.rs>), o [modo de lote](<../../crates/schema/src/batch.rs>) ou o contrato relacionado. A coluna `reference` indica os arquivos em [eval/native](<../../eval/native/>). Uma barra vertical separa múltiplos valores. O sinal `-` indica ausência de vetor próprio.
+
+| Grupo em `scope` | Funções | O que conferir |
+| --- | ---: | --- |
+| `regra` | 301 | Uma operação relacionada. Por exemplo, `drawVillage` remete a `Draw`. Conferir sua entrada, o recibo e o próximo sorteio. |
+| `composição` | 80 | Mais de uma operação ou contrato. Para `stepWithTrace`, conferir o tick, o roteiro completo e o diário. |
+| `formato` | 49 | Alterações em leitura, esquema, assinatura, serialização ou restauração. Comparar a informação reconstruída. HCS1 e HCV1 têm representações próprias. |
+| `suporte` | 15 | Tipagem de identificadores (`Id`), resultados (`Result`), números, sementes e catálogo. Conferir restrições e efeitos observáveis no consumidor. |
+| `cliente` | 2 | `recordAiCall` registra uma integração externa. `describeActError` fornece texto ao cliente. O diagnóstico numérico da ação é responsabilidade de `Legality`. |
+
+O índice orienta a revisão. Um mesmo vetor pode exercitar várias rotinas e também pode cobrir apenas parte de uma delas. Para retirar uma referência do protótipo, exigir um caso comparável com os mesmos dados, saídas, rejeições e observações, incluindo a retomada quando houver estado. Registrar a primeira divergência antes de ampliar o domínio aceito. A quantidade de nomes mapeados não mede equivalência.
+
+Para verificar a partir da árvore de conversão, com as dependências do protótipo instaladas por `npm ci`, execute o trecho abaixo na raiz. Ele acusa nomes extras, ausentes, duplicados, origens diferentes e arquivos de referência inexistentes.
+
+```bash
+node --input-type=module <<'JS'
+import assert from "node:assert/strict"
+import { existsSync, readFileSync } from "node:fs"
+import * as engine from "./packages/engine/src/index.ts"
+const entries = Object.entries(engine).filter(([, v]) => typeof v === "function")
+const found = new Map(entries)
+const rows = readFileSync("docs/engineering/native-exports.csv", "utf8").trim().split("\n")
+assert.equal(rows.shift(), "export,source,related,scope,reference")
+for (const row of rows) {
+  const [name, source, related, scope, files] = row.split(",")
+  assert.ok(related && scope && found.has(name), name)
+  const origin = await import("./packages/engine/src/" + source)
+  assert.equal(origin[name], found.get(name), name)
+  found.delete(name)
+  for (const file of files.split("|")) {
+    assert.ok(file === "-" || existsSync("eval/native/" + file), file)
+  }
+}
+assert.equal(found.size, 0)
+console.log(entries.length)
+JS
+```
+
 ## Usar a biblioteca e o observador local
 
 A biblioteca `hermeneutic-core` é o produto. O [exemplo village](<../../crates/engine/examples/village.rs>) é um consumidor de terminal. Cria uma vila, consulta o estado e grava novas revisões. Não exige servidor, chaves ou navegador. Os comandos a seguir pressupõem Linux x86-64, as [ferramentas fixadas](<native-build.md>), o [ambiente qualificado](<native-device.md>) e as reservas de memória do [supervisor](<native-supervision.md>). Execute um programa por vez, com mais de 10 GiB livres depois da reserva de trabalho.
