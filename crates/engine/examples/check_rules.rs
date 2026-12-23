@@ -171,7 +171,7 @@ fn main() {
         None => g,
     };
     assert!(extra.next().is_none(), "trailing option");
-    let all = catalog();
+    let all = CATALOG;
     let mut checked = 0;
     for (name, source) in all.iter().copied() {
         if selected
@@ -185,87 +185,86 @@ fn main() {
     }
     assert!(checked > 0, "unknown module");
 }
-fn catalog() -> &'static [(&'static str, &'static str)] {
-    &[
-        ("history", include_str!("../../../eval/native/history.txt")),
-        ("archive", include_str!("../../../eval/native/archive.txt")),
-        (
-            "settlement",
-            include_str!("../../../eval/native/settlement.txt"),
-        ),
-        ("credit", include_str!("../../../eval/native/credit.txt")),
-        ("home", include_str!("../../../eval/native/home.txt")),
-        ("daily", include_str!("../../../eval/native/daily.txt")),
-        ("vital", include_str!("../../../eval/native/vital.txt")),
-        ("cohort", include_str!("../../../eval/native/cohort.txt")),
-        ("family", include_str!("../../../eval/native/family.txt")),
-        ("mind", include_str!("../../../eval/native/mind.txt")),
-        (
-            "disposition",
-            include_str!("../../../eval/native/disposition.txt"),
-        ),
-        (
-            "appraisal",
-            include_str!("../../../eval/native/appraisal.txt"),
-        ),
-        ("reason", include_str!("../../../eval/native/reason.txt")),
-        ("goal", include_str!("../../../eval/native/goal.txt")),
-        ("risk", include_str!("../../../eval/native/risk.txt")),
-        ("moral", include_str!("../../../eval/native/moral.txt")),
-        ("plan", include_str!("../../../eval/native/plan.txt")),
-        ("skill", include_str!("../../../eval/native/skill.txt")),
-        (
-            "inventory",
-            include_str!("../../../eval/native/inventory.txt"),
-        ),
-        ("factory", include_str!("../../../eval/native/factory.txt")),
-        ("payroll", include_str!("../../../eval/native/payroll.txt")),
-        ("market", include_str!("../../../eval/native/market.txt")),
-        ("finance", include_str!("../../../eval/native/finance.txt")),
-        ("budget", include_str!("../../../eval/native/budget.txt")),
-        (
-            "exchange",
-            include_str!("../../../eval/native/exchange.txt"),
-        ),
-        (
-            "relation",
-            include_str!("../../../eval/native/relation.txt"),
-        ),
-        ("milling", include_str!("../../../eval/native/milling.txt")),
-        ("customs", include_str!("../../../eval/native/customs.txt")),
-        ("journey", include_str!("../../../eval/native/journey.txt")),
-        ("entropy", include_str!("../../../eval/native/entropy.txt")),
-        ("space", include_str!("../../../eval/native/space.txt")),
-        ("pulse", include_str!("../../../eval/native/pulse.txt")),
-        ("cast", include_str!("../../../eval/native/cast.txt")),
-        ("floor", include_str!("../../../eval/native/floor.txt")),
-        ("voice", include_str!("../../../eval/native/voice.txt")),
-        (
-            "response",
-            include_str!("../../../eval/native/response.txt"),
-        ),
-        ("impact", include_str!("../../../eval/native/impact.txt")),
-        (
-            "chronicle",
-            include_str!("../../../eval/native/chronicle.txt"),
-        ),
-        (
-            "interval",
-            include_str!("../../../eval/native/interval.txt"),
-        ),
-        ("reunion", include_str!("../../../eval/native/reunion.txt")),
-        ("insight", include_str!("../../../eval/native/insight.txt")),
-        ("menu", include_str!("../../../eval/native/menu.txt")),
-        ("utility", include_str!("../../../eval/native/utility.txt")),
-        ("verdict", include_str!("../../../eval/native/verdict.txt")),
-        (
-            "direction",
-            include_str!("../../../eval/native/direction.txt"),
-        ),
-        ("march", include_str!("../../../eval/native/march.txt")),
-        ("play", include_str!("../../../eval/native/play.txt")),
-    ]
-}
+const CATALOG: &[(&str, &str)] = &[
+    ("history", include_str!("../../../eval/native/history.txt")),
+    ("archive", include_str!("../../../eval/native/archive.txt")),
+    (
+        "settlement",
+        include_str!("../../../eval/native/settlement.txt"),
+    ),
+    ("credit", include_str!("../../../eval/native/credit.txt")),
+    ("home", include_str!("../../../eval/native/home.txt")),
+    ("daily", include_str!("../../../eval/native/daily.txt")),
+    ("vital", include_str!("../../../eval/native/vital.txt")),
+    ("cohort", include_str!("../../../eval/native/cohort.txt")),
+    ("family", include_str!("../../../eval/native/family.txt")),
+    ("mind", include_str!("../../../eval/native/mind.txt")),
+    (
+        "disposition",
+        include_str!("../../../eval/native/disposition.txt"),
+    ),
+    (
+        "appraisal",
+        include_str!("../../../eval/native/appraisal.txt"),
+    ),
+    ("reason", include_str!("../../../eval/native/reason.txt")),
+    ("goal", include_str!("../../../eval/native/goal.txt")),
+    ("risk", include_str!("../../../eval/native/risk.txt")),
+    ("moral", include_str!("../../../eval/native/moral.txt")),
+    ("plan", include_str!("../../../eval/native/plan.txt")),
+    ("skill", include_str!("../../../eval/native/skill.txt")),
+    (
+        "inventory",
+        include_str!("../../../eval/native/inventory.txt"),
+    ),
+    ("factory", include_str!("../../../eval/native/factory.txt")),
+    ("payroll", include_str!("../../../eval/native/payroll.txt")),
+    ("market", include_str!("../../../eval/native/market.txt")),
+    ("finance", include_str!("../../../eval/native/finance.txt")),
+    ("budget", include_str!("../../../eval/native/budget.txt")),
+    (
+        "exchange",
+        include_str!("../../../eval/native/exchange.txt"),
+    ),
+    (
+        "relation",
+        include_str!("../../../eval/native/relation.txt"),
+    ),
+    ("milling", include_str!("../../../eval/native/milling.txt")),
+    ("customs", include_str!("../../../eval/native/customs.txt")),
+    ("journey", include_str!("../../../eval/native/journey.txt")),
+    ("entropy", include_str!("../../../eval/native/entropy.txt")),
+    ("space", include_str!("../../../eval/native/space.txt")),
+    ("pulse", include_str!("../../../eval/native/pulse.txt")),
+    ("cast", include_str!("../../../eval/native/cast.txt")),
+    ("floor", include_str!("../../../eval/native/floor.txt")),
+    ("voice", include_str!("../../../eval/native/voice.txt")),
+    (
+        "response",
+        include_str!("../../../eval/native/response.txt"),
+    ),
+    ("impact", include_str!("../../../eval/native/impact.txt")),
+    (
+        "chronicle",
+        include_str!("../../../eval/native/chronicle.txt"),
+    ),
+    (
+        "interval",
+        include_str!("../../../eval/native/interval.txt"),
+    ),
+    ("reunion", include_str!("../../../eval/native/reunion.txt")),
+    ("insight", include_str!("../../../eval/native/insight.txt")),
+    ("menu", include_str!("../../../eval/native/menu.txt")),
+    ("utility", include_str!("../../../eval/native/utility.txt")),
+    ("verdict", include_str!("../../../eval/native/verdict.txt")),
+    (
+        "direction",
+        include_str!("../../../eval/native/direction.txt"),
+    ),
+    ("march", include_str!("../../../eval/native/march.txt")),
+    ("play", include_str!("../../../eval/native/play.txt")),
+    ("month", include_str!("../../../eval/native/month.txt")),
+];
 fn verify(g: &Gpu, name: &str, source: &str, stress: bool) {
     let mut rows = cases(source);
     if name == "market" && !stress {

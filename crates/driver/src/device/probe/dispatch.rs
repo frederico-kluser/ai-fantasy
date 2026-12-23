@@ -95,7 +95,7 @@ impl<E: Engine> Transfer<'_, E> {
             self.engine
                 .queue(job, commands)
                 .map_err(at(Stage::Download))?;
-            let todo = Schedule::read(commands).map_err(at(Stage::Protocol))?;
+            let todo = Schedule::read(commands, job.modules()).map_err(at(Stage::Protocol))?;
             let mut phases = todo.launches().peekable();
             if phases.peek().is_none() {
                 return Ok(());

@@ -1,6 +1,15 @@
 //! The controller runs on the GPU. Lane zero assembles a new command.
 //! Its team copies long spans after all the sources have been finalized.
-use super::*;
+use crate::{
+    device::Row,
+    rules::{Check, Fault, Rule, require},
+    tape::{Span, Tape},
+    vars::*,
+};
+use hermeneutic_schema::batch::{CANARY, DONE, FENCE, Mode};
+
+#[derive(Clone, Copy)]
+pub(crate) struct Script(pub Row);
 const GUARD: u32 = u32::from_ne_bytes([CANARY; 4]);
 fn receipt_at(mode: Mode) -> u32 {
     CHILD + mode.header() as u32
@@ -71,15 +80,14 @@ impl Script {
                 j += r.width
             }
         }
-        self.interleave();
+        #[cfg(feature = "play")]
+        if r.mode == Mode::Play {
+            self.interleave();
+        }
         // The previous output may be a source for the next request.
         // All lanes must finish those reads before recycling its storage.
         r.sync();
-        let mode = if r.get(HEADER) == Mode::Cast as u32 {
-            Mode::Cast
-        } else {
-            Mode::Floor
-        };
+        let mode = Mode::from_tag(r.get(HEADER)).expect("reviewed internal request");
         let end = limit(mode);
         let mut j = receipt_at(mode) + r.lane;
         while j < end {
@@ -134,5 +142,30 @@ impl Script {
         }
         r.clear_workspace();
         r.complete()
+    }
+    fn report(self, result: Check) {
+        if let Err(code) = result {
+            self.0.put(STATUS, code as u32);
+            self.0.put(STATUS + 1, 0);
+            self.0.put(HEADER, 0)
+        }
+    }
+}
+
+pub(crate) fn process(r: Row, advance: impl FnOnce(Script, u32) -> Check) {
+    let prior = r.get(HEADER);
+    if prior == DONE {
+        return;
+    }
+    r.sync();
+    let s = Script(r);
+    if r.lane == 0 {
+        s.report(advance(s, prior))
+    }
+    r.sync();
+    if r.get(HEADER) == 0 {
+        s.finish(r.get(STATUS))
+    } else {
+        s.dispatch()
     }
 }

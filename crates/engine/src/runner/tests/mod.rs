@@ -379,3 +379,8 @@ fn given_an_impossible_cache_when_requested_then_the_client_reports_the_error_ex
     };
     assert_eq!(gpu.with_jit_cache("Cargo.toml").unwrap_err(), Error::Cache);
 }
+
+#[cfg(unix)]
+mod recordings;
+#[cfg(unix)]
+mod tape;

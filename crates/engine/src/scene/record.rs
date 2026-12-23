@@ -66,7 +66,7 @@ pub struct Event<'a> {
     /// Kind-specific body in native order.
     pub fields: &'a [u32],
 }
-fn event<'a>(r: &mut Reader<'a>) -> Check<Event<'a>> {
+pub(super) fn event<'a>(r: &mut Reader<'a>) -> Check<Event<'a>> {
     let mut data = Reader(r.block()?);
     Ok(Event {
         kind: *EVENTS.get(data.count()?).ok_or(Failure::Format)?,

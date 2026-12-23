@@ -102,8 +102,9 @@ impl Registry {
         };
         let mut k = 0;
         for p in 0..s.base.places.n {
-            if s.home(p) {
-                require(k < costs.n && costs.at(k, 0) == p, Fault::Missing)?;
+            // A missing quote leaves the dwelling at its zero default. All
+            // declared quotes must still match distinct homes in place order.
+            if s.home(p) && k < costs.n && costs.at(k, 0) == p {
                 s.cost[p as usize] = costs.at(k, 1);
                 k += 1
             }

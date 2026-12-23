@@ -256,6 +256,8 @@ pub enum Rule {
     Confer = 144,
     /// Continue a campaign into a new scene with an independent journal.
     Series = 147,
+    /// Run the historical two-household month, committing at one or two cuts.
+    Month = 148,
 }
 
 impl Rule {
@@ -384,6 +386,7 @@ impl Rule {
             140 => Some(Self::Journal),
             144 => Some(Self::Confer),
             147 => Some(Self::Series),
+            148 => Some(Self::Month),
             _ => None,
         }
     }
@@ -457,6 +460,7 @@ impl Rule {
             | Self::Journal
             | Self::Confer
             | Self::Series => Mode::Play,
+            Self::Month => Mode::Month,
         }
     }
 }

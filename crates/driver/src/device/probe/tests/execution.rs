@@ -539,3 +539,30 @@ fn given_an_unfinished_program_when_a_phase_has_no_status_then_abort() {
     let mut h = Fake::default();
     assert_eq!(scene_trial(&mut h).unwrap_err().step, Stage::Download)
 }
+
+#[test]
+fn given_a_month_when_requested_to_speak_then_reject_the_phase_before_dispatch() {
+    let mut h = Fake {
+        orders: vec![DONE, Mode::Voice as u32],
+        ..Fake::default()
+    };
+    let job = Job::Batch(Batch::new(Mode::Month, 1, 128).unwrap());
+    assert_eq!(job.permits(), 7);
+    let f = dispatch::transfer(&mut h, job, vec![0; job.size()], || true).unwrap_err();
+    assert_eq!(f.step, Stage::Protocol);
+    assert_eq!(h.commands, [None]);
+    assert_eq!(f.progress.live(), 0);
+}
+
+#[test]
+fn given_a_month_when_requesting_a_daily_plan_then_one_private_load_is_enough() {
+    let mut h = Fake {
+        orders: vec![DONE, Mode::Daily as u32],
+        ..Fake::default()
+    };
+    let job = Job::Batch(Batch::new(Mode::Month, 1, 128).unwrap());
+    let result = dispatch::transfer(&mut h, job, vec![0; job.size()], || true).unwrap();
+    assert_eq!(h.commands, [None, Some((Mode::Daily, 0x80000101)), None]);
+    assert_eq!(result.progress.program.launches, 3);
+    assert_eq!(result.progress.live(), 0);
+}

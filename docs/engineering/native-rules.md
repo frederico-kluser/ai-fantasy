@@ -115,7 +115,7 @@ A saída contém `seloBaixo seloAlto limiteEfetivo permitido situação garantia
 | Operação | Restante da entrada | Resultado |
 | --- | --- | --- |
 | Foundation | `[local oferta conhecedores] [pessoa local desde até] [pessoa novoLar] instante`. Até 32 ofertas ordenadas, tipos 0 abrigo, 1 refeição, 2 trabalho, 3 lazer e 4 encontro. As presenças iniciais incluem o segundo zero. | `[lar casa locaisPróprios presença entradas ofertasConhecidas] [presentes]`. A primeira tabela segue as pessoas e a segunda, os locais. Mudanças preservam identidade e laços de origem. |
-| Housing | `[casa custo] [mudança] consulta`. Aplica mudanças com referências a direitos já emitidos. As datas de vigência podem ser futuras. | `[tipo local titular início prazo fatoFinal fim motivo] direitosAtivos [dono ocupantes vagas custo] [casa alternativas] [fato pessoa dataConhecida]`. A posição na primeira tabela é o ID do direito, até 32. O direito mantém a causa do fim mesmo depois da transferência. |
+| Housing | `[casa custo] [mudança] consulta`. Custos são opcionais, em ordem crescente de casa sem repetição. Uma casa sem custo declarado vale zero na consulta. Aplica mudanças com referências a direitos já emitidos. As datas de vigência podem ser futuras. | `[tipo local titular início prazo fatoFinal fim motivo] direitosAtivos [dono ocupantes vagas custo] [casa alternativas] [fato pessoa dataConhecida]`. A posição na primeira tabela é o ID do direito, até 32. O direito mantém a causa do fim mesmo depois da transferência. |
 | Visits | Começa diretamente por `população [capacidade permitidos] [pessoa local desde até] [evento pessoa local início fim atividade] [evento pessoa origem destino saída chegada] [evento local início fim atenção] instante participantes inícioConsulta fimConsulta`. | `[local viagem reunião] [local início fim] [evento início fim quantidade destinatários]`. Mostra a posição ou trânsito de cada pessoa, encontros possíveis para o conjunto pedido e projeções para gravar cópias das reuniões confirmadas. |
 
 Mudança com `fato tipo instante local ator alvo escopo prazo conjunto`. Os tipos 0 e 1 concedem uso e posse. Escopos 1 moradia, 2 trabalho, 3 custódia. Conjunto é a máscara de causas permitidas na ordem transferência, fim de contrato, saída, despejo e vencimento. Tipo 2 vende o título e o conjunto identifica direitos a encerrar. Tipo 3 muda o ator e seus dependentes, indicados no conjunto. Tipos 4 e 5 encerram a ocupação por saída ou despejo. Tipos 6 e 7 registram que o ator aprendeu da transição ou do direito identificado pelo alvo. O campo alvo nas operações de saída ou mudança é o próprio ator. Os tipos de direito na saída são 0 título, 1 uso, 2 posse e 3 ocupação.
@@ -668,3 +668,37 @@ Um fato contém `ID classe instante consolidação autor participantes quantia c
 | 2 | Recebe apenas um comando de uma palavra com código 6. Consome a decisão pendente sem sortear outro ato ou refazer as suas notificações. |
 
 O resultado começa com a contagem e os blocos de `Play` com opção 1, cada um estendido com três campos do plano nominal (ticks, interessados e mentirosos), a janela até os eventos consumidos e a resposta de `Minutes`. O comprimento do bloco inclui a extensão. Ao final seguem os dois grupos da cena e a continuação, com as filas atualizadas. O processamento de cada cena ocorre na mesma alocação de dispositivo. A retomada usa um novo lote e exige o último estado confirmado da cena e da continuação.
+
+## Primeiro mês de dois lares
+
+[Month](<../../kernels/src/month/mod.rs>) é o experimento de [LAR-07](<../../scripts/eval/village-first-month.ts>). Usa oito moradores na fundação, um contrato de locação, um empréstimo, o trabalho e o convite do dia seguinte ao vencimento. Recebe `1 opções chaveBaixa chaveAlta aluguel salário modo comprimento prefixo`. O aluguel e o salário vão de 1 a 10.000. O valor do empréstimo inicial é igual ao aluguel. O credor começa com o valor do empréstimo mais o salário. A chave controla as escolhas espontâneas. O encontro conserva as sementes históricas do elenco e da cena.
+
+| Campo | Valores |
+| --- | --- |
+| Opções | Somar 1 para atrasar o salário até o segundo seguinte ao vencimento, 2 para corrigir a fala, 4 para inverter a inserção de eventos e ofertas, 8 para a grade cronológica em vez da fila e 16 para escolhas espontâneas. |
+| Modo 0 | Fechar os 16 instantes até o segundo 1.295.999, inclusive. |
+| Modo 1 | Executar o mês inteiro até o segundo 2.592.000. |
+| Modo 2 | Simular uma falha antes da cobrança do dia 15. A operação devolve `Rejected` e nenhum resultado. |
+| Modo 3 | Refazer o primeiro trecho. Aceitar a continuação somente se as palavras desse trecho coincidirem exatamente com o prefixo recebido. |
+
+O prefixo só acompanha o modo 3 e tem até 8.192 palavras. Os demais modos trazem comprimento zero. O limite por lote é de oito meses com 2 MiB por linha e uma fila privada para seis módulos. O controlador executa `Housing`, `Ledger`, `Routine`, `Gather`, `Create`, `Adjourn` e `Recast`. As regras escalares usam a primeira thread de cada bloco selecionado. Nas regras cooperativas, todas as threads do bloco entram nas barreiras. Cada controlador tem uma lista própria de módulos permitidos.
+
+### Resposta privada e diário HCM1
+
+Cada trecho começa por 22 palavras. O comprimento inclui o cabeçalho.
+
+```text
+trecho instante saldoInquilino saldoCredor principal atrasos pendências
+ajuda pediu aceitou consentimento encontro dias instantes recibos comprimento
+chaveBaixa chaveAlta aluguel salário salárioAtrasado espontâneo
+```
+
+- O trecho 1 inclui a resposta de `Housing` com comprimento, os recibos de abertura e os blocos dos 16 instantes. Consentimento 2 significa ainda desconhecido. Os valores 0 e 1 representam recusa e aceitação.
+- O trecho 2 inclui os 18 instantes seguintes, o próximo sorteio de conferência, o grupo de `Gather` com comprimento, duas listas de sorteios da cena e a lista de pedidos completos de `Confer`, cada pedido com comprimento. Quando o encontro não ocorreu, os quatro grupos têm contagem zero. Cada sorteio da vila registra propósito, valor escolhido, palavra e tentativa.
+- Cada bloco de instante tem comprimento, segundo, dois saldos, dívida, atrasos, pendências, tabela de eventos com ID e fase, sorteios, planos individuais com comprimento e recibos. Cada recibo financeiro guarda o instante e sete campos da operação. A aplicação da ajuda pode preceder a cobrança. A consulta dos recibos do mesmo instante usa a ordem dos IDs.
+- Cada plano começa pelo morador e os sete tempos de `Routine`. O plano do inquilino inclui também os cinco campos financeiros e as transferências pendentes. Segue uma janela de decisão com alternativas e recusas.
+- Quando há encontro, o controlador fornece dois pedidos independentes. O primeiro contém a conversa com ou sem a correção. O segundo parte da mesma abertura e recebe uma urgência sete segundos após a primeira fala. A biblioteca encaminha os pedidos para a GPU em lotes de até oito, usando o mesmo bloco do calendário. O resultado de cada pedido conserva os fatos e as notícias privadas.
+
+[HCM1](<../../crates/engine/src/scene/month/disk.rs>) guarda oito bytes ASCII `HCM1LE\r\n`, versão 1 e o comprimento do corpo em palavras. O corpo tem opções, as duas palavras da chave, aluguel e salário, o calendário com comprimento, a contagem de encontros e a resposta completa de cada `Confer` com comprimento. O arquivo termina com FNV-1a de 64 bits sobre o corpo para detectar dano de armazenamento. O limite inclui o envelope e vale `(Mode::Month.values() + 2 × Mode::Play.values() + 32) × 4` bytes. A ordem é little-endian.
+
+A abertura verifica estrutura e limites. Só a reexecução na GPU autoriza publicar uma revisão. Para um arquivo integral, a nova resposta deve reproduzir o calendário, os encontros e as notícias inteiros. Para o corte, a exigência vale até o vencimento inclusive. O diário contém informações privadas. O proprietário decide quais dados um consumidor pode receber.

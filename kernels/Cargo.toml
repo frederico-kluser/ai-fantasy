@@ -69,6 +69,7 @@ verdict = ["social"]
 direction = ["social"]
 march = ["social"]
 play = []
+month = []
 
 [lints.rust]
 unsafe_code = "deny"

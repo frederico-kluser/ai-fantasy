@@ -8,10 +8,22 @@
 | --- | --- |
 | Onde começar? | [VRM-01 · Calcular o custo completo de um lote](<docs/planning/prompts/VRM-01.md>). 8 de 136 fichas concluídas após integração. |
 | Qual é o tamanho do plano? | 17 etapas, 136 tarefas em série, 408 cenários obrigatórios e 408 critérios de aceite. Cada linha abre sua ficha completa. |
-| Quando poderei experimentar? | [API-08](<docs/planning/prompts/API-08.md>) entrega o primeiro ciclo completo com um consumidor mínimo em Rust. [BAS-08](<docs/planning/prompts/BAS-08.md>) prova que uma base pronta continua por mais cinco anos. |
+| Quando poderei experimentar? | Os [exemplos históricos](<docs/engineering/native-migration.md>) já rodam na máquina de referência. [API-08](<docs/planning/prompts/API-08.md>) entrega o primeiro ciclo completo com um consumidor mínimo em Rust. [BAS-08](<docs/planning/prompts/BAS-08.md>) prova que uma base pronta continua por mais cinco anos. |
 | O que encerra o trabalho? | [LIB-08](<docs/planning/prompts/LIB-08.md>) exige o pacote nativo verificado, os testes da placa, a recuperação comprovada e todos os critérios anteriores aprovados. |
 | Qual máquina vale para o aceite? | Linux x86-64, NVIDIA GeForce RTX 4070 Laptop GPU, 8.188 MiB de VRAM reportada e capacidade de computação 8.9. Uma única carga supervisionada. |
 | O que fica para depois? | A aplicação do usuário. Site, React, interface gráfica, renderização, narração, áudio, modelos de linguagem, servidor, integrações de jogos e loja ficam fora desta entrega. |
+
+## Conversão do protótipo após RIG-08
+
+A frente de [migração das simulações históricas](<docs/engineering/native-migration.md>) preserva o comportamento anterior em uma biblioteca Rust experimental. Há três cenários executáveis na GPU.
+
+| Cenário | O que já se pode verificar | Limite atual |
+| --- | --- | --- |
+| [Ano de uma vila](<docs/engineering/native-migration.md#usar-a-biblioteca-e-o-observador-local>) | Gerar os fundadores, avançar o calendário, consultar turnos, contatos e contas, reabrir e continuar um recorte. | 100 a 300 fundadores por vila, até o dia 365 do piloto. |
+| [Mês de dois lares](<docs/engineering/native-migration.md#primeiro-mês-no-contrato-histórico>) | Distinguir uma dívida vencida de um salário atrasado, reproduzir o dia 15 e comparar uma fala com a sua correção. | Fundação e agenda do experimento de 30 dias. |
+| [Cenas e campanhas](<docs/engineering/native-migration.md#sessões-observação-e-ramos>) | Gerar um elenco, acompanhar decisões, consultar perspectivas privadas e reabrir o grupo depois de um intervalo. | Até oito cenas independentes e 64 entradas por cena no lote. |
+
+Os [contratos das regras](<docs/engineering/native-rules.md>) e os [vetores](<eval/native/>) registram as comparações. A fila formal permanece em oito fichas integradas. As tarefas seguintes continuam exigindo as próprias provas, inclusive ao unir os cenários. O objetivo de um mundo contínuo por 50 anos permanece aberto.
 
 ## A experiência que o motor precisa permitir
 

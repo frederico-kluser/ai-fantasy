@@ -297,6 +297,7 @@ fn given_a_mask_or_a_foreign_module_when_selected_then_it_cannot_redirect_a_call
         assert!(k.select(Some((Mode::Floor, 0x8000_0201))).is_err());
         assert!(k.select(Some((Mode::Floor, 0x8000_0102))).is_err());
         assert!(k.select(Some((Mode::Interval, 0x8000_0101))).is_err());
+        assert!(k.select(Some((Mode::Daily, 0x8000_0101))).is_err());
         assert!(k.select(Some((Mode::Reunion, 0x8000_0201))).is_err());
         assert_eq!(k.phase, None)
     });
@@ -356,4 +357,19 @@ fn given_a_complete_row_when_reading_the_queue_then_only_one_aligned_word_is_req
         assert!(k.queue(task(), &mut [0]).is_err());
         assert_eq!(k.queue(job, &mut [0]), Ok(()))
     })
+}
+
+#[test]
+fn given_an_active_month_when_crossing_programs_then_only_the_months_own_members_are_selectable() {
+    with_kernel(|k, _| {
+        let job = scene_job(Mode::Month);
+        k.session.job = job;
+        assert_eq!(job.permits(), 7);
+        assert!(k.select(Some((Mode::Daily, 0x8000_0101))).is_ok());
+        assert!(k.select(Some((Mode::Interval, 0x8000_0101))).is_ok());
+        assert!(k.select(Some((Mode::Floor, 0x8000_0101))).is_err());
+        assert!(k.select(Some((Mode::Play, 0x8000_0101))).is_err());
+        assert!(k.select(Some((Mode::Month, 0x8000_0101))).is_err());
+        assert!(k.select(Some((Mode::Settlement, 0x8000_0001))).is_err());
+    });
 }

@@ -1,6 +1,5 @@
 //! Supervised scene transactions. Only the next module ID leaves the
 //! device between launches. Invalid input drops all previously staged output.
-mod bus;
 mod choice;
 mod commit;
 mod events;
@@ -10,25 +9,21 @@ mod journal;
 mod layout;
 mod meeting;
 mod split;
-mod vars;
 mod witness;
 use hear::{Heard, Impact};
 mod clock;
 mod report;
 use crate::frame::*;
 use crate::tape::{Span, Tape};
+use crate::{bus::Script, vars::*};
 use crate::{
     device::Row,
     rules::{Check, Fault, NONE, Rule, require},
 };
 use hermeneutic_schema::{
-    batch::{CANARY, DONE, FENCE, Mode},
+    batch::{FENCE, Mode},
     program,
 };
-use vars::*;
-
-#[derive(Clone, Copy)]
-struct Script(Row);
 
 impl Script {
     fn advance(self, prior: u32) -> Check {
@@ -67,29 +62,8 @@ impl Script {
             _ => Err(Fault::Unknown),
         }
     }
-    fn report(self, result: Check) {
-        if let Err(code) = result {
-            self.0.put(STATUS, code as u32);
-            self.0.put(STATUS + 1, 0);
-            self.0.put(HEADER, 0)
-        }
-    }
 }
 
 pub(crate) fn process(r: Row) {
-    let prior = r.get(HEADER);
-    if prior == DONE {
-        return;
-    }
-    r.sync();
-    let s = Script(r);
-    if r.lane == 0 {
-        s.report(s.advance(prior))
-    }
-    r.sync();
-    if r.get(HEADER) == 0 {
-        s.finish(r.get(STATUS))
-    } else {
-        s.dispatch()
-    }
+    crate::bus::process(r, Script::advance)
 }

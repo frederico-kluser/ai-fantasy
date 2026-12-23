@@ -11,8 +11,9 @@
 
 **O próximo produto é uma biblioteca Rust nativa.** A GPU gera o Mundo Base e executa as regras de cada simulação. A biblioteca permite inspecionar o passado, acompanhar mudanças e continuar uma campanha salva. A aplicação final fica a cargo de quem usar o motor.
 
-- [Plano completo e primeira tarefa](<ROADMAP.md>) · [Decisão de plataforma](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Qualificação na RTX 4070 Laptop](<docs/engineering/gpu-qualification.md>).
-- **Estado da transição.** O workspace Rust compila a biblioteca do host e a biblioteca NVPTX separadamente. A seleção da placa, a consulta de capacidades e a carga do PTX usam o driver real. A sonda de ABI e a transformação de vetores inteiros executam na GPU. A simulação de mundos ainda precisa de implementação. O [inventário anterior](<ROADMAP-legacy.md>) preserva os casos de referência.
+- [Plano completo e fila de trabalho](<ROADMAP.md>) · [Decisão de plataforma](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Qualificação na RTX 4070 Laptop](<docs/engineering/gpu-qualification.md>).
+- **O que já roda** — A [biblioteca experimental](<docs/engineering/native-migration.md>) simula o piloto anual com 100 a 300 fundadores, o primeiro mês de dois lares e cenas sociais. Permite consultar dados privados, salvar, reabrir e continuar. Esses cenários têm contratos e horizontes próprios.
+- **O que falta** — Integrar as regras na formação de um Mundo Base por décadas, verificar escalabilidade, recuperação e desempenho e entregar uma API estável. As evidências da [conversão do protótipo](<docs/engineering/native-rules.md>) e os recibos do roteiro têm escopos diferentes.
 
 ## Construir a biblioteca Rust
 
@@ -31,7 +32,7 @@ A [sonda de memória](<docs/engineering/native-supervision.md>) confere a máqui
 
 A função `hermeneutic_core::build_info()` informa a versão e a arquitetura exigida. Consulte a [construção do dispositivo](<docs/engineering/native-build.md#construir-e-verificar-sem-rede>) para gerar a biblioteca da GPU. O pacote de dispositivo não entra na compilação do host.
 
-As seções abaixo descrevem como inspecionar o protótipo existente. O produto nativo será independente de navegador, servidor e modelos de linguagem.
+Para executar uma simulação nativa, use o [guia dos exemplos Rust](<docs/engineering/native-migration.md#usar-a-biblioteca-e-o-observador-local>). A biblioteca requer GPU compatível e opera sem Node, navegador, servidor ou modelos de linguagem. As seções seguintes documentam o protótipo TypeScript preservado como referência.
 
 ## O que é
 
@@ -158,7 +159,8 @@ Código sob [MIT](<LICENSE>). Pesos de modelos não são distribuídos com o pro
 ## English overview
 
 AI Fantasy is building a native Rust simulation engine called **Hermeneutic Core**.
-GPU kernels will generate a base world and advance its history. A Rust client will
-be able to inspect a revision, fork it and continue from a saved state. The existing
+The [native examples](<docs/engineering/native-migration.md>) already run village and
+social scenarios on the GPU. The long-term goal is to generate a base world,
+inspect a revision, fork it and continue across decades. The existing
 TypeScript prototype supplies reference cases. The [roadmap](<ROADMAP.md>) defines
 the new scope and the evidence required before each task can advance.

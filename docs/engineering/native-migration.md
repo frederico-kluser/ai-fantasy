@@ -174,3 +174,45 @@ Em 23/12/2026 na RTX 4070 Laptop, todos os diários coincidiram nas sete chamada
 Os cinco tempos de chamada com reuso variaram entre 1,393 e 1,437 s. O maior despacho das sete chamadas consumiu 23,12 ms de GPU. A pasta privada ocupou 13.406.208 bytes em blocos de disco durante a observação e ficou vazia ao final. A menor disponibilidade de RAM registrada foi 16.383 MiB. Uma versão que só verificava o próximo pedido de módulo em intervalos regulares mediu mediana de 4,374 s com cache nas mesmas cinco repetições. O aviso antecipado preserva uma leitura nova antes de cada permissão. Clocks e cargas de fundo podem variar entre as séries. O ensaio não estabelece percentis de produção, economia universal nem equivalência de desempenho com o TypeScript.
 
 Também é possível acrescentar `--cache-in "$scratch"` ao final de uma chamada de `check_rules`, depois do filtro de famílias e do opcional `boundaries`. Cada nova invocação começa com o cache vazio.
+
+## Primeiro mês no contrato histórico
+
+A [API de mês](<../../crates/engine/src/scene/month/mod.rs>) executa o [experimento de dois lares](<../../scripts/eval/village-first-month.ts>). Os termos do aluguel e do salário variam entre 1 e 10.000. A fundação, o calendário de trinta dias e a abertura social pertencem ao cenário de LAR-07. O piloto de cem a trezentas pessoas continua com sua rotina anual própria.
+
+`Gpu::months` recebe de um a oito pedidos. Use `Trial::deadline` para parar no vencimento e `Trial::full` para avançar até o fim. `Month::publish` cria uma revisão privada em um novo nome. `Trial::reopen` verifica o [formato HCM1](<native-rules.md#resposta-privada-e-diário-hcm1>) e prepara a reprodução. Envie o pedido ao dispositivo para completar a verificação e receber o mês. `Trial::branch` parte do dia 15 e permite mudar se haverá uma correção. O ramo de interrupção é independente.
+
+- O calendário reúne 36 eventos em 34 instantes. O segundo 1.295.999 encerra o dia 15. Os moradores 0 e 5 recebem decisões todos os dias e o morador 1 recebe uma no dia do encontro. São 61 planos. O resultado conserva os eventos, os saldos, a dívida, os horários, as escolhas e as ofertas recusadas.
+- Com aluguel 7 e salário 9, pagar na hora deixa os saldos em 2 e 14. Atrasar um segundo deixa 0 e 16 no vencimento, uma cobrança recusada, principal 7 e uma transferência pendente. No instante seguinte os saldos e a dívida se igualam ao caso pontual. O registro da tentativa recusada permanece.
+- Uma conversa com uma única fala produz um fato e duas notícias. A correção acrescenta outro fato e mais duas notícias. Na trajetória interrompida, a urgência sete segundos após a primeira fala gera um segundo fato sem criar novos ouvintes. `Encounter::facts` e `Encounter::notices` expõem as tabelas separadas ao proprietário do mundo.
+- A GPU escolhe as operações do calendário, resolve cada regra e forma os pedidos dos dois encontros. A biblioteca transfere esses pedidos, na íntegra, para o controlador de cenas. A conversa e a alternativa de urgência começam da mesma abertura. A decisão da conversa não altera retroativamente as rotinas do mês. Os arquivos conservam os três registros juntos. Entre controladores há transferência pelo host e abertura de outro contexto.
+
+### Teste com reabertura e leitores
+
+Em uma pasta local privada nova, execute os dois processos na sequência, com `bin` e `modules` definidos como no exemplo da vila. O [verificador](<../../crates/engine/examples/check_month.rs>) usa o cache opcional do driver dentro dessa pasta. Cada processo inicia com um cache vazio.
+
+```bash
+month_dir=$(mktemp -d ./.hc-month-XXXXXXXX)
+"$bin/examples/check_month" "$bin/hc-guard" "$modules" write "$month_dir"
+"$bin/examples/check_month" "$bin/hc-guard" "$modules" verify "$month_dir"
+```
+
+O primeiro processo publicou 32 cortes do dia 15, de 4.692 a 4.756 bytes, e dois meses de 38.568 e 38.516 bytes. As permissões eram `0600` e novas tentativas com os mesmos nomes foram recusadas. Outro processo conferiu as [32 variantes dirigidas e 16 espontâneas](<../../eval/native/month.txt>) e as [três respostas de encontro](<../../eval/native/play.txt>) nas combinações correspondentes. A equivalência compara os campos numéricos na íntegra, inclusive sorteios e destinatários. O JSON e o hash do estado TypeScript permanecem específicos da referência.
+
+O experimento histórico produziu 96 variantes combinando os 32 roteiros dirigidos com leitor ausente, ativo e em falha. Na API nativa, os leitores operam sobre o mesmo resultado imutável depois da confirmação. O verificador confronta os bytes sem leitura, após as 34 leituras e após provocar uma falha de saída em cada instante em ordem inversa. Entre as 16 sementes espontâneas houve 13 pedidos de ajuda, oito transferências de ajuda e onze encontros. O verificador também altera os valores do contrato, testa uma recusa no mesmo lote de meses válidos e faz dois ramos com correção suprimida. Os ramos conservam o corte e a interrupção.
+
+Em 23/12/2026, na RTX 4070 Laptop, as seis chamadas de oito meses levaram 41,590 s somadas, com 1.450 lançamentos e 889,9 ms nos intervalos da GPU. A primeira chamada, incluindo o preenchimento do cache, consumiu 24,125 s. O maior lançamento dessas seis chamadas foi de 17,68 ms. Nos dois processos completos houve 30 grupos supervisionados, com pico amostrado de RSS de 349,1 MiB por grupo e mínimo de 6.954 MiB livres na placa. O maior aumento observado em relação à primeira leitura do respectivo grupo foi de 677,9 MiB de VRAM. A medida global inclui outras aplicações. Cada lote de oito linhas ocupa 16 MiB de dados no dispositivo. Os tempos de chamada excluem leitura e gravação dos arquivos. Esta é uma medição do cenário histórico, sem extrapolação para o primeiro mês de uma vila maior.
+
+## Regressão conjunta das regras
+
+Em 23/12/2026, o [verificador físico](<../../crates/engine/examples/check_rules.rs>) percorreu as 48 famílias em nove grupos sequenciais na RTX 4070 Laptop. Cada grupo inicia um cliente com cache privado vazio para referências e outro para `boundaries`. As famílias do grupo compartilham o cache dentro de cada invocação. A [vila anual](<#reprodução-em-hardware>) tem entradas, estado e verificador próprios.
+
+| Conjunto | Prova | Lotes | Lançamentos | Soma na GPU | Maior lançamento |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Referências | 16.391 casos, 345.055 comandos comparados palavra por palavra | 275 | 12.638 | 9,161 s | 49,63 ms |
+| Perturbações | 109.304 pares em posições espelhadas, 69.317 recusas iguais e sem dados parciais | 48 | 190 | 0,649 s | 42,39 ms |
+
+As 14.229 linhas de referência originaram 2.162 permutações adicionais de ordens no mercado. Cada família foi percorrida por inteiro com blocos de 64 threads. Os blocos de 128 e 256 exercitaram lotes parciais e cheios. Contamos chamadas repetidas na carga e uma única vez na quantidade de casos. O ensaio de perturbações testa repetibilidade, integridade dos limites e isolamento entre posições. Uma resposta estável para uma entrada modificada pode precisar de revisão semântica adicional.
+
+Os 18 verificadores concluídos somaram 484,86 s de tempo externo, incluindo inicialização, supervisão, leitura, comparação e encerramento. Nas 5.076 amostras dos 323 grupos, observamos 354,83 MiB de RSS máximo por grupo, zero bytes fixados informados, 12.776 MiB de RAM e 6.860 MiB de VRAM livres no mínimo. A maior queda da VRAM livre desde a primeira medição do grupo foi de 771,88 MiB. Esse valor inclui outras aplicações. O maior intervalo entre leituras concluídas foi de 133,92 ms. Todos os grupos confirmaram liberação.
+
+Uma tentativa anterior em `chronicle` terminou por prazo esgotado e foi descartada da medição. O processo foi interrompido e recolhido. Um teste com relógio controlado reproduziu o descarte de respostas já disponíveis ao fim da 24ª leitura. O [supervisor](<../architecture/adr/0092-private-jit-cache.md>) confere a resposta nesse limite sem prorrogar a espera. A solicitação de um módulo de simulação isolado também antecipa a leitura dos sensores. As primeiras 39 famílias usaram o supervisor anterior. As nove restantes, inclusive `chronicle`, foram verificadas após a correção. As imagens da GPU foram as mesmas nos dois casos.

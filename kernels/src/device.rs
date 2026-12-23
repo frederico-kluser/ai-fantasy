@@ -32,6 +32,7 @@ pub(crate) struct Row {
         feature = "verdict",
         feature = "direction",
         feature = "march",
+        feature = "month",
         feature = "play"
     ))]
     pub lane: u32,
@@ -96,6 +97,7 @@ impl Row {
         feature = "verdict",
         feature = "direction",
         feature = "march",
+        feature = "month",
         feature = "play"
     ))]
     pub fn sync(self) {
@@ -120,6 +122,7 @@ impl Row {
         feature = "verdict",
         feature = "direction",
         feature = "march",
+        feature = "month",
         feature = "play"
     ))]
     pub fn team(self) -> bool {
@@ -143,6 +146,7 @@ impl Row {
                 | Mode::Direction
                 | Mode::March
                 | Mode::Play
+                | Mode::Month
         )
     }
     #[cfg(any(
@@ -163,6 +167,7 @@ impl Row {
         feature = "verdict",
         feature = "direction",
         feature = "march",
+        feature = "month",
         feature = "play"
     ))]
     pub fn clear_workspace(self) {
@@ -203,6 +208,7 @@ impl Row {
             feature = "verdict",
             feature = "direction",
             feature = "march",
+            feature = "month",
             feature = "play"
         ))]
         if self.team() && self.lane != 0 {
@@ -226,7 +232,7 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
     };
     let (count, step, offset) = if count & program::INNER != 0 {
         (
-            program::decode(mode, count, group)?,
+            program::owner(mode, count, group, lane)?,
             Mode::Play.stride(),
             program::SLOT,
         )
@@ -236,7 +242,9 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
     if count == 0 || count > mode.limit() || !matches!(width, 64 | 128 | 256) {
         return None;
     }
-    let (index, blocks) = if mode.cooperative() {
+    // Inner scalar jobs already filtered out nonowners. Their single writer
+    // uses the parent block as its row index, like a cooperative job.
+    let (index, blocks) = if mode.cooperative() || offset != 0 {
         (group, count)
     } else {
         (
@@ -291,6 +299,7 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
             feature = "verdict",
             feature = "direction",
             feature = "march",
+            feature = "month",
             feature = "play"
         ))]
         lane,
@@ -389,6 +398,7 @@ fn simulate(row: Row) {
     feature = "verdict",
     feature = "direction",
     feature = "march",
+    feature = "month",
     feature = "play"
 ))]
 macro_rules! independent {
@@ -518,5 +528,21 @@ pub unsafe extern "ptx-kernel" fn hc_play_v1(base: *mut u32, count: u32) {
     // SAFETY: the loader binds the complete outer buffer.
     if let Some(row) = unsafe { bind(base, count, Mode::Play) } {
         crate::play::process(row)
+    }
+}
+
+#[cfg(feature = "month")]
+/// Advance or commit the next stage of a household month.
+///
+/// # Safety
+///
+/// The driver owns `count` aligned Month records until this stream
+/// completes and reads only control words during the program.
+// SAFETY: exact dimensions and a closed set of reviewed modules.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn hc_month_v1(base: *mut u32, count: u32) {
+    // SAFETY: the loader owns the complete allocation.
+    if let Some(row) = unsafe { bind(base, count, Mode::Month) } {
+        crate::month::process(row)
     }
 }

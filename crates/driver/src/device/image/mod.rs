@@ -91,6 +91,7 @@ fn release(name: &str) -> Result<Bundle, Issue> {
         "direction" => Ok(bundle!("direction/")),
         "march" => Ok(bundle!("march/")),
         "play" => Ok(bundle!("play/")),
+        "month" => Ok(bundle!("month/")),
         _ => Err(Issue::Manifest),
     }
 }
@@ -158,8 +159,12 @@ impl Image {
     /// Reject unknown modules or any deviation from the embedded recipe and bytes.
     pub fn open_for(root: &Path, name: &str) -> Result<Self, Issue> {
         let bundle = release(name)?;
-        if name == hermeneutic_schema::batch::Mode::Play.image() {
-            for member in hermeneutic_schema::program::PROGRAM {
+        use hermeneutic_schema::batch::Mode;
+        if let Some(mode) = [Mode::Play, Mode::Month]
+            .into_iter()
+            .find(|m| m.image() == name)
+        {
+            for member in hermeneutic_schema::program::modules(mode) {
                 Self::open_for(root, member.image())?;
             }
         }

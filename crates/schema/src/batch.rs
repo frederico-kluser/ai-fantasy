@@ -111,6 +111,8 @@ pub enum Mode {
     March = 48,
     /// Execute up to 64 decisions within a resident scene.
     Play = 49,
+    /// Historical two-household calendar on a resident program queue.
+    Month = 50,
 }
 
 impl Mode {
@@ -167,6 +169,7 @@ impl Mode {
             47 => Some(Self::Direction),
             48 => Some(Self::March),
             49 => Some(Self::Play),
+            50 => Some(Self::Month),
             _ => None,
         }
     }
@@ -195,7 +198,7 @@ impl Mode {
             Self::Verdict => 32_768,
             Self::Direction => 32_768,
             Self::March => 32_768,
-            Self::Play => 65_536,
+            Self::Play | Self::Month => 65_536,
             _ => 256,
         }
     }
@@ -225,7 +228,7 @@ impl Mode {
             Self::Verdict => 131_072,
             Self::Direction => 131_072,
             Self::March => 131_072,
-            Self::Play => 524_288,
+            Self::Play | Self::Month => 524_288,
             _ => 512,
         }
     }
@@ -260,7 +263,7 @@ impl Mode {
             Self::Verdict => 65_536,
             Self::Direction => 65_536,
             Self::March => 65_536,
-            Self::Play => 196_608,
+            Self::Play | Self::Month => 196_608,
             _ => self.stride() - FENCE,
         }
     }
@@ -326,6 +329,7 @@ impl Mode {
             Self::Direction => c"hc_direction_v1",
             Self::March => c"hc_march_v1",
             Self::Play => c"hc_play_v1",
+            Self::Month => c"hc_month_v1",
         }
     }
     /// Maximum records under both the transfer budget and the dispatch deadline.
@@ -362,6 +366,7 @@ impl Mode {
                 | Self::Direction
                 | Self::March
                 | Self::Play
+                | Self::Month
         )
     }
     /// Reviewed subdirectory inside a release. The empty label is the primary image.
@@ -416,6 +421,7 @@ impl Mode {
             Self::Direction => "direction",
             Self::March => "march",
             Self::Play => "play",
+            Self::Month => "month",
         }
     }
 }

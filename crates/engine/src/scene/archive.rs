@@ -20,6 +20,21 @@ fn checksum(data: &[u8]) -> u64 {
     sum
 }
 
+pub(super) fn store(mut to: impl Write, tag: &[u8; 8], limit: usize, body: Vec<u32>) -> Check<()> {
+    let words = bound(body.len(), limit - OVERHEAD)?;
+    let mut bytes = Vec::with_capacity((OVERHEAD + body.len()) * 4);
+    bytes.extend(tag);
+    bytes.extend(VERSION.to_le_bytes());
+    bytes.extend(words.to_le_bytes());
+    for word in body {
+        bytes.extend(word.to_le_bytes())
+    }
+    let stamp = checksum(&bytes[16..]);
+    bytes.extend(stamp.to_le_bytes());
+    to.write_all(&bytes)
+        .and_then(|()| to.flush())
+        .map_err(|_| Failure::Io)
+}
 impl Session {
     /// Write one complete private session in native HCS1 format.
     /// Use an unpublished file, synchronize it and publish atomically.
@@ -28,21 +43,8 @@ impl Session {
     ///
     /// # Errors
     /// Returns an error on a short write, a failed flush or an oversized file.
-    pub fn save(&self, mut to: impl Write) -> Check<()> {
-        let body = self.body();
-        let words = bound(body.len(), MAX_WORDS - OVERHEAD)?;
-        let mut bytes = Vec::with_capacity((OVERHEAD + body.len()) * 4);
-        bytes.extend(MAGIC);
-        bytes.extend(VERSION.to_le_bytes());
-        bytes.extend(words.to_le_bytes());
-        for word in body {
-            bytes.extend(word.to_le_bytes())
-        }
-        let stamp = checksum(&bytes[16..]);
-        bytes.extend(stamp.to_le_bytes());
-        to.write_all(&bytes)
-            .and_then(|()| to.flush())
-            .map_err(|_| Failure::Io)
+    pub fn save(&self, to: impl Write) -> Check<()> {
+        store(to, MAGIC, MAX_WORDS, self.body())
     }
     fn body(&self) -> Vec<u32> {
         let mut data = Vec::with_capacity(self.log.words() + self.state.words().len() + 3);
@@ -76,14 +78,14 @@ fn number(from: &mut impl Read) -> Check<u32> {
     Ok(u32::from_le_bytes(buf))
 }
 
-fn data(mut from: impl Read) -> Check<Vec<u32>> {
+pub(super) fn data(mut from: impl Read, tag: &[u8; 8], limit: usize) -> Check<Vec<u32>> {
     let mut magic = [0; 8];
     exact(&mut from, &mut magic)?;
-    if magic != *MAGIC || number(&mut from)? != VERSION {
+    if magic != *tag || number(&mut from)? != VERSION {
         return Err(Failure::Format);
     }
     let n = number(&mut from)? as usize;
-    bound(n, MAX_WORDS - OVERHEAD)?;
+    bound(n, limit - OVERHEAD)?;
     let mut bytes = vec![0; n * 4];
     exact(&mut from, &mut bytes)?;
     let mut end = [0; 8];
@@ -113,7 +115,7 @@ fn command(r: &mut Reader<'_>) -> Check<Words> {
 }
 
 pub(super) fn read(from: impl Read) -> Check<Saved> {
-    let inputs = data(from)?;
+    let inputs = data(from, MAGIC, MAX_WORDS)?;
     let mut r = Reader(&inputs);
     let setup = r.block()?;
     bound(setup.len(), Mode::Cast.inputs() - 2)?;
@@ -148,32 +150,38 @@ impl Session {
     /// [Failure::Io]. If the final directory sync fails the new name may
     /// already be visible. The previous revision is never overwritten.
     pub fn publish(&self, path: impl AsRef<std::path::Path>) -> Check<()> {
-        use std::{
-            fs::{File, OpenOptions, hard_link, remove_file},
-            os::unix::fs::OpenOptionsExt,
-            path::Path,
-        };
-        let dest = path.as_ref();
-        let dir = dest
-            .parent()
-            .filter(|p| !p.as_os_str().is_empty())
-            .unwrap_or(Path::new("."));
-        let temp = dir.join(format!(".hc-scene-{}.part", std::process::id()));
-        let mut output = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o600)
-            .open(&temp)
-            .map_err(|_| Failure::Io)?;
-        let ready = self
-            .save(&mut output)
-            .and_then(|()| output.sync_all().map_err(|_| Failure::Io))
-            .and_then(|()| hard_link(&temp, dest).map_err(|_| Failure::Io));
-        drop(output);
-        remove_file(temp).map_err(|_| Failure::Io)?;
-        ready?;
-        File::open(dir)
-            .and_then(|file| file.sync_all())
-            .map_err(|_| Failure::Io)
+        persist(path.as_ref(), |output| self.save(output))
     }
+}
+
+#[cfg(unix)]
+pub(super) fn persist(
+    dest: &std::path::Path,
+    save: impl FnOnce(&mut std::fs::File) -> Check<()>,
+) -> Check<()> {
+    use std::{
+        fs::{File, OpenOptions, hard_link, remove_file},
+        os::unix::fs::OpenOptionsExt,
+        path::Path,
+    };
+    let dir = dest
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let temp = dir.join(format!(".hc-scene-{}.part", std::process::id()));
+    let mut output = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&temp)
+        .map_err(|_| Failure::Io)?;
+    let ready = save(&mut output)
+        .and_then(|()| output.sync_all().map_err(|_| Failure::Io))
+        .and_then(|()| hard_link(&temp, dest).map_err(|_| Failure::Io));
+    drop(output);
+    remove_file(temp).map_err(|_| Failure::Io)?;
+    ready?;
+    File::open(dir)
+        .and_then(|file| file.sync_all())
+        .map_err(|_| Failure::Io)
 }

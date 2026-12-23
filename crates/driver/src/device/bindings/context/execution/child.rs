@@ -2,10 +2,7 @@
 //! exact reviewed builds are accepted. All share the primary stream.
 use super::*;
 use crate::device::{image::Image, link};
-use hermeneutic_schema::{
-    batch::Mode,
-    program::{self, PROGRAM},
-};
+use hermeneutic_schema::{batch::Mode, program};
 
 impl Kernel<'_, '_> {
     pub(super) fn prepare_program(
@@ -15,7 +12,7 @@ impl Kernel<'_, '_> {
         if !self.session.job.program() {
             return Ok(());
         }
-        for m in PROGRAM {
+        for &m in self.session.job.modules() {
             let img = Image::embedded_for(m.image()).map_err(|_| Fault::at(Stage::Load, -1))?;
             if !permit() {
                 return Err(Fault::at(Stage::Permit, -1));
@@ -51,7 +48,7 @@ impl Kernel<'_, '_> {
             let at = 4 * (i * Mode::Play.stride() + Mode::Play.header());
             let src = self.data.address.checked_add(at as u64).ok_or(-1)?;
             // SAFETY: a completed event precedes this read. The carrier is a
-            // verified Play batch, the status word is in the i-th row, and the
+            // verified resident program, the status word is in the i-th row, and the
             // exclusive output lives until the synchronous copy completes.
             ok(unsafe { (self.calls.download)(ptr::from_mut(dst).cast(), src, 4) })?
         }
@@ -64,7 +61,7 @@ impl Kernel<'_, '_> {
         }
         if let Some((m, token)) = phase {
             let mask = (token >> 8) & 255;
-            if program::encode(job.count(), mask) != Some(token) || !PROGRAM.contains(&m) {
+            if program::encode(job.count(), mask) != Some(token) || !job.modules().contains(&m) {
                 return Err(-1);
             }
         }

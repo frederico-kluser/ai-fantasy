@@ -21,17 +21,23 @@ pub enum Job {
 }
 
 impl Job {
-    /// True only for a GPU scene program with a private work queue.
+    /// True only for a resident GPU program with a private work queue.
     #[must_use]
     pub fn program(self) -> bool {
-        matches!(self,Self::Batch(b) if b.mode()==Mode::Play)
+        !self.modules().is_empty()
+    }
+
+    pub(crate) fn modules(self) -> &'static [Mode] {
+        match self {
+            Self::Batch(b) => hermeneutic_schema::program::modules(b.mode()),
+            _ => &[],
+        }
     }
 
     /// Number of fresh memory authorizations for auxiliary loads and allocation.
     #[must_use]
     pub fn permits(self) -> usize {
-        usize::from(self.count() != 0)
-            + usize::from(self.program()) * hermeneutic_schema::program::PROGRAM.len()
+        usize::from(self.count() != 0) + self.modules().len()
     }
 
     /// Select the exact reviewed module. Callers cannot supply an arbitrary path.

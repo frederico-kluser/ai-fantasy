@@ -124,7 +124,7 @@ fn given_a_forged_grid_when_decoded_then_the_inner_launch_is_refused() {
 fn given_a_seed_when_opening_a_script_then_only_the_selected_cast_is_generated() {
     assert_eq!(program::decode(Mode::Cast, 0x8000_0503, 0), Some(3));
     assert_eq!(program::decode(Mode::Cast, 0x8000_0503, 1), None);
-    assert_eq!(program::decode(Mode::Interval, 0x8000_0503, 2), None);
+    assert_eq!(program::decode(Mode::Credit, 0x8000_0503, 2), None);
     assert!(program::SLOT + Mode::Cast.stride() <= Mode::Play.stride() - 16);
 }
 
@@ -135,4 +135,38 @@ fn given_a_campaign_when_reopened_then_only_the_active_groups_use_reunion() {
     assert_eq!(program::decode(Mode::Reunion, 0x8000_0503, 2), Some(3));
     assert_eq!(program::decode(Mode::Reunion, 0x8000_0503, 3), None);
     assert!(program::SLOT + Mode::Reunion.stride() <= Mode::Play.stride() - 16);
+}
+
+#[test]
+fn given_a_scalar_helper_when_dispatched_inside_a_scene_then_only_lane_zero_owns_each_row() {
+    use hermeneutic_schema::program;
+    assert_eq!(program::owner(Mode::Daily, 0x8000_0503, 0, 0), Some(3));
+    assert_eq!(program::owner(Mode::Daily, 0x8000_0503, 0, 1), None);
+    assert_eq!(program::owner(Mode::Settlement, 0x8000_0503, 1, 0), None);
+    assert_eq!(program::owner(Mode::Home, 0x8000_0503, 2, 0), Some(3));
+    assert_eq!(program::owner(Mode::Credit, 0x8000_0503, 2, 0), None);
+    assert_eq!(program::owner(Mode::Floor, 0x8000_0503, 2, 63), Some(3));
+    assert_eq!(program::owner(Mode::Interval, 0x8000_0503, 2, 63), Some(3));
+}
+
+#[test]
+fn given_a_month_when_opening_then_it_uses_a_separate_fixed_set_of_helpers() {
+    use hermeneutic_schema::{program, rule::Rule};
+    assert_eq!(Rule::Month.mode(), Mode::Month);
+    assert_eq!(Mode::from_tag(50), Some(Mode::Month));
+    assert_eq!(Mode::Month.limit(), 8);
+    assert_eq!(Mode::Month.stride(), Mode::Play.stride());
+    assert_eq!(
+        program::modules(Mode::Month),
+        [
+            Mode::Cast,
+            Mode::Reunion,
+            Mode::Daily,
+            Mode::Home,
+            Mode::Settlement,
+            Mode::Interval
+        ]
+    );
+    assert!(!program::modules(Mode::Play).contains(&Mode::Daily));
+    assert!(program::modules(Mode::Home).is_empty());
 }

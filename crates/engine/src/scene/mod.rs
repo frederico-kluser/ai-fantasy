@@ -12,6 +12,7 @@ mod archive;
 mod campaign;
 pub use campaign::{Campaign, Reunion};
 mod input;
+pub mod month;
 mod perspective;
 mod record;
 mod replay;
@@ -66,5 +67,8 @@ fn optional(id: Option<u8>) -> u32 {
     id.map_or(NONE, u32::from)
 }
 
+#[cfg(test)]
+#[path = "../../examples/support/scene.rs"]
+pub(crate) mod story;
 #[cfg(test)]
 mod tests;

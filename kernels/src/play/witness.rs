@@ -10,7 +10,7 @@ impl Script {
     pub fn observer(self) -> u32 {
         self.0.arg(2)
     }
-    pub fn listen(self, id: u32, h: &Heard) {
+    pub(super) fn listen(self, id: u32, h: &Heard) {
         let r = self.0;
         if let Some(v) = h.views.rows(7).find(|v| v.get(r, 0) == self.observer()) {
             for i in 0..5 {

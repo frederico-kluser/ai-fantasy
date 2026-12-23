@@ -14,6 +14,8 @@ mod appraisal;
 mod archive;
 #[cfg(all(target_arch = "nvptx64", feature = "budget"))]
 mod budget;
+#[cfg(all(target_arch = "nvptx64", any(feature = "month", feature = "play")))]
+mod bus;
 #[cfg(all(target_arch = "nvptx64", feature = "cast"))]
 mod cast;
 #[cfg(all(target_arch = "nvptx64", feature = "chronicle"))]
@@ -43,6 +45,7 @@ mod disposition;
         feature = "history",
         feature = "settlement",
         feature = "daily",
+        feature = "month",
         feature = "cohort",
         feature = "family",
         feature = "disposition",
@@ -94,6 +97,8 @@ mod menu;
 mod milling;
 #[cfg(all(target_arch = "nvptx64", any(feature = "mind", feature = "journey")))]
 mod mind;
+#[cfg(all(target_arch = "nvptx64", feature = "month"))]
+mod month;
 #[cfg(all(target_arch = "nvptx64", feature = "moral"))]
 mod moral;
 #[cfg(all(target_arch = "nvptx64", feature = "payroll"))]
@@ -166,14 +171,20 @@ mod risk;
         feature = "verdict",
         feature = "direction",
         feature = "march",
+        feature = "month",
         feature = "play"
     )
 ))]
 mod rules;
-#[cfg(all(target_arch = "nvptx64", any(feature = "play", feature = "interval")))]
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(feature = "play", feature = "interval", feature = "month")
+))]
 mod tape;
 #[cfg(all(target_arch = "nvptx64", feature = "utility"))]
 mod utility;
+#[cfg(all(target_arch = "nvptx64", any(feature = "month", feature = "play")))]
+mod vars;
 #[cfg(all(target_arch = "nvptx64", feature = "verdict"))]
 mod verdict;
 #[cfg(all(target_arch = "nvptx64", feature = "voice"))]

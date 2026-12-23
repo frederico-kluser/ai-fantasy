@@ -1,6 +1,4 @@
 use super::*;
-#[path = "../../../examples/support/scene.rs"]
-mod story;
 
 pub(super) use story::{recipe, script};
 pub(super) fn vector(index: usize) -> (Vec<u32>, Vec<u32>) {
