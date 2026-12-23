@@ -2,7 +2,8 @@ use super::*;
 use std::os::unix::fs::{PermissionsExt, symlink};
 
 fn private() -> SessionCache {
-    SessionCache::new(Path::new(".")).unwrap()
+    let root = std::env::var_os("HC_TEST_CACHE_PARENT").unwrap_or_else(|| ".".into());
+    SessionCache::new(Path::new(&root)).unwrap()
 }
 fn settings(worker: Option<&WorkerCache>) -> Vec<(String, String)> {
     let mut cmd = std::process::Command::new("unused");

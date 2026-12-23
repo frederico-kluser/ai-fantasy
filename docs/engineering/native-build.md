@@ -91,7 +91,7 @@ Os [testes de recibos](<native-evidence.md>) usam arquivos versionados e criam h
 
 ## Reprodução em duas raízes limpas
 
-O ensaio abaixo usa Bash, Bubblewrap, GNU tar, jq e ferramentas do sistema Linux da máquina de referência. Os controladores ficam do lado de fora. Dentro de cada ambiente há um compilador por vez, as bibliotecas do sistema, cinco executáveis de ligação e montagem, Git para os repositórios sintéticos dos testes, utilitários de verificação, a cópia de fontes, as referências numéricas, os caches de compilação e diretórios temporários. Nos testes de transporte, um processo de teste usa `sh`, `cat`, `cmp`, `false` e `rm` para conferir a requisição e devolver respostas gravadas. Ele só escreve na própria área de teste. A biblioteca não requer esses utilitários para simular. O isolamento desliga a rede, limpa o ambiente e mantém as fontes somente para leitura. A receita considera o layout local com bibliotecas em `/usr/lib`. Em outra distribuição, rever os caminhos e registrar a diferença.
+O ensaio abaixo usa Bash, Bubblewrap, GNU tar, jq e ferramentas do sistema Linux da máquina de referência. Os controladores ficam do lado de fora. Dentro de cada ambiente há um compilador por vez, as bibliotecas do sistema, cinco executáveis de ligação e montagem, Git para os repositórios sintéticos dos testes, utilitários de verificação, a cópia de fontes, as referências numéricas, os caches de compilação e diretórios temporários. Nos testes de transporte, um processo de teste usa `sh`, `cat`, `cmp`, `false` e `rm` para conferir a requisição e devolver respostas gravadas. Ele só escreve na própria área de teste. A biblioteca não requer esses utilitários para simular. Os testes de cache do driver usam o diretório privado indicado por `HC_TEST_CACHE_PARENT` no mesmo volume da cópia de fontes. A variável é exclusiva dos testes. Sem ela, os testes usam a pasta do pacote. O isolamento desliga a rede, limpa o ambiente e mantém as fontes somente para leitura. A receita considera o layout local com bibliotecas em `/usr/lib`. Em outra distribuição, rever os caminhos e registrar a diferença.
 
 Executar os dois blocos abaixo na mesma sessão, com o código ensaiado em HEAD. Criar uma área nova e popular a pasta de preparação uma única vez. Não copiar o perfil pessoal do Cargo. Na máquina de referência a preparação precisou dos metadados e fontes do registro consultados por `build-std`. O diretório exibido no início guarda as saídas para auditoria.
 
@@ -122,7 +122,8 @@ run_in_box() {
     --ro-bind "$base/source" "/$name" --bind "$base/artifacts" /out \
     --bind "$base/cargo" /cache --bind "$base/home" /home/native \
     --chdir "/$name" --setenv PATH /opt/rust/bin:/usr/bin \
-    --setenv HOME /home/native --setenv CARGO_HOME /cache --setenv CARGO_NET_OFFLINE true \
+    --setenv HOME /home/native --setenv HC_TEST_CACHE_PARENT /home/native \
+    --setenv CARGO_HOME /cache --setenv CARGO_NET_OFFLINE true \
     --setenv CARGO_TARGET_DIR "/out/$out" --setenv RUST_TEST_THREADS 1 --setenv CARGO_INCREMENTAL 0 \
     --setenv RUSTDOCFLAGS "$flags" -- "$@"
 }
@@ -134,7 +135,8 @@ Em cada raiz os caminhos do pacote e do cache são independentes. Conceitos como
 for label in a b; do
   name=engine-$label
   base="$proof/$label"
-  mkdir -p "$base"/{source,cargo,artifacts,home}
+  mkdir -p "$base"/{source,cargo,artifacts}
+  mkdir -m 700 "$base/home"
   git archive HEAD .cargo/config.toml Cargo.{toml,lock} rust-toolchain.toml crates kernels xtask eval/native \
     docs/engineering/gpu-qualification.md docs/architecture/adr/0090-native-gpu-engine.md \
     docs/evaluation/2026-12-22-rig-0{1,2}-gpu.{md,txt} |

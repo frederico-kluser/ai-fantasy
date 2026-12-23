@@ -352,7 +352,8 @@ fn given_a_new_supervisor_when_a_cache_is_requested_then_the_path_is_private_to_
     };
     let cold = gpu.command().unwrap();
     assert_eq!(cold.get_args().count(), 2);
-    gpu = gpu.with_jit_cache(".").unwrap();
+    let root = std::env::var_os("HC_TEST_CACHE_PARENT").unwrap_or_else(|| ".".into());
+    gpu = gpu.with_jit_cache(root).unwrap();
     let hot = gpu.command().unwrap();
     assert_eq!(hot.get_args().count(), 4);
     assert_eq!(
