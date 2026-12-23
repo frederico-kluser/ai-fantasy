@@ -1,2 +1,4 @@
+hermeneutic-device-schema v0.0.0 (./kernels/schema) | MIT | features=[]
+
 hermeneutic-kernels v0.0.0 (./kernels) | MIT | features=[appraisal,archive,budget,cast,chronicle,cohort,credit,customs,daily,default,direction,disposition,entropy,exchange,factory,family,finance,floor,goal,history,home,impact,insight,interval,inventory,journey,march,market,menu,milling,mind,month,moral,payroll,plan,play,pulse,reason,relation,response,reunion,risk,settlement,skill,social,space,utility,verdict,village,vital,voice]
-`-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]
+`-- hermeneutic-device-schema v0.0.0 (./kernels/schema) | MIT | features=[]

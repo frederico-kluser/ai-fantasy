@@ -5,18 +5,28 @@ const ROOT: &str = "/build";
 const KERNEL: &str = "hermeneutic_kernels";
 
 fn command_line() -> String {
-    let externals=["compiler_builtins","core","hermeneutic_schema"].into_iter().flat_map(|name|{
-        let unit=name.replace('_',"-");
-        let unit=if name=="hermeneutic_schema"{&unit}else{name};
-        let prefix=if name=="hermeneutic_schema"{""}else{"noprelude,nounused:"};
-        let stem=format!("{ROOT}/{TARGET}/release/build/{unit}/1234567890abcdef/out/lib{name}-1234567890abcdef");
-        ["rlib","rmeta"].map(move |ext|format!("--extern '{prefix}{name}={stem}.{ext}'"))
-    }).collect::<Vec<_>>().join(" ");
+    let externals = [
+        (
+            "compiler_builtins",
+            "compiler_builtins",
+            "noprelude,nounused:",
+        ),
+        ("core", "core", "noprelude,nounused:"),
+        ("hermeneutic-device-schema", "hermeneutic_schema", ""),
+    ]
+    .into_iter()
+    .flat_map(|(unit, name, prefix)| {
+        let dir = format!("{ROOT}/{TARGET}/release/build/{unit}/1234567890abcdef/out");
+        let stem = format!("{dir}/lib{name}-1234567890abcdef");
+        ["rlib", "rmeta"].map(move |ext| format!("--extern '{prefix}{name}={stem}.{ext}'"))
+    })
+    .collect::<Vec<_>>()
+    .join(" ");
     line(KERNEL).replace(" --target ", &format!(" {externals} --target "))
 }
 fn good() -> String {
     format!(
-        "Fresh core v0\n Fresh compiler_builtins v1\n Fresh hermeneutic-schema v0\n{}",
+        "Fresh core v0\n Fresh compiler_builtins v1\n Fresh hermeneutic-device-schema v0\n{}",
         command_line()
     )
 }
@@ -52,7 +62,19 @@ fn given_a_second_core_invocation_when_linking_then_the_original_proof_is_invali
 }
 #[test]
 fn given_missing_schema_when_linking_then_three_fresh_dependencies_are_required() {
-    assert!(follow(&good().replace("Fresh hermeneutic-schema", ""), "rustc").is_err())
+    assert!(
+        follow(
+            &good().replace("Fresh hermeneutic-device-schema", ""),
+            "rustc"
+        )
+        .is_err()
+    )
+}
+#[test]
+fn given_the_host_schema_when_reused_for_a_kernel_then_the_package_is_rejected() {
+    let host = good().replace("hermeneutic-device-schema", "hermeneutic-schema");
+    assert!(follow(&host, "rustc").is_err());
+    assert!(capture(&host).is_err());
 }
 #[test]
 fn given_a_foreign_rustc_when_linking_then_reuse_is_refused() {

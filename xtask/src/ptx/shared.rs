@@ -7,7 +7,7 @@ use std::{
 };
 
 const KERNEL: &str = "hermeneutic_kernels";
-const LIBRARIES: [&str; 3] = ["compiler_builtins", "core", "hermeneutic-schema"];
+const LIBRARIES: [&str; 3] = ["compiler_builtins", "core", "hermeneutic-device-schema"];
 
 fn kernel(text: &str) -> Result<&str, String> {
     let mut rows = text.lines().filter(|s| {
@@ -68,7 +68,7 @@ fn dependency<'a>(name: &'a str, root: &Path, path: &Path) -> Result<(&'a str, S
     if id.len() != 16 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err("identificador de dependência inválido".into());
     }
-    let unit = dir.replace('-', "_");
+    let unit = name.strip_prefix("noprelude,nounused:").unwrap_or(name);
     let ext = path
         .extension()
         .and_then(|v| v.to_str())

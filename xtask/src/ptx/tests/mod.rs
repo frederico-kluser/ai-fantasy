@@ -7,8 +7,13 @@ fn check(text: &str) -> Result<(), String> {
 }
 
 fn line(unit: &str) -> String {
+    let units = if unit == "hermeneutic_kernels" {
+        " -C codegen-units=1"
+    } else {
+        ""
+    };
     format!(
-        " Running `rustc --crate-name {unit} --crate-type cdylib --target nvptx64-nvidia-cuda -C opt-level=3 -C panic=abort -C overflow-checks=on -C target-cpu=sm_89 -C target-feature=+ptx78`"
+        " Running `rustc --crate-name {unit} --crate-type cdylib --target nvptx64-nvidia-cuda -C opt-level=3{units} -C panic=abort -C overflow-checks=on -C target-cpu=sm_89 -C target-feature=+ptx78`"
     )
 }
 
@@ -58,6 +63,24 @@ fn given_a_missing_core_build_when_checking_then_cached_standard_libraries_are_r
 fn given_an_extra_device_dependency_when_inspecting_then_the_unreviewed_unit_is_rejected() {
     let text = format!("{}\n{}", trace(), line("unreviewed"));
     assert!(check(&text).is_err());
+}
+
+#[test]
+fn given_a_split_kernel_when_qualifying_then_the_receipt_is_refused() {
+    let split = trace().replace("codegen-units=1", "codegen-units=8");
+    assert!(check(&split).unwrap_err().contains("codegen-units"));
+}
+
+#[test]
+fn given_no_kernel_partition_flag_when_qualifying_then_implicit_defaults_are_refused() {
+    let implicit = trace().replace("-C codegen-units=1", "");
+    assert!(check(&implicit).unwrap_err().contains("codegen-units"));
+}
+
+#[test]
+fn given_repeated_codegen_flags_when_qualifying_then_an_override_cannot_mask_the_first() {
+    let duplicate = trace().replace("codegen-units=1", "codegen-units=1 -Ccodegen-units=1");
+    assert!(check(&duplicate).unwrap_err().contains("codegen-units"));
 }
 
 #[test]
@@ -202,6 +225,24 @@ fn given_the_pinned_compiler_when_validating_then_the_release_host_commit_and_ll
 
 fn project() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
+}
+
+#[test]
+fn given_the_device_workspace_when_binding_the_schema_then_the_shared_source_is_reviewed() {
+    let sources = sources(project()).unwrap();
+    assert!(sources.contains("source.kernels/schema/Cargo.toml="));
+    assert!(sources.contains("source.crates/schema/src/lib.rs="));
+    let schema = project().join("kernels/schema");
+    let file = fs::read_to_string(schema.join("Cargo.toml")).unwrap();
+    let path = file
+        .lines()
+        .find_map(|line| line.strip_prefix("path = \""))
+        .unwrap()
+        .trim_end_matches('"');
+    assert_eq!(
+        schema.join(path).canonicalize().unwrap(),
+        project().join("crates/schema/src/lib.rs")
+    );
 }
 
 #[test]

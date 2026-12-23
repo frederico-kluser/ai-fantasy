@@ -34,6 +34,7 @@ impl Workspace {
             "Cargo.toml",
             "Cargo.lock",
             "kernels/Cargo.lock",
+            "kernels/schema/Cargo.toml",
             "xtask/src/main.rs",
         ] {
             copy.copy(file);

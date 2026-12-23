@@ -18,6 +18,10 @@ O [workspace principal](<../../Cargo.toml>) entrega a biblioteca `hermeneutic-co
 
 O [pacote de dispositivo](<../../kernels/Cargo.toml>) é um workspace independente. O host o exclui da resolução padrão. Ambos compartilham [tipos de largura fixa](<../../crates/schema/src/lib.rs>) sem `std`. O perfil do dispositivo recusa a compilação para a CPU. Falhas de compilação, verificação ou limites de recursos bloqueiam a sequência.
 
+O [manifesto de dispositivo dos tipos](<../../kernels/schema/Cargo.toml>) pertence ao workspace de `kernels` e aponta para a mesma raiz Rust do [pacote do host](<../../crates/schema/Cargo.toml>). Uma dependência por caminho fora do workspace de dispositivo fez o Cargo atribuir identificadores diferentes à biblioteca ao mudar o diretório da compilação. O primeiro módulo de vila diferiu no byte 103 entre duas cópias, mesmo com `-Zroot-dir`. A correção mantém o pacote no workspace e compartilha o arquivo de origem. O inventário deve mostrar a dependência local e o próprio membro. O nome `hermeneutic-device-schema` distingue o pacote do dispositivo do pacote do host inclusive nas mutações de teste que introduzem os dois no mesmo grafo. A biblioteca dos dois se chama `hermeneutic_schema`. O manifesto PTX identifica ambos os manifestos dos tipos e a fonte comum.
+
+Ao mudar a construção, verificar as duas raízes com caminhos distintos, comparar a saída com a referência revisada e repetir a [qualificação de todas as famílias](<native-module.md#uma-construção-fria-por-pacote>). Os testes também deslocam a dependência de volta para fora da raiz do dispositivo e exigem que a auditoria a recuse.
+
 ## Preparar as ferramentas
 
 Usar Linux x86-64, Rustup e o ligador de sistema. Os comandos abaixo partem da raiz. Respeitar o [orçamento e a supervisão](<gpu-qualification.md#orçamento-verificável>) e manter um trabalho por vez. O Cargo do projeto limita a construção a um job e configura uma thread para os testes por padrão. Esse limite de paralelismo por si só não monitora a RAM.
@@ -76,7 +80,7 @@ Os inventários revisados do [host](<../../xtask/inventory/host.txt>) e [disposi
 | --- | --- | --- |
 | `hermeneutic-core` | 0.0.0 · MIT | Biblioteca pública do host. Importa driver e esquema diretamente. |
 | `hermeneutic-driver` | 0.0.0 · MIT | Fronteira de driver do host. Importa o esquema e informa requisitos do adaptador. |
-| `hermeneutic-schema` | 0.0.0 · MIT | Tipos comuns aos dois alvos. Sem biblioteca padrão ou alocação de heap. |
+| `hermeneutic-schema` e `hermeneutic-device-schema` | 0.0.0 · MIT | Tipos comuns aos dois alvos. Sem biblioteca padrão ou alocação de heap. |
 | `hermeneutic-kernels` | 0.0.0 · MIT | Biblioteca de dispositivo. A única dependência do projeto é o esquema. |
 | `xtask` | 0.0.0 · MIT | Ferramenta local autônoma de auditoria, fora do grafo da biblioteca. |
 | `std` do host | Distribuição 1.100.1 · avisos da instalação Rust | Biblioteca padrão da plataforma, inclusive processos e arquivos do verificador. |
@@ -166,6 +170,8 @@ for result in graphs versions host.packages device.packages source/Cargo.lock so
   "artifacts/device/$gpu/release/hermeneutic_kernels.ptx"; do
   cmp "$proof/a/$result" "$proof/b/$result"
 done
+cmp "$proof/a/artifacts/device/$gpu/release/hermeneutic_kernels.ptx" \
+  "$proof/a/source/kernels/probe/reviewed/hermeneutic_kernels.ptx"
 ```
 
 Para a prova negativa de alvo, executar `cargo build --manifest-path kernels/Cargo.toml --frozen --target x86_64-unknown-linux-gnu`. Exigir erro de compilação por alvo incorreto, mantendo a trava. As mutações de grafo usam cópias temporárias em [workspaces.rs](<../../xtask/tests/workspaces.rs>) e nunca substituem o grafo de referência.

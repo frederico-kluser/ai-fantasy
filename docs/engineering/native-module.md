@@ -18,11 +18,16 @@ proof=$(mktemp -d)
 cargo xtask graph
 cargo xtask ptx "$proof/a"
 cargo xtask ptx "$proof/b"
-for file in hermeneutic_kernels.ptx manifest.txt; do
+(cd kernels/probe/reviewed && find . -type f -print | LC_ALL=C sort) > "$proof/catalog"
+for run in a b; do
+  (cd "$proof/$run" && find . -path ./artifacts -prune -o -type f -print | LC_ALL=C sort) > "$proof/$run.list"
+  cmp "$proof/catalog" "$proof/$run.list"
+done
+while IFS= read -r file; do
   cmp "$proof/a/$file" "$proof/b/$file"
   cmp "$proof/a/$file" "kernels/probe/reviewed/$file"
   sha256sum "$proof/a/$file"
-done
+done < "$proof/catalog"
 cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
 guard="${CARGO_TARGET_DIR:-target}/release/hc-guard"
 "$guard" load "$proof/a"
@@ -35,10 +40,12 @@ Para qualificar a reprodução, repetir `cargo xtask ptx` em duas [raízes limpa
 
 `cargo xtask ptx DESTINO` exige um diretório novo. A primeira imagem da execução precisa registrar o compilador de cada uma das quatro unidades. As imagens seguintes compartilham somente `core`, `compiler_builtins` e `hermeneutic_schema` que a própria execução acabou de construir. A verificação envolve o [inventário](<../../xtask/src/ptx/shared.rs>) dos três pares de biblioteca e metadados passados com `--extern`.
 
-- Vincular os seis arquivos ao diretório de artefatos do pacote e registrar seus resumos. Recusar caminhos externos, unidades extras, duplicatas e divergência entre os identificadores da biblioteca e de seus metadados.
+- Vincular os seis arquivos ao diretório de artefatos do pacote e registrar seus resumos. A biblioteca `hermeneutic_schema` deve vir do pacote [hermeneutic-device-schema](<../../kernels/schema/Cargo.toml>). Recusar a biblioteca do host mesmo que o nome Rust coincida. Recusar caminhos externos, unidades extras, duplicatas e divergência entre os identificadores da biblioteca e de seus metadados.
 - Antes de cada nova imagem, recalcular os resumos. Conferir que o Cargo identificou os mesmos três componentes como já construídos e invocou o compilador fixado exatamente uma vez para uma nova imagem do kernel. Revalidar os argumentos da arquitetura e as bibliotecas efetivamente referenciadas.
 - Ao terminar o conjunto, verificar novamente os hashes do compilador, das fontes e os bytes das candidatas. A primeira divergência com a revisão encerra a qualificação com falha. O comando não promove arquivos. Uma nova invocação começa sem as bibliotecas anteriores.
 - Para reproduzir uma família isolada, indicar `cargo xtask ptx DESTINO primary` ou substituir `primary` pelo nome do módulo em minúsculas. A construção isolada recompila as quatro unidades. O destino recebe diretamente o PTX e o manifesto. Comparar ambos com o par da construção completa.
+
+O perfil de produção do pacote de kernels fixa `codegen-units = 1`. Em duas raízes independentes, 11 das 49 imagens ainda exibiam sufixos internos distintos do LLVM depois de unificar a origem dos tipos. A configuração controla a geração do código de cada módulo. As grades de execução e a quantidade de threads na GPU permanecem independentes dessa escolha. O verificador inspeciona a opção de cada chamada real de compilação e recusa omissão, duplicação ou valor diferente. A comparação entre raízes usa os bytes originais, inclusive os nomes internos.
 
 ### Da fonte ao manifesto
 

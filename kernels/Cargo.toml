@@ -16,7 +16,7 @@ test = false
 doctest = false
 
 [dependencies]
-hermeneutic-schema = { version = "=0.0.0", path = "../crates/schema" }
+hermeneutic-schema = { package = "hermeneutic-device-schema", version = "=0.0.0", path = "schema" }
 
 [features]
 default = ["village"]
@@ -82,3 +82,6 @@ undocumented_unsafe_blocks = "deny"
 [profile.release]
 panic = "abort"
 overflow-checks = true
+
+[profile.release.package.hermeneutic-kernels]
+codegen-units = 1

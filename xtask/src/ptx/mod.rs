@@ -67,6 +67,7 @@ const INPUTS: &[&str] = &[
     ".cargo/config.toml",
     "kernels/Cargo.lock",
     "kernels/Cargo.toml",
+    "kernels/schema/Cargo.toml",
     "kernels/rust-toolchain.toml",
     "kernels/src/lib.rs",
     "kernels/probe/mod.rs",
