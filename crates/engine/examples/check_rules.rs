@@ -129,6 +129,12 @@ fn main() {
             "appraisal",
             include_str!("../../../eval/native/appraisal.txt"),
         ),
+        ("reason", include_str!("../../../eval/native/reason.txt")),
+        ("goal", include_str!("../../../eval/native/goal.txt")),
+        ("risk", include_str!("../../../eval/native/risk.txt")),
+        ("moral", include_str!("../../../eval/native/moral.txt")),
+        ("plan", include_str!("../../../eval/native/plan.txt")),
+        ("skill", include_str!("../../../eval/native/skill.txt")),
     ];
     let mut checked = 0;
     for (name, source) in all {

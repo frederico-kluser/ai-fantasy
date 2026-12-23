@@ -41,6 +41,16 @@ pub(crate) struct Call {
 }
 
 impl Call {
+    /// Immutable parameters already consumed by a historical proposal.
+    #[cfg(feature = "risk")]
+    pub fn prefix(&self) -> List {
+        List {
+            r: self.r,
+            start: 2,
+            n: self.at - 2,
+            width: 1,
+        }
+    }
     #[inline(never)]
     pub fn next(&mut self) -> Check<u32> {
         require(self.at < self.end, Fault::Invalid)?;
@@ -118,14 +128,16 @@ pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
     feature = "settlement",
     feature = "credit",
     feature = "daily",
-    feature = "disposition"
+    feature = "disposition",
+    feature = "plan"
 ))]
 pub(crate) struct Encoder(pub u64);
 #[cfg(any(
     feature = "settlement",
     feature = "credit",
     feature = "daily",
-    feature = "disposition"
+    feature = "disposition",
+    feature = "plan"
 ))]
 impl Encoder {
     pub fn byte(&mut self, b: u8) {

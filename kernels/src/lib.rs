@@ -35,21 +35,32 @@ mod disposition;
         feature = "daily",
         feature = "cohort",
         feature = "family",
-        feature = "disposition"
+        feature = "disposition",
+        feature = "risk"
     )
 ))]
 mod draws;
 #[cfg(all(target_arch = "nvptx64", feature = "family"))]
 mod family;
+#[cfg(all(target_arch = "nvptx64", feature = "goal"))]
+mod goal;
 #[cfg(all(target_arch = "nvptx64", feature = "history"))]
 mod history;
 #[cfg(all(target_arch = "nvptx64", feature = "home"))]
 mod home;
 #[cfg(all(target_arch = "nvptx64", feature = "mind"))]
 mod mind;
+#[cfg(all(target_arch = "nvptx64", feature = "moral"))]
+mod moral;
+#[cfg(all(target_arch = "nvptx64", feature = "plan"))]
+mod plan;
 #[cfg(target_arch = "nvptx64")]
 #[path = "../probe/mod.rs"]
 mod probe;
+#[cfg(all(target_arch = "nvptx64", feature = "reason"))]
+mod reason;
+#[cfg(all(target_arch = "nvptx64", feature = "risk"))]
+mod risk;
 #[cfg(all(
     target_arch = "nvptx64",
     any(
@@ -64,12 +75,20 @@ mod probe;
         feature = "family",
         feature = "mind",
         feature = "disposition",
-        feature = "appraisal"
+        feature = "appraisal",
+        feature = "reason",
+        feature = "goal",
+        feature = "risk",
+        feature = "moral",
+        feature = "plan",
+        feature = "skill"
     )
 ))]
 mod rules;
 #[cfg(all(target_arch = "nvptx64", feature = "settlement"))]
 mod settlement;
+#[cfg(all(target_arch = "nvptx64", feature = "skill"))]
+mod skill;
 #[cfg(all(target_arch = "nvptx64", feature = "village"))]
 mod village;
 #[cfg(all(target_arch = "nvptx64", feature = "vital"))]

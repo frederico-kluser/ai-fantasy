@@ -33,6 +33,12 @@ family = []
 mind = []
 disposition = []
 appraisal = []
+reason = []
+goal = []
+risk = []
+moral = []
+plan = []
+skill = []
 
 [lints.rust]
 unsafe_code = "deny"

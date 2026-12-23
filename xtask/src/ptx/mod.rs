@@ -25,6 +25,12 @@ const BUNDLES: &[&str] = &[
     "mind",
     "disposition",
     "appraisal",
+    "reason",
+    "goal",
+    "risk",
+    "moral",
+    "plan",
+    "skill",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
@@ -203,6 +209,9 @@ fn manifest(toolchain: &str, sources: &str, image: &[u8]) -> Result<String, Stri
 
 fn entries(image: &[u8]) -> Result<String, String> {
     let text = std::str::from_utf8(image).map_err(|_| "PTX inválido")?;
+    if text.contains(".b128") {
+        return Err("tipo PTX incompatível com 7.8".into());
+    }
     let mut names = Vec::new();
     for line in text
         .lines()

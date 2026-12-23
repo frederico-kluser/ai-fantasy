@@ -102,6 +102,32 @@ pub enum Rule {
     Benefits = 67,
     /// Assess residence, tenure and possession goals against the audited next day.
     Material = 68,
+    /// Trace reported beliefs against private evidence and a shared expansion budget.
+    Infer = 71,
+    /// Forecast alternative outcomes, conserve probability and mark later surprises.
+    Outlook = 72,
+    /// Replay one personal calendar and price every option including waiting.
+    Goals = 73,
+    /// Estimate perceived risk and draw among distinct eligible effects.
+    Risk = 74,
+    /// Weigh canonical effects and transfer paralysis to waiting.
+    Weigh = 75,
+    /// Compute the overflow scale safe for a single bounded draw.
+    Fallback = 76,
+    /// Compare keeping and breaking a commitment, then draw once.
+    Conduct = 78,
+    /// Reconstruct warnings, grounded remorse and repair by receipt.
+    Conscience = 77,
+    /// Link known, affordable methods to current tasks and their deadlines.
+    Routes = 79,
+    /// Compare permitted projections to the strongest local alternative.
+    Rank = 80,
+    /// Book a route, verify each revision and settle or release exact holds.
+    Execute = 81,
+    /// Replay private skills and admissible attempts with physical resource costs.
+    Skills = 82,
+    /// Bind only demonstrated methods to the learner's plan.
+    Learned = 83,
 }
 
 impl Rule {
@@ -153,6 +179,19 @@ impl Rule {
             66 => Some(Self::Values),
             67 => Some(Self::Benefits),
             68 => Some(Self::Material),
+            71 => Some(Self::Infer),
+            72 => Some(Self::Outlook),
+            73 => Some(Self::Goals),
+            74 => Some(Self::Risk),
+            75 => Some(Self::Weigh),
+            76 => Some(Self::Fallback),
+            78 => Some(Self::Conduct),
+            77 => Some(Self::Conscience),
+            79 => Some(Self::Routes),
+            80 => Some(Self::Rank),
+            81 => Some(Self::Execute),
+            82 => Some(Self::Skills),
+            83 => Some(Self::Learned),
             _ => None,
         }
     }
@@ -184,6 +223,12 @@ impl Rule {
             Self::Episodes | Self::Claims | Self::Evidence => Mode::Mind,
             Self::Emotions | Self::Justice | Self::Formation | Self::Reflect => Mode::Disposition,
             Self::Values | Self::Benefits | Self::Material => Mode::Appraisal,
+            Self::Infer | Self::Outlook => Mode::Reason,
+            Self::Goals => Mode::Goal,
+            Self::Risk | Self::Weigh | Self::Fallback | Self::Conduct => Mode::Risk,
+            Self::Conscience => Mode::Moral,
+            Self::Routes | Self::Rank | Self::Execute => Mode::Plan,
+            Self::Skills | Self::Learned => Mode::Skill,
         }
     }
 }

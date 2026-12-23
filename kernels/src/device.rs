@@ -173,7 +173,13 @@ fn simulate(row: Row) {
     feature = "family",
     feature = "mind",
     feature = "disposition",
-    feature = "appraisal"
+    feature = "appraisal",
+    feature = "reason",
+    feature = "goal",
+    feature = "risk",
+    feature = "moral",
+    feature = "plan",
+    feature = "skill"
 ))]
 macro_rules! independent {
     ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
@@ -219,3 +225,15 @@ independent!("mind", hc_mind_v1, Mind, mind);
 independent!("disposition", hc_disposition_v1, Disposition, disposition);
 #[cfg(feature = "appraisal")]
 independent!("appraisal", hc_appraisal_v1, Appraisal, appraisal);
+#[cfg(feature = "reason")]
+independent!("reason", hc_reason_v1, Reason, reason);
+#[cfg(feature = "goal")]
+independent!("goal", hc_goal_v1, Goal, goal);
+#[cfg(feature = "risk")]
+independent!("risk", hc_risk_v1, Risk, risk);
+#[cfg(feature = "moral")]
+independent!("moral", hc_moral_v1, Moral, moral);
+#[cfg(feature = "plan")]
+independent!("plan", hc_plan_v1, Plan, plan);
+#[cfg(feature = "skill")]
+independent!("skill", hc_skill_v1, Skill, skill);

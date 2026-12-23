@@ -41,6 +41,18 @@ pub enum Mode {
     Disposition = 13,
     /// Personal values, benefit attribution and attainable material goals.
     Appraisal = 14,
+    /// Bounded attribution and projection of uncertain outcomes.
+    Reason = 15,
+    /// Goal lifecycle, opportunity costs and exclusive reservations.
+    Goal = 16,
+    /// Learned risk, effect equivalence and final conduct.
+    Risk = 17,
+    /// Private testimony, responsibility, remorse and redress.
+    Moral = 18,
+    /// Private methods, route planning and execution against a ledger.
+    Plan = 19,
+    /// Exposure, instruction, independent practice and retention.
+    Skill = 20,
 }
 
 impl Mode {
@@ -62,6 +74,12 @@ impl Mode {
             12 => Some(Self::Mind),
             13 => Some(Self::Disposition),
             14 => Some(Self::Appraisal),
+            15 => Some(Self::Reason),
+            16 => Some(Self::Goal),
+            17 => Some(Self::Risk),
+            18 => Some(Self::Moral),
+            19 => Some(Self::Plan),
+            20 => Some(Self::Skill),
             _ => None,
         }
     }
@@ -106,6 +124,12 @@ impl Mode {
             Self::Mind => c"hc_mind_v1",
             Self::Disposition => c"hc_disposition_v1",
             Self::Appraisal => c"hc_appraisal_v1",
+            Self::Reason => c"hc_reason_v1",
+            Self::Goal => c"hc_goal_v1",
+            Self::Risk => c"hc_risk_v1",
+            Self::Moral => c"hc_moral_v1",
+            Self::Plan => c"hc_plan_v1",
+            Self::Skill => c"hc_skill_v1",
         }
     }
     /// Record limit under the per-launch buffer budget.
@@ -135,6 +159,12 @@ impl Mode {
             Self::Mind => "mind",
             Self::Disposition => "disposition",
             Self::Appraisal => "appraisal",
+            Self::Reason => "reason",
+            Self::Goal => "goal",
+            Self::Risk => "risk",
+            Self::Moral => "moral",
+            Self::Plan => "plan",
+            Self::Skill => "skill",
         }
     }
 }

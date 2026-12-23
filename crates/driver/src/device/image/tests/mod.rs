@@ -161,3 +161,10 @@ fn given_a_different_module_when_matching_the_job_then_no_other_digest_is_accept
     assert_eq!(Image::embedded_for("history"), Ok(history));
     assert_eq!(Image::open_for(&root, "../"), Err(Issue::Manifest));
 }
+
+#[test]
+fn given_an_unsupported_parameter_when_an_image_claims_ptx_78_then_admission_fails_before_loading()
+{
+    let ptx = [PTX, b"\n.param .b128 expanded_argument;\n"].concat();
+    assert_eq!(verify(&ptx, MANIFEST), Err(Issue::Version));
+}

@@ -56,6 +56,12 @@ fn release(name: &str) -> Result<Bundle, Issue> {
         "mind" => Ok(bundle!("mind/")),
         "disposition" => Ok(bundle!("disposition/")),
         "appraisal" => Ok(bundle!("appraisal/")),
+        "reason" => Ok(bundle!("reason/")),
+        "goal" => Ok(bundle!("goal/")),
+        "risk" => Ok(bundle!("risk/")),
+        "moral" => Ok(bundle!("moral/")),
+        "plan" => Ok(bundle!("plan/")),
+        "skill" => Ok(bundle!("skill/")),
         _ => Err(Issue::Manifest),
     }
 }
@@ -266,6 +272,10 @@ fn verify_bundle(bundle: Bundle, data: &[u8], receipt: &str) -> Result<Image, Is
     }
     let text = std::str::from_utf8(data).map_err(|_| Issue::Encoding)?;
     directive(text, ".version ", "7.8", Issue::Version)?;
+    // LLVM can widen a by-value Rust aggregate despite the target flag.
+    if text.contains(".b128") {
+        return Err(Issue::Version);
+    }
     directive(text, ".target ", "sm_89", Issue::Architecture)?;
     directive(text, ".address_size ", "64", Issue::Address)?;
     symbols(text, bundle.receipt)?;
