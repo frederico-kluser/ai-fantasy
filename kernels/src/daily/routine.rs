@@ -19,7 +19,7 @@ pub(super) struct Day {
     pub cooldown: u32,
 }
 impl Day {
-    fn read(c: &mut Call) -> Check<Self> {
+    pub fn read(c: &mut Call) -> Check<Self> {
         let start = c.range(0, NONE / DAY - 1)? * DAY;
         let end = start + DAY;
         let id = c.range(0, 31)?;
@@ -98,7 +98,7 @@ impl Offer {
             meeting: v(12),
         }
     }
-    fn known(self, d: &Day) -> Check<bool> {
+    pub fn known(self, d: &Day) -> Check<bool> {
         require(
             self.id < NONE - 1 && self.activity <= 3 && self.preference <= 10000,
             Fault::Invalid,
@@ -126,7 +126,7 @@ impl Offer {
         }
         Ok(self.p < d.places.n && d.places.at(self.p, 2) & (1 << self.activity) != 0)
     }
-    fn overlaps(self, b: Offer) -> bool {
+    pub fn overlaps(self, b: Offer) -> bool {
         self.id == b.id
             || self.id == b.meeting
             || self.meeting == b.id

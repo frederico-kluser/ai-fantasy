@@ -143,6 +143,15 @@ Saída `próximoVencimento contato decisão palavra tentativa [pessoa sinais] [p
 
 Entrada `chaveBaixa chaveAlta recurso [início fim] [intervalo titular operação urgência prazo indicadores]`. Até 40 pedidos. Os quatro bits indicam conhecimento, permissão, consentimento e uso. Para cada intervalo, a saída traz `titular usou [titular motivo] [âncora posição escolha palavra tentativa]`. Motivos de 1 a 6 indicam desconhecimento, falta de direito, recusa, renovação sem uso, prazo perdido e indisponibilidade. A espera acumulada só beneficia um concorrente que perdeu por indisponibilidade no intervalo contíguo.
 
+### Leisure
+
+A operação [Leisure](<../../kernels/src/daily/leisure.rs>) reutiliza a abertura de `Routine` até as pendências inclusive. O intervalo de repetição da rotina fica em zero. O prazer usa a história da própria atividade. Após as pendências enviar os campos abaixo.
+
+1. `início fim orçamento tédio solidão déficitBásico donoDosValores dataDosValores [pessoa confiança apego raiva] seloBaixo seloAlto`. Na primeira consulta, com histórico vazio, o selo pode ser o par de palavras ausentes.
+2. `[atividade início fim prática] [atividade operação contraparte preço] registro`. Uma atividade contém `evento local tipo assunto variação aceitou reunião`. Tipos 0 caminhada, 1 passatempo e 2 visita. O assunto é o tema do passatempo ou o convidado. Caminhadas usam assunto zero e não cobram ingresso. O registro vale zero para a consulta. Para confirmar uma prática, usar `1 pessoa evento instante segundos`.
+3. Retorno com `escolha seloBaixo seloAlto [evento motivo] [evento interesse prazer vínculo habilidade preço benefício pontos]`. Motivos de `Routine` e 15 quando a despesa excede o orçamento. Seguem o uso do tempo, o caixa e as pendências de `Routine`. No fim há um indicador de registro. Se houve confirmação, seguem `evento interesseAnterior novoInteresse habilidadeAnterior novaHabilidade novoSeloBaixo novoSeloAlto`.
+4. O selo FNV-1a do histórico ordenado inclui a pessoa, o intervalo, o local, a modalidade, o evento e a prática real. A visita requer aceite, encontro com atenção das duas pessoas e estadia da companhia. A falta de cobertura invalida a reabertura.
+
 ## Necessidades e saúde
 
 O [módulo Vital](<../../kernels/src/vital/mod.rs>) fecha uma linha por pessoa com seus recursos e sua agenda privada. Os [vetores](<../../eval/native/vital.txt>) incluem a mesma rotina com passos fracionados. A abertura de `Activity` exige que os demais participantes e as reservas de recurso do recorte estejam confirmados.
@@ -173,3 +182,68 @@ A saída contém o instante, os quatro pares de necessidades, quatro saldos, `[d
 - `Mortality` começa por `população pessoa início fim posição chaveBaixa chaveAlta fato primeiroFato falecidos primeiraNotícia [fatoUsado] [instante posição] [fato pessoa causa início fim] [fato instante causa] [testemunha] [fonte destinatário chegada]`. Até 32 pessoas. Causas 0 a 5 para idade, doença, lesão, incapacidade, acidente e desastre. Uma retransmissão exige que a fonte tenha recebido a notícia antes desse instante.
 - Seguem `[evento início fim tipo] [evento instante operação origem destino recurso valor] [operaçãoUsada] [titular] [moeda] [conta recurso saldo reserva] [pessoa início fim] [devedor credor saldo] [dependente]`. Tipos de agenda 0 trabalho, 1 visita, 2 cuidado, 3 oferta.
 - Resultado com `palavra tentativa limiarQ restanteQ segundos [início fim posição quatroTaxas] término [evento situação segundos]`. Até 30 segmentos. Situações 0 completo, 1 interrompido, 2 cancelado, 3 previsto, 4 ativo. Término ausente ocupa uma palavra. Se houver óbito, esse campo traz `instante causa origem palavra tentativa [concorrente]`. Depois da agenda vem o espólio, apenas se houve óbito, com `[conta] [recurso saldo reserva livre] [direito] [obrigação] [pagamento] [dependente]`. O final da linha sempre traz `[destinatário chegada cópiaAnterior]`.
+
+## Memória e crença
+
+[Módulo Mind](<../../kernels/src/mind/mod.rs>) e [referências](<../../eval/native/mind.txt>). Cada linha de notícia tem `recebimento pessoa marcas importância versão`. As notícias são a projeção autorizada do arquivo. Um relato aponta para uma cópia anterior. Os bits das marcas seguem a tabela.
+
+| Bits | Informação |
+| --- | --- |
+| 0 a 5 | Índice da cópia anterior mais um. Zero para a percepção original. |
+| 6 a 7 | Perspectiva direta, vista, fragmento ou contada. |
+| 8 e 9 | Ocorrência de fala e identificação do interlocutor imediato. |
+| 10 a 15 | Presença dos campos quantia, contagem, indicador, termo, valor e aviso de morte. |
+| 16 a 18 | Só para `Claims`. Zero sem declaração, 1 observação, 2 relato, 3 retratação, 4 correção. |
+| 19 a 20 | Pista de origem própria, desconhecida, interlocutor ou fonte citada. |
+| 21 a 26 | Declaração alvo mais um, zero se ausente. |
+
+- `Episodes` recebe `pessoa instante modo índice [notícia] [cópia atributo valor]`. Modo 0 consulta no corte, 1 recupera pelo apelido da cópia na recepção, 2 consulta interna pelo índice da cópia. A leitura devolve `[apelido recebimento perspectiva importância fidelidade interlocutor versão [atributo valor]]`. Os apelidos públicos começam em um. Os detalhes e a versão se perdem abaixo de 3.000 pontos. O interlocutor se perde abaixo de 5.000. Quem recebe um relato parte da fidelidade que a fonte tinha na transmissão.
+- `Claims` recebe `pessoa instante proposição [notícia proposição confiança]`. O alvo da retratação ou correção pertence à mesma pessoa e ao mesmo assunto. Uma observação própria prevalece sobre os relatos. Uma fonte identificada só tem um voto. Cópias anônimas de uma versão com fonte conhecida não reforçam o suporte. A saída começa com `[instanteDeRevisão]` e termina com o julgamento descrito a seguir.
+- `Evidence` recebe sinais já elegíveis em ordem de entrega, com `[versão origem interlocutor observou instante fidelidade confiança]`. Julgamento com `versãoAceita motivo [versão suporte [canal origem interlocutor instante força]]`. Motivos 0 a 5 para decisão clara, empate, ausência de evidência, suporte fraco, margem estreita e mais de 16 contribuições independentes. O canal 0 é observação, o canal 1 é relato. Até 36 notícias com declaração ou sinais avulsos, dentro da capacidade da linha.
+
+## Emoções, formação e reflexão
+
+[Módulo Disposition](<../../kernels/src/disposition/mod.rs>) e [vetores](<../../eval/native/disposition.txt>). Os dados sobre experiências e apoio pessoal são projeções privadas das operações anteriores. Preservar a associação de cada linha com a sua fonte ao formar um pedido.
+
+### Emotions e Justice
+
+- `Emotions` recebe o instante inicial e dez bases na ordem alegria, tristeza, medo, raiva, repulsa, surpresa, vergonha, culpa, ciúme e tédio. Segue `[instante atividade [apelido sinal importância fidelidade deslocamento pessoa recebimento háDetalhes]]`. Atividades de 0 a 6 como em `Activity`. Recebimento ausente representa uma cópia recebida naquele instante. Os sinais seguem a [ordem do catálogo](<../../packages/engine/src/village/emotion-profile.ts>). Cada instante admite um lote com apelidos distintos. Até 32 impactos ao todo.
+- Retorno `instante últimoLote`, onze grupos `nível base alteração idade causas leitura` para as dez emoções e a pressão e por fim `sobrecarga tensão`. A máscara de causas identifica as linhas de impacto na entrada. A idade acumula segundos ponderados pela atividade, sem arredondar um nível intermediário em cada leitura. Tensão 0 ausente, 1 perceptível e 2 marcada.
+- `Justice` recebe `déficit resto segundos` e devolve déficit e resto em segundos depois dos dias completos. Um déficit inferior a dez deixa de diminuir por arredondamento.
+
+### Formation
+
+Uma chamada por pessoa e traço, até 61 exercícios. A entrada usa `pessoa população início fim novidade ritmo [instante número estímulo evidência]`. Novidade e ritmo vêm de `Kinship`, idade de `Lifespan` e a experiência de `Episodes`. A numeração do exercício vem do campo de contagem visível.
+
+- Estímulo com importância nos 14 bits baixos, fidelidade nos 14 seguintes, canal em dois bits e sinal nos dois finais. Canais 0 lição, 1 hábito, 2 exemplo e 3 experiência. Sinais representam -10.000, -5.000, 5.000 e 10.000 nessa ordem.
+- Evidência com idade em oito bits, valor 255 se desconhecida. Bit 8 para cuidador, perspectiva nos bits 9 e 10, interlocutor mais um nos bits 11 a 16 e apelido a partir do bit 17.
+- Retorno `fixo tendência efetivo pendência [instante antes depois tendência janela] [taxa tendência]`. Pendência zero ou um seguido de janela. Janela com `primeiro último quantidade dias desde até`. O fechamento exige 30 amostras qualificadas em pelo menos dois dias e duração de um dia inteiro. Um novo dia pode desfazer a tendência sem remover uma mudança já consolidada.
+
+### Reflect
+
+Entrada `início alvo pessoa chaveBaixa chaveAlta estilo nívelDePressão idadeDePressão [assunto motivo saliência pendente] [instante mudança assunto] [assunto instante hipótese] [revisão versão canal origem] [ocupadoDesde até] [despertar atividade]`. Até oito assuntos, 24 revisões, 16 fontes por revisão e 256 avanços internos. Estilo 0 amortecido, 1 ruminante. Motivos arrependimento, rumor e preocupação. Mudanças 0 atualizar, 1 resolver e 2 escolher. Cada revisão identifica a leitura privada efetiva de `Claims`. Um conjunto vazio registra a perda das evidências. As atividades de reflexão usam a ordem espera, trabalho, repouso, lazer, refeição, bebida, higiene e inatividade. Inatividade é o resultado de encerrar a atividade anterior.
+
+A saída contém `instante segundosUsados próximoEvento pressão mudançasRestantes [assunto] [episódio] ativo`. Assunto com `id pendente sustentado disponível baseQ hipótese repetições restante taxa palavra tentativa vencido`. Vencido vale zero ou um seguido de gatilho, instante e atividade. Ativo vale zero ou um seguido de episódio. Episódio com `assunto gatilho atividade vencimento início fim fontes hipótese mudou palavra tentativa baseQ`. A base FNV-1a usa versões, canais e origens ordenados. O gatilho espontâneo vale zero e a escolha vale um. A admissão exige um minuto livre, intervalo de dez minutos e no máximo dois inícios no dia.
+
+## Valores e metas materiais
+
+[Módulo Appraisal](<../../kernels/src/appraisal/mod.rs>) e [vetores](<../../eval/native/appraisal.txt>).
+
+### Values
+
+Entrada `início limite corte [instante empatia] [instante apelido eixo tipo alvo causa] [recebimento apelido sujeito referência contagem termo indicador éPreço estímulo]`. Os tipos são casa, ideal, objeto e pessoa. Os eixos são preço, utilidade, apego, dever, identidade, confiança e raiva. Sujeitos 0 pessoa, 1 local e 2 evento da própria cópia. Para objetos e ideais, termo é o alvo e o indicador vale 1 ou 2 respectivamente. Uma declaração só muda o eixo se corresponder à evidência recebida.
+
+A saída agrupa por alvo em ordem de tipo e ID. Cada grupo contém tipo, alvo, os sete valores e `[apelido antes estímulo empatia depois]`. O preço pode estar ausente. Dever pessoal usa a última empatia duradoura à época. Apego, dever e identidade percorrem um quarto da distância ao objetivo a cada experiência.
+
+### Benefits
+
+Entrada `início fim disponível déficitBásico piso curva custo promessa quebrada penalidade [beneficiário dimensão causa antes depois peso]`. Curva 0 linear, 1 quadrática. As dimensões usam a ordem alfabética das chaves inglesas do [catálogo](<../../packages/engine/src/village/value-schema.ts>), começando por autonomia e terminando por água. A saída traz `duplicatas custo promessa penalidadeAplicada totalQ [beneficiário dimensão antes depois peso bruto retenção pontos [causa]]`. Total é assinado. Agregar os alívios precede a aplicação da curva. Penalidades são aplicadas uma vez. O agrupamento requer todas as causas da mesma alternativa. A linha comporta até 40 causas e está sujeita à capacidade de saída.
+
+### Material
+
+Abertura `corte pessoa moeda saldo reserva caixaFinal [início fim] [tipo alvo identidade apego utilidade origens identidadeOrigens apegoOrigens] [instante apelido marca sujeito referência quantia valor contagem termo características direta]`. As janelas representam os intervalos ocupados. Cada máscara de origem usa o apelido menos um como índice do bit. Saldo e reserva vêm do livro, caixa final de `Routine` e valores de `Values`. Enviar as evidências pessoais até o corte diário, sem reutilizar apelidos. A linha admite até 22 evidências e 32 apelidos.
+
+- Marcas de 610 a 612 declaram aluguel, compartilhamento e compra. A 613 registra ausência de casa. As marcas de 620 a 622 descrevem a casa desejada. Quantia, valor, contagem e termo representam estabilidade, privacidade, prestígio e autonomia nessas declarações.
+- Marcas de 630 a 634 representam propostas de aluguel, compartilhamento, compra, saída e aquisição. Quantia, valor e contagem indicam preço, duração e moeda. Características guarda o apelido de outra evidência do mesmo instante ou zero. As marcas de 641 a 645 registram medo, comparação, posse de item, desistência e crédito.
+- A saída tem os apelidos de moradia, comparação e medo, seis grupos `lacuna peso origens` para abrigo, privacidade, estabilidade, autonomia, prestígio e apego e em seguida `caixaLivre reserva crédito origemCrédito maiorJanela [meta]`.
+- Meta com `apelido tipo alvo larOriginal características dinheiro segundos`, os seis efeitos e a utilidade, depois `estado motivo prioridade revisão fim data motivoFinal objeto`. Estado 0 aberta, 1 adiada, 2 satisfeita, 3 abandonada. Motivo 0 nenhum, 1 recursos, 2 tempo, 3 sem ganho. Objeto zero ou um seguido de lacuna, peso, apego e origens. O primeiro fato que encerra uma meta permanece como prova.

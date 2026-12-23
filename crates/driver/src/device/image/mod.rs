@@ -53,6 +53,9 @@ fn release(name: &str) -> Result<Bundle, Issue> {
         "vital" => Ok(bundle!("vital/")),
         "cohort" => Ok(bundle!("cohort/")),
         "family" => Ok(bundle!("family/")),
+        "mind" => Ok(bundle!("mind/")),
+        "disposition" => Ok(bundle!("disposition/")),
+        "appraisal" => Ok(bundle!("appraisal/")),
         _ => Err(Issue::Manifest),
     }
 }

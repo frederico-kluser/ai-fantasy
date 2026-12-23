@@ -59,7 +59,7 @@ impl Day {
         }
         used < self.places.at(o.p, 0)
     }
-    fn companion_present(&self, o: Offer) -> bool {
+    pub fn companion_present(&self, o: Offer) -> bool {
         if o.friend == self.id {
             return false;
         }

@@ -35,6 +35,12 @@ pub enum Mode {
     Cohort = 10,
     /// Family roles, inherited sensitivities, births and dependent care.
     Family = 11,
+    /// Private memory, attributed reports and belief revision.
+    Mind = 12,
+    /// Emotional recovery, overload, experience-dependent traits and private reflection.
+    Disposition = 13,
+    /// Personal values, benefit attribution and attainable material goals.
+    Appraisal = 14,
 }
 
 impl Mode {
@@ -53,6 +59,9 @@ impl Mode {
             9 => Some(Self::Vital),
             10 => Some(Self::Cohort),
             11 => Some(Self::Family),
+            12 => Some(Self::Mind),
+            13 => Some(Self::Disposition),
+            14 => Some(Self::Appraisal),
             _ => None,
         }
     }
@@ -94,6 +103,9 @@ impl Mode {
             Self::Vital => c"hc_vital_v1",
             Self::Cohort => c"hc_cohort_v1",
             Self::Family => c"hc_family_v1",
+            Self::Mind => c"hc_mind_v1",
+            Self::Disposition => c"hc_disposition_v1",
+            Self::Appraisal => c"hc_appraisal_v1",
         }
     }
     /// Record limit under the per-launch buffer budget.
@@ -120,6 +132,9 @@ impl Mode {
             Self::Vital => "vital",
             Self::Cohort => "cohort",
             Self::Family => "family",
+            Self::Mind => "mind",
+            Self::Disposition => "disposition",
+            Self::Appraisal => "appraisal",
         }
     }
 }

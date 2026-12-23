@@ -66,6 +66,8 @@ pub enum Rule {
     Routine = 44,
     /// Arbitrate neighboring exclusive intervals and carry genuine waiting time.
     Queue = 45,
+    /// Confirm actual practice, novelty, leisure preferences, payments and learning.
+    Leisure = 69,
     /// Admit and advance activities with conserved stock, counters, care, alarms and charges.
     Activity = 50,
     /// Accumulate exposure, resolve one exit, close commitments and route confirmed news.
@@ -80,6 +82,26 @@ pub enum Rule {
     Kinship = 55,
     /// Resolve concurrent pregnancy, moves, losses, registrations and care demand.
     Births = 56,
+    /// Recall personal impressions at a cut, with the loss of names and details.
+    Episodes = 60,
+    /// Apply corrections and review independent testimony on a private proposition.
+    Claims = 61,
+    /// Rank versions by independent sources and decide whether a belief is supported.
+    Evidence = 62,
+    /// Recover individual tracks through activity intervals and react to perceived signals.
+    Emotions = 63,
+    /// Age a private fairness deficit and preserve the seconds remaining in the civil day.
+    Justice = 64,
+    /// Replay one trait from supported lessons, habits, role models or experience.
+    Formation = 65,
+    /// Schedule, charge and complete private reflection against changing evidence and attention.
+    Reflect = 70,
+    /// Apply private evidence to price, utility, attachments and other dimensions.
+    Values = 66,
+    /// Group independent benefits and charge costs and broken commitments once.
+    Benefits = 67,
+    /// Assess residence, tenure and possession goals against the audited next day.
+    Material = 68,
 }
 
 impl Rule {
@@ -113,6 +135,7 @@ impl Rule {
             43 => Some(Self::Contacts),
             44 => Some(Self::Routine),
             45 => Some(Self::Queue),
+            69 => Some(Self::Leisure),
             50 => Some(Self::Activity),
             51 => Some(Self::Mortality),
             52 => Some(Self::Threshold),
@@ -120,6 +143,16 @@ impl Rule {
             54 => Some(Self::Thresholds),
             55 => Some(Self::Kinship),
             56 => Some(Self::Births),
+            60 => Some(Self::Episodes),
+            61 => Some(Self::Claims),
+            62 => Some(Self::Evidence),
+            63 => Some(Self::Emotions),
+            64 => Some(Self::Justice),
+            65 => Some(Self::Formation),
+            70 => Some(Self::Reflect),
+            66 => Some(Self::Values),
+            67 => Some(Self::Benefits),
+            68 => Some(Self::Material),
             _ => None,
         }
     }
@@ -144,10 +177,13 @@ impl Rule {
             Self::Settle | Self::Ledger => Mode::Settlement,
             Self::Credit => Mode::Credit,
             Self::Foundation | Self::Housing | Self::Visits => Mode::Home,
-            Self::Contacts | Self::Routine | Self::Queue => Mode::Daily,
+            Self::Contacts | Self::Routine | Self::Queue | Self::Leisure => Mode::Daily,
             Self::Activity => Mode::Vital,
             Self::Mortality | Self::Threshold | Self::Census | Self::Thresholds => Mode::Cohort,
             Self::Kinship | Self::Births => Mode::Family,
+            Self::Episodes | Self::Claims | Self::Evidence => Mode::Mind,
+            Self::Emotions | Self::Justice | Self::Formation | Self::Reflect => Mode::Disposition,
+            Self::Values | Self::Benefits | Self::Material => Mode::Appraisal,
         }
     }
 }

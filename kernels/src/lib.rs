@@ -8,6 +8,8 @@ compile_error!("hermeneutic-kernels requires the nvptx64-nvidia-cuda target");
 /// Compute capability used when rebuilding the device runtime and the shared schema.
 pub use hermeneutic_schema::SM_89 as TARGET;
 
+#[cfg(all(target_arch = "nvptx64", feature = "appraisal"))]
+mod appraisal;
 #[cfg(all(target_arch = "nvptx64", feature = "archive"))]
 mod archive;
 #[cfg(all(target_arch = "nvptx64", feature = "cohort"))]
@@ -22,6 +24,8 @@ mod daily;
     reason = "Typed CUDA entry points and checked address primitives"
 )]
 mod device;
+#[cfg(all(target_arch = "nvptx64", feature = "disposition"))]
+mod disposition;
 #[cfg(all(
     target_arch = "nvptx64",
     any(
@@ -30,7 +34,8 @@ mod device;
         feature = "settlement",
         feature = "daily",
         feature = "cohort",
-        feature = "family"
+        feature = "family",
+        feature = "disposition"
     )
 ))]
 mod draws;
@@ -40,6 +45,8 @@ mod family;
 mod history;
 #[cfg(all(target_arch = "nvptx64", feature = "home"))]
 mod home;
+#[cfg(all(target_arch = "nvptx64", feature = "mind"))]
+mod mind;
 #[cfg(target_arch = "nvptx64")]
 #[path = "../probe/mod.rs"]
 mod probe;
@@ -54,7 +61,10 @@ mod probe;
         feature = "daily",
         feature = "vital",
         feature = "cohort",
-        feature = "family"
+        feature = "family",
+        feature = "mind",
+        feature = "disposition",
+        feature = "appraisal"
     )
 ))]
 mod rules;

@@ -120,6 +120,15 @@ fn main() {
         ("vital", include_str!("../../../eval/native/vital.txt")),
         ("cohort", include_str!("../../../eval/native/cohort.txt")),
         ("family", include_str!("../../../eval/native/family.txt")),
+        ("mind", include_str!("../../../eval/native/mind.txt")),
+        (
+            "disposition",
+            include_str!("../../../eval/native/disposition.txt"),
+        ),
+        (
+            "appraisal",
+            include_str!("../../../eval/native/appraisal.txt"),
+        ),
     ];
     let mut checked = 0;
     for (name, source) in all {

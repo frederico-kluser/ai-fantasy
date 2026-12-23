@@ -30,6 +30,9 @@ daily = []
 vital = []
 cohort = []
 family = []
+mind = []
+disposition = []
+appraisal = []
 
 [lints.rust]
 unsafe_code = "deny"

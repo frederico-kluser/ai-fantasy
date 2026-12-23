@@ -114,9 +114,19 @@ pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
 }
 
 /// Shared streaming encoder for canonical integer JSON.
-#[cfg(any(feature = "settlement", feature = "credit"))]
+#[cfg(any(
+    feature = "settlement",
+    feature = "credit",
+    feature = "daily",
+    feature = "disposition"
+))]
 pub(crate) struct Encoder(pub u64);
-#[cfg(any(feature = "settlement", feature = "credit"))]
+#[cfg(any(
+    feature = "settlement",
+    feature = "credit",
+    feature = "daily",
+    feature = "disposition"
+))]
 impl Encoder {
     pub fn byte(&mut self, b: u8) {
         self.0 = (self.0 ^ b as u64).wrapping_mul(0x100000001b3)

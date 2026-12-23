@@ -22,6 +22,9 @@ const BUNDLES: &[&str] = &[
     "vital",
     "cohort",
     "family",
+    "mind",
+    "disposition",
+    "appraisal",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
