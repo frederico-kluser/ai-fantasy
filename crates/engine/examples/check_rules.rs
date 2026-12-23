@@ -1,5 +1,18 @@
 //! Hardware-only independent semantic vectors. No CPU implementation.
-use hermeneutic_core::{Call, Gpu, Rule};
+use hermeneutic_core::{Call, Gpu, Mode, Output, Rule};
+
+fn workspace(output: &Output, mode: Mode) {
+    if mode != Mode::Budget {
+        return;
+    }
+    for i in 0..output.count() {
+        let row = output.record(i).unwrap();
+        assert!(
+            (512..mode.stride() - 16).all(|j| row.get(j) == Some(0)),
+            "workspace {i}"
+        );
+    }
+}
 
 struct Case {
     line: usize,
@@ -40,6 +53,7 @@ fn compare(g: &Gpu, rows: &[Case], block: u32, n: usize) {
     let calls: Vec<_> = items.iter().map(|case| case.call.clone()).collect();
     let out = g.evaluate(&calls, block).unwrap();
     assert_eq!(out.count(), n);
+    workspace(&out, calls[0].rule().mode());
     for (i, sample) in items.into_iter().enumerate() {
         let r = out.outcome(i).unwrap();
         assert_eq!(r.rule, sample.call.rule());
@@ -71,20 +85,22 @@ fn perturb(sample: &Case, n: usize) -> Call {
     Call::new(sample.call.rule(), &data).unwrap()
 }
 fn boundaries(g: &Gpu, rows: &[Case]) {
-    let mut calls = Vec::with_capacity(8192);
-    for i in 0..4096 {
+    let half = rows[0].call.rule().mode().limit() as usize / 2;
+    let mut calls = Vec::with_capacity(2 * half);
+    for i in 0..half {
         let sample = &rows[i % rows.len()];
         let variant = (i / rows.len()).wrapping_mul(197) + sample.line * 997;
         calls.push(perturb(sample, variant));
     }
-    for i in (0..4096).rev() {
+    for i in (0..half).rev() {
         calls.push(calls[i].clone())
     }
     let output = g.evaluate(&calls, 128).unwrap();
+    workspace(&output, calls[0].rule().mode());
     let mut rejected = 0;
-    for i in 0..4096 {
+    for i in 0..half {
         let a = output.outcome(i).unwrap();
-        let b = output.outcome(8191 - i).unwrap();
+        let b = output.outcome(2 * half - 1 - i).unwrap();
         assert_eq!(a.refusal, b.refusal);
         if a.refusal.is_some() {
             assert_eq!(a.values().len(), 0);
@@ -97,9 +113,37 @@ fn boundaries(g: &Gpu, rows: &[Case]) {
     }
     assert!(rejected > 0);
     println!(
-        "verified 4096 pairs with {rejected} refusals {:?}",
+        "verified {half} pairs with {rejected} refusals {:?}",
         output.timing
     )
+}
+
+// R10 records a single response for every ordering of each opening.
+// Reorder the original wire fields without deciding a trade on the host.
+fn books(rows: &mut Vec<Case>) {
+    let base = rows.len();
+    for (sample, n) in [6_usize, 6, 6, 3].into_iter().enumerate() {
+        let src = &rows[sample];
+        let offset = src.input.len() - n * 9;
+        assert_eq!(src.input[offset - 1] as usize, n);
+        let reference = src.input.clone();
+        let original = reference[offset..].as_chunks::<9>().0.to_vec();
+        for mut number in 1..(1..=n).product::<usize>() {
+            let mut input = reference[..offset].to_vec();
+            let mut orders = original.clone();
+            for size in (1..=n).rev() {
+                input.extend_from_slice(&orders.remove(number % size));
+                number /= size;
+            }
+            rows.push(Case {
+                line: sample + 1,
+                call: Call::new(rows[sample].call.rule(), &input).unwrap(),
+                input,
+                expected: rows[sample].expected.clone(),
+            });
+        }
+    }
+    assert_eq!(rows.len() - base + 4, 2166);
 }
 
 fn main() {
@@ -135,24 +179,49 @@ fn main() {
         ("moral", include_str!("../../../eval/native/moral.txt")),
         ("plan", include_str!("../../../eval/native/plan.txt")),
         ("skill", include_str!("../../../eval/native/skill.txt")),
+        (
+            "inventory",
+            include_str!("../../../eval/native/inventory.txt"),
+        ),
+        ("factory", include_str!("../../../eval/native/factory.txt")),
+        ("payroll", include_str!("../../../eval/native/payroll.txt")),
+        ("market", include_str!("../../../eval/native/market.txt")),
+        ("finance", include_str!("../../../eval/native/finance.txt")),
+        ("budget", include_str!("../../../eval/native/budget.txt")),
     ];
     let mut checked = 0;
     for (name, source) in all {
-        if selected.as_ref().is_some_and(|s| s != "all" && s != name) {
+        if selected
+            .as_ref()
+            .is_some_and(|s| s != "all" && !s.split(',').any(|item| item == name))
+        {
             continue;
         }
-        let rows = cases(source);
-        assert!(!rows.is_empty());
-        println!("checking {name} with {} reference cases", rows.len());
-        if stress {
-            boundaries(&g, &rows);
-            checked += 1;
-            continue;
-        }
-        compare(&g, &rows, 64, rows.len());
-        compare(&g, &rows, 128, 4097);
-        compare(&g, &rows, 256, 8192);
+        verify(&g, name, source, stress);
         checked += 1
     }
-    assert!(checked > 0, "unknown module")
+    assert!(checked > 0, "unknown module");
+}
+fn verify(g: &Gpu, name: &str, source: &str, stress: bool) {
+    let mut rows = cases(source);
+    if name == "market" && !stress {
+        books(&mut rows)
+    }
+    assert!(!rows.is_empty());
+    println!("checking {name} with {} reference cases", rows.len());
+    if stress {
+        return boundaries(g, &rows);
+    }
+    let limit = rows[0].call.rule().mode().limit() as usize;
+    for part in rows.chunks(limit) {
+        compare(g, part, 64, part.len())
+    }
+    compare(g, &rows, 128, limit / 2 + 1);
+    compare(g, &rows, 256, limit);
+    if name == "budget" {
+        let twelve = &rows[102..104];
+        assert!(twelve.iter().all(|case| case.input[37] == 12));
+        println!("exercising {limit} households with 4096 baskets each");
+        compare(g, twelve, 128, limit)
+    }
 }

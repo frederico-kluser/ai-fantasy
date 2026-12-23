@@ -129,13 +129,14 @@
 ()
 .noreturn;
 .global .align 4 .b8 anon_$_254831e2c1b921d9a9f6546fa4af36c3_$_36[128] = {72, 67, 65, 66, 1, 0, 0, 0, 1, 2, 3, 4, 32, 0, 0, 0, 8, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 8, 0, 0, 0, 16, 0, 0, 0, 20, 0, 0, 0, 24, 0, 0, 0, 28, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 8, 0, 0, 0, 4, 0, 0, 0, 64, 9, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 192, 0, 0, 0, 224, 4, 0, 0, 0, 9, 0, 0, 33};
-.global .align 4 .b8 switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema4ruleNtB2_4Rule6decode[83] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 0, 0, 0, 0, 0, 20, 21, 22, 23, 0, 0, 0, 0, 0, 0, 30, 31, 32, 0, 0, 0, 0, 0, 0, 0, 40, 41, 42, 43, 44, 45, 0, 0, 0, 0, 50, 51, 52, 53, 54, 55, 56, 0, 0, 0, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83};
-                                        // -- Begin function _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856
-                                        // @"_RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856"
-.func _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856(
-	.param .b64 _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856_param_0,
-	.param .b64 _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856_param_1,
-	.param .b64 _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856_param_2
+.global .align 4 .b8 switch_$_table_$_hc_family_v1[104] = {240, 255, 0, 0, 240, 255, 1, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 127};
+.global .align 4 .b8 switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema4ruleNtB2_4Rule6decode[93] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 0, 0, 0, 0, 0, 20, 21, 22, 23, 0, 0, 0, 0, 0, 0, 30, 31, 32, 0, 0, 0, 0, 0, 0, 0, 40, 41, 42, 43, 44, 45, 0, 0, 0, 0, 50, 51, 52, 53, 54, 55, 56, 0, 0, 0, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93};
+                                        // -- Begin function _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077
+                                        // @"_RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077"
+.func _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077(
+	.param .b64 _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077_param_0,
+	.param .b64 _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077_param_1,
+	.param .b64 _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077_param_2
 )
 {
 	.reg .pred 	%p<23>;
@@ -143,9 +144,9 @@
 	.reg .b64 	%rd<31>;
 
 // %bb.0:
-	ld.param.b64 	%rd9, [_RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856_param_1];
+	ld.param.b64 	%rd9, [_RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077_param_1];
 	ld.b64 	%rd10, [%rd9+56];
-	ld.param.b64 	%rd11, [_RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856_param_2];
+	ld.param.b64 	%rd11, [_RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077_param_2];
 	add.s64 	%rd1, %rd11, %rd10;
 	setp.lt.s64 	%p4, %rd1, %rd11;
 	setp.lt.s64 	%p5, %rd10, 0;
@@ -227,7 +228,7 @@ $L__BB0_25:                             // %._crit_edge
 	setp.eq.b32 	%p22, %r1, -1;
 	@%p22 bra 	$L__BB0_24;
 // %bb.27:
-	ld.param.b64 	%rd8, [_RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856_param_0];
+	ld.param.b64 	%rd8, [_RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077_param_0];
 	add.s32 	%r15, %r1, 1;
 	add.s32 	%r16, %r17, 1;
 	st.b64 	[%rd8], %rd7;
@@ -2549,58 +2550,66 @@ $L__BB7_4:
 )                                       // -- Begin function _RNvMNtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB2_4List2at
                                         // @_RNvMNtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB2_4List2at
 {
-	.reg .pred 	%p<10>;
+	.reg .pred 	%p<11>;
 	.reg .b32 	%r<17>;
-	.reg .b64 	%rd<6>;
+	.reg .b64 	%rd<9>;
 
 // %bb.0:
-	ld.param.b32 	%r6, [_RNvMNtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB2_4List2at_param_1];
-	ld.param.b64 	%rd2, [_RNvMNtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB2_4List2at_param_0];
-	ld.b32 	%r8, [%rd2+28];
-	setp.ge.u32 	%p2, %r6, %r8;
-	@%p2 bra 	$L__BB8_9;
+	ld.param.b32 	%r7, [_RNvMNtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB2_4List2at_param_1];
+	ld.param.b64 	%rd3, [_RNvMNtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB2_4List2at_param_0];
+	ld.b32 	%r9, [%rd3+28];
+	setp.ge.u32 	%p2, %r7, %r9;
+	@%p2 bra 	$L__BB8_11;
 // %bb.1:
-	ld.param.b32 	%r7, [_RNvMNtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB2_4List2at_param_2];
-	ld.b32 	%r1, [%rd2+32];
-	setp.lt.u32 	%p3, %r7, %r1;
-	@!%p3 bra 	$L__BB8_9;
+	ld.param.b32 	%r8, [_RNvMNtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB2_4List2at_param_2];
+	ld.b32 	%r1, [%rd3+32];
+	setp.lt.u32 	%p3, %r8, %r1;
+	@!%p3 bra 	$L__BB8_11;
 // %bb.2:
-	mul.wide.u32 	%rd3, %r6, %r1;
-	mov.b64 	{_, %r9}, %rd3;
-	setp.ne.b32 	%p1, %r9, 0;
-	@%p1 bra 	$L__BB8_10;
+	mul.wide.u32 	%rd4, %r7, %r1;
+	mov.b64 	{_, %r10}, %rd4;
+	setp.ne.b32 	%p1, %r10, 0;
+	@%p1 bra 	$L__BB8_12;
 // %bb.3:
-	cvt.u32.u64 	%r3, %rd3;
-	ld.b32 	%r10, [%rd2+24];
-	add.s32 	%r4, %r10, %r3;
-	setp.lt.u32 	%p4, %r4, %r10;
-	@%p4 bra 	$L__BB8_11;
+	cvt.u32.u64 	%r3, %rd4;
+	ld.b32 	%r11, [%rd3+24];
+	add.s32 	%r4, %r11, %r3;
+	setp.lt.u32 	%p4, %r4, %r11;
+	@%p4 bra 	$L__BB8_13;
 // %bb.4:
-	add.s32 	%r5, %r4, %r7;
+	add.s32 	%r5, %r4, %r8;
 	setp.lt.u32 	%p5, %r5, %r4;
-	@%p5 bra 	$L__BB8_8;
+	@%p5 bra 	$L__BB8_10;
 // %bb.5:
-	ld.b32 	%r2, [%rd2+16];
+	ld.b32 	%r2, [%rd3+16];
 	setp.eq.b32 	%p6, %r2, 2;
-	selp.b32 	%r11, 65560, 256, %p6;
+	selp.b32 	%r12, 65560, 256, %p6;
 	setp.eq.b32 	%p7, %r2, 1;
-	selp.b32 	%r12, 24, %r11, %p7;
-	setp.lt.u32 	%p8, %r5, %r12;
-	@!%p8 bra 	$L__BB8_12;
+	selp.b32 	%r13, 24, %r12, %p7;
+	setp.lt.u32 	%p8, %r5, %r13;
+	@!%p8 bra 	$L__BB8_14;
 // %bb.6:
-	add.s32 	%r13, %r5, 16;
-	selp.b32 	%r14, 131056, 496, %p6;
-	selp.b32 	%r15, 65520, %r14, %p7;
-	setp.lt.u32 	%p9, %r13, %r15;
-	@!%p9 bra 	$L__BB8_13;
+	ld.b64 	%rd1, [%rd3];
+	add.s32 	%r6, %r5, 16;
+	add.s32 	%r14, %r2, -1;
+	setp.gt.u32 	%p9, %r14, 25;
+	mov.b32 	%r16, 496;
+	@%p9 bra 	$L__BB8_8;
 // %bb.7:
-	ld.b64 	%rd1, [%rd2];
-	mul.wide.u32 	%rd4, %r5, 4;
-	add.s64 	%rd5, %rd1, %rd4;
-	ld.volatile.b32 	%r16, [%rd5+64];
-	st.param.b32 	[func_retval0], %r16;
+	mul.wide.u32 	%rd5, %r14, 4;
+	mov.b64 	%rd6, switch_$_table_$_hc_family_v1;
+	add.s64 	%rd2, %rd6, %rd5;
+	ld.global.nc.b32 	%r16, [%rd2];
+$L__BB8_8:
+	setp.lt.u32 	%p10, %r6, %r16;
+	@!%p10 bra 	$L__BB8_15;
+// %bb.9:
+	mul.wide.u32 	%rd7, %r5, 4;
+	add.s64 	%rd8, %rd1, %rd7;
+	ld.volatile.b32 	%r15, [%rd8+64];
+	st.param.b32 	[func_retval0], %r15;
 	ret;
-$L__BB8_9:
+$L__BB8_11:
 	{ // callseq 94, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 50;
@@ -2609,7 +2618,7 @@ $L__BB8_9:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB8_12:
+$L__BB8_14:
 	{ // callseq 95, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 47;
@@ -2618,7 +2627,7 @@ $L__BB8_12:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB8_13:
+$L__BB8_15:
 	{ // callseq 96, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 58;
@@ -2627,21 +2636,21 @@ $L__BB8_13:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB8_10:
+$L__BB8_12:
 	{ // callseq 99, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_mul_overflow, ();
 	} // callseq 99
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB8_11:
+$L__BB8_13:
 	{ // callseq 98, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_add_overflow, ();
 	} // callseq 98
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB8_8:
+$L__BB8_10:
 	{ // callseq 97, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_add_overflow, ();
 	} // callseq 97
@@ -2655,43 +2664,51 @@ $L__BB8_8:
 )                                       // -- Begin function _RNvMs_NtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB4_4Call4next
                                         // @_RNvMs_NtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB4_4Call4next
 {
-	.reg .pred 	%p<6>;
+	.reg .pred 	%p<7>;
 	.reg .b32 	%r<12>;
-	.reg .b64 	%rd<5>;
+	.reg .b64 	%rd<8>;
 
 // %bb.0:
-	ld.param.b64 	%rd2, [_RNvMs_NtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB4_4Call4next_param_0];
-	ld.v2.b32 	{%r1, %r3}, [%rd2+24];
-	setp.ge.u32 	%p1, %r1, %r3;
+	ld.param.b64 	%rd3, [_RNvMs_NtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB4_4Call4next_param_0];
+	ld.v2.b32 	{%r1, %r4}, [%rd3+24];
+	setp.ge.u32 	%p1, %r1, %r4;
 	mov.b32 	%r10, 1;
 	mov.b32 	%r11, %r10;
-	@%p1 bra 	$L__BB9_4;
+	@%p1 bra 	$L__BB9_6;
 // %bb.1:
-	add.s32 	%r4, %r1, 1;
-	st.b32 	[%rd2+24], %r4;
-	ld.b32 	%r2, [%rd2+16];
+	add.s32 	%r5, %r1, 1;
+	st.b32 	[%rd3+24], %r5;
+	ld.b32 	%r2, [%rd3+16];
 	setp.eq.b32 	%p2, %r2, 2;
-	selp.b32 	%r5, 65560, 256, %p2;
+	selp.b32 	%r6, 65560, 256, %p2;
 	setp.eq.b32 	%p3, %r2, 1;
-	selp.b32 	%r6, 24, %r5, %p3;
-	setp.lt.u32 	%p4, %r1, %r6;
-	@!%p4 bra 	$L__BB9_5;
+	selp.b32 	%r7, 24, %r6, %p3;
+	setp.lt.u32 	%p4, %r1, %r7;
+	@!%p4 bra 	$L__BB9_7;
 // %bb.2:
-	add.s32 	%r7, %r1, 16;
-	selp.b32 	%r8, 131056, 496, %p2;
-	selp.b32 	%r9, 65520, %r8, %p3;
-	setp.lt.u32 	%p5, %r7, %r9;
-	@!%p5 bra 	$L__BB9_6;
+	ld.b64 	%rd1, [%rd3];
+	add.s32 	%r3, %r1, 16;
+	add.s32 	%r8, %r2, -1;
+	setp.gt.u32 	%p5, %r8, 25;
+	mov.b32 	%r9, 496;
+	@%p5 bra 	$L__BB9_4;
 // %bb.3:
-	ld.b64 	%rd1, [%rd2];
-	mul.wide.u32 	%rd3, %r1, 4;
-	add.s64 	%rd4, %rd1, %rd3;
-	ld.volatile.b32 	%r10, [%rd4+64];
-	mov.b32 	%r11, 0;
+	mul.wide.u32 	%rd4, %r8, 4;
+	mov.b64 	%rd5, switch_$_table_$_hc_family_v1;
+	add.s64 	%rd2, %rd5, %rd4;
+	ld.global.nc.b32 	%r9, [%rd2];
 $L__BB9_4:
+	setp.lt.u32 	%p6, %r3, %r9;
+	@!%p6 bra 	$L__BB9_8;
+// %bb.5:
+	mul.wide.u32 	%rd6, %r1, 4;
+	add.s64 	%rd7, %rd1, %rd6;
+	ld.volatile.b32 	%r10, [%rd7+64];
+	mov.b32 	%r11, 0;
+$L__BB9_6:
 	st.param.v2.b32 	[func_retval0], {%r11, %r10};
 	ret;
-$L__BB9_5:
+$L__BB9_7:
 	{ // callseq 100, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 47;
@@ -2700,7 +2717,7 @@ $L__BB9_5:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_6:
+$L__BB9_8:
 	{ // callseq 101, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 58;
@@ -2930,7 +2947,7 @@ $L__BB12_14:                            // %.loopexit15
 	st.param.b64 	[param2], %rd4;
 	st.param.b64 	[param0], %rd30;
 	st.param.b64 	[param1], %rd39;
-	call.uni _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856, (param0, param1, param2);
+	call.uni _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077, (param0, param1, param2);
 	} // callseq 108
 	ld.local.b64 	%rd6, [%rd3];
 	ld.local.v2.b32 	{%r1, %r2}, [%rd3+8];
@@ -2968,7 +2985,7 @@ $L__BB12_19:                            // %.loopexit
 	st.param.b64 	[param2], %rd7;
 	st.param.b64 	[param0], %rd30;
 	st.param.b64 	[param1], %rd47;
-	call.uni _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856, (param0, param1, param2);
+	call.uni _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077, (param0, param1, param2);
 	} // callseq 110
 	ld.local.b64 	%rd8, [%rd2];
 	add.s64 	%rd48, %rd6, 2147483648;
@@ -3404,29 +3421,29 @@ $L__BB14_6:
 	.local .align 8 .b8 	__local_depot15[2896];
 	.reg .b64 	%SP;
 	.reg .b64 	%SPL;
-	.reg .pred 	%p<70>;
+	.reg .pred 	%p<49>;
 	.reg .b16 	%rs<9>;
-	.reg .b32 	%r<199>;
-	.reg .b64 	%rd<112>;
+	.reg .b32 	%r<190>;
+	.reg .b64 	%rd<114>;
 
 // %bb.0:
 	mov.b64 	%SPL, __local_depot15;
 	cvta.local.u64 	%SP, %SPL;
-	ld.param.b32 	%r21, [hc_family_v1_param_1];
-	ld.param.b64 	%rd37, [hc_family_v1_param_0];
-	cvta.to.global.u64 	%rd1, %rd37;
-	add.u64 	%rd38, %SP, 0;
+	ld.param.b32 	%r17, [hc_family_v1_param_1];
+	ld.param.b64 	%rd38, [hc_family_v1_param_0];
+	cvta.to.global.u64 	%rd1, %rd38;
+	add.u64 	%rd39, %SP, 0;
 	add.u64 	%rd2, %SPL, 0;
 	add.u64 	%rd3, %SPL, 0;
-	add.u64 	%rd39, %SP, 72;
+	add.u64 	%rd40, %SP, 72;
 	add.u64 	%rd4, %SPL, 72;
-	add.u64 	%rd40, %SP, 88;
+	add.u64 	%rd41, %SP, 88;
 	add.u64 	%rd5, %SPL, 88;
 	add.u64 	%rd6, %SPL, 160;
 	add.u64 	%rd7, %SPL, 172;
 	add.u64 	%rd8, %SPL, 192;
 	add.u64 	%rd9, %SPL, 0;
-	add.u64 	%rd41, %SP, 208;
+	add.u64 	%rd42, %SP, 208;
 	add.u64 	%rd10, %SPL, 208;
 	add.u64 	%rd11, %SPL, 1072;
 	add.u64 	%rd12, %SPL, 1084;
@@ -3434,15 +3451,19 @@ $L__BB14_6:
 	add.u64 	%rd14, %SPL, 208;
 	add.u64 	%rd15, %SPL, 1128;
 	add.u64 	%rd16, %SPL, 1140;
-	add.u64 	%rd42, %SP, 1984;
+	add.u64 	%rd43, %SP, 1984;
 	add.u64 	%rd17, %SPL, 1984;
-	add.u64 	%rd43, %SP, 2856;
+	add.u64 	%rd44, %SP, 2856;
 	add.u64 	%rd18, %SPL, 2856;
-	add.s32 	%r22, %r21, -8193;
-	setp.lt.u32 	%p1, %r22, -8192;
-	@%p1 bra 	$L__BB15_61;
-// %bb.1:
 	mov.u32 	%r3, %ntid.x;
+	add.s32 	%r18, %r17, -8193;
+	setp.lt.u32 	%p1, %r18, -8192;
+	mov.b32 	%r185, 0;
+	mov.pred 	%p47, -1;
+                                        // implicit-def: %r184
+                                        // implicit-def: %rd105
+	@%p1 bra 	$L__BB15_6;
+// %bb.1:
 	setp.eq.b32 	%p2, %r3, 64;
 	@%p2 bra 	$L__BB15_4;
 // %bb.2:
@@ -3450,101 +3471,109 @@ $L__BB14_6:
 	@%p3 bra 	$L__BB15_4;
 // %bb.3:
 	setp.ne.b32 	%p4, %r3, 128;
-	@%p4 bra 	$L__BB15_61;
+                                        // implicit-def: %r184
+                                        // implicit-def: %rd105
+	@%p4 bra 	$L__BB15_6;
 $L__BB15_4:
 	mov.u32 	%r1, %ctaid.x;
 	mov.u32 	%r2, %nctaid.x;
 	mov.u32 	%r4, %tid.x;
-	mad.lo.s32 	%r5, %r1, %r3, %r4;
-	cvt.u16.u32 	%rs1, %r21;
+	mad.lo.s32 	%r184, %r1, %r3, %r4;
+	cvt.u16.u32 	%rs1, %r17;
 	cvt.u16.u32 	%rs2, %r3;
 	div.u16 	%rs3, %rs1, %rs2;
-	cvt.u32.u16 	%r23, %rs3;
+	cvt.u32.u16 	%r19, %rs3;
 	mul.lo.s16 	%rs4, %rs3, %rs2;
 	setp.ne.b16 	%p5, %rs4, %rs1;
-	selp.b32 	%r24, 1, 0, %p5;
-	add.s32 	%r25, %r24, %r23;
-	setp.ne.b32 	%p6, %r2, %r25;
-	setp.le.u32 	%p7, %r21, %r5;
+	selp.b32 	%r20, 1, 0, %p5;
+	add.s32 	%r21, %r20, %r19;
+	setp.ne.b32 	%p6, %r2, %r21;
+	setp.le.u32 	%p7, %r17, %r184;
 	or.pred 	%p8, %p7, %p6;
-	@%p8 bra 	$L__BB15_61;
+                                        // implicit-def: %rd105
+	@%p8 bra 	$L__BB15_6;
 // %bb.5:
-	mul.wide.u32 	%rd44, %r5, 2048;
-	add.s64 	%rd19, %rd1, %rd44;
-	cvta.global.u64 	%rd45, %rd19;
-	st.local.b64 	[%rd18], %rd45;
-	st.local.v2.b32 	[%rd18+8], {%r5, %r3};
-	st.local.b32 	[%rd18+16], 11;
+	mul.wide.u32 	%rd45, %r184, 2048;
+	add.s64 	%rd105, %rd1, %rd45;
+	mov.b32 	%r185, 11;
+	mov.pred 	%p47, 0;
+$L__BB15_6:
+	cvta.global.u64 	%rd19, %rd105;
+	@%p47 bra 	$L__BB15_59;
+// %bb.7:
+	st.local.b64 	[%rd18], %rd19;
+	st.local.v2.b32 	[%rd18+8], {%r184, %r3};
+	st.local.b32 	[%rd18+16], %r185;
 	st.local.b32 	[%rd18+24], 2;
 	st.local.b32 	[%rd18+32], 0;
-	ld.volatile.global.b32 	%r6, [%rd19+68];
-	setp.gt.u32 	%p9, %r6, 254;
-	mov.b32 	%r193, 1;
-	@%p9 bra 	$L__BB15_46;
-// %bb.6:
-	add.s32 	%r26, %r6, 2;
-	st.local.b32 	[%rd18+28], %r26;
-	ld.volatile.global.b32 	%r27, [%rd19+64];
-	add.s32 	%r28, %r27, -1;
-	setp.gt.u32 	%p10, %r28, 82;
-	mov.b32 	%r7, 0;
-	@%p10 bra 	$L__BB15_8;
-// %bb.7:
-	cvt.u64.u32 	%rd46, %r28;
+	ld.volatile.global.b32 	%r5, [%rd105+68];
+	setp.gt.u32 	%p9, %r5, 254;
+	mov.b32 	%r187, 1;
+	@%p9 bra 	$L__BB15_48;
+// %bb.8:
+	add.s32 	%r22, %r5, 2;
+	st.local.b32 	[%rd18+28], %r22;
+	ld.volatile.global.b32 	%r23, [%rd105+64];
+	add.s32 	%r24, %r23, -1;
+	setp.gt.u32 	%p10, %r24, 92;
+	mov.b32 	%r6, 0;
+	@%p10 bra 	$L__BB15_10;
+// %bb.9:
+	cvt.u64.u32 	%rd46, %r24;
 	mov.b64 	%rd47, switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema4ruleNtB2_4Rule6decode;
 	add.s64 	%rd20, %rd47, %rd46;
-	ld.global.nc.b8 	%r7, [%rd20];
-$L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema4ruleNtB2_4Rule6decode.exit
-	setp.eq.b32 	%p11, %r7, 0;
-	mov.b32 	%r193, 12;
-	@%p11 bra 	$L__BB15_46;
-// %bb.9:
+	ld.global.nc.b8 	%r6, [%rd20];
+$L__BB15_10:                            // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema4ruleNtB2_4Rule6decode.exit
+	setp.eq.b32 	%p11, %r6, 0;
+	mov.b32 	%r187, 12;
+	@%p11 bra 	$L__BB15_48;
+// %bb.11:
 	{ // callseq 122, 0
 	.param .b64 	param0;
 	.param .b32 	param1;
 	.param .b32 	param2;
 	.param .align 16 .b8 	retval0[8];
-	st.param.b64 	[param0], %rd43;
+	st.param.b64 	[param0], %rd44;
 	st.param.b32 	[param2], 12;
 	st.param.b32 	[param1], 1;
 	call.uni (retval0), _RNvMs_NtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB4_4Call5range, (param0, param1, param2);
-	ld.param.v2.b32 	{%r29, %r30}, [retval0];
+	ld.param.v2.b32 	{%r25, %r26}, [retval0];
 	} // callseq 122
-	and.b32 	%r31, %r29, 1;
-	setp.ne.b32 	%p12, %r31, 0;
-	mov.b32 	%r192, 0;
-                                        // implicit-def: %rd108
-	mov.b32 	%r193, %r30;
-	@%p12 bra 	$L__BB15_32;
-// %bb.10:
+	and.b32 	%r27, %r25, 1;
+	setp.ne.b32 	%p12, %r27, 0;
+	mov.b32 	%r186, 0;
+                                        // implicit-def: %rd110
+	mov.b32 	%r187, %r26;
+	@%p12 bra 	$L__BB15_34;
+// %bb.12:
 	{ // callseq 123, 0
 	.param .b64 	param0;
 	.param .b64 	param1;
-	st.param.b64 	[param1], %rd43;
-	st.param.b64 	[param0], %rd41;
+	st.param.b64 	[param1], %rd44;
+	st.param.b64 	[param0], %rd42;
 	call.uni _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version4read, (param0, param1);
 	} // callseq 123
-	ld.local.b32 	%r8, [%rd14+16];
-	setp.eq.b32 	%p13, %r8, 0;
-	ld.local.b32 	%r9, [%rd14];
-	@%p13 bra 	$L__BB15_31;
-// %bb.11:
-	ld.local.b32 	%r32, [%rd14+12];
-	st.local.b32 	[%rd11+8], %r32;
-	ld.local.b32 	%r33, [%rd14+8];
-	st.local.b32 	[%rd11+4], %r33;
-	ld.local.b32 	%r34, [%rd14+4];
-	st.local.b32 	[%rd11], %r34;
-	ld.local.b32 	%r35, [%rd14+36];
-	st.local.b32 	[%rd12+16], %r35;
-	ld.local.b32 	%r36, [%rd14+32];
-	st.local.b32 	[%rd12+12], %r36;
-	ld.local.b32 	%r37, [%rd14+28];
-	st.local.b32 	[%rd12+8], %r37;
-	ld.local.b32 	%r38, [%rd14+24];
-	st.local.b32 	[%rd12+4], %r38;
-	ld.local.b32 	%r39, [%rd14+20];
-	st.local.b32 	[%rd12], %r39;
+	ld.local.b32 	%r7, [%rd14+16];
+	setp.eq.b32 	%p13, %r7, 0;
+	ld.local.b32 	%r8, [%rd14];
+	@%p13 bra 	$L__BB15_33;
+// %bb.13:
+	ld.local.b32 	%r28, [%rd14+12];
+	st.local.b32 	[%rd11+8], %r28;
+	ld.local.b32 	%r29, [%rd14+8];
+	st.local.b32 	[%rd11+4], %r29;
+	ld.local.b32 	%r30, [%rd14+4];
+	st.local.b32 	[%rd11], %r30;
+	ld.local.b32 	%r31, [%rd14+36];
+	st.local.b32 	[%rd12+16], %r31;
+	ld.local.b32 	%r32, [%rd14+32];
+	st.local.b32 	[%rd12+12], %r32;
+	ld.local.b32 	%r33, [%rd14+28];
+	st.local.b32 	[%rd12+8], %r33;
+	ld.local.b32 	%r34, [%rd14+24];
+	st.local.b32 	[%rd12+4], %r34;
+	ld.local.b32 	%r35, [%rd14+20];
+	st.local.b32 	[%rd12], %r35;
 	ld.local.b64 	%rd48, [%rd14+40];
 	ld.local.b64 	%rd49, [%rd14+56];
 	st.local.b64 	[%rd13+8], %rd49;
@@ -3553,29 +3582,29 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	ld.local.b64 	%rd51, [%rd14+48];
 	st.local.b64 	[%rd13], %rd51;
 	setp.eq.b64 	%p14, %rd48, 0;
-	mov.b32 	%r193, 10;
-                                        // implicit-def: %rd108
-	@!%p14 bra 	$L__BB15_32;
-// %bb.12:
-	cvt.u64.u32 	%rd108, %r30;
-	st.local.b32 	[%rd10], %r9;
-	ld.local.b32 	%r40, [%rd11];
-	st.local.b32 	[%rd10+4], %r40;
-	ld.local.b32 	%r41, [%rd11+4];
-	st.local.b32 	[%rd10+8], %r41;
-	ld.local.b32 	%r42, [%rd11+8];
-	st.local.b32 	[%rd10+12], %r42;
-	st.local.b32 	[%rd10+16], %r8;
-	ld.local.b32 	%r43, [%rd12];
-	st.local.b32 	[%rd10+20], %r43;
-	ld.local.b32 	%r44, [%rd12+4];
-	st.local.b32 	[%rd10+24], %r44;
-	ld.local.b32 	%r45, [%rd12+8];
-	st.local.b32 	[%rd10+28], %r45;
-	ld.local.b32 	%r46, [%rd12+12];
-	st.local.b32 	[%rd10+32], %r46;
-	ld.local.b32 	%r47, [%rd12+16];
-	st.local.b32 	[%rd10+36], %r47;
+	mov.b32 	%r187, 10;
+                                        // implicit-def: %rd110
+	@!%p14 bra 	$L__BB15_34;
+// %bb.14:
+	cvt.u64.u32 	%rd110, %r26;
+	st.local.b32 	[%rd10], %r8;
+	ld.local.b32 	%r36, [%rd11];
+	st.local.b32 	[%rd10+4], %r36;
+	ld.local.b32 	%r37, [%rd11+4];
+	st.local.b32 	[%rd10+8], %r37;
+	ld.local.b32 	%r38, [%rd11+8];
+	st.local.b32 	[%rd10+12], %r38;
+	st.local.b32 	[%rd10+16], %r7;
+	ld.local.b32 	%r39, [%rd12];
+	st.local.b32 	[%rd10+20], %r39;
+	ld.local.b32 	%r40, [%rd12+4];
+	st.local.b32 	[%rd10+24], %r40;
+	ld.local.b32 	%r41, [%rd12+8];
+	st.local.b32 	[%rd10+28], %r41;
+	ld.local.b32 	%r42, [%rd12+12];
+	st.local.b32 	[%rd10+32], %r42;
+	ld.local.b32 	%r43, [%rd12+16];
+	st.local.b32 	[%rd10+36], %r43;
 	st.local.b64 	[%rd10+40], 0;
 	ld.local.b64 	%rd52, [%rd13];
 	st.local.b64 	[%rd10+48], %rd52;
@@ -3583,24 +3612,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+56], %rd53;
 	ld.local.b64 	%rd54, [%rd13+16];
 	st.local.b64 	[%rd10+64], %rd54;
-	st.local.b32 	[%rd10+72], %r9;
-	ld.local.b32 	%r48, [%rd11];
-	st.local.b32 	[%rd10+76], %r48;
-	ld.local.b32 	%r49, [%rd11+4];
-	st.local.b32 	[%rd10+80], %r49;
-	ld.local.b32 	%r50, [%rd11+8];
-	st.local.b32 	[%rd10+84], %r50;
-	st.local.b32 	[%rd10+88], %r8;
-	ld.local.b32 	%r51, [%rd12+16];
-	st.local.b32 	[%rd10+108], %r51;
-	ld.local.b32 	%r52, [%rd12+12];
-	st.local.b32 	[%rd10+104], %r52;
-	ld.local.b32 	%r53, [%rd12+8];
-	st.local.b32 	[%rd10+100], %r53;
-	ld.local.b32 	%r54, [%rd12+4];
-	st.local.b32 	[%rd10+96], %r54;
-	ld.local.b32 	%r55, [%rd12];
-	st.local.b32 	[%rd10+92], %r55;
+	st.local.b32 	[%rd10+72], %r8;
+	ld.local.b32 	%r44, [%rd11];
+	st.local.b32 	[%rd10+76], %r44;
+	ld.local.b32 	%r45, [%rd11+4];
+	st.local.b32 	[%rd10+80], %r45;
+	ld.local.b32 	%r46, [%rd11+8];
+	st.local.b32 	[%rd10+84], %r46;
+	st.local.b32 	[%rd10+88], %r7;
+	ld.local.b32 	%r47, [%rd12+16];
+	st.local.b32 	[%rd10+108], %r47;
+	ld.local.b32 	%r48, [%rd12+12];
+	st.local.b32 	[%rd10+104], %r48;
+	ld.local.b32 	%r49, [%rd12+8];
+	st.local.b32 	[%rd10+100], %r49;
+	ld.local.b32 	%r50, [%rd12+4];
+	st.local.b32 	[%rd10+96], %r50;
+	ld.local.b32 	%r51, [%rd12];
+	st.local.b32 	[%rd10+92], %r51;
 	st.local.b64 	[%rd10+112], 0;
 	ld.local.b64 	%rd55, [%rd13+16];
 	st.local.b64 	[%rd10+136], %rd55;
@@ -3608,24 +3637,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+128], %rd56;
 	ld.local.b64 	%rd57, [%rd13];
 	st.local.b64 	[%rd10+120], %rd57;
-	st.local.b32 	[%rd10+144], %r9;
-	ld.local.b32 	%r56, [%rd11+8];
-	st.local.b32 	[%rd10+156], %r56;
-	ld.local.b32 	%r57, [%rd11+4];
-	st.local.b32 	[%rd10+152], %r57;
-	ld.local.b32 	%r58, [%rd11];
-	st.local.b32 	[%rd10+148], %r58;
-	st.local.b32 	[%rd10+160], %r8;
-	ld.local.b32 	%r59, [%rd12+16];
-	st.local.b32 	[%rd10+180], %r59;
-	ld.local.b32 	%r60, [%rd12+12];
-	st.local.b32 	[%rd10+176], %r60;
-	ld.local.b32 	%r61, [%rd12+8];
-	st.local.b32 	[%rd10+172], %r61;
-	ld.local.b32 	%r62, [%rd12+4];
-	st.local.b32 	[%rd10+168], %r62;
-	ld.local.b32 	%r63, [%rd12];
-	st.local.b32 	[%rd10+164], %r63;
+	st.local.b32 	[%rd10+144], %r8;
+	ld.local.b32 	%r52, [%rd11+8];
+	st.local.b32 	[%rd10+156], %r52;
+	ld.local.b32 	%r53, [%rd11+4];
+	st.local.b32 	[%rd10+152], %r53;
+	ld.local.b32 	%r54, [%rd11];
+	st.local.b32 	[%rd10+148], %r54;
+	st.local.b32 	[%rd10+160], %r7;
+	ld.local.b32 	%r55, [%rd12+16];
+	st.local.b32 	[%rd10+180], %r55;
+	ld.local.b32 	%r56, [%rd12+12];
+	st.local.b32 	[%rd10+176], %r56;
+	ld.local.b32 	%r57, [%rd12+8];
+	st.local.b32 	[%rd10+172], %r57;
+	ld.local.b32 	%r58, [%rd12+4];
+	st.local.b32 	[%rd10+168], %r58;
+	ld.local.b32 	%r59, [%rd12];
+	st.local.b32 	[%rd10+164], %r59;
 	st.local.b64 	[%rd10+184], 0;
 	ld.local.b64 	%rd58, [%rd13+16];
 	st.local.b64 	[%rd10+208], %rd58;
@@ -3633,24 +3662,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+200], %rd59;
 	ld.local.b64 	%rd60, [%rd13];
 	st.local.b64 	[%rd10+192], %rd60;
-	st.local.b32 	[%rd10+216], %r9;
-	ld.local.b32 	%r64, [%rd11+8];
-	st.local.b32 	[%rd10+228], %r64;
-	ld.local.b32 	%r65, [%rd11+4];
-	st.local.b32 	[%rd10+224], %r65;
-	ld.local.b32 	%r66, [%rd11];
-	st.local.b32 	[%rd10+220], %r66;
-	st.local.b32 	[%rd10+232], %r8;
-	ld.local.b32 	%r67, [%rd12+16];
-	st.local.b32 	[%rd10+252], %r67;
-	ld.local.b32 	%r68, [%rd12+12];
-	st.local.b32 	[%rd10+248], %r68;
-	ld.local.b32 	%r69, [%rd12+8];
-	st.local.b32 	[%rd10+244], %r69;
-	ld.local.b32 	%r70, [%rd12+4];
-	st.local.b32 	[%rd10+240], %r70;
-	ld.local.b32 	%r71, [%rd12];
-	st.local.b32 	[%rd10+236], %r71;
+	st.local.b32 	[%rd10+216], %r8;
+	ld.local.b32 	%r60, [%rd11+8];
+	st.local.b32 	[%rd10+228], %r60;
+	ld.local.b32 	%r61, [%rd11+4];
+	st.local.b32 	[%rd10+224], %r61;
+	ld.local.b32 	%r62, [%rd11];
+	st.local.b32 	[%rd10+220], %r62;
+	st.local.b32 	[%rd10+232], %r7;
+	ld.local.b32 	%r63, [%rd12+16];
+	st.local.b32 	[%rd10+252], %r63;
+	ld.local.b32 	%r64, [%rd12+12];
+	st.local.b32 	[%rd10+248], %r64;
+	ld.local.b32 	%r65, [%rd12+8];
+	st.local.b32 	[%rd10+244], %r65;
+	ld.local.b32 	%r66, [%rd12+4];
+	st.local.b32 	[%rd10+240], %r66;
+	ld.local.b32 	%r67, [%rd12];
+	st.local.b32 	[%rd10+236], %r67;
 	st.local.b64 	[%rd10+256], 0;
 	ld.local.b64 	%rd61, [%rd13+16];
 	st.local.b64 	[%rd10+280], %rd61;
@@ -3658,24 +3687,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+272], %rd62;
 	ld.local.b64 	%rd63, [%rd13];
 	st.local.b64 	[%rd10+264], %rd63;
-	st.local.b32 	[%rd10+288], %r9;
-	ld.local.b32 	%r72, [%rd11+8];
-	st.local.b32 	[%rd10+300], %r72;
-	ld.local.b32 	%r73, [%rd11+4];
-	st.local.b32 	[%rd10+296], %r73;
-	ld.local.b32 	%r74, [%rd11];
-	st.local.b32 	[%rd10+292], %r74;
-	st.local.b32 	[%rd10+304], %r8;
-	ld.local.b32 	%r75, [%rd12+16];
-	st.local.b32 	[%rd10+324], %r75;
-	ld.local.b32 	%r76, [%rd12+12];
-	st.local.b32 	[%rd10+320], %r76;
-	ld.local.b32 	%r77, [%rd12+8];
-	st.local.b32 	[%rd10+316], %r77;
-	ld.local.b32 	%r78, [%rd12+4];
-	st.local.b32 	[%rd10+312], %r78;
-	ld.local.b32 	%r79, [%rd12];
-	st.local.b32 	[%rd10+308], %r79;
+	st.local.b32 	[%rd10+288], %r8;
+	ld.local.b32 	%r68, [%rd11+8];
+	st.local.b32 	[%rd10+300], %r68;
+	ld.local.b32 	%r69, [%rd11+4];
+	st.local.b32 	[%rd10+296], %r69;
+	ld.local.b32 	%r70, [%rd11];
+	st.local.b32 	[%rd10+292], %r70;
+	st.local.b32 	[%rd10+304], %r7;
+	ld.local.b32 	%r71, [%rd12+16];
+	st.local.b32 	[%rd10+324], %r71;
+	ld.local.b32 	%r72, [%rd12+12];
+	st.local.b32 	[%rd10+320], %r72;
+	ld.local.b32 	%r73, [%rd12+8];
+	st.local.b32 	[%rd10+316], %r73;
+	ld.local.b32 	%r74, [%rd12+4];
+	st.local.b32 	[%rd10+312], %r74;
+	ld.local.b32 	%r75, [%rd12];
+	st.local.b32 	[%rd10+308], %r75;
 	st.local.b64 	[%rd10+328], 0;
 	ld.local.b64 	%rd64, [%rd13+16];
 	st.local.b64 	[%rd10+352], %rd64;
@@ -3683,24 +3712,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+344], %rd65;
 	ld.local.b64 	%rd66, [%rd13];
 	st.local.b64 	[%rd10+336], %rd66;
-	st.local.b32 	[%rd10+360], %r9;
-	ld.local.b32 	%r80, [%rd11+8];
-	st.local.b32 	[%rd10+372], %r80;
-	ld.local.b32 	%r81, [%rd11+4];
-	st.local.b32 	[%rd10+368], %r81;
-	ld.local.b32 	%r82, [%rd11];
-	st.local.b32 	[%rd10+364], %r82;
-	st.local.b32 	[%rd10+376], %r8;
-	ld.local.b32 	%r83, [%rd12+16];
-	st.local.b32 	[%rd10+396], %r83;
-	ld.local.b32 	%r84, [%rd12+12];
-	st.local.b32 	[%rd10+392], %r84;
-	ld.local.b32 	%r85, [%rd12+8];
-	st.local.b32 	[%rd10+388], %r85;
-	ld.local.b32 	%r86, [%rd12+4];
-	st.local.b32 	[%rd10+384], %r86;
-	ld.local.b32 	%r87, [%rd12];
-	st.local.b32 	[%rd10+380], %r87;
+	st.local.b32 	[%rd10+360], %r8;
+	ld.local.b32 	%r76, [%rd11+8];
+	st.local.b32 	[%rd10+372], %r76;
+	ld.local.b32 	%r77, [%rd11+4];
+	st.local.b32 	[%rd10+368], %r77;
+	ld.local.b32 	%r78, [%rd11];
+	st.local.b32 	[%rd10+364], %r78;
+	st.local.b32 	[%rd10+376], %r7;
+	ld.local.b32 	%r79, [%rd12+16];
+	st.local.b32 	[%rd10+396], %r79;
+	ld.local.b32 	%r80, [%rd12+12];
+	st.local.b32 	[%rd10+392], %r80;
+	ld.local.b32 	%r81, [%rd12+8];
+	st.local.b32 	[%rd10+388], %r81;
+	ld.local.b32 	%r82, [%rd12+4];
+	st.local.b32 	[%rd10+384], %r82;
+	ld.local.b32 	%r83, [%rd12];
+	st.local.b32 	[%rd10+380], %r83;
 	st.local.b64 	[%rd10+400], 0;
 	ld.local.b64 	%rd67, [%rd13+16];
 	st.local.b64 	[%rd10+424], %rd67;
@@ -3708,24 +3737,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+416], %rd68;
 	ld.local.b64 	%rd69, [%rd13];
 	st.local.b64 	[%rd10+408], %rd69;
-	st.local.b32 	[%rd10+432], %r9;
-	ld.local.b32 	%r88, [%rd11+8];
-	st.local.b32 	[%rd10+444], %r88;
-	ld.local.b32 	%r89, [%rd11+4];
-	st.local.b32 	[%rd10+440], %r89;
-	ld.local.b32 	%r90, [%rd11];
-	st.local.b32 	[%rd10+436], %r90;
-	st.local.b32 	[%rd10+448], %r8;
-	ld.local.b32 	%r91, [%rd12+16];
-	st.local.b32 	[%rd10+468], %r91;
-	ld.local.b32 	%r92, [%rd12+12];
-	st.local.b32 	[%rd10+464], %r92;
-	ld.local.b32 	%r93, [%rd12+8];
-	st.local.b32 	[%rd10+460], %r93;
-	ld.local.b32 	%r94, [%rd12+4];
-	st.local.b32 	[%rd10+456], %r94;
-	ld.local.b32 	%r95, [%rd12];
-	st.local.b32 	[%rd10+452], %r95;
+	st.local.b32 	[%rd10+432], %r8;
+	ld.local.b32 	%r84, [%rd11+8];
+	st.local.b32 	[%rd10+444], %r84;
+	ld.local.b32 	%r85, [%rd11+4];
+	st.local.b32 	[%rd10+440], %r85;
+	ld.local.b32 	%r86, [%rd11];
+	st.local.b32 	[%rd10+436], %r86;
+	st.local.b32 	[%rd10+448], %r7;
+	ld.local.b32 	%r87, [%rd12+16];
+	st.local.b32 	[%rd10+468], %r87;
+	ld.local.b32 	%r88, [%rd12+12];
+	st.local.b32 	[%rd10+464], %r88;
+	ld.local.b32 	%r89, [%rd12+8];
+	st.local.b32 	[%rd10+460], %r89;
+	ld.local.b32 	%r90, [%rd12+4];
+	st.local.b32 	[%rd10+456], %r90;
+	ld.local.b32 	%r91, [%rd12];
+	st.local.b32 	[%rd10+452], %r91;
 	st.local.b64 	[%rd10+472], 0;
 	ld.local.b64 	%rd70, [%rd13+16];
 	st.local.b64 	[%rd10+496], %rd70;
@@ -3733,24 +3762,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+488], %rd71;
 	ld.local.b64 	%rd72, [%rd13];
 	st.local.b64 	[%rd10+480], %rd72;
-	st.local.b32 	[%rd10+504], %r9;
-	ld.local.b32 	%r96, [%rd11+8];
-	st.local.b32 	[%rd10+516], %r96;
-	ld.local.b32 	%r97, [%rd11+4];
-	st.local.b32 	[%rd10+512], %r97;
-	ld.local.b32 	%r98, [%rd11];
-	st.local.b32 	[%rd10+508], %r98;
-	st.local.b32 	[%rd10+520], %r8;
-	ld.local.b32 	%r99, [%rd12+16];
-	st.local.b32 	[%rd10+540], %r99;
-	ld.local.b32 	%r100, [%rd12+12];
-	st.local.b32 	[%rd10+536], %r100;
-	ld.local.b32 	%r101, [%rd12+8];
-	st.local.b32 	[%rd10+532], %r101;
-	ld.local.b32 	%r102, [%rd12+4];
-	st.local.b32 	[%rd10+528], %r102;
-	ld.local.b32 	%r103, [%rd12];
-	st.local.b32 	[%rd10+524], %r103;
+	st.local.b32 	[%rd10+504], %r8;
+	ld.local.b32 	%r92, [%rd11+8];
+	st.local.b32 	[%rd10+516], %r92;
+	ld.local.b32 	%r93, [%rd11+4];
+	st.local.b32 	[%rd10+512], %r93;
+	ld.local.b32 	%r94, [%rd11];
+	st.local.b32 	[%rd10+508], %r94;
+	st.local.b32 	[%rd10+520], %r7;
+	ld.local.b32 	%r95, [%rd12+16];
+	st.local.b32 	[%rd10+540], %r95;
+	ld.local.b32 	%r96, [%rd12+12];
+	st.local.b32 	[%rd10+536], %r96;
+	ld.local.b32 	%r97, [%rd12+8];
+	st.local.b32 	[%rd10+532], %r97;
+	ld.local.b32 	%r98, [%rd12+4];
+	st.local.b32 	[%rd10+528], %r98;
+	ld.local.b32 	%r99, [%rd12];
+	st.local.b32 	[%rd10+524], %r99;
 	st.local.b64 	[%rd10+544], 0;
 	ld.local.b64 	%rd73, [%rd13+16];
 	st.local.b64 	[%rd10+568], %rd73;
@@ -3758,24 +3787,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+560], %rd74;
 	ld.local.b64 	%rd75, [%rd13];
 	st.local.b64 	[%rd10+552], %rd75;
-	st.local.b32 	[%rd10+576], %r9;
-	ld.local.b32 	%r104, [%rd11+8];
-	st.local.b32 	[%rd10+588], %r104;
-	ld.local.b32 	%r105, [%rd11+4];
-	st.local.b32 	[%rd10+584], %r105;
-	ld.local.b32 	%r106, [%rd11];
-	st.local.b32 	[%rd10+580], %r106;
-	st.local.b32 	[%rd10+592], %r8;
-	ld.local.b32 	%r107, [%rd12+16];
-	st.local.b32 	[%rd10+612], %r107;
-	ld.local.b32 	%r108, [%rd12+12];
-	st.local.b32 	[%rd10+608], %r108;
-	ld.local.b32 	%r109, [%rd12+8];
-	st.local.b32 	[%rd10+604], %r109;
-	ld.local.b32 	%r110, [%rd12+4];
-	st.local.b32 	[%rd10+600], %r110;
-	ld.local.b32 	%r111, [%rd12];
-	st.local.b32 	[%rd10+596], %r111;
+	st.local.b32 	[%rd10+576], %r8;
+	ld.local.b32 	%r100, [%rd11+8];
+	st.local.b32 	[%rd10+588], %r100;
+	ld.local.b32 	%r101, [%rd11+4];
+	st.local.b32 	[%rd10+584], %r101;
+	ld.local.b32 	%r102, [%rd11];
+	st.local.b32 	[%rd10+580], %r102;
+	st.local.b32 	[%rd10+592], %r7;
+	ld.local.b32 	%r103, [%rd12+16];
+	st.local.b32 	[%rd10+612], %r103;
+	ld.local.b32 	%r104, [%rd12+12];
+	st.local.b32 	[%rd10+608], %r104;
+	ld.local.b32 	%r105, [%rd12+8];
+	st.local.b32 	[%rd10+604], %r105;
+	ld.local.b32 	%r106, [%rd12+4];
+	st.local.b32 	[%rd10+600], %r106;
+	ld.local.b32 	%r107, [%rd12];
+	st.local.b32 	[%rd10+596], %r107;
 	st.local.b64 	[%rd10+616], 0;
 	ld.local.b64 	%rd76, [%rd13+16];
 	st.local.b64 	[%rd10+640], %rd76;
@@ -3783,24 +3812,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+632], %rd77;
 	ld.local.b64 	%rd78, [%rd13];
 	st.local.b64 	[%rd10+624], %rd78;
-	st.local.b32 	[%rd10+648], %r9;
-	ld.local.b32 	%r112, [%rd11+8];
-	st.local.b32 	[%rd10+660], %r112;
-	ld.local.b32 	%r113, [%rd11+4];
-	st.local.b32 	[%rd10+656], %r113;
-	ld.local.b32 	%r114, [%rd11];
-	st.local.b32 	[%rd10+652], %r114;
-	st.local.b32 	[%rd10+664], %r8;
-	ld.local.b32 	%r115, [%rd12+16];
-	st.local.b32 	[%rd10+684], %r115;
-	ld.local.b32 	%r116, [%rd12+12];
-	st.local.b32 	[%rd10+680], %r116;
-	ld.local.b32 	%r117, [%rd12+8];
-	st.local.b32 	[%rd10+676], %r117;
-	ld.local.b32 	%r118, [%rd12+4];
-	st.local.b32 	[%rd10+672], %r118;
-	ld.local.b32 	%r119, [%rd12];
-	st.local.b32 	[%rd10+668], %r119;
+	st.local.b32 	[%rd10+648], %r8;
+	ld.local.b32 	%r108, [%rd11+8];
+	st.local.b32 	[%rd10+660], %r108;
+	ld.local.b32 	%r109, [%rd11+4];
+	st.local.b32 	[%rd10+656], %r109;
+	ld.local.b32 	%r110, [%rd11];
+	st.local.b32 	[%rd10+652], %r110;
+	st.local.b32 	[%rd10+664], %r7;
+	ld.local.b32 	%r111, [%rd12+16];
+	st.local.b32 	[%rd10+684], %r111;
+	ld.local.b32 	%r112, [%rd12+12];
+	st.local.b32 	[%rd10+680], %r112;
+	ld.local.b32 	%r113, [%rd12+8];
+	st.local.b32 	[%rd10+676], %r113;
+	ld.local.b32 	%r114, [%rd12+4];
+	st.local.b32 	[%rd10+672], %r114;
+	ld.local.b32 	%r115, [%rd12];
+	st.local.b32 	[%rd10+668], %r115;
 	st.local.b64 	[%rd10+688], 0;
 	ld.local.b64 	%rd79, [%rd13+16];
 	st.local.b64 	[%rd10+712], %rd79;
@@ -3808,24 +3837,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+704], %rd80;
 	ld.local.b64 	%rd81, [%rd13];
 	st.local.b64 	[%rd10+696], %rd81;
-	st.local.b32 	[%rd10+720], %r9;
-	ld.local.b32 	%r120, [%rd11+8];
-	st.local.b32 	[%rd10+732], %r120;
-	ld.local.b32 	%r121, [%rd11+4];
-	st.local.b32 	[%rd10+728], %r121;
-	ld.local.b32 	%r122, [%rd11];
-	st.local.b32 	[%rd10+724], %r122;
-	st.local.b32 	[%rd10+736], %r8;
-	ld.local.b32 	%r123, [%rd12+16];
-	st.local.b32 	[%rd10+756], %r123;
-	ld.local.b32 	%r124, [%rd12+12];
-	st.local.b32 	[%rd10+752], %r124;
-	ld.local.b32 	%r125, [%rd12+8];
-	st.local.b32 	[%rd10+748], %r125;
-	ld.local.b32 	%r126, [%rd12+4];
-	st.local.b32 	[%rd10+744], %r126;
-	ld.local.b32 	%r127, [%rd12];
-	st.local.b32 	[%rd10+740], %r127;
+	st.local.b32 	[%rd10+720], %r8;
+	ld.local.b32 	%r116, [%rd11+8];
+	st.local.b32 	[%rd10+732], %r116;
+	ld.local.b32 	%r117, [%rd11+4];
+	st.local.b32 	[%rd10+728], %r117;
+	ld.local.b32 	%r118, [%rd11];
+	st.local.b32 	[%rd10+724], %r118;
+	st.local.b32 	[%rd10+736], %r7;
+	ld.local.b32 	%r119, [%rd12+16];
+	st.local.b32 	[%rd10+756], %r119;
+	ld.local.b32 	%r120, [%rd12+12];
+	st.local.b32 	[%rd10+752], %r120;
+	ld.local.b32 	%r121, [%rd12+8];
+	st.local.b32 	[%rd10+748], %r121;
+	ld.local.b32 	%r122, [%rd12+4];
+	st.local.b32 	[%rd10+744], %r122;
+	ld.local.b32 	%r123, [%rd12];
+	st.local.b32 	[%rd10+740], %r123;
 	st.local.b64 	[%rd10+760], 0;
 	ld.local.b64 	%rd82, [%rd13+16];
 	st.local.b64 	[%rd10+784], %rd82;
@@ -3833,24 +3862,24 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+776], %rd83;
 	ld.local.b64 	%rd84, [%rd13];
 	st.local.b64 	[%rd10+768], %rd84;
-	st.local.b32 	[%rd10+792], %r9;
-	ld.local.b32 	%r128, [%rd11+8];
-	st.local.b32 	[%rd10+804], %r128;
-	ld.local.b32 	%r129, [%rd11+4];
-	st.local.b32 	[%rd10+800], %r129;
-	ld.local.b32 	%r130, [%rd11];
-	st.local.b32 	[%rd10+796], %r130;
-	st.local.b32 	[%rd10+808], %r8;
-	ld.local.b32 	%r131, [%rd12+16];
-	st.local.b32 	[%rd10+828], %r131;
-	ld.local.b32 	%r132, [%rd12+12];
-	st.local.b32 	[%rd10+824], %r132;
-	ld.local.b32 	%r133, [%rd12+8];
-	st.local.b32 	[%rd10+820], %r133;
-	ld.local.b32 	%r134, [%rd12+4];
-	st.local.b32 	[%rd10+816], %r134;
-	ld.local.b32 	%r135, [%rd12];
-	st.local.b32 	[%rd10+812], %r135;
+	st.local.b32 	[%rd10+792], %r8;
+	ld.local.b32 	%r124, [%rd11+8];
+	st.local.b32 	[%rd10+804], %r124;
+	ld.local.b32 	%r125, [%rd11+4];
+	st.local.b32 	[%rd10+800], %r125;
+	ld.local.b32 	%r126, [%rd11];
+	st.local.b32 	[%rd10+796], %r126;
+	st.local.b32 	[%rd10+808], %r7;
+	ld.local.b32 	%r127, [%rd12+16];
+	st.local.b32 	[%rd10+828], %r127;
+	ld.local.b32 	%r128, [%rd12+12];
+	st.local.b32 	[%rd10+824], %r128;
+	ld.local.b32 	%r129, [%rd12+8];
+	st.local.b32 	[%rd10+820], %r129;
+	ld.local.b32 	%r130, [%rd12+4];
+	st.local.b32 	[%rd10+816], %r130;
+	ld.local.b32 	%r131, [%rd12];
+	st.local.b32 	[%rd10+812], %r131;
 	st.local.b64 	[%rd10+832], 0;
 	ld.local.b64 	%rd85, [%rd13+16];
 	st.local.b64 	[%rd10+856], %rd85;
@@ -3858,9 +3887,9 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	st.local.b64 	[%rd10+848], %rd86;
 	ld.local.b64 	%rd87, [%rd13];
 	st.local.b64 	[%rd10+840], %rd87;
-	setp.lt.u32 	%p15, %r30, 2;
-	@%p15 bra 	$L__BB15_20;
-// %bb.13:
+	setp.lt.u32 	%p15, %r26, 2;
+	@%p15 bra 	$L__BB15_22;
+// %bb.15:
 	add.s64 	%rd23, %rd9, 4;
 	add.s64 	%rd24, %rd9, 20;
 	add.s64 	%rd25, %rd9, 48;
@@ -3870,94 +3899,94 @@ $L__BB15_8:                             // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	add.s64 	%rd29, %rd10, 64;
 	mov.b64 	%rd31, 1;
 	mov.b64 	%rd30, %rd10;
-$L__BB15_14:                            // =>This Loop Header: Depth=1
-                                        //     Child Loop BB15_16 Depth 2
-                                        //     Child Loop BB15_27 Depth 2
+$L__BB15_16:                            // =>This Loop Header: Depth=1
+                                        //     Child Loop BB15_18 Depth 2
+                                        //     Child Loop BB15_29 Depth 2
 	{ // callseq 124, 0
 	.param .b64 	param0;
 	.param .b64 	param1;
-	st.param.b64 	[param1], %rd43;
-	st.param.b64 	[param0], %rd38;
+	st.param.b64 	[param1], %rd44;
+	st.param.b64 	[param0], %rd39;
 	call.uni _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version4read, (param0, param1);
 	} // callseq 124
-	ld.local.b32 	%r10, [%rd9+16];
-	setp.eq.b32 	%p16, %r10, 0;
-	ld.local.b32 	%r11, [%rd9];
-	@%p16 bra 	$L__BB15_66;
-// %bb.15:                              //   in Loop: Header=BB15_14 Depth=1
-	ld.local.b32 	%r136, [%rd23+8];
-	st.local.b32 	[%rd6+8], %r136;
-	ld.local.b32 	%r137, [%rd23+4];
-	st.local.b32 	[%rd6+4], %r137;
-	ld.local.b32 	%r138, [%rd23];
-	st.local.b32 	[%rd6], %r138;
-	ld.local.b32 	%r139, [%rd24+16];
-	st.local.b32 	[%rd7+16], %r139;
-	ld.local.b32 	%r140, [%rd24+12];
-	st.local.b32 	[%rd7+12], %r140;
-	ld.local.b32 	%r141, [%rd24+8];
-	st.local.b32 	[%rd7+8], %r141;
-	ld.local.b32 	%r142, [%rd24+4];
-	st.local.b32 	[%rd7+4], %r142;
-	ld.local.b32 	%r143, [%rd24];
-	st.local.b32 	[%rd7], %r143;
+	ld.local.b32 	%r9, [%rd9+16];
+	setp.eq.b32 	%p16, %r9, 0;
+	ld.local.b32 	%r10, [%rd9];
+	@%p16 bra 	$L__BB15_63;
+// %bb.17:                              //   in Loop: Header=BB15_16 Depth=1
+	ld.local.b32 	%r132, [%rd23+8];
+	st.local.b32 	[%rd6+8], %r132;
+	ld.local.b32 	%r133, [%rd23+4];
+	st.local.b32 	[%rd6+4], %r133;
+	ld.local.b32 	%r134, [%rd23];
+	st.local.b32 	[%rd6], %r134;
+	ld.local.b32 	%r135, [%rd24+16];
+	st.local.b32 	[%rd7+16], %r135;
+	ld.local.b32 	%r136, [%rd24+12];
+	st.local.b32 	[%rd7+12], %r136;
+	ld.local.b32 	%r137, [%rd24+8];
+	st.local.b32 	[%rd7+8], %r137;
+	ld.local.b32 	%r138, [%rd24+4];
+	st.local.b32 	[%rd7+4], %r138;
+	ld.local.b32 	%r139, [%rd24];
+	st.local.b32 	[%rd7], %r139;
 	ld.local.b64 	%rd32, [%rd9+40];
 	ld.local.b64 	%rd88, [%rd25+8];
 	st.local.b64 	[%rd8+8], %rd88;
 	ld.local.b64 	%rd89, [%rd25];
 	st.local.b64 	[%rd8], %rd89;
-	ld.local.v2.b32 	{%r12, %r13}, [%rd9+64];
+	ld.local.v2.b32 	{%r11, %r12}, [%rd9+64];
 	mad.lo.s64 	%rd33, %rd31, 72, %rd10;
-	mov.b64 	%rd105, 0;
-$L__BB15_16:                            // %static-memcpy-expansion-main-body5
-                                        //   Parent Loop BB15_14 Depth=1
+	mov.b64 	%rd107, 0;
+$L__BB15_18:                            // %static-memcpy-expansion-main-body5
+                                        //   Parent Loop BB15_16 Depth=1
                                         // =>  This Inner Loop Header: Depth=2
-	add.s64 	%rd90, %rd30, %rd105;
+	add.s64 	%rd90, %rd30, %rd107;
 	ld.local.b8 	%rs5, [%rd90];
-	add.s64 	%rd91, %rd5, %rd105;
+	add.s64 	%rd91, %rd5, %rd107;
 	st.local.b8 	[%rd91], %rs5;
-	add.s64 	%rd105, %rd105, 1;
-	setp.lt.u64 	%p17, %rd105, 72;
-	@%p17 bra 	$L__BB15_16;
-// %bb.17:                              // %static-memcpy-post-expansion4
-                                        //   in Loop: Header=BB15_14 Depth=1
+	add.s64 	%rd107, %rd107, 1;
+	setp.lt.u64 	%p17, %rd107, 72;
+	@%p17 bra 	$L__BB15_18;
+// %bb.19:                              // %static-memcpy-post-expansion4
+                                        //   in Loop: Header=BB15_16 Depth=1
 	ld.local.b64 	%rd92, [%rd5+40];
 	setp.gt.s64 	%p18, %rd32, %rd92;
-	mov.b32 	%r193, 10;
-	@!%p18 bra 	$L__BB15_67;
-// %bb.18:                              //   in Loop: Header=BB15_14 Depth=1
-	st.local.b32 	[%rd2], %r11;
-	ld.local.b32 	%r144, [%rd6+8];
-	st.local.b32 	[%rd26+8], %r144;
-	ld.local.b32 	%r145, [%rd6+4];
-	st.local.b32 	[%rd26+4], %r145;
-	ld.local.b32 	%r146, [%rd6];
-	st.local.b32 	[%rd26], %r146;
-	st.local.b32 	[%rd2+16], %r10;
-	ld.local.b32 	%r147, [%rd7+16];
-	st.local.b32 	[%rd27+16], %r147;
-	ld.local.b32 	%r148, [%rd7+12];
-	st.local.b32 	[%rd27+12], %r148;
-	ld.local.b32 	%r149, [%rd7+8];
-	st.local.b32 	[%rd27+8], %r149;
-	ld.local.b32 	%r150, [%rd7+4];
-	st.local.b32 	[%rd27+4], %r150;
-	ld.local.b32 	%r151, [%rd7];
-	st.local.b32 	[%rd27], %r151;
+	mov.b32 	%r187, 10;
+	@!%p18 bra 	$L__BB15_64;
+// %bb.20:                              //   in Loop: Header=BB15_16 Depth=1
+	st.local.b32 	[%rd2], %r10;
+	ld.local.b32 	%r140, [%rd6+8];
+	st.local.b32 	[%rd26+8], %r140;
+	ld.local.b32 	%r141, [%rd6+4];
+	st.local.b32 	[%rd26+4], %r141;
+	ld.local.b32 	%r142, [%rd6];
+	st.local.b32 	[%rd26], %r142;
+	st.local.b32 	[%rd2+16], %r9;
+	ld.local.b32 	%r143, [%rd7+16];
+	st.local.b32 	[%rd27+16], %r143;
+	ld.local.b32 	%r144, [%rd7+12];
+	st.local.b32 	[%rd27+12], %r144;
+	ld.local.b32 	%r145, [%rd7+8];
+	st.local.b32 	[%rd27+8], %r145;
+	ld.local.b32 	%r146, [%rd7+4];
+	st.local.b32 	[%rd27+4], %r146;
+	ld.local.b32 	%r147, [%rd7];
+	st.local.b32 	[%rd27], %r147;
 	st.local.b64 	[%rd2+40], %rd32;
 	ld.local.b64 	%rd93, [%rd8+8];
 	st.local.b64 	[%rd28+8], %rd93;
 	ld.local.b64 	%rd94, [%rd8];
 	st.local.b64 	[%rd28], %rd94;
-	st.local.v2.b32 	[%rd2+64], {%r12, %r13};
+	st.local.v2.b32 	[%rd2+64], {%r11, %r12};
 	{ // callseq 125, 0
 	.param .b64 	param0;
 	.param .b64 	param1;
 	.param .b64 	param2;
 	st.param.b64 	[param2], %rd32;
-	st.param.b64 	[param1], %rd38;
-	st.param.b64 	[param0], %rd39;
-	call.uni _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856, (param0, param1, param2);
+	st.param.b64 	[param1], %rd39;
+	st.param.b64 	[param0], %rd40;
+	call.uni _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077, (param0, param1, param2);
 	} // callseq 125
 	add.s64 	%rd95, %rd32, -1;
 	{ // callseq 126, 0
@@ -3965,192 +3994,192 @@ $L__BB15_16:                            // %static-memcpy-expansion-main-body5
 	.param .b64 	param1;
 	.param .b64 	param2;
 	st.param.b64 	[param2], %rd95;
-	st.param.b64 	[param1], %rd40;
-	st.param.b64 	[param0], %rd38;
-	call.uni _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_11730346776139761856, (param0, param1, param2);
+	st.param.b64 	[param1], %rd41;
+	st.param.b64 	[param0], %rd39;
+	call.uni _RNvMNtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB2_7Version5civil_$_llvm_$_15971105347201261077, (param0, param1, param2);
 	} // callseq 126
 	ld.local.b64 	%rd34, [%rd4];
 	ld.local.b64 	%rd35, [%rd3];
 	setp.eq.b64 	%p19, %rd34, %rd35;
-	@!%p19 bra 	$L__BB15_19;
-// %bb.22:                              //   in Loop: Header=BB15_14 Depth=1
-	ld.local.b32 	%r14, [%rd4+8];
-	ld.local.b32 	%r15, [%rd3+8];
-	setp.eq.b32 	%p20, %r14, %r15;
-	@!%p20 bra 	$L__BB15_23;
-// %bb.24:                              //   in Loop: Header=BB15_14 Depth=1
-	ld.local.b32 	%r152, [%rd4+12];
-	ld.local.b32 	%r153, [%rd3+12];
-	setp.gt.u32 	%p69, %r152, %r153;
-	bra.uni 	$L__BB15_25;
-$L__BB15_19:                            //   in Loop: Header=BB15_14 Depth=1
-	setp.gt.s64 	%p69, %rd34, %rd35;
-	bra.uni 	$L__BB15_25;
-$L__BB15_23:                            //   in Loop: Header=BB15_14 Depth=1
-	setp.gt.u32 	%p69, %r14, %r15;
-$L__BB15_25:                            //   in Loop: Header=BB15_14 Depth=1
-	not.pred 	%p21, %p69;
-	mov.b64 	%rd106, %rd31;
-	mov.b64 	%rd107, %rd29;
-	@%p21 bra 	$L__BB15_67;
-$L__BB15_27:                            // %.preheader
-                                        //   Parent Loop BB15_14 Depth=1
+	@!%p19 bra 	$L__BB15_21;
+// %bb.24:                              //   in Loop: Header=BB15_16 Depth=1
+	ld.local.b32 	%r13, [%rd4+8];
+	ld.local.b32 	%r14, [%rd3+8];
+	setp.eq.b32 	%p20, %r13, %r14;
+	@!%p20 bra 	$L__BB15_25;
+// %bb.26:                              //   in Loop: Header=BB15_16 Depth=1
+	ld.local.b32 	%r148, [%rd4+12];
+	ld.local.b32 	%r149, [%rd3+12];
+	setp.gt.u32 	%p48, %r148, %r149;
+	bra.uni 	$L__BB15_27;
+$L__BB15_21:                            //   in Loop: Header=BB15_16 Depth=1
+	setp.gt.s64 	%p48, %rd34, %rd35;
+	bra.uni 	$L__BB15_27;
+$L__BB15_25:                            //   in Loop: Header=BB15_16 Depth=1
+	setp.gt.u32 	%p48, %r13, %r14;
+$L__BB15_27:                            //   in Loop: Header=BB15_16 Depth=1
+	not.pred 	%p21, %p48;
+	mov.b64 	%rd108, %rd31;
+	mov.b64 	%rd109, %rd29;
+	@%p21 bra 	$L__BB15_64;
+$L__BB15_29:                            // %.preheader
+                                        //   Parent Loop BB15_16 Depth=1
                                         // =>  This Inner Loop Header: Depth=2
-	ld.local.b32 	%r154, [%rd107];
-	setp.eq.b32 	%p22, %r154, %r12;
-	mov.b32 	%r193, 5;
-	@%p22 bra 	$L__BB15_67;
-// %bb.26:                              //   in Loop: Header=BB15_27 Depth=2
-	add.s64 	%rd107, %rd107, 72;
-	add.s64 	%rd106, %rd106, -1;
-	setp.eq.b64 	%p23, %rd106, 0;
-	@!%p23 bra 	$L__BB15_27;
-// %bb.28:                              //   in Loop: Header=BB15_14 Depth=1
+	ld.local.b32 	%r150, [%rd109];
+	setp.eq.b32 	%p22, %r150, %r11;
+	mov.b32 	%r187, 5;
+	@%p22 bra 	$L__BB15_64;
+// %bb.28:                              //   in Loop: Header=BB15_29 Depth=2
+	add.s64 	%rd109, %rd109, 72;
+	add.s64 	%rd108, %rd108, -1;
+	setp.eq.b64 	%p23, %rd108, 0;
+	@!%p23 bra 	$L__BB15_29;
+// %bb.30:                              //   in Loop: Header=BB15_16 Depth=1
 	setp.eq.b64 	%p24, %rd31, 12;
-	@%p24 bra 	$L__BB15_30;
-// %bb.29:                              //   in Loop: Header=BB15_14 Depth=1
-	st.local.b32 	[%rd33], %r11;
-	ld.local.b32 	%r155, [%rd6];
-	st.local.b32 	[%rd33+4], %r155;
-	ld.local.b32 	%r156, [%rd6+4];
-	st.local.b32 	[%rd33+8], %r156;
-	ld.local.b32 	%r157, [%rd6+8];
-	st.local.b32 	[%rd33+12], %r157;
-	st.local.b32 	[%rd33+16], %r10;
-	ld.local.b32 	%r158, [%rd7];
-	st.local.b32 	[%rd33+20], %r158;
-	ld.local.b32 	%r159, [%rd7+4];
-	st.local.b32 	[%rd33+24], %r159;
-	ld.local.b32 	%r160, [%rd7+8];
-	st.local.b32 	[%rd33+28], %r160;
-	ld.local.b32 	%r161, [%rd7+12];
-	st.local.b32 	[%rd33+32], %r161;
-	ld.local.b32 	%r162, [%rd7+16];
-	st.local.b32 	[%rd33+36], %r162;
+	@%p24 bra 	$L__BB15_32;
+// %bb.31:                              //   in Loop: Header=BB15_16 Depth=1
+	st.local.b32 	[%rd33], %r10;
+	ld.local.b32 	%r151, [%rd6];
+	st.local.b32 	[%rd33+4], %r151;
+	ld.local.b32 	%r152, [%rd6+4];
+	st.local.b32 	[%rd33+8], %r152;
+	ld.local.b32 	%r153, [%rd6+8];
+	st.local.b32 	[%rd33+12], %r153;
+	st.local.b32 	[%rd33+16], %r9;
+	ld.local.b32 	%r154, [%rd7];
+	st.local.b32 	[%rd33+20], %r154;
+	ld.local.b32 	%r155, [%rd7+4];
+	st.local.b32 	[%rd33+24], %r155;
+	ld.local.b32 	%r156, [%rd7+8];
+	st.local.b32 	[%rd33+28], %r156;
+	ld.local.b32 	%r157, [%rd7+12];
+	st.local.b32 	[%rd33+32], %r157;
+	ld.local.b32 	%r158, [%rd7+16];
+	st.local.b32 	[%rd33+36], %r158;
 	st.local.b64 	[%rd33+40], %rd32;
 	ld.local.b64 	%rd96, [%rd8];
 	st.local.b64 	[%rd33+48], %rd96;
 	ld.local.b64 	%rd97, [%rd8+8];
 	st.local.b64 	[%rd33+56], %rd97;
-	st.local.v2.b32 	[%rd33+64], {%r12, %r13};
+	st.local.v2.b32 	[%rd33+64], {%r11, %r12};
 	add.s64 	%rd31, %rd31, 1;
 	add.s64 	%rd30, %rd30, 72;
-	setp.eq.b64 	%p25, %rd31, %rd108;
-	@!%p25 bra 	$L__BB15_14;
-$L__BB15_20:                            // %.loopexit.i
+	setp.eq.b64 	%p25, %rd31, %rd110;
+	@!%p25 bra 	$L__BB15_16;
+$L__BB15_22:                            // %.loopexit.i
 	add.s64 	%rd21, %rd10, 4;
 	add.s64 	%rd22, %rd10, 20;
-	ld.local.b32 	%r193, [%rd10];
-	ld.local.b32 	%r163, [%rd21+8];
-	st.local.b32 	[%rd15+8], %r163;
-	ld.local.b32 	%r164, [%rd21+4];
-	st.local.b32 	[%rd15+4], %r164;
-	ld.local.b32 	%r165, [%rd21];
-	st.local.b32 	[%rd15], %r165;
-	ld.local.b32 	%r192, [%rd10+16];
-	mov.b64 	%rd104, 0;
-$L__BB15_21:                            // %static-memcpy-expansion-main-body2
+	ld.local.b32 	%r187, [%rd10];
+	ld.local.b32 	%r159, [%rd21+8];
+	st.local.b32 	[%rd15+8], %r159;
+	ld.local.b32 	%r160, [%rd21+4];
+	st.local.b32 	[%rd15+4], %r160;
+	ld.local.b32 	%r161, [%rd21];
+	st.local.b32 	[%rd15], %r161;
+	ld.local.b32 	%r186, [%rd10+16];
+	mov.b64 	%rd106, 0;
+$L__BB15_23:                            // %static-memcpy-expansion-main-body2
                                         // =>This Inner Loop Header: Depth=1
-	add.s64 	%rd98, %rd22, %rd104;
+	add.s64 	%rd98, %rd22, %rd106;
 	ld.local.b8 	%rs6, [%rd98];
-	add.s64 	%rd99, %rd16, %rd104;
+	add.s64 	%rd99, %rd16, %rd106;
 	st.local.b8 	[%rd99], %rs6;
-	add.s64 	%rd104, %rd104, 1;
-	setp.lt.u64 	%p26, %rd104, 844;
-	@%p26 bra 	$L__BB15_21;
-	bra.uni 	$L__BB15_32;
-$L__BB15_31:
-                                        // implicit-def: %rd108
-	mov.b32 	%r193, %r9;
-	bra.uni 	$L__BB15_32;
-$L__BB15_66:
-	mov.b32 	%r193, %r11;
-$L__BB15_67:
-                                        // implicit-def: %rd108
-$L__BB15_32:                            // %_RNvMs_NtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB4_8Calendar4read.exit
-	setp.eq.b32 	%p27, %r192, 0;
-	@%p27 bra 	$L__BB15_44;
-// %bb.33:
-	ld.local.b32 	%r166, [%rd15+8];
-	st.local.b32 	[%rd17+12], %r166;
-	ld.local.b32 	%r167, [%rd15+4];
-	st.local.b32 	[%rd17+8], %r167;
-	ld.local.b32 	%r168, [%rd15];
-	st.local.b32 	[%rd17+4], %r168;
-	mov.b64 	%rd109, 0;
-$L__BB15_34:                            // %static-memcpy-expansion-main-body
+	add.s64 	%rd106, %rd106, 1;
+	setp.lt.u64 	%p26, %rd106, 844;
+	@%p26 bra 	$L__BB15_23;
+	bra.uni 	$L__BB15_34;
+$L__BB15_33:
+                                        // implicit-def: %rd110
+	mov.b32 	%r187, %r8;
+	bra.uni 	$L__BB15_34;
+$L__BB15_63:
+	mov.b32 	%r187, %r10;
+$L__BB15_64:
+                                        // implicit-def: %rd110
+$L__BB15_34:                            // %_RNvMs_NtNtCskQvBRyuiaGu_19hermeneutic_kernels5rules8calendarNtB4_8Calendar4read.exit
+	setp.eq.b32 	%p27, %r186, 0;
+	@%p27 bra 	$L__BB15_46;
+// %bb.35:
+	ld.local.b32 	%r162, [%rd15+8];
+	st.local.b32 	[%rd17+12], %r162;
+	ld.local.b32 	%r163, [%rd15+4];
+	st.local.b32 	[%rd17+8], %r163;
+	ld.local.b32 	%r164, [%rd15];
+	st.local.b32 	[%rd17+4], %r164;
+	mov.b64 	%rd111, 0;
+$L__BB15_36:                            // %static-memcpy-expansion-main-body
                                         // =>This Inner Loop Header: Depth=1
-	add.s64 	%rd100, %rd16, %rd109;
+	add.s64 	%rd100, %rd16, %rd111;
 	ld.local.b8 	%rs7, [%rd100];
-	add.s64 	%rd101, %rd17, %rd109;
+	add.s64 	%rd101, %rd17, %rd111;
 	st.local.b8 	[%rd101+20], %rs7;
-	add.s64 	%rd109, %rd109, 1;
-	setp.lt.u64 	%p28, %rd109, 844;
-	@%p28 bra 	$L__BB15_34;
-// %bb.35:                              // %static-memcpy-post-expansion
-	st.local.b64 	[%rd17+864], %rd108;
-	st.local.b32 	[%rd17], %r193;
-	st.local.b32 	[%rd17+16], %r192;
+	add.s64 	%rd111, %rd111, 1;
+	setp.lt.u64 	%p28, %rd111, 844;
+	@%p28 bra 	$L__BB15_36;
+// %bb.37:                              // %static-memcpy-post-expansion
+	st.local.b64 	[%rd17+864], %rd110;
+	st.local.b32 	[%rd17], %r187;
+	st.local.b32 	[%rd17+16], %r186;
 	{ // callseq 128, 0
 	.param .b64 	param0;
 	.param .align 16 .b8 	retval0[8];
-	st.param.b64 	[param0], %rd43;
+	st.param.b64 	[param0], %rd44;
 	call.uni (retval0), _RNvMs_NtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB4_4Call4next, (param0);
-	ld.param.v2.b32 	{%r169, %r170}, [retval0];
+	ld.param.v2.b32 	{%r165, %r166}, [retval0];
 	} // callseq 128
-	and.b32 	%r171, %r169, 1;
-	setp.ne.b32 	%p29, %r171, 0;
-	mov.b32 	%r193, %r170;
-	@%p29 bra 	$L__BB15_44;
-// %bb.36:
+	and.b32 	%r167, %r165, 1;
+	setp.ne.b32 	%p29, %r167, 0;
+	mov.b32 	%r187, %r166;
+	@%p29 bra 	$L__BB15_46;
+// %bb.38:
 	{ // callseq 129, 0
 	.param .b64 	param0;
 	.param .align 16 .b8 	retval0[8];
-	st.param.b64 	[param0], %rd43;
+	st.param.b64 	[param0], %rd44;
 	call.uni (retval0), _RNvMs_NtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB4_4Call4next, (param0);
-	ld.param.v2.b32 	{%r172, %r173}, [retval0];
+	ld.param.v2.b32 	{%r168, %r169}, [retval0];
 	} // callseq 129
-	and.b32 	%r174, %r172, 1;
-	setp.ne.b32 	%p30, %r174, 0;
-	mov.b32 	%r193, %r173;
-	@%p30 bra 	$L__BB15_44;
-// %bb.37:
+	and.b32 	%r170, %r168, 1;
+	setp.ne.b32 	%p30, %r170, 0;
+	mov.b32 	%r187, %r169;
+	@%p30 bra 	$L__BB15_46;
+// %bb.39:
 	{ // callseq 130, 0
 	.param .b64 	param0;
 	.param .align 16 .b8 	retval0[8];
-	st.param.b64 	[param0], %rd43;
+	st.param.b64 	[param0], %rd44;
 	call.uni (retval0), _RNvMs_NtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB4_4Call4next, (param0);
-	ld.param.v2.b32 	{%r175, %r176}, [retval0];
+	ld.param.v2.b32 	{%r171, %r172}, [retval0];
 	} // callseq 130
-	and.b32 	%r177, %r175, 1;
-	setp.ne.b32 	%p31, %r177, 0;
-	mov.b32 	%r193, %r176;
-	@%p31 bra 	$L__BB15_44;
-// %bb.38:
+	and.b32 	%r173, %r171, 1;
+	setp.ne.b32 	%p31, %r173, 0;
+	mov.b32 	%r187, %r172;
+	@%p31 bra 	$L__BB15_46;
+// %bb.40:
 	{ // callseq 131, 0
 	.param .b64 	param0;
 	.param .align 16 .b8 	retval0[8];
-	st.param.b64 	[param0], %rd43;
+	st.param.b64 	[param0], %rd44;
 	call.uni (retval0), _RNvMs_NtCskQvBRyuiaGu_19hermeneutic_kernels5rulesNtB4_4Call4next, (param0);
-	ld.param.v2.b32 	{%r178, %r179}, [retval0];
+	ld.param.v2.b32 	{%r174, %r175}, [retval0];
 	} // callseq 131
-	and.b32 	%r180, %r178, 1;
-	setp.ne.b32 	%p32, %r180, 0;
-	mov.b32 	%r193, %r179;
-	@%p32 bra 	$L__BB15_44;
-// %bb.39:
-	setp.gt.u32 	%p33, %r176, %r179;
-	mov.b32 	%r193, 10;
-	@%p33 bra 	$L__BB15_44;
-// %bb.40:
-	setp.eq.b32 	%p34, %r7, 56;
-	@%p34 bra 	$L__BB15_43;
+	and.b32 	%r176, %r174, 1;
+	setp.ne.b32 	%p32, %r176, 0;
+	mov.b32 	%r187, %r175;
+	@%p32 bra 	$L__BB15_46;
 // %bb.41:
-	cvt.u16.u32 	%rs8, %r7;
-	mov.b32 	%r193, 12;
-	setp.ne.b16 	%p35, %rs8, 55;
-	@%p35 bra 	$L__BB15_44;
+	setp.gt.u32 	%p33, %r172, %r175;
+	mov.b32 	%r187, 10;
+	@%p33 bra 	$L__BB15_46;
 // %bb.42:
+	setp.eq.b32 	%p34, %r6, 56;
+	@%p34 bra 	$L__BB15_45;
+// %bb.43:
+	cvt.u16.u32 	%rs8, %r6;
+	mov.b32 	%r187, 12;
+	setp.ne.b16 	%p35, %rs8, 55;
+	@%p35 bra 	$L__BB15_46;
+// %bb.44:
 	{ // callseq 133, 0
 	.param .b64 	param0;
 	.param .b64 	param1;
@@ -4159,17 +4188,17 @@ $L__BB15_34:                            // %static-memcpy-expansion-main-body
 	.param .b32 	param4;
 	.param .b32 	param5;
 	.param .b32 	retval0;
-	st.param.b32 	[param5], %r179;
-	st.param.b32 	[param4], %r176;
-	st.param.b32 	[param3], %r173;
-	st.param.b32 	[param2], %r170;
-	st.param.b64 	[param1], %rd42;
-	st.param.b64 	[param0], %rd43;
+	st.param.b32 	[param5], %r175;
+	st.param.b32 	[param4], %r172;
+	st.param.b32 	[param3], %r169;
+	st.param.b32 	[param2], %r166;
+	st.param.b64 	[param1], %rd43;
+	st.param.b64 	[param0], %rd44;
 	call.uni (retval0), _RNvNtNtCskQvBRyuiaGu_19hermeneutic_kernels6family3kin3run, (param0, param1, param2, param3, param4, param5);
-	ld.param.b32 	%r193, [retval0];
+	ld.param.b32 	%r187, [retval0];
 	} // callseq 133
-	bra.uni 	$L__BB15_44;
-$L__BB15_43:
+	bra.uni 	$L__BB15_46;
+$L__BB15_45:
 	{ // callseq 132, 0
 	.param .b64 	param0;
 	.param .b64 	param1;
@@ -4178,132 +4207,79 @@ $L__BB15_43:
 	.param .b32 	param4;
 	.param .b32 	param5;
 	.param .b32 	retval0;
-	st.param.b32 	[param5], %r179;
-	st.param.b32 	[param4], %r176;
-	st.param.b32 	[param3], %r173;
-	st.param.b32 	[param2], %r170;
-	st.param.b64 	[param1], %rd42;
-	st.param.b64 	[param0], %rd43;
+	st.param.b32 	[param5], %r175;
+	st.param.b32 	[param4], %r172;
+	st.param.b32 	[param3], %r169;
+	st.param.b32 	[param2], %r166;
+	st.param.b64 	[param1], %rd43;
+	st.param.b64 	[param0], %rd44;
 	call.uni (retval0), _RNvNtNtCskQvBRyuiaGu_19hermeneutic_kernels6family5birth3run, (param0, param1, param2, param3, param4, param5);
-	ld.param.b32 	%r193, [retval0];
+	ld.param.b32 	%r187, [retval0];
 	} // callseq 132
-$L__BB15_44:
-	setp.ne.b32 	%p36, %r193, 0;
-	@%p36 bra 	$L__BB15_46;
-// %bb.45:
-	ld.local.v2.b32 	{%r181, %r182}, [%rd18+24];
-	setp.ne.b32 	%p37, %r181, %r182;
-	selp.b32 	%r193, 1, 0, %p37;
 $L__BB15_46:
-	setp.eq.b32 	%p38, %r193, 0;
-	@%p38 bra 	$L__BB15_52;
+	setp.ne.b32 	%p36, %r187, 0;
+	@%p36 bra 	$L__BB15_48;
 // %bb.47:
-	ld.local.b32 	%r16, [%rd18+32];
-	setp.eq.b32 	%p39, %r16, 0;
-	ld.local.b32 	%r17, [%rd18+16];
-	setp.ne.b32 	%p68, %r17, 2;
-	@%p39 bra 	$L__BB15_58;
-// %bb.48:
-	setp.eq.b32 	%p40, %r17, 1;
-	selp.b32 	%r183, 496, 131056, %p68;
-	selp.b32 	%r18, 65520, %r183, %p40;
-	ld.local.b64 	%rd36, [%rd18];
-	and.b32 	%r196, %r16, 3;
-	setp.lt.u32 	%p41, %r16, 4;
-	mov.b32 	%r195, 0;
-	mov.b32 	%r197, 1;
-	@%p41 bra 	$L__BB15_55;
+	ld.local.v2.b32 	{%r177, %r178}, [%rd18+24];
+	setp.ne.b32 	%p37, %r177, %r178;
+	selp.b32 	%r187, 1, 0, %p37;
+$L__BB15_48:
+	setp.eq.b32 	%p38, %r187, 0;
+	@%p38 bra 	$L__BB15_53;
 // %bb.49:
-	and.b32 	%r195, %r16, -4;
-	add.s64 	%rd110, %rd36, 1116;
-	mov.b32 	%r194, 0;
-	setp.eq.b32 	%p46, %r17, 2;
-$L__BB15_50:                            // =>This Inner Loop Header: Depth=1
-	add.s32 	%r184, %r194, 276;
-	setp.gt.u32 	%p42, %r194, 65299;
-	or.pred 	%p43, %p68, %p42;
-	setp.lt.u32 	%p44, %r184, %r18;
-	and.pred 	%p45, %p43, %p44;
-	@!%p45 bra 	$L__BB15_51;
-// %bb.62:                              //   in Loop: Header=BB15_50 Depth=1
-	add.s32 	%r19, %r194, 1;
-	st.volatile.b32 	[%rd110+-12], 0;
-	add.s32 	%r185, %r194, 277;
-	setp.lt.u32 	%p47, %r19, 65300;
-	and.pred 	%p48, %p46, %p47;
-	setp.ge.u32 	%p49, %r185, %r18;
-	or.pred 	%p50, %p48, %p49;
-	@%p50 bra 	$L__BB15_51;
-// %bb.63:                              //   in Loop: Header=BB15_50 Depth=1
-	st.volatile.b32 	[%rd110+-8], 0;
-	add.s32 	%r186, %r194, 278;
-	setp.lt.u32 	%p51, %r19, 65299;
-	and.pred 	%p52, %p46, %p51;
-	setp.ge.u32 	%p53, %r186, %r18;
-	or.pred 	%p54, %p52, %p53;
-	@%p54 bra 	$L__BB15_51;
-// %bb.64:                              //   in Loop: Header=BB15_50 Depth=1
-	st.volatile.b32 	[%rd110+-4], 0;
-	add.s32 	%r187, %r194, 279;
-	setp.lt.u32 	%p55, %r19, 65298;
-	and.pred 	%p56, %p46, %p55;
-	setp.ge.u32 	%p57, %r187, %r18;
-	or.pred 	%p58, %p56, %p57;
-	@%p58 bra 	$L__BB15_51;
-// %bb.65:                              //   in Loop: Header=BB15_50 Depth=1
-	add.s32 	%r194, %r194, 4;
-	st.volatile.b32 	[%rd110], 0;
-	add.s64 	%rd110, %rd110, 16;
-	setp.eq.b32 	%p59, %r195, %r194;
-	@!%p59 bra 	$L__BB15_50;
+	ld.local.b32 	%r15, [%rd18+32];
+	setp.eq.b32 	%p39, %r15, 0;
+	ld.local.b32 	%rd36, [%rd18+16];
+	cvt.u32.u64 	%r183, %rd36;
+	@%p39 bra 	$L__BB15_56;
+// %bb.50:
+	ld.local.b64 	%rd102, [%rd18];
+	shl.b64 	%rd103, %rd36, 2;
+	mov.b64 	%rd104, switch_$_table_$_hc_family_v1;
+	add.s64 	%rd37, %rd104, %rd103;
+	add.s64 	%rd112, %rd102, 1104;
+	mov.b32 	%r188, 0;
+	setp.eq.b32 	%p40, %r183, 2;
+$L__BB15_51:                            // =>This Inner Loop Header: Depth=1
+	setp.lt.u32 	%p41, %r188, 65300;
+	and.pred 	%p42, %p40, %p41;
+	@%p42 bra 	$L__BB15_52;
+// %bb.61:                              //   in Loop: Header=BB15_51 Depth=1
+	add.s32 	%r16, %r188, 276;
+	ld.global.nc.b32 	%r179, [%rd37+-4];
+	setp.ge.u32 	%p43, %r16, %r179;
+	@%p43 bra 	$L__BB15_52;
+// %bb.62:                              //   in Loop: Header=BB15_51 Depth=1
+	st.volatile.b32 	[%rd112], 0;
+	add.s64 	%rd112, %rd112, 4;
+	add.s32 	%r188, %r188, 1;
+	setp.eq.b32 	%p44, %r15, %r188;
+	@!%p44 bra 	$L__BB15_51;
+$L__BB15_56:                            // %.loopexit
+	setp.eq.b32 	%p45, %r183, 2;
+	@%p45 bra 	$L__BB15_60;
+// %bb.57:
+	ld.local.b64 	%rd113, [%rd18];
+	st.volatile.b32 	[%rd113+1096], %r187;
+	mov.b32 	%r189, 0;
+	bra.uni 	$L__BB15_58;
+$L__BB15_53:
+	ld.local.b32 	%r180, [%rd18+16];
+	setp.eq.b32 	%p46, %r180, 2;
+	@%p46 bra 	$L__BB15_55;
 // %bb.54:
-	setp.eq.b32 	%p60, %r196, 0;
-	add.s32 	%r197, %r194, 1;
-	@%p60 bra 	$L__BB15_58;
-$L__BB15_55:
-	setp.eq.b32 	%p61, %r17, 2;
-$L__BB15_56:                            // =>This Inner Loop Header: Depth=1
-	.pragma "nounroll";
-	mov.b32 	%r20, %r197;
-	add.s32 	%r188, %r195, 276;
-	setp.lt.u32 	%p62, %r195, 65300;
-	and.pred 	%p63, %p61, %p62;
-	setp.ge.u32 	%p64, %r188, %r18;
-	or.pred 	%p65, %p63, %p64;
-	@%p65 bra 	$L__BB15_51;
-// %bb.57:                              //   in Loop: Header=BB15_56 Depth=1
-	mul.wide.u32 	%rd102, %r195, 4;
-	add.s64 	%rd103, %rd36, %rd102;
-	st.volatile.b32 	[%rd103+1104], 0;
-	add.s32 	%r197, %r20, 1;
-	add.s32 	%r196, %r196, -1;
-	setp.ne.b32 	%p66, %r196, 0;
-	mov.b32 	%r195, %r20;
-	@%p66 bra 	$L__BB15_56;
-$L__BB15_58:                            // %.loopexit17
-	@!%p68 bra 	$L__BB15_69;
-// %bb.59:
-	ld.local.b64 	%rd111, [%rd18];
-	st.volatile.b32 	[%rd111+1096], %r193;
-	mov.b32 	%r198, 0;
-	bra.uni 	$L__BB15_60;
-$L__BB15_52:
-	ld.local.b32 	%r189, [%rd18+16];
-	setp.ne.b32 	%p67, %r189, 2;
-	@!%p67 bra 	$L__BB15_68;
-// %bb.53:
-	ld.local.b64 	%rd111, [%rd18];
-	st.volatile.b32 	[%rd111+1096], 0;
-	ld.local.b32 	%r198, [%rd18+32];
-$L__BB15_60:
-	st.volatile.b32 	[%rd111+1100], %r198;
-	shl.b32 	%r190, %r5, 16;
-	or.b32 	%r191, %r190, %r3;
-	st.volatile.global.b32 	[%rd19+1092], %r191;
-	st.volatile.global.b32 	[%rd19+1088], 1212350721;
-$L__BB15_61:
+	ld.local.b64 	%rd113, [%rd18];
+	st.volatile.b32 	[%rd113+1096], 0;
+	ld.local.b32 	%r189, [%rd18+32];
+$L__BB15_58:
+	st.volatile.b32 	[%rd113+1100], %r189;
+	shl.b32 	%r181, %r184, 16;
+	or.b32 	%r182, %r181, %r3;
+	st.volatile.global.b32 	[%rd105+1092], %r182;
+	st.volatile.global.b32 	[%rd105+1088], 1212350721;
+$L__BB15_59:
 	ret;
-$L__BB15_51:                            // %.loopexit
+$L__BB15_52:
 	{ // callseq 134, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 93;
@@ -4312,7 +4288,7 @@ $L__BB15_51:                            // %.loopexit
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB15_69:
+$L__BB15_60:
 	{ // callseq 135, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 93;
@@ -4321,7 +4297,7 @@ $L__BB15_69:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB15_68:
+$L__BB15_55:
 	{ // callseq 136, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 93;
@@ -4330,7 +4306,7 @@ $L__BB15_68:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB15_30:
+$L__BB15_32:
 	{ // callseq 127, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 127

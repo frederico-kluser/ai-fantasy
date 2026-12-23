@@ -258,10 +258,13 @@ impl Diary {
         Ok(())
     }
 }
+#[inline(never)]
 pub(super) fn day(c: &mut Call) -> Check {
     let d = Day::read(c)?;
-    let mut s = Schedule::open(&d)?;
-    let mut b = Book::open(&d, c)?;
+    let mut s = Schedule::default();
+    s.open(&d)?;
+    let mut b = Book::default();
+    b.open(&d, c)?;
     let mut journal = Diary::default();
     journal.load(c.table(13)?, &d, &b)?;
     let mut start = 0;

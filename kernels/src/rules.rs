@@ -41,6 +41,10 @@ pub(crate) struct Call {
 }
 
 impl Call {
+    #[cfg(feature = "budget")]
+    pub fn team(&self) -> Row {
+        self.r
+    }
     /// Immutable parameters already consumed by a historical proposal.
     #[cfg(feature = "risk")]
     pub fn prefix(&self) -> List {
@@ -120,6 +124,13 @@ pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
         len: 0,
     };
     let outcome = c.evaluate(apply);
+    #[cfg(feature = "budget")]
+    if r.team() {
+        r.clear_workspace();
+        if r.lane != 0 {
+            return;
+        }
+    }
     c.publish(outcome);
 }
 

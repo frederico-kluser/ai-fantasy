@@ -128,6 +128,26 @@ pub enum Rule {
     Skills = 82,
     /// Bind only demonstrated methods to the learner's plan.
     Learned = 83,
+    /// Project lots, losses, repairs, tool shares and housing rights at a cut.
+    Inventory = 84,
+    /// Reserve stock, interrupt or resume work, and reconcile output, by-products and wear.
+    Produce = 85,
+    /// Transform the service windows of accepted contracts before posting wages.
+    Contracted = 88,
+    /// Validate contracts and reduce booked shifts to feasible working intervals.
+    Service = 86,
+    /// Pay completed minutes exactly once and retain paired wage arrears.
+    Payroll = 87,
+    /// Admit local traders, draw tied priorities, release holds and settle both legs.
+    Auction = 89,
+    /// Project the realized public price only to informed local observers.
+    Quote = 90,
+    /// Prove wages and goods separately and reconcile credit, principal and charges.
+    Income = 91,
+    /// Deduct shelter and principal in order while retaining cash reservations.
+    Dues = 92,
+    /// Rank every feasible subset and publish personal shares or the settled household basket.
+    Basket = 93,
 }
 
 impl Rule {
@@ -192,6 +212,16 @@ impl Rule {
             81 => Some(Self::Execute),
             82 => Some(Self::Skills),
             83 => Some(Self::Learned),
+            84 => Some(Self::Inventory),
+            85 => Some(Self::Produce),
+            88 => Some(Self::Contracted),
+            86 => Some(Self::Service),
+            87 => Some(Self::Payroll),
+            89 => Some(Self::Auction),
+            90 => Some(Self::Quote),
+            91 => Some(Self::Income),
+            92 => Some(Self::Dues),
+            93 => Some(Self::Basket),
             _ => None,
         }
     }
@@ -229,6 +259,12 @@ impl Rule {
             Self::Conscience => Mode::Moral,
             Self::Routes | Self::Rank | Self::Execute => Mode::Plan,
             Self::Skills | Self::Learned => Mode::Skill,
+            Self::Inventory => Mode::Inventory,
+            Self::Produce | Self::Contracted => Mode::Factory,
+            Self::Service | Self::Payroll => Mode::Payroll,
+            Self::Auction | Self::Quote => Mode::Market,
+            Self::Income | Self::Dues => Mode::Finance,
+            Self::Basket => Mode::Budget,
         }
     }
 }

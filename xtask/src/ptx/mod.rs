@@ -31,6 +31,12 @@ const BUNDLES: &[&str] = &[
     "moral",
     "plan",
     "skill",
+    "inventory",
+    "factory",
+    "payroll",
+    "market",
+    "finance",
+    "budget",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",

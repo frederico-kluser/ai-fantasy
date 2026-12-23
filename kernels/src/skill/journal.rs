@@ -28,6 +28,17 @@ impl Event {
     pub fn method(self) -> Check<Method> {
         self.m.ok_or(Fault::Invalid)
     }
+    /// Rebuild a validated reference from its immutable slice. Personal
+    /// clocks have advanced since admission, so only resolve IDs here.
+    pub(super) fn restore(row: List, w: &Workshop) -> Check<Self> {
+        let p = w.person(row.at(2, 0))?;
+        let m = if row.at(1, 0) == 5 {
+            None
+        } else {
+            Some(w.catalog.find(row.at(4, 0))?)
+        };
+        Ok(Self { row, p, m })
+    }
     fn read(row: List, w: &Workshop) -> Check<Self> {
         require(
             row.n >= 4 && row.at(0, 0) > 0 && row.at(1, 0) <= 5,
@@ -102,24 +113,23 @@ impl Receipt {
         Self([0; 7])
     }
 }
-pub(super) fn schedule(c: &mut Call, w: &Workshop) -> Check<[Option<Event>; EVENTS]> {
+pub(super) fn schedule(c: &mut Call, w: &Workshop, rows: &mut [Option<List>; EVENTS]) -> Check {
     let n = c.range(0, EVENTS as u32)?;
-    let mut rows: [Option<Event>; EVENTS] = [None; EVENTS];
     for i in 0..n as usize {
         let e = Event::read(c.table(1)?, w)?;
         let mut dest = i;
         for (j, prev) in rows[..i].iter().flatten().enumerate() {
-            require(prev.id() != e.id(), Fault::Invalid)?;
-            if (prev.at(), prev.id()) > (e.at(), e.id()) {
+            require(prev.at(0, 0) != e.id(), Fault::Invalid)?;
+            if (prev.at(3, 0), prev.at(0, 0)) > (e.at(), e.id()) {
                 dest = dest.min(j)
             }
         }
         for j in (dest..i).rev() {
             rows[j + 1] = rows[j]
         }
-        rows[dest] = Some(e)
+        rows[dest] = Some(e.row)
     }
-    Ok(rows)
+    Ok(())
 }
 impl Workshop {
     #[inline(never)]

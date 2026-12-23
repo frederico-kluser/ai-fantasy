@@ -53,6 +53,18 @@ pub enum Mode {
     Plan = 19,
     /// Exposure, instruction, independent practice and retention.
     Skill = 20,
+    /// Settle physical stock and custody as a single effective journal.
+    Inventory = 21,
+    /// Allocate contested inputs and settle workshop production.
+    Factory = 22,
+    /// Confirm service and close payroll against physical work receipts.
+    Payroll = 23,
+    /// Reserve and settle a uniform-price grain auction.
+    Market = 24,
+    /// Reconcile income and settle mandatory household outlays.
+    Finance = 25,
+    /// Compare the spending choices of a household in a cooperating block.
+    Budget = 26,
 }
 
 impl Mode {
@@ -80,6 +92,12 @@ impl Mode {
             18 => Some(Self::Moral),
             19 => Some(Self::Plan),
             20 => Some(Self::Skill),
+            21 => Some(Self::Inventory),
+            22 => Some(Self::Factory),
+            23 => Some(Self::Payroll),
+            24 => Some(Self::Market),
+            25 => Some(Self::Finance),
+            26 => Some(Self::Budget),
             _ => None,
         }
     }
@@ -98,6 +116,7 @@ impl Mode {
         match self {
             Self::Village => 65_536,
             Self::Advance => 131_072,
+            Self::Budget => 32_768,
             _ => 512,
         }
     }
@@ -130,6 +149,12 @@ impl Mode {
             Self::Moral => c"hc_moral_v1",
             Self::Plan => c"hc_plan_v1",
             Self::Skill => c"hc_skill_v1",
+            Self::Inventory => c"hc_inventory_v1",
+            Self::Factory => c"hc_factory_v1",
+            Self::Payroll => c"hc_payroll_v1",
+            Self::Market => c"hc_market_v1",
+            Self::Finance => c"hc_finance_v1",
+            Self::Budget => c"hc_budget_v1",
         }
     }
     /// Record limit under the per-launch buffer budget.
@@ -137,10 +162,10 @@ impl Mode {
     pub const fn limit(self) -> u32 {
         (LIMIT / (4 * self.stride())) as u32
     }
-    /// Number of cooperating threads required per independent instance, or one for flat grids.
+    /// Whether the kernel needs one block per instance instead of one thread.
     #[must_use]
     pub const fn cooperative(self) -> bool {
-        matches!(self, Self::Village | Self::Advance)
+        matches!(self, Self::Village | Self::Advance | Self::Budget)
     }
     /// Reviewed subdirectory inside a release. The empty label is the primary image.
     #[must_use]
@@ -165,6 +190,12 @@ impl Mode {
             Self::Moral => "moral",
             Self::Plan => "plan",
             Self::Skill => "skill",
+            Self::Inventory => "inventory",
+            Self::Factory => "factory",
+            Self::Payroll => "payroll",
+            Self::Market => "market",
+            Self::Finance => "finance",
+            Self::Budget => "budget",
         }
     }
 }

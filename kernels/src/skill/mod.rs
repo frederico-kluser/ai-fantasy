@@ -33,7 +33,7 @@ struct Workshop {
     focus: (u32, u32),
 }
 impl Workshop {
-    fn read(c: &mut Call) -> Check<Self> {
+    fn execute(c: &mut Call) -> Check {
         let (cut, time) = (c.next()?, c.next()?);
         require(time <= cut, Fault::Conflict)?;
         let people = c.table(4)?;
@@ -64,7 +64,7 @@ impl Workshop {
         require(manuals.n <= 32, Fault::Capacity)?;
         let ledger = c.table(1)?;
         let catalog = Catalog::read(c)?;
-        Ok(Self {
+        let mut workshop = Self {
             cut,
             time,
             people,
@@ -81,7 +81,8 @@ impl Workshop {
             notes: [Note::new(); NOTES],
             count: 0,
             focus: (NONE, 0),
-        })
+        };
+        workshop.replay(c)
     }
     fn person(&self, id: u32) -> Check<usize> {
         (0..self.people.n)
@@ -101,12 +102,14 @@ impl Workshop {
         u32::try_from(u64::from(at) + keep + keep * rhythm / 10000).map_err(|_| Fault::Range)
     }
     fn replay(&mut self, c: &mut Call) -> Check {
-        let timeline = journal::schedule(c, self)?;
+        let mut timeline = [None; EVENTS];
+        journal::schedule(c, self, &mut timeline)?;
         self.focus = (c.next()?, c.next()?);
         let mut rows = [Receipt::empty(); EVENTS];
         let mut n = 0;
         for e in timeline.iter().flatten() {
-            let row = self.apply(c, *e)?;
+            let event = Event::restore(*e, self)?;
+            let row = self.apply(c, event)?;
             rows[n] = row;
             n += 1;
         }
@@ -161,7 +164,7 @@ fn learned(c: &mut Call) -> Check {
 }
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     match code {
-        Rule::Skills => Workshop::read(c)?.replay(c),
+        Rule::Skills => Workshop::execute(c),
         Rule::Learned => learned(c),
         _ => Err(Fault::Unknown),
     }

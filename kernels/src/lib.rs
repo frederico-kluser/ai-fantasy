@@ -12,6 +12,8 @@ pub use hermeneutic_schema::SM_89 as TARGET;
 mod appraisal;
 #[cfg(all(target_arch = "nvptx64", feature = "archive"))]
 mod archive;
+#[cfg(all(target_arch = "nvptx64", feature = "budget"))]
+mod budget;
 #[cfg(all(target_arch = "nvptx64", feature = "cohort"))]
 mod cohort;
 #[cfg(all(target_arch = "nvptx64", feature = "credit"))]
@@ -36,22 +38,34 @@ mod disposition;
         feature = "cohort",
         feature = "family",
         feature = "disposition",
-        feature = "risk"
+        feature = "risk",
+        feature = "factory",
+        feature = "market"
     )
 ))]
 mod draws;
+#[cfg(all(target_arch = "nvptx64", feature = "factory"))]
+mod factory;
 #[cfg(all(target_arch = "nvptx64", feature = "family"))]
 mod family;
+#[cfg(all(target_arch = "nvptx64", feature = "finance"))]
+mod finance;
 #[cfg(all(target_arch = "nvptx64", feature = "goal"))]
 mod goal;
 #[cfg(all(target_arch = "nvptx64", feature = "history"))]
 mod history;
 #[cfg(all(target_arch = "nvptx64", feature = "home"))]
 mod home;
+#[cfg(all(target_arch = "nvptx64", feature = "inventory"))]
+mod inventory;
+#[cfg(all(target_arch = "nvptx64", feature = "market"))]
+mod market;
 #[cfg(all(target_arch = "nvptx64", feature = "mind"))]
 mod mind;
 #[cfg(all(target_arch = "nvptx64", feature = "moral"))]
 mod moral;
+#[cfg(all(target_arch = "nvptx64", feature = "payroll"))]
+mod payroll;
 #[cfg(all(target_arch = "nvptx64", feature = "plan"))]
 mod plan;
 #[cfg(target_arch = "nvptx64")]
@@ -81,7 +95,13 @@ mod risk;
         feature = "risk",
         feature = "moral",
         feature = "plan",
-        feature = "skill"
+        feature = "skill",
+        feature = "inventory",
+        feature = "factory",
+        feature = "payroll",
+        feature = "market",
+        feature = "finance",
+        feature = "budget"
     )
 ))]
 mod rules;

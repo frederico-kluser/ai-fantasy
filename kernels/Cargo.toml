@@ -39,6 +39,12 @@ risk = []
 moral = []
 plan = []
 skill = []
+inventory = []
+factory = []
+payroll = []
+market = []
+finance = []
+budget = []
 
 [lints.rust]
 unsafe_code = "deny"

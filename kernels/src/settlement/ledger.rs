@@ -222,7 +222,7 @@ struct Batch {
     n: usize,
 }
 impl Batch {
-    fn read(c: &mut Call) -> Check<Self> {
+    fn process(c: &mut Call, book: &mut Journal) -> Check {
         let prior = c.table(7)?;
         let rows = c.table(11)?;
         require(rows.n <= LIMIT as u32, Fault::Capacity)?;
@@ -252,7 +252,7 @@ impl Batch {
             s.receipts[j] = r;
             s.n += 1
         }
-        Ok(s)
+        post(c, book, &mut s)
     }
     fn check(&mut self, book: &Journal) -> Check {
         let mut n = 0;
@@ -294,7 +294,9 @@ pub(super) fn run(c: &mut Call) -> Check {
 }
 #[inline(never)]
 fn settle(c: &mut Call, book: &mut Journal) -> Check {
-    let mut requests = Batch::read(c)?;
+    Batch::process(c, book)
+}
+fn post(c: &mut Call, book: &mut Journal, requests: &mut Batch) -> Check {
     requests.check(book)?;
     for i in 0..requests.n {
         let r = &mut requests.receipts[i];

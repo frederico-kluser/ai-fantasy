@@ -287,3 +287,21 @@ fn given_a_rule_row_when_reading_then_never_publish_data_on_refusal() {
     assert!(row(Rule::Counter, 99, 0).outcome(0).is_none());
     assert!(row(Rule::Project, 0, 1).outcome(0).is_none());
 }
+
+#[test]
+fn given_a_budget_when_reading_then_never_expose_scratch_as_result_fields() {
+    use hermeneutic_schema::rule::{RESULT, Rule};
+    let row = fixture(
+        Mode::Budget,
+        &[
+            (16, Rule::Basket as u32),
+            (RESULT + 1, 1),
+            (RESULT + 2, 12),
+            (512, 7),
+        ],
+    );
+    assert_eq!(row.outcome(0).unwrap().values().collect::<Vec<_>>(), [12]);
+    assert_eq!(Mode::Budget.limit(), 128);
+    assert!(Mode::Budget.cooperative());
+    assert!(row.village(0).is_none());
+}

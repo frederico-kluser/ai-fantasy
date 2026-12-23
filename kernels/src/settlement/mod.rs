@@ -70,7 +70,8 @@ struct Step {
     draw_count: usize,
 }
 impl Step {
-    fn read(c: &mut Call) -> Check<Self> {
+    #[inline(never)]
+    fn execute(c: &mut Call) -> Check {
         let closed = c.next()?;
         let now = c.next()?;
         require(closed <= now, Fault::Time)?;
@@ -95,7 +96,11 @@ impl Step {
         s.validate()?;
         s.classify(prior);
         s.bounds()?;
-        Ok(s)
+        s.settle(0)?;
+        s.settle(1)?;
+        s.overdue()?;
+        s.arbitrate()?;
+        s.emit(c)
     }
     fn count(&self) -> usize {
         self.ops.n as usize
@@ -254,10 +259,5 @@ pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
         return ledger::run(c);
     }
     require(code == Rule::Settle, Fault::Unknown)?;
-    let mut s = Step::read(c)?;
-    s.settle(0)?;
-    s.settle(1)?;
-    s.overdue()?;
-    s.arbitrate()?;
-    s.emit(c)
+    Step::execute(c)
 }

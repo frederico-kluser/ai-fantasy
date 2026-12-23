@@ -205,8 +205,10 @@ impl Menu {
 }
 pub(super) fn run(c: &mut Call) -> Check {
     let d = Day::read(c)?;
-    let mut s = Schedule::open(&d)?;
-    let mut b = Book::open(&d, c)?;
+    let mut s = Schedule::default();
+    s.open(&d)?;
+    let mut b = Book::default();
+    b.open(&d, c)?;
     let w = Window::read(c, &d)?;
     let mut h = History::restore(c, &d, w.from)?;
     let mut menu = Menu::default();

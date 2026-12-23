@@ -108,3 +108,12 @@ fn given_independent_history_requests_when_submitted_then_use_only_the_history_i
     assert_eq!(Job::Load.image(), "");
     assert!(Batch::new(Mode::History, 8193, 256).is_err());
 }
+
+#[test]
+fn given_a_budget_batch_when_sizing_then_each_household_owns_its_workspace() {
+    let job = Job::Batch(Batch::new(Mode::Budget, 128, 256).unwrap());
+    assert_eq!(job.grid(), 128);
+    assert_eq!(job.size(), 16 * 1024 * 1024);
+    assert_eq!(job.entry(), c"hc_budget_v1");
+    assert_eq!(Batch::new(Mode::Budget, 129, 64), Err(Invalid::Count));
+}

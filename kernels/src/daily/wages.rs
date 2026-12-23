@@ -66,10 +66,9 @@ pub(super) struct Book {
     accrued: u32,
 }
 impl Book {
-    pub fn open(d: &Day, c: &mut Call) -> Check<Self> {
-        let mut b = Self::default();
+    pub fn open(&mut self, d: &Day, c: &mut Call) -> Check {
         for i in 0..d.accounts.n {
-            b.start[i as usize] = d.accounts.at(i, 2);
+            self.start[i as usize] = d.accounts.at(i, 2);
             require(d.accounts.at(i, 3) <= d.accounts.at(i, 2), Fault::Funds)?
         }
         let accepted = c.table(5)?;
@@ -89,12 +88,11 @@ impl Book {
                 (0..accepted.n).any(|j| (0..5).all(|k| accepted.at(j, k) == f(k))),
                 Fault::Conflict,
             )?;
-            require(!b.taken(d, t) && t.amount > 0, Fault::Duplicate)?;
+            require(!self.taken(d, t) && t.amount > 0, Fault::Duplicate)?;
             require(d.opened <= d.start && Self::proof(d, t), Fault::Conflict)?;
-            b.push(t)?
+            self.push(t)?
         }
-        require(b.preview(d, None) == 0, Fault::Conflict)?;
-        Ok(b)
+        require(self.preview(d, None) == 0, Fault::Conflict)
     }
     fn proof(d: &Day, t: Transfer) -> bool {
         d.spans().any(|r| {

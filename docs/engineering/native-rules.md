@@ -4,8 +4,8 @@ A [migração](<native-migration.md>) liga cada operação às fontes histórica
 
 ## Formato comum
 
-- De 1 a 8.192 pedidos por lançamento. Um lote aceita operações diferentes do mesmo módulo. Um lote que misture módulos exige separação antes do envio. Larguras permitidas de 64, 128 e 256 threads.
-- Uma linha de 512 palavras de 32 bits em ordem de bytes little-endian. Os campos de aplicação são inteiros sem sinal, com complemento de dois para campos assinados. `-1` em um campo opcional representa ausência e em uma coluna assinada representa o número negativo.
+- De 1 a 8.192 pedidos por lançamento. O orçamento cooperativo aceita até 128 famílias. Um lote aceita operações diferentes do mesmo módulo. Um lote que misture módulos exige separação antes do envio. Larguras permitidas de 64, 128 e 256 threads.
+- Uma linha comum de 512 palavras de 32 bits em ordem de bytes little-endian. Os campos de aplicação são inteiros sem sinal, com complemento de dois para campos assinados. `-1` em um campo opcional representa ausência e em uma coluna assinada representa o número negativo.
 - Nas tabelas abaixo, `[a b]` indica quantidade de linhas seguida dos pares `a b`. Os demais grupos repetidos usam a mesma convenção. IDs de pessoas e os índices de linhas começam em zero. Um conjunto de até 32 IDs pode ser uma máscara, com o bit menos significativo representando o ID zero. Os IDs nos grupos maiores podem ser remapeados por uma tabela de identidade estável do recorte.
 - O transporte reserva 16 palavras de proteção de cada lado. A entrada contém o número da operação, a quantidade de campos e até 254 campos. A GPU publica a marca de conclusão, o índice e a largura, o código da decisão, o comprimento do resultado e até 220 valores. A linha de uma operação recusada contém o motivo e zero valores. Truncamento, corrupção do transporte ou recuo invalidam todo o lote.
 - As [amostras de referência](<../../eval/native/history.txt>) usam `operação entrada => motivo saída`. O motivo zero indica sucesso. Os demais são códigos do tipo `Refusal`. Qualquer quantidade, referência ou versão inválida precisa levar a uma recusa explícita dentro dos limites da operação. Exceder um limite de formato exige outro recorte causal autorizado. Truncar uma lista de participantes pode mudar o resultado.
@@ -305,3 +305,63 @@ Uma etapa contém `id segundos ganho proposição versão caminho perda preço r
 - Sem foco, o retorno é `instanteDoLivro ativos [saldoLivre] [pessoa técnica estado ensina aprendizado causa uso destreza ferramenta] [evento motivo segundos material unidades correto audiência]`. Estados parcial, pronto, conhecido, perdido e bloqueado. Motivos sucesso, saiu, sem contato, ocupado, ausente, sem qualificação, requisito, incompleto, ferramenta, conta e material.
 - Com foco, os registros cronológicos são `0 fonte canal autor instante recebimento índice observado entendido qualidade encontro apelido expiração` ou `1 operação tipo instante qualidade correto antes depois [fonte]`. Canais leitura, observação e ensino. O registro final traz `2 [índice entendido fonte expiração canal]`.
 - `Learned` recebe `pessoa corte dono instante ativo [técnica estado ferramenta aprendizado causa] [técnica ferramenta]`. Produz `[técnica dono aprendizado causa]` para ofertas compatíveis com as provas ainda válidas. A rota de `Routes` usa essas provas pessoais.
+
+## Patrimônio e estoques
+
+[Módulo Inventory](<../../kernels/src/inventory/mod.rs>) e [vetores](<../../eval/native/inventory.txt>).
+
+`Inventory` recebe `corte população [lugar praça permitidos] [conta pessoal titular membros] [conta recurso saldo livre] [operaçãoUsada] [fatoOcupado] [lugar direito encerramento] [recurso unidade] [lote] [ferramenta titular guardião atributos] [atributos] [evento]`. São até 32 habitantes, 24 posições de estoque, 10 origens, 18 lotes, oito ferramentas e 22 eventos por chamada.
+
+- Atributos com `autor lugar qualidade condição`. Lote com `id conta recurso quantidade validade atributos`. Unidades saco, quilograma, litro e peça. Titular pessoal 1 para residente e 0 para lar.
+- Direito com `id tipo titular escopo início fim`. Tipos título, uso, posse e ocupação. Escopos integral, moradia, trabalho e custódia. Os intervalos têm fim exclusivo.
+- Evento com instante, fato, tipo e seis posições preenchidas com zero depois dos campos utilizados. Tipos 0 dividir `lote filho quantidade`, 1 reunir `origem destino`, 2 perder `lote quantidade operação`, 3 autorizar lote `lote de para operação`, 4 autorizar fração `ferramenta de para quantidade herança`, 5 liquidar `autorização`, 6 emprestar `ferramenta por para fim`, 7 reparar `ferramenta por início condição lote operação`.
+- O dispositivo confere os saldos, aplica os fatos até o corte e preserva a origem de cada parcela. A saída começa pelo instante do livro e pelos pares saldo e livre nas mesmas posições da entrada. Seguem `[novaOperação] [fato] [recurso unidade] [lote pessoal titular unidade [raiz quantidade]] [lote reparo fato operação [raiz quantidade]] [ferramenta guardião atributos usuário início fim [titular fração]] [atributos [direito]]`.
+
+## Transformação física
+
+[Módulo Factory](<../../kernels/src/factory/mod.rs>) e [vetores](<../../eval/native/factory.txt>).
+
+`Produce` abre a jornada com `dia chaveBaixa chaveAlta instanteDoLivro próximaReserva grão farinha farelo alimento fonte conta lugar início fim quantidade rendimento`. `Contracted` substitui o dia pelo segundo de abertura do serviço. O início e o fim da fonte delimitam a época de colheita.
+
+- Seguem `[conta recurso saldo livre] [operaçãoUsada] [loteJáEmitido] [fatoOcupado] [lote] [ferramenta lugar guardião condição usuário início fim] [evento operação instante] [trabalho início fim pessoa lugar conta] [ordem] foco`. No trabalho contratado, as tabelas de fatos ocupados e ofertas diárias ficam vazias e os turnos vêm de `Service`.
+- Lote com `id conta recurso lugar autor qualidade condição validade quantidade [raiz quantidade]`. Ordem com `trabalho receita pedido saída retomada interrupção perda lote ferramenta`. Receitas colheita, moagem e panificação. Até dez trabalhos, 18 lotes, seis origens por lote, 32 posições e 12 ferramentas.
+- A GPU encerra turnos em ordem de término e ID, libera as sobras e considera as reservas antes de abrir o próximo grupo. Sem foco, devolve `restoDaFonte instante próximaReserva [saldo livre] [lote] [ferramenta condição] [trabalho] [trabalho instante recusa] [instante entidade causa posição massa valor tentativa resultado]`. Recusas por época, falta de estoque, ferramenta ou capacidade.
+- Com foco em um trabalho, devolve `trabalho receita conta pessoa lugar início fim entrada ferramenta retomada progressoAnterior capacidade reservado minutos lotesCompletos consumo descarte liberado progresso desperdício [operação] [raiz quantidade] [lote recurso quantidade]`.
+
+## Contratos de trabalho e folha
+
+[Módulo Payroll](<../../kernels/src/payroll/mod.rs>) e [vetores](<../../eval/native/payroll.txt>).
+
+A entrada comum a `Service` e `Payroll` tem o instante vital e as tabelas seguintes, em ordem. O conjunto admite até 12 turnos e 24 posições de caixa.
+
+1. `[conta pessoal titular membros] [lugar oficina lotação permitidos informados] [pessoa lugar início fim] [unidade conta lugar]`. Lugar ausente na ocupação indica deslocamento.
+2. `[pessoa conta moeda aptidão fadiga fome sede higiene] [oferta instante unidade pessoa familiar valorPorMinuto] [resposta instante oferta aceita] [saída instante contrato demissãoVoluntária]`.
+3. `[trabalho contrato início fim presente] [trabalho pedido interrupção perda] [episódio pessoa início fim] [cuidado estadiaDoCuidador estadiaDoDependente cuidador dependente lugar marcação aceito início fim cuidadorIndependente] [fatoOcupado]`.
+
+`Service` devolve `pagamento [contrato] [atividade] [trabalho início fim pessoa lugar conta interrupção perda]`. Contrato com `id instante oferta pessoa unidade familiar valorPorMinuto empregador lar moeda saída instanteDaSaída demissãoVoluntária`. Atividade com `trabalho contrato pessoa unidade início fim presente fimEfetivo segundos minutos motivo`. Motivos conclusão, ausência, indisponibilidade, urgência, cuidado, término, interrupção e material.
+
+`Payroll` acrescenta à entrada `instanteDoLivro próximaOperação [conta moeda saldo livre] [trabalho minutos] [trabalhoRecusado]`. A resposta `pagamento instanteDoLivro [saldo livre] [atividade] [salário] [conta recurso aPagar aReceber]` conserva a dívida de quem pagou parcialmente. Salário com `contrato trabalho pessoa empregador lar moeda instante minutos minutosPagos devido pago atraso operação`.
+
+## Mercado e informação de preço
+
+[Módulo Market](<../../kernels/src/market/mod.rs>) e [vetores](<../../eval/native/market.txt>).
+
+- `Auction` recebe `rodada lugar abertura corte grão moeda kgPorLote anúncio regra chaveBaixa chaveAlta permitidos informados instanteDoEstoque instanteDoLivro próximaReserva maiorOperação [instante operaçãoPendente] [conta pessoal titular membros fundos] [lote] [ordem]`. Fundos incluem saldo e livre em moeda, depois saldo e livre em grão. Regras de preço em ordem de leilão, preço anunciado e alternância. Até 24 contas, 20 lotes e 16 ordens por livro neste formato.
+- Lote com `id conta lugar quantidade validade qualidade condição emQuilos pessoal titular totalDasOrigens`. Ordem com `id venda agente conta limite expectativa envio validade lote`. O motor classifica os participantes, resolve os empates pelo endereço do sorteio e fecha as duas transferências da negociação.
+- Resposta `preço instanteDoLivro próximaReserva [fundos] [lote conta pessoal titular] [ordem motivo] [ordem reserva recurso quantidade operação liberação instante] [comprador vendedor lote preço operaçãoDoGrão operaçãoDaMoeda] [massa valor tentativa resultado]`. Os motivos indicam conta desconhecida, falta de autoridade, distância, janela, duplicação, grão, dinheiro, lote inválido, vencimento e falta de contraparte.
+- `Quote` recebe `observador permitidos informados corte lugar grão kgPorLote moeda anúncio preço volume`. Só um observador local informado recebe as oito últimas colunas. Os testes reordenam os quatro primeiros livros em todas as 2.166 permutações.
+
+## Renda, compromissos e escolhas de consumo
+
+[Módulo Finance](<../../kernels/src/finance/mod.rs>) e [vetores](<../../eval/native/finance.txt>). [Módulo Budget](<../../kernels/src/budget/mod.rs>) e [vetores](<../../eval/native/budget.txt>).
+
+`Income` recebe `conta moeda início corte [tipo operação instante de para recurso quantidade encargos] [trabalho empregador lar moeda instante minutos minutosPagos devido pago atraso operação] mercado`. Movimentos de transferência, empréstimo e pagamento. Mercado ausente 0 ou 1 seguido de `instante moeda grão kgPorLote preço [ordem venda conta lote] [comprador vendedor lote preço operaçãoDoGrão operaçãoDaMoeda]`. O motor cruza as provas com o livro e devolve `devido renda atraso crédito principalAnterior encargosAnteriores comprasDeEstoque vendasDeEstoque`.
+
+`Dues` recebe `lar conta moeda início corte instanteDoLivro membros [caixa] [pessoa teto] [operaçãoUsada] [instante operaçãoPendente] últimoFim [operaçãoDaProposta] [lugar custo ocupantes] lugar fornecedor operação [obrigação devedor credor recurso resto] [obrigação operação pedido]`. Caixa com `conta lar saldo livre`. A resposta `instanteDoLivro próximaBaixa próximaAlta disponível principal [saldo livre] lugar estado operação projetado pago resto ocupantes [obrigação operação pedido pago resto] [benefício]` registra primeiro a moradia e depois a liquidação do principal. Estados ausente, indisponível, pago e insuficiente.
+
+`Basket` parte do mesmo retrato de abertura e do livro depois de `Dues`. Recebe `conta lar moeda alimento grão corte instanteDoLivro membros próximaBaixa próximaAlta saldoInicial livreInicial recibosIniciais renda principalAnterior principalPago moradiaPaga [pessoa teto] [caixa] [fornecedor recurso saldo livre saldoDoComprador] [proposta] detalhes`.
+
+- Proposta com `evento tipo proponente preço operação fornecedor recurso quantidade [pessoa unidades importância meiaSaturação]`. Tipos refeição, bem compartilhado e lazer. Ordem crescente de evento e pessoa. No lazer, acrescentar `início fim lugar vagas participantes pontos conta moeda saldoSimulado livreSimulado recibosSimulados`, da visita já avaliada. A GPU confere o bilhete, os choques de participação e a lotação comum. Os intervalos de lazer começam no corte.
+- A avaliação cobre até 16 pessoas, 20 posições de cada livro, 26 porções e 12 propostas. Uma linha ocupa 32.768 palavras incluindo a área temporária, que volta zerada. As threads do bloco distribuem até 4.096 subconjuntos. Cada uma calcula preferências e alternativas sem uma oferta. A redução conjunta maximiza a utilidade da comida e depois a utilidade total, minimiza o custo e usa a sequência de IDs para desempatar. A preferência individual usa pontos, custo e a primeira máscara em ordem numérica.
+- Detalhes 0 retorna `pontos instanteDoLivro próximaOperação disponível principal consumo poupança saldoFinal [saldo livre] [saldo livre saldoDoComprador] máscara [evento entrega consumo custoAlternativo comidaAlternativa pontosAlternativos máscaraAlternativa] [evento motivo]`. Os motivos são teto, dinheiro, estoque e classificação. As máscaras indexam propostas, começando na primeira.
+- Detalhes 1 retorna `[benefício] [pessoa pontos máscara]`. Benefício com `evento operação tipo pessoa unidades pontos custo`. A moradia de tipo 3 sai em `Dues`. Cada bem tem utilidade marginal e a soma das parcelas de custo preserva o preço, distribuindo os centavos restantes por maior resto e ID.

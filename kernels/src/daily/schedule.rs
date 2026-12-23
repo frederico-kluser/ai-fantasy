@@ -102,17 +102,16 @@ impl Day {
     }
 }
 impl Schedule {
-    pub fn open(d: &Day) -> Check<Self> {
-        let mut s = Self::default();
+    pub fn open(&mut self, d: &Day) -> Check {
         for r in d.spans() {
             require(r.from <= r.to && r.kind <= 6, Fault::Invalid)?;
             if r.kind == 6 || r.who != d.id {
                 continue;
             }
             let n = r.to.min(d.end).saturating_sub(r.from.max(d.start));
-            s.take(usize::from(r.kind == 5), n)?
+            self.take(usize::from(r.kind == 5), n)?
         }
-        Ok(s)
+        Ok(())
     }
     fn take(&mut self, i: usize, n: u32) -> Check {
         self.seconds[i] = self.seconds[i].checked_add(n).ok_or(Fault::Range)?;

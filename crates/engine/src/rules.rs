@@ -33,7 +33,7 @@ impl Call {
 }
 
 impl Gpu {
-    /// Run up to 8,192 independent commands in one launch. Each command
+    /// Run up to the module limit (8,192 flat commands or 128 household budgets). Each command
     /// retains its own accepted state or a typed refusal without partial writes.
     ///
     /// # Errors
@@ -74,7 +74,7 @@ impl Output {
     /// and invalid protocol data have no valid outcome.
     #[must_use]
     pub fn outcome(&self, i: usize) -> Option<Outcome<'_>> {
-        if self.mode.cooperative() {
+        if matches!(self.mode, crate::Mode::Village | crate::Mode::Advance) {
             return None;
         }
         let data = self.record(i)?;

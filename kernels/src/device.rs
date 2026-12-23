@@ -12,7 +12,7 @@ pub(crate) struct Row {
     prior: *const u32,
     mode: Mode,
     pub index: u32,
-    #[cfg(feature = "village")]
+    #[cfg(any(feature = "village", feature = "budget"))]
     pub lane: u32,
     pub width: u32,
 }
@@ -52,12 +52,30 @@ impl Row {
     }
     /// Used only in block-uniform control flow for cooperative entry points.
     #[inline(always)]
-    #[cfg(feature = "village")]
+    #[cfg(any(feature = "village", feature = "budget"))]
     pub fn sync(self) {
         // SAFETY: every lane in this block reaches the same barriers.
         unsafe { core::arch::nvptx::_syncthreads() }
     }
+    #[cfg(feature = "budget")]
+    pub fn team(self) -> bool {
+        self.mode == Mode::Budget
+    }
+    #[cfg(feature = "budget")]
+    pub fn clear_workspace(self) {
+        self.sync();
+        let mut i = 512 + self.lane;
+        while i < (Mode::Budget.stride() - FENCE) as u32 {
+            self.put(i, 0);
+            i += self.width
+        }
+        self.sync()
+    }
     fn complete(self) {
+        #[cfg(feature = "budget")]
+        if self.team() && self.lane != 0 {
+            return;
+        }
         let at = self.mode.header() as u32;
         self.put(at + 1, (self.index << 16) | self.width);
         self.put(at, DONE);
@@ -111,7 +129,7 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
         prior,
         mode,
         index,
-        #[cfg(feature = "village")]
+        #[cfg(any(feature = "village", feature = "budget"))]
         lane,
         width,
     })
@@ -179,12 +197,18 @@ fn simulate(row: Row) {
     feature = "risk",
     feature = "moral",
     feature = "plan",
-    feature = "skill"
+    feature = "skill",
+    feature = "inventory",
+    feature = "factory",
+    feature = "payroll",
+    feature = "market",
+    feature = "finance",
+    feature = "budget"
 ))]
 macro_rules! independent {
     ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
         #[cfg(feature=$feature)]
-        /// One independent, bounded rule call per thread.
+        /// One bounded rule call per row, with ownership fixed by Mode.
         ///
         /// # Safety
         ///
@@ -237,3 +261,15 @@ independent!("moral", hc_moral_v1, Moral, moral);
 independent!("plan", hc_plan_v1, Plan, plan);
 #[cfg(feature = "skill")]
 independent!("skill", hc_skill_v1, Skill, skill);
+#[cfg(feature = "inventory")]
+independent!("inventory", hc_inventory_v1, Inventory, inventory);
+#[cfg(feature = "factory")]
+independent!("factory", hc_factory_v1, Factory, factory);
+#[cfg(feature = "payroll")]
+independent!("payroll", hc_payroll_v1, Payroll, payroll);
+#[cfg(feature = "market")]
+independent!("market", hc_market_v1, Market, market);
+#[cfg(feature = "finance")]
+independent!("finance", hc_finance_v1, Finance, finance);
+#[cfg(feature = "budget")]
+independent!("budget", hc_budget_v1, Budget, budget);
