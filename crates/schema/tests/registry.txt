@@ -1,0 +1,172 @@
+1 Village hc_village_v1 /
+2 Advance hc_advance_v1 /
+3 History hc_history_v1 /history
+4 Archive hc_archive_v1 /archive
+5 Settlement hc_settlement_v1 /settlement
+6 Credit hc_credit_v1 /credit
+7 Home hc_home_v1 /home
+8 Daily hc_daily_v1 /daily
+9 Vital hc_vital_v1 /vital
+10 Cohort hc_cohort_v1 /cohort
+11 Family hc_family_v1 /family
+12 Mind hc_mind_v1 /mind
+13 Disposition hc_disposition_v1 /disposition
+14 Appraisal hc_appraisal_v1 /appraisal
+15 Reason hc_reason_v1 /reason
+16 Goal hc_goal_v1 /goal
+17 Risk hc_risk_v1 /risk
+18 Moral hc_moral_v1 /moral
+19 Plan hc_plan_v1 /plan
+20 Skill hc_skill_v1 /skill
+21 Inventory hc_inventory_v1 /inventory
+22 Factory hc_factory_v1 /factory
+23 Payroll hc_payroll_v1 /payroll
+24 Market hc_market_v1 /market
+25 Finance hc_finance_v1 /finance
+26 Budget hc_budget_v1 /budget
+27 Exchange hc_exchange_v1 /exchange
+28 Relation hc_relation_v1 /relation
+29 Milling hc_milling_v1 /milling
+30 Customs hc_customs_v1 /customs
+31 Journey hc_journey_v1 /journey
+32 Entropy hc_entropy_v1 /entropy
+33 Space hc_space_v1 /space
+34 Pulse hc_pulse_v1 /pulse
+35 Cast hc_cast_v1 /cast
+36 Floor hc_floor_v1 /floor
+37 Voice hc_voice_v1 /voice
+38 Response hc_response_v1 /response
+39 Impact hc_impact_v1 /impact
+40 Chronicle hc_chronicle_v1 /chronicle
+41 Interval hc_interval_v1 /interval
+42 Reunion hc_reunion_v1 /reunion
+43 Insight hc_insight_v1 /insight
+44 Menu hc_menu_v1 /menu
+45 Utility hc_utility_v1 /utility
+46 Verdict hc_verdict_v1 /verdict
+47 Direction hc_direction_v1 /direction
+48 March hc_march_v1 /march
+49 Play hc_play_v1 /play
+50 Month hc_month_v1 /month
+1 Calendar History
+2 Draw History
+3 Counter History
+4 Registry History
+5 Agenda History
+6 Advance History
+7 LedgerOfDraws History
+8 Branch History
+9 Reconstruct History
+10 Join History
+11 Bridge History
+12 Reflection History
+13 Lifespan History
+20 Project Archive
+21 Publish Archive
+22 Record Archive
+23 Digest Archive
+30 Settle Settlement
+31 Ledger Settlement
+32 Credit Credit
+40 Foundation Home
+41 Housing Home
+42 Visits Home
+43 Contacts Daily
+44 Routine Daily
+45 Queue Daily
+50 Activity Vital
+51 Mortality Cohort
+52 Threshold Cohort
+53 Census Cohort
+54 Thresholds Cohort
+55 Kinship Family
+56 Births Family
+60 Episodes Mind
+61 Claims Mind
+62 Evidence Mind
+63 Emotions Disposition
+64 Justice Disposition
+65 Formation Disposition
+66 Values Appraisal
+67 Benefits Appraisal
+68 Material Appraisal
+69 Leisure Daily
+70 Reflect Disposition
+71 Infer Reason
+72 Outlook Reason
+73 Goals Goal
+74 Risk Risk
+75 Weigh Risk
+76 Fallback Risk
+77 Conscience Moral
+78 Conduct Risk
+79 Routes Plan
+80 Rank Plan
+81 Execute Plan
+82 Skills Skill
+83 Learned Skill
+84 Inventory Inventory
+85 Produce Factory
+86 Service Payroll
+87 Payroll Payroll
+88 Contracted Factory
+89 Auction Market
+90 Quote Market
+91 Income Finance
+92 Dues Finance
+93 Basket Budget
+94 Exchange Exchange
+95 Interpret Exchange
+96 Disburse Exchange
+97 Relationship Relation
+98 Consent Relation
+99 Research Milling
+100 Milling Milling
+101 Customs Customs
+102 Witnessed Customs
+103 Journey Journey
+104 Contrast Journey
+105 Streams Entropy
+106 Clock Entropy
+107 Text Entropy
+108 Interpolation Entropy
+109 Grid Space
+110 Sight Space
+111 Audience Space
+112 Navigate Space
+113 Movement Space
+114 Pulse Pulse
+115 Personality Pulse
+116 Cast Cast
+117 Floor Floor
+118 Enter Floor
+119 Legality Voice
+120 Hearing Voice
+121 Reply Response
+122 Deception Response
+123 Reaction Impact
+124 Changes Impact
+125 Remember Chronicle
+126 Versions Chronicle
+127 Interlude Interval
+128 Resume Reunion
+129 Insight Insight
+130 Candidates Menu
+131 Utility Utility
+132 Verdict Verdict
+133 Heading Direction
+134 Tick March
+135 Begin Floor
+136 Play Play
+137 Witness Play
+138 Create Cast
+139 Prologue Play
+140 Journal Play
+141 Gather Home
+142 Window Floor
+143 Minutes Floor
+144 Confer Play
+145 Adjourn Interval
+146 Recast Reunion
+147 Series Play
+148 Month Month

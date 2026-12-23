@@ -143,15 +143,7 @@ impl Run {
         let (goal, deadline, steps) = (c.next()?, c.next()?, c.table(16)?);
         require((1..=3).contains(&steps.n), Fault::Invalid)?;
         who.validate(steps)?;
-        let mut needs = NONE;
-        for i in 0..steps.n {
-            require(
-                steps.at(i, 13) == goal && steps.at(i, 14) == needs,
-                Fault::Invalid,
-            )?;
-            needs = steps.at(i, 15);
-            require((needs == NONE) == (i + 1 == steps.n), Fault::Invalid)?
-        }
+        Self::check_links(goal, steps)?;
         let prior = if c.range(0, 1)? == 0 {
             None
         } else {
@@ -176,6 +168,19 @@ impl Run {
             held: 0,
             prior,
         })
+    }
+
+    fn check_links(goal: u32, steps: List) -> Check {
+        let mut needs = NONE;
+        for i in 0..steps.n {
+            require(
+                steps.at(i, 13) == goal && steps.at(i, 14) == needs,
+                Fault::Invalid,
+            )?;
+            needs = steps.at(i, 15);
+            require((needs == NONE) == (i + 1 == steps.n), Fault::Invalid)?
+        }
+        Ok(())
     }
     pub fn abandon(&mut self, i: u32, reason: u32, observed: u32) {
         self.status = 2;

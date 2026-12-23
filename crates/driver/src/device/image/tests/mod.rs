@@ -2,6 +2,23 @@
 
 use super::*;
 
+#[test]
+fn given_the_public_modes_when_loading_then_every_image_includes_its_entry() {
+    use hermeneutic_schema::batch::Mode;
+    for &mode in Mode::ALL {
+        let image = Image::embedded_for(mode.image()).unwrap();
+        let text = image.bytes().to_str().unwrap();
+        let symbol = mode.entry().to_str().unwrap();
+        let prefix = format!(".visible .entry {symbol}(");
+        assert_eq!(
+            text.lines()
+                .filter(|line| line.starts_with(&prefix))
+                .count(),
+            1
+        );
+    }
+}
+
 fn change(from: &str, to: &str) -> Result<Image, Issue> {
     let text = std::str::from_utf8(PTX).unwrap();
     let modified = text.replacen(from, to, 1);

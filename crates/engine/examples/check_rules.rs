@@ -281,6 +281,9 @@ fn verify(g: &Gpu, name: &str, source: &str, stress: bool) {
     }
     compare(g, &rows, 128, limit / 2 + 1);
     compare(g, &rows, 256, limit);
+    stress_dense_rows(g, name, &rows, limit)
+}
+fn stress_dense_rows(g: &Gpu, name: &str, rows: &[Case], limit: usize) {
     if name == "pulse" {
         let dense = &rows[63..65];
         assert!(dense.iter().all(|case| case.expected.len() > 10000));

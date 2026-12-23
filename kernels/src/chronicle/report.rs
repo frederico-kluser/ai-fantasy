@@ -96,14 +96,7 @@ impl Note {
         });
         let first = slot(id);
         let fidelity = v * 8000 / 10000;
-        let mut weight = if important >= 6000 {
-            important
-        } else {
-            self.neutral(id)
-        };
-        if held != NONE {
-            weight = weight.max(t.at(held, 5))
-        }
+        let weight = self.weight_of_report(id, held, important);
         let correct = b.account == s.book.facts.at(self.episode, 5);
         let known = s.details(held) && t.at(held, 6) == NONE;
         let false_names = if correct { NONE } else { b.account };
@@ -131,6 +124,18 @@ impl Note {
         }
         s.put(first + RELAY, 1);
         Ok(())
+    }
+
+    fn weight_of_report(&self, id: u32, held: u32, important: u32) -> u32 {
+        let mut weight = if important >= 6000 {
+            important
+        } else {
+            self.neutral(id)
+        };
+        if held != NONE {
+            weight = weight.max(self.s.book.copies.at(held, 5))
+        }
+        weight
     }
     #[inline(never)]
     fn accept(&self, id: u32, p: u32, claim: Claim, w: u32) -> Check {

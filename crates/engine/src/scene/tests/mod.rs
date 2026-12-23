@@ -32,20 +32,24 @@ fn given_an_oversize_family_when_encoded_then_no_partial_setup_is_returned() {
 }
 
 #[test]
-fn given_a_scene_with_cuts_when_decoded_then_all_choices_draws_and_events_survive() {
+fn given_a_scene_with_cuts_when_decoded_then_the_opening_and_final_state_survive() {
     let s = recorded(2, &script());
     assert_eq!(s.len(), 12);
     assert_eq!(s.opening_draws().len(), 175);
     assert_eq!(s.opening_marker(), 0x28d0b477219273cd);
+    assert_eq!(s.step(12).unwrap().ticks(), 11..13);
+    assert_eq!(s.state().tick(), 13);
+    assert_eq!(s.state().words().len(), 1368);
+    assert_eq!(s.state().present(), 7);
+}
+#[test]
+fn given_a_scene_with_cuts_when_addressing_steps_then_the_manual_turn_survives() {
+    let s = recorded(2, &script());
     let acted = s.step(4).unwrap();
     assert_eq!(acted.route(), Route::Manual);
     assert_eq!(acted.ticks(), 0..1);
     assert_eq!(acted.draws().len(), 2);
     assert_eq!(acted.events().count(), 4);
-    assert_eq!(s.step(12).unwrap().ticks(), 11..13);
-    assert_eq!(s.state().tick(), 13);
-    assert_eq!(s.state().words().len(), 1368);
-    assert_eq!(s.state().present(), 7);
     assert!(s.step(0).is_none());
     assert!(s.step(13).is_none());
 }

@@ -27,20 +27,20 @@ impl Auction {
             return false;
         };
         let end = t.at(k, 4);
-        if t.at(k, 1) != self.get(i, 3) || t.at(k, 2) != self.place {
+        if t.at(k, 1) != self.get(i, 3) || t.at(k, 2) != self.terms.place {
             return false;
         }
-        if t.at(k, 3) != self.kg || t.at(k, 7) != 1 {
+        if t.at(k, 3) != self.terms.kg || t.at(k, 7) != 1 {
             return false;
         }
-        t.at(k, 5) == 10000 && t.at(k, 6) == 10000 && (end == NONE || self.at < end)
+        t.at(k, 5) == 10000 && t.at(k, 6) == 10000 && (end == NONE || self.terms.at < end)
     }
     fn inspect(&self, i: u32) -> u32 {
         let person = self.get(i, 2);
-        if !(self.open..self.at).contains(&self.get(i, 6)) {
+        if !(self.terms.open..self.terms.at).contains(&self.get(i, 6)) {
             return 3;
         }
-        if !visible(self.visible, person) {
+        if !visible(self.terms.visible, person) {
             return 2;
         }
         let a = self.accounts;

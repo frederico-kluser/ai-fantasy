@@ -160,7 +160,7 @@ fn year() -> Output {
     )
 }
 #[test]
-fn given_a_village_record_when_observed_then_relationships_and_books_are_addressable() {
+fn given_a_village_record_when_observed_then_totals_match_the_plan() {
     let result = year();
     let v = result.village(0).unwrap();
     assert_eq!(v.population(), 100);
@@ -171,21 +171,31 @@ fn given_a_village_record_when_observed_then_relationships_and_books_are_address
     assert_eq!(v.credit(), [5, 5]);
     assert_eq!(v.totals()[0], 98);
     assert_eq!(v.plan().words()[0], 100);
+    assert!(result.outcome(0).is_none());
+}
+#[test]
+fn given_a_village_record_when_querying_people_then_parents_and_work_are_available() {
+    let result = year();
+    let v = result.village(0).unwrap();
     let person = v.resident(0).unwrap();
     assert_eq!(person.parents, [Some(4), Some(5)]);
     assert_eq!(person.workplace, None);
     assert_eq!(person.experience[0], 9);
     assert_eq!(v.resident(1).unwrap().parents, [None, None]);
     assert!(v.resident(100).is_none());
+}
+#[test]
+fn given_a_village_record_when_querying_books_then_owner_bounds_are_checked() {
+    let result = year();
+    let v = result.village(0).unwrap();
     assert!(v.business(100).is_none());
     assert!(v.business(1).is_none());
     assert_eq!(v.business(0).unwrap().cash, 900);
     assert_eq!(v.household(0).unwrap().balance, [55, 0, 0]);
     assert!(v.household(25).is_none());
-    assert!(result.outcome(0).is_none());
 }
 #[test]
-fn given_a_packed_day_when_decoding_then_each_field_and_bound_is_independent() {
+fn given_a_packed_day_when_decoding_then_turns_shocks_and_rotation_are_independent() {
     let result = year();
     let village = result.village(0).unwrap();
     let day = village.day(0).unwrap();
@@ -197,10 +207,23 @@ fn given_a_packed_day_when_decoding_then_each_field_and_bound_is_independent() {
     assert_eq!(day.shock(1), None);
     assert_eq!(day.phases()[0], 7);
     assert_eq!(day.rotation(), [193, 0, 0]);
+    assert!(village.day(1).is_none());
+}
+#[test]
+fn given_a_packed_day_when_lookup_finds_a_contact_then_direction_is_preserved() {
+    let result = year();
+    let village = result.village(0).unwrap();
+    let day = village.day(0).unwrap();
     let contact = day.choice(0).unwrap();
     assert_eq!(contact.met, Some(2));
     assert!(contact.initiated);
     assert_eq!(day.choice(1), None);
+}
+#[test]
+fn given_a_packed_day_when_reading_purchases_then_meal_fields_are_independent() {
+    let result = year();
+    let village = result.village(0).unwrap();
+    let day = village.day(0).unwrap();
     let meal = day.purchase(0).unwrap();
     assert_eq!(
         [
@@ -214,7 +237,6 @@ fn given_a_packed_day_when_decoding_then_each_field_and_bound_is_independent() {
         [81, 1, 2, 3, 2, 5]
     );
     assert!(day.purchase(u32::MAX).is_none());
-    assert!(village.day(1).is_none());
 }
 #[test]
 fn given_an_inconsistent_record_when_decoding_then_unsafe_offsets_are_unreachable() {
@@ -311,10 +333,14 @@ fn given_a_budget_when_reading_then_never_expose_scratch_as_result_fields() {
 }
 
 #[test]
-fn given_mixed_sizes_when_packing_then_bound_and_zero_pad_each_command() {
+fn given_excess_data_when_creating_a_call_then_each_mode_checks_its_capacity() {
     use crate::{Call, Rule};
     assert_eq!(Call::new(Rule::Basket, &[0; 255]), Err(Error::Shape));
     assert_eq!(Call::new(Rule::Research, &[0; 1023]), Err(Error::Shape));
+}
+#[test]
+fn given_mixed_sizes_when_packing_then_bound_and_zero_pad_each_command() {
+    use crate::{Call, Rule};
     let big = Call::new(Rule::Milling, &[7; 1022]).unwrap();
     let small = Call::new(Rule::Research, &[4, 1]).unwrap();
     let pair = [big, small];
@@ -325,6 +351,13 @@ fn given_mixed_sizes_when_packing_then_bound_and_zero_pad_each_command() {
     assert_eq!(&request.data[4100..4104], &2_u32.to_le_bytes());
     assert_eq!(&request.data[4108..4112], &1_u32.to_le_bytes());
     assert!(request.data[4112..].iter().all(|&b| b == 0));
+}
+#[test]
+fn given_mixed_sizes_when_packing_then_an_invalid_block_or_module_is_refused() {
+    use crate::{Call, Rule};
+    let big = Call::new(Rule::Milling, &[7; 1022]).unwrap();
+    let small = Call::new(Rule::Research, &[4, 1]).unwrap();
+    let pair = [big, small];
     assert!(Request::calls(Mode::Milling, &pair, 15).is_err());
     assert!(Request::calls(Mode::Market, &pair, 128).is_err());
 }

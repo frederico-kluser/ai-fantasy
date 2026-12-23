@@ -164,14 +164,11 @@ impl Workshop {
         self.n += 1;
         Ok(())
     }
-    pub(super) fn bind(
-        &mut self,
-        c: &mut Call,
-        prior: List,
-        taken: List,
-        blocked: List,
-        _study: Option<&Study>,
-    ) -> Check {
+    pub(super) fn bind(&mut self, c: &mut Call, _study: Option<&Study>) -> Check {
+        let prior = c.table(1)?;
+        let taken = c.table(1)?;
+        let blocked = c.table(1)?;
+        self.open(c, taken)?;
         let offers = c.table(3)?;
         let stays = c.table(6)?;
         let orders = c.table(9)?;

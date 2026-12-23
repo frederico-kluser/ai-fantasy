@@ -91,6 +91,10 @@ impl Plan {
                 fresh(l.at(i, 0))?
             }
         }
+        self.validate_timeline()
+    }
+
+    fn validate_timeline(&self) -> Check {
         for i in 0..self.episodes.n {
             let f = |k| self.episodes.at(i, k);
             require(

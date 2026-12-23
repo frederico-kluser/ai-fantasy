@@ -51,20 +51,7 @@ impl Workshop {
             n.dex = (before as i32 + rate * (e.get(6) as i32 - before as i32) / 10000) as u32
         }
         if self.focused(e.p, m) {
-            c.emit([
-                1,
-                e.id(),
-                e.kind(),
-                e.at(),
-                e.get(6),
-                u32::from(correct),
-                before,
-                n.dex,
-                n.count(),
-            ])?;
-            for a in n.present() {
-                c.put(a.source)?
-            }
+            Self::report_attempt(c, e, n, correct, before)?;
         }
         if e.kind() == 3 && correct {
             n.learned = e.at();
@@ -80,6 +67,23 @@ impl Workshop {
             }
         }
         Ok(correct)
+    }
+    fn report_attempt(c: &mut Call, e: Event, n: &Note, correct: bool, before: u32) -> Check {
+        c.emit([
+            1,
+            e.id(),
+            e.kind(),
+            e.at(),
+            e.get(6),
+            u32::from(correct),
+            before,
+            n.dex,
+            n.count(),
+        ])?;
+        for a in n.present() {
+            c.put(a.source)?
+        }
+        Ok(())
     }
     pub(super) fn present(&self, e: Event, from: u32) -> bool {
         let t = self.stays;

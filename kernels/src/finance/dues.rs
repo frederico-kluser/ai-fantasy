@@ -39,14 +39,7 @@ impl Wallet {
             )?;
             balances[k as usize] = [keys.at(k, 2), keys.at(k, 3)]
         }
-        let auth = c.table(2)?;
-        for k in 0..auth.n {
-            let id = auth.at(k, 0);
-            require(
-                id < 32 && members & (1 << id) != 0 && find(auth, id) == Some(k),
-                Fault::Missing,
-            )?
-        }
+        Self::check_members(c.table(2)?, members)?;
         Ok(Self {
             household,
             account,
@@ -63,6 +56,17 @@ impl Wallet {
             payments: [[0; 5]; MAX],
             count: 0,
         })
+    }
+
+    fn check_members(auth: List, members: u32) -> Check {
+        for k in 0..auth.n {
+            let id = auth.at(k, 0);
+            require(
+                id < 32 && members & (1 << id) != 0 && find(auth, id) == Some(k),
+                Fault::Missing,
+            )?
+        }
+        Ok(())
     }
     fn available(&self) -> u32 {
         self.balances[self.owner][1]

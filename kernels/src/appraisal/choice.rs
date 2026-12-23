@@ -140,23 +140,13 @@ impl<'a> Outlook<'a> {
         [NONE; 3]
     }
     fn goal(&self, c: &mut Call, q: Item) -> Check {
-        let prior = self
-            .log
-            .items()
-            .rev()
-            .find(|r| (610..=613).contains(&r.flag) && r.key() < q.key())
-            .ok_or(Fault::Denied)?;
-        require(q.flag != 633 || prior.home() == q.target(), Fault::Denied)?;
-        require(
-            q.flag != 634 || self.held(q, true) == Some(false),
-            Fault::Denied,
-        )?;
+        let basis = self.check_basis(q)?;
         let f = self.features(q)?;
         c.emit([
             q.id,
             q.flag - 630,
             q.target(),
-            prior.id,
+            basis,
             alias(f),
             q.amount,
             q.value,
@@ -182,6 +172,21 @@ impl<'a> Outlook<'a> {
             c.emit(item)?
         }
         Ok(())
+    }
+
+    fn check_basis(&self, q: Item) -> Check<u32> {
+        let prior = self
+            .log
+            .items()
+            .rev()
+            .find(|r| (610..=613).contains(&r.flag) && r.key() < q.key())
+            .ok_or(Fault::Denied)?;
+        require(q.flag != 633 || prior.home() == q.target(), Fault::Denied)?;
+        require(
+            q.flag != 634 || self.held(q, true) == Some(false),
+            Fault::Denied,
+        )?;
+        Ok(prior.id)
     }
     pub fn report(&self, c: &mut Call, reserved: u32) -> Check {
         let l = self.log;

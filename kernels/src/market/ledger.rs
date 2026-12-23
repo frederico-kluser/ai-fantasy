@@ -10,9 +10,9 @@ impl Auction {
     fn reserve(&mut self, i: u32) -> Check {
         let buyer = self.get(i, 1) == 0;
         let (resource, n, position) = if buyer {
-            (self.currency, self.get(i, 4), 1)
+            (self.terms.currency, self.get(i, 4), 1)
         } else {
-            (self.grain, self.kg, 3)
+            (self.terms.grain, self.terms.kg, 3)
         };
         let a = self.account(i)?;
         if self.money[a][position] < n {
@@ -50,7 +50,7 @@ impl Auction {
                 if pending & bit != 0 {
                     next = next.min((self.get(i, 6), 1, self.get(i, 0), i))
                 }
-                if self.held & bit != 0 && self.get(i, 7) <= self.at {
+                if self.held & bit != 0 && self.get(i, 7) <= self.terms.at {
                     next = next.min((self.get(i, 7), 0, self.get(i, 0), i))
                 }
             }
@@ -86,14 +86,14 @@ impl Auction {
             if !self.matches[..self.count].iter().any(|r| r.contains(&i)) {
                 self.reason[i as usize] = 9
             }
-            self.release(i, self.at)?
+            self.release(i, self.terms.at)?
         }
         for k in 0..self.count {
             let [b, s] = self.matches[k];
             let (buyer, seller) = (self.account(b)?, self.account(s)?);
             let lot = self.get(s, 8);
             let index = find(self.lots, lot).ok_or(Fault::Funds)? as usize;
-            let grain = self.transfer(seller, buyer, 2, self.kg)?;
+            let grain = self.transfer(seller, buyer, 2, self.terms.kg)?;
             let cash = self.transfer(buyer, seller, 0, self.price)?;
             self.owner[index] = buyer as u32;
             self.trades[k] = [self.get(b, 0), self.get(s, 0), lot, self.price, grain, cash]
@@ -101,7 +101,7 @@ impl Auction {
         Ok(())
     }
     pub(super) fn publish(&self, c: &mut Call) -> Check {
-        c.emit([self.price, self.at, self.next, self.accounts.n])?;
+        c.emit([self.price, self.terms.at, self.next, self.accounts.n])?;
         for &a in &self.money[..self.accounts.n as usize] {
             c.emit(a)?
         }

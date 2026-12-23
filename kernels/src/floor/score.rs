@@ -15,7 +15,7 @@ struct Past {
 impl Past {
     #[inline(never)]
     fn inspect(s: Scene, id: u32) -> Self {
-        let (facts, debts) = (s.book.facts, s.book.debts);
+        let facts = s.book.facts;
         let mut p = Self {
             recent: false,
             refused: false,
@@ -41,18 +41,23 @@ impl Past {
             }
             addressed = if hit { n } else { NONE }
         }
+        p.inspect_debts(s, id, addressed);
+        p
+    }
+
+    fn inspect_debts(&mut self, s: Scene, id: u32, addressed: u32) {
+        let debts = s.book.debts;
         if addressed != NONE {
-            p.addressed = 4000
+            self.addressed = 4000
         }
         for i in 0..debts.n {
             if debts.at(i, 0) == id {
-                p.owes = true;
+                self.owes = true;
                 if addressed != NONE && debts.at(i, 2) == addressed {
-                    p.addressed = 5000
+                    self.addressed = 5000
                 }
             }
         }
-        p
     }
     fn occasion(&self, s: Scene, a: Actor, perceived: u32) -> (i32, i32) {
         let i = self.cue;

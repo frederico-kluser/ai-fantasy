@@ -220,7 +220,9 @@ impl Row {
     }
 }
 
-unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
+/// Read the launch geometry before forming an address. Scalar helper jobs
+/// use the parent block index and admit a single owning lane.
+fn coordinates(count: u32, mode: Mode) -> Option<(u32, u32, u32, usize)> {
     // SAFETY: hardware registers of this one-dimensional GPU launch.
     let (group, grid, width, lane) = unsafe {
         (
@@ -255,13 +257,12 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
     if grid != blocks || index >= count {
         return None;
     }
-    // SAFETY: the host bound count * stride to the live allocation and
-    // checked alignment. An accepted row has its whole extent inside it.
-    // A private launch is admitted only for an inner module at the
-    // compile-time checked slot of a Play allocation of this count.
-    let base = unsafe { base.add(index as usize * step + offset) };
-    #[cfg(feature = "village")]
-    let (base, prior, mode) = if mode == Mode::Advance {
+    Some((index, lane, width, index as usize * step + offset))
+}
+
+#[cfg(feature = "village")]
+unsafe fn split_world(base: *mut u32, mode: Mode) -> (*mut u32, *const u32, Mode) {
+    if mode == Mode::Advance {
         // SAFETY: the second half has the exact Village layout. Its guard
         // overlaps the immutable suffix of the prior, which is read-only.
         unsafe {
@@ -273,7 +274,19 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
         }
     } else {
         (base, core::ptr::null(), mode)
-    };
+    }
+}
+
+unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
+    let (index, _lane, width, word) = coordinates(count, mode)?;
+    // SAFETY: the host bound count * stride to the live allocation and
+    // checked alignment. An accepted row has its whole extent inside it.
+    // A private launch is admitted only for an inner module at the
+    // compile-time checked slot of a Play allocation of this count.
+    let base = unsafe { base.add(word) };
+    #[cfg(feature = "village")]
+    // SAFETY: the selected row contains the full layout checked above.
+    let (base, prior, mode) = unsafe { split_world(base, mode) };
     Some(Row {
         base,
         #[cfg(feature = "village")]
@@ -302,7 +315,7 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
             feature = "month",
             feature = "play"
         ))]
-        lane,
+        lane: _lane,
         width,
     })
 }

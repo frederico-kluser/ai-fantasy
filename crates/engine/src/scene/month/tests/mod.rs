@@ -73,13 +73,17 @@ fn given_the_calendar_when_selecting_the_exchange_then_only_device_issued_comman
     assert!(calendar(33).requests.is_empty());
 }
 #[test]
-fn given_a_continuation_when_replaying_then_receivers_and_interruption_are_independent() {
+fn given_a_continuation_when_replaying_then_balances_and_plan_survive_the_deadline() {
     let m = completed();
     assert_eq!(m.observations().len(), 34);
     assert_eq!(m.plans().len(), 61);
     assert_eq!(m.deadline().at, 1295999);
     assert_eq!(m.current().at, 2592000);
     assert_eq!(m.current().balances, [2, 14]);
+}
+#[test]
+fn given_a_continuation_when_replaying_then_receivers_and_interruption_are_independent() {
+    let m = completed();
     assert_eq!(m.occurrence().unwrap().at, 1333830);
     assert_eq!(m.occurrence().unwrap().news, 4);
     assert_eq!(m.interruption().unwrap().at, 1333807);
@@ -191,6 +195,10 @@ fn given_an_interruption_when_observed_then_only_the_utterance_has_listeners() {
     assert_eq!(interrupted.notices()[0].resident, 0);
     assert_eq!(interrupted.notices()[1].resident, 1);
     assert_eq!(interrupted.notices()[1].fact, 0);
+}
+#[test]
+fn given_a_completed_exchange_when_observed_then_both_facts_have_listeners() {
+    let run = completed();
     let actual = run.occurrence().unwrap();
     assert_eq!(actual.facts().len(), 2);
     assert_eq!(actual.facts()[1].author, Some(0));

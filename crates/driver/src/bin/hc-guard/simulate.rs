@@ -1,7 +1,10 @@
 //! Binary IPC for one supervised batch. Keep the trace separate from the result.
 use super::{exercise::Lab, inspect, linux::Linux};
 use hermeneutic_driver::cache::WorkerCache;
-use hermeneutic_driver::device::{image::Image, probe::Job};
+use hermeneutic_driver::device::{
+    image::Image,
+    probe::{Job, Progress},
+};
 use std::{
     ffi::{OsStr, OsString},
     io::{self, Read, Write},
@@ -44,6 +47,16 @@ fn execute(image: Image, job: Job, bytes: &[u8], cache: Option<WorkerCache>) -> 
     closed.map_err(|e| format!("encerramento do monitor ({e:?})"))?;
     job.confirm(&proof.bytes, &proof.progress, bytes)
         .map_err(|e| format!("retorno inválido ({e:?})"))?;
+    trace(profile, image, job, &proof.progress);
+    let mut out = io::stdout().lock();
+    out.write_all(image.digest().as_bytes())
+        .map_err(|_| "identificação de imagem")?;
+    job.send(&mut out).map_err(|_| "identificação do pedido")?;
+    hermeneutic_driver::device::link::Receipt::send(Ok(proof), out)
+        .map_err(|_| "saída incompleta".into())
+}
+
+fn trace(profile: impl std::fmt::Display, image: Image, job: Job, progress: &Progress) {
     eprintln!(
         "{profile} module={} entry={} grid={} block={} rows={} bytes={} gpu_ns={} wall_us={} live={}",
         image.digest(),
@@ -52,23 +65,17 @@ fn execute(image: Image, job: Job, bytes: &[u8], cache: Option<WorkerCache>) -> 
         job.block(),
         job.count(),
         job.size(),
-        proof.progress.gpu_ns,
-        proof.progress.wall_us,
-        proof.progress.live()
+        progress.gpu_ns,
+        progress.wall_us,
+        progress.live()
     );
     if job.program() {
-        let totals = proof.progress.program;
+        let totals = progress.program;
         eprintln!(
             "launches={} total_gpu_ns={} total_wall_us={}",
             totals.launches, totals.gpu_ns, totals.wall_us
         );
     }
-    let mut out = io::stdout().lock();
-    out.write_all(image.digest().as_bytes())
-        .map_err(|_| "identificação de imagem")?;
-    job.send(&mut out).map_err(|_| "identificação do pedido")?;
-    hermeneutic_driver::device::link::Receipt::send(Ok(proof), out)
-        .map_err(|_| "saída incompleta".into())
 }
 
 fn options(args: &[OsString]) -> Result<(&OsStr, Option<WorkerCache>), &'static str> {

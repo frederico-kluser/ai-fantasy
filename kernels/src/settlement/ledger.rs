@@ -89,15 +89,7 @@ impl Journal {
             Fault::Invalid,
         )?;
         let accounts = c.range(1, CELLS as u32)?;
-        let resources = c.table(1)?;
-        require(
-            (1..=GOODS as u32).contains(&resources.n) && resources.n * accounts <= CELLS as u32,
-            Fault::Capacity,
-        )?;
-        require(
-            (0..resources.n).all(|i| resources.at(i, 0) <= 1),
-            Fault::Invalid,
-        )?;
+        let resources = Self::resource_table(c, accounts)?;
         require(c.next()? <= now, Fault::Time)?;
         let mut j = Self {
             now,
@@ -124,6 +116,18 @@ impl Journal {
         j.read_holds(c.table(7)?)?;
         j.read_loans(c.table(11)?)?;
         settle(c, &mut j)
+    }
+    fn resource_table(c: &mut Call, accounts: u32) -> Check<List> {
+        let resources = c.table(1)?;
+        require(
+            (1..=GOODS as u32).contains(&resources.n) && resources.n * accounts <= CELLS as u32,
+            Fault::Capacity,
+        )?;
+        require(
+            (0..resources.n).all(|i| resources.at(i, 0) <= 1),
+            Fault::Invalid,
+        )?;
+        Ok(resources)
     }
     fn read_holds(&mut self, h: List) -> Check {
         require(h.n <= LIMIT as u32, Fault::Capacity)?;

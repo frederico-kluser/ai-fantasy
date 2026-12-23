@@ -5,15 +5,19 @@ impl Auction {
     fn shuffle(&mut self, group: &mut [u32]) -> Check {
         for i in (1..group.len()).rev() {
             let pos = self.draw_count;
-            require(self.round < 1 << 24, Fault::Rejected)?;
+            require(self.terms.round < 1 << 24, Fault::Rejected)?;
             let counter = [
                 0x40000004 | ((pos as u32) << 8),
-                (self.round << 8) | 63,
-                self.place,
-                self.at,
+                (self.terms.round << 8) | 63,
+                self.terms.place,
+                self.terms.at,
             ];
             let bound = (i + 1) as u32;
-            let r = self.key.draw(counter, bound, 64).ok_or(Fault::Rejected)?;
+            let r = self
+                .terms
+                .key
+                .draw(counter, bound, 64)
+                .ok_or(Fault::Rejected)?;
             group.swap(i, r.value as usize);
             self.draws[pos] = [bound, r.word, r.attempt, r.value];
             self.draw_count += 1;
@@ -75,12 +79,12 @@ impl Auction {
         if ask > bid {
             return None;
         }
-        if self.pricing == 1 {
+        if self.terms.pricing == 1 {
             return (ask..=bid)
-                .contains(&self.advertised)
-                .then_some(self.advertised);
+                .contains(&self.terms.advertised)
+                .then_some(self.terms.advertised);
         }
-        let extra = u32::from(self.pricing == 2 && self.round.is_multiple_of(2));
+        let extra = u32::from(self.terms.pricing == 2 && self.terms.round.is_multiple_of(2));
         Some(ask + (bid - ask + extra) / 2)
     }
     pub(super) fn authorize(&mut self) -> Check {

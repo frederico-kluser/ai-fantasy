@@ -48,27 +48,8 @@ impl Budget {
         let next = u64::from(c.next()?) | (u64::from(c.next()?) << 32);
         let (opening, before, receipts) = (c.next()?, c.next()?, c.next()?);
         let (income, prior, repaid, rent) = (c.next()?, c.next()?, c.next()?, c.next()?);
-        let principal = prior.checked_add(repaid).ok_or(Fault::Range)?;
-        let spent = repaid.checked_add(rent).ok_or(Fault::Range)?;
-        let available = before.checked_sub(spent).ok_or(Fault::Funds)?;
+        let (principal, spent, available) = Self::cash_flow(before, prior, repaid, rent)?;
         let (auth, cash, stock) = (c.table(2)?, c.table(4)?, c.table(5)?);
-        require(
-            auth.n <= PEOPLE as u32 && cash.n <= KEYS as u32 && stock.n <= KEYS as u32,
-            Fault::Capacity,
-        )?;
-        let owner = find(cash, id).ok_or(Fault::Missing)?;
-        require(
-            time <= at && before <= opening && next <= 1_u64 << 32,
-            Fault::Conflict,
-        )?;
-        require(
-            cash.at(owner, 1) == family && cash.at(owner, 2) == opening - spent,
-            Fault::Conflict,
-        )?;
-        require(
-            cash.at(owner, 3) == available && members > 0,
-            Fault::Conflict,
-        )?;
         let mut s = Self {
             id,
             family,
@@ -88,7 +69,7 @@ impl Budget {
             auth,
             cash,
             stock,
-            owner: owner as usize,
+            owner: 0,
             available,
             offers: [Offer::default(); N],
             n: 0,
@@ -96,9 +77,40 @@ impl Budget {
             used: 0,
             details: false,
         };
+        s.owner = s.check_opening(spent)?;
         s.catalog(c)?;
         s.details = c.range(0, 1)? == 1;
         Ok(s)
+    }
+
+    fn cash_flow(before: u32, prior: u32, repaid: u32, rent: u32) -> Check<(u32, u32, u32)> {
+        let principal = prior.checked_add(repaid).ok_or(Fault::Range)?;
+        let spent = repaid.checked_add(rent).ok_or(Fault::Range)?;
+        let available = before.checked_sub(spent).ok_or(Fault::Funds)?;
+        Ok((principal, spent, available))
+    }
+
+    fn check_opening(&self, spent: u32) -> Check<usize> {
+        require(
+            self.auth.n <= PEOPLE as u32
+                && self.cash.n <= KEYS as u32
+                && self.stock.n <= KEYS as u32,
+            Fault::Capacity,
+        )?;
+        let owner = find(self.cash, self.id).ok_or(Fault::Missing)?;
+        require(
+            self.time <= self.at && self.before <= self.opening && self.next <= 1_u64 << 32,
+            Fault::Conflict,
+        )?;
+        require(
+            self.cash.at(owner, 1) == self.family && self.cash.at(owner, 2) == self.opening - spent,
+            Fault::Conflict,
+        )?;
+        require(
+            self.cash.at(owner, 3) == self.available && self.members > 0,
+            Fault::Conflict,
+        )?;
+        Ok(owner as usize)
     }
     fn choose(&self, c: &mut Call) -> Check {
         let r = c.team();

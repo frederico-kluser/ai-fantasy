@@ -8,7 +8,7 @@ use crate::rules::{Call, Check, Fault, List, NONE, Rule, require};
 const CAP: usize = 16;
 const ASSETS: usize = 20;
 const ACCOUNTS: usize = 24;
-struct Auction {
+struct Terms {
     round: u32,
     place: u32,
     open: u32,
@@ -20,6 +20,38 @@ struct Auction {
     pricing: u32,
     key: Key,
     visible: u32,
+}
+
+impl Terms {
+    fn read(c: &mut Call) -> Check<Self> {
+        let (round, place, open, at) = (c.next()?, c.next()?, c.next()?, c.next()?);
+        let (grain, currency, kg) = (c.next()?, c.next()?, c.next()?);
+        require(open < at && currency != grain && kg > 0, Fault::Invalid)?;
+        let (advertised, pricing) = (c.next()?, c.next()?);
+        require(
+            (1..=14).contains(&advertised) && pricing < 3,
+            Fault::Invalid,
+        )?;
+        let key = Key(c.next()?, c.next()?);
+        let visible = c.next()? & c.next()?;
+        Ok(Self {
+            round,
+            place,
+            open,
+            at,
+            grain,
+            currency,
+            kg,
+            advertised,
+            pricing,
+            key,
+            visible,
+        })
+    }
+}
+
+struct Auction {
+    terms: Terms,
     next: u32,
     operation: u64,
     accounts: List,
@@ -43,16 +75,7 @@ struct Auction {
 }
 impl Auction {
     fn execute(c: &mut Call) -> Check {
-        let (round, place, open, at) = (c.next()?, c.next()?, c.next()?, c.next()?);
-        let (grain, currency, kg) = (c.next()?, c.next()?, c.next()?);
-        require(open < at && currency != grain && kg > 0, Fault::Invalid)?;
-        let (advertised, pricing) = (c.next()?, c.next()?);
-        require(
-            (1..=14).contains(&advertised) && pricing < 3,
-            Fault::Invalid,
-        )?;
-        let key = Key(c.next()?, c.next()?);
-        let visible = c.next()? & c.next()?;
+        let terms = Terms::read(c)?;
         let (latest, clock, next) = (c.next()?, c.next()?, c.next()?);
         let mut operation = 1 + u64::from(c.next()?);
         let pending = c.table(2)?;
@@ -62,23 +85,13 @@ impl Auction {
             Fault::Capacity,
         )?;
         let order = access::order(orders)?;
-        require(latest.max(clock) <= open, Fault::Time)?;
+        require(latest.max(clock) <= terms.open, Fault::Time)?;
         for j in 0..pending.n {
-            require(pending.at(j, 0) > at, Fault::Budget)?;
+            require(pending.at(j, 0) > terms.at, Fault::Budget)?;
             operation = operation.max(1 + u64::from(pending.at(j, 1)))
         }
         let mut a = Self {
-            round,
-            place,
-            open,
-            at,
-            grain,
-            currency,
-            kg,
-            advertised,
-            pricing,
-            key,
-            visible,
+            terms,
             next,
             operation,
             accounts,

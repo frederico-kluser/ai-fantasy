@@ -55,13 +55,7 @@ impl Note {
         view[id as usize] = 0;
         let weights = c.table(2)?;
         audience(s, weights, 10000)?;
-        let f = s.book.facts;
-        require(f.n < 512, Fault::Capacity)?;
-        let mut key = s.turns.start;
-        if f.n != 0 {
-            key = key.max(f.at(f.n - 1, 0) + 1)
-        }
-        require(key != NONE, Fault::Time)?;
+        let key = Self::next_key(s)?;
         let episode = if (3..=5).contains(&label.topic.kind) {
             s.book.index(label.topic.arg)
         } else {
@@ -79,6 +73,17 @@ impl Note {
             key,
             episode,
         })
+    }
+
+    fn next_key(s: Scene) -> Check<u32> {
+        let f = s.book.facts;
+        require(f.n < 512, Fault::Capacity)?;
+        let mut key = s.turns.start;
+        if f.n != 0 {
+            key = key.max(f.at(f.n - 1, 0) + 1)
+        }
+        require(key != NONE, Fault::Time)?;
+        Ok(key)
     }
     fn store<const N: usize>(&self, i: u32, vs: [u32; N]) {
         for (j, x) in vs.into_iter().enumerate() {

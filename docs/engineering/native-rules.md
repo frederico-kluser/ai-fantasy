@@ -2,6 +2,8 @@
 
 A [migração](<native-migration.md>) liga cada operação às fontes históricas. Os nomes e números publicados estão no [catálogo de operações](<../../crates/schema/src/rule.rs>). O consumidor forma `Call::new(Rule::…, &campos)` e envia uma lista por `Gpu::evaluate`. Cada conjunto de campos representa a entrada inteira de um cálculo independente. Um resultado pode alimentar o próximo cálculo depois de confirmada a execução.
 
+O consumidor pode enumerar os modos com `Mode::ALL` e as operações com `Rule::ALL`, na ordem dos códigos públicos. O [teste de compatibilidade](<../../crates/schema/tests/registry.rs>) compara os códigos, símbolos e vínculos entre operações e modos com um registro independente. Códigos reservados ficam fora das listas.
+
 ## Formato comum
 
 - De 1 a 8.192 pedidos por lançamento. O orçamento cooperativo aceita até 128 famílias. Os módulos `Customs` e `Journey` admitem até 2.048 pedidos. O limite de `Milling` é de 512 pedidos. Um lote aceita operações diferentes do mesmo módulo. Um lote que misture módulos exige separação antes do envio. Larguras permitidas de 64, 128 e 256 threads.

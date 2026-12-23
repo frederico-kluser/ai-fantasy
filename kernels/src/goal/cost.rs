@@ -209,14 +209,7 @@ impl Choices {
     }
     pub fn write(&self, c: &mut Call, d: &Diary, f: &Frame) -> Check {
         let next = f.review(d);
-        let mut active = self.active;
-        let mut reserved = 0u64;
-        for b in &d.books[..d.n] {
-            reserved += u64::from(b[3] - b[2]);
-            if b[3] > f.now {
-                active |= b[5]
-            }
-        }
+        let (active, reserved) = self.reservations(d, f);
         let sum = self.accounts.iter().map(|a| a.past / 3600).sum::<i64>();
         let postponed = u32::try_from(sum).map_err(|_| Fault::Range)?;
         c.emit([
@@ -249,5 +242,17 @@ impl Choices {
             c.emit(row)?
         }
         Ok(())
+    }
+
+    fn reservations(&self, d: &Diary, f: &Frame) -> (u32, u64) {
+        let mut active = self.active;
+        let mut reserved = 0u64;
+        for b in &d.books[..d.n] {
+            reserved += u64::from(b[3] - b[2]);
+            if b[3] > f.now {
+                active |= b[5]
+            }
+        }
+        (active, reserved)
     }
 }

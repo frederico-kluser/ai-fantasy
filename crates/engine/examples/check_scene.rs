@@ -28,6 +28,16 @@ fn write(gpu: &Gpu, dir: &Path) {
         results[3],
         Err(Failure::Refused(Refusal::Conflict))
     ));
+    check_recording(full, cut, opening);
+    full.publish(dir.join("full.hcs")).unwrap();
+    cut.publish(dir.join("cut.hcs")).unwrap();
+    opening.publish(dir.join("opening.hcs")).unwrap();
+    println!(
+        "verified opening, prefix, full recording and refusal {:?}",
+        batch.timing
+    )
+}
+fn check_recording(full: &Session, cut: &Session, opening: &Session) {
     assert_eq!(full.len(), 12);
     assert_eq!(full.opening_draws().len(), 175);
     assert_eq!(full.steps().map(|s| s.draws().len()).sum::<usize>(), 26);
@@ -37,13 +47,6 @@ fn write(gpu: &Gpu, dir: &Path) {
     assert!(cut.steps().eq(full.steps().take(5)));
     assert!(opening.is_empty());
     assert_eq!(opening.opening_marker(), cut.opening_marker());
-    full.publish(dir.join("full.hcs")).unwrap();
-    cut.publish(dir.join("cut.hcs")).unwrap();
-    opening.publish(dir.join("opening.hcs")).unwrap();
-    println!(
-        "verified opening, prefix, full recording and refusal {:?}",
-        batch.timing
-    )
 }
 
 fn verify(s: &Session, file: &Path) {

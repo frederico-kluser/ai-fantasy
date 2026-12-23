@@ -30,6 +30,22 @@ struct Source {
     amount: u32,
     yield_per_batch: u32,
 }
+impl Source {
+    fn read(c: &mut Call) -> Check<Self> {
+        let source = Self {
+            id: c.next()?,
+            account: c.next()?,
+            place: c.next()?,
+            from: c.next()?,
+            until: c.next()?,
+            amount: c.next()?,
+            yield_per_batch: c.range(0, 10)?,
+        };
+        require(source.from < source.until, Fault::Invalid)?;
+        Ok(source)
+    }
+}
+
 struct Workshop {
     day: u32,
     hired: bool,
@@ -69,16 +85,7 @@ impl Workshop {
         let at = c.range(0, start)?;
         let next = c.next()?;
         let material = [c.next()?, c.next()?, c.next()?, c.next()?];
-        let source = Source {
-            id: c.next()?,
-            account: c.next()?,
-            place: c.next()?,
-            from: c.next()?,
-            until: c.next()?,
-            amount: c.next()?,
-            yield_per_batch: c.range(0, 10)?,
-        };
-        require(source.from < source.until, Fault::Invalid)?;
+        let source = Source::read(c)?;
         let mut s = Self {
             day,
             hired,
@@ -105,21 +112,21 @@ impl Workshop {
             used: 0,
             focus: NONE,
         };
-        let prior = c.table(1)?;
-        let taken = c.table(1)?;
-        let blocked = c.table(1)?;
-        s.open(c, taken)?;
-        s.bind(c, prior, taken, blocked, study)?;
-        s.focus = c.next()?;
+        s.execute_jobs(c, study)
+    }
+
+    fn execute_jobs(&mut self, c: &mut Call, study: Option<&Study>) -> Check {
+        self.bind(c, study)?;
+        self.focus = c.next()?;
         #[cfg(feature = "milling")]
         if let Some(input) = study {
-            s.materialize(c, input)?
+            self.materialize(c, input)?
         }
-        s.run(c)?;
-        s.summary(c)?;
+        self.run(c)?;
+        self.summary(c)?;
         #[cfg(feature = "milling")]
         if let Some(input) = study {
-            input.publish(c, s.done > 0 && s.jobs[0].completed > 0)?
+            input.publish(c, self.done > 0 && self.jobs[0].completed > 0)?
         }
         Ok(())
     }

@@ -39,15 +39,21 @@ fn rank(c: &mut Call) -> Check {
                 *entry = [src, id, value]
             }
         } else if src == 0 {
-            let mut j = n;
-            while j > 0 && refused[j - 1][0] > id {
-                refused[j] = refused[j - 1];
-                j -= 1
-            }
-            refused[j] = [id, why];
+            insert_refusal(&mut refused[..=n], id, why);
             n += 1;
         }
     }
+    publish_rank(c, best, &refused[..n])
+}
+fn insert_refusal(rows: &mut [[u32; 2]], id: u32, why: u32) {
+    let mut j = rows.len() - 1;
+    while j > 0 && rows[j - 1][0] > id {
+        rows[j] = rows[j - 1];
+        j -= 1;
+    }
+    rows[j] = [id, why];
+}
+fn publish_rank(c: &mut Call, best: [[u32; 3]; 2], refused: &[[u32; 2]]) -> Check {
     let [base, forecast] = best;
     require(base[2] != EMPTY, Fault::Denied)?;
     c.emit(base)?;
@@ -56,8 +62,8 @@ fn rank(c: &mut Call) -> Check {
     } else {
         base
     })?;
-    c.put(n as u32)?;
-    for &pair in &refused[..n] {
+    c.put(refused.len() as u32)?;
+    for &pair in refused {
         c.emit(pair)?
     }
     Ok(())

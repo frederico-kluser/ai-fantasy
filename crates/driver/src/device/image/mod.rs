@@ -19,7 +19,7 @@ struct Bundle {
 }
 
 macro_rules! bundle {
-    ($folder:literal) => {{
+    ($folder:expr) => {{
         const DIR_RECEIPT: &str = include_str!(concat!(
             "../../../../../kernels/probe/reviewed/",
             $folder,
@@ -41,60 +41,67 @@ macro_rules! bundle {
 }
 
 const PRIMARY: Bundle = bundle!("");
-fn release(name: &str) -> Result<Bundle, Issue> {
-    match name {
-        "" => Ok(PRIMARY),
-        "history" => Ok(bundle!("history/")),
-        "archive" => Ok(bundle!("archive/")),
-        "settlement" => Ok(bundle!("settlement/")),
-        "credit" => Ok(bundle!("credit/")),
-        "home" => Ok(bundle!("home/")),
-        "daily" => Ok(bundle!("daily/")),
-        "vital" => Ok(bundle!("vital/")),
-        "cohort" => Ok(bundle!("cohort/")),
-        "family" => Ok(bundle!("family/")),
-        "mind" => Ok(bundle!("mind/")),
-        "disposition" => Ok(bundle!("disposition/")),
-        "appraisal" => Ok(bundle!("appraisal/")),
-        "reason" => Ok(bundle!("reason/")),
-        "goal" => Ok(bundle!("goal/")),
-        "risk" => Ok(bundle!("risk/")),
-        "moral" => Ok(bundle!("moral/")),
-        "plan" => Ok(bundle!("plan/")),
-        "skill" => Ok(bundle!("skill/")),
-        "inventory" => Ok(bundle!("inventory/")),
-        "factory" => Ok(bundle!("factory/")),
-        "payroll" => Ok(bundle!("payroll/")),
-        "market" => Ok(bundle!("market/")),
-        "finance" => Ok(bundle!("finance/")),
-        "budget" => Ok(bundle!("budget/")),
-        "exchange" => Ok(bundle!("exchange/")),
-        "relation" => Ok(bundle!("relation/")),
-        "milling" => Ok(bundle!("milling/")),
-        "customs" => Ok(bundle!("customs/")),
-        "journey" => Ok(bundle!("journey/")),
-        "entropy" => Ok(bundle!("entropy/")),
-        "space" => Ok(bundle!("space/")),
-        "pulse" => Ok(bundle!("pulse/")),
-        "cast" => Ok(bundle!("cast/")),
-        "floor" => Ok(bundle!("floor/")),
-        "voice" => Ok(bundle!("voice/")),
-        "response" => Ok(bundle!("response/")),
-        "impact" => Ok(bundle!("impact/")),
-        "chronicle" => Ok(bundle!("chronicle/")),
-        "interval" => Ok(bundle!("interval/")),
-        "reunion" => Ok(bundle!("reunion/")),
-        "insight" => Ok(bundle!("insight/")),
-        "menu" => Ok(bundle!("menu/")),
-        "utility" => Ok(bundle!("utility/")),
-        "verdict" => Ok(bundle!("verdict/")),
-        "direction" => Ok(bundle!("direction/")),
-        "march" => Ok(bundle!("march/")),
-        "play" => Ok(bundle!("play/")),
-        "month" => Ok(bundle!("month/")),
-        _ => Err(Issue::Manifest),
-    }
+macro_rules! modules {
+    ($($name:literal),+ $(,)?) => {
+        fn release(name: &str) -> Result<Bundle, Issue> {
+            match name {
+                "" => Ok(PRIMARY),
+                $($name => Ok(bundle!(concat!($name, "/"))),)+
+                _ => Err(Issue::Manifest),
+            }
+        }
+    };
 }
+modules!(
+    "history",
+    "archive",
+    "settlement",
+    "credit",
+    "home",
+    "daily",
+    "vital",
+    "cohort",
+    "family",
+    "mind",
+    "disposition",
+    "appraisal",
+    "reason",
+    "goal",
+    "risk",
+    "moral",
+    "plan",
+    "skill",
+    "inventory",
+    "factory",
+    "payroll",
+    "market",
+    "finance",
+    "budget",
+    "exchange",
+    "relation",
+    "milling",
+    "customs",
+    "journey",
+    "entropy",
+    "space",
+    "pulse",
+    "cast",
+    "floor",
+    "voice",
+    "response",
+    "impact",
+    "chronicle",
+    "interval",
+    "reunion",
+    "insight",
+    "menu",
+    "utility",
+    "verdict",
+    "direction",
+    "march",
+    "play",
+    "month",
+);
 
 #[cfg(test)]
 const PTX: &[u8] = include_bytes!("../../../../../kernels/probe/reviewed/hermeneutic_kernels.ptx");

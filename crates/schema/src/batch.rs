@@ -9,170 +9,148 @@ pub const DONE: u32 = 0x4843_0101;
 /// Repeating guard byte on both sides of each record.
 pub const CANARY: u8 = 0xd3;
 
-/// Selects the fixed layout and compiled kernel. No user-supplied program.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[repr(u32)]
-pub enum Mode {
+// Each wire assignment is also the only source of the module and symbol names.
+macro_rules! declare_modes {
+    ($($(#[$doc:meta])* $kind:ident = $tag:literal => $entry:literal, $image:literal;)+) => {
+        /// Selects the fixed layout and compiled kernel. No user-supplied program.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        #[repr(u32)]
+        pub enum Mode {
+            $($(#[$doc])* $kind = $tag,)+
+        }
+
+        impl Mode {
+            /// All supported layouts in wire order.
+            pub const ALL: &'static [Self] = &[$(Self::$kind,)+];
+
+            /// Decode the protocol tag.
+            #[must_use]
+            pub const fn from_tag(tag: u32) -> Option<Self> {
+                match tag {
+                    $($tag => Some(Self::$kind),)+
+                    _ => None,
+                }
+            }
+
+            /// Kernel name in the pinned module.
+            #[must_use]
+            pub const fn entry(self) -> &'static core::ffi::CStr {
+                match self { $(Self::$kind => $entry,)+ }
+            }
+
+            /// Reviewed subdirectory. The primary image uses the empty label.
+            #[must_use]
+            pub const fn image(self) -> &'static str {
+                match self { $(Self::$kind => $image,)+ }
+            }
+        }
+    };
+}
+
+declare_modes! {
     /// One village year per cooperative block.
-    Village = 1,
+    Village = 1 => c"hc_village_v1", "";
     /// An immutable prior world followed by the same plan with a later day.
-    Advance = 2,
+    Advance = 2 => c"hc_advance_v1", "";
     /// Time, identity, agenda, passive counters and reconstruction.
-    History = 3,
+    History = 3 => c"hc_history_v1", "history";
     /// Facts, news, revision chains, checkpoint integrity and publication.
-    Archive = 4,
+    Archive = 4 => c"hc_archive_v1", "archive";
     /// Transaction arbitration and double-entry books.
-    Settlement = 5,
+    Settlement = 5 => c"hc_settlement_v1", "settlement";
     /// Credit offers, consent, guarantees and bilateral loan servicing.
-    Credit = 6,
+    Credit = 6 => c"hc_credit_v1", "credit";
     /// Foundations, housing rights, travel, presence and meeting attendance.
-    Home = 7,
+    Home = 7 => c"hc_home_v1", "home";
     /// Contacts, competing commitments, personal time, pay and exclusive queues.
-    Daily = 8,
+    Daily = 8 => c"hc_daily_v1", "daily";
     /// Personal needs, exact interruptions, health projections and care admission.
-    Vital = 9,
+    Vital = 9 => c"hc_vital_v1", "vital";
     /// Exposure, terminal events, estate handoff and population flows.
-    Cohort = 10,
+    Cohort = 10 => c"hc_cohort_v1", "cohort";
     /// Family roles, inherited sensitivities, births and dependent care.
-    Family = 11,
+    Family = 11 => c"hc_family_v1", "family";
     /// Private memory, attributed reports and belief revision.
-    Mind = 12,
+    Mind = 12 => c"hc_mind_v1", "mind";
     /// Emotional recovery, overload, experience-dependent traits and private reflection.
-    Disposition = 13,
+    Disposition = 13 => c"hc_disposition_v1", "disposition";
     /// Personal values, benefit attribution and attainable material goals.
-    Appraisal = 14,
+    Appraisal = 14 => c"hc_appraisal_v1", "appraisal";
     /// Bounded attribution and projection of uncertain outcomes.
-    Reason = 15,
+    Reason = 15 => c"hc_reason_v1", "reason";
     /// Goal lifecycle, opportunity costs and exclusive reservations.
-    Goal = 16,
+    Goal = 16 => c"hc_goal_v1", "goal";
     /// Learned risk, effect equivalence and final conduct.
-    Risk = 17,
+    Risk = 17 => c"hc_risk_v1", "risk";
     /// Private testimony, responsibility, remorse and redress.
-    Moral = 18,
+    Moral = 18 => c"hc_moral_v1", "moral";
     /// Private methods, route planning and execution against a ledger.
-    Plan = 19,
+    Plan = 19 => c"hc_plan_v1", "plan";
     /// Exposure, instruction, independent practice and retention.
-    Skill = 20,
+    Skill = 20 => c"hc_skill_v1", "skill";
     /// Settle physical stock and custody as a single effective journal.
-    Inventory = 21,
+    Inventory = 21 => c"hc_inventory_v1", "inventory";
     /// Allocate contested inputs and settle workshop production.
-    Factory = 22,
+    Factory = 22 => c"hc_factory_v1", "factory";
     /// Confirm service and close payroll against physical work receipts.
-    Payroll = 23,
+    Payroll = 23 => c"hc_payroll_v1", "payroll";
     /// Reserve and settle a uniform-price grain auction.
-    Market = 24,
+    Market = 24 => c"hc_market_v1", "market";
     /// Reconcile income and settle mandatory household outlays.
-    Finance = 25,
+    Finance = 25 => c"hc_finance_v1", "finance";
     /// Compare the spending choices of a household in a cooperating block.
-    Budget = 26,
+    Budget = 26 => c"hc_budget_v1", "budget";
     /// Bind words and signatures to the listeners and prove loans separately.
-    Exchange = 27,
+    Exchange = 27 => c"hc_exchange_v1", "exchange";
     /// Replay trust, consequences and reciprocal consent at a stable cut.
-    Relation = 28,
+    Relation = 28 => c"hc_relation_v1", "relation";
     /// Link private learning, experimentation and physical milling in a single launch.
-    Milling = 29,
+    Milling = 29 => c"hc_milling_v1", "milling";
     /// Learned customs and private sanctions anchored in direct evidence.
-    Customs = 30,
+    Customs = 30 => c"hc_customs_v1", "customs";
     /// Paired histories from a shared childhood, apprenticeship and workshop.
-    Journey = 31,
+    Journey = 31 => c"hc_journey_v1", "journey";
     /// Reproducible social scene streams, clock and fixed-point primitives.
-    Entropy = 32,
+    Entropy = 32 => c"hc_entropy_v1", "entropy";
     /// Parse terrain, trace sight and sound, search weighted paths and arbitrate movement.
-    Space = 33,
+    Space = 33 => c"hc_space_v1", "space";
     /// Apply bodily change, arousal, private signals and personality in a scene.
-    Pulse = 34,
+    Pulse = 34 => c"hc_pulse_v1", "pulse";
     /// Generate a full cast, past events and opening in one device invocation.
-    Cast = 35,
+    Cast = 35 => c"hc_cast_v1", "cast";
     /// Select speakers, voluntary departures and forced exits in the current scene.
-    Floor = 36,
+    Floor = 36 => c"hc_floor_v1", "floor";
     /// Check acts, attribute attention, interpret tone and settle obligations.
-    Voice = 37,
+    Voice = 37 => c"hc_voice_v1", "voice";
     /// Resolve requests and inspect knowledge-dependent lie outcomes.
-    Response = 38,
+    Response = 38 => c"hc_response_v1", "response";
     /// Evaluate the different consequences of an act for participants and witnesses.
-    Impact = 39,
+    Impact = 39 => c"hc_impact_v1", "impact";
     /// Record a witnessed act and preserve memory, reports and commitments.
-    Chronicle = 40,
+    Chronicle = 40 => c"hc_chronicle_v1", "chronicle";
     /// Age private state and preserve the history of a continuing cast.
-    Interval = 41,
+    Interval = 41 => c"hc_interval_v1", "interval";
     /// Reopen a campaign and place its participating cast.
-    Reunion = 42,
+    Reunion = 42 => c"hc_reunion_v1", "reunion";
     /// Inspect private opportunities, intentions and eligible topics.
-    Insight = 43,
+    Insight = 43 => c"hc_insight_v1", "insight";
     /// Generate admissible choices in stable preference order.
-    Menu = 44,
+    Menu = 44 => c"hc_menu_v1", "menu";
     /// Compute private action scores from memories, needs, perception and commitments.
-    Utility = 45,
+    Utility = 45 => c"hc_utility_v1", "utility";
     /// Select a distinct social act from signed utilities and log its draw.
-    Verdict = 46,
+    Verdict = 46 => c"hc_verdict_v1", "verdict";
     /// Apply movement intentions, personal learning and attention to an act.
-    Direction = 47,
+    Direction = 47 => c"hc_direction_v1", "direction";
     /// Advance one social tick and account for every departure.
-    March = 48,
+    March = 48 => c"hc_march_v1", "march";
     /// Execute up to 64 decisions within a resident scene.
-    Play = 49,
+    Play = 49 => c"hc_play_v1", "play";
     /// Historical two-household calendar on a resident program queue.
-    Month = 50,
+    Month = 50 => c"hc_month_v1", "month";
 }
 
 impl Mode {
-    /// Decode the protocol tag.
-    #[must_use]
-    pub const fn from_tag(tag: u32) -> Option<Self> {
-        match tag {
-            1 => Some(Self::Village),
-            2 => Some(Self::Advance),
-            3 => Some(Self::History),
-            4 => Some(Self::Archive),
-            5 => Some(Self::Settlement),
-            6 => Some(Self::Credit),
-            7 => Some(Self::Home),
-            8 => Some(Self::Daily),
-            9 => Some(Self::Vital),
-            10 => Some(Self::Cohort),
-            11 => Some(Self::Family),
-            12 => Some(Self::Mind),
-            13 => Some(Self::Disposition),
-            14 => Some(Self::Appraisal),
-            15 => Some(Self::Reason),
-            16 => Some(Self::Goal),
-            17 => Some(Self::Risk),
-            18 => Some(Self::Moral),
-            19 => Some(Self::Plan),
-            20 => Some(Self::Skill),
-            21 => Some(Self::Inventory),
-            22 => Some(Self::Factory),
-            23 => Some(Self::Payroll),
-            24 => Some(Self::Market),
-            25 => Some(Self::Finance),
-            26 => Some(Self::Budget),
-            27 => Some(Self::Exchange),
-            28 => Some(Self::Relation),
-            29 => Some(Self::Milling),
-            30 => Some(Self::Customs),
-            31 => Some(Self::Journey),
-            32 => Some(Self::Entropy),
-            33 => Some(Self::Space),
-            34 => Some(Self::Pulse),
-            35 => Some(Self::Cast),
-            36 => Some(Self::Floor),
-            37 => Some(Self::Voice),
-            38 => Some(Self::Response),
-            39 => Some(Self::Impact),
-            40 => Some(Self::Chronicle),
-            41 => Some(Self::Interval),
-            42 => Some(Self::Reunion),
-            43 => Some(Self::Insight),
-            44 => Some(Self::Menu),
-            45 => Some(Self::Utility),
-            46 => Some(Self::Verdict),
-            47 => Some(Self::Direction),
-            48 => Some(Self::March),
-            49 => Some(Self::Play),
-            50 => Some(Self::Month),
-            _ => None,
-        }
-    }
     /// Number of read-only input words per record.
     #[must_use]
     pub const fn inputs(self) -> usize {
@@ -276,62 +254,6 @@ impl Mode {
             _ => self.workspace() - self.status() - 2,
         }
     }
-    /// Kernel name in the pinned module.
-    #[must_use]
-    pub const fn entry(self) -> &'static core::ffi::CStr {
-        match self {
-            Self::Village => c"hc_village_v1",
-            Self::Advance => c"hc_advance_v1",
-            Self::History => c"hc_history_v1",
-            Self::Archive => c"hc_archive_v1",
-            Self::Settlement => c"hc_settlement_v1",
-            Self::Credit => c"hc_credit_v1",
-            Self::Home => c"hc_home_v1",
-            Self::Daily => c"hc_daily_v1",
-            Self::Vital => c"hc_vital_v1",
-            Self::Cohort => c"hc_cohort_v1",
-            Self::Family => c"hc_family_v1",
-            Self::Mind => c"hc_mind_v1",
-            Self::Disposition => c"hc_disposition_v1",
-            Self::Appraisal => c"hc_appraisal_v1",
-            Self::Reason => c"hc_reason_v1",
-            Self::Goal => c"hc_goal_v1",
-            Self::Risk => c"hc_risk_v1",
-            Self::Moral => c"hc_moral_v1",
-            Self::Plan => c"hc_plan_v1",
-            Self::Skill => c"hc_skill_v1",
-            Self::Inventory => c"hc_inventory_v1",
-            Self::Factory => c"hc_factory_v1",
-            Self::Payroll => c"hc_payroll_v1",
-            Self::Market => c"hc_market_v1",
-            Self::Finance => c"hc_finance_v1",
-            Self::Budget => c"hc_budget_v1",
-            Self::Exchange => c"hc_exchange_v1",
-            Self::Relation => c"hc_relation_v1",
-            Self::Milling => c"hc_milling_v1",
-            Self::Customs => c"hc_customs_v1",
-            Self::Journey => c"hc_journey_v1",
-            Self::Entropy => c"hc_entropy_v1",
-            Self::Space => c"hc_space_v1",
-            Self::Pulse => c"hc_pulse_v1",
-            Self::Cast => c"hc_cast_v1",
-            Self::Floor => c"hc_floor_v1",
-            Self::Voice => c"hc_voice_v1",
-            Self::Response => c"hc_response_v1",
-            Self::Impact => c"hc_impact_v1",
-            Self::Chronicle => c"hc_chronicle_v1",
-            Self::Interval => c"hc_interval_v1",
-            Self::Reunion => c"hc_reunion_v1",
-            Self::Insight => c"hc_insight_v1",
-            Self::Menu => c"hc_menu_v1",
-            Self::Utility => c"hc_utility_v1",
-            Self::Verdict => c"hc_verdict_v1",
-            Self::Direction => c"hc_direction_v1",
-            Self::March => c"hc_march_v1",
-            Self::Play => c"hc_play_v1",
-            Self::Month => c"hc_month_v1",
-        }
-    }
     /// Maximum records under both the transfer budget and the dispatch deadline.
     #[must_use]
     pub const fn limit(self) -> u32 {
@@ -368,60 +290,5 @@ impl Mode {
                 | Self::Play
                 | Self::Month
         )
-    }
-    /// Reviewed subdirectory inside a release. The empty label is the primary image.
-    #[must_use]
-    pub const fn image(self) -> &'static str {
-        match self {
-            Self::Village | Self::Advance => "",
-            Self::History => "history",
-            Self::Archive => "archive",
-            Self::Settlement => "settlement",
-            Self::Credit => "credit",
-            Self::Home => "home",
-            Self::Daily => "daily",
-            Self::Vital => "vital",
-            Self::Cohort => "cohort",
-            Self::Family => "family",
-            Self::Mind => "mind",
-            Self::Disposition => "disposition",
-            Self::Appraisal => "appraisal",
-            Self::Reason => "reason",
-            Self::Goal => "goal",
-            Self::Risk => "risk",
-            Self::Moral => "moral",
-            Self::Plan => "plan",
-            Self::Skill => "skill",
-            Self::Inventory => "inventory",
-            Self::Factory => "factory",
-            Self::Payroll => "payroll",
-            Self::Market => "market",
-            Self::Finance => "finance",
-            Self::Budget => "budget",
-            Self::Exchange => "exchange",
-            Self::Relation => "relation",
-            Self::Milling => "milling",
-            Self::Customs => "customs",
-            Self::Journey => "journey",
-            Self::Entropy => "entropy",
-            Self::Space => "space",
-            Self::Pulse => "pulse",
-            Self::Cast => "cast",
-            Self::Floor => "floor",
-            Self::Voice => "voice",
-            Self::Response => "response",
-            Self::Impact => "impact",
-            Self::Chronicle => "chronicle",
-            Self::Interval => "interval",
-            Self::Reunion => "reunion",
-            Self::Insight => "insight",
-            Self::Menu => "menu",
-            Self::Utility => "utility",
-            Self::Verdict => "verdict",
-            Self::Direction => "direction",
-            Self::March => "march",
-            Self::Play => "play",
-            Self::Month => "month",
-        }
     }
 }

@@ -53,27 +53,9 @@ impl Workshop {
             s.ledger_at = time
         }
         let people = c.table(4)?;
-        require(people.n <= PEOPLE as u32, Fault::Capacity)?;
-        let mut until = [0; PEOPLE];
-        for i in 0..people.n {
-            until[i as usize] = people.at(i, 1);
-            require(
-                people.at(i, 1) <= cut && people.at(i, 3) == cut && people.at(i, 2) <= 10000,
-                Fault::Denied,
-            )?;
-            require(
-                people.at(i, 0) != NONE && (i == 0 || people.at(i - 1, 0) < people.at(i, 0)),
-                Fault::Denied,
-            )?
-        }
+        let until = Self::eligibility(people, cut)?;
         let stock = c.table(4)?;
-        require(stock.n <= SUPPLY as u32, Fault::Capacity)?;
-        let mut free = [0; SUPPLY];
-        for i in 0..stock.n {
-            let key = |j| (stock.at(j, 0), stock.at(j, 2));
-            require(!(0..i).any(|j| key(j) == key(i)), Fault::Conflict)?;
-            free[i as usize] = stock.at(i, 3)
-        }
+        let free = Self::availability(stock)?;
         let stays = c.table(3)?;
         let meetings = c.table(4)?;
         let manuals = c.table(7)?;
@@ -100,6 +82,32 @@ impl Workshop {
             focus: (NONE, 0),
         };
         workshop.replay(c, study)
+    }
+    fn eligibility(people: List, cut: u32) -> Check<[u32; PEOPLE]> {
+        require(people.n <= PEOPLE as u32, Fault::Capacity)?;
+        let mut until = [0; PEOPLE];
+        for i in 0..people.n {
+            until[i as usize] = people.at(i, 1);
+            require(
+                people.at(i, 1) <= cut && people.at(i, 3) == cut && people.at(i, 2) <= 10000,
+                Fault::Denied,
+            )?;
+            require(
+                people.at(i, 0) != NONE && (i == 0 || people.at(i - 1, 0) < people.at(i, 0)),
+                Fault::Denied,
+            )?
+        }
+        Ok(until)
+    }
+    fn availability(stock: List) -> Check<[u32; SUPPLY]> {
+        require(stock.n <= SUPPLY as u32, Fault::Capacity)?;
+        let mut free = [0; SUPPLY];
+        for i in 0..stock.n {
+            let key = |j| (stock.at(j, 0), stock.at(j, 2));
+            require(!(0..i).any(|j| key(j) == key(i)), Fault::Conflict)?;
+            free[i as usize] = stock.at(i, 3)
+        }
+        Ok(free)
     }
     fn person(&self, id: u32) -> Check<usize> {
         (0..self.people.n)

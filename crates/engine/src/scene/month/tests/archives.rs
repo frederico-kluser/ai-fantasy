@@ -48,10 +48,13 @@ fn given_a_contract_substitution_in_the_second_half_when_reopening_then_reject_t
     assert!(matches!(altered(position, 42), Err(Failure::Format)));
 }
 #[test]
-fn given_an_invalid_day_or_second_when_reopening_then_the_cut_is_rejected() {
+fn given_an_invalid_prefix_day_or_second_when_reopening_then_the_cut_is_rejected() {
     assert!(matches!(altered(6 + 1, 1296000), Err(Failure::Format)));
     assert!(matches!(altered(6 + 12, 16), Err(Failure::Format)));
     assert!(matches!(altered(6 + 13, 17), Err(Failure::Format)));
+}
+#[test]
+fn given_an_invalid_suffix_day_or_second_when_reopening_then_the_cut_is_rejected() {
     let second = 6 + completed().prefix().len();
     assert!(matches!(altered(second + 1, 2592001), Err(Failure::Format)));
     assert!(matches!(altered(second + 12, 31), Err(Failure::Format)));

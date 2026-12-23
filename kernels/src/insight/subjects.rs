@@ -115,19 +115,21 @@ impl Eye {
             if score >= best && (who | 1 << f.at(i, 2)) & self.other != 0 {
                 best = score;
                 let told = s.book.copies.at(m, 2) == 3;
-                v.shared = [
-                    if secret {
-                        4
-                    } else if told {
-                        5
-                    } else {
-                        3
-                    },
-                    key,
-                ]
+                v.shared = Self::shared_topic(secret, told, key);
             }
         }
         v
+    }
+
+    fn shared_topic(secret: bool, told: bool, key: u32) -> Topic {
+        let kind = if secret {
+            4
+        } else if told {
+            5
+        } else {
+            3
+        };
+        [kind, key]
     }
     fn directed(&self, t: &mut List) {
         if self.other == 0 {

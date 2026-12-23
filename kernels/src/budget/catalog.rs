@@ -46,19 +46,8 @@ impl Budget {
         Ok(p as usize)
     }
     fn register(&mut self, offer: &mut Offer, parts: List) -> Check {
-        require(
-            parts.n > 0 && offer.qty > 0 && offer.price > 0,
-            Fault::Invalid,
-        )?;
-        require(self.used + parts.n as usize <= PARTS, Fault::Capacity)?;
+        self.locate_stock(offer, parts)?;
         let resource = offer.resource;
-        require(resource != self.grain && resource != NONE, Fault::Invalid)?;
-        require((resource == self.food) == (offer.kind == 0), Fault::Invalid)?;
-        let t = self.stock;
-        let vendor = self.cash.at(offer.account as u32, 0);
-        offer.stock = (0..t.n)
-            .position(|j| t.at(j, 0) == vendor && t.at(j, 1) == resource)
-            .ok_or(Fault::Missing)?;
         offer.first = self.used;
         for i in 0..parts.n {
             let person = self.member(parts.at(i, 0))?;
@@ -90,6 +79,23 @@ impl Budget {
         }
         offer.end = self.used;
         require(offer.kind != 0 || offer.units == offer.qty, Fault::Invalid)
+    }
+
+    fn locate_stock(&self, offer: &mut Offer, parts: List) -> Check {
+        require(
+            parts.n > 0 && offer.qty > 0 && offer.price > 0,
+            Fault::Invalid,
+        )?;
+        require(self.used + parts.n as usize <= PARTS, Fault::Capacity)?;
+        let resource = offer.resource;
+        require(resource != self.grain && resource != NONE, Fault::Invalid)?;
+        require((resource == self.food) == (offer.kind == 0), Fault::Invalid)?;
+        let t = self.stock;
+        let vendor = self.cash.at(offer.account as u32, 0);
+        offer.stock = (0..t.n)
+            .position(|j| t.at(j, 0) == vendor && t.at(j, 1) == resource)
+            .ok_or(Fault::Missing)?;
+        Ok(())
     }
     fn leisure(&self, c: &mut Call, t: &mut Offer) -> Check {
         let from = c.next()?;

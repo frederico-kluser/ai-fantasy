@@ -90,44 +90,9 @@ impl Month {
             NONE,
         ];
         let option = if day == 14 {
-            let op = if id == 0 { 1002 } else { 1005 };
-            let at = DUE + u32::from(id == 0 && self.flag(1));
-            [
-                base + 1,
-                0,
-                3,
-                start,
-                start + 14400,
-                8,
-                op,
-                u32::from(id == 0),
-                self.wage(),
-                at,
-                NONE,
-                0,
-                NONE,
-            ]
+            self.shift_offer(id, base, start)
         } else if day == 15 && id != 5 {
-            let invited = if id == 0 {
-                [1, self.reg(YES), 2025]
-            } else {
-                [NONE, 0, NONE]
-            };
-            [
-                2023 + id,
-                3,
-                4,
-                start,
-                start + 3600,
-                18,
-                NONE,
-                0,
-                0,
-                start + 3600,
-                invited[0],
-                invited[1],
-                invited[2],
-            ]
+            self.meeting_offer(id, start)
         } else {
             c.put(1)?;
             return c.emit(rest);
@@ -140,6 +105,49 @@ impl Month {
             c.emit(rest)?;
             c.emit(option)
         }
+    }
+
+    fn shift_offer(self, id: u32, base: u32, start: u32) -> [u32; 13] {
+        let op = if id == 0 { 1002 } else { 1005 };
+        let at = DUE + u32::from(id == 0 && self.flag(1));
+        [
+            base + 1,
+            0,
+            3,
+            start,
+            start + 14400,
+            8,
+            op,
+            u32::from(id == 0),
+            self.wage(),
+            at,
+            NONE,
+            0,
+            NONE,
+        ]
+    }
+
+    fn meeting_offer(self, id: u32, start: u32) -> [u32; 13] {
+        let invited = if id == 0 {
+            [1, self.reg(YES), 2025]
+        } else {
+            [NONE, 0, NONE]
+        };
+        [
+            2023 + id,
+            3,
+            4,
+            start,
+            start + 3600,
+            18,
+            NONE,
+            0,
+            0,
+            start + 3600,
+            invited[0],
+            invited[1],
+            invited[2],
+        ]
     }
     pub(super) fn planned(self, mut t: Tape) -> Check {
         let id = self.reg(ACTIVE);

@@ -95,12 +95,17 @@ impl Proof {
                 [at, seller, buyer, grain, kg],
                 Fault::Conflict,
             )?;
-            if buyer == self.account {
-                self.add(6, price)?
-            }
-            if seller == self.account {
-                self.add(7, price)?
-            }
+            self.record_trade(buyer, seller, price)?;
+        }
+        Ok(())
+    }
+
+    fn record_trade(&mut self, buyer: u32, seller: u32, price: u32) -> Check {
+        if buyer == self.account {
+            self.add(6, price)?
+        }
+        if seller == self.account {
+            self.add(7, price)?
         }
         Ok(())
     }
