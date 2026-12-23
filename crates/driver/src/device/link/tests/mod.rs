@@ -1,6 +1,7 @@
 //! Deterministic error sequences. No real CUDA or system binaries.
 
 use super::*;
+use crate::device::probe::{Job, Vector};
 
 struct Fake {
     steps: Vec<Stage>,
@@ -215,7 +216,7 @@ fn given_the_success_frame_when_piped_then_measurements_survive_without_pointers
     let result = attempt(&mut Fake::default());
     let mut data = Vec::new();
     Receipt::send(result.clone(), &mut data).unwrap();
-    assert_eq!(Receipt::receive(data.as_slice()), result);
+    assert_eq!(Receipt::receive(Job::Load, data.as_slice()), result);
 }
 
 #[test]
@@ -229,13 +230,15 @@ fn given_a_module_error_when_piped_then_releases_and_the_first_failure_survive()
     let mut data = Vec::new();
     Receipt::send(result.clone(), &mut data).unwrap();
 
-    assert_eq!(Receipt::receive(data.as_slice()), result);
+    assert_eq!(Receipt::receive(Job::Load, data.as_slice()), result);
 }
 
 #[test]
 fn given_a_partial_read_when_decoding_then_no_success_can_be_reported() {
     assert_eq!(
-        Receipt::receive([0_u8; 1].as_slice()).unwrap_err().step,
+        Receipt::receive(Job::Load, [0_u8; 1].as_slice())
+            .unwrap_err()
+            .step,
         Stage::Protocol
     );
 }
@@ -243,7 +246,9 @@ fn given_a_partial_read_when_decoding_then_no_success_can_be_reported() {
 #[test]
 fn given_an_invalid_tag_when_decoding_then_the_host_ignores_the_contents() {
     assert_eq!(
-        Receipt::receive([255_u8; 128].as_slice()).unwrap_err().step,
+        Receipt::receive(Job::Load, [255_u8; 128].as_slice())
+            .unwrap_err()
+            .step,
         Stage::Protocol
     );
 }
@@ -251,7 +256,9 @@ fn given_an_invalid_tag_when_decoding_then_the_host_ignores_the_contents() {
 #[test]
 fn given_a_zeroed_reply_when_decoding_then_zero_is_not_confirmation() {
     assert_eq!(
-        Receipt::receive([0_u8; 128].as_slice()).unwrap_err().step,
+        Receipt::receive(Job::Load, [0_u8; 128].as_slice())
+            .unwrap_err()
+            .step,
         Stage::Protocol
     );
 }
@@ -260,10 +267,10 @@ fn given_a_zeroed_reply_when_decoding_then_zero_is_not_confirmation() {
 fn given_a_failed_dispatch_when_transmitting_the_fault_then_the_driver_progress_is_preserved() {
     let mut f = Fault::at(Stage::Wait, 719);
     f.progress.submitted = true;
-    f.progress.release = [0, -1, 0, 5];
+    f.progress.release = [0, -1, 0, 0, 5];
     let mut frame = vec![];
     Receipt::send(Err(f), &mut frame).unwrap();
-    assert_eq!(Receipt::receive(frame.as_slice()), Err(f));
+    assert_eq!(Receipt::receive(Job::Load, frame.as_slice()), Err(f));
 }
 
 #[test]
@@ -271,7 +278,7 @@ fn given_a_live_kernel_after_failed_drain_when_cleaning_then_context_teardown_re
  {
     let mut fake = Fake::default();
     let mut f = Fault::at(Stage::Wait, 719);
-    f.progress.release = [719, -2, -2, -2];
+    f.progress.release = [719, -2, -2, -2, -2];
     let err = qualify(&mut fake, Image::embedded().unwrap(), |_| Err(f)).unwrap_err();
     assert_eq!(err.cleanup, [-2, 0, 0]);
     assert!(!fake.steps.contains(&Stage::Unload));
@@ -281,35 +288,44 @@ fn given_a_live_kernel_after_failed_drain_when_cleaning_then_context_teardown_re
 #[test]
 fn given_output_bytes_when_transferring_then_the_exact_frame_and_progress_return() {
     let mut result = attempt(&mut Fake::default()).unwrap();
-    result.bytes = vec![0, 1, 255, 3];
+    let job = Job::Dispatch(Vector::new(1, 64).unwrap());
+    result.bytes = vec![3; job.size()];
     result.progress = Progress {
         free: 5 * GIB,
         submitted: true,
         confirmed: true,
+        created: 63,
+        closed: 63,
         gpu_ns: 32,
         wall_us: 101,
         ..Progress::default()
     };
     let mut frame = vec![];
     Receipt::send(Ok(result.clone()), &mut frame).unwrap();
-    assert_eq!(Receipt::receive(frame.as_slice()), Ok(result));
+    assert_eq!(Receipt::receive(job, frame.as_slice()), Ok(result));
     frame.pop();
-    assert_eq!(Receipt::receive(frame.as_slice()), Err(Fault::protocol()));
+    assert_eq!(
+        Receipt::receive(job, frame.as_slice()),
+        Err(Fault::protocol())
+    );
 }
 
 #[test]
 fn given_an_oversized_readback_when_parsing_then_no_unbounded_allocation_occurs() {
     let mut frame = vec![];
     Receipt::send(attempt(&mut Fake::default()), &mut frame).unwrap();
-    frame[19 * 8..20 * 8].fill(0xff);
-    assert_eq!(Receipt::receive(frame.as_slice()), Err(Fault::protocol()));
+    frame[20 * 8..21 * 8].fill(0xff);
+    assert_eq!(
+        Receipt::receive(Job::Load, frame.as_slice()),
+        Err(Fault::protocol())
+    );
 }
 
 fn broken(word: usize, value: u64) -> Fault {
     let mut frame = vec![];
     Receipt::send(attempt(&mut Fake::default()), &mut frame).unwrap();
     frame[word * 8..word * 8 + 8].copy_from_slice(&value.to_le_bytes());
-    Receipt::receive(frame.as_slice()).unwrap_err()
+    Receipt::receive(Job::Load, frame.as_slice()).unwrap_err()
 }
 
 #[test]
@@ -332,4 +348,97 @@ fn given_a_binary_version_or_missing_symbol_status_mismatch_when_decoding_then_t
 #[test]
 fn given_an_error_with_an_attached_success_when_decoding_then_the_channel_is_inconsistent() {
     assert_eq!(broken(1, Stage::Submit as u64), Fault::protocol());
+}
+
+#[test]
+fn given_one_hundred_contexts_when_created_in_sequence_then_each_owner_reports_both_releases() {
+    let mut driver = Fake::default();
+    let balances: Vec<_> = (0..100)
+        .map(|_| {
+            let p = attempt(&mut driver).unwrap().progress;
+            (p.created, p.closed, p.live())
+        })
+        .collect();
+    assert_eq!(balances, vec![(3, 3, 0); 100]);
+    assert_eq!(
+        driver.steps.iter().filter(|s| **s == Stage::Idle).count(),
+        100
+    );
+}
+
+#[test]
+fn given_a_failed_module_unload_when_accounting_then_its_release_has_no_credit() {
+    let mut driver = Fake {
+        cleanup: [7, 0, 0],
+        ..Fake::default()
+    };
+    let fault = attempt(&mut driver).unwrap_err();
+    assert_eq!(
+        (
+            fault.progress.created,
+            fault.progress.closed,
+            fault.progress.live()
+        ),
+        (3, 1, 1)
+    );
+}
+
+#[test]
+fn given_impossible_resource_masks_when_decoding_then_the_frame_is_refused() {
+    assert_eq!(broken(21, 64), Fault::protocol());
+    assert_eq!(broken(22, 4), Fault::protocol());
+    assert_eq!(broken(22, 1), Fault::protocol());
+    assert_eq!(broken(0, 2), Fault::protocol());
+}
+
+#[test]
+fn given_a_drain_when_a_positive_reply_is_forged_then_even_successful_cleanup_is_not_a_result() {
+    assert_eq!(broken(23, 1), Fault::protocol());
+    assert_eq!(broken(23, 2), Fault::protocol());
+}
+
+#[test]
+fn given_the_controlled_wait_error_when_piped_then_fallback_and_live_counts_survive() {
+    let mut fault = Fault::at(Stage::InjectedWait, -8);
+    fault.progress = Progress {
+        created: 63,
+        closed: 63,
+        free: 5 * GIB,
+        submitted: true,
+        fallback: true,
+        ..Progress::default()
+    };
+    let mut frame = vec![];
+    Receipt::send(Err(fault), &mut frame).unwrap();
+    let job = Job::Dispatch(Vector::new(1, 64).unwrap().with_sync_fault().unwrap());
+    assert_eq!(Receipt::receive(job, frame.as_slice()), Err(fault));
+    assert_eq!(
+        Receipt::receive(Job::Load, frame.as_slice()),
+        Err(Fault::protocol())
+    );
+}
+
+#[test]
+fn given_two_absent_resource_masks_when_decoding_then_balance_alone_is_insufficient() {
+    let mut answer = attempt(&mut Fake::default()).unwrap();
+    answer.progress.created = 0;
+    answer.progress.closed = 0;
+    let mut frame = vec![];
+    Receipt::send(Ok(answer), &mut frame).unwrap();
+    assert_eq!(
+        Receipt::receive(Job::Load, frame.as_slice()),
+        Err(Fault::protocol())
+    );
+}
+
+#[test]
+fn given_a_load_only_reply_with_data_when_parsed_then_the_payload_remains_unread() {
+    let mut answer = attempt(&mut Fake::default()).unwrap();
+    answer.bytes = vec![0; 16528];
+    let mut frame = vec![];
+    Receipt::send(Ok(answer), &mut frame).unwrap();
+    let mut reader = frame.as_slice();
+    let result = Receipt::receive(Job::Load, &mut reader);
+    assert_eq!(reader.len(), 16528);
+    assert_eq!(result, Err(Fault::protocol()));
 }

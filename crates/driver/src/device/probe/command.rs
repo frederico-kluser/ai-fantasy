@@ -1,7 +1,6 @@
 //! Commands contain neither pointers nor native enum representations.
 
-use super::{Difference, Invalid, Pattern, Plan};
-use crate::capacity::{GIB, MIB};
+use super::{Difference, Invalid, Pattern, Plan, Progress, Vector};
 use std::io::{Read, Write};
 
 pub(super) const DEADLINE_US: u64 = 100_000;
@@ -14,37 +13,8 @@ pub enum Job {
     Load,
     /// Transfer the agreed ABI records, with a single writer per row.
     Abi(Plan),
-}
-
-/// Recorded facts about one worker operation, including failed attempts.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Progress {
-    /// Available bytes measured immediately before the buffer allocation.
-    pub free: u64,
-    /// A real launch was accepted by the driver.
-    pub submitted: bool,
-    /// The completion event was successfully synchronized.
-    pub confirmed: bool,
-    /// Elapsed device time between recorded events, rounded up.
-    pub gpu_ns: u64,
-    /// Elapsed host microseconds from the first event through completion.
-    pub wall_us: u64,
-    /// Cleanup statuses for drain, end event, start event and device allocation.
-    pub release: [i32; 4],
-}
-
-impl Progress {
-    fn valid(self, active: bool) -> bool {
-        if !active {
-            return self == Self::default();
-        }
-        self.submitted
-            && self.confirmed
-            && self.free >= 2 * GIB + 16 * MIB
-            && self.release == [0; 4]
-            && self.wall_us <= DEADLINE_US
-            && self.gpu_ns <= DEADLINE_US * 1000
-    }
+    /// Run the bounded integer transform with physical ownership tags.
+    Dispatch(Vector),
 }
 
 impl Job {
@@ -57,6 +27,7 @@ impl Job {
         let words = match self {
             Self::Load => [1, 0, 0, 0, 0],
             Self::Abi(p) => [1, 1, p.count, p.block, p.pattern as u32],
+            Self::Dispatch(v) => [1, 2, v.count, v.block, v.fault.into()],
         };
         pipe.write_all(words.map(u32::to_le_bytes).as_flattened())
             .map_err(|_| Invalid::Command)
@@ -77,6 +48,8 @@ impl Job {
     pub(super) fn decode(words: [u32; 5]) -> Result<Self, Invalid> {
         match words {
             [1, 0, 0, 0, 0] => Ok(Self::Load),
+            [1, 2, n, b, 0] => Vector::new(n, b).map(Self::Dispatch),
+            [1, 2, n, b, 1] => Vector::new(n, b)?.with_sync_fault().map(Self::Dispatch),
             [1, 1, count, block, value] => {
                 let pattern = match value {
                     1 => Pattern::Zero,
@@ -97,6 +70,7 @@ impl Job {
         match self {
             Self::Load => 0,
             Self::Abi(p) => p.count,
+            Self::Dispatch(v) => v.count,
         }
     }
 
@@ -106,13 +80,56 @@ impl Job {
         match self {
             Self::Load => 0,
             Self::Abi(p) => p.block,
+            Self::Dispatch(v) => v.block,
         }
+    }
+
+    /// Only these stable, NUL-terminated names can be resolved.
+    #[must_use]
+    pub fn entry(self) -> &'static std::ffi::CStr {
+        match self {
+            Self::Load | Self::Abi(_) => c"hc_abi_v1",
+            Self::Dispatch(_) => c"hc_dispatch_v1",
+        }
+    }
+
+    /// Number of physical blocks. Empty jobs never enter the launch API.
+    #[must_use]
+    pub fn grid(self) -> u32 {
+        if self.count() == 0 {
+            0
+        } else {
+            self.count().div_ceil(self.block())
+        }
+    }
+
+    /// Total frame size in bytes including both guards.
+    #[must_use]
+    pub fn size(self) -> usize {
+        match self {
+            Self::Load => 0,
+            Self::Abi(p) => {
+                if p.count == 0 {
+                    0
+                } else {
+                    2368
+                }
+            }
+            Self::Dispatch(v) => v.size(),
+        }
+    }
+
+    /// A post-submission failure control can never produce a positive receipt.
+    #[must_use]
+    pub fn inject_sync(self) -> bool {
+        matches!(self,Self::Dispatch(v) if v.fault)
     }
 
     pub(crate) fn input(self) -> Vec<u8> {
         match self {
             Self::Load => Vec::new(),
             Self::Abi(p) => p.input(),
+            Self::Dispatch(v) => v.input(),
         }
     }
 
@@ -122,13 +139,14 @@ impl Job {
     ///
     /// Reject any inconsistent status, deadline, byte count or content.
     pub fn verify(self, data: &[u8], progress: &Progress) -> Result<(), Difference> {
-        if !progress.valid(self.count() != 0) {
+        if self.inject_sync() || !progress.valid(self.count() != 0) {
             return Err(Difference::Completion);
         }
         match self {
             Self::Load if data.is_empty() => Ok(()),
             Self::Load => Err(Difference::Size),
             Self::Abi(p) => p.verify(data),
+            Self::Dispatch(v) => v.verify(data),
         }
     }
 }

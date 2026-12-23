@@ -20,6 +20,9 @@ table! {
     release:c"cuMemFree_v2"(u64),
     upload:c"cuMemcpyHtoD_v2"(u64,*const c_void,usize),
     download:c"cuMemcpyDtoH_v2"(*mut c_void,u64,usize),
+    stream_create:c"cuStreamCreate"(*mut Raw,u32),
+    stream_destroy:c"cuStreamDestroy_v2"(Raw),
+    finish:c"cuStreamSynchronize"(Raw),
     create:c"cuEventCreate"(*mut Raw,u32),
     destroy:c"cuEventDestroy_v2"(Raw),
     record:c"cuEventRecord"(Raw,Raw),
@@ -39,24 +42,25 @@ trait Invoke {
     /// # Safety
     /// Live function from this context. The two arguments have been
     /// independently checked against the driver's parameter metadata.
-    unsafe fn invoke(&self, function: Raw, job: Job, args: &mut [Raw; 2]) -> i32;
+    /// The live, non-null stream belongs to the same context.
+    unsafe fn invoke(&self, function: Raw, job: Job, stream: Raw, args: &mut [Raw; 2]) -> i32;
 }
 
 impl Invoke for Launcher {
-    unsafe fn invoke(&self, function: Raw, job: Job, args: &mut [Raw; 2]) -> i32 {
+    unsafe fn invoke(&self, function: Raw, job: Job, stream: Raw, args: &mut [Raw; 2]) -> i32 {
         // SAFETY: the caller holds both argument values until launch returns.
-        // Exactly one block on the default stream, no dynamic shared memory.
+        // One checked 1D grid on this live stream, no dynamic shared memory.
         unsafe {
             (self.launch)(
                 function,
-                1,
+                job.grid(),
                 1,
                 1,
                 job.block(),
                 1,
                 1,
                 0,
-                ptr::null_mut(),
+                stream,
                 args.as_mut_ptr(),
                 ptr::null_mut(),
             )
@@ -99,6 +103,7 @@ struct Kernel<'a, 'b> {
     calls: Operations,
     launcher: &'a dyn Invoke,
     data: Buffer,
+    stream: Raw,
     events: [Raw; 2],
     clock: Instant,
 }
@@ -122,6 +127,7 @@ pub(super) fn run(
         session,
         calls,
         data: Buffer::default(),
+        stream: ptr::null_mut(),
         events: [ptr::null_mut(); 2],
         clock: Instant::now(),
     };
@@ -161,7 +167,7 @@ impl Engine for Kernel<'_, '_> {
     }
 
     fn allocate(&mut self, size: usize) -> Result<(), i32> {
-        if size != 2368 || self.data.address != 0 {
+        if size == 0 || size != self.session.job.size() || self.data.address != 0 {
             return Err(-1);
         }
         let mut address = 0;
@@ -178,8 +184,24 @@ impl Engine for Kernel<'_, '_> {
     fn upload(&mut self, data: &[u8]) -> Result<(), i32> {
         self.data.check(data.len())?;
         // SAFETY: entire initialized slice and distinct live device allocation
-        // of the same length. Synchronous transfer, no host borrow escapes.
+        // of the same length. No host borrow escapes. DMA is fenced next.
         ok(unsafe { (self.calls.upload)(self.data.address, data.as_ptr().cast(), data.len()) })
+    }
+
+    fn uploaded(&mut self) -> Result<(), i32> {
+        // SAFETY: current private context. Await completion of the default
+        // stream copy before the nonblocking stream may read the allocation.
+        ok(unsafe { (self.calls.drain)() })
+    }
+
+    fn stream(&mut self) -> Result<(), i32> {
+        if !self.stream.is_null() {
+            return Err(-1);
+        }
+        // SAFETY: exclusive, null-initialized output. Create exactly one
+        // CU_STREAM_NON_BLOCKING in the current private context.
+        ok(unsafe { (self.calls.stream_create)(&mut self.stream, 1) })?;
+        populated(self.stream)
     }
 
     fn event(&mut self, event: Event) -> Result<(), i32> {
@@ -204,17 +226,19 @@ impl Engine for Kernel<'_, '_> {
     fn record(&mut self, event: Event) -> Result<(), i32> {
         let handle = self.events[event as usize];
         populated(handle)?;
-        // SAFETY: a live event on this context's default stream. Both events
+        populated(self.stream)?;
+        // SAFETY: a live event on this context's private stream. Both events
         // and the intervening launch use this single ordered stream.
-        ok(unsafe { (self.calls.record)(handle, ptr::null_mut()) })
+        ok(unsafe { (self.calls.record)(handle, self.stream) })
     }
 
     fn submit(&mut self, job: Job) -> Result<(), i32> {
-        self.data.check(2368)?;
+        self.data.check(job.size())?;
+        populated(self.stream)?;
         populated(self.session.function)?;
         let mut ptr_value = self.data.address;
         let mut count = job.count();
-        if count == 0 || count > 33 || count > job.block() {
+        if job != self.session.job || !(1..=17).contains(&job.grid()) {
             return Err(-1);
         }
         let mut args: [Raw; 2] = [
@@ -224,9 +248,12 @@ impl Engine for Kernel<'_, '_> {
         // SAFETY: the verified function has (CUdeviceptr, u32) parameters.
         // The driver copies argument values during this call. Only the opaque
         // device address and count reach the GPU. The allocation stays live
-        // through synchronization. The validated one-block geometry covers
-        // at most 33 distinct rows and the entry checks both bounds.
-        ok(unsafe { self.launcher.invoke(self.session.function, job, &mut args) })
+        // through synchronization. The job matches the resolved entry and
+        // the exact allocation. Both entries check the range before access.
+        ok(unsafe {
+            self.launcher
+                .invoke(self.session.function, job, self.stream, &mut args)
+        })
     }
 
     fn wait(&mut self) -> Result<(), i32> {
@@ -234,6 +261,13 @@ impl Engine for Kernel<'_, '_> {
         populated(handle)?;
         // SAFETY: live completion event, already recorded after submission.
         ok(unsafe { (self.calls.wait)(handle) })
+    }
+
+    fn finish(&mut self) -> Result<(), i32> {
+        populated(self.stream)?;
+        // SAFETY: live private queue. Check its own deferred status after
+        // the event, before any readback or use of the event duration.
+        ok(unsafe { (self.calls.finish)(self.stream) })
     }
 
     fn elapsed(&mut self) -> Result<u64, i32> {
@@ -269,6 +303,16 @@ impl Engine for Kernel<'_, '_> {
         // SAFETY: this event was created by the matched table, all work is
         // quiescent and the handle was removed before the single release.
         unsafe { (self.calls.destroy)(handle) }
+    }
+
+    fn close_stream(&mut self) -> i32 {
+        let stream = std::mem::replace(&mut self.stream, ptr::null_mut());
+        if stream.is_null() {
+            return -1;
+        }
+        // SAFETY: the queue is quiescent and both events have been retired
+        // or reported as failures. Consume this unique handle exactly once.
+        unsafe { (self.calls.stream_destroy)(stream) }
     }
 
     fn release(&mut self) -> i32 {

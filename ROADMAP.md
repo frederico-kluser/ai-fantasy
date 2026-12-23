@@ -6,7 +6,7 @@
 
 | Pergunta | Resposta para esta entrega |
 | --- | --- |
-| Onde começar? | [RIG-08 · Provar o ciclo de vida do primeiro despacho](<docs/planning/prompts/RIG-08.md>). 7 de 136 fichas concluídas após integração. |
+| Onde começar? | [VRM-01 · Calcular o custo completo de um lote](<docs/planning/prompts/VRM-01.md>). 8 de 136 fichas concluídas após integração. |
 | Qual é o tamanho do plano? | 17 etapas, 136 tarefas em série, 408 cenários obrigatórios e 408 critérios de aceite. Cada linha abre sua ficha completa. |
 | Quando poderei experimentar? | [API-08](<docs/planning/prompts/API-08.md>) entrega o primeiro ciclo completo com um consumidor mínimo em Rust. [BAS-08](<docs/planning/prompts/BAS-08.md>) prova que uma base pronta continua por mais cinco anos. |
 | O que encerra o trabalho? | [LIB-08](<docs/planning/prompts/LIB-08.md>) exige o pacote nativo verificado, os testes da placa, a recuperação comprovada e todos os critérios anteriores aprovados. |
@@ -124,7 +124,7 @@ A dependência imediata está em **Requer**. A ordem é transitiva, com uma úni
 | [RIG-05](<docs/planning/prompts/RIG-05.md>) | Selecionar a GPU correta e recusar incompatibilidade | RIG-04 | Concluída | [Recibo](<docs/evaluation/2026-12-22-rig-05-gpu.md>) · [#165](https://github.com/frederico-kluser/ai-fantasy/pull/165) |
 | [RIG-06](<docs/planning/prompts/RIG-06.md>) | Compilar kernels Rust para a arquitetura medida | RIG-05 | Concluída | [Recibo](<docs/evaluation/2026-12-22-rig-06-gpu.md>) · [#166](https://github.com/frederico-kluser/ai-fantasy/pull/166) |
 | [RIG-07](<docs/planning/prompts/RIG-07.md>) | Conferir o contrato binário entre host e GPU | RIG-06 | Concluída | [Recibo](<docs/evaluation/2026-12-22-rig-07-gpu.md>) · [#169](https://github.com/frederico-kluser/ai-fantasy/pull/169) |
-| [RIG-08](<docs/planning/prompts/RIG-08.md>) | Provar o ciclo de vida do primeiro despacho | RIG-07 | Disponível | — |
+| [RIG-08](<docs/planning/prompts/RIG-08.md>) | Provar o ciclo de vida do primeiro despacho | RIG-07 | Concluída | [Recibo](<docs/evaluation/2026-12-22-rig-08-gpu.md>) · [#170](https://github.com/frederico-kluser/ai-fantasy/pull/170) |
 
 ### VRM
 
@@ -136,7 +136,7 @@ A dependência imediata está em **Requer**. A ordem é transitiva, com uma úni
 
 | Ficha | Entrega | Requer | Estado | Evidência |
 | --- | --- | --- | --- | --- |
-| [VRM-01](<docs/planning/prompts/VRM-01.md>) | Calcular o custo completo de um lote | RIG-08 | Aguarda | — |
+| [VRM-01](<docs/planning/prompts/VRM-01.md>) | Calcular o custo completo de um lote | RIG-08 | Disponível | — |
 | [VRM-02](<docs/planning/prompts/VRM-02.md>) | Reutilizar arenas sem alocação no passo | VRM-01 | Aguarda | — |
 | [VRM-03](<docs/planning/prompts/VRM-03.md>) | Impedir acesso a posições recicladas | VRM-02 | Aguarda | — |
 | [VRM-04](<docs/planning/prompts/VRM-04.md>) | Conter transferências e leitores lentos | VRM-03 | Aguarda | — |

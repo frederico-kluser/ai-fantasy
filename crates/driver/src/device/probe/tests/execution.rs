@@ -38,12 +38,24 @@ impl Engine for Fake {
         Ok(if self.low { 2 << 30 } else { 6 << 30 })
     }
     fn allocate(&mut self, size: usize) -> Result<(), i32> {
-        assert_eq!(size, 2368);
+        assert!(matches!(size, 2368 | 656));
         self.step(Stage::Allocate)
     }
     fn upload(&mut self, bytes: &[u8]) -> Result<(), i32> {
-        assert_eq!(bytes.len(), 2368);
+        assert!(matches!(bytes.len(), 2368 | 656));
         self.step(Stage::Upload)
+    }
+    fn uploaded(&mut self) -> Result<(), i32> {
+        self.step(Stage::Uploaded)
+    }
+    fn stream(&mut self) -> Result<(), i32> {
+        self.step(Stage::Stream)
+    }
+    fn finish(&mut self) -> Result<(), i32> {
+        self.step(Stage::Finish)
+    }
+    fn close_stream(&mut self) -> i32 {
+        self.cleanup(Stage::CloseStream)
     }
     fn event(&mut self, e: Event) -> Result<(), i32> {
         self.step(match e {
@@ -102,12 +114,30 @@ fn given_a_completed_submission_when_closing_then_the_order_is_reversed_and_outp
     let result = attempt(&mut fake, true).unwrap();
     assert!(result.progress.submitted && result.progress.confirmed);
     assert_eq!(result.progress.gpu_ns, 6000);
+    assert!(!result.progress.fallback);
     assert!(plan(33).verify(&result.bytes).is_err());
     assert_eq!(
         fake.seen,
         [
-            Parameters, Memory, Allocate, Upload, StartEvent, EndEvent, Start, Submit, End, Wait,
-            Timing, Download, CloseEnd, CloseStart, Free
+            Parameters,
+            Memory,
+            Allocate,
+            Upload,
+            Uploaded,
+            Stream,
+            StartEvent,
+            EndEvent,
+            Start,
+            Submit,
+            End,
+            Wait,
+            Finish,
+            Timing,
+            Download,
+            CloseEnd,
+            CloseStart,
+            CloseStream,
+            Free
         ]
     );
 }
@@ -165,17 +195,22 @@ fn given_allocation_failure_when_releasing_then_no_unknown_handle_is_passed_to_f
 fn given_an_upload_failure_when_releasing_then_only_the_allocation_is_owned() {
     let mut fake = failing(Stage::Upload);
     assert_eq!(attempt(&mut fake, true).unwrap_err().step, Stage::Upload);
-    assert!(fake.seen.ends_with(&[Stage::Upload, Stage::Free]));
+    assert!(
+        fake.seen
+            .ends_with(&[Stage::Upload, Stage::Drain, Stage::Free])
+    );
 }
 
 #[test]
 fn given_the_second_event_failed_when_unwinding_then_only_the_first_event_is_destroyed() {
     let mut fake = failing(Stage::EndEvent);
     assert_eq!(attempt(&mut fake, true).unwrap_err().step, Stage::EndEvent);
-    assert!(
-        fake.seen
-            .ends_with(&[Stage::EndEvent, Stage::CloseStart, Stage::Free])
-    );
+    assert!(fake.seen.ends_with(&[
+        Stage::EndEvent,
+        Stage::CloseStart,
+        Stage::CloseStream,
+        Stage::Free
+    ]));
 }
 
 #[test]
@@ -188,6 +223,7 @@ fn given_submission_failure_when_unwinding_then_the_start_event_is_drained_first
         Stage::Drain,
         Stage::CloseEnd,
         Stage::CloseStart,
+        Stage::CloseStream,
         Stage::Free
     ]));
 }
@@ -202,6 +238,7 @@ fn given_an_event_record_failure_after_launch_when_unwinding_then_drain_before_f
         Stage::Drain,
         Stage::CloseEnd,
         Stage::CloseStart,
+        Stage::CloseStream,
         Stage::Free
     ]));
 }
@@ -224,7 +261,7 @@ fn given_a_failed_readback_and_cleanup_when_recording_then_every_release_error_s
     };
     let fault = attempt(&mut fake, true).unwrap_err();
     assert_eq!((fault.step, fault.code), (Stage::Download, 904));
-    assert_eq!(fault.progress.release, [0, 54, 54, 54]);
+    assert_eq!(fault.progress.release, [0, 54, 54, 54, 54]);
 }
 
 #[test]
@@ -232,7 +269,7 @@ fn given_a_failed_free_when_the_submission_completed_then_no_positive_result_sur
     let mut fake = failing(Stage::Free);
     let fault = attempt(&mut fake, true).unwrap_err();
     assert_eq!((fault.step, fault.code), (Stage::Free, 54));
-    assert_eq!(fault.progress.release, [0, 0, 0, 54]);
+    assert_eq!(fault.progress.release, [0, 0, 0, 0, 54]);
 }
 
 #[test]
@@ -242,7 +279,7 @@ fn given_an_uncertain_drain_when_unwinding_then_the_context_must_reclaim_in_flig
         ..failing(Stage::Wait)
     };
     let fault = attempt(&mut fake, true).unwrap_err();
-    assert_eq!(fault.progress.release, [54, -2, -2, -2]);
+    assert_eq!(fault.progress.release, [54, -2, -2, -2, -2]);
     assert!(!fake.seen.contains(&Stage::Free));
 }
 
@@ -265,10 +302,12 @@ fn given_one_nanosecond_over_the_gpu_deadline_when_confirmed_then_no_readback_is
     assert_eq!(failure.step, Stage::Deadline);
     assert!(failure.progress.confirmed);
     assert!(!fake.seen.contains(&Stage::Download));
-    assert!(
-        fake.seen
-            .ends_with(&[Stage::CloseEnd, Stage::CloseStart, Stage::Free])
-    );
+    assert!(fake.seen.ends_with(&[
+        Stage::CloseEnd,
+        Stage::CloseStart,
+        Stage::CloseStream,
+        Stage::Free
+    ]));
 }
 
 #[test]
@@ -297,4 +336,133 @@ fn given_a_timing_fault_or_an_early_event_error_when_finishing_then_no_data_is_c
         attempt(&mut failing(Stage::Start), true).unwrap_err().step,
         Stage::Start
     );
+}
+
+fn vector_trial(host: &mut Fake, injected: bool) -> Result<dispatch::Output, Fault> {
+    let vector = Vector::new(33, 64).unwrap();
+    let job = if injected {
+        vector.with_sync_fault().unwrap()
+    } else {
+        vector
+    };
+    dispatch::run(host, Job::Dispatch(job), || true)
+}
+
+#[test]
+fn given_an_injected_sync_error_when_the_event_succeeds_then_no_success_is_observable() {
+    let mut host = Fake::default();
+    let fault = vector_trial(&mut host, true).unwrap_err();
+    assert_eq!((fault.step, fault.code), (Stage::InjectedWait, -8));
+    assert!(fault.progress.fallback);
+    assert!(fault.progress.submitted && !fault.progress.confirmed);
+    assert!(!host.seen.contains(&Stage::Download));
+    assert!(host.seen.ends_with(&[
+        Stage::Finish,
+        Stage::Drain,
+        Stage::CloseEnd,
+        Stage::CloseStart,
+        Stage::CloseStream,
+        Stage::Free
+    ]));
+    assert_eq!(
+        (
+            fault.progress.created,
+            fault.progress.closed,
+            fault.progress.live()
+        ),
+        (60, 60, 0)
+    );
+}
+
+#[test]
+fn given_a_real_wait_error_when_a_control_is_requested_then_preserve_the_driver_status() {
+    let err = vector_trial(&mut failing(Stage::Wait), true).unwrap_err();
+    assert_eq!((err.step, err.code), (Stage::Wait, 904));
+    assert_eq!(err.progress.live(), 0);
+}
+
+#[test]
+fn given_a_queue_error_when_the_event_returns_then_no_result_is_downloaded() {
+    let mut host = failing(Stage::Finish);
+    let err = vector_trial(&mut host, false).unwrap_err();
+    assert_eq!((err.step, err.code), (Stage::Finish, 904));
+    assert!(err.progress.submitted && !err.progress.confirmed);
+    assert!(!host.seen.contains(&Stage::Download));
+    assert_eq!(err.progress.live(), 0);
+}
+
+#[test]
+fn given_pending_upload_when_the_barrier_fails_then_drain_before_free() {
+    let mut host = failing(Stage::Uploaded);
+    let err = vector_trial(&mut host, false).unwrap_err();
+    assert_eq!((err.step, err.code), (Stage::Uploaded, 904));
+    assert_eq!(err.progress.created, 4);
+    assert!(!host.seen.contains(&Stage::Stream));
+    assert!(host.seen.ends_with(&[Stage::Drain, Stage::Free]));
+}
+
+#[test]
+fn given_a_failed_stream_creation_when_unwinding_then_only_the_buffer_needs_release() {
+    let mut host = failing(Stage::Stream);
+    let err = vector_trial(&mut host, false).unwrap_err();
+    assert_eq!(err.step, Stage::Stream);
+    assert!(host.seen.ends_with(&[Stage::Stream, Stage::Free]));
+    assert_eq!((err.progress.created, err.progress.closed), (4, 4));
+}
+
+#[test]
+fn given_a_failed_stream_close_when_unwinding_then_no_positive_resource_balance_is_reported() {
+    let mut host = failing(Stage::CloseStream);
+    let err = vector_trial(&mut host, false).unwrap_err();
+    assert_eq!((err.step, err.code), (Stage::CloseStream, 54));
+    assert_eq!(
+        (
+            err.progress.created,
+            err.progress.closed,
+            err.progress.live()
+        ),
+        (60, 52, 1)
+    );
+    assert_eq!(err.progress.release, [0, 0, 0, 54, 0]);
+}
+
+#[test]
+fn given_one_hundred_dispatches_when_reusing_the_fake_driver_then_each_attempt_is_balanced() {
+    let mut host = Fake::default();
+    let balances: Vec<_> = (0..100)
+        .map(|_| {
+            let p = vector_trial(&mut host, false).unwrap().progress;
+            (p.created, p.closed, p.live())
+        })
+        .collect();
+    assert_eq!(balances, vec![(60, 60, 0); 100]);
+}
+
+#[test]
+fn given_a_late_physical_wait_when_injecting_then_the_real_deadline_takes_precedence() {
+    let mut host = Fake {
+        host_delay: 100_001,
+        ..Default::default()
+    };
+    let fault = vector_trial(&mut host, true).unwrap_err();
+    assert_eq!(fault.step, Stage::Deadline);
+    assert!(fault.progress.fallback);
+    assert!(!host.seen.contains(&Stage::Download));
+}
+
+#[test]
+fn given_a_failed_fallback_when_injecting_then_no_resources_are_falsely_retired() {
+    let mut host = failing(Stage::Drain);
+    let err = vector_trial(&mut host, true).unwrap_err();
+    assert_eq!((err.step, err.code), (Stage::InjectedWait, -8));
+    assert_eq!(err.progress.release, [54, -2, -2, -2, -2]);
+    assert_eq!(
+        (
+            err.progress.created,
+            err.progress.closed,
+            err.progress.live()
+        ),
+        (60, 0, 4)
+    );
+    assert_eq!(host.seen.last(), Some(&Stage::Drain));
 }

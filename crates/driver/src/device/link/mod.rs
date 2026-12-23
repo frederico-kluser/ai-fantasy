@@ -6,7 +6,7 @@ mod tests;
 mod wire;
 
 use super::image::Image;
-use super::probe::{Progress, dispatch::Output};
+use super::probe::{Progress, Resource, dispatch::Output};
 use crate::capacity::{GIB, MIB};
 
 /// Stage at which the attempt failed.
@@ -67,6 +67,16 @@ pub enum Stage {
     Free,
     /// The in-flight batch exceeded the qualification deadline.
     Deadline,
+    /// The initial upload did not reach a confirmed synchronization point.
+    Uploaded,
+    /// A private execution stream could not be created.
+    Stream,
+    /// The private stream did not confirm completion.
+    Finish,
+    /// The caller requested a controlled synchronization failure.
+    InjectedWait,
+    /// Stream destruction failed.
+    CloseStream,
 }
 
 /// First failing stage plus the three independent release results.
@@ -150,6 +160,7 @@ fn check(api: &mut impl Link) -> Result<u64, Fault> {
 struct Owner<'a, D: Link> {
     api: &'a mut D,
     module: bool,
+    defer: bool,
     active: bool,
 }
 
@@ -178,7 +189,7 @@ impl<D: Link> Owner<'_, D> {
         if result.as_ref().is_err_and(|e| e.progress.release[0] != 0) {
             // The driver could not prove quiescence. Destroy the entire
             // private context instead of racing a potentially live kernel.
-            self.module = false;
+            self.defer = true;
         }
         let output = result?;
         receipt.bytes = output.bytes;
@@ -191,7 +202,11 @@ impl<D: Link> Owner<'_, D> {
             return [0; 3];
         }
         self.active = false;
-        let unload = if self.module { self.api.unload() } else { 0 };
+        let unload = match (self.module, self.defer) {
+            (false, _) => 0,
+            (true, true) => -2,
+            (true, false) => self.api.unload(),
+        };
         [unload, self.api.destroy(), self.api.inactive()]
     }
 }
@@ -211,13 +226,21 @@ pub(super) fn qualify<D: Link>(
     let mut owner = Owner {
         api,
         module: false,
+        defer: false,
         active: true,
     };
-    let result = owner.perform(image, task);
-    let mut cleanup = owner.release();
-    if result.as_ref().is_err_and(|e| e.progress.release[0] != 0) {
-        cleanup[0] = -2;
+    let mut result = owner.perform(image, task);
+    let cleanup = owner.release();
+    let progress = match &mut result {
+        Ok(positive) => &mut positive.progress,
+        Err(error) => &mut error.progress,
+    };
+    progress.acquire(Resource::Context);
+    if owner.module {
+        progress.acquire(Resource::Module);
+        progress.retire(Resource::Module, cleanup[0]);
     }
+    progress.retire(Resource::Context, cleanup[1]);
     let receipt = result.map_err(|f| Fault { cleanup, ..f })?;
     for (step, code) in [Stage::Unload, Stage::Destroy, Stage::Idle]
         .into_iter()

@@ -78,7 +78,12 @@ fn protocol() -> Fault {
     }
 }
 
-fn receive(mut pipe: impl Read, request: mpsc::SyncSender<()>) -> Result<Receipt, Fault> {
+fn receive(
+    mut pipe: impl Read,
+    request: mpsc::SyncSender<()>,
+    image: Image,
+    job: Job,
+) -> Result<Receipt, Fault> {
     let mut data = [0];
     pipe.read_exact(&mut data).map_err(|_| protocol())?;
     if &data == b"P" {
@@ -88,14 +93,21 @@ fn receive(mut pipe: impl Read, request: mpsc::SyncSender<()>) -> Result<Receipt
     if &data != b"R" {
         return Err(protocol());
     }
-    Receipt::receive(pipe)
+    let mut digest = [0; 64];
+    pipe.read_exact(&mut digest).map_err(|_| protocol())?;
+    let actual = Job::receive(&mut pipe).map_err(|_| protocol())?;
+    if image.digest().as_bytes() != digest || actual != job {
+        return Err(protocol());
+    }
+    Receipt::receive(job, pipe)
 }
 
 impl Probe for Linux {
     fn request(&mut self, id: LocalId) -> Result<(), Error> {
         let owned = self.live.as_mut().ok_or(Error::Protocol)?;
         let mut output = owned.child.stdout.take().ok_or(Error::Protocol)?;
-        let loading = self.image.is_some();
+        let armed = self.image;
+        let job = self.job;
         let (request, requests) = mpsc::sync_channel(1);
         self.requests = Some(requests);
         let (reply, result) = mpsc::sync_channel(1);
@@ -105,8 +117,8 @@ impl Probe for Linux {
             .name("hc-reply".into())
             .spawn(move || {
                 let _ = sender.send(Profile::receive(&mut output));
-                if loading {
-                    let _ = reply.send(receive(output, request));
+                if let Some(image) = armed {
+                    let _ = reply.send(receive(output, request, image, job));
                 }
             })
             .map_err(|_| Error::Protocol)?;

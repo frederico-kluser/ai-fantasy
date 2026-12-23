@@ -1,8 +1,9 @@
 //! The private pipe contains no CUDA handles, filenames or free text.
 use super::{EXPECTED, Fault, MIN_FREE, NOT_FOUND, Receipt, Stage};
+use crate::device::probe::{Job, Progress};
 use std::io::{Read, Write};
 
-const STAGES: [Stage; 27] = [
+const STAGES: [Stage; 32] = [
     Stage::Protocol,
     Stage::Create,
     Stage::Memory,
@@ -30,6 +31,11 @@ const STAGES: [Stage; 27] = [
     Stage::CloseStart,
     Stage::Free,
     Stage::Deadline,
+    Stage::Uploaded,
+    Stage::Stream,
+    Stage::Finish,
+    Stage::InjectedWait,
+    Stage::CloseStream,
 ];
 
 fn encode(i: i32) -> u64 {
@@ -41,9 +47,10 @@ fn decode(v: u64) -> Result<i32, Fault> {
         .map_err(|_| Fault::protocol())
 }
 
-const VERSION: u64 = 2;
+const VERSION: u64 = 3;
 const MAX_REPLY: usize = 64 * 1024;
-type Frame = [u64; 20];
+const WORDS: usize = 24;
+type Frame = [u64; WORDS];
 
 fn store(p: super::Progress, w: &mut Frame) {
     w[10] = p.free;
@@ -51,11 +58,14 @@ fn store(p: super::Progress, w: &mut Frame) {
     w[12] = p.confirmed.into();
     w[13] = p.gpu_ns;
     w[14] = p.wall_us;
-    w[15..19].copy_from_slice(&p.release.map(encode));
+    w[15..20].copy_from_slice(&p.release.map(encode));
+    w[21] = p.created.into();
+    w[22] = p.closed.into();
+    w[23] = p.fallback.into();
 }
 
 fn progress(w: &Frame) -> Result<super::Progress, Fault> {
-    if w[11] > 1 || w[12] > w[11] {
+    if w[11] > 1 || w[12] > w[11] || w[21] > 63 || w[22] & !w[21] != 0 || w[23] > 1 {
         return Err(Fault::protocol());
     }
     Ok(super::Progress {
@@ -69,12 +79,16 @@ fn progress(w: &Frame) -> Result<super::Progress, Fault> {
             decode(w[16])?,
             decode(w[17])?,
             decode(w[18])?,
+            decode(w[19])?,
         ],
+        created: w[21] as u8,
+        closed: w[22] as u8,
+        fallback: w[23] == 1,
     })
 }
 
 fn failure(w: &Frame) -> Result<Fault, Fault> {
-    if w[6..10] != [0; 4] || w[19] != 0 {
+    if w[6..10] != [0; 4] || w[20] != 0 {
         return Err(Fault::protocol());
     }
     let step = STAGES
@@ -89,6 +103,34 @@ fn failure(w: &Frame) -> Result<Fault, Fault> {
     })
 }
 
+fn success(w: &Frame, job: Job) -> Result<Progress, Fault> {
+    if w[2..6] != [0; 4] || w[6] < MIN_FREE || w[7] < MIN_FREE {
+        return Err(Fault::protocol());
+    }
+    if decode(w[8])? != EXPECTED || decode(w[9])? != NOT_FOUND {
+        return Err(Fault::protocol());
+    }
+    let p = progress(w)?;
+    if job.inject_sync() || w[20] != job.size() as u64 || !p.valid(job.count() != 0) {
+        return Err(Fault::protocol());
+    }
+    Ok(p)
+}
+
+fn failed_for(w: &Frame, job: Job) -> Result<Fault, Fault> {
+    let f = failure(w)?;
+    if f.step == Stage::InjectedWait
+        && (!job.inject_sync()
+            || f.code != -8
+            || !f.progress.submitted
+            || f.progress.confirmed
+            || !f.progress.fallback)
+    {
+        return Err(Fault::protocol());
+    }
+    Ok(f)
+}
+
 impl Receipt {
     /// Send a bounded result and the status of each owned resource.
     ///
@@ -96,7 +138,7 @@ impl Receipt {
     ///
     /// Fail if any portion is lost or exceeds the readback bound.
     pub fn send(result: Result<Self, Fault>, mut pipe: impl Write) -> std::io::Result<()> {
-        let mut frame = [0_u64; 20];
+        let mut frame = [0_u64; WORDS];
         frame[0] = VERSION;
         let bytes = match result {
             Ok(r) => {
@@ -108,7 +150,7 @@ impl Receipt {
                 frame[8] = encode(EXPECTED);
                 frame[9] = encode(NOT_FOUND);
                 store(r.progress, &mut frame);
-                frame[19] = r.bytes.len() as u64;
+                frame[20] = r.bytes.len() as u64;
                 r.bytes
             }
             Err(f) => {
@@ -130,8 +172,8 @@ impl Receipt {
     /// # Errors
     ///
     /// Reject incomplete messages, late failures and invalid telemetry.
-    pub fn receive(mut pipe: impl Read) -> Result<Self, Fault> {
-        let mut data = [[0; 8]; 20];
+    pub fn receive(job: Job, mut pipe: impl Read) -> Result<Self, Fault> {
+        let mut data = [[0; 8]; WORDS];
         pipe.read_exact(data.as_flattened_mut())
             .map_err(|_| Fault::protocol())?;
         let w = data.map(u64::from_le_bytes);
@@ -139,19 +181,12 @@ impl Receipt {
             return Err(Fault::protocol());
         }
         if w[1] != 0 {
-            return Err(failure(&w)?);
+            return Err(failed_for(&w, job)?);
         }
-        if w[2..6] != [0; 4] || w[6] < MIN_FREE || w[7] < MIN_FREE {
-            return Err(Fault::protocol());
-        }
-        if decode(w[8])? != EXPECTED || decode(w[9])? != NOT_FOUND {
-            return Err(Fault::protocol());
-        }
-        let progress = progress(&w)?;
-        if w[19] > MAX_REPLY as u64 || progress.release != [0; 4] {
-            return Err(Fault::protocol());
-        }
-        let mut bytes = vec![0; w[19] as usize];
+        let progress = success(&w, job)?;
+        // Never allocate a length supplied by the worker. The local, validated
+        // request bounds the allocation and the reply must agree exactly.
+        let mut bytes = vec![0; job.size()];
         pipe.read_exact(&mut bytes).map_err(|_| Fault::protocol())?;
         Ok(Self {
             context_free: w[6],

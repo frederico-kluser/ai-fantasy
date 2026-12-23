@@ -30,11 +30,13 @@ Encapsular contexto, módulo, fila, evento e buffers com donos Rust e destruiç�
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] Todos os vetores físicos coincidem com os esperados e o rastro confirma a execução no dispositivo.
-- [ ] Ao fim de cada ciclo restam zero recursos próprios vivos e zero erros sem classificação.
-- [ ] O lote de zero itens não lança trabalho inválido e cada lote não vazio tem conclusão positiva ou erro confirmado.
+- [x] Todos os vetores físicos coincidem com os esperados e o rastro confirma a execução no dispositivo.
+- [x] Ao fim de cada ciclo restam zero recursos próprios vivos e zero erros sem classificação.
+- [x] O lote de zero itens não lança trabalho inválido e cada lote não vazio tem conclusão positiva ou erro confirmado.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-22-rig-08-gpu.md>) · [PR 170](https://github.com/frederico-kluser/ai-fantasy/pull/170)
 
 Anexar rastros de sucesso e aborto e inventário de chamadas inseguras. Corrigir a propriedade do primeiro recurso órfão antes de avançar.
 

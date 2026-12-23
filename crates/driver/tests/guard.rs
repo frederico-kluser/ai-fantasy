@@ -117,3 +117,29 @@ fn given_an_unsupported_block_when_qualifying_then_the_context_is_not_created() 
     assert_eq!(result.status.code(), Some(1));
     assert!(String::from_utf8(result.stderr).unwrap().contains("Block"));
 }
+
+#[test]
+fn given_an_excess_dispatch_when_parsed_then_no_filename_or_device_is_required() {
+    let o = stdin(&["dispatch", "/dev/null/absent", "1026", "64"], &[]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(o.stdout.is_empty());
+    assert!(String::from_utf8(o.stderr).unwrap().contains("Count"));
+}
+
+#[test]
+fn given_an_empty_fault_control_when_requested_then_no_launch_can_be_forged() {
+    let o = stdin(
+        &[
+            "dispatch",
+            "/dev/null/absent",
+            "0",
+            "64",
+            "--inject",
+            "sync",
+        ],
+        &[],
+    );
+    assert_eq!(o.status.code(), Some(2));
+    assert!(o.stdout.is_empty());
+    assert!(String::from_utf8(o.stderr).unwrap().contains("dispatch"));
+}

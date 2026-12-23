@@ -3,6 +3,9 @@
 #[allow(unsafe_code, reason = "Audited, bounded device ABI primitives")]
 mod abi;
 
+#[allow(unsafe_code, reason = "Audited, disjoint diagnostic word accesses")]
+mod dispatch;
+
 #[panic_handler]
 #[allow(
     unsafe_code,

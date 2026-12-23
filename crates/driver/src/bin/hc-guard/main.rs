@@ -19,8 +19,10 @@ fn main() -> ExitCode {
     if args == ["inspect"] || args == ["inspect", "--stdin"] {
         return inspect::run(args.len() == 2, None);
     }
-    if args.first().is_some_and(|value| value == "abi") {
-        return challenge::run(&args[1..]);
+    match args.first().and_then(|name| name.to_str()) {
+        Some("abi") => return challenge::run(&args[1..], challenge::Mode::Abi),
+        Some("dispatch") => return challenge::run(&args[1..], challenge::Mode::Dispatch),
+        _ => (),
     }
     if args.first().is_some_and(|value| value == "load")
         && (args.len() == 2 || args.len() == 3 && args[2] == "--stdin")
@@ -29,7 +31,7 @@ fn main() -> ExitCode {
     }
     if args != ["observe"] && args != ["exercise"] {
         eprintln!(
-            "Erro: comando inválido — Solução: use hc-guard observe, exercise, inspect [--stdin] load DIR ou abi DIR N BLOCO PADRÃO [--stdin]"
+            "Erro: comando inválido — Solução: use hc-guard observe, exercise, inspect, load, abi ou dispatch"
         );
         return ExitCode::from(2);
     }
