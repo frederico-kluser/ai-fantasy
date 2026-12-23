@@ -165,7 +165,12 @@ fn simulate(row: Row) {
     feature = "history",
     feature = "archive",
     feature = "settlement",
-    feature = "credit"
+    feature = "credit",
+    feature = "home",
+    feature = "daily",
+    feature = "vital",
+    feature = "cohort",
+    feature = "family"
 ))]
 macro_rules! independent {
     ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
@@ -195,3 +200,13 @@ independent!("archive", hc_archive_v1, Archive, archive);
 independent!("settlement", hc_settlement_v1, Settlement, settlement);
 #[cfg(feature = "credit")]
 independent!("credit", hc_credit_v1, Credit, credit);
+#[cfg(feature = "home")]
+independent!("home", hc_home_v1, Home, home);
+#[cfg(feature = "daily")]
+independent!("daily", hc_daily_v1, Daily, daily);
+#[cfg(feature = "vital")]
+independent!("vital", hc_vital_v1, Vital, vital);
+#[cfg(feature = "cohort")]
+independent!("cohort", hc_cohort_v1, Cohort, cohort);
+#[cfg(feature = "family")]
+independent!("family", hc_family_v1, Family, family);

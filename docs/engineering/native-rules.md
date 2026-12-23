@@ -40,6 +40,12 @@ Consultas civis de `Calendar` após as versões
 | `3 nascimento instante` | Idade já completada. |
 | `4 assinatura ano mês dia` | Vencimento e versão vigente na assinatura. |
 
+### Lifespan
+
+Depois das versões do calendário, enviar `inícioQ fimQ certeza mínimoQ máximoQ posição`. Cada Q ocupa as duas palavras de um inteiro assinado de 64 bits, baixa primeiro. Certeza 0 exige extremos iguais. Certeza 1 usa o ponto médio inferior. Certeza 2 exige extremos zero e posição inicial entre 0 e 15. Nos dois primeiros casos, a posição de entrada fica ausente.
+
+O retorno contém `certeza nascimentoQ idade posição fase dependência autonomia mobilidade trabalho cognição [tipo instanteQ anoOuPosição suprimida]`. Fases de 0 a 4 para bebê, criança, adolescente, adulto e idoso. O evento 0 marca aniversário e o 1, a mudança de posição. Uma data desconhecida permanece desconhecida, com idade ausente e lista vazia. Até 41 acontecimentos no intervalo, que deve cobrir menos de 65 anos civis de aniversários.
+
 ## Arquivo
 
 [Implementação](<../../kernels/src/archive/mod.rs>) e [vetores](<../../eval/native/archive.txt>). O arquivo trabalha com recortes ordenados. Os fatos têm até 32 posições. Direitos de leitura e participantes são máscaras locais.
@@ -100,3 +106,70 @@ A saída contém `seloBaixo seloAlto limiteEfetivo permitido situação garantia
 - Parcela com `id vencimento valor encargo revisão lançado encargoRestante pago perdoado saldo`.
 - Atraso com `parcela revisão vencimento saldo`. A mudança do prazo mantém o registro anterior.
 - Ação com `operação recusada posiçãoPosterior`. A posição inicial e as posições sucessivas permitem recuperar o antes e o depois de cada ação. A estimativa pertence ao credor. Somente um perdão aprovado pelas duas partes reduz o valor nominal sem pagamento.
+
+## Casas, presença e visitas
+
+[Implementação](<../../kernels/src/home/mod.rs>) e [vetores](<../../eval/native/home.txt>). Recortes de até 32 pessoas e 32 locais. `Foundation` e `Housing` começam por `população [casaDoLar] [tipo capacidade permitidos] [pessoa lar] [local proprietário] [progenitor filho]`. Tipos 0 casa, 1 oficina, 2 praça. Locais e lares usam sua posição como ID. Entrada, propriedade, moradia, conhecimento e presença são relações distintas. As ligações de parentesco precisam estar ordenadas e livres de ciclos.
+
+| Operação | Restante da entrada | Resultado |
+| --- | --- | --- |
+| Foundation | `[local oferta conhecedores] [pessoa local desde até] [pessoa novoLar] instante`. Até 32 ofertas ordenadas, tipos 0 abrigo, 1 refeição, 2 trabalho, 3 lazer e 4 encontro. As presenças iniciais incluem o segundo zero. | `[lar casa locaisPróprios presença entradas ofertasConhecidas] [presentes]`. A primeira tabela segue as pessoas e a segunda, os locais. Mudanças preservam identidade e laços de origem. |
+| Housing | `[casa custo] [mudança] consulta`. Aplica mudanças com referências a direitos já emitidos. As datas de vigência podem ser futuras. | `[tipo local titular início prazo fatoFinal fim motivo] direitosAtivos [dono ocupantes vagas custo] [casa alternativas] [fato pessoa dataConhecida]`. A posição na primeira tabela é o ID do direito, até 32. O direito mantém a causa do fim mesmo depois da transferência. |
+| Visits | Começa diretamente por `população [capacidade permitidos] [pessoa local desde até] [evento pessoa local início fim atividade] [evento pessoa origem destino saída chegada] [evento local início fim atenção] instante participantes inícioConsulta fimConsulta`. | `[local viagem reunião] [local início fim] [evento início fim quantidade destinatários]`. Mostra a posição ou trânsito de cada pessoa, encontros possíveis para o conjunto pedido e projeções para gravar cópias das reuniões confirmadas. |
+
+Mudança com `fato tipo instante local ator alvo escopo prazo conjunto`. Os tipos 0 e 1 concedem uso e posse. Escopos 1 moradia, 2 trabalho, 3 custódia. Conjunto é a máscara de causas permitidas na ordem transferência, fim de contrato, saída, despejo e vencimento. Tipo 2 vende o título e o conjunto identifica direitos a encerrar. Tipo 3 muda o ator e seus dependentes, indicados no conjunto. Tipos 4 e 5 encerram a ocupação por saída ou despejo. Tipos 6 e 7 registram que o ator aprendeu da transição ou do direito identificado pelo alvo. O campo alvo nas operações de saída ou mudança é o próprio ator. Os tipos de direito na saída são 0 título, 1 uso, 2 posse e 3 ocupação.
+
+Visitas usam intervalos com fim exclusivo. A atividade distingue trabalho, visita, repouso e lazer nessa ordem. A presença inicial e as estadias têm lotação comum. Estadas contíguas podem cobrir uma reunião. Cada deslocamento exige presença até a saída e uma estadia no destino a partir da chegada. A atenção limita as cópias de memória. Presença física sozinha não concede uma cópia.
+
+## Contatos, rotinas e filas
+
+[Módulo](<../../kernels/src/daily/mod.rs>) e [vetores](<../../eval/native/daily.txt>).
+
+### Contacts
+
+Entrada `população instante pessoa chaveBaixa chaveAlta causa ocupada [pessoa local] [pessoa contato desde vínculoReal] [pessoa fonte recebido] [pessoa contato desde evento revisão revisãoAtual cancelado vencimento]`. Fornecer as presenças no instante, os vínculos conhecidos junto às evidências de filiação, as fontes ainda identificáveis na memória e as atribuições vinculadas à revisão efetiva da agenda. O cálculo unifica contatos sem contar duas vezes as mesmas pessoas. Os eventos remotos vencidos sobrevivem à ausência de encontro.
+
+Saída `próximoVencimento contato decisão palavra tentativa [pessoa sinais] [pessoa evento]`. Decisão 0 esperar, 1 aproximar-se, 2 lembrar. A primeira opção é esperar. Os sinais agrupam presença no bit 0, família no bit 1, notícias a partir do bit 2, recusa no bit 16 por ocupação ou 17 por ausência e peso no byte superior. Até 104 contatos dentro da capacidade de uma linha.
+
+### Routine
+
+1. Entrada `dia pessoa conta lar fadiga fome intervaloDeLazer abertura [tipo titular saldo reservado] [capacidade permitidos ofertasConhecidas]`. Até 32 contas, tipo 0 pessoal, 1 do lar. O recorte usa uma moeda. Os bits das ofertas indicam trabalho, repouso, refeição e lazer na ordem de 0 a 3.
+2. Seguem `[evento pessoa local início fim atividade] [operaçãoUsada] [aceite] [pendência] [oferta]`. Atividades do calendário anterior de 0 a 6 para trabalho, visita, repouso, lazer, presença inicial, deslocamento e reunião. Na reunião o campo pessoa é a máscara de atenção.
+3. Aceite e pendência usam `evento operação origem destino quantia`. O aceite vem do diário anterior. A pendência também precisa de comprovação na agenda.
+4. Até 18 ofertas com `evento tipo local início fim preferência operação contraparte valor pagamento companhia aceitou reunião`. Usar ausência para operação, companhia ou reunião inexistentes. Sem contraprestação, o valor é zero e o instante de pagamento é o fim.
+5. Resultado com segundos anteriores, em trânsito, de trabalho, repouso, alimentação, lazer e livres. Seguem caixa inicial, remuneração acumulada, receitas, despesas, caixa final, tabela de pendências e tabela de decisões. Cada decisão contém início, escolhida, segunda opção e `[evento motivo]` de recusas. Cada opção tem evento, pontuação assinada, valor líquido assinado, duração e pagamento. Evento `-1` é espera e `-2` indica inexistência de segunda opção. Motivos de 1 a 14 representam passado, entrada negada, agenda ocupada, falta de vaga, convite recusado, companhia ausente, atenção ocupada, saldo insuficiente, saldo reservado, conta inexistente, mesma conta, evento reutilizado, falta de local comum e excesso numérico.
+
+### Queue
+
+Entrada `chaveBaixa chaveAlta recurso [início fim] [intervalo titular operação urgência prazo indicadores]`. Até 40 pedidos. Os quatro bits indicam conhecimento, permissão, consentimento e uso. Para cada intervalo, a saída traz `titular usou [titular motivo] [âncora posição escolha palavra tentativa]`. Motivos de 1 a 6 indicam desconhecimento, falta de direito, recusa, renovação sem uso, prazo perdido e indisponibilidade. A espera acumulada só beneficia um concorrente que perdeu por indisponibilidade no intervalo contíguo.
+
+## Necessidades e saúde
+
+O [módulo Vital](<../../kernels/src/vital/mod.rs>) fecha uma linha por pessoa com seus recursos e sua agenda privada. Os [vetores](<../../eval/native/vital.txt>) incluem a mesma rotina com passos fracionados. A abertura de `Activity` exige que os demais participantes e as reservas de recurso do recorte estejam confirmados.
+
+1. `instante pessoa população aptosACuidar dependência trabalho primeiroFato saúde`. Dependência vale 0, 1 ou 2 conforme a pessoa precise de zero, 40 ou 80 minutos de base. Saúde 1 aplica as restrições e os compromissos da clínica.
+2. Quatro pares `nível resto` na ordem fadiga, fome, sede e higiene. Quatro pares `saldo reservado` para caixa pessoal, comida, água e caixa de contraparte. Seguem `[dívida] [instante operação obrigação valor] [operaçãoUsada]`.
+3. `[capacidade permitidos ofertas] [evento pessoas local início fim tipo]`. Ofertas conhecidas nos bits 0 a 3 para abrigo, trabalho, lazer e refeição. Tipos de intervalo 0 presença inicial, 1 estadia, 2 deslocamento, 3 atenção.
+4. `[fato pessoa causa início fim] [fato eventoAjudante eventoDependente ajudante dependente local marcação aceitou início fim recebidoDesde recebidoAté]`. Causas 0 lesão, 1 doença, 2 incapacidade. O agendamento pode estar confirmado sem recebimento.
+5. `[atividade fim local evento operação quantidade antecedência preferência alvo pausa]`. Atividades de 0 a 7 para esperar, repousar, trabalhar, divertir-se, comer, beber, lavar e continuar. Até 20 trechos concluídos. Pausa mantém os compromissos e não cria consumo adicional.
+
+A saída contém o instante, os quatro pares de necessidades, quatro saldos, `[dívida] cobrançasRestantes atividadeAtual despertar urgências alarme conclusão restrição cobrança [atividade início fim evento urgências alarme conclusão restrição]`. A restrição vale 0 livre, 1 saúde, 2 cuidado. Seguem os minutos exigidos, reservados, recebidos e descobertos, os quatro indicadores de trabalho, sociabilidade, autonomia e ajuda, os segundos de repouso e trabalho, porções consumidas, bebidas, lavagens, observadores de sintomas, `[episódio] [fato reservado recebido motivo]`. Motivos de 0 a 5 para aceitação, recusa, ajudante indisponível, acesso, agenda e lotação.
+
+## Família e nascimentos
+
+[Módulo Family](<../../kernels/src/family/mod.rs>) e [referências](<../../eval/native/family.txt>). As duas operações usam versões de `Calendar` e `chaveBaixa chaveAlta início fim`. Até 32 residentes incluindo recém-nascidos. Datas de nascimento Q usam o formato de `Lifespan` e o mínimo de i64 para data desconhecida.
+
+- `Kinship` recebe `consulta pessoa [nascimentoQ] [progenitor filho] [instante fato papel origem alvo]`. Papéis 0 adoção, 1 autoridade legal, 2 cuidado, 3 coabitação e 4 encerramento com o fato de abertura no campo origem. A coabitação é simétrica. A consulta não admite nascimentos futuros. A saída contém nove máscaras de progenitores, filhos, adotantes, adotados, responsáveis legais, filhos legais, cuidadores, dependentes e coabitantes. Seguem dois grupos `origem palavra tentativa sorteio valor` para novidade e ritmo. A ordem dos IDs não define a geração.
+- `Births` recebe `primeiroFato falecidos [fatoUsado] [nascimentoQ posição lar filhos] [lotação últimoOrdinal titulares direitoDeUso] [cuidador dependente]`. O lar é a ocupação vigente. Os direitos são máscaras para cada destino e precisam cobrir a janela até o movimento. Filhos e cuidadores vêm dos livros já verificados. A presunção da chamada é que a agenda desses direitos não muda por uma causa exterior ao plano.
+- Seguem `[instante fato pessoa progenitores cuidadores contexto modo] [instante fato pessoa destino dependentes] [instante fato pessoa]`. Até oito oportunidades, mudanças e perdas sujeitas ao espaço da linha. Contexto 0 estável, 1 sob pressão. Modo 0 natural, 1 nascimento dirigido, 2 ausência de nascimento dirigida. A etapa muda no dia 120 e o resultado ocorre no dia 240. A ordem no mesmo segundo é perda, mudança, resultado, mudança de etapa e abertura.
+- O retorno traz `próximoFato falecidos [caso] [fato instante criança caso pessoa lar ordinal moradia progenitores] [dependente demanda cuidadores descoberta] [larAtual]`. Moradia 0 sem lar, 1 sem vaga, 2 assentada. Caso com `fato lar fase marco prazo término [limiar palavra tentativa sorteio]`. Fases 0 a 6 para inelegível, sem início, inicial, avançada, interrompida, encerrada sem nascimento e com nascimento. Para verificar uma retomada do plano, reenviar a abertura e o plano reservado com o novo fim.
+
+## Mortalidade e população
+
+[Módulo Cohort](<../../kernels/src/cohort/mod.rs>) e [vetores](<../../eval/native/cohort.txt>).
+
+- `Threshold` recebe um quantil de 24 bits e devolve o limiar como duas palavras, baixa primeiro. `Thresholds` recebe o primeiro quantil e a quantidade entre 1 e 220. Devolve a sequência de limiares em unidades anuais.
+- `Census` recebe `residentesIniciais próximoFato fim [fato instante pessoa tipo]`. Tipos de 0 a 7 para nascimento, morte, entrada, saída, viagem, retorno, visita e fim de visita. Devolve nascimentos, mortes, entradas e saídas e quatro grupos `final pico segundosPessoaQ diasPessoa resto` para residentes, presentes, viajantes e visitantes. O pico é medido após fechar cada segundo.
+- `Mortality` começa por `população pessoa início fim posição chaveBaixa chaveAlta fato primeiroFato falecidos primeiraNotícia [fatoUsado] [instante posição] [fato pessoa causa início fim] [fato instante causa] [testemunha] [fonte destinatário chegada]`. Até 32 pessoas. Causas 0 a 5 para idade, doença, lesão, incapacidade, acidente e desastre. Uma retransmissão exige que a fonte tenha recebido a notícia antes desse instante.
+- Seguem `[evento início fim tipo] [evento instante operação origem destino recurso valor] [operaçãoUsada] [titular] [moeda] [conta recurso saldo reserva] [pessoa início fim] [devedor credor saldo] [dependente]`. Tipos de agenda 0 trabalho, 1 visita, 2 cuidado, 3 oferta.
+- Resultado com `palavra tentativa limiarQ restanteQ segundos [início fim posição quatroTaxas] término [evento situação segundos]`. Até 30 segmentos. Situações 0 completo, 1 interrompido, 2 cancelado, 3 previsto, 4 ativo. Término ausente ocupa uma palavra. Se houver óbito, esse campo traz `instante causa origem palavra tentativa [concorrente]`. Depois da agenda vem o espólio, apenas se houve óbito, com `[conta] [recurso saldo reserva livre] [direito] [obrigação] [pagamento] [dependente]`. O final da linha sempre traz `[destinatário chegada cópiaAnterior]`.

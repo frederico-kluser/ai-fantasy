@@ -1,2 +1,2 @@
-hermeneutic-kernels v0.0.0 (./kernels) | MIT | features=[archive,credit,default,history,settlement,village]
+hermeneutic-kernels v0.0.0 (./kernels) | MIT | features=[archive,cohort,credit,daily,default,family,history,home,settlement,village,vital]
 `-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]

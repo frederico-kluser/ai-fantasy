@@ -10,8 +10,12 @@ pub use hermeneutic_schema::SM_89 as TARGET;
 
 #[cfg(all(target_arch = "nvptx64", feature = "archive"))]
 mod archive;
+#[cfg(all(target_arch = "nvptx64", feature = "cohort"))]
+mod cohort;
 #[cfg(all(target_arch = "nvptx64", feature = "credit"))]
 mod credit;
+#[cfg(all(target_arch = "nvptx64", feature = "daily"))]
+mod daily;
 #[cfg(target_arch = "nvptx64")]
 #[allow(
     unsafe_code,
@@ -20,11 +24,22 @@ mod credit;
 mod device;
 #[cfg(all(
     target_arch = "nvptx64",
-    any(feature = "village", feature = "history", feature = "settlement")
+    any(
+        feature = "village",
+        feature = "history",
+        feature = "settlement",
+        feature = "daily",
+        feature = "cohort",
+        feature = "family"
+    )
 ))]
 mod draws;
+#[cfg(all(target_arch = "nvptx64", feature = "family"))]
+mod family;
 #[cfg(all(target_arch = "nvptx64", feature = "history"))]
 mod history;
+#[cfg(all(target_arch = "nvptx64", feature = "home"))]
+mod home;
 #[cfg(target_arch = "nvptx64")]
 #[path = "../probe/mod.rs"]
 mod probe;
@@ -34,7 +49,12 @@ mod probe;
         feature = "history",
         feature = "archive",
         feature = "settlement",
-        feature = "credit"
+        feature = "credit",
+        feature = "home",
+        feature = "daily",
+        feature = "vital",
+        feature = "cohort",
+        feature = "family"
     )
 ))]
 mod rules;
@@ -42,3 +62,5 @@ mod rules;
 mod settlement;
 #[cfg(all(target_arch = "nvptx64", feature = "village"))]
 mod village;
+#[cfg(all(target_arch = "nvptx64", feature = "vital"))]
+mod vital;

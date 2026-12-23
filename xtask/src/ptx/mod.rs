@@ -12,7 +12,17 @@ use std::path::Path;
 
 const FILE: &str = "hermeneutic_kernels.ptx";
 const GOLDEN: &str = "kernels/probe/reviewed";
-const BUNDLES: &[&str] = &["history", "archive", "settlement", "credit"];
+const BUNDLES: &[&str] = &[
+    "history",
+    "archive",
+    "settlement",
+    "credit",
+    "home",
+    "daily",
+    "vital",
+    "cohort",
+    "family",
+];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
     "kernels/Cargo.lock",
@@ -82,6 +92,10 @@ fn sources(root: &Path) -> Result<String, String> {
 fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
     let prefix = format!("kernels/src/{name}");
     let mut paths = vec![String::from("kernels/src/rules.rs")];
+    if name == "family" {
+        paths.push(String::from("kernels/src/history/calendar.rs"));
+        paths.push(String::from("kernels/src/history/stages.rs"));
+    }
     for entry in fs::read_dir(root.join(&prefix)).map_err(|_| "família ausente")? {
         let file = entry.map_err(|_| "fonte inválida")?;
         let name = file

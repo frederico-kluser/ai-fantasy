@@ -1,5 +1,11 @@
 //! A lane consumes exactly one immutable request. Declared ranges are
 //! checked before loops, always including the response capacity.
+#[cfg(any(feature = "history", feature = "family"))]
+#[path = "history/calendar.rs"]
+pub(crate) mod calendar;
+#[cfg(any(feature = "history", feature = "family"))]
+#[path = "history/stages.rs"]
+pub(crate) mod stages;
 use crate::device::Row;
 use hermeneutic_schema::rule::{MAX_INPUT, MAX_OUTPUT, RESULT};
 pub(crate) use hermeneutic_schema::rule::{Refusal as Fault, Rule};

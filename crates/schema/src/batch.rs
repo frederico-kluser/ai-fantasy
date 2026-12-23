@@ -25,6 +25,16 @@ pub enum Mode {
     Settlement = 5,
     /// Credit offers, consent, guarantees and bilateral loan servicing.
     Credit = 6,
+    /// Foundations, housing rights, travel, presence and meeting attendance.
+    Home = 7,
+    /// Contacts, competing commitments, personal time, pay and exclusive queues.
+    Daily = 8,
+    /// Personal needs, exact interruptions, health projections and care admission.
+    Vital = 9,
+    /// Exposure, terminal events, estate handoff and population flows.
+    Cohort = 10,
+    /// Family roles, inherited sensitivities, births and dependent care.
+    Family = 11,
 }
 
 impl Mode {
@@ -38,6 +48,11 @@ impl Mode {
             4 => Some(Self::Archive),
             5 => Some(Self::Settlement),
             6 => Some(Self::Credit),
+            7 => Some(Self::Home),
+            8 => Some(Self::Daily),
+            9 => Some(Self::Vital),
+            10 => Some(Self::Cohort),
+            11 => Some(Self::Family),
             _ => None,
         }
     }
@@ -74,6 +89,11 @@ impl Mode {
             Self::Archive => c"hc_archive_v1",
             Self::Settlement => c"hc_settlement_v1",
             Self::Credit => c"hc_credit_v1",
+            Self::Home => c"hc_home_v1",
+            Self::Daily => c"hc_daily_v1",
+            Self::Vital => c"hc_vital_v1",
+            Self::Cohort => c"hc_cohort_v1",
+            Self::Family => c"hc_family_v1",
         }
     }
     /// Record limit under the per-launch buffer budget.
@@ -95,6 +115,11 @@ impl Mode {
             Self::Archive => "archive",
             Self::Settlement => "settlement",
             Self::Credit => "credit",
+            Self::Home => "home",
+            Self::Daily => "daily",
+            Self::Vital => "vital",
+            Self::Cohort => "cohort",
+            Self::Family => "family",
         }
     }
 }

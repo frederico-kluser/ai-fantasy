@@ -7719,14 +7719,14 @@ $L__BB19_4:
 	add.s32 	%r43, %r6, 2;
 	st.local.b32 	[%rd31+28], %r43;
 	ld.volatile.global.b32 	%rd121, [%rd32+64];
-	setp.gt.u64 	%p12, %rd121, 32;
+	setp.gt.u64 	%p12, %rd121, 56;
 	mov.b32 	%r227, 12;
 	@%p12 bra 	$L__BB19_214;
 // %bb.7:
 	cvt.u32.u64 	%r44, %rd121;
 	mov.b64 	%rd122, 1;
 	shl.b64 	%rd123, %rd122, %r44;
-	and.b64 	%rd124, %rd123, 4310704126;
+	and.b64 	%rd124, %rd123, 143058561712275454;
 	setp.ne.b64 	%p13, %rd124, 0;
 	@!%p13 bra 	$L__BB19_8;
 $L__BB19_212:                           // %_RNvNtCs74j9NBne4aL_19hermeneutic_kernels10settlement5apply.exit
@@ -8489,12 +8489,6 @@ $L__BB19_252:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB19_238:
-	mov.b32 	%r227, %r19;
-	bra.uni 	$L__BB19_83;
-$L__BB19_54:
-	mov.b32 	%r227, %r11;
-	bra.uni 	$L__BB19_212;
 $L__BB19_251:
 	{ // callseq 425, 0
 	.param .b64 	param0;
@@ -8504,6 +8498,12 @@ $L__BB19_251:
 	// begin inline asm
 	exit;
 	// end inline asm
+$L__BB19_238:
+	mov.b32 	%r227, %r19;
+	bra.uni 	$L__BB19_83;
+$L__BB19_54:
+	mov.b32 	%r227, %r11;
+	bra.uni 	$L__BB19_212;
 $L__BB19_239:
 	mov.b32 	%r227, %r22;
 	bra.uni 	$L__BB19_83;
@@ -8546,6 +8546,11 @@ $L__BB19_85:                            // %static-memcpy-expansion-main-body11
 	mov.b64 	%rd52, 0;
 	mov.b32 	%r226, %r26;
 	bra.uni 	$L__BB19_88;
+$L__BB19_100:                           //   in Loop: Header=BB19_88 Depth=1
+	sub.s32 	%r114, %r226, %r27;
+	st.local.b32 	[%rd54+1020], 0;
+	st.local.b32 	[%rd54+1028], %r27;
+	st.local.b32 	[%rd54+1032], %r114;
 $L__BB19_101:                           //   in Loop: Header=BB19_88 Depth=1
 	add.s64 	%rd52, %rd52, 8;
 	setp.eq.b64 	%p51, %rd51, %rd52;
@@ -8657,13 +8662,14 @@ $L__BB19_98:                            //   in Loop: Header=BB19_88 Depth=1
 	@%p49 bra 	$L__BB19_102;
 // %bb.99:                              //   in Loop: Header=BB19_88 Depth=1
 	setp.lt.u32 	%p50, %r226, %r27;
-	@%p50 bra 	$L__BB19_244;
-// %bb.100:                             //   in Loop: Header=BB19_88 Depth=1
-	sub.s32 	%r114, %r226, %r27;
-	st.local.b32 	[%rd54+1020], 0;
-	st.local.b32 	[%rd54+1028], %r27;
-	st.local.b32 	[%rd54+1032], %r114;
-	bra.uni 	$L__BB19_101;
+	@!%p50 bra 	$L__BB19_100;
+// %bb.244:
+	{ // callseq 386, 0
+	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
+	} // callseq 386
+	// begin inline asm
+	exit;
+	// end inline asm
 $L__BB19_102:                           // %.loopexit49.i
 	setp.ne.b32 	%p52, %r227, 0;
 	@%p52 bra 	$L__BB19_212;
@@ -9669,13 +9675,6 @@ $L__BB19_243:
 	{ // callseq 385, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 385
-	// begin inline asm
-	exit;
-	// end inline asm
-$L__BB19_244:
-	{ // callseq 386, 0
-	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
-	} // callseq 386
 	// begin inline asm
 	exit;
 	// end inline asm

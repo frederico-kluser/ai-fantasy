@@ -38,6 +38,8 @@ pub enum Rule {
     Bridge = 11,
     /// Close conditional counts without leaving the permitted support.
     Reflection = 12,
+    /// Preserve birth certainty while advancing life stages and civil birthday events.
+    Lifespan = 13,
     /// Project direct facts and received news under field-specific visibility rights.
     Project = 20,
     /// Publish checked immutable revisions with request idempotency.
@@ -52,6 +54,32 @@ pub enum Rule {
     Ledger = 31,
     /// Quote, seal, sign, fund, service and amend an installment contract.
     Credit = 32,
+    /// Validate places and households, move residences and project access at an instant.
+    Foundation = 40,
+    /// Apply title, use, possession, occupancy and notice transitions.
+    Housing = 41,
+    /// Validate stays and moves and derive presence, meeting windows and private copies.
+    Visits = 42,
+    /// Select contacts by presence, personal knowledge, attention and tasks.
+    Contacts = 43,
+    /// Compare known daily options and close time, attendance, expenses and wages.
+    Routine = 44,
+    /// Arbitrate neighboring exclusive intervals and carry genuine waiting time.
+    Queue = 45,
+    /// Admit and advance activities with conserved stock, counters, care, alarms and charges.
+    Activity = 50,
+    /// Accumulate exposure, resolve one exit, close commitments and route confirmed news.
+    Mortality = 51,
+    /// Compute an exact fixed-point exposure threshold from a 24-bit quantile.
+    Threshold = 52,
+    /// Reconcile residents, presence, transit and visitors including time at risk.
+    Census = 53,
+    /// Return a contiguous page of 24-bit exposure quantiles in integral annual units.
+    Thresholds = 54,
+    /// Check parent and role histories and project a resident's family and inherited variation.
+    Kinship = 55,
+    /// Resolve concurrent pregnancy, moves, losses, registrations and care demand.
+    Births = 56,
 }
 
 impl Rule {
@@ -71,6 +99,7 @@ impl Rule {
             10 => Some(Self::Join),
             11 => Some(Self::Bridge),
             12 => Some(Self::Reflection),
+            13 => Some(Self::Lifespan),
             20 => Some(Self::Project),
             21 => Some(Self::Publish),
             22 => Some(Self::Record),
@@ -78,6 +107,19 @@ impl Rule {
             30 => Some(Self::Settle),
             31 => Some(Self::Ledger),
             32 => Some(Self::Credit),
+            40 => Some(Self::Foundation),
+            41 => Some(Self::Housing),
+            42 => Some(Self::Visits),
+            43 => Some(Self::Contacts),
+            44 => Some(Self::Routine),
+            45 => Some(Self::Queue),
+            50 => Some(Self::Activity),
+            51 => Some(Self::Mortality),
+            52 => Some(Self::Threshold),
+            53 => Some(Self::Census),
+            54 => Some(Self::Thresholds),
+            55 => Some(Self::Kinship),
+            56 => Some(Self::Births),
             _ => None,
         }
     }
@@ -96,10 +138,16 @@ impl Rule {
             | Self::Reconstruct
             | Self::Join
             | Self::Bridge
-            | Self::Reflection => Mode::History,
+            | Self::Reflection
+            | Self::Lifespan => Mode::History,
             Self::Project | Self::Publish | Self::Record | Self::Digest => Mode::Archive,
             Self::Settle | Self::Ledger => Mode::Settlement,
             Self::Credit => Mode::Credit,
+            Self::Foundation | Self::Housing | Self::Visits => Mode::Home,
+            Self::Contacts | Self::Routine | Self::Queue => Mode::Daily,
+            Self::Activity => Mode::Vital,
+            Self::Mortality | Self::Threshold | Self::Census | Self::Thresholds => Mode::Cohort,
+            Self::Kinship | Self::Births => Mode::Family,
         }
     }
 }

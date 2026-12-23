@@ -48,6 +48,11 @@ fn release(name: &str) -> Result<Bundle, Issue> {
         "archive" => Ok(bundle!("archive/")),
         "settlement" => Ok(bundle!("settlement/")),
         "credit" => Ok(bundle!("credit/")),
+        "home" => Ok(bundle!("home/")),
+        "daily" => Ok(bundle!("daily/")),
+        "vital" => Ok(bundle!("vital/")),
+        "cohort" => Ok(bundle!("cohort/")),
+        "family" => Ok(bundle!("family/")),
         _ => Err(Issue::Manifest),
     }
 }

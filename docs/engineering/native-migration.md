@@ -44,8 +44,14 @@ A [referência de operações](<native-rules.md>) descreve os demais cálculos. 
 "$bin/examples/check_village" "$bin/hc-guard" "$modules"
 "$bin/examples/check_history" "$bin/hc-guard" "$modules"
 "$bin/examples/check_rules" "$bin/hc-guard" "$modules"
+"$bin/examples/check_rules" "$bin/hc-guard" "$modules" all boundaries
+"$bin/examples/check_exposure" "$bin/hc-guard" "$modules"
 ```
 
 O [teste do piloto](<../../crates/engine/examples/check_village.rs>) verifica as [referências](<../../eval/native/village.txt>) exportadas da revisão `8dbe8f5`. As quatro primeiras colunas são população, perfil e as duas palavras da semente. As duas seguintes são SHA-256 da projeção comum nos dias 181 e 365. A última é a assinatura histórica do estado TypeScript completo, para rastrear a origem. A projeção compara resultados de simulação, não a representação de objetos JS. Ela reúne fundadores, perda, estado dos vivos, saldos por conta, contagens, todos os turnos, contatos propostos, encontros iniciados, compras, fases, vítimas e sorteios de rotação. O exemplo também recusa adulteração e um lote com população 301. A mensagem de recusa do último caso é esperada e o status final precisa ser zero.
 
 O [teste histórico](<../../crates/engine/examples/check_history.rs>) percorre os 18.250 dias e as 4.096 junções. O [teste de operações](<../../crates/engine/examples/check_rules.rs>) repete cada tabela com blocos de 64, 128 e 256 threads, ordem inversa, um último bloco incompleto e o teto de 16 MiB. Os testes do host exercitam o protocolo com mensagens sintéticas. Eles não qualificam a execução de nenhuma regra de domínio.
+
+O modo `boundaries` varia o comprimento, os extremos assinados e sem sinal, o zero e os vizinhos de campos individuais. Cada módulo recebe 4.096 pares em posições espelhadas. Uma recusa precisa ser estável, com zero valores publicados. A comparação não atribui ao resultado de uma mutação o mesmo significado da referência original.
+
+O [teste de exposição](<../../crates/engine/examples/check_exposure.rs>) percorre de 0 a 16.777.215 em ordem. A referência é o SHA-256 da concatenação dos inteiros sem sinal de 32 bits em ordem little-endian da função histórica [exposureThreshold](<../../packages/engine/src/village/mortality-risk.ts>) divididos por 31.536.000, sem cabeçalho. Cada divisão precisa ser exata. Como terceiro argumento opcional, o programa aceita o arquivo de 64 MiB para comparar os bytes antes de verificar o resumo. Os arquivos de teste e os tempos ficam fora do estado do mundo.

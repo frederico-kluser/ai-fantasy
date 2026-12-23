@@ -2,14 +2,16 @@
 mod advance;
 mod agenda;
 mod bridge;
-mod calendar;
+use crate::rules::calendar;
 mod identity;
+mod life;
 mod random;
 mod reconstruct;
 use crate::rules::{Call, Check, Rule};
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     match code {
         Rule::Calendar => calendar::query(c),
+        Rule::Lifespan => life::advance(c),
         Rule::Draw => random::roll(c),
         Rule::Counter => random::block(c),
         Rule::Registry => identity::register(c),

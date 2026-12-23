@@ -25,6 +25,11 @@ history = []
 archive = []
 settlement = []
 credit = []
+home = []
+daily = []
+vital = []
+cohort = []
+family = []
 
 [lints.rust]
 unsafe_code = "deny"

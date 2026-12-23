@@ -2,7 +2,7 @@
 //! Signed instants and years on the wire. Internal ordinals use i64.
 use crate::rules::{Call, Check, Fault, List, NONE, require};
 
-const DAY: i64 = 86400;
+pub(crate) const DAY: i64 = 86400;
 type Date = (i64, u32, u32);
 #[derive(Clone, Copy)]
 struct Version {
@@ -20,10 +20,12 @@ fn date(c: &mut Call) -> Check<Date> {
     ))
 }
 
+#[cfg(feature = "history")]
 fn seconds(day: i64) -> Check<u32> {
     let n = day.checked_mul(DAY).ok_or(Fault::Range)?;
     Ok(i32::try_from(n).map_err(|_| Fault::Range)? as u32)
 }
+#[cfg(feature = "history")]
 fn instant(c: &mut Call) -> Check<i64> {
     Ok(c.next()? as i32 as i64)
 }
@@ -81,12 +83,12 @@ impl Version {
     }
 }
 
-struct Calendar {
+pub(crate) struct Calendar {
     versions: [Version; 12],
     count: usize,
 }
 impl Calendar {
-    fn read(c: &mut Call) -> Check<Self> {
+    pub(crate) fn read(c: &mut Call) -> Check<Self> {
         let count = c.range(1, 12)? as usize;
         let first = Version::read(c)?;
         require(first.start == 0, Fault::Time)?;
@@ -108,10 +110,11 @@ impl Calendar {
         }
         self.versions[i]
     }
-    fn date(&self, second: i64) -> Date {
+    pub(crate) fn date(&self, second: i64) -> Date {
         let day = second.div_euclid(DAY);
         self.at(day).civil(day)
     }
+    #[cfg(feature = "history")]
     fn inverse(&self, d: Date, id: u32) -> Check<(u32, u32)> {
         for v in &self.versions[..self.count] {
             let (day, exact) = v.absolute(d);
@@ -121,7 +124,7 @@ impl Calendar {
         }
         Err(Fault::Missing)
     }
-    fn anniversary(&self, d: Date) -> Check<i64> {
+    pub(crate) fn anniversary(&self, d: Date) -> Check<i64> {
         let mut last = None;
         for i in 0..self.count {
             let v = self.versions[i];
@@ -144,6 +147,7 @@ impl Calendar {
     }
 }
 
+#[cfg(feature = "history")]
 fn birthday(calendar: &Calendar, c: &mut Call) -> Check {
     let born = calendar.date(instant(c)?);
     let year = instant(c)?;
@@ -166,6 +170,7 @@ fn birthday(calendar: &Calendar, c: &mut Call) -> Check {
         v.id,
     ])
 }
+#[cfg(feature = "history")]
 fn age(calendar: &Calendar, c: &mut Call) -> Check {
     let birth = instant(c)?;
     let now = instant(c)?;
@@ -179,6 +184,7 @@ fn age(calendar: &Calendar, c: &mut Call) -> Check {
     let years = current - year - i64::from(now.div_euclid(DAY) < anniversary);
     c.put(u32::try_from(years).map_err(|_| Fault::Range)?)
 }
+#[cfg(feature = "history")]
 fn deadline(calendar: &Calendar, c: &mut Call) -> Check {
     let signed = instant(c)?;
     let v = calendar.at(signed.div_euclid(DAY));
@@ -189,7 +195,8 @@ fn deadline(calendar: &Calendar, c: &mut Call) -> Check {
     c.emit([time, v.id])
 }
 
-pub(super) fn query(c: &mut Call) -> Check {
+#[cfg(feature = "history")]
+pub(crate) fn query(c: &mut Call) -> Check {
     let calendar = Calendar::read(c)?;
     match c.next()? {
         0 => {
