@@ -162,15 +162,3 @@ impl Changes {
         (self.s.get(TOTAL + id) + 3000 * involved as u32).min(10000)
     }
 }
-impl Scene {
-    pub fn publish(self, c: &mut Call) -> Check {
-        c.put(self.live.count_ones())?;
-        for i in self.ids() {
-            let a = self.actor(i);
-            for k in 0..WORDS {
-                c.put(a.get(k) as u32)?
-            }
-        }
-        Ok(())
-    }
-}

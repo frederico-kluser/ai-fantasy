@@ -169,7 +169,7 @@ pub struct Options {
     index: Option<ForcedIndex>,
 }
 impl Options {
-    #[cfg(feature = "cast")]
+    #[cfg(any(feature = "cast", feature = "reunion"))]
     pub fn natural(c: &Call) -> Self {
         Self {
             likely: false,
@@ -255,7 +255,7 @@ impl Draw {
     }
 }
 pub enum Chance<'a> {
-    #[cfg(any(feature = "entropy", feature = "cast"))]
+    #[cfg(any(feature = "entropy", feature = "cast", feature = "reunion"))]
     Raw(u32),
     Test(u32),
     Weights(&'a [u32]),
@@ -263,7 +263,7 @@ pub enum Chance<'a> {
 impl Chance<'_> {
     fn bound(&self) -> Check<u32> {
         match *self {
-            #[cfg(any(feature = "entropy", feature = "cast"))]
+            #[cfg(any(feature = "entropy", feature = "cast", feature = "reunion"))]
             Self::Raw(n) => Ok(n),
             Self::Test(p) => {
                 require(p <= 10_000, Fault::Range)?;
@@ -276,7 +276,7 @@ impl Chance<'_> {
     }
     fn possible(&self, n: u32) -> bool {
         match *self {
-            #[cfg(any(feature = "entropy", feature = "cast"))]
+            #[cfg(any(feature = "entropy", feature = "cast", feature = "reunion"))]
             Self::Raw(bound) => n < bound,
             Self::Test(p) => (n == 1 && p > 0) || (n == 0 && p < 10_000),
             Self::Weights(w) => w.get(n as usize).is_some_and(|&x| x > 0),
@@ -284,7 +284,7 @@ impl Chance<'_> {
     }
     fn pick(&self, value: u32, likely: bool) -> u32 {
         match *self {
-            #[cfg(any(feature = "entropy", feature = "cast"))]
+            #[cfg(any(feature = "entropy", feature = "cast", feature = "reunion"))]
             Self::Raw(bound) => {
                 if likely {
                     (bound - 1) / 2

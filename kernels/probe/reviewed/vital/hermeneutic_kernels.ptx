@@ -74,14 +74,13 @@
 .func _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_mul_overflow
 ()
 .noreturn;
-.global .align 4 .b8 anon_$_67e2af1d149c01f432bbd45aa71dba1b_$_39[128] = {72, 67, 65, 66, 1, 0, 0, 0, 1, 2, 3, 4, 32, 0, 0, 0, 8, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 8, 0, 0, 0, 16, 0, 0, 0, 20, 0, 0, 0, 24, 0, 0, 0, 28, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 8, 0, 0, 0, 4, 0, 0, 0, 64, 9, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 192, 0, 0, 0, 224, 4, 0, 0, 0, 9, 0, 0, 33};
-.global .align 8 .b8 switch_$_table_$__RINvNtCsgdOGOyMSSnC_19hermeneutic_kernels5rules7executeNvNtB4_5vital5applyEB4_1[156] = {42, 0, 0, 0, 42, 0, 1, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 4, 0, 0, 18, 4, 0, 0, 18, 4, 0, 0, 18, 1, 0, 0, 18, 4, 0, 0, 18, 16, 0, 0, 18, 16, 0, 0, 18, 128, 0, 0, 18, 128, 0, 0, 18, 128, 0, 0, 18, 128};
-.global .align 4 .b8 switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call3put[156] = {44, 0, 0, 0, 44, 0, 1, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 1, 0, 0, 20, 4, 0, 0, 20, 4, 0, 0, 20, 4, 0, 0, 20, 1, 0, 0, 20, 4, 0, 0, 20, 16, 0, 0, 20, 16, 0, 0, 20, 128, 0, 0, 20, 128, 0, 0, 20, 128, 0, 0, 20, 128};
-.global .align 4 .b8 switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call3put13[156] = {40, 0, 0, 0, 40, 0, 1, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 4, 0, 0, 16, 4, 0, 0, 16, 4, 0, 0, 16, 1, 0, 0, 16, 4, 0, 0, 16, 16, 0, 0, 16, 16, 0, 0, 16, 128, 0, 0, 16, 128, 0, 0, 16, 128, 0, 0, 16, 128};
-.global .align 4 .b8 switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next[156] = {24, 0, 0, 0, 24, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128};
-.global .align 4 .b8 switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next15[156] = {240, 255, 0, 0, 240, 255, 1, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 127, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 7, 0, 0, 240, 7, 0, 0, 240, 7, 0, 0, 240, 1, 0, 0, 240, 63, 0, 0, 240, 255, 0, 0, 240, 127, 0, 0, 240, 255, 1, 0, 240, 255, 1, 0, 240, 255, 1, 0, 240, 255, 1};
-.global .align 4 .b8 switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema4ruleNtB2_4Rule6decode[124] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 0, 0, 0, 0, 0, 20, 21, 22, 23, 0, 0, 0, 0, 0, 0, 30, 31, 32, 0, 0, 0, 0, 0, 0, 0, 40, 41, 42, 43, 44, 45, 0, 0, 0, 0, 50, 51, 52, 53, 54, 55, 56, 0, 0, 0, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124};
-.global .align 8 .b8 switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6values[22] = {18, 4, 18, 4, 18, 4, 18, 1, 18, 4, 18, 16, 18, 16, 18, 128, 18, 128, 18, 128, 18, 128};
+.global .align 4 .b8 anon_$_67e2af1d149c01f432bbd45aa71dba1b_$_43[128] = {72, 67, 65, 66, 1, 0, 0, 0, 1, 2, 3, 4, 32, 0, 0, 0, 8, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 8, 0, 0, 0, 16, 0, 0, 0, 20, 0, 0, 0, 24, 0, 0, 0, 28, 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 8, 0, 0, 0, 4, 0, 0, 0, 64, 9, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 192, 0, 0, 0, 224, 4, 0, 0, 0, 9, 0, 0, 33};
+.global .align 4 .b8 switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next[168] = {24, 0, 0, 0, 24, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 16, 0, 0, 0, 16, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128, 0, 0, 0, 128};
+.global .align 4 .b8 switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next7[168] = {240, 255, 0, 0, 240, 255, 1, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 127, 0, 0, 240, 1, 0, 0, 240, 1, 0, 0, 240, 7, 0, 0, 240, 7, 0, 0, 240, 7, 0, 0, 240, 1, 0, 0, 240, 63, 0, 0, 240, 255, 0, 0, 240, 127, 0, 0, 240, 255, 1, 0, 240, 255, 1, 0, 240, 255, 1, 0, 240, 255, 1, 0, 240, 255, 1, 0, 240, 255, 1, 0, 240, 255, 1};
+.global .align 4 .b8 switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema4ruleNtB2_4Rule6decode[128] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 0, 0, 0, 0, 0, 20, 21, 22, 23, 0, 0, 0, 0, 0, 0, 30, 31, 32, 0, 0, 0, 0, 0, 0, 0, 40, 41, 42, 43, 44, 45, 0, 0, 0, 0, 50, 51, 52, 53, 54, 55, 56, 0, 0, 0, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128};
+.global .align 8 .b8 switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6header[168] = {40, 0, 0, 0, 40, 0, 1, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 1, 0, 0, 16, 4, 0, 0, 16, 4, 0, 0, 16, 4, 0, 0, 16, 1, 0, 0, 16, 4, 0, 0, 16, 16, 0, 0, 16, 16, 0, 0, 16, 128, 0, 0, 16, 128, 0, 0, 16, 128, 0, 0, 16, 128, 0, 0, 16, 128, 0, 0, 16, 128, 0, 0, 16, 128};
+.global .align 8 .b8 switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6status[168] = {42, 0, 0, 0, 42, 0, 1, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 1, 0, 0, 18, 4, 0, 0, 18, 4, 0, 0, 18, 4, 0, 0, 18, 1, 0, 0, 18, 4, 0, 0, 18, 16, 0, 0, 18, 16, 0, 0, 18, 128, 0, 0, 18, 128, 0, 0, 18, 128, 0, 0, 18, 128, 0, 0, 18, 128, 0, 0, 18, 128, 0, 0, 18, 128};
+.global .align 8 .b8 switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6values[28] = {18, 4, 18, 4, 18, 4, 18, 1, 18, 4, 18, 16, 18, 16, 18, 128, 18, 128, 18, 128, 18, 128, 18, 128, 18, 128, 18, 128};
                                         // -- Begin function _RNvMs0_NtNtCsgdOGOyMSSnC_19hermeneutic_kernels5vital6placesNtB7_4Body4room
                                         // @_RNvMs0_NtNtCsgdOGOyMSSnC_19hermeneutic_kernels5vital6placesNtB7_4Body4room
 .func  (.param .b32 func_retval0) _RNvMs0_NtNtCsgdOGOyMSSnC_19hermeneutic_kernels5vital6placesNtB7_4Body4room(
@@ -4756,7 +4755,7 @@ $L__BB6_26:
 // %bb.2:
 	add.s64 	%rd2, %rd1, 64;
 	mov.b64 	%rd10, 0;
-	mov.b64 	%rd4, anon_$_67e2af1d149c01f432bbd45aa71dba1b_$_39;
+	mov.b64 	%rd4, anon_$_67e2af1d149c01f432bbd45aa71dba1b_$_43;
 $L__BB7_3:                              // %static-memcpy-expansion-main-body
                                         // =>This Inner Loop Header: Depth=1
 	add.s64 	%rd5, %rd4, %rd10;
@@ -4858,14 +4857,14 @@ $L__BB8_6:
 	.reg .b64 	%SP;
 	.reg .b64 	%SPL;
 	.reg .pred 	%p<401>;
-	.reg .b16 	%rs<34>;
-	.reg .b32 	%r<497>;
+	.reg .b16 	%rs<33>;
+	.reg .b32 	%r<498>;
 	.reg .b64 	%rd<349>;
 
 // %bb.0:
 	mov.b64 	%SPL, __local_depot9;
 	cvta.local.u64 	%SP, %SPL;
-	ld.param.b32 	%r141, [hc_vital_v1_param_1];
+	ld.param.b32 	%r140, [hc_vital_v1_param_1];
 	ld.param.b64 	%rd124, [hc_vital_v1_param_0];
 	cvta.to.global.u64 	%rd1, %rd124;
 	add.u64 	%rd125, %SP, 2544;
@@ -4911,9 +4910,9 @@ $L__BB8_6:
 	add.u64 	%rd37, %SPL, 5256;
 	add.u64 	%rd130, %SP, 7552;
 	add.u64 	%rd38, %SPL, 7552;
-	add.s32 	%r142, %r141, -8193;
-	setp.lt.u32 	%p15, %r142, -8192;
-	@%p15 bra 	$L__BB9_418;
+	add.s32 	%r141, %r140, -8193;
+	setp.lt.u32 	%p15, %r141, -8192;
+	@%p15 bra 	$L__BB9_420;
 // %bb.1:
 	mov.u32 	%r3, %ntid.x;
 	setp.eq.b32 	%p16, %r3, 64;
@@ -4923,24 +4922,24 @@ $L__BB8_6:
 	@%p17 bra 	$L__BB9_4;
 // %bb.3:
 	setp.ne.b32 	%p18, %r3, 128;
-	@%p18 bra 	$L__BB9_418;
+	@%p18 bra 	$L__BB9_420;
 $L__BB9_4:
 	mov.u32 	%r1, %ctaid.x;
 	mov.u32 	%r2, %nctaid.x;
 	mov.u32 	%r4, %tid.x;
 	mad.lo.s32 	%r5, %r1, %r3, %r4;
-	cvt.u16.u32 	%rs7, %r141;
+	cvt.u16.u32 	%rs7, %r140;
 	cvt.u16.u32 	%rs8, %r3;
 	div.u16 	%rs9, %rs7, %rs8;
-	cvt.u32.u16 	%r143, %rs9;
-	mul.lo.s16 	%rs10, %rs9, %rs8;
-	setp.ne.b16 	%p19, %rs10, %rs7;
+	cvt.u32.u16 	%r142, %rs9;
+	mul.lo.s32 	%r143, %r3, %r142;
+	setp.ne.b32 	%p19, %r140, %r143;
 	selp.b32 	%r144, 1, 0, %p19;
-	add.s32 	%r145, %r144, %r143;
+	add.s32 	%r145, %r144, %r142;
 	setp.ne.b32 	%p20, %r2, %r145;
-	setp.le.u32 	%p21, %r141, %r5;
+	setp.le.u32 	%p21, %r140, %r5;
 	or.pred 	%p22, %p21, %p20;
-	@%p22 bra 	$L__BB9_418;
+	@%p22 bra 	$L__BB9_420;
 // %bb.5:
 	mul.wide.u32 	%rd131, %r5, 2048;
 	add.s64 	%rd39, %rd1, %rd131;
@@ -4959,7 +4958,7 @@ $L__BB9_4:
 	st.local.b32 	[%rd38+28], %r146;
 	ld.volatile.global.b32 	%r147, [%rd39+64];
 	add.s32 	%r148, %r147, -1;
-	setp.gt.u32 	%p24, %r148, 123;
+	setp.gt.u32 	%p24, %r148, 127;
 	mov.b32 	%r467, 0;
 	@%p24 bra 	$L__BB9_8;
 // %bb.7:
@@ -5006,7 +5005,7 @@ $L__BB9_8:                              // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_s
 	@%p28 bra 	$L__BB9_37;
 // %bb.12:
 	setp.eq.b32 	%p29, %r153, -1;
-	@%p29 bra 	$L__BB9_419;
+	@%p29 bra 	$L__BB9_421;
 // %bb.13:
 	add.s32 	%r155, %r153, 1;
 	{ // callseq 190, 0
@@ -5148,7 +5147,7 @@ $L__BB9_24:
 	ld.local.b32 	%r7, [%rd27+16];
 	setp.eq.b32 	%p38, %r7, 0;
 	ld.local.b32 	%r8, [%rd27];
-	@%p38 bra 	$L__BB9_420;
+	@%p38 bra 	$L__BB9_422;
 // %bb.25:
 	ld.local.b32 	%r175, [%rd27+12];
 	st.local.b32 	[%rd25+8], %r175;
@@ -5161,9 +5160,9 @@ $L__BB9_24:
 $L__BB9_26:                             // %static-memcpy-expansion-main-body15
                                         // =>This Inner Loop Header: Depth=1
 	add.s64 	%rd143, %rd41, %rd321;
-	ld.local.b8 	%rs11, [%rd143];
+	ld.local.b8 	%rs10, [%rd143];
 	add.s64 	%rd144, %rd26, %rd321;
-	st.local.b8 	[%rd144], %rs11;
+	st.local.b8 	[%rd144], %rs10;
 	add.s64 	%rd321, %rd321, 1;
 	setp.lt.u64 	%p39, %rd321, 364;
 	@%p39 bra 	$L__BB9_26;
@@ -5180,7 +5179,7 @@ $L__BB9_26:                             // %static-memcpy-expansion-main-body15
 	ld.local.b32 	%r9, [%rd24+16];
 	setp.eq.b32 	%p40, %r9, 0;
 	ld.local.b32 	%r10, [%rd24];
-	@%p40 bra 	$L__BB9_421;
+	@%p40 bra 	$L__BB9_423;
 // %bb.28:
 	ld.local.b32 	%r178, [%rd24+12];
 	st.local.b32 	[%rd22+8], %r178;
@@ -5228,7 +5227,7 @@ $L__BB9_26:                             // %static-memcpy-expansion-main-body15
 	ld.local.b32 	%r11, [%rd21+16];
 	setp.eq.b32 	%p41, %r11, 0;
 	ld.local.b32 	%r12, [%rd21];
-	@%p41 bra 	$L__BB9_422;
+	@%p41 bra 	$L__BB9_424;
 // %bb.29:
 	ld.local.b32 	%r196, [%rd21+12];
 	st.local.b32 	[%rd20+476], %r196;
@@ -5241,9 +5240,9 @@ $L__BB9_26:                             // %static-memcpy-expansion-main-body15
 $L__BB9_30:                             // %static-memcpy-expansion-main-body12
                                         // =>This Inner Loop Header: Depth=1
 	add.s64 	%rd145, %rd42, %rd322;
-	ld.local.b8 	%rs12, [%rd145];
+	ld.local.b8 	%rs11, [%rd145];
 	add.s64 	%rd146, %rd20, %rd322;
-	st.local.b8 	[%rd146+484], %rs12;
+	st.local.b8 	[%rd146+484], %rs11;
 	add.s64 	%rd322, %rd322, 1;
 	setp.lt.u64 	%p42, %rd322, 140;
 	@%p42 bra 	$L__BB9_30;
@@ -5253,8 +5252,8 @@ $L__BB9_30:                             // %static-memcpy-expansion-main-body12
 	st.local.v2.b32 	[%rd20+2264], {%r153, %r157};
 	st.local.v2.b32 	[%rd20+2272], {%r160, %r163};
 	st.local.v2.b32 	[%rd20+2280], {%r166, %r169};
-	selp.b16 	%rs13, 1, 0, %p43;
-	st.local.b8 	[%rd20+2288], %rs13;
+	selp.b16 	%rs12, 1, 0, %p43;
+	st.local.b8 	[%rd20+2288], %rs12;
 	ld.local.b64 	%rd147, [%rd28];
 	st.local.b64 	[%rd20+2144], %rd147;
 	ld.local.b64 	%rd148, [%rd28+8];
@@ -5276,9 +5275,9 @@ $L__BB9_30:                             // %static-memcpy-expansion-main-body12
 $L__BB9_32:                             // %static-memcpy-expansion-main-body9
                                         // =>This Inner Loop Header: Depth=1
 	add.s64 	%rd151, %rd26, %rd323;
-	ld.local.b8 	%rs14, [%rd151];
+	ld.local.b8 	%rs13, [%rd151];
 	add.s64 	%rd152, %rd43, %rd323;
-	st.local.b8 	[%rd152], %rs14;
+	st.local.b8 	[%rd152], %rs13;
 	add.s64 	%rd323, %rd323, 1;
 	setp.lt.u64 	%p44, %rd323, 364;
 	@%p44 bra 	$L__BB9_32;
@@ -5575,9 +5574,9 @@ $L__BB9_32:                             // %static-memcpy-expansion-main-body9
 $L__BB9_35:                             // %static-memcpy-expansion-main-body
                                         // =>This Inner Loop Header: Depth=1
 	add.s64 	%rd153, %rd43, %rd324;
-	ld.local.b8 	%rs15, [%rd153];
+	ld.local.b8 	%rs14, [%rd153];
 	add.s64 	%rd154, %rd36, %rd324;
-	st.local.b8 	[%rd154], %rs15;
+	st.local.b8 	[%rd154], %rs14;
 	add.s64 	%rd324, %rd324, 1;
 	setp.lt.u64 	%p46, %rd324, 2276;
 	@%p46 bra 	$L__BB9_35;
@@ -5585,13 +5584,13 @@ $L__BB9_35:                             // %static-memcpy-expansion-main-body
 	mov.b32 	%r469, %r7;
 	mov.b32 	%r475, %r8;
 	bra.uni 	$L__BB9_37;
-$L__BB9_420:
+$L__BB9_422:
 	mov.b32 	%r475, %r8;
 	bra.uni 	$L__BB9_37;
-$L__BB9_421:
+$L__BB9_423:
 	mov.b32 	%r475, %r10;
 	bra.uni 	$L__BB9_37;
-$L__BB9_422:
+$L__BB9_424:
 	mov.b32 	%r475, %r12;
 $L__BB9_37:
 	setp.eq.b32 	%p47, %r469, 0;
@@ -5607,9 +5606,9 @@ $L__BB9_37:
 $L__BB9_39:                             // %static-memcpy-expansion-main-body6
                                         // =>This Inner Loop Header: Depth=1
 	add.s64 	%rd155, %rd36, %rd325;
-	ld.local.b8 	%rs16, [%rd155];
+	ld.local.b8 	%rs15, [%rd155];
 	add.s64 	%rd156, %rd37, %rd325;
-	st.local.b8 	[%rd156+20], %rs16;
+	st.local.b8 	[%rd156+20], %rs15;
 	add.s64 	%rd325, %rd325, 1;
 	setp.lt.u64 	%p48, %rd325, 2276;
 	@%p48 bra 	$L__BB9_39;
@@ -5927,20 +5926,20 @@ $L__BB9_334:                            //   in Loop: Header=BB9_45 Depth=1
 	mov.b32 	%r475, 10;
 	@%p303 bra 	$L__BB9_379;
 // %bb.335:                             //   in Loop: Header=BB9_45 Depth=1
-	and.b16 	%rs31, %rs1, 1;
-	setp.ne.b16 	%p304, %rs31, 0;
+	and.b16 	%rs30, %rs1, 1;
+	setp.ne.b16 	%p304, %rs30, 0;
 	mov.b32 	%r475, 0;
 	@%p304 bra 	$L__BB9_379;
 // %bb.336:                             //   in Loop: Header=BB9_45 Depth=1
 	setp.le.u32 	%p305, %r63, %r116;
-	ld.local.b8 	%rs32, [%rd37+2258];
-	setp.eq.b16 	%p306, %rs32, 2;
+	ld.local.b8 	%rs31, [%rd37+2258];
+	setp.eq.b16 	%p306, %rs31, 2;
 	or.pred 	%p307, %p305, %p306;
 	@%p307 bra 	$L__BB9_379;
 	bra.uni 	$L__BB9_337;
 $L__BB9_54:                             //   in Loop: Header=BB9_45 Depth=1
-	ld.local.b8 	%rs24, [%rd37+2258];
-	setp.ne.b16 	%p134, %rs24, 2;
+	ld.local.b8 	%rs23, [%rd37+2258];
+	setp.ne.b16 	%p134, %rs23, 2;
 	mov.b32 	%r475, 4;
 	@%p134 bra 	$L__BB9_333;
 // %bb.55:                              //   in Loop: Header=BB9_45 Depth=1
@@ -5967,7 +5966,7 @@ $L__BB9_54:                             //   in Loop: Header=BB9_45 Depth=1
 	mul.wide.u32 	%rd201, %r264, 3;
 	mov.b64 	{_, %r265}, %rd201;
 	setp.ne.b32 	%p4, %r265, 0;
-	@%p4 bra 	$L__BB9_432;
+	@%p4 bra 	$L__BB9_434;
 // %bb.59:                              //   in Loop: Header=BB9_45 Depth=1
 	ld.local.b32 	%r65, [%rd37+492];
 	setp.eq.b32 	%p140, %r65, 0;
@@ -6002,8 +6001,8 @@ $L__BB9_390:                            // %.loopexit145.i.i
 $L__BB9_378:                            //   in Loop: Header=BB9_337 Depth=2
 	ld.local.b32 	%r116, [%rd37+2260];
 	setp.le.u32 	%p365, %r63, %r116;
-	ld.local.b8 	%rs33, [%rd37+2258];
-	setp.eq.b16 	%p366, %rs33, 2;
+	ld.local.b8 	%rs32, [%rd37+2258];
+	setp.eq.b16 	%p366, %rs32, 2;
 	or.pred 	%p367, %p365, %p366;
 	mov.b32 	%r475, 0;
 	@%p367 bra 	$L__BB9_379;
@@ -6042,7 +6041,7 @@ $L__BB9_337:                            // %.preheader150.i.i
 	@%p308 bra 	$L__BB9_340;
 // %bb.338:                             //   in Loop: Header=BB9_337 Depth=2
 	setp.gt.u32 	%p309, %r465, 31;
-	@%p309 bra 	$L__BB9_451;
+	@%p309 bra 	$L__BB9_453;
 // %bb.339:                             //   in Loop: Header=BB9_337 Depth=2
 	shl.b64 	%rd264, %rd99, 2;
 	add.s64 	%rd265, %rd37, %rd264;
@@ -6083,7 +6082,7 @@ $L__BB9_341:                            //   Parent Loop BB9_45 Depth=1
                                         // =>    This Loop Header: Depth=3
                                         //         Child Loop BB9_344 Depth 4
 	setp.gt.u64 	%p312, %rd108, 3;
-	@%p312 bra 	$L__BB9_452;
+	@%p312 bra 	$L__BB9_454;
 // %bb.342:                             // %.preheader142.i.i.preheader
                                         //   in Loop: Header=BB9_341 Depth=3
 	shl.b64 	%rd266, %rd108, 3;
@@ -6102,7 +6101,7 @@ $L__BB9_344:                            // %.preheader142.i.i
 	sub.s64 	%rd110, 27000000, %rd269;
 	setp.lt.s64 	%p314, %rd110, 0;
 	xor.pred 	%p315, %p313, %p314;
-	@%p315 bra 	$L__BB9_453;
+	@%p315 bra 	$L__BB9_455;
 // %bb.345:                             //   in Loop: Header=BB9_344 Depth=4
 	add.s64 	%rd108, %rd105, 1;
 	add.s64 	%rd267, %rd101, %rd104;
@@ -6123,17 +6122,17 @@ $L__BB9_347:                            //   in Loop: Header=BB9_344 Depth=4
 	setp.eq.b64 	%p326, %rd108, 4;
 	mov.b64 	%rd105, %rd108;
 	@!%p326 bra 	$L__BB9_344;
-	bra.uni 	$L__BB9_452;
+	bra.uni 	$L__BB9_454;
 $L__BB9_348:                            //   in Loop: Header=BB9_341 Depth=3
 	add.s64 	%rd112, %rd110, %rd111;
 	setp.lt.s64 	%p318, %rd112, %rd110;
 	setp.lt.s64 	%p319, %rd111, 0;
 	xor.pred 	%p10, %p319, %p318;
-	@%p10 bra 	$L__BB9_454;
+	@%p10 bra 	$L__BB9_456;
 // %bb.349:                             //   in Loop: Header=BB9_341 Depth=3
 	add.s64 	%rd113, %rd112, -1;
 	setp.ge.s64 	%p11, %rd113, %rd112;
-	@%p11 bra 	$L__BB9_455;
+	@%p11 bra 	$L__BB9_457;
 // %bb.350:                             //   in Loop: Header=BB9_341 Depth=3
 	or.b64 	%rd270, %rd113, %rd111;
 	and.b64 	%rd271, %rd270, -4294967296;
@@ -6172,7 +6171,7 @@ $L__BB9_354:                            // %.loopexit143.i.i
 	cvt.u32.u64 	%r430, %rd102;
 	add.s32 	%r119, %r116, %r430;
 	setp.ge.u32 	%p327, %r119, %r116;
-	@!%p327 bra 	$L__BB9_456;
+	@!%p327 bra 	$L__BB9_458;
 // %bb.355:                             //   in Loop: Header=BB9_337 Depth=2
 	min.u32 	%r121, %r119, %r63;
 	setp.le.u32 	%p333, %r121, %r116;
@@ -6233,7 +6232,7 @@ $L__BB9_360:                            //   in Loop: Header=BB9_357 Depth=3
 	setp.eq.b64 	%p336, %rd345, %rd283;
 	@%p336 bra 	$L__BB9_365;
 // %bb.361:                             //   in Loop: Header=BB9_357 Depth=3
-	@%p398 bra 	$L__BB9_457;
+	@%p398 bra 	$L__BB9_459;
 // %bb.362:                             //   in Loop: Header=BB9_357 Depth=3
 	ld.local.b64 	%rd284, [%rd345];
 	add.s64 	%rd117, %rd284, %rd344;
@@ -6270,7 +6269,7 @@ $L__BB9_365:                            //   in Loop: Header=BB9_337 Depth=2
 	ld.local.b32 	%r122, [%rd37+92];
 	ld.local.b32 	%r123, [%rd37+108];
 	setp.lt.u32 	%p348, %r122, %r123;
-	@%p348 bra 	$L__BB9_458;
+	@%p348 bra 	$L__BB9_460;
 // %bb.372:                             //   in Loop: Header=BB9_337 Depth=2
 	sub.s32 	%r432, %r122, %r123;
 	setp.gt.u32 	%p349, %r114, %r432;
@@ -6327,7 +6326,7 @@ $L__BB9_368:                            //   in Loop: Header=BB9_337 Depth=2
 	st.local.b8 	[%rd287+698], %rs5;
 	ld.local.b64 	%rd119, [%rd37+2176];
 	setp.eq.b64 	%p352, %rd119, -1;
-	@%p352 bra 	$L__BB9_459;
+	@%p352 bra 	$L__BB9_461;
 // %bb.370:                             //   in Loop: Header=BB9_337 Depth=2
 	add.s64 	%rd288, %rd119, 1;
 	st.local.b64 	[%rd37+2176], %rd288;
@@ -6355,7 +6354,7 @@ $L__BB9_382:                            //   Parent Loop BB9_45 Depth=1
                                         //     Parent Loop BB9_337 Depth=2
                                         // =>    This Inner Loop Header: Depth=3
 	setp.gt.u32 	%p356, %r129, 31;
-	@%p356 bra 	$L__BB9_460;
+	@%p356 bra 	$L__BB9_462;
 // %bb.383:                             //   in Loop: Header=BB9_382 Depth=3
 	mul.wide.u32 	%rd289, %r129, 4;
 	add.s64 	%rd290, %rd37, %rd289;
@@ -6399,7 +6398,7 @@ $L__BB9_382:                            //   Parent Loop BB9_45 Depth=1
 	ld.param.b32 	%r445, [retval0];
 	} // callseq 359
 	setp.gt.u32 	%p358, %r444, 31;
-	@%p358 bra 	$L__BB9_461;
+	@%p358 bra 	$L__BB9_463;
 // %bb.385:                             //   in Loop: Header=BB9_382 Depth=3
 	mul.wide.u32 	%rd291, %r444, 4;
 	add.s64 	%rd120, %rd37, %rd291;
@@ -6517,7 +6516,7 @@ $L__BB9_159:                            // %.loopexit165.i.i
                                         //   in Loop: Header=BB9_45 Depth=1
 	ld.local.b64 	%rd82, [%rd51];
 	setp.lt.u64 	%p152, %rd82, 21;
-	@!%p152 bra 	$L__BB9_433;
+	@!%p152 bra 	$L__BB9_435;
 // %bb.160:                             //   in Loop: Header=BB9_45 Depth=1
 	mul.lo.s64 	%rd332, %rd82, 76;
 	setp.eq.b64 	%p153, %rd82, 0;
@@ -6652,12 +6651,12 @@ $L__BB9_178:                            // %.loopexit154.i.i
 	mul.wide.u32 	%rd202, %r478, 40;
 	mov.b64 	{_, %r276}, %rd202;
 	setp.ne.b32 	%p171, %r276, 0;
-	@%p171 bra 	$L__BB9_434;
+	@%p171 bra 	$L__BB9_436;
 // %bb.180:                             //   in Loop: Header=BB9_45 Depth=1
 	cvt.u32.u64 	%r476, %rd202;
-	ld.local.b8 	%rs25, [%rd37+2288];
-	and.b16 	%rs26, %rs25, 1;
-	setp.ne.b16 	%p172, %rs26, 0;
+	ld.local.b8 	%rs24, [%rd37+2288];
+	and.b16 	%rs25, %rs24, 1;
+	setp.ne.b16 	%p172, %rs25, 0;
 	mov.b32 	%r477, 0;
 	mov.b32 	%r69, -1;
 	mov.b32 	%r70, %r69;
@@ -6773,7 +6772,7 @@ $L__BB9_207:                            // %.preheader.i.i.i
 	} // callseq 275
 	setp.lt.u32 	%p177, %r72, %r278;
 	@!%p177 bra 	$L__BB9_209;
-// %bb.435:                             //   in Loop: Header=BB9_207 Depth=2
+// %bb.437:                             //   in Loop: Header=BB9_207 Depth=2
 	{ // callseq 276, 0
 	.param .b64 	param0;
 	.param .b32 	param1;
@@ -6936,7 +6935,7 @@ $L__BB9_188:                            //   Parent Loop BB9_45 Depth=1
 	setp.eq.b32 	%p266, %r370, 1;
 	@!%p266 bra 	$L__BB9_191;
 // %bb.189:                             //   in Loop: Header=BB9_188 Depth=2
-	@%p393 bra 	$L__BB9_448;
+	@%p393 bra 	$L__BB9_450;
 // %bb.190:                             //   in Loop: Header=BB9_188 Depth=2
 	and.b32 	%r371, %r368, %r98;
 	setp.eq.b32 	%p267, %r371, 0;
@@ -6999,7 +6998,7 @@ $L__BB9_239:                            //   Parent Loop BB9_45 Depth=1
 	mov.b64 	%rd92, %rd90;
 	mov.b64 	%rd90, %rd336;
 	setp.gt.u64 	%p197, %rd92, 19;
-	@%p197 bra 	$L__BB9_439;
+	@%p197 bra 	$L__BB9_441;
 // %bb.240:                             //   in Loop: Header=BB9_239 Depth=2
 	shl.b64 	%rd230, %rd92, 2;
 	add.s64 	%rd231, %rd37, %rd230;
@@ -7016,7 +7015,7 @@ $L__BB9_239:                            //   Parent Loop BB9_45 Depth=1
 	ld.param.b32 	%r307, [retval0];
 	} // callseq 294
 	setp.gt.u32 	%p198, %r307, 31;
-	@%p198 bra 	$L__BB9_437;
+	@%p198 bra 	$L__BB9_439;
 // %bb.241:                             //   in Loop: Header=BB9_239 Depth=2
 	{ // callseq 296, 0
 	.param .b64 	param0;
@@ -7030,7 +7029,7 @@ $L__BB9_239:                            //   Parent Loop BB9_45 Depth=1
 	ld.param.b32 	%r308, [retval0];
 	} // callseq 296
 	setp.lt.u32 	%p199, %r308, 32;
-	@!%p199 bra 	$L__BB9_438;
+	@!%p199 bra 	$L__BB9_440;
 // %bb.242:                             //   in Loop: Header=BB9_239 Depth=2
 	{ // callseq 298, 0
 	.param .b64 	param0;
@@ -7084,7 +7083,7 @@ $L__BB9_239:                            //   Parent Loop BB9_45 Depth=1
 	@!%p202 bra 	$L__BB9_263;
 // %bb.243:                             //   in Loop: Header=BB9_239 Depth=2
 	setp.lt.u64 	%p203, %rd91, 21;
-	@!%p203 bra 	$L__BB9_440;
+	@!%p203 bra 	$L__BB9_442;
 // %bb.244:                             //   in Loop: Header=BB9_239 Depth=2
 	mov.b32 	%r309, 1;
 	shl.b32 	%r310, %r309, %r307;
@@ -7121,7 +7120,7 @@ $L__BB9_239:                            //   Parent Loop BB9_45 Depth=1
 	ld.param.b32 	%r319, [retval0];
 	} // callseq 304
 	setp.gt.u32 	%p205, %r319, 31;
-	@%p205 bra 	$L__BB9_441;
+	@%p205 bra 	$L__BB9_443;
 // %bb.246:                             //   in Loop: Header=BB9_239 Depth=2
 	shr.u32 	%r320, %r82, %r319;
 	and.b32 	%r321, %r320, 1;
@@ -7217,7 +7216,7 @@ $L__BB9_254:                            // %.loopexit.i129.i.i
 	@%p213 bra 	$L__BB9_257;
 // %bb.255:                             //   in Loop: Header=BB9_239 Depth=2
 	setp.eq.b64 	%p214, %rd91, 20;
-	@%p214 bra 	$L__BB9_442;
+	@%p214 bra 	$L__BB9_444;
 // %bb.256:                             //   in Loop: Header=BB9_239 Depth=2
 	shl.b64 	%rd232, %rd91, 4;
 	add.s64 	%rd233, %rd3, %rd232;
@@ -7225,7 +7224,7 @@ $L__BB9_254:                            // %.loopexit.i129.i.i
 	add.s64 	%rd91, %rd91, 1;
 $L__BB9_257:                            //   in Loop: Header=BB9_239 Depth=2
 	setp.lt.u32 	%p215, %r83, 32;
-	@!%p215 bra 	$L__BB9_443;
+	@!%p215 bra 	$L__BB9_445;
 // %bb.258:                             //   in Loop: Header=BB9_239 Depth=2
 	and.b32 	%r326, %r88, %r84;
 	setp.eq.b32 	%p216, %r326, 0;
@@ -7247,7 +7246,7 @@ $L__BB9_257:                            //   in Loop: Header=BB9_239 Depth=2
 	@%p213 bra 	$L__BB9_260;
 // %bb.274:                             //   in Loop: Header=BB9_239 Depth=2
 	setp.lt.u32 	%p217, %r314, %r313;
-	@%p217 bra 	$L__BB9_445;
+	@%p217 bra 	$L__BB9_447;
 // %bb.275:                             //   in Loop: Header=BB9_239 Depth=2
 	sub.s32 	%r328, %r314, %r313;
 	mul.hi.u32 	%r329, %r328, -2004318071;
@@ -7348,7 +7347,7 @@ $L__BB9_279:                            // %.preheader.i130.i.i
 	} // callseq 318
 	setp.lt.u32 	%p222, %r333, %r335;
 	@!%p222 bra 	$L__BB9_281;
-// %bb.444:                             //   in Loop: Header=BB9_279 Depth=3
+// %bb.446:                             //   in Loop: Header=BB9_279 Depth=3
 	{ // callseq 319, 0
 	.param .b64 	param0;
 	.param .b32 	param1;
@@ -7405,7 +7404,7 @@ $L__BB9_281:                            // %.preheader.i130.i.i.1
 	} // callseq 322
 	min.u32 	%r485, %r485, %r339;
 	bra.uni 	$L__BB9_284;
-$L__BB9_285:                            // %.unr-lcssa852
+$L__BB9_285:                            // %.unr-lcssa853
                                         //   in Loop: Header=BB9_239 Depth=2
 	setp.eq.b32 	%p226, %r85, 0;
 	@%p226 bra 	$L__BB9_289;
@@ -7451,7 +7450,7 @@ $L__BB9_286:                            // %.preheader.i130.i.i.epil.preheader
 	ld.param.b32 	%r342, [retval0];
 	} // callseq 325
 	min.u32 	%r485, %r485, %r342;
-$L__BB9_289:                            // %.epilog-lcssa859
+$L__BB9_289:                            // %.epilog-lcssa860
                                         //   in Loop: Header=BB9_239 Depth=2
 	min.u32 	%r486, %r486, %r485;
 $L__BB9_290:                            //   in Loop: Header=BB9_239 Depth=2
@@ -7475,10 +7474,10 @@ $L__BB9_291:                            //   in Loop: Header=BB9_239 Depth=2
 	setp.le.u32 	%p229, %r313, %r80;
 	setp.gt.u32 	%p230, %r314, %r80;
 	and.pred 	%p231, %p229, %p230;
-	ld.local.b8 	%rs27, [%rd15+676];
-	selp.b16 	%rs28, 1, 0, %p231;
-	or.b16 	%rs29, %rs27, %rs28;
-	st.local.b8 	[%rd15+676], %rs29;
+	ld.local.b8 	%rs26, [%rd15+676];
+	selp.b16 	%rs27, 1, 0, %p231;
+	or.b16 	%rs28, %rs26, %rs27;
+	st.local.b8 	[%rd15+676], %rs28;
 	{ // callseq 327, 0
 	.param .b64 	param0;
 	.param .b32 	param1;
@@ -7496,13 +7495,13 @@ $L__BB9_291:                            //   in Loop: Header=BB9_239 Depth=2
 	ld.local.b32 	%r348, [%rd15+668];
 	add.s32 	%r93, %r348, %r483;
 	setp.lt.u32 	%p233, %r93, %r348;
-	@%p233 bra 	$L__BB9_446;
+	@%p233 bra 	$L__BB9_448;
 // %bb.293:                             //   in Loop: Header=BB9_239 Depth=2
 	st.local.b32 	[%rd15+668], %r93;
 	ld.local.b32 	%r349, [%rd15+672];
 	add.s32 	%r94, %r349, %r92;
 	setp.lt.u32 	%p234, %r94, %r349;
-	@%p234 bra 	$L__BB9_447;
+	@%p234 bra 	$L__BB9_449;
 // %bb.294:                             //   in Loop: Header=BB9_239 Depth=2
 	st.local.b32 	[%rd15+672], %r94;
 $L__BB9_295:                            //   in Loop: Header=BB9_239 Depth=2
@@ -7539,8 +7538,8 @@ $L__BB9_264:                            // %_RNvMs_NtNtCsgdOGOyMSSnC_19hermeneut
 	mov.b32 	%r475, 0;
 	@%p137 bra 	$L__BB9_301;
 // %bb.266:                             //   in Loop: Header=BB9_45 Depth=1
-	and.b16 	%rs30, %rs3, 1;
-	setp.ne.b16 	%p239, %rs30, 0;
+	and.b16 	%rs29, %rs3, 1;
+	setp.ne.b16 	%p239, %rs29, 0;
 	mov.b32 	%r475, 4;
 	@%p239 bra 	$L__BB9_301;
 // %bb.267:                             //   in Loop: Header=BB9_45 Depth=1
@@ -7822,7 +7821,7 @@ $L__BB9_223:                            //   Parent Loop BB9_45 Depth=1
                                         //     Parent Loop BB9_218 Depth=2
                                         // =>    This Inner Loop Header: Depth=3
 	setp.lt.u64 	%p189, %rd335, 41;
-	@!%p189 bra 	$L__BB9_436;
+	@!%p189 bra 	$L__BB9_438;
 // %bb.224:                             //   in Loop: Header=BB9_223 Depth=3
 	ld.local.b32 	%r79, [%rd85+-8];
 	setp.eq.b32 	%p190, %r299, %r79;
@@ -8019,7 +8018,7 @@ $L__BB9_322:                            //   in Loop: Header=BB9_45 Depth=1
 	ld.local.b32 	%r103, [%rd96+80];
 	ld.local.b32 	%r104, [%rd96+96];
 	setp.lt.u32 	%p293, %r103, %r104;
-	@%p293 bra 	$L__BB9_449;
+	@%p293 bra 	$L__BB9_451;
 // %bb.323:                             //   in Loop: Header=BB9_45 Depth=1
 	sub.s32 	%r395, %r103, %r104;
 	setp.gt.u32 	%p294, %r491, %r395;
@@ -8036,7 +8035,7 @@ $L__BB9_322:                            //   in Loop: Header=BB9_45 Depth=1
 	setp.lt.s64 	%p296, %rd98, 0;
 	xor.pred 	%p9, %p295, %p296;
 	not.pred 	%p297, %p9;
-	@!%p297 bra 	$L__BB9_450;
+	@!%p297 bra 	$L__BB9_452;
 // %bb.325:                             //   in Loop: Header=BB9_45 Depth=1
 	max.s64 	%rd263, %rd98, 0;
 	st.local.b64 	[%rd97+2144], %rd263;
@@ -8312,7 +8311,7 @@ $L__BB9_78:
 	@%p65 bra 	$L__BB9_87;
 // %bb.80:
 	setp.lt.u64 	%p66, %rd63, 33;
-	@!%p66 bra 	$L__BB9_423;
+	@!%p66 bra 	$L__BB9_425;
 // %bb.81:
 	setp.eq.b64 	%p67, %rd63, 0;
 	@%p67 bra 	$L__BB9_85;
@@ -8341,7 +8340,7 @@ $L__BB9_85:                             // %.loopexit141.i.i
 	ld.local.b32 	%r34, [%rd37+68];
 	ld.local.b32 	%r35, [%rd37+376];
 	setp.lt.u32 	%p70, %r34, %r35;
-	@%p70 bra 	$L__BB9_424;
+	@%p70 bra 	$L__BB9_426;
 // %bb.86:
 	sub.s32 	%r235, %r34, %r35;
 	{ // callseq 219, 0
@@ -8367,136 +8366,136 @@ $L__BB9_106:
 	ld.local.b32 	%r450, [%rd38+16];
 	cvt.u64.u32 	%rd121, %r450;
 	mul.wide.u32 	%rd292, %r450, 4;
-	mov.b64 	%rd293, switch_$_table_$__RINvNtCsgdOGOyMSSnC_19hermeneutic_kernels5rules7executeNvNtB4_5vital5applyEB4_1;
+	mov.b64 	%rd293, switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6status;
 	add.s64 	%rd294, %rd293, %rd292;
 	ld.global.nc.b32 	%rd122, [%rd294+-4];
 	setp.eq.b32 	%p371, %r475, 0;
-	@%p371 bra 	$L__BB9_414;
+	@%p371 bra 	$L__BB9_400;
 // %bb.107:
 	ld.local.b32 	%r132, [%rd38+32];
 	setp.ne.b32 	%p372, %r132, 0;
 	cvt.u32.u64 	%r466, %rd122;
 	shl.b64 	%rd318, %rd121, 2;
-	mov.b64 	%rd319, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next15;
+	mov.b64 	%rd319, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next7;
 	shl.b64 	%rd320, %rd122, 2;
 	@!%p372 bra 	$L__BB9_108;
 // %bb.395:
 	add.s32 	%r133, %r466, 2;
 	ld.local.b64 	%rd123, [%rd38];
-	mov.b64 	%rd295, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call3put13;
+	mov.b64 	%rd295, switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6header;
 	add.s64 	%rd296, %rd295, %rd318;
-	ld.global.nc.b32 	%r493, [%rd296+-4];
-	setp.lt.u32 	%p373, %r133, %r493;
-	@%p373 bra 	$L__BB9_464;
+	ld.global.nc.b32 	%r495, [%rd296+-4];
+	setp.lt.u32 	%p373, %r133, %r495;
+	@%p373 bra 	$L__BB9_399;
 // %bb.396:                             // %.split
 	add.s64 	%rd297, %rd319, %rd318;
 	ld.global.nc.b32 	%r134, [%rd297+-4];
-	and.b32 	%r135, %r132, 7;
+	and.b32 	%r493, %r132, 7;
 	setp.lt.u32 	%p374, %r132, 8;
-	mov.b32 	%r494, 0;
-	mov.b32 	%r492, 1;
-	@%p374 bra 	$L__BB9_408;
+	mov.b32 	%r492, 0;
+	mov.b32 	%r494, 1;
+	@%p374 bra 	$L__BB9_405;
 // %bb.397:                             // %.split.new
-	and.b32 	%r136, %r132, -8;
+	and.b32 	%r135, %r132, -8;
 	mul.wide.u32 	%rd298, %r133, 4;
 	add.s64 	%rd299, %rd298, %rd123;
 	add.s64 	%rd347, %rd299, 16;
 	add.s64 	%rd300, %rd320, %rd123;
 	add.s64 	%rd346, %rd300, 12;
-	mov.b32 	%r494, 0;
+	mov.b32 	%r492, 0;
 $L__BB9_398:                            // =>This Inner Loop Header: Depth=1
-	add.s32 	%r140, %r466, %r494;
-	add.s32 	%r451, %r140, 2;
+	add.s32 	%r137, %r466, %r492;
+	add.s32 	%r451, %r137, 2;
 	setp.lt.u32 	%p375, %r451, %r134;
-	@!%p375 bra 	$L__BB9_464;
-// %bb.399:                             //   in Loop: Header=BB9_398 Depth=1
+	@!%p375 bra 	$L__BB9_399;
+// %bb.411:                             //   in Loop: Header=BB9_398 Depth=1
 	st.volatile.b32 	[%rd346+-4], 0;
-	add.s32 	%r452, %r140, 3;
+	add.s32 	%r452, %r137, 3;
 	setp.ge.u32 	%p376, %r452, %r134;
-	@%p376 bra 	$L__BB9_464;
-// %bb.400:                             //   in Loop: Header=BB9_398 Depth=1
+	@%p376 bra 	$L__BB9_399;
+// %bb.412:                             //   in Loop: Header=BB9_398 Depth=1
 	st.volatile.b32 	[%rd346], 0;
-	add.s32 	%r453, %r140, 4;
+	add.s32 	%r453, %r137, 4;
 	setp.ge.u32 	%p377, %r453, %r134;
-	@%p377 bra 	$L__BB9_464;
-// %bb.401:                             //   in Loop: Header=BB9_398 Depth=1
+	@%p377 bra 	$L__BB9_399;
+// %bb.413:                             //   in Loop: Header=BB9_398 Depth=1
 	st.volatile.b32 	[%rd347+-8], 0;
-	add.s32 	%r454, %r140, 5;
+	add.s32 	%r454, %r137, 5;
 	setp.ge.u32 	%p378, %r454, %r134;
-	@%p378 bra 	$L__BB9_464;
-// %bb.402:                             //   in Loop: Header=BB9_398 Depth=1
+	@%p378 bra 	$L__BB9_399;
+// %bb.414:                             //   in Loop: Header=BB9_398 Depth=1
 	st.volatile.b32 	[%rd347+-4], 0;
-	add.s32 	%r455, %r140, 6;
+	add.s32 	%r455, %r137, 6;
 	setp.ge.u32 	%p379, %r455, %r134;
-	@%p379 bra 	$L__BB9_464;
-// %bb.403:                             //   in Loop: Header=BB9_398 Depth=1
+	@%p379 bra 	$L__BB9_399;
+// %bb.415:                             //   in Loop: Header=BB9_398 Depth=1
 	st.volatile.b32 	[%rd347], 0;
-	add.s32 	%r456, %r140, 7;
+	add.s32 	%r456, %r137, 7;
 	setp.ge.u32 	%p380, %r456, %r134;
-	@%p380 bra 	$L__BB9_464;
-// %bb.404:                             //   in Loop: Header=BB9_398 Depth=1
+	@%p380 bra 	$L__BB9_399;
+// %bb.416:                             //   in Loop: Header=BB9_398 Depth=1
 	st.volatile.b32 	[%rd347+4], 0;
-	add.s32 	%r457, %r140, 8;
+	add.s32 	%r457, %r137, 8;
 	setp.ge.u32 	%p381, %r457, %r134;
-	@%p381 bra 	$L__BB9_464;
-// %bb.405:                             //   in Loop: Header=BB9_398 Depth=1
+	@%p381 bra 	$L__BB9_399;
+// %bb.417:                             //   in Loop: Header=BB9_398 Depth=1
 	st.volatile.b32 	[%rd347+8], 0;
-	add.s32 	%r458, %r140, 9;
+	add.s32 	%r458, %r137, 9;
 	setp.ge.u32 	%p382, %r458, %r134;
-	@%p382 bra 	$L__BB9_464;
-// %bb.406:                             //   in Loop: Header=BB9_398 Depth=1
+	@%p382 bra 	$L__BB9_399;
+// %bb.418:                             //   in Loop: Header=BB9_398 Depth=1
 	st.volatile.b32 	[%rd347+12], 0;
-	add.s32 	%r494, %r494, 8;
+	add.s32 	%r492, %r492, 8;
 	add.s64 	%rd347, %rd347, 32;
 	add.s64 	%rd346, %rd346, 32;
-	setp.eq.b32 	%p383, %r136, %r494;
+	setp.eq.b32 	%p383, %r135, %r492;
 	@!%p383 bra 	$L__BB9_398;
-// %bb.407:                             // %.loopexit.i.loopexit.unr-lcssa
-	setp.eq.b32 	%p384, %r135, 0;
-	add.s32 	%r492, %r494, 1;
-	@%p384 bra 	$L__BB9_410;
-$L__BB9_408:                            // =>This Inner Loop Header: Depth=1
+// %bb.404:                             // %.loopexit.i.loopexit.unr-lcssa
+	setp.eq.b32 	%p384, %r493, 0;
+	add.s32 	%r494, %r492, 1;
+	@%p384 bra 	$L__BB9_407;
+$L__BB9_405:                            // =>This Inner Loop Header: Depth=1
 	.pragma "nounroll";
-	mov.b32 	%r138, %r492;
-	add.s32 	%r459, %r494, %r133;
+	mov.b32 	%r138, %r494;
+	add.s32 	%r459, %r492, %r133;
 	setp.ge.u32 	%p385, %r459, %r134;
-	@%p385 bra 	$L__BB9_464;
-// %bb.409:                             //   in Loop: Header=BB9_408 Depth=1
-	cvt.u64.u32 	%rd301, %r494;
+	@%p385 bra 	$L__BB9_399;
+// %bb.406:                             //   in Loop: Header=BB9_405 Depth=1
+	cvt.u64.u32 	%rd301, %r492;
 	add.s64 	%rd302, %rd301, %rd122;
 	shl.b64 	%rd303, %rd302, 2;
 	add.s64 	%rd304, %rd123, %rd303;
 	st.volatile.b32 	[%rd304+8], 0;
-	add.s32 	%r492, %r138, 1;
-	add.s32 	%r135, %r135, -1;
-	setp.ne.b32 	%p386, %r135, 0;
-	mov.b32 	%r494, %r138;
-	@%p386 bra 	$L__BB9_408;
-	bra.uni 	$L__BB9_410;
-$L__BB9_414:
+	add.s32 	%r494, %r138, 1;
+	add.s32 	%r493, %r493, -1;
+	setp.ne.b32 	%p386, %r493, 0;
+	mov.b32 	%r492, %r138;
+	@%p386 bra 	$L__BB9_405;
+	bra.uni 	$L__BB9_407;
+$L__BB9_400:
 	cvt.u32.u64 	%r460, %rd122;
 	shl.b64 	%rd309, %rd121, 2;
-	mov.b64 	%rd310, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call3put13;
+	mov.b64 	%rd310, switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6header;
 	add.s64 	%rd311, %rd310, %rd309;
 	ld.global.nc.b32 	%r461, [%rd311+-4];
-	setp.le.u32 	%p390, %r461, %r460;
-	@!%p390 bra 	$L__BB9_462;
-// %bb.415:
-	mov.b64 	%rd312, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next15;
+	setp.lt.u32 	%p390, %r460, %r461;
+	@%p390 bra 	$L__BB9_464;
+// %bb.401:
+	mov.b64 	%rd312, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next7;
 	add.s64 	%rd313, %rd312, %rd309;
-	ld.global.nc.b32 	%r137, [%rd313+-4];
-	setp.le.u32 	%p391, %r137, %r460;
-	@%p391 bra 	$L__BB9_462;
-// %bb.416:
+	ld.global.nc.b32 	%r136, [%rd313+-4];
+	setp.gt.u32 	%p391, %r136, %r460;
+	@!%p391 bra 	$L__BB9_464;
+// %bb.402:
 	ld.local.b64 	%rd348, [%rd38];
 	shl.b64 	%rd314, %rd122, 2;
 	add.s64 	%rd315, %rd348, %rd314;
 	st.volatile.b32 	[%rd315], 0;
-	or.b32 	%r495, %r460, 1;
-	ld.local.b32 	%r496, [%rd38+32];
-	setp.lt.u32 	%p392, %r495, %r137;
-	@%p392 bra 	$L__BB9_417;
-// %bb.465:
+	add.s32 	%r496, %r460, 1;
+	ld.local.b32 	%r497, [%rd38+32];
+	setp.lt.u32 	%p392, %r496, %r136;
+	@%p392 bra 	$L__BB9_419;
+// %bb.403:
 	{ // callseq 370, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 93;
@@ -8506,36 +8505,36 @@ $L__BB9_414:
 	exit;
 	// end inline asm
 $L__BB9_108:                            // %..loopexit_crit_edge.i
-	mov.b64 	%rd305, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call3put13;
+	mov.b64 	%rd305, switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6header;
 	add.s64 	%rd306, %rd305, %rd318;
-	ld.global.nc.b32 	%r493, [%rd306+-4];
-$L__BB9_410:                            // %.loopexit.i
-	setp.le.u32 	%p387, %r493, %r466;
-	@!%p387 bra 	$L__BB9_463;
-// %bb.411:
+	ld.global.nc.b32 	%r495, [%rd306+-4];
+$L__BB9_407:                            // %.loopexit.i
+	setp.lt.u32 	%p387, %r466, %r495;
+	@%p387 bra 	$L__BB9_465;
+// %bb.408:
 	add.s64 	%rd307, %rd319, %rd318;
 	ld.global.nc.b32 	%r139, [%rd307+-4];
-	setp.le.u32 	%p388, %r139, %r466;
-	@%p388 bra 	$L__BB9_463;
-// %bb.412:
+	setp.gt.u32 	%p388, %r139, %r466;
+	@!%p388 bra 	$L__BB9_465;
+// %bb.409:
 	ld.local.b64 	%rd348, [%rd38];
 	add.s64 	%rd308, %rd348, %rd320;
 	st.volatile.b32 	[%rd308], %r475;
-	or.b32 	%r495, %r466, 1;
-	setp.lt.u32 	%p389, %r495, %r139;
-	mov.b32 	%r496, 0;
-	@!%p389 bra 	$L__BB9_413;
-$L__BB9_417:                            // %_RINvNtCsgdOGOyMSSnC_19hermeneutic_kernels5rules7executeNvNtB4_5vital5applyEB4_.exit
-	mul.wide.u32 	%rd316, %r495, 4;
+	add.s32 	%r496, %r466, 1;
+	setp.lt.u32 	%p389, %r496, %r139;
+	mov.b32 	%r497, 0;
+	@!%p389 bra 	$L__BB9_410;
+$L__BB9_419:                            // %_RINvNtCsgdOGOyMSSnC_19hermeneutic_kernels5rules7executeNvNtB4_5vital5applyEB4_.exit
+	mul.wide.u32 	%rd316, %r496, 4;
 	add.s64 	%rd317, %rd348, %rd316;
-	st.volatile.b32 	[%rd317], %r496;
+	st.volatile.b32 	[%rd317], %r497;
 	shl.b32 	%r462, %r5, 16;
 	or.b32 	%r463, %r462, %r3;
 	st.volatile.global.b32 	[%rd39+1092], %r463;
 	st.volatile.global.b32 	[%rd39+1088], 1212350721;
-$L__BB9_418:
+$L__BB9_420:
 	ret;
-$L__BB9_464:                            // %.split151
+$L__BB9_399:                            // %.split152
 	{ // callseq 367, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 93;
@@ -8545,8 +8544,8 @@ $L__BB9_464:                            // %.split151
 	exit;
 	// end inline asm
 $L__BB9_88:
-	ld.local.b8 	%rs17, [%rd37+2258];
-	setp.eq.b16 	%p72, %rs17, 2;
+	ld.local.b8 	%rs16, [%rd37+2258];
+	setp.eq.b16 	%p72, %rs16, 2;
 	@!%p72 bra 	$L__BB9_89;
 // %bb.96:
 	{ // callseq 234, 0
@@ -8634,7 +8633,7 @@ $L__BB9_103:
 	setp.eq.b32 	%p113, %r475, 0;
 	@!%p113 bra 	$L__BB9_104;
 	bra.uni 	$L__BB9_128;
-$L__BB9_463:
+$L__BB9_465:
 	{ // callseq 369, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 93;
@@ -8643,7 +8642,7 @@ $L__BB9_463:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_413:
+$L__BB9_410:
 	{ // callseq 368, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 93;
@@ -8678,7 +8677,7 @@ $L__BB9_89:
 	@%p74 bra 	$L__BB9_93;
 // %bb.91:
 	setp.gt.u32 	%p75, %r464, 31;
-	@%p75 bra 	$L__BB9_425;
+	@%p75 bra 	$L__BB9_427;
 // %bb.92:
 	shl.b64 	%rd184, %rd64, 2;
 	add.s64 	%rd185, %rd37, %rd184;
@@ -8716,7 +8715,7 @@ $L__BB9_93:
 $L__BB9_94:                             // =>This Loop Header: Depth=1
                                         //     Child Loop BB9_110 Depth 2
 	setp.gt.u64 	%p78, %rd72, 3;
-	@%p78 bra 	$L__BB9_426;
+	@%p78 bra 	$L__BB9_428;
 // %bb.95:                              // %.preheader134.i.i.preheader
                                         //   in Loop: Header=BB9_94 Depth=1
 	shl.b64 	%rd187, %rd72, 3;
@@ -8733,7 +8732,7 @@ $L__BB9_110:                            // %.preheader134.i.i
 	sub.s64 	%rd74, 27000000, %rd190;
 	setp.lt.s64 	%p80, %rd74, 0;
 	xor.pred 	%p81, %p79, %p80;
-	@%p81 bra 	$L__BB9_427;
+	@%p81 bra 	$L__BB9_429;
 // %bb.111:                             //   in Loop: Header=BB9_110 Depth=2
 	add.s64 	%rd72, %rd69, 1;
 	add.s64 	%rd188, %rd65, %rd68;
@@ -8754,17 +8753,17 @@ $L__BB9_113:                            //   in Loop: Header=BB9_110 Depth=2
 	setp.eq.b64 	%p92, %rd72, 4;
 	mov.b64 	%rd69, %rd72;
 	@!%p92 bra 	$L__BB9_110;
-	bra.uni 	$L__BB9_426;
+	bra.uni 	$L__BB9_428;
 $L__BB9_114:                            //   in Loop: Header=BB9_94 Depth=1
 	add.s64 	%rd76, %rd74, %rd75;
 	setp.lt.s64 	%p84, %rd76, %rd74;
 	setp.lt.s64 	%p85, %rd75, 0;
 	xor.pred 	%p2, %p85, %p84;
-	@%p2 bra 	$L__BB9_428;
+	@%p2 bra 	$L__BB9_430;
 // %bb.115:                             //   in Loop: Header=BB9_94 Depth=1
 	add.s64 	%rd77, %rd76, -1;
 	setp.ge.s64 	%p3, %rd77, %rd76;
-	@%p3 bra 	$L__BB9_429;
+	@%p3 bra 	$L__BB9_431;
 // %bb.116:                             //   in Loop: Header=BB9_94 Depth=1
 	or.b64 	%rd191, %rd77, %rd75;
 	and.b64 	%rd192, %rd191, -4294967296;
@@ -8802,7 +8801,7 @@ $L__BB9_120:                            // %.loopexit135.i.i
 	cvt.u32.u64 	%r252, %rd66;
 	add.s32 	%r44, %r26, %r252;
 	setp.ge.u32 	%p93, %r44, %r26;
-	@!%p93 bra 	$L__BB9_430;
+	@!%p93 bra 	$L__BB9_432;
 // %bb.121:
 	{ // callseq 226, 0
 	.param .b64 	param0;
@@ -8902,7 +8901,7 @@ $L__BB9_128:
 	@!%p114 bra 	$L__BB9_104;
 // %bb.129:
 	setp.lt.u64 	%p115, %rd79, 21;
-	@!%p115 bra 	$L__BB9_431;
+	@!%p115 bra 	$L__BB9_433;
 // %bb.130:
 	setp.eq.b64 	%p116, %rd79, 0;
 	@%p116 bra 	$L__BB9_142;
@@ -8917,7 +8916,7 @@ $L__BB9_133:                            // %.preheader.i.i
 	ld.local.b32 	%r51, [%rd53+60];
 	ld.local.b32 	%r52, [%rd53+64];
 	ld.local.b32 	%r53, [%rd53+68];
-	ld.local.v2.b8 	{%rs18, %rs19}, [%rd53+72];
+	ld.local.v2.b8 	{%rs17, %rs18}, [%rd53+72];
 	{ // callseq 243, 0
 	.param .b64 	param0;
 	.param .b32 	param1;
@@ -8978,7 +8977,7 @@ $L__BB9_133:                            // %.preheader.i.i
 	setp.ne.b32 	%p121, %r475, 0;
 	@%p121 bra 	$L__BB9_141;
 // %bb.138:                             //   in Loop: Header=BB9_133 Depth=1
-	cvt.u32.u16 	%r54, %rs18;
+	cvt.u32.u16 	%r54, %rs17;
 	{ // callseq 248, 0
 	.param .b64 	param0;
 	.param .b32 	param1;
@@ -8991,7 +8990,7 @@ $L__BB9_133:                            // %.preheader.i.i
 	setp.ne.b32 	%p122, %r475, 0;
 	@%p122 bra 	$L__BB9_141;
 // %bb.139:                             //   in Loop: Header=BB9_133 Depth=1
-	cvt.u32.u16 	%r55, %rs19;
+	cvt.u32.u16 	%r55, %rs18;
 	{ // callseq 249, 0
 	.param .b64 	param0;
 	.param .b32 	param1;
@@ -9037,21 +9036,21 @@ $L__BB9_142:                            // %.loopexit133.i.i
 $L__BB9_144:                            // %static-memcpy-expansion-main-body3
                                         // =>This Inner Loop Header: Depth=1
 	add.s64 	%rd197, %rd18, %rd328;
-	ld.local.b8 	%rs20, [%rd197];
+	ld.local.b8 	%rs19, [%rd197];
 	add.s64 	%rd198, %rd19, %rd328;
-	st.local.b8 	[%rd198], %rs20;
+	st.local.b8 	[%rd198], %rs19;
 	add.s64 	%rd81, %rd328, 1;
 	add.s64 	%rd199, %rd328, -3;
 	setp.lt.u64 	%p127, %rd199, 672;
 	mov.b64 	%rd328, %rd81;
 	@%p127 bra 	$L__BB9_144;
 // %bb.145:                             // %static-memcpy-post-expansion2
-	ld.local.b8 	%rs21, [%rd18+679];
-	st.local.b8 	[%rd19+679], %rs21;
-	ld.local.b8 	%rs22, [%rd18+678];
-	st.local.b8 	[%rd19+678], %rs22;
-	ld.local.b8 	%rs23, [%rd18+677];
-	st.local.b8 	[%rd19+677], %rs23;
+	ld.local.b8 	%rs20, [%rd18+679];
+	st.local.b8 	[%rd19+679], %rs20;
+	ld.local.b8 	%rs21, [%rd18+678];
+	st.local.b8 	[%rd19+678], %rs21;
+	ld.local.b8 	%rs22, [%rd18+677];
+	st.local.b8 	[%rd19+677], %rs22;
 	st.local.b32 	[%rd19], %r475;
 	st.local.b8 	[%rd19+676], %rs2;
 	{ // callseq 252, 0
@@ -9066,7 +9065,7 @@ $L__BB9_144:                            // %static-memcpy-expansion-main-body3
 	ld.param.b32 	%r475, [retval0];
 	} // callseq 252
 	bra.uni 	$L__BB9_104;
-$L__BB9_462:
+$L__BB9_464:
 	{ // callseq 371, 0
 	.param .b64 	param0;
 	st.param.b64 	[param0], 93;
@@ -9075,7 +9074,7 @@ $L__BB9_462:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_440:
+$L__BB9_442:
 	{ // callseq 302, 0
 	.param .b64 	param0;
 	.param .b64 	param1;
@@ -9086,21 +9085,21 @@ $L__BB9_440:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_452:                            // %.loopexit144.i.i
+$L__BB9_454:                            // %.loopexit144.i.i
 	{ // callseq 353, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 353
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_453:
+$L__BB9_455:
 	{ // callseq 366, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
 	} // callseq 366
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_457:
+$L__BB9_459:
 	{ // callseq 355, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_mul_overflow, ();
 	} // callseq 355
@@ -9114,7 +9113,7 @@ $L__BB9_364:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_433:
+$L__BB9_435:
 	{ // callseq 270, 0
 	.param .b64 	param0;
 	.param .b64 	param1;
@@ -9125,14 +9124,14 @@ $L__BB9_433:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_460:
+$L__BB9_462:
 	{ // callseq 356, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 356
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_461:
+$L__BB9_463:
 	{ // callseq 360, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 360
@@ -9153,7 +9152,7 @@ $L__BB9_391:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_436:
+$L__BB9_438:
 	{ // callseq 289, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 289
@@ -9167,56 +9166,56 @@ $L__BB9_235:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_456:
+$L__BB9_458:
 	{ // callseq 365, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_add_overflow, ();
 	} // callseq 365
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_439:
+$L__BB9_441:
 	{ // callseq 293, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 293
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_437:
+$L__BB9_439:
 	{ // callseq 295, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_shl_overflow, ();
 	} // callseq 295
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_438:
+$L__BB9_440:
 	{ // callseq 297, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_shl_overflow, ();
 	} // callseq 297
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_454:
+$L__BB9_456:
 	{ // callseq 352, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_add_overflow, ();
 	} // callseq 352
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_455:
+$L__BB9_457:
 	{ // callseq 351, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
 	} // callseq 351
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_451:
+$L__BB9_453:
 	{ // callseq 349, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 349
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_423:
+$L__BB9_425:
 	{ // callseq 217, 0
 	.param .b64 	param0;
 	.param .b64 	param1;
@@ -9227,14 +9226,14 @@ $L__BB9_423:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_443:
+$L__BB9_445:
 	{ // callseq 311, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_shl_overflow, ();
 	} // callseq 311
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_441:
+$L__BB9_443:
 	{ // callseq 305, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_shl_overflow, ();
 	} // callseq 305
@@ -9255,28 +9254,28 @@ $L__BB9_298:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_458:
+$L__BB9_460:
 	{ // callseq 364, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
 	} // callseq 364
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_459:
+$L__BB9_461:
 	{ // callseq 363, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_add_overflow, ();
 	} // callseq 363
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_442:
+$L__BB9_444:
 	{ // callseq 333, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 333
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_431:
+$L__BB9_433:
 	{ // callseq 242, 0
 	.param .b64 	param0;
 	.param .b64 	param1;
@@ -9301,70 +9300,70 @@ $L__BB9_227:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_445:
+$L__BB9_447:
 	{ // callseq 332, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
 	} // callseq 332
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_434:
+$L__BB9_436:
 	{ // callseq 348, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_mul_overflow, ();
 	} // callseq 348
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_419:
+$L__BB9_421:
 	{ // callseq 201, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_add_overflow, ();
 	} // callseq 201
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_432:
+$L__BB9_434:
 	{ // callseq 273, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_mul_overflow, ();
 	} // callseq 273
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_447:
+$L__BB9_449:
 	{ // callseq 330, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_add_overflow, ();
 	} // callseq 330
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_446:
+$L__BB9_448:
 	{ // callseq 331, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_add_overflow, ();
 	} // callseq 331
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_448:
+$L__BB9_450:
 	{ // callseq 339, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_shl_overflow, ();
 	} // callseq 339
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_427:
+$L__BB9_429:
 	{ // callseq 233, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
 	} // callseq 233
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_426:                            // %.loopexit136.i.i
+$L__BB9_428:                            // %.loopexit136.i.i
 	{ // callseq 225, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 225
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_449:
+$L__BB9_451:
 	{ // callseq 347, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
 	} // callseq 347
@@ -9378,7 +9377,7 @@ $L__BB9_314:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_450:
+$L__BB9_452:
 	{ // callseq 346, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
 	} // callseq 346
@@ -9392,28 +9391,28 @@ $L__BB9_329:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_424:
+$L__BB9_426:
 	{ // callseq 253, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
 	} // callseq 253
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_430:
+$L__BB9_432:
 	{ // callseq 232, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_add_overflow, ();
 	} // callseq 232
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_428:
+$L__BB9_430:
 	{ // callseq 224, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_add_overflow, ();
 	} // callseq 224
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_429:
+$L__BB9_431:
 	{ // callseq 223, 0
 	call.uni _RNvNtNtCs8Wv8BTCD7Cj_4core9panicking11panic_const24panic_const_sub_overflow, ();
 	} // callseq 223
@@ -9427,7 +9426,7 @@ $L__BB9_313:
 	// begin inline asm
 	exit;
 	// end inline asm
-$L__BB9_425:
+$L__BB9_427:
 	{ // callseq 221, 0
 	call.uni _RNvNtCs8Wv8BTCD7Cj_4core9panicking18panic_bounds_check, ();
 	} // callseq 221
@@ -9450,7 +9449,7 @@ $L__BB9_312:
                                         // @_RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call3put
 {
 	.reg .pred 	%p<8>;
-	.reg .b32 	%r<15>;
+	.reg .b32 	%r<16>;
 	.reg .b64 	%rd<19>;
 
 // %bb.0:
@@ -9459,73 +9458,61 @@ $L__BB9_312:
 	ld.b32 	%r5, [%rd4+16];
 	cvt.u64.u32 	%rd1, %r5;
 	add.s32 	%r4, %r5, -1;
-	setp.gt.u32 	%p1, %r4, 38;
-	@%p1 bra 	$L__BB10_6;
+	setp.gt.u32 	%p1, %r4, 41;
+	@%p1 bra 	$L__BB10_2;
 // %bb.1:
-	mov.b64 	%rd17, 4096;
-	mov.b32 	%r13, 0;
+	mov.b64 	%rd17, 2032;
+	mov.b32 	%r14, 0;
 	$L_brx_0: .branchtargets
 		$L__BB10_11,
 		$L__BB10_11,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_6,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_2,
 		$L__BB10_17,
-		$L__BB10_6,
-		$L__BB10_6,
-		$L__BB10_5,
-		$L__BB10_5,
-		$L__BB10_5,
-		$L__BB10_6,
+		$L__BB10_2,
+		$L__BB10_2,
+		$L__BB10_7,
+		$L__BB10_7,
 		$L__BB10_7,
 		$L__BB10_2,
 		$L__BB10_3,
 		$L__BB10_4,
-		$L__BB10_4,
-		$L__BB10_4,
-		$L__BB10_4;
+		$L__BB10_5,
+		$L__BB10_6,
+		$L__BB10_6,
+		$L__BB10_6,
+		$L__BB10_6,
+		$L__BB10_6,
+		$L__BB10_6,
+		$L__BB10_6;
 	brx.idx 	%r4, $L_brx_0;
-$L__BB10_4:
-	mov.b64 	%rd17, 65536;
-	bra.uni 	$L__BB10_7;
-$L__BB10_5:
-	mov.b64 	%rd17, 2032;
-	bra.uni 	$L__BB10_7;
-$L__BB10_3:
-	mov.b64 	%rd17, 24576;
-	bra.uni 	$L__BB10_7;
-$L__BB10_17:
-	mov.b32 	%r13, 220;
-	bra.uni 	$L__BB10_11;
 $L__BB10_6:
-	mov.b64 	%rd17, 496;
-	bra.uni 	$L__BB10_7;
-$L__BB10_2:
-	mov.b64 	%rd17, 57344;
+	mov.b64 	%rd17, 65536;
 $L__BB10_7:
 	cvt.u32.u64 	%r6, %rd1;
 	add.s32 	%r7, %r6, -29;
-	setp.gt.u32 	%p2, %r7, 10;
+	setp.gt.u32 	%p2, %r7, 13;
 	mov.b64 	%rd18, 274;
 	@%p2 bra 	$L__BB10_9;
 // %bb.8:
@@ -9539,43 +9526,59 @@ $L__BB10_9:
 // %bb.10:
 	sub.s64 	%rd7, %rd17, %rd18;
 	cvt.u32.u64 	%r8, %rd7;
-	add.s32 	%r13, %r8, -2;
+	add.s32 	%r14, %r8, -2;
 $L__BB10_11:                            // %_RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6values.exit
-	setp.ge.u32 	%p4, %r1, %r13;
-	mov.b32 	%r14, 14;
+	setp.ge.u32 	%p4, %r1, %r14;
+	mov.b32 	%r15, 14;
 	@%p4 bra 	$L__BB10_16;
 // %bb.12:
 	ld.b64 	%rd3, [%rd4];
 	shl.b64 	%rd8, %rd1, 2;
-	mov.b64 	%rd9, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call3put;
+	mov.b64 	%rd9, switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6status;
 	add.s64 	%rd10, %rd9, %rd8;
 	ld.global.nc.b32 	%r9, [%rd10+-4];
-	add.s32 	%r2, %r9, %r1;
-	setp.lt.u32 	%p5, %r2, %r9;
+	add.s32 	%r10, %r9, 2;
+	add.s32 	%r2, %r10, %r1;
+	setp.lt.u32 	%p5, %r2, %r10;
 	@%p5 bra 	$L__BB10_20;
 // %bb.13:
-	mov.b64 	%rd11, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call3put13;
+	mov.b64 	%rd11, switch_$_table_$__RNvMNtCsbhXspaNOwLQ_18hermeneutic_schema5batchNtB2_4Mode6header;
 	add.s64 	%rd12, %rd11, %rd8;
-	ld.global.nc.b32 	%r10, [%rd12+-4];
-	setp.ge.u32 	%p6, %r2, %r10;
-	@!%p6 bra 	$L__BB10_19;
+	ld.global.nc.b32 	%r11, [%rd12+-4];
+	setp.lt.u32 	%p6, %r2, %r11;
+	@%p6 bra 	$L__BB10_19;
 // %bb.14:
-	mov.b64 	%rd13, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next15;
+	mov.b64 	%rd13, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next7;
 	add.s64 	%rd14, %rd13, %rd8;
-	ld.global.nc.b32 	%r11, [%rd14+-4];
-	setp.ge.u32 	%p7, %r2, %r11;
-	@%p7 bra 	$L__BB10_19;
+	ld.global.nc.b32 	%r12, [%rd14+-4];
+	setp.lt.u32 	%p7, %r2, %r12;
+	@!%p7 bra 	$L__BB10_19;
 // %bb.15:
 	ld.param.b32 	%r3, [_RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call3put_param_1];
 	mul.wide.u32 	%rd15, %r2, 4;
 	add.s64 	%rd16, %rd3, %rd15;
 	st.volatile.b32 	[%rd16], %r3;
-	add.s32 	%r12, %r1, 1;
-	st.b32 	[%rd4+32], %r12;
-	mov.b32 	%r14, 0;
+	add.s32 	%r13, %r1, 1;
+	st.b32 	[%rd4+32], %r13;
+	mov.b32 	%r15, 0;
 $L__BB10_16:
-	st.param.b32 	[func_retval0], %r14;
+	st.param.b32 	[func_retval0], %r15;
 	ret;
+$L__BB10_17:
+	mov.b32 	%r14, 220;
+	bra.uni 	$L__BB10_11;
+$L__BB10_3:
+	mov.b64 	%rd17, 4096;
+	bra.uni 	$L__BB10_7;
+$L__BB10_4:
+	mov.b64 	%rd17, 57344;
+	bra.uni 	$L__BB10_7;
+$L__BB10_5:
+	mov.b64 	%rd17, 24576;
+	bra.uni 	$L__BB10_7;
+$L__BB10_2:
+	mov.b64 	%rd17, 496;
+	bra.uni 	$L__BB10_7;
 $L__BB10_19:
 	{ // callseq 372, 0
 	.param .b64 	param0;
@@ -9642,7 +9645,7 @@ $L__BB10_20:
 	ld.b64 	%rd1, [%rd5];
 	ld.b32 	%r2, [%rd5+16];
 	add.s32 	%r12, %r2, -1;
-	setp.gt.u32 	%p6, %r12, 38;
+	setp.gt.u32 	%p6, %r12, 41;
 	mov.b32 	%r15, 256;
 	@%p6 bra 	$L__BB11_7;
 // %bb.6:
@@ -9656,13 +9659,13 @@ $L__BB11_7:
 // %bb.8:
 	cvt.u64.u32 	%rd2, %r12;
 	cvt.u32.u64 	%r13, %rd2;
-	setp.gt.u32 	%p8, %r13, 38;
+	setp.gt.u32 	%p8, %r13, 41;
 	add.s32 	%r6, %r5, 16;
 	mov.b32 	%r16, 496;
 	@%p8 bra 	$L__BB11_10;
 // %bb.9:
 	shl.b64 	%rd9, %rd2, 2;
-	mov.b64 	%rd10, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next15;
+	mov.b64 	%rd10, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next7;
 	add.s64 	%rd4, %rd10, %rd9;
 	ld.global.nc.b32 	%r16, [%rd4];
 $L__BB11_10:
@@ -10607,7 +10610,7 @@ $L__BB12_41:
 	ld.b64 	%rd1, [%rd5];
 	ld.b32 	%r5, [%rd5+16];
 	add.s32 	%r6, %r5, -1;
-	setp.gt.u32 	%p2, %r6, 38;
+	setp.gt.u32 	%p2, %r6, 41;
 	mov.b32 	%r8, 256;
 	@%p2 bra 	$L__BB13_3;
 // %bb.2:
@@ -10621,13 +10624,13 @@ $L__BB13_3:
 // %bb.4:
 	cvt.u64.u32 	%rd2, %r6;
 	cvt.u32.u64 	%r7, %rd2;
-	setp.gt.u32 	%p4, %r7, 38;
+	setp.gt.u32 	%p4, %r7, 41;
 	add.s32 	%r2, %r1, 16;
 	mov.b32 	%r9, 496;
 	@%p4 bra 	$L__BB13_6;
 // %bb.5:
 	shl.b64 	%rd8, %rd2, 2;
-	mov.b64 	%rd9, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next15;
+	mov.b64 	%rd9, switch_$_table_$__RNvMs_NtCsgdOGOyMSSnC_19hermeneutic_kernels5rulesNtB4_4Call4next7;
 	add.s64 	%rd4, %rd9, %rd8;
 	ld.global.nc.b32 	%r9, [%rd4];
 $L__BB13_6:

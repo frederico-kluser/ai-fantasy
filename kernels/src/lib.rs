@@ -16,6 +16,8 @@ mod archive;
 mod budget;
 #[cfg(all(target_arch = "nvptx64", feature = "cast"))]
 mod cast;
+#[cfg(all(target_arch = "nvptx64", feature = "chronicle"))]
+mod chronicle;
 #[cfg(all(target_arch = "nvptx64", feature = "cohort"))]
 mod cohort;
 #[cfg(all(target_arch = "nvptx64", feature = "credit"))]
@@ -70,6 +72,8 @@ mod history;
 mod home;
 #[cfg(all(target_arch = "nvptx64", feature = "impact"))]
 mod impact;
+#[cfg(all(target_arch = "nvptx64", feature = "interval"))]
+mod interval;
 #[cfg(all(target_arch = "nvptx64", feature = "inventory"))]
 mod inventory;
 #[cfg(all(target_arch = "nvptx64", feature = "journey"))]
@@ -97,6 +101,8 @@ mod reason;
 mod relation;
 #[cfg(all(target_arch = "nvptx64", feature = "response"))]
 mod response;
+#[cfg(all(target_arch = "nvptx64", feature = "reunion"))]
+mod reunion;
 #[cfg(all(target_arch = "nvptx64", feature = "risk"))]
 mod risk;
 #[cfg(all(
@@ -138,7 +144,10 @@ mod risk;
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     )
 ))]
 mod rules;
@@ -159,6 +168,13 @@ mod vital;
 
 #[cfg(all(target_arch = "nvptx64", any(feature = "voice", feature = "space")))]
 mod acoustics;
+#[cfg(all(target_arch = "nvptx64", any(feature = "chronicle", feature = "cast")))]
+mod backstory;
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(feature = "interval", feature = "reunion")
+))]
+mod campaign;
 #[cfg(all(target_arch = "nvptx64", feature = "impact"))]
 mod changes;
 #[cfg(all(
@@ -169,12 +185,17 @@ mod changes;
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     )
 ))]
 mod light;
 #[cfg(all(target_arch = "nvptx64", any(feature = "floor", feature = "impact")))]
 mod motivation;
+#[cfg(all(target_arch = "nvptx64", any(feature = "cast", feature = "reunion")))]
+mod opening;
 #[cfg(all(
     target_arch = "nvptx64",
     any(
@@ -183,7 +204,10 @@ mod motivation;
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     )
 ))]
 mod people;
@@ -198,7 +222,10 @@ mod persuasion;
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     )
 ))]
 mod ray;
@@ -208,7 +235,10 @@ mod ray;
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     )
 ))]
 mod scene;
@@ -221,7 +251,10 @@ mod scene;
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     )
 ))]
 mod streams;
@@ -233,18 +266,31 @@ mod streams;
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     )
 ))]
 mod terrain;
 #[cfg(all(
     target_arch = "nvptx64",
-    any(feature = "voice", feature = "response", feature = "impact")
+    any(
+        feature = "voice",
+        feature = "response",
+        feature = "impact",
+        feature = "chronicle"
+    )
 ))]
 mod utterance;
 #[cfg(all(
     target_arch = "nvptx64",
-    any(feature = "voice", feature = "response", feature = "impact")
+    any(
+        feature = "voice",
+        feature = "response",
+        feature = "impact",
+        feature = "chronicle"
+    )
 ))]
 mod verbs;
 #[cfg(all(
@@ -254,7 +300,10 @@ mod verbs;
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     )
 ))]
 mod weather;

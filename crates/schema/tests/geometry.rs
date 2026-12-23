@@ -74,4 +74,7 @@ fn given_a_social_decision_when_initialized_then_every_temporary_has_a_private_s
     assert_scene_geometry(Mode::Voice);
     assert_scene_geometry(Mode::Response);
     assert_scene_geometry(Mode::Impact);
+    assert_scene_geometry(Mode::Chronicle);
+    assert_scene_geometry(Mode::Interval);
+    assert_scene_geometry(Mode::Reunion);
 }

@@ -59,6 +59,9 @@ floor = ["social"]
 voice = ["social"]
 response = ["social"]
 impact = ["social"]
+chronicle = ["social"]
+interval = ["social"]
+reunion = ["social"]
 
 [lints.rust]
 unsafe_code = "deny"

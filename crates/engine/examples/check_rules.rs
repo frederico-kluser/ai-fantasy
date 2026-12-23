@@ -221,6 +221,15 @@ fn main() {
             include_str!("../../../eval/native/response.txt"),
         ),
         ("impact", include_str!("../../../eval/native/impact.txt")),
+        (
+            "chronicle",
+            include_str!("../../../eval/native/chronicle.txt"),
+        ),
+        (
+            "interval",
+            include_str!("../../../eval/native/interval.txt"),
+        ),
+        ("reunion", include_str!("../../../eval/native/reunion.txt")),
     ];
     let mut checked = 0;
     for (name, source) in all {

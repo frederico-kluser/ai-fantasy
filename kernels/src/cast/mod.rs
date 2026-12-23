@@ -6,7 +6,7 @@ mod catalog;
 mod draft;
 mod graph;
 mod history;
-mod opening;
+use crate::opening;
 mod random;
 
 use crate::{
@@ -74,7 +74,15 @@ impl Forge {
             bonds::finish(self.people.actor(id), self.people.n)
         }
         if self.setting.open {
-            self.open(c)?
+            opening::Opening {
+                people: self.people,
+                live: (1 << self.people.n) - 1,
+                streams: &mut self.streams,
+                setting: self.setting,
+                day: self.day,
+                cell: self.cell,
+            }
+            .open(c)?
         }
         self.streams.publish(c, first);
         c.fill(first + 33, self.streams.seq);

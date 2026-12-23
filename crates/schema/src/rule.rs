@@ -210,6 +210,14 @@ pub enum Rule {
     Reaction = 123,
     /// Reduce concurrent deltas, clamp bonds and commit per-character changes.
     Changes = 124,
+    /// Record an act with private copies, shared promises and newly revealed history.
+    Remember = 125,
+    /// Merge indirect reports by origin, version and independent evidence.
+    Versions = 126,
+    /// Age a complete campaign and retain the causal closure of its memories.
+    Interlude = 127,
+    /// Open a new scene for a subset of the continuing cast.
+    Resume = 128,
 }
 
 impl Rule {
@@ -315,6 +323,10 @@ impl Rule {
             122 => Some(Self::Deception),
             123 => Some(Self::Reaction),
             124 => Some(Self::Changes),
+            125 => Some(Self::Remember),
+            126 => Some(Self::Versions),
+            127 => Some(Self::Interlude),
+            128 => Some(Self::Resume),
             _ => None,
         }
     }
@@ -373,6 +385,9 @@ impl Rule {
             Self::Legality | Self::Hearing => Mode::Voice,
             Self::Reply | Self::Deception => Mode::Response,
             Self::Reaction | Self::Changes => Mode::Impact,
+            Self::Remember | Self::Versions => Mode::Chronicle,
+            Self::Interlude => Mode::Interval,
+            Self::Resume => Mode::Reunion,
         }
     }
 }

@@ -32,7 +32,10 @@ impl List {
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     ))]
     pub fn selector(self, i: u32) -> [u32; 4] {
         assert!(i < self.n && self.width == 4);
@@ -54,7 +57,7 @@ pub(crate) struct Call {
 }
 
 impl Call {
-    #[cfg(feature = "cast")]
+    #[cfg(any(feature = "cast", feature = "reunion"))]
     pub fn empty(&self) -> List {
         List {
             r: self.r,
@@ -71,7 +74,10 @@ impl Call {
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     ))]
     pub fn reserve(&mut self, n: u32) -> Check<u32> {
         let at = self.len;
@@ -86,7 +92,10 @@ impl Call {
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     ))]
     pub fn fill(&self, i: u32, x: u32) {
         assert!(i < self.len);
@@ -100,7 +109,10 @@ impl Call {
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     ))]
     pub fn team(&self) -> Row {
         self.r
@@ -147,6 +159,7 @@ impl Call {
         self.len += 1;
         Ok(())
     }
+    #[cfg_attr(feature = "social", inline(never))]
     pub fn emit<const N: usize>(&mut self, values: [u32; N]) -> Check {
         for v in values {
             self.put(v)?
@@ -192,7 +205,10 @@ pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     ))]
     if r.team() {
         r.clear_workspace();

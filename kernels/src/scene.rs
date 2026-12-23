@@ -54,7 +54,7 @@ pub(crate) struct Book {
 
 impl Book {
     #[inline(never)]
-    fn read(c: &mut Call) -> Check<Self> {
+    pub fn read(c: &mut Call) -> Check<Self> {
         let b = Self {
             facts: c.table(17)?,
             copies: c.table(12)?,
@@ -92,7 +92,7 @@ impl Book {
         }
         NONE
     }
-    fn valid_fact(self, i: u32) -> bool {
+    pub fn valid_fact(self, i: u32) -> bool {
         let field = |j| self.facts.at(i, j);
         if field(0) == NONE || (i > 0 && self.facts.at(i - 1, 0) >= field(0)) || field(2) >= 8 {
             return false;
@@ -148,20 +148,9 @@ impl Theatre {
     pub fn read(c: &mut Call) -> Check<Self> {
         let stage = Setting::read(c)?;
         let turns = Turns::read(c)?;
-        let now = stage.at(turns.tick);
         let streams = Streams::read(c)?;
         let options = Options::read(c)?;
-        let live = c.range(1, 255)?;
-        let people = People::stage(c, stage.g, live)?;
-        let book = Book::read(c)?;
-        let state = Scene {
-            now,
-            turns,
-            live,
-            people,
-            book,
-        };
-        state.index_copies()?;
+        let state = Scene::load(c, stage, turns, 255)?;
         Ok(Self {
             state,
             streams,
@@ -180,13 +169,42 @@ impl Theatre {
     }
 }
 impl Scene {
+    /// A phase without draws still validates selector framing. Avoid
+    /// seeding eight generators only to discard their entire state.
     #[inline(never)]
-    pub fn get(self, k: u32) -> u32 {
+    pub fn frozen(c: &mut Call, active: u32) -> Check<Self> {
+        let stage = Setting::read(c)?;
+        let turns = Turns::read(c)?;
+        let words = if c.range(0, 1)? == 0 { 3 } else { 33 };
+        for _ in 0..words {
+            c.next()?;
+        }
+        Options::read(c)?;
+        Self::load(c, stage, turns, active)
+    }
+    #[inline(never)]
+    fn load(c: &mut Call, stage: Setting, turns: Turns, active: u32) -> Check<Self> {
+        let now = stage.at(turns.tick);
+        let live = c.range(1, 255)?;
+        let people = People::stage(c, Some(stage.g), live, active)?;
+        let book = Book::read(c)?;
+        let state = Self {
+            now,
+            turns,
+            live,
+            people,
+            book,
+        };
+        state.index_copies()?;
+        Ok(state)
+    }
+    #[inline(never)]
+    pub fn get(&self, k: u32) -> u32 {
         let r = self.people.r;
         r.get(r.mode.workspace() as u32 + k)
     }
     #[inline(never)]
-    pub fn put(self, k: u32, value: u32) {
+    pub fn put(&self, k: u32, value: u32) {
         let r = self.people.r;
         r.put(r.mode.workspace() as u32 + k, value)
     }
@@ -282,7 +300,7 @@ pub(crate) fn interruption(s: Scene, id: u32) -> bool {
 fn optional(x: u32, n: u32) -> bool {
     x == NONE || x < n
 }
-fn valid_copy(table: List, i: u32) -> bool {
+pub(crate) fn valid_copy(table: List, i: u32) -> bool {
     let f = |k| table.at(i, k);
     let values = [3, 4, 5, 11].into_iter().all(|k| f(k) <= 10000);
     values
@@ -293,7 +311,7 @@ fn valid_copy(table: List, i: u32) -> bool {
         && f(9) < 3
         && f(10) < 256
 }
-fn valid_claim(t: List, i: u32) -> bool {
+pub(crate) fn valid_claim(t: List, i: u32) -> bool {
     let f = |k| t.at(i, k);
     f(0) < 8 && optional(f(2), 8) && f(4) < 8 && f(6) < 256 && f(7) <= 10000
 }
@@ -306,7 +324,7 @@ fn valid_debt(d: List, i: u32) -> bool {
         && f(4) < 9
         && (v == i32::MIN || (-10000..=10000).contains(&v))
 }
-fn valid_object(t: List, i: u32) -> bool {
+pub(crate) fn valid_object(t: List, i: u32) -> bool {
     let f = |k| t.at(i, k);
     let limit = match f(1) {
         0 => 10,
@@ -353,5 +371,18 @@ impl Scene {
             && self.valid_rows(b.applied, |t, i| t.at(i, 0) < 8)
             && self.valid_rows(b.associations, valid_object)
             && self.valid_rows(b.traits, |t, i| t.at(i, 0) < 8 && t.at(i, 1) < 10)
+    }
+}
+
+impl Scene {
+    pub fn publish(self, c: &mut Call) -> Check {
+        c.put(self.live.count_ones())?;
+        for i in self.ids() {
+            let a = self.actor(i);
+            for k in 0..WORDS {
+                c.put(a.get(k) as u32)?
+            }
+        }
+        Ok(())
     }
 }

@@ -51,6 +51,9 @@ const BUNDLES: &[&str] = &[
     "voice",
     "response",
     "impact",
+    "chronicle",
+    "interval",
+    "reunion",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
@@ -144,47 +147,95 @@ fn sources(root: &Path) -> Result<String, String> {
 fn shared_files(name: &str, paths: &mut Vec<String>) {
     if matches!(
         name,
-        "exchange" | "space" | "pulse" | "floor" | "voice" | "response" | "impact"
+        "exchange"
+            | "space"
+            | "pulse"
+            | "floor"
+            | "voice"
+            | "response"
+            | "impact"
+            | "chronicle"
+            | "interval"
+            | "reunion"
     ) {
         paths.push(String::from("kernels/src/ray.rs"));
     }
     if matches!(
         name,
-        "entropy" | "pulse" | "cast" | "floor" | "voice" | "response" | "impact"
+        "entropy"
+            | "pulse"
+            | "cast"
+            | "floor"
+            | "voice"
+            | "response"
+            | "impact"
+            | "chronicle"
+            | "interval"
+            | "reunion"
     ) {
         paths.push(String::from("kernels/src/streams.rs"));
     }
     if matches!(
         name,
-        "pulse" | "space" | "floor" | "voice" | "response" | "impact"
+        "pulse"
+            | "space"
+            | "floor"
+            | "voice"
+            | "response"
+            | "impact"
+            | "chronicle"
+            | "interval"
+            | "reunion"
     ) {
         paths.push(String::from("kernels/src/terrain.rs"));
     }
     if matches!(
         name,
-        "pulse" | "entropy" | "floor" | "voice" | "response" | "impact"
+        "pulse"
+            | "entropy"
+            | "floor"
+            | "voice"
+            | "response"
+            | "impact"
+            | "chronicle"
+            | "interval"
+            | "reunion"
     ) {
         paths.push(String::from("kernels/src/light.rs"));
     }
     if matches!(
         name,
-        "pulse" | "cast" | "floor" | "voice" | "response" | "impact"
+        "pulse"
+            | "cast"
+            | "floor"
+            | "voice"
+            | "response"
+            | "impact"
+            | "chronicle"
+            | "interval"
+            | "reunion"
     ) {
         paths.push(String::from("kernels/src/people.rs"));
     }
-    if matches!(name, "pulse" | "floor" | "voice" | "response" | "impact") {
+    if matches!(
+        name,
+        "pulse" | "floor" | "voice" | "response" | "impact" | "chronicle" | "interval" | "reunion"
+    ) {
         paths.push(String::from("kernels/src/weather.rs"));
     }
-    if matches!(name, "floor" | "voice" | "response" | "impact") {
+    if matches!(
+        name,
+        "floor" | "voice" | "response" | "impact" | "chronicle" | "interval" | "reunion"
+    ) {
         paths.push(String::from("kernels/src/scene.rs"));
     }
     if matches!(name, "floor" | "impact") {
         paths.push(String::from("kernels/src/motivation.rs"));
     }
-    if matches!(name, "voice" | "response" | "impact") {
+    if matches!(name, "voice" | "response" | "impact" | "chronicle") {
         paths.push(String::from("kernels/src/verbs.rs"));
     }
-    if matches!(name, "voice" | "response" | "impact") {
+    if matches!(name, "voice" | "response" | "impact" | "chronicle") {
         paths.push(String::from("kernels/src/utterance.rs"));
     }
     if matches!(name, "voice" | "space") {
@@ -195,6 +246,15 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
     }
     if name == "impact" {
         paths.push(String::from("kernels/src/changes.rs"));
+    }
+    if matches!(name, "chronicle" | "cast") {
+        paths.push(String::from("kernels/src/backstory.rs"));
+    }
+    if matches!(name, "cast" | "reunion") {
+        paths.push(String::from("kernels/src/opening.rs"));
+    }
+    if matches!(name, "interval" | "reunion") {
+        paths.push(String::from("kernels/src/campaign.rs"));
     }
 }
 

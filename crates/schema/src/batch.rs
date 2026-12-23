@@ -91,6 +91,12 @@ pub enum Mode {
     Response = 38,
     /// Evaluate the different consequences of an act for participants and witnesses.
     Impact = 39,
+    /// Record a witnessed act and preserve memory, reports and commitments.
+    Chronicle = 40,
+    /// Age private state and preserve the history of a continuing cast.
+    Interval = 41,
+    /// Reopen a campaign and place its participating cast.
+    Reunion = 42,
 }
 
 impl Mode {
@@ -137,6 +143,9 @@ impl Mode {
             37 => Some(Self::Voice),
             38 => Some(Self::Response),
             39 => Some(Self::Impact),
+            40 => Some(Self::Chronicle),
+            41 => Some(Self::Interval),
+            42 => Some(Self::Reunion),
             _ => None,
         }
     }
@@ -156,6 +165,9 @@ impl Mode {
             Self::Voice => 32_768,
             Self::Response => 32_768,
             Self::Impact => 32_768,
+            Self::Chronicle => 32_768,
+            Self::Interval => 32_768,
+            Self::Reunion => 32_768,
             _ => 256,
         }
     }
@@ -176,6 +188,9 @@ impl Mode {
             Self::Voice => 131_072,
             Self::Response => 131_072,
             Self::Impact => 131_072,
+            Self::Chronicle => 131_072,
+            Self::Interval => 131_072,
+            Self::Reunion => 131_072,
             _ => 512,
         }
     }
@@ -201,6 +216,9 @@ impl Mode {
             Self::Voice => 65_536,
             Self::Response => 65_536,
             Self::Impact => 65_536,
+            Self::Chronicle => 65_536,
+            Self::Interval => 65_536,
+            Self::Reunion => 65_536,
             _ => self.stride() - FENCE,
         }
     }
@@ -256,6 +274,9 @@ impl Mode {
             Self::Voice => c"hc_voice_v1",
             Self::Response => c"hc_response_v1",
             Self::Impact => c"hc_impact_v1",
+            Self::Chronicle => c"hc_chronicle_v1",
+            Self::Interval => c"hc_interval_v1",
+            Self::Reunion => c"hc_reunion_v1",
         }
     }
     /// Maximum records under both the transfer budget and the dispatch deadline.
@@ -282,6 +303,9 @@ impl Mode {
                 | Self::Voice
                 | Self::Response
                 | Self::Impact
+                | Self::Chronicle
+                | Self::Interval
+                | Self::Reunion
         )
     }
     /// Reviewed subdirectory inside a release. The empty label is the primary image.
@@ -326,6 +350,9 @@ impl Mode {
             Self::Voice => "voice",
             Self::Response => "response",
             Self::Impact => "impact",
+            Self::Chronicle => "chronicle",
+            Self::Interval => "interval",
+            Self::Reunion => "reunion",
         }
     }
 }

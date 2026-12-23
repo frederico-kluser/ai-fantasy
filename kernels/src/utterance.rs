@@ -125,3 +125,21 @@ pub(crate) fn answer(l: Label) -> u32 {
         _ => NONE,
     }
 }
+
+impl Label {
+    pub fn words(self) -> [u32; 11] {
+        [
+            self.act,
+            self.tone,
+            self.targets,
+            self.topic.kind,
+            self.topic.arg,
+            self.intensity,
+            self.volume,
+            self.lie as u32,
+            self.object,
+            self.cell,
+            self.blamed,
+        ]
+    }
+}

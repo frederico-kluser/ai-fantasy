@@ -59,7 +59,7 @@ pub(crate) fn signed(c: &mut Call) -> Check<i32> {
 
 impl People {
     #[cfg(feature = "social")]
-    pub fn stage(c: &mut Call, grid: Grid, live: u32) -> Check<Self> {
+    pub fn stage(c: &mut Call, grid: Option<Grid>, live: u32, active: u32) -> Check<Self> {
         let cast = c.table(WORDS)?;
         require(live > 0 && cast.n == live.count_ones(), Fault::Invalid)?;
         let r = c.team();
@@ -77,19 +77,24 @@ impl People {
             }
         }
         r.sync();
-        people.inspect(grid, live)?;
+        people.inspect(grid, live, active & live)?;
         Ok(people)
     }
     #[cfg(feature = "social")]
-    fn inspect(self, g: Grid, live: u32) -> Check {
+    fn inspect(self, g: Option<Grid>, live: u32, active: u32) -> Check {
         let r = self.r;
         let at = r.mode.workspace() as u32;
         let id = r.lane;
         if id < 8 && live & (1 << id) != 0 {
             let a = self.actor(id);
             let cell = a.cell();
-            let duplicate = (0..id).any(|j| live & (1 << j) != 0 && self.actor(j).cell() == cell);
-            let ok = cell < g.n && g.kind(cell) < 4 && !duplicate && a.valid();
+            let placed = active & (1 << id) == 0
+                || g.is_some_and(|g| {
+                    let duplicate =
+                        (0..id).any(|j| active & (1 << j) != 0 && self.actor(j).cell() == cell);
+                    cell < g.n && g.kind(cell) < 4 && !duplicate
+                });
+            let ok = placed && a.valid();
             r.put(at + id, (!ok) as u32)
         }
         r.sync();

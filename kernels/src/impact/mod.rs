@@ -11,7 +11,7 @@ use crate::{
     changes::Changes,
     people::Actor,
     rules::{Call, Check, Fault, NONE, Rule, require},
-    scene::{Scene, Theatre},
+    scene::Scene,
     utterance::Label,
 };
 use context::Answer;
@@ -120,10 +120,10 @@ fn changes(c: &mut Call, s: Scene) -> Check {
     s.publish(c)
 }
 pub(crate) fn apply(rule: Rule, c: &mut Call) -> Check {
-    let stage = Theatre::read(c)?;
+    let scene = Scene::frozen(c, 255)?;
     match rule {
-        Rule::Reaction => Event::read(c, stage.state)?.evaluate(c),
-        Rule::Changes => changes(c, stage.state),
+        Rule::Reaction => Event::read(c, scene)?.evaluate(c),
+        Rule::Changes => changes(c, scene),
         _ => Err(Fault::Unknown),
     }
 }

@@ -21,7 +21,10 @@ pub(crate) struct Row {
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     ))]
     pub lane: u32,
     pub width: u32,
@@ -71,7 +74,10 @@ impl Row {
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     ))]
     pub fn sync(self) {
         // SAFETY: every lane in this block reaches the same barriers.
@@ -85,7 +91,10 @@ impl Row {
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     ))]
     pub fn team(self) -> bool {
         matches!(
@@ -98,6 +107,9 @@ impl Row {
                 | Mode::Voice
                 | Mode::Response
                 | Mode::Impact
+                | Mode::Chronicle
+                | Mode::Interval
+                | Mode::Reunion
         )
     }
     #[cfg(any(
@@ -108,7 +120,10 @@ impl Row {
         feature = "floor",
         feature = "voice",
         feature = "response",
-        feature = "impact"
+        feature = "impact",
+        feature = "chronicle",
+        feature = "interval",
+        feature = "reunion"
     ))]
     pub fn clear_workspace(self) {
         self.sync();
@@ -138,7 +153,10 @@ impl Row {
             feature = "floor",
             feature = "voice",
             feature = "response",
-            feature = "impact"
+            feature = "impact",
+            feature = "chronicle",
+            feature = "interval",
+            feature = "reunion"
         ))]
         if self.team() && self.lane != 0 {
             return;
@@ -205,7 +223,10 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
             feature = "floor",
             feature = "voice",
             feature = "response",
-            feature = "impact"
+            feature = "impact",
+            feature = "chronicle",
+            feature = "interval",
+            feature = "reunion"
         ))]
         lane,
         width,
@@ -293,7 +314,10 @@ fn simulate(row: Row) {
     feature = "floor",
     feature = "voice",
     feature = "response",
-    feature = "impact"
+    feature = "impact",
+    feature = "chronicle",
+    feature = "interval",
+    feature = "reunion"
 ))]
 macro_rules! independent {
     ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
@@ -389,3 +413,9 @@ independent!("voice", hc_voice_v1, Voice, voice);
 independent!("response", hc_response_v1, Response, response);
 #[cfg(feature = "impact")]
 independent!("impact", hc_impact_v1, Impact, impact);
+#[cfg(feature = "chronicle")]
+independent!("chronicle", hc_chronicle_v1, Chronicle, chronicle);
+#[cfg(feature = "interval")]
+independent!("interval", hc_interval_v1, Interval, interval);
+#[cfg(feature = "reunion")]
+independent!("reunion", hc_reunion_v1, Reunion, reunion);
