@@ -53,6 +53,9 @@ fn given_confirmed_bytes_when_read_twice_then_views_have_no_side_effects() {
         Timing {
             gpu_ns: 536,
             wall_us: 3,
+            launches: 1,
+            total_gpu_ns: 536,
+            total_wall_us: 3,
             buffer_bytes: 262144,
             free_before: 4 << 30
         }

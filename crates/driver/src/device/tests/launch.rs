@@ -139,6 +139,7 @@ fn with_kernel<T>(verify: impl FnOnce(&mut Kernel<'_, '_>, &Spy) -> T) -> T {
     session.table.free = memory;
     let spy = Spy(Cell::default());
     let mut k = Kernel {
+        phase: None,
         session: &mut session,
         launcher: &spy,
         calls: calls(),
@@ -262,4 +263,86 @@ fn given_a_large_dispatch_when_packed_then_the_driver_sees_the_complete_count_an
         assert!(k.events.iter().all(|evt| evt.is_null()));
         assert_eq!(k.data.address, 0);
     });
+}
+
+fn scene_job(mode: Mode) -> Job {
+    Job::Batch(crate::device::probe::Batch::new(mode, 1, 128).unwrap())
+}
+#[test]
+fn given_a_declined_reservation_when_preparing_then_the_auxiliary_module_is_never_loaded() {
+    with_kernel(|k, _| {
+        k.session.job = scene_job(Mode::Play);
+        let fault = k.prepare_program(&mut || false).unwrap_err();
+        assert_eq!(fault.step, Stage::Permit);
+        assert!(k.session.members.is_empty())
+    });
+}
+#[test]
+fn given_an_invalid_module_when_preparing_then_the_primary_function_is_restored() {
+    with_kernel(|k, _| {
+        k.session.job = scene_job(Mode::Play);
+        let f = k.session.function;
+        let fault = k.prepare_program(&mut || true).unwrap_err();
+        assert_eq!(fault.step, Stage::Load);
+        assert_eq!(k.session.job, scene_job(Mode::Play));
+        assert_eq!(k.session.function, f);
+        assert!(k.session.members.is_empty());
+    });
+}
+#[test]
+fn given_a_mask_or_a_foreign_module_when_selected_then_it_cannot_redirect_a_call() {
+    with_kernel(|k, _| {
+        assert!(k.select(None).is_err());
+        k.session.job = scene_job(Mode::Play);
+        assert!(k.select(Some((Mode::Floor, 0x8000_0201))).is_err());
+        assert!(k.select(Some((Mode::Floor, 0x8000_0102))).is_err());
+        assert!(k.select(Some((Mode::Cast, 0x8000_0101))).is_err());
+        assert_eq!(k.phase, None)
+    });
+}
+#[test]
+fn given_an_authorized_inner_request_when_launching_then_the_base_address_and_mask_reach_the_driver()
+ {
+    with_kernel(|k, spy| {
+        let job = scene_job(Mode::Play);
+        k.session.job = job;
+        k.session.module = ptr::dangling_mut();
+        k.stream().unwrap();
+        k.data = Buffer {
+            address: 0x1_0000_0100,
+            len: job.size(),
+        };
+        k.select(Some((Mode::Floor, 0x8000_0101))).unwrap();
+        assert!(k.submit(job).is_err());
+        let saved = k.session.park(scene_job(Mode::Floor));
+        k.session.module = ptr::dangling_mut();
+        k.session.function = ptr::dangling_mut();
+        k.session.restore(saved);
+        k.submit(job).unwrap();
+        assert_eq!(spy.0.get(), (0x1_0000_0100, 0x80000101, 128));
+        k.select(None).unwrap();
+        k.submit(job).unwrap();
+        assert_eq!(spy.0.get(), (0x1_0000_0100, 1, 128));
+        assert_eq!(k.session.unload(), 0);
+    });
+}
+extern "C" fn single_word(dst: Raw, source: u64, len: usize) -> i32 {
+    let offset = 4 * Mode::Play.header() as u64;
+    i32::from(dst.is_null() || source != 0x1_0000_0100 + offset || len != 4)
+}
+#[test]
+fn given_a_complete_row_when_reading_the_queue_then_only_one_aligned_word_is_requested() {
+    with_kernel(|k, _| {
+        let job = scene_job(Mode::Play);
+        k.session.job = job;
+        k.calls.download = single_word;
+        assert!(k.queue(job, &mut [0]).is_err());
+        k.data = Buffer {
+            address: 0x1_0000_0100,
+            len: job.size(),
+        };
+        assert!(k.queue(job, &mut [0; 2]).is_err());
+        assert!(k.queue(task(), &mut [0]).is_err());
+        assert_eq!(k.queue(job, &mut [0]), Ok(()))
+    })
 }

@@ -69,6 +69,7 @@ fn progress(w: &Frame) -> Result<super::Progress, Fault> {
         return Err(Fault::protocol());
     }
     Ok(super::Progress {
+        program: Default::default(),
         free: w[10],
         submitted: w[11] == 1,
         confirmed: w[12] == 1,
@@ -104,13 +105,19 @@ fn failure(w: &Frame) -> Result<Fault, Fault> {
 }
 
 fn success(w: &Frame, job: Job) -> Result<Progress, Fault> {
-    if w[2..6] != [0; 4] || w[6] < MIN_FREE || w[7] < MIN_FREE {
+    if w[5] != 0 || w[6] < MIN_FREE || w[7] < MIN_FREE {
         return Err(Fault::protocol());
     }
     if decode(w[8])? != EXPECTED || decode(w[9])? != NOT_FOUND {
         return Err(Fault::protocol());
     }
-    let p = progress(w)?;
+    let mut p = progress(w)?;
+    p.program.launches = u32::try_from(w[2]).map_err(|_| Fault::protocol())?;
+    p.program.gpu_ns = w[3];
+    p.program.wall_us = w[4];
+    if !p.program.matches(p, job.program()) {
+        return Err(Fault::protocol());
+    }
     if job.inject_sync() || w[20] != job.size() as u64 || !p.valid(job.count() != 0) {
         return Err(Fault::protocol());
     }
@@ -149,6 +156,10 @@ impl Receipt {
                 frame[7] = r.module_free;
                 frame[8] = encode(EXPECTED);
                 frame[9] = encode(NOT_FOUND);
+                let summary = r.progress.program;
+                frame[2] = u64::from(summary.launches);
+                frame[3] = summary.gpu_ns;
+                frame[4] = summary.wall_us;
                 store(r.progress, &mut frame);
                 frame[20] = r.bytes.len() as u64;
                 r.bytes

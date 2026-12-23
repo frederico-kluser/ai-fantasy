@@ -24,7 +24,11 @@ fn request(mut pipe: impl Read) -> Result<(Job, Vec<u8>), &'static str> {
 fn execute(image: Image, job: Job, bytes: &[u8]) -> Result<(), String> {
     let id = inspect::resolve(false).map_err(|e| format!("GPU indisponível ({e:?})"))?;
     let mut host = Linux::for_device(id).map_err(|_| "supervisor indisponível")?;
-    let mut lab = Lab::inspection();
+    let mut lab = if job.program() {
+        Lab::program()
+    } else {
+        Lab::inspection()
+    };
     host.supply(job, bytes.to_vec());
     host.arm(image);
     let result = lab.load(&mut host, id);
@@ -47,6 +51,13 @@ fn execute(image: Image, job: Job, bytes: &[u8]) -> Result<(), String> {
         proof.progress.wall_us,
         proof.progress.live()
     );
+    if job.program() {
+        let totals = proof.progress.program;
+        eprintln!(
+            "launches={} total_gpu_ns={} total_wall_us={}",
+            totals.launches, totals.gpu_ns, totals.wall_us
+        );
+    }
     let mut out = io::stdout().lock();
     out.write_all(image.digest().as_bytes())
         .map_err(|_| "identificação de imagem")?;

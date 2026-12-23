@@ -10,8 +10,8 @@ pub use vector::Vector;
 pub(crate) mod dispatch;
 pub use bytes::Difference;
 pub use command::Job;
-pub use progress::Progress;
 pub(crate) use progress::Resource;
+pub use progress::{ProgramTime, Progress};
 
 #[cfg(test)]
 mod tests;

@@ -19,6 +19,9 @@ pub(super) trait Probe: Host {
 }
 
 pub(super) trait Loader: Probe {
+    fn permits(&self) -> usize {
+        1
+    }
     fn activate(&mut self) -> Result<(), Error>;
     fn pending(&mut self) -> bool;
     fn permit(&mut self) -> Result<(), Error>;

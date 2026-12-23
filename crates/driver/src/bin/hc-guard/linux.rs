@@ -32,6 +32,7 @@ pub(super) struct Linux {
     payload: Vec<u8>,
     requests: Option<Receiver<()>>,
     grant: Grant,
+    sent: usize,
     result: Option<Receiver<Result<Receipt, Fault>>>,
 }
 
@@ -71,6 +72,7 @@ impl Linux {
             payload: Vec::new(),
             requests: None,
             grant: Grant::Idle,
+            sent: 0,
         }
     }
 }
@@ -92,7 +94,10 @@ fn receive(
 ) -> Result<Receipt, Fault> {
     let mut data = [0];
     pipe.read_exact(&mut data).map_err(|_| protocol())?;
-    if &data == b"P" {
+    for _ in 0..job.permits() {
+        if &data != b"P" {
+            break;
+        }
         request.send(()).map_err(|_| protocol())?;
         pipe.read_exact(&mut data).map_err(|_| protocol())?;
     }
@@ -148,6 +153,9 @@ impl Probe for Linux {
 }
 
 impl Loader for Linux {
+    fn permits(&self) -> usize {
+        self.job.permits()
+    }
     fn activate(&mut self) -> Result<(), Error> {
         let image = self.image.ok_or(Error::Protocol)?;
         let owned = self.live.as_mut().ok_or(Error::Protocol)?;
@@ -159,7 +167,8 @@ impl Loader for Linux {
     }
 
     fn pending(&mut self) -> bool {
-        if self.grant == Grant::Idle
+        if self.grant != Grant::Requested
+            && self.sent < self.job.permits()
             && self
                 .requests
                 .as_ref()
@@ -171,12 +180,13 @@ impl Loader for Linux {
     }
 
     fn permit(&mut self) -> Result<(), Error> {
-        if self.grant != Grant::Requested || self.job.count() == 0 {
+        if self.grant != Grant::Requested || self.sent >= self.job.permits() {
             return Err(Error::Protocol);
         }
         let child = &mut self.live.as_mut().ok_or(Error::Protocol)?.child;
         let pipe = child.stdin.as_mut().ok_or(Error::Protocol)?;
         pipe.write_all(b"Y").map_err(|_| Error::Protocol)?;
+        self.sent += 1;
         self.grant = Grant::Sent;
         Ok(())
     }
@@ -187,7 +197,7 @@ impl Loader for Linux {
             return invalid;
         };
         match channel.try_recv() {
-            Ok(Ok(_)) if (self.grant == Grant::Sent) != (self.job.count() != 0) => invalid,
+            Ok(Ok(_)) if self.sent != self.job.permits() => invalid,
             Ok(result) => Some(result),
             Err(TryRecvError::Empty) => None,
             Err(TryRecvError::Disconnected) => invalid,

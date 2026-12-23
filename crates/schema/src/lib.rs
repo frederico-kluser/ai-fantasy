@@ -18,4 +18,5 @@ const _: () = assert!(size_of::<ComputeCapability>() == 4);
 
 pub mod batch;
 pub mod probe;
+pub mod program;
 pub mod rule;

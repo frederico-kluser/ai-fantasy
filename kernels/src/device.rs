@@ -2,6 +2,7 @@
 use core::arch::nvptx::{_block_dim_x, _block_idx_x, _grid_dim_x, _thread_idx_x};
 use core::ptr::{read_volatile, write_volatile};
 use hermeneutic_schema::batch::{DONE, FENCE, Mode};
+use hermeneutic_schema::program;
 
 /// One lane's bounded view of the row assigned by the launch geometry.
 /// For cooperative rows each phase uses single writers and CTA barriers.
@@ -30,7 +31,8 @@ pub(crate) struct Row {
         feature = "utility",
         feature = "verdict",
         feature = "direction",
-        feature = "march"
+        feature = "march",
+        feature = "play"
     ))]
     pub lane: u32,
     pub width: u32,
@@ -93,7 +95,8 @@ impl Row {
         feature = "utility",
         feature = "verdict",
         feature = "direction",
-        feature = "march"
+        feature = "march",
+        feature = "play"
     ))]
     pub fn sync(self) {
         // SAFETY: every lane in this block reaches the same barriers.
@@ -116,7 +119,8 @@ impl Row {
         feature = "utility",
         feature = "verdict",
         feature = "direction",
-        feature = "march"
+        feature = "march",
+        feature = "play"
     ))]
     pub fn team(self) -> bool {
         matches!(
@@ -138,6 +142,7 @@ impl Row {
                 | Mode::Verdict
                 | Mode::Direction
                 | Mode::March
+                | Mode::Play
         )
     }
     #[cfg(any(
@@ -157,7 +162,8 @@ impl Row {
         feature = "utility",
         feature = "verdict",
         feature = "direction",
-        feature = "march"
+        feature = "march",
+        feature = "play"
     ))]
     pub fn clear_workspace(self) {
         self.sync();
@@ -178,7 +184,7 @@ impl Row {
         // no simultaneous non-atomic access to an active atomic word.
         unsafe { core::sync::atomic::AtomicU32::from_ptr(self.base.add(at as usize)) }
     }
-    fn complete(self) {
+    pub(crate) fn complete(self) {
         #[cfg(any(
             feature = "budget",
             feature = "space",
@@ -196,7 +202,8 @@ impl Row {
             feature = "utility",
             feature = "verdict",
             feature = "direction",
-            feature = "march"
+            feature = "march",
+            feature = "play"
         ))]
         if self.team() && self.lane != 0 {
             return;
@@ -217,6 +224,15 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
             _thread_idx_x(),
         )
     };
+    let (count, step, offset) = if count & program::INNER != 0 {
+        (
+            program::decode(mode, count, group)?,
+            Mode::Play.stride(),
+            program::SLOT,
+        )
+    } else {
+        (count, mode.stride(), 0)
+    };
     if count == 0 || count > mode.limit() || !matches!(width, 64 | 128 | 256) {
         return None;
     }
@@ -233,7 +249,9 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
     }
     // SAFETY: the host bound count * stride to the live allocation and
     // checked alignment. An accepted row has its whole extent inside it.
-    let base = unsafe { base.add(index as usize * mode.stride()) };
+    // A private launch is admitted only for an inner module at the
+    // compile-time checked slot of a Play allocation of this count.
+    let base = unsafe { base.add(index as usize * step + offset) };
     #[cfg(feature = "village")]
     let (base, prior, mode) = if mode == Mode::Advance {
         // SAFETY: the second half has the exact Village layout. Its guard
@@ -272,7 +290,8 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
             feature = "utility",
             feature = "verdict",
             feature = "direction",
-            feature = "march"
+            feature = "march",
+            feature = "play"
         ))]
         lane,
         width,
@@ -369,7 +388,8 @@ fn simulate(row: Row) {
     feature = "utility",
     feature = "verdict",
     feature = "direction",
-    feature = "march"
+    feature = "march",
+    feature = "play"
 ))]
 macro_rules! independent {
     ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
@@ -379,7 +399,8 @@ macro_rules! independent {
         /// # Safety
         ///
         /// The supervisor must hold a live, four-byte aligned buffer of
-        /// `count` complete, initialized records of the indicated type.
+        /// `count` complete, initialized records of the indicated type,
+        /// or a validated private mask into the same number of Play rows.
         // SAFETY: versioned, reviewed entry. Its physical geometry is checked below.
         #[unsafe(no_mangle)]
         pub unsafe extern "ptx-kernel" fn $name(base: *mut u32, count: u32) {
@@ -483,3 +504,19 @@ independent!("verdict", hc_verdict_v1, Verdict, verdict);
 independent!("direction", hc_direction_v1, Direction, direction);
 #[cfg(feature = "march")]
 independent!("march", hc_march_v1, March, march);
+#[cfg(feature = "play")]
+/// Service the next program request or close this block's scene.
+///
+/// # Safety
+///
+/// The driver owns `count` initialized, aligned Play rows until this
+/// stream has finished. No data except the request word is read by
+/// the scheduler while a scene remains open.
+// SAFETY: the supervisor checks this fixed shape and pinned entry point.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn hc_play_v1(base: *mut u32, count: u32) {
+    // SAFETY: the loader binds the complete outer buffer.
+    if let Some(row) = unsafe { bind(base, count, Mode::Play) } {
+        crate::play::process(row)
+    }
+}

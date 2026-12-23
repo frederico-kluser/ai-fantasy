@@ -90,6 +90,7 @@ fn release(name: &str) -> Result<Bundle, Issue> {
         "verdict" => Ok(bundle!("verdict/")),
         "direction" => Ok(bundle!("direction/")),
         "march" => Ok(bundle!("march/")),
+        "play" => Ok(bundle!("play/")),
         _ => Err(Issue::Manifest),
     }
 }
@@ -157,6 +158,11 @@ impl Image {
     /// Reject unknown modules or any deviation from the embedded recipe and bytes.
     pub fn open_for(root: &Path, name: &str) -> Result<Self, Issue> {
         let bundle = release(name)?;
+        if name == hermeneutic_schema::batch::Mode::Play.image() {
+            for member in hermeneutic_schema::program::PROGRAM {
+                Self::open_for(root, member.image())?;
+            }
+        }
         let root = root.join(name);
         let ptx = read(&root.join("hermeneutic_kernels.ptx"), MAX)?;
         let receipt = read(&root.join("manifest.txt"), 16 * 1024)?;

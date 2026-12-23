@@ -273,3 +273,33 @@ fn given_a_valid_receipt_when_the_kernel_or_geometry_changes_then_the_worker_can
     assert_eq!(decode(&bytes, Job::Load), Err(protocol()));
     assert_eq!(decode(&bytes[..65], job), Err(protocol()));
 }
+fn program() -> Job {
+    use hermeneutic_driver::device::probe::Batch;
+    Job::Batch(Batch::new(hermeneutic_schema::batch::Mode::Play, 1, 64).unwrap())
+}
+#[test]
+fn given_an_extra_reservation_when_loading_members_then_only_the_catalog_can_request_permission() {
+    let (tx, rx) = mpsc::sync_channel(13);
+    assert_eq!(
+        receive(&[b'P'; 13][..], tx, reviewed(), program()),
+        Err(protocol())
+    );
+    assert_eq!(rx.try_iter().count(), 12);
+}
+#[test]
+fn given_early_success_when_the_child_requested_only_part_of_a_program_then_reject_the_receipt() {
+    let mut h = host_with_worker();
+    h.job = program();
+    let (tx, rx) = mpsc::sync_channel(2);
+    h.requests = Some(rx);
+    tx.send(()).unwrap();
+    tx.send(()).unwrap();
+    assert!(h.pending());
+    assert_eq!(h.permit(), Ok(()));
+    assert!(h.pending());
+    assert_eq!(h.permit(), Ok(()));
+    let (answer, feedback) = mpsc::sync_channel(1);
+    h.result = Some(feedback);
+    answer.send(Ok(Receipt::default())).unwrap();
+    assert_eq!(h.loaded(), Some(Err(protocol())));
+}

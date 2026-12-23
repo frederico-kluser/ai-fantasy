@@ -31,7 +31,8 @@ impl Call {
 }
 
 impl Gpu {
-    /// Run up to the module limit in a single launch. Each command
+    /// Run up to the module limit in one supervised batch. A scene program
+    /// may span multiple launches in the same allocation. Each command
     /// retains its own accepted state or a typed refusal without partial writes.
     ///
     /// # Errors

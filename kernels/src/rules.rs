@@ -143,7 +143,8 @@ impl Call {
         feature = "utility",
         feature = "verdict",
         feature = "direction",
-        feature = "march"
+        feature = "march",
+        feature = "play"
     ))]
     pub fn team(&self) -> Row {
         self.r
@@ -245,7 +246,8 @@ pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
         feature = "utility",
         feature = "verdict",
         feature = "direction",
-        feature = "march"
+        feature = "march",
+        feature = "play"
     ))]
     if r.team() {
         r.clear_workspace();

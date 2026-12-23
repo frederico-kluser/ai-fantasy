@@ -197,7 +197,7 @@ impl Actor {
     pub fn aroused(self) -> bool {
         self.get(MOOD + 2).max(self.get(MOOD + 3)) >= 7000
     }
-    #[cfg(any(feature = "pulse", feature = "social"))]
+    #[cfg(any(feature = "pulse", feature = "social", feature = "play"))]
     pub fn directed(self, id: u32, i: u32) -> i32 {
         self.get(self.link(id) + DIR + i).max(0)
     }
@@ -258,7 +258,14 @@ pub(crate) fn baselines(traits: &[i32; 10], shifts: &[i32; 10]) -> [i32; 10] {
 
 // Each directed drive occupies an eight-bit row of counterpart IDs.
 // A goal is achieved exactly on a downward crossing of the threshold.
-#[cfg(feature = "march")]
+#[cfg(feature = "play")]
+impl Actor {
+    // Called on a full actor within a locally bounds-checked cast.
+    pub(crate) fn snapshot(r: Row, first: u32, id: u32) -> Self {
+        Self { r, first, id }
+    }
+}
+#[cfg(any(feature = "march", feature = "play"))]
 impl Actor {
     #[inline(never)]
     pub fn outstanding(self, present: u32) -> u32 {

@@ -1,13 +1,19 @@
 //! Borrowed, checked views of a single contiguous transfer.
 use super::{Mode, Receipt};
 
-/// Device interval and host submission window from one supervised launch.
+/// Per-launch peaks and totals from one supervised batch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Timing {
-    /// Nanoseconds elapsed between the two recorded device events.
+    /// Maximum nanoseconds elapsed between the two recorded device events.
     pub gpu_ns: u64,
-    /// Host microseconds between event submission and confirmed completion.
+    /// Maximum host microseconds between event submission and confirmed completion.
     pub wall_us: u64,
+    /// Completed kernel launches, including control invocations.
+    pub launches: u32,
+    /// Total time in recorded GPU intervals, excluding loading and I/O.
+    pub total_gpu_ns: u64,
+    /// Total host time during those launch intervals, excluding queue reads.
+    pub total_wall_us: u64,
     /// Exact device buffer size. Does not include the CUDA context.
     pub buffer_bytes: usize,
     /// Free VRAM reported immediately before the allocation.
@@ -26,7 +32,14 @@ pub struct Output {
 impl Output {
     pub(super) fn new(mode: Mode, proof: Receipt) -> Self {
         let p = proof.progress;
+        let (launches, total_gpu_ns, total_wall_us) = match p.program.launches {
+            0 => (1, p.gpu_ns, p.wall_us),
+            n => (n, p.program.gpu_ns, p.program.wall_us),
+        };
         let timing = Timing {
+            launches,
+            total_gpu_ns,
+            total_wall_us,
             gpu_ns: p.gpu_ns,
             wall_us: p.wall_us,
             buffer_bytes: proof.bytes.len(),

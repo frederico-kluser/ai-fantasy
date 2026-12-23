@@ -182,7 +182,7 @@ impl Ready {
         self,
         digest: &[u8; 64],
         job: probe::Job,
-        permit: impl FnOnce() -> bool,
+        permit: impl FnMut() -> bool,
     ) -> Result<link::Receipt, link::Fault> {
         self.execute(digest, job, &[], permit)
     }
@@ -198,7 +198,7 @@ impl Ready {
         digest: &[u8; 64],
         job: probe::Job,
         input: &[u8],
-        permit: impl FnOnce() -> bool,
+        permit: impl FnMut() -> bool,
     ) -> Result<link::Receipt, link::Fault> {
         if job.payload_size() != input.len() || !crate::telemetry::Worker::isolated(self.attempt) {
             return Err(link::Fault::at(link::Stage::Protocol, -1));

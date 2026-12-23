@@ -9,6 +9,7 @@ struct Fake {
     us: u64,
     starts: u64,
     loads: u64,
+    program: Vec<u64>,
     pending_at: Option<u64>,
     permitted: Vec<u64>,
     failed_permit: bool,

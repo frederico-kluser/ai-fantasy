@@ -198,6 +198,8 @@ pub enum Rule {
     Floor = 117,
     /// Apply a control request and select the next route before resolving its act.
     Enter = 118,
+    /// Emit a turn decision with its stream checkpoint and private trace.
+    Begin = 135,
     /// Check the ordered target list and return the first act diagnostic.
     Legality = 119,
     /// Compute individual readings, new and answered obligations and expiry.
@@ -230,6 +232,10 @@ pub enum Rule {
     Heading = 133,
     /// Move walkers, spend a social tick, expire debts and remove departures.
     Tick = 134,
+    /// Run an atomic scene script on the device.
+    Play = 136,
+    /// Retain only one character's own turns, choices and perceived accounts.
+    Witness = 137,
 }
 
 impl Rule {
@@ -329,6 +335,7 @@ impl Rule {
             116 => Some(Self::Cast),
             117 => Some(Self::Floor),
             118 => Some(Self::Enter),
+            135 => Some(Self::Begin),
             119 => Some(Self::Legality),
             120 => Some(Self::Hearing),
             121 => Some(Self::Reply),
@@ -345,6 +352,8 @@ impl Rule {
             132 => Some(Self::Verdict),
             133 => Some(Self::Heading),
             134 => Some(Self::Tick),
+            136 => Some(Self::Play),
+            137 => Some(Self::Witness),
             _ => None,
         }
     }
@@ -399,7 +408,7 @@ impl Rule {
             }
             Self::Pulse | Self::Personality => Mode::Pulse,
             Self::Cast => Mode::Cast,
-            Self::Floor | Self::Enter => Mode::Floor,
+            Self::Floor | Self::Enter | Self::Begin => Mode::Floor,
             Self::Legality | Self::Hearing => Mode::Voice,
             Self::Reply | Self::Deception => Mode::Response,
             Self::Reaction | Self::Changes => Mode::Impact,
@@ -412,6 +421,7 @@ impl Rule {
             Self::Verdict => Mode::Verdict,
             Self::Heading => Mode::Direction,
             Self::Tick => Mode::March,
+            Self::Play | Self::Witness => Mode::Play,
         }
     }
 }

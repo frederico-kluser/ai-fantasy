@@ -21,6 +21,19 @@ pub enum Job {
 }
 
 impl Job {
+    /// True only for a GPU scene program with a private work queue.
+    #[must_use]
+    pub fn program(self) -> bool {
+        matches!(self,Self::Batch(b) if b.mode()==Mode::Play)
+    }
+
+    /// Number of fresh memory authorizations for auxiliary loads and allocation.
+    #[must_use]
+    pub fn permits(self) -> usize {
+        usize::from(self.count() != 0)
+            + usize::from(self.program()) * hermeneutic_schema::program::PROGRAM.len()
+    }
+
     /// Select the exact reviewed module. Callers cannot supply an arbitrary path.
     #[must_use]
     pub fn image(self) -> &'static str {
@@ -161,7 +174,10 @@ impl Job {
     ///
     /// Reject any inconsistent status, deadline, byte count or content.
     pub fn verify(self, data: &[u8], progress: &Progress) -> Result<(), Difference> {
-        if self.inject_sync() || !progress.valid(self.count() != 0) {
+        if self.inject_sync()
+            || !progress.valid(self.count() != 0)
+            || !progress.program.matches(*progress, self.program())
+        {
             return Err(Difference::Completion);
         }
         match self {
@@ -190,7 +206,11 @@ impl Job {
     /// Reject wrong inputs, device errors, damage or missing ownership evidence.
     pub fn confirm(self, data: &[u8], progress: &Progress, input: &[u8]) -> Result<(), Difference> {
         match self {
-            Self::Batch(batch) if progress.valid(true) => batch.validate(data, input),
+            Self::Batch(batch)
+                if progress.valid(true) && progress.program.matches(*progress, self.program()) =>
+            {
+                batch.validate(data, input)
+            }
             _ if input.is_empty() => self.verify(data, progress),
             _ => Err(Difference::Completion),
         }

@@ -140,6 +140,15 @@ impl Lab {
         Self::at(0)
     }
 
+    pub fn program() -> Self {
+        // Preflight, 24 per load, 72 for the script and cancellation.
+        let count = hermeneutic_schema::program::PROGRAM.len() + 1;
+        Self {
+            records: Vec::with_capacity(64 + 24 * count + 72),
+            ..Self::at(0)
+        }
+    }
+
     fn at(point: u64) -> Self {
         // Preallocate even the cancellation records, and print only after release.
         Self {

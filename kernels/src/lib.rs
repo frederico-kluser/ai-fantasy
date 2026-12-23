@@ -98,6 +98,8 @@ mod moral;
 mod payroll;
 #[cfg(all(target_arch = "nvptx64", feature = "plan"))]
 mod plan;
+#[cfg(all(target_arch = "nvptx64", feature = "play"))]
+mod play;
 #[cfg(target_arch = "nvptx64")]
 #[path = "../probe/mod.rs"]
 mod probe;
@@ -161,7 +163,8 @@ mod risk;
         feature = "utility",
         feature = "verdict",
         feature = "direction",
-        feature = "march"
+        feature = "march",
+        feature = "play"
     )
 ))]
 mod rules;
@@ -262,7 +265,8 @@ mod opening;
         feature = "utility",
         feature = "verdict",
         feature = "direction",
-        feature = "march"
+        feature = "march",
+        feature = "play"
     )
 ))]
 mod people;
@@ -380,7 +384,8 @@ mod utterance;
         feature = "menu",
         feature = "utility",
         feature = "verdict",
-        feature = "direction"
+        feature = "direction",
+        feature = "play"
     )
 ))]
 mod verbs;

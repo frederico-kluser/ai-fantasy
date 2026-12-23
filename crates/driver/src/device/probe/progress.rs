@@ -15,9 +15,34 @@ pub(crate) enum Resource {
     End = 32,
 }
 
+/// Totals for a sequence of individually timed launches. Single-launch
+/// jobs leave this extension at zero and keep their original protocol.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ProgramTime {
+    /// Number of completed launches including the control kernels.
+    pub launches: u32,
+    /// Sum of elapsed times between the CUDA events, in nanoseconds.
+    pub gpu_ns: u64,
+    /// Sum of elapsed host times for those same intervals, in microseconds.
+    pub wall_us: u64,
+}
+impl ProgramTime {
+    pub(crate) fn matches(self, p: Progress, resident: bool) -> bool {
+        if !resident {
+            return self == Self::default();
+        }
+        let count = u64::from(self.launches);
+        (1..=hermeneutic_schema::program::MAX_CALLS).contains(&self.launches)
+            && (p.gpu_ns..=p.gpu_ns.saturating_mul(count)).contains(&self.gpu_ns)
+            && (p.wall_us..=p.wall_us.saturating_mul(count)).contains(&self.wall_us)
+    }
+}
+
 /// Recorded facts about one worker operation, including failed attempts.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Progress {
+    /// Accumulated times for a resident program. The ordinary fields retain the peaks.
+    pub program: ProgramTime,
     /// Available bytes measured immediately before the buffer allocation.
     pub free: u64,
     /// A real launch was accepted by the driver.

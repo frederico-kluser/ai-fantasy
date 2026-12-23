@@ -498,7 +498,7 @@ Os propósitos 12 a 26 registram traço, aptidão, peso, déficit, quantidade de
 
 ## Registro social compartilhado
 
-Os módulos a seguir processam até 32 cenas por lote. Cada linha tem 131.072 palavras. Até 32.766 campos de entrada, até 32.748 de resposta e memória temporária privativa a partir da posição 65.536. A [leitura](<../../kernels/src/scene.rs>) valida posições, intervalos, identidades das memórias e referências antes de usar os campos como endereços. O bloco constrói um índice de cópias por par de fato e observador. Ao terminar, retira o conteúdo temporário inclusive nas recusas.
+Os módulos sociais de uma fase processam até 32 cenas por lote. Cada linha tem 131.072 palavras. Até 32.766 campos de entrada, até 32.748 de resposta e memória temporária privativa a partir da posição 65.536. A [leitura](<../../kernels/src/scene.rs>) valida posições, intervalos, identidades das memórias e referências antes de usar os campos como endereços. O bloco constrói um índice de cópias por par de fato e observador. Ao terminar, retira o conteúdo temporário inclusive nas recusas.
 
 A cena inicia com o contexto de `Pulse` e `privacidade tick fatia primeiroFato jogador manual silêncio turnoPedido saindo objetivos espera encerramento`. O jogador e o turno pedido são opcionais. Saídas e objetivos são máscaras. Espera vale zero, um ou dois para sem espera, aguardando ou aguardando após interrupção. Encerramento vale zero, um ou dois para em curso, sozinho ou silêncio. Seguem início dos fluxos, modo provável, `[tipo id alvo resultado]`, máscara dos presentes, elenco dos presentes em ordem de ID e as tabelas abaixo. A saída de alguém mantém as posições de bit dos demais.
 
@@ -573,3 +573,42 @@ Listas intermediárias também precisam caber no limite total da operação. Um 
 [Tick](<../../kernels/src/march/mod.rs>) consome o contexto de cena, os doze campos de controle, fluxos já iniciados, modo e intervenções, máscara, elenco, obrigações, respostas e deslocamentos. Os últimos campos são silêncio, interessados e mentirosos. As outras tabelas ficam com o chamador. A caminhada segue a ordem de ID. Depois do movimento, cada pessoa avalia sua presença física, suas emoções e seus objetivos. O cálculo de percepção lê o conjunto atualizado. O vencimento de obrigações precede as saídas. Uma resposta pendente só sobrevive enquanto houver a respectiva obrigação após uma liquidação.
 
 O resultado do tick começa pelos 33 campos de sorteios, contexto de luz e clima, sorteios e sinais nos formatos de `Pulse`. Seguem eventos de alteração `0 pessoa fato [alteração]` ou saída `1 pessoa célula`, o próximo tick, os presentes depois das saídas, os que estão saindo, as metas atingidas e o motivo de encerramento caso a ação termine agora. A lista de pessoas usa a máscara de **entrada**. Quem saiu já está em estado de campanha. As últimas tabelas são deslocamentos restantes, obrigações e respostas. O encerramento da cena é avaliado ao término dos ticks da ação.
+
+## Cena integrada e perspectiva
+
+[Begin](<../../kernels/src/floor/input.rs>) acrescenta à resposta de `Enter` o próximo número de sorteio, os 32 valores internos dos fluxos e a lista privada de oportunidades. Cada oportunidade reúne pessoa, urgência, abertura, pausa, familiaridade, risco, hierarquia e motivo. Os motivos 0 a 4 identificam pessoa saindo, pontuação insuficiente, escolha, derrota no sorteio ou prioridade de um pedido manual. Uma pessoa que já aguardava uma ação continua a partir da escolha anterior.
+
+[Play e Witness](<../../kernels/src/play/mod.rs>) compartilham o [protocolo de cena residente](<../architecture/adr/0091-resident-scene.md>). Um lote comporta de uma a oito cenas. Cada uma tem 524.288 palavras de 32 bits, com até 65.534 campos de entrada e 131.052 de saída, incluindo todos os contadores da resposta. A memória privada começa na palavra 196.608. A GPU pode executar de uma a 64 entradas por cena, cada qual com sua própria duração em ticks.
+
+### Entrada
+
+Enviar opção, quantidade de entradas, entradas na ordem de aplicação e um estado. Cada entrada traz seu tamanho em palavras, seguido do conteúdo aceito por `Enter`. O estado contém dois grupos com tamanho explícito em palavras.
+
+1. Cena ativa no formato do [registro social](<#registro-social-compartilhado>). Os fluxos usam a opção de continuação 1 e todas as 33 palavras do último corte.
+2. Elenco ausente, começando na máscara de pessoas e incluindo todas as tabelas. Fatos, obrigações, respostas e caminhadas têm contagem zero nessa parte. Sem ausentes, o tamanho do segundo grupo vale zero.
+
+As duas máscaras são disjuntas. A saída de uma pessoa preserva o ID, os vínculos e as memórias da campanha. A operação descarta os estados transitórios da cena para quem já saiu.
+
+### Saída de Play
+
+A opção é a soma dos valores 1, 2 e 4 desejados. Zero conserva somente o resumo de cada passo e o estado final. A resposta inicia pela quantidade de passos. Cada passo vem com seu tamanho em palavras, seguido de tick anterior, tick posterior, rota de `Enter`, espera e encerramento. Depois do resumo, na ordem dos bits, vêm os campos opcionais.
+
+| Valor | Conteúdo |
+| --- | --- |
+| 1 | Lista de sorteios com 12 campos por registro e lista de eventos na ordem de ocorrência. Cada evento traz comprimento, código, tick e corpo. |
+| 2 | Oportunidades de `Begin` e indicador de escolha. A escolha inclui autor, ato, total de candidatos, contadores de contato, reparação, mediação, pressão, progresso, histórico dirigido e finalistas com as 14 parcelas, utilidade e peso. |
+| 4 | Estado completo após a entrada, no mesmo formato dos dois grupos de entrada. |
+
+Ao fim da sequência, o estado completo sempre é publicado, inclusive com opção zero. Os eventos 0 a 6 representam ato resolvido, mudança de estado, pedido de representação, sinal percebido, saída de personagem, silêncio e fim de cena. Os [campos do ato](<../../kernels/src/play/events.rs>) preservam a interpretação particular de quem ouviu. A [passagem do tempo](<../../kernels/src/play/clock.rs>) registra sinais, prazos e partidas antes de avaliar o encerramento. O pedido de representação é um dado do mundo. Nenhum modelo gera texto ou muda o estado.
+
+### Saída de Witness
+
+A opção é o ID do observador de 0 a 7. A [projeção](<../../kernels/src/play/witness.rs>) percorre as mesmas decisões e emite a quantidade de passos e cada bloco com tamanho, tick anterior, lista contendo no máximo a oportunidade do observador, indicador e eventual escolha própria, e lista de atos percebidos por ele. Um ato percebido contém ID, perspectiva, causa da atenção, parceiro, tom lido, fato, tick e indicador de relato. Um relato retido pode acrescentar episódio, posição da crença e lista ordenada de fatos que serviram como evidência. O detector exige que o fato atual conste dessa lista.
+
+A resposta projetada exclui o estado bruto. O chamador da API de baixo nível tem acesso ao pedido original no transporte. Ao atender um observador, entregar apenas os valores autorizados da resposta. O ID solicitado por si só não autentica esse observador.
+
+### Confirmação e temporização
+
+Uma recusa descarta os passos anteriores da mesma cena. Código 14 indica que um limite de espaço foi atingido. O chamador pode dividir a sequência em cortes menores, preservando participantes, fatos e obrigações. Uma entrada após um encerramento leva a `Time`. Um erro de fila, transporte ou supervisão invalida todas as linhas.
+
+`Timing::gpu_ns` e `wall_us` são os maiores intervalos individuais. `launches` conta todos os lançamentos, inclusive os do controlador. `total_gpu_ns` e `total_wall_us` somam seus respectivos intervalos. Esses tempos excluem o carregamento do processo, a compilação de módulos e as cópias de controle. O tempo externo da chamada precisa ser medido em separado.

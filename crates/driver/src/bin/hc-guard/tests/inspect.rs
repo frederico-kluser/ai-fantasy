@@ -167,8 +167,11 @@ use crate::inspect::Loader;
 use hermeneutic_driver::device::link::{Fault, Receipt, Stage};
 
 impl Loader for Fake {
+    fn permits(&self) -> usize {
+        self.program.len().max(1)
+    }
     fn pending(&mut self) -> bool {
-        self.pending_at == Some(self.us)
+        self.pending_at == Some(self.us) || self.program.contains(&self.us)
     }
     fn permit(&mut self) -> Result<(), Error> {
         self.permitted.push(self.us);
@@ -352,4 +355,39 @@ fn given_a_failed_reservation_message_when_the_worker_waits_then_the_supervisor_
     };
     assert!(Lab::inspection().load(&mut host, key()).is_err());
     assert_eq!(host.kills, [1]);
+}
+#[test]
+fn given_a_program_when_two_jits_take_twenty_samples_each_then_each_has_its_own_permit() {
+    let mut h = Fake {
+        program: vec![2_400_000, 4_400_000],
+        loaded_at: 4_800_000,
+        ..Fake::default()
+    };
+    assert!(Lab::program().load(&mut h, key()).is_ok());
+    assert_eq!(h.permitted, [2_500_000, 4_500_000]);
+    assert_eq!(h.eof, [1]);
+}
+#[test]
+fn given_a_hung_auxiliary_module_when_waiting_then_later_deadlines_cannot_be_borrowed() {
+    let mut h = Fake {
+        program: vec![600_000, 3_200_000],
+        loaded_at: 4_500_000,
+        ..Fake::default()
+    };
+    assert_eq!(Lab::program().load(&mut h, key()), Err(Failure::Late));
+    assert_eq!(h.permitted, [700_000]);
+    assert_eq!(h.kills, [1]);
+}
+#[test]
+fn given_a_missing_sample_between_phases_when_requested_then_the_worker_is_retired_without_a_grant()
+{
+    let mut h = Fake {
+        program: vec![500_000, 900_000],
+        missing_at: Some(1_000_000),
+        loaded_at: 1_100_000,
+        ..Fake::default()
+    };
+    assert!(Lab::program().load(&mut h, key()).is_err());
+    assert_eq!(h.permitted, [600_000]);
+    assert_eq!(h.kills, [1]);
 }

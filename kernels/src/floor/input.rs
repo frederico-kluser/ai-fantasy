@@ -84,11 +84,48 @@ fn route(c: &mut Call, b: &mut Theatre, manual: bool) -> Check<[u32; 3]> {
         _ => [2, id, interruption(b.state, id) as u32],
     })
 }
-pub(super) fn enter(c: &mut Call) -> Check {
+
+// Turn trace is private, including urges of the people who lost.
+// The initiating decision keeps its stream checkpoint for the next phase.
+fn opportunity(c: &mut Call, s: Scene, id: u32, chosen: u32) -> Check {
+    let urge = field(s, id, 5);
+    let absent = urge == i32::MIN;
+    let reason = if id == chosen {
+        2
+    } else if absent {
+        0
+    } else if s.turns.asked != NONE {
+        4
+    } else if urge >= 4000 {
+        3
+    } else {
+        1
+    };
+    c.emit([id, urge as u32])?;
+    for k in 7..12 {
+        c.put(if absent {
+            i32::MIN as u32
+        } else {
+            field(s, id, k) as u32
+        })?
+    }
+    c.put(reason)
+}
+fn record(c: &mut Call, s: Scene, result: [u32; 3]) -> Check {
+    if s.turns.waiting != 0 || result[0] == 2 {
+        return c.put(0);
+    }
+    c.put(s.live.count_ones())?;
+    for id in s.ids() {
+        opportunity(c, s, id, result[1])?
+    }
+    Ok(())
+}
+pub(super) fn enter(c: &mut Call, full: bool) -> Check {
     let mut b = Theatre::read(c)?;
     let manual = apply(c, &mut b)?;
-    let r = c.team();
     let s = b.state;
+    let r = c.team();
     if s.turns.waiting == 0 && s.here(r.lane) {
         score::compute(s, r.lane)
     }
@@ -110,6 +147,11 @@ pub(super) fn enter(c: &mut Call) -> Check {
     }
     if result[0] == 2 {
         c.emit(leave(s, result[1]))?
+    }
+    if full {
+        let offset = c.reserve(33)?;
+        b.streams.publish(c, offset);
+        record(c, s, result)?
     }
     Ok(())
 }

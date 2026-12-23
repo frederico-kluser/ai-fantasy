@@ -84,3 +84,38 @@ fn given_a_social_decision_when_initialized_then_every_temporary_has_a_private_s
     assert_scene_geometry(Mode::Direction);
     assert_scene_geometry(Mode::March);
 }
+
+use hermeneutic_schema::program;
+
+// A program may lend each block its own inner row. The physical
+// allocation stays within the single batch budget, including both fences.
+#[test]
+fn given_a_resident_scene_when_sizing_then_both_frames_fit() {
+    let mode = Mode::Play;
+    assert_eq!(mode.inputs(), 65536);
+    assert_eq!(mode.limit(), 8);
+    assert_eq!(mode.stride(), 524288);
+    assert_eq!(mode.values(), 131052);
+    assert_eq!(mode.limit() as usize * 4 * mode.stride(), LIMIT);
+    assert_eq!(mode.workspace() + 196592, program::SLOT);
+    assert_eq!(program::SLOT + Mode::Floor.stride() + 16, mode.stride());
+}
+#[test]
+fn given_a_phase_when_dispatched_then_only_approved_inner_rows_are_visible() {
+    assert_eq!(program::decode(Mode::Floor, 0x8000_0503, 0), Some(3));
+    assert_eq!(program::decode(Mode::Floor, 0x8000_0503, 1), None);
+    assert_eq!(program::decode(Mode::Floor, 0x8000_0503, 2), Some(3));
+    assert_eq!(program::decode(Mode::Floor, 0x8000_0503, 3), None);
+    assert_eq!(program::decode(Mode::March, 0x8000_ff08, 7), Some(8));
+    assert_eq!(program::decode(Mode::Play, 0x8000_0101, 0), None);
+    assert_eq!(program::decode(Mode::Village, 0x8000_0101, 0), None);
+}
+#[test]
+fn given_a_forged_grid_when_decoded_then_the_inner_launch_is_refused() {
+    assert_eq!(program::decode(Mode::Floor, 1, 0), None);
+    assert_eq!(program::decode(Mode::Floor, 0x8000_0109, 0), None);
+    assert_eq!(program::decode(Mode::Floor, 0x8000_0100, 0), None);
+    assert_eq!(program::decode(Mode::Floor, 0x8000_0301, 0), None);
+    assert_eq!(program::decode(Mode::Floor, 0x8001_0101, 0), None);
+    assert_eq!(program::decode(Mode::Floor, 0x8000_0101, u32::MAX), None);
+}

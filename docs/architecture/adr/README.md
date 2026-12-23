@@ -10,6 +10,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | ADR | Título | Status |
 | --- | --- | --- |
 | [0090](<0090-native-gpu-engine.md>) | Motor Rust e simulação integral na GPU | Direção aceita em 22/12/2026. Qualificação pendente. |
+| [0091](<0091-resident-scene.md>) | Encadear decisões de cena em uma alocação na GPU | Proposto em 23/12/2026. |
 | [0013](<0013-product-is-a-conversation-simulator.md>) | O produto é um simulador de fatias de conversa | Protótipo. Substituído por [0090](<0090-native-gpu-engine.md>) no motor nativo. |
 | [0014](<0014-typescript-core-and-local-web.md>) | Núcleo em TypeScript puro, site web local e WebAssembly só sob medição | Protótipo. Substituído por [0090](<0090-native-gpu-engine.md>) no motor nativo. |
 | [0015](<0015-ai-via-openrouter-without-local-models.md>) | IA via OpenRouter, sem modelos locais por agora | Aceito |

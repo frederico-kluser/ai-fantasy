@@ -1,9 +1,12 @@
 //! One bounded transfer, two ordered events and a single outstanding operation.
 //! A failed launch may leave a previous event pending. Drain before release.
 
+mod schedule;
 use super::{Job, Progress, Resource, command::DEADLINE_US};
 use crate::capacity::{GIB, MIB};
 use crate::device::link::{Fault, Stage};
+use hermeneutic_schema::batch::Mode;
+use schedule::Schedule;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Output {
@@ -18,6 +21,8 @@ pub(crate) enum Event {
 }
 
 pub(crate) trait Engine {
+    fn queue(&mut self, job: Job, rows: &mut [u32]) -> Result<(), i32>;
+    fn select(&mut self, phase: Option<(Mode, u32)>) -> Result<(), i32>;
     fn parameters(&mut self) -> Result<(), i32>;
     fn available(&mut self) -> Result<u64, i32>;
     fn allocate(&mut self, size: usize) -> Result<(), i32>;
@@ -73,8 +78,48 @@ impl<E: Engine> Transfer<'_, E> {
         self.progress.acquire(Resource::Start);
         self.engine.event(Event::End).map_err(at(Stage::EndEvent))?;
         self.progress.acquire(Resource::End);
-        self.invoke(job)?;
+        if job.program() {
+            self.sequence(job)?
+        } else {
+            self.invoke(job)?
+        }
         self.engine.download(data).map_err(at(Stage::Download))
+    }
+
+    fn sequence(&mut self, job: Job) -> Result<(), Fault> {
+        let mut queues = [0u32; Mode::Play.limit() as usize];
+        let commands = &mut queues[..job.count() as usize];
+        for _ in 0..hermeneutic_schema::program::ROUNDS {
+            self.launch(job, None)?;
+            commands.fill(0);
+            self.engine
+                .queue(job, commands)
+                .map_err(at(Stage::Download))?;
+            let todo = Schedule::read(commands).map_err(at(Stage::Protocol))?;
+            let mut phases = todo.launches().peekable();
+            if phases.peek().is_none() {
+                return Ok(());
+            }
+            for phase in phases {
+                self.launch(job, Some(phase))?
+            }
+        }
+        Err(Fault::at(Stage::Deadline, -1))
+    }
+    fn launch(&mut self, job: Job, phase: Option<(Mode, u32)>) -> Result<(), Fault> {
+        self.engine.select(phase).map_err(at(Stage::Entry))?;
+        let previous = self.progress;
+        self.progress.confirmed = false;
+        self.invoke(job)?;
+        // Each sample has already passed both 100 ms deadlines. The bounds
+        // on dispatches give totals below 2^64 even on the slowest valid run.
+        let p = &mut self.progress;
+        p.program.launches += 1;
+        p.program.gpu_ns += p.gpu_ns;
+        p.program.wall_us += p.wall_us;
+        p.gpu_ns = p.gpu_ns.max(previous.gpu_ns);
+        p.wall_us = p.wall_us.max(previous.wall_us);
+        Ok(())
     }
 
     fn invoke(&mut self, job: Job) -> Result<(), Fault> {

@@ -239,6 +239,7 @@ fn main() {
             include_str!("../../../eval/native/direction.txt"),
         ),
         ("march", include_str!("../../../eval/native/march.txt")),
+        ("play", include_str!("../../../eval/native/play.txt")),
     ];
     let mut checked = 0;
     for (name, source) in all {

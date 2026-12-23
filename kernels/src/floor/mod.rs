@@ -117,7 +117,7 @@ fn run(c: &mut Call) -> Check {
 pub(crate) fn apply(rule: Rule, c: &mut Call) -> Check {
     match rule {
         Rule::Floor => run(c),
-        Rule::Enter => input::enter(c),
+        Rule::Enter | Rule::Begin => input::enter(c, rule == Rule::Begin),
         _ => Err(Fault::Unknown),
     }
 }

@@ -60,6 +60,7 @@ const BUNDLES: &[&str] = &[
     "verdict",
     "direction",
     "march",
+    "play",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
@@ -74,6 +75,7 @@ const INPUTS: &[&str] = &[
     "crates/schema/src/lib.rs",
     "crates/schema/src/probe.rs",
     "crates/schema/src/batch.rs",
+    "crates/schema/src/program.rs",
     "crates/schema/src/rule.rs",
     "kernels/src/device.rs",
     "kernels/src/draws.rs",
@@ -250,6 +252,7 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "verdict"
             | "direction"
             | "march"
+            | "play"
     ) {
         paths.push(String::from("kernels/src/people.rs"));
     }
@@ -307,6 +310,7 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "utility"
             | "verdict"
             | "direction"
+            | "play"
     ) {
         paths.push(String::from("kernels/src/verbs.rs"));
     }
