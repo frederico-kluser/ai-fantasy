@@ -386,3 +386,67 @@ impl Scene {
         Ok(())
     }
 }
+
+// A tick consumes no facts, memories, evidence or latent intentions.
+// Preserve them at the caller. A live tick always resumes the eight
+// streams at the decision boundary instead of seeding a fresh scene.
+#[cfg(feature = "march")]
+impl Theatre {
+    #[inline(never)]
+    pub fn moment(c: &mut Call) -> Check<Self> {
+        let stage = Setting::read(c)?;
+        let turns = Turns::read(c)?;
+        require(c.next()? == 1, Fault::Invalid)?;
+        let streams = Streams::resume(c)?;
+        let options = Options::read(c)?;
+        let live = c.range(1, 255)?;
+        let people = People::stage(c, Some(stage.g), live, 255)?;
+        let book = Book::clock(c)?;
+        let state = Scene {
+            now: stage.at(turns.tick),
+            turns,
+            people,
+            live,
+            book,
+        };
+        let bad = !state.valid_rows(book.debts, valid_debt)
+            || !state.valid_rows(book.bands, |t, i| t.at(i, 1) < 8 && t.at(i, 2) < 5)
+            || !state.valid_rows(book.walkers, |_, i| state.validate_walk(i));
+        let r = people.r;
+        state.put(r.lane, bad as u32);
+        r.sync();
+        let ok = (0..r.width).all(|i| state.get(i) == 0);
+        r.sync();
+        require(ok, Fault::Conflict)?;
+        Ok(Self {
+            state,
+            streams,
+            options,
+        })
+    }
+}
+#[cfg(feature = "march")]
+impl Book {
+    fn clock(c: &mut Call) -> Check<Self> {
+        let debts = c.table(8)?;
+        let bands = c.table(3)?;
+        let walkers = c.table(4)?;
+        require(
+            debts.n <= 128 && bands.n <= 128 && walkers.n <= 8,
+            Fault::Capacity,
+        )?;
+        let z = c.empty();
+        Ok(Self {
+            facts: z,
+            copies: z,
+            evidence: z,
+            debts,
+            bands,
+            walkers,
+            applied: z,
+            commitments: z,
+            associations: z,
+            traits: z,
+        })
+    }
+}

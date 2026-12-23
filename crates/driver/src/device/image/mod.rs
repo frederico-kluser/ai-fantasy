@@ -88,6 +88,8 @@ fn release(name: &str) -> Result<Bundle, Issue> {
         "menu" => Ok(bundle!("menu/")),
         "utility" => Ok(bundle!("utility/")),
         "verdict" => Ok(bundle!("verdict/")),
+        "direction" => Ok(bundle!("direction/")),
+        "march" => Ok(bundle!("march/")),
         _ => Err(Issue::Manifest),
     }
 }

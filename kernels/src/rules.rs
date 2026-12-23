@@ -46,7 +46,9 @@ impl List {
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     ))]
     pub fn selector(self, i: u32) -> [u32; 4] {
         assert!(i < self.n && self.width == 4);
@@ -68,7 +70,7 @@ pub(crate) struct Call {
 }
 
 impl Call {
-    #[cfg(any(feature = "cast", feature = "reunion"))]
+    #[cfg(any(feature = "cast", feature = "reunion", feature = "march"))]
     pub fn empty(&self) -> List {
         List {
             r: self.r,
@@ -92,7 +94,9 @@ impl Call {
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     ))]
     pub fn reserve(&mut self, n: u32) -> Check<u32> {
         let at = self.len;
@@ -114,7 +118,9 @@ impl Call {
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     ))]
     pub fn fill(&self, i: u32, x: u32) {
         assert!(i < self.len);
@@ -135,7 +141,9 @@ impl Call {
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     ))]
     pub fn team(&self) -> Row {
         self.r
@@ -235,7 +243,9 @@ pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     ))]
     if r.team() {
         r.clear_workspace();

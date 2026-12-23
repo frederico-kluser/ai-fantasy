@@ -1,13 +1,18 @@
 //! Five-second compatibility ticks. Rows own separate casts. The whole
 //! block cooperates on spatial reads. One lane owns the shared stream and
 //! each observer owns its physical and emotional changes.
+#[cfg(feature = "pulse")]
 mod evolve;
 mod live;
 mod perceive;
 mod signal;
 use crate::{
     people::People,
-    rules::{Call, Check, Fault, Rule, require},
+    rules::{Call, Check, Fault},
+};
+#[cfg(feature = "pulse")]
+use crate::{
+    rules::{Rule, require},
     streams::{Options, Streams},
     weather::Setting,
 };
@@ -16,6 +21,7 @@ use signal::Signals;
 #[derive(Clone, Copy)]
 struct Frame {
     all: People,
+    live: u32,
     mode: u32,
     silent: bool,
     walked: u32,
@@ -23,6 +29,7 @@ struct Frame {
     lying: u32,
 }
 impl Frame {
+    #[cfg(feature = "pulse")]
     fn read(c: &mut Call, stage: Setting) -> Check<(Self, u32, u32)> {
         let start = c.next()?;
         let mode = c.range(1, 3)?;
@@ -35,6 +42,7 @@ impl Frame {
         Ok((
             Self {
                 all,
+                live: (1 << all.n) - 1,
                 mode,
                 silent,
                 walked,
@@ -64,16 +72,20 @@ impl Frame {
     }
 }
 
-fn simulate(c: &mut Call) -> Check {
-    let stage = Setting::read(c)?;
-    let (frame, start, count) = Frame::read(c, stage)?;
-    let mut rng = Streams::read(c)?;
-    let mut options = Options::read(c)?;
-    options.index_signals(c.team(), rng.seq);
-    let first = c.reserve(33)?;
-    let r = c.team();
-    for time in start..start + count {
-        let now = stage.at(time);
+impl Frame {
+    fn here(self, id: u32) -> bool {
+        id < self.all.n && self.live & (1 << id) != 0
+    }
+    fn tick(
+        self,
+        c: &mut Call,
+        now: crate::weather::Now,
+        time: u32,
+        draws: (&crate::streams::Options, &mut crate::streams::Streams),
+    ) -> Check {
+        let r = c.team();
+        let frame = self;
+        let (options, rng) = draws;
         if frame.mode & 1 != 0 {
             live::tick(frame, now)
         }
@@ -86,8 +98,8 @@ fn simulate(c: &mut Call) -> Check {
                 time,
                 frame,
                 now,
-                options: &options,
-                rng: &mut rng,
+                options,
+                rng,
             }
             .run(c)
         } else {
@@ -97,6 +109,21 @@ fn simulate(c: &mut Call) -> Check {
         if frame.mode & 2 != 0 {
             frame.apply_readings()
         }
+        Ok(())
+    }
+}
+#[cfg(feature = "pulse")]
+fn simulate(c: &mut Call) -> Check {
+    let stage = Setting::read(c)?;
+    let (frame, start, count) = Frame::read(c, stage)?;
+    let mut rng = Streams::read(c)?;
+    let mut options = Options::read(c)?;
+    options.index_signals(c.team(), rng.seq);
+    let first = c.reserve(33)?;
+    let r = c.team();
+    for time in start..start + count {
+        let now = stage.at(time);
+        frame.tick(c, now, time, (&options, &mut rng))?;
     }
     if r.lane == 0 {
         rng.publish(c, first);
@@ -107,6 +134,7 @@ fn simulate(c: &mut Call) -> Check {
     Ok(())
 }
 
+#[cfg(feature = "pulse")]
 pub(crate) fn apply(op: Rule, c: &mut Call) -> Check {
     match op {
         Rule::Pulse => simulate(c),
@@ -119,4 +147,25 @@ pub(crate) fn apply(op: Rule, c: &mut Call) -> Check {
         }
         _ => Err(Fault::Unknown),
     }
+}
+
+#[cfg(feature = "march")]
+pub(crate) fn advance(c: &mut Call, b: &mut crate::scene::Theatre, walked: u32) -> Check {
+    let s = b.state;
+    let frame = Frame {
+        all: s.people,
+        live: s.live,
+        mode: 3,
+        walked,
+        silent: c.range(0, 1)? == 1,
+        interested: c.range(0, 255)?,
+        lying: c.range(0, 255)?,
+    };
+    let at = c.reserve(33)?;
+    b.options.index_signals(c.team(), b.streams.seq);
+    frame.tick(c, s.now, s.turns.tick, (&b.options, &mut b.streams))?;
+    if c.team().lane == 0 {
+        b.streams.publish(c, at)
+    }
+    Ok(())
 }

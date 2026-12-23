@@ -162,3 +162,11 @@ impl Changes {
         (self.s.get(TOTAL + id) + 3000 * involved as u32).min(10000)
     }
 }
+
+#[cfg(feature = "march")]
+pub(crate) fn single(c: &mut Call, a: Actor, toward: u32, code: u32, delta: i32) -> Check {
+    let field = Field::new(a, toward, code);
+    c.emit(field.external(delta))?;
+    field.update(delta);
+    Ok(())
+}

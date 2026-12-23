@@ -3,11 +3,16 @@
 mod choose;
 mod grid;
 mod hearing;
+mod page;
 mod path;
 use crate::ray;
+#[cfg(feature = "direction")]
+pub(crate) use walk::destination;
 mod walk;
 use crate::rules::{Call, Check, Fault, Rule};
 use crate::terrain::Grid;
+#[cfg(feature = "march")]
+pub(crate) use walk::step;
 
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     let leader = c.team().lane == 0;

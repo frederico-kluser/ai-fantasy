@@ -78,6 +78,7 @@ fn approach(a: Actor, pos: u32, value: i32, rate: i32) {
         a.set(pos, scale(change))
     }
 }
+#[inline(never)]
 fn presence(a: Actor, b: Actor, now: Now) -> i32 {
     let aware = now.aware(a.cell(), b.cell());
     let axis = |i| a.axis(b.id, i);
@@ -96,7 +97,7 @@ fn presence(a: Actor, b: Actor, now: Now) -> i32 {
 pub(super) fn tick(frame: Frame, now: Now) {
     let group = frame.all;
     let id = group.r.lane;
-    if id >= group.n {
+    if !frame.here(id) {
         return;
     }
     let a = group.actor(id);
@@ -114,7 +115,7 @@ pub(super) fn tick(frame: Frame, now: Now) {
     let mut threat =
         now.stage.danger / 2 + tag[2] + 1000 * (now.light == 2) as i32 - now.stage.comfort / 5;
     for j in 0..group.n {
-        if j != id {
+        if j != id && frame.here(j) {
             threat += presence(a, group.actor(j), now)
         }
     }

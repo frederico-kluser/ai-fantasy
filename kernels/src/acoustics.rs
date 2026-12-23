@@ -1,4 +1,4 @@
-#[cfg(feature = "space")]
+#[cfg(any(feature = "space", feature = "direction", feature = "march"))]
 use crate::rules::{Call, Check};
 use crate::{ray, terrain::Grid};
 #[derive(Clone, Copy)]
@@ -7,9 +7,9 @@ pub(crate) struct Voice {
     pub open: u32,
 }
 impl Voice {
-    #[cfg(feature = "space")]
+    #[cfg(any(feature = "space", feature = "direction", feature = "march"))]
     pub const WHISPER: Self = Self { volume: 0, open: 1 };
-    #[cfg(feature = "space")]
+    #[cfg(any(feature = "space", feature = "direction", feature = "march"))]
     pub fn read(c: &mut Call) -> Check<Self> {
         let volume = c.range(0, 2)?;
         let noise = c.range(0, 10_000)?;

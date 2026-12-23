@@ -41,6 +41,7 @@ fn shift(a: Actor, pos: u32, cause: u32) {
         _ => (),
     }
 }
+#[inline(never)]
 pub(super) fn interpret(a: Actor, emitter: u32, cause: u32) {
     let pos = a.link(emitter) + VIEW;
     initialize(a, emitter, pos);
@@ -52,6 +53,7 @@ pub(super) fn interpret(a: Actor, emitter: u32, cause: u32) {
         mark(a, pos + 6, AS_MARK[(cause - 11) as usize])
     }
 }
+#[inline(never)]
 pub(super) fn relax(a: Actor, id: u32) {
     let pos = a.link(id) + VIEW;
     if a.get(pos) < 0 {

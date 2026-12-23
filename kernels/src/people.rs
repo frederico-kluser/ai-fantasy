@@ -47,7 +47,7 @@ pub(crate) fn bipolar(x: i32) -> i32 {
 pub(crate) fn bp(x: i32, rate: i32) -> i32 {
     x * rate / 10000
 }
-#[cfg(feature = "pulse")]
+#[cfg(any(feature = "pulse", feature = "direction", feature = "march"))]
 pub(crate) fn mix(x: i32, target: i32, rate: i32) -> i32 {
     x + bp(target - x, rate)
 }
@@ -193,7 +193,7 @@ impl Actor {
     pub fn greatest(self) -> i32 {
         (0..7).map(|i| self.get(BODY + i).abs()).max().unwrap_or(0)
     }
-    #[cfg(feature = "pulse")]
+    #[cfg(any(feature = "pulse", feature = "march"))]
     pub fn aroused(self) -> bool {
         self.get(MOOD + 2).max(self.get(MOOD + 3)) >= 7000
     }
@@ -254,4 +254,26 @@ pub(crate) fn baselines(traits: &[i32; 10], shifts: &[i32; 10]) -> [i32; 10] {
     value[2] = 500 - traits[0] / 10;
     value[3] = 500 + traits[2] / 10;
     core::array::from_fn(|i| (value[i] + shifts[i]).clamp(0, 3000))
+}
+
+// Each directed drive occupies an eight-bit row of counterpart IDs.
+// A goal is achieved exactly on a downward crossing of the threshold.
+#[cfg(feature = "march")]
+impl Actor {
+    #[inline(never)]
+    pub fn outstanding(self, present: u32) -> u32 {
+        let mut mask = 0;
+        for i in 0..4 {
+            let k = if i == 3 { 14 } else { 5 + i };
+            if self.get(WEIGHT + k) < 7000 {
+                continue;
+            }
+            for id in 0..8 {
+                if id != self.id && (present & (1 << id)) != 0 && self.directed(id, i) >= 1000 {
+                    mask |= 1 << (8 * i + id)
+                }
+            }
+        }
+        mask
+    }
 }

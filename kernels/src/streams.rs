@@ -106,6 +106,10 @@ impl Streams {
         if c.range(0, 1)? == 0 {
             return Ok(Self::seeded(c.next()?, c.next()?, c.next()?));
         }
+        Self::resume(c)
+    }
+    #[cfg(any(feature = "pulse", feature = "entropy", feature = "social"))]
+    pub fn resume(c: &mut Call) -> Check<Self> {
         let mut result = Self {
             seq: c.next()?,
             state: [Sfc([0; 4]); 8],
@@ -165,7 +169,7 @@ pub struct Options {
     pub entries: List,
     #[cfg(feature = "social")]
     pub front: Option<[u32; 4]>,
-    #[cfg(feature = "pulse")]
+    #[cfg(any(feature = "pulse", feature = "march"))]
     index: Option<ForcedIndex>,
 }
 impl Options {
@@ -174,7 +178,7 @@ impl Options {
         Self {
             likely: false,
             entries: c.empty(),
-            #[cfg(feature = "pulse")]
+            #[cfg(any(feature = "pulse", feature = "march"))]
             index: None,
             #[cfg(feature = "social")]
             front: None,
@@ -190,7 +194,7 @@ impl Options {
         Ok(Self {
             likely,
             entries,
-            #[cfg(feature = "pulse")]
+            #[cfg(any(feature = "pulse", feature = "march"))]
             index: None,
             #[cfg(feature = "social")]
             front: None,
@@ -203,7 +207,7 @@ impl Options {
         {
             return entry[3];
         }
-        #[cfg(feature = "pulse")]
+        #[cfg(any(feature = "pulse", feature = "march"))]
         if let Some(index) = &self.index {
             return index.select(seq, key);
         }
@@ -318,14 +322,14 @@ fn pick_weight(weights: &[u32], mut value: u32, likely: bool) -> u32 {
     best
 }
 
-#[cfg(feature = "pulse")]
+#[cfg(any(feature = "pulse", feature = "march"))]
 struct ForcedIndex {
     row: crate::device::Row,
     start: u32,
     seq: u32,
 }
 
-#[cfg(feature = "pulse")]
+#[cfg(any(feature = "pulse", feature = "march"))]
 impl ForcedIndex {
     // Signals have 24 (purpose,observer) combinations and no more
     // than 4436 attempted draws can fit in the bounded transcript.
@@ -363,13 +367,13 @@ impl ForcedIndex {
         }
     }
 }
-#[cfg(feature = "pulse")]
+#[cfg(any(feature = "pulse", feature = "march"))]
 impl Options {
     pub fn index_signals(&mut self, row: crate::device::Row, seq: u32) {
         if self.entries.n == 0 || row.lane != 0 {
             return;
         }
-        let start = row.mode.workspace() as u32 + 2048;
+        let start = row.signal_page() + 2048;
         let index = ForcedIndex { row, start, seq };
         // The supervisor initializes each row to zero. This private
         // region is used once, by the draw owner, then cleared.

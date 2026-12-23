@@ -66,6 +66,8 @@ insight = ["social"]
 menu = ["social"]
 utility = ["social"]
 verdict = ["social"]
+direction = ["social"]
+march = ["social"]
 
 [lints.rust]
 unsafe_code = "deny"

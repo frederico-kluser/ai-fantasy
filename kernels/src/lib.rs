@@ -32,6 +32,8 @@ mod daily;
     reason = "Typed CUDA entry points and checked address primitives"
 )]
 mod device;
+#[cfg(all(target_arch = "nvptx64", feature = "direction"))]
+mod direction;
 #[cfg(all(target_arch = "nvptx64", feature = "disposition"))]
 mod disposition;
 #[cfg(all(
@@ -80,6 +82,8 @@ mod interval;
 mod inventory;
 #[cfg(all(target_arch = "nvptx64", feature = "journey"))]
 mod journey;
+#[cfg(all(target_arch = "nvptx64", feature = "march"))]
+mod march;
 #[cfg(all(target_arch = "nvptx64", feature = "market"))]
 mod market;
 #[cfg(all(target_arch = "nvptx64", feature = "menu"))]
@@ -97,7 +101,7 @@ mod plan;
 #[cfg(target_arch = "nvptx64")]
 #[path = "../probe/mod.rs"]
 mod probe;
-#[cfg(all(target_arch = "nvptx64", feature = "pulse"))]
+#[cfg(all(target_arch = "nvptx64", any(feature = "pulse", feature = "march")))]
 mod pulse;
 #[cfg(all(target_arch = "nvptx64", feature = "reason"))]
 mod reason;
@@ -155,7 +159,9 @@ mod risk;
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     )
 ))]
 mod rules;
@@ -170,7 +176,10 @@ mod voice;
 mod settlement;
 #[cfg(all(target_arch = "nvptx64", any(feature = "skill", feature = "milling")))]
 mod skill;
-#[cfg(all(target_arch = "nvptx64", feature = "space"))]
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(feature = "space", feature = "direction", feature = "march")
+))]
 mod space;
 
 #[cfg(all(target_arch = "nvptx64", feature = "village"))]
@@ -180,7 +189,13 @@ mod vital;
 
 #[cfg(all(
     target_arch = "nvptx64",
-    any(feature = "voice", feature = "space", feature = "insight")
+    any(
+        feature = "voice",
+        feature = "space",
+        feature = "insight",
+        feature = "direction",
+        feature = "march"
+    )
 ))]
 mod acoustics;
 #[cfg(all(target_arch = "nvptx64", any(feature = "utility", feature = "verdict")))]
@@ -189,11 +204,13 @@ mod alternative;
 mod backstory;
 #[cfg(all(
     target_arch = "nvptx64",
-    any(feature = "interval", feature = "reunion")
+    any(feature = "interval", feature = "reunion", feature = "march")
 ))]
 mod campaign;
-#[cfg(all(target_arch = "nvptx64", feature = "impact"))]
+#[cfg(all(target_arch = "nvptx64", any(feature = "impact", feature = "march")))]
 mod changes;
+#[cfg(all(target_arch = "nvptx64", any(feature = "pulse", feature = "direction")))]
+mod conduct;
 #[cfg(all(
     target_arch = "nvptx64",
     any(
@@ -209,7 +226,9 @@ mod changes;
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     )
 ))]
 mod light;
@@ -219,7 +238,8 @@ mod light;
         feature = "floor",
         feature = "impact",
         feature = "insight",
-        feature = "utility"
+        feature = "utility",
+        feature = "direction"
     )
 ))]
 mod motivation;
@@ -240,7 +260,9 @@ mod opening;
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     )
 ))]
 mod people;
@@ -264,7 +286,9 @@ mod preference;
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     )
 ))]
 mod ray;
@@ -281,7 +305,9 @@ mod ray;
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     )
 ))]
 mod scene;
@@ -301,7 +327,9 @@ mod scene;
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     )
 ))]
 mod streams;
@@ -320,7 +348,9 @@ mod streams;
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     )
 ))]
 mod terrain;
@@ -334,7 +364,8 @@ mod terrain;
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction"
     )
 ))]
 mod utterance;
@@ -348,7 +379,8 @@ mod utterance;
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction"
     )
 ))]
 mod verbs;
@@ -366,7 +398,9 @@ mod verbs;
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     )
 ))]
 mod weather;

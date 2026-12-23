@@ -1,13 +1,13 @@
 //! Dial's algorithm with one CTA and three cyclic frontiers. The key
 //! is (cost, first step). A better first step at equal cost never
 //! requires a requeue because all incoming edge weights are positive.
-use super::Grid;
+use super::{Grid, page::Page};
 use crate::device::Row;
 use crate::rules::{Call, Check, Fault, NONE, require};
 use core::sync::atomic::Ordering::Relaxed;
 
 const SIZE: u32 = 48 * 48;
-const LAND: u32 = 4096;
+const LAND: u32 = 0;
 const COST: u32 = LAND + SIZE;
 const FRONT: u32 = COST + SIZE;
 const COUNT: u32 = FRONT + 3 * SIZE;
@@ -16,7 +16,7 @@ pub(super) const MASK: u32 = 4095;
 const TAKEN: u32 = 8;
 #[derive(Clone, Copy)]
 pub(super) struct Terrain {
-    pub r: Row,
+    pub r: Page,
     pub g: Grid,
 }
 
@@ -43,6 +43,7 @@ fn edges(g: Grid, cell: u32) -> u32 {
 impl Terrain {
     #[inline(never)]
     pub fn new(r: Row, g: Grid) -> Self {
+        let r = Page(r);
         let mut cell = r.lane;
         while cell < g.n {
             let v = g.cell(cell);

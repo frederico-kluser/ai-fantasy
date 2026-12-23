@@ -38,7 +38,7 @@ const INFO: u32 = READ + 1008;
 const READER: u32 = INFO + 16;
 impl Frame {
     pub(super) fn scratch(self, offset: u32) -> u32 {
-        self.all.r.mode.workspace() as u32 + offset
+        self.all.r.signal_page() + offset
     }
     fn get(self, offset: u32) -> u32 {
         self.all.r.get(self.scratch(offset))
@@ -57,7 +57,7 @@ impl Frame {
     pub(super) fn prepare(self, now: Now) {
         let r = self.all.r;
         let (a, b) = (r.lane / 8, r.lane % 8);
-        if a < self.all.n && b < self.all.n {
+        if self.here(a) && self.here(b) {
             let seen = now.aware(self.all.actor(a).cell(), self.all.actor(b).cell());
             self.put(
                 SEEN + r.lane,
@@ -65,14 +65,15 @@ impl Frame {
             )
         }
         r.sync();
-        if a < self.all.n && b < self.all.n {
+        if self.here(a) && self.here(b) {
             self.reader(self.all.actor(a), self.all.actor(b), now)
         }
-        if r.lane < self.all.n {
+        if self.here(r.lane) {
             self.intensities(self.all.actor(r.lane))
         }
         r.sync()
     }
+    #[inline(never)]
     fn reader(self, a: Actor, b: Actor, now: Now) {
         let slot = READER + (a.id * 8 + b.id) * 4;
         let wary = a.axis(b.id, 6).max(a.axis(b.id, 5)) >= 5000;
@@ -88,7 +89,7 @@ impl Frame {
     pub(super) fn apply_readings(self) {
         let r = self.all.r;
         let i = r.lane;
-        if i < self.all.n {
+        if self.here(i) {
             let a = self.all.actor(i);
             let mut read = 0;
             for j in self.get(INFO + i)..self.get(INFO + i + 1) {
@@ -121,7 +122,7 @@ impl Frame {
     fn intensities(self, a: Actor) {
         let mut attraction = 0;
         for j in 0..self.all.n {
-            if j != a.id && self.aware(a.id, j).sees {
+            if j != a.id && self.here(j) && self.aware(a.id, j).sees {
                 attraction = attraction.max(a.axis(j, 4))
             }
         }
@@ -201,6 +202,9 @@ impl Signals<'_> {
     fn send(&mut self, c: &mut Call) -> Check<u32> {
         let mut count = 0;
         for id in 0..self.frame.all.n {
+            if !self.frame.here(id) {
+                continue;
+            }
             for k in 0..CAUSES.len() {
                 let cause = self.strongest(c, id, k)?;
                 if cause != NONE {
@@ -264,6 +268,9 @@ impl Signals<'_> {
         for i in 0..self.frame.all.n {
             let a = self.frame.all.actor(i);
             self.frame.put(INFO + i, count);
+            if !self.frame.here(i) {
+                continue;
+            }
             for k in 0..emitted {
                 let code = self.frame.get(EMIT + k);
                 let cause = self.notice(c, a, code)?;

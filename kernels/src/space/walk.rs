@@ -195,3 +195,110 @@ pub(super) fn motion(c: &mut Call, g: Grid) -> Check {
     }
     Ok(())
 }
+
+// Shared adapter for scene decisions and walking ticks. The physical roster
+// has stable absolute IDs, so gaps from departures do not affect priority.
+#[cfg(any(feature = "direction", feature = "march"))]
+impl Roster {
+    fn scene(s: crate::scene::Scene, skip: u32) -> Self {
+        let mut list = Self {
+            people: [Person::default(); PEOPLE],
+            n: 0,
+        };
+        for id in s.ids() {
+            if id == skip {
+                continue;
+            }
+            let mut p = Person {
+                id,
+                cell: s.actor(id).cell(),
+                goal: NONE,
+                ..Person::default()
+            };
+            let t = s.book.walkers;
+            for j in 0..t.n {
+                if t.at(j, 0) == id {
+                    p.kind = t.at(j, 1) + 1;
+                    p.goal = t.at(j, 2);
+                    p.progress = t.at(j, 3);
+                }
+            }
+            list.people[list.n] = p;
+            list.n += 1
+        }
+        list
+    }
+}
+#[cfg(feature = "direction")]
+pub(crate) fn destination(
+    s: crate::scene::Scene,
+    id: u32,
+    l: crate::utterance::Label,
+    private: bool,
+) -> Check<(u32, bool)> {
+    let g = s.now.stage.g;
+    let from = s.actor(id).cell();
+    if l.act == 15 {
+        require(l.cell < g.n, Fault::Range)?;
+        let t = Terrain::new(s.people.r, g);
+        return Ok((t.find(from, Goal::Cell(l.cell)), false));
+    }
+    let others = Roster::scene(s, id);
+    let aiming = matches!(l.act, 16 | 17);
+    let target = others.where_is(l.targets.trailing_zeros());
+    if aiming {
+        require(l.targets.count_ones() == 1, Fault::Invalid)?;
+        require(target != NONE, Fault::Missing)?;
+    }
+    let t = Terrain::new(s.people.r, g);
+    others.place(t);
+    if private && l.act == 16 {
+        let p = t.find(from, Goal::Private(target, &others));
+        if p != NONE {
+            return Ok((p, true));
+        }
+    }
+    let goal = match l.act {
+        16 => Goal::Approach(target),
+        17 => Goal::Withdraw(target),
+        _ => Goal::Exit,
+    };
+    Ok((t.find(from, goal), false))
+}
+
+#[cfg(feature = "march")]
+pub(crate) fn step(s: crate::scene::Scene) -> Check<u32> {
+    let t = s.book.walkers;
+    if t.n == 0 {
+        return Ok(0);
+    }
+    let mut seen = 0;
+    for i in 0..t.n {
+        let bit = 1 << t.at(i, 0);
+        require(seen & bit == 0, Fault::Duplicate)?;
+        require(t.at(i, 3) <= 1, Fault::Range)?;
+        seen |= bit
+    }
+    let mut group = Roster::scene(s, NONE);
+    let terrain = Terrain::new(s.people.r, s.now.stage.g);
+    group.place(terrain);
+    group.tick(terrain);
+    let mut walked = 0;
+    for p in group.items() {
+        if s.actor(p.id).cell() != p.cell {
+            walked |= 1 << p.id
+        }
+    }
+    s.people.r.sync();
+    for p in group.items() {
+        if s.people.r.lane == p.id {
+            s.actor(p.id).set(0, p.cell as i32);
+            let at = 9600 + 3 * p.id;
+            s.put(at, p.kind);
+            s.put(at + 1, p.goal);
+            s.put(at + 2, p.progress)
+        }
+    }
+    s.people.r.sync();
+    Ok(walked)
+}

@@ -58,6 +58,8 @@ const BUNDLES: &[&str] = &[
     "menu",
     "utility",
     "verdict",
+    "direction",
+    "march",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
@@ -165,6 +167,8 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "menu"
             | "utility"
             | "verdict"
+            | "direction"
+            | "march"
     ) {
         paths.push(String::from("kernels/src/ray.rs"));
     }
@@ -184,6 +188,8 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "menu"
             | "utility"
             | "verdict"
+            | "direction"
+            | "march"
     ) {
         paths.push(String::from("kernels/src/streams.rs"));
     }
@@ -202,6 +208,8 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "menu"
             | "utility"
             | "verdict"
+            | "direction"
+            | "march"
     ) {
         paths.push(String::from("kernels/src/terrain.rs"));
     }
@@ -220,6 +228,8 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "menu"
             | "utility"
             | "verdict"
+            | "direction"
+            | "march"
     ) {
         paths.push(String::from("kernels/src/light.rs"));
     }
@@ -238,6 +248,8 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "menu"
             | "utility"
             | "verdict"
+            | "direction"
+            | "march"
     ) {
         paths.push(String::from("kernels/src/people.rs"));
     }
@@ -255,6 +267,8 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "menu"
             | "utility"
             | "verdict"
+            | "direction"
+            | "march"
     ) {
         paths.push(String::from("kernels/src/weather.rs"));
     }
@@ -271,31 +285,52 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
             | "menu"
             | "utility"
             | "verdict"
+            | "direction"
+            | "march"
     ) {
         paths.push(String::from("kernels/src/scene.rs"));
     }
-    if matches!(name, "floor" | "impact" | "insight" | "utility") {
+    if matches!(
+        name,
+        "floor" | "impact" | "insight" | "utility" | "direction"
+    ) {
         paths.push(String::from("kernels/src/motivation.rs"));
     }
     if matches!(
         name,
-        "voice" | "response" | "impact" | "chronicle" | "insight" | "menu" | "utility" | "verdict"
+        "voice"
+            | "response"
+            | "impact"
+            | "chronicle"
+            | "insight"
+            | "menu"
+            | "utility"
+            | "verdict"
+            | "direction"
     ) {
         paths.push(String::from("kernels/src/verbs.rs"));
     }
     if matches!(
         name,
-        "voice" | "response" | "impact" | "chronicle" | "insight" | "menu" | "utility" | "verdict"
+        "voice"
+            | "response"
+            | "impact"
+            | "chronicle"
+            | "insight"
+            | "menu"
+            | "utility"
+            | "verdict"
+            | "direction"
     ) {
         paths.push(String::from("kernels/src/utterance.rs"));
     }
-    if matches!(name, "voice" | "space" | "insight") {
+    if matches!(name, "voice" | "space" | "insight" | "direction" | "march") {
         paths.push(String::from("kernels/src/acoustics.rs"));
     }
     if matches!(name, "response" | "menu") {
         paths.push(String::from("kernels/src/persuasion.rs"));
     }
-    if name == "impact" {
+    if matches!(name, "impact" | "march") {
         paths.push(String::from("kernels/src/changes.rs"));
     }
     if matches!(name, "chronicle" | "cast") {
@@ -304,7 +339,7 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
     if matches!(name, "cast" | "reunion") {
         paths.push(String::from("kernels/src/opening.rs"));
     }
-    if matches!(name, "interval" | "reunion") {
+    if matches!(name, "interval" | "reunion" | "march") {
         paths.push(String::from("kernels/src/campaign.rs"));
     }
     if matches!(name, "menu" | "utility") {
@@ -312,6 +347,9 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
     }
     if matches!(name, "utility" | "verdict") {
         paths.push(String::from("kernels/src/alternative.rs"));
+    }
+    if matches!(name, "pulse" | "direction") {
+        paths.push(String::from("kernels/src/conduct.rs"));
     }
 }
 
@@ -321,6 +359,8 @@ fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
     let shared: &[&str] = match name {
         "milling" => &["skill", "factory"],
         "journey" => &["mind"],
+        "direction" => &["space"],
+        "march" => &["space", "pulse"],
         _ => &[],
     };
     for dependency in shared {
@@ -350,6 +390,7 @@ fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
         paths.push(format!("{prefix}/{name}"))
     }
     paths.sort_unstable();
+    paths.dedup();
     Ok(paths)
 }
 

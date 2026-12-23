@@ -3,6 +3,7 @@ use crate::{
     people::*,
     rules::{Call, Check, List},
 };
+#[inline(never)]
 pub(crate) fn reset(a: Actor) {
     let base = baselines(
         &core::array::from_fn(|i| a.get(TRAITS + i as u32)),

@@ -226,6 +226,10 @@ pub enum Rule {
     Utility = 131,
     /// Rank distinct labels, adjust weights and draw one action.
     Verdict = 132,
+    /// Set a walker's goal, attention and learned tendencies.
+    Heading = 133,
+    /// Move walkers, spend a social tick, expire debts and remove departures.
+    Tick = 134,
 }
 
 impl Rule {
@@ -339,6 +343,8 @@ impl Rule {
             130 => Some(Self::Candidates),
             131 => Some(Self::Utility),
             132 => Some(Self::Verdict),
+            133 => Some(Self::Heading),
+            134 => Some(Self::Tick),
             _ => None,
         }
     }
@@ -404,6 +410,8 @@ impl Rule {
             Self::Candidates => Mode::Menu,
             Self::Utility => Mode::Utility,
             Self::Verdict => Mode::Verdict,
+            Self::Heading => Mode::Direction,
+            Self::Tick => Mode::March,
         }
     }
 }

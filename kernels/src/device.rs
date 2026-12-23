@@ -28,13 +28,19 @@ pub(crate) struct Row {
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     ))]
     pub lane: u32,
     pub width: u32,
 }
 
 impl Row {
+    #[cfg(any(feature = "pulse", feature = "march"))]
+    pub fn signal_page(self) -> u32 {
+        self.mode.workspace() as u32 + if self.mode == Mode::Pulse { 0 } else { 32000 }
+    }
     #[cfg(feature = "village")]
     pub fn resuming(self) -> bool {
         !self.prior.is_null()
@@ -85,7 +91,9 @@ impl Row {
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     ))]
     pub fn sync(self) {
         // SAFETY: every lane in this block reaches the same barriers.
@@ -106,7 +114,9 @@ impl Row {
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     ))]
     pub fn team(self) -> bool {
         matches!(
@@ -126,6 +136,8 @@ impl Row {
                 | Mode::Menu
                 | Mode::Utility
                 | Mode::Verdict
+                | Mode::Direction
+                | Mode::March
         )
     }
     #[cfg(any(
@@ -143,7 +155,9 @@ impl Row {
         feature = "insight",
         feature = "menu",
         feature = "utility",
-        feature = "verdict"
+        feature = "verdict",
+        feature = "direction",
+        feature = "march"
     ))]
     pub fn clear_workspace(self) {
         self.sync();
@@ -156,7 +170,7 @@ impl Row {
     }
     /// All accesses in an atomic frontier phase use this function.
     /// CTA barriers separate those phases from single-writer initialization.
-    #[cfg(feature = "space")]
+    #[cfg(any(feature = "space", feature = "direction", feature = "march"))]
     pub fn atomic(&self, at: u32) -> &core::sync::atomic::AtomicU32 {
         assert!(at >= self.mode.workspace() as u32 && at < (self.mode.stride() - FENCE) as u32);
         // SAFETY: bind exclusively assigns this aligned CUDA allocation to
@@ -180,7 +194,9 @@ impl Row {
             feature = "insight",
             feature = "menu",
             feature = "utility",
-            feature = "verdict"
+            feature = "verdict",
+            feature = "direction",
+            feature = "march"
         ))]
         if self.team() && self.lane != 0 {
             return;
@@ -254,7 +270,9 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
             feature = "insight",
             feature = "menu",
             feature = "utility",
-            feature = "verdict"
+            feature = "verdict",
+            feature = "direction",
+            feature = "march"
         ))]
         lane,
         width,
@@ -349,7 +367,9 @@ fn simulate(row: Row) {
     feature = "insight",
     feature = "menu",
     feature = "utility",
-    feature = "verdict"
+    feature = "verdict",
+    feature = "direction",
+    feature = "march"
 ))]
 macro_rules! independent {
     ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
@@ -459,3 +479,7 @@ independent!("menu", hc_menu_v1, Menu, menu);
 independent!("utility", hc_utility_v1, Utility, utility);
 #[cfg(feature = "verdict")]
 independent!("verdict", hc_verdict_v1, Verdict, verdict);
+#[cfg(feature = "direction")]
+independent!("direction", hc_direction_v1, Direction, direction);
+#[cfg(feature = "march")]
+independent!("march", hc_march_v1, March, march);

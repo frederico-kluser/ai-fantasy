@@ -105,6 +105,10 @@ pub enum Mode {
     Utility = 45,
     /// Select a distinct social act from signed utilities and log its draw.
     Verdict = 46,
+    /// Apply movement intentions, personal learning and attention to an act.
+    Direction = 47,
+    /// Advance one social tick and account for every departure.
+    March = 48,
 }
 
 impl Mode {
@@ -158,6 +162,8 @@ impl Mode {
             44 => Some(Self::Menu),
             45 => Some(Self::Utility),
             46 => Some(Self::Verdict),
+            47 => Some(Self::Direction),
+            48 => Some(Self::March),
             _ => None,
         }
     }
@@ -184,6 +190,8 @@ impl Mode {
             Self::Menu => 32_768,
             Self::Utility => 32_768,
             Self::Verdict => 32_768,
+            Self::Direction => 32_768,
+            Self::March => 32_768,
             _ => 256,
         }
     }
@@ -211,6 +219,8 @@ impl Mode {
             Self::Menu => 131_072,
             Self::Utility => 131_072,
             Self::Verdict => 131_072,
+            Self::Direction => 131_072,
+            Self::March => 131_072,
             _ => 512,
         }
     }
@@ -243,6 +253,8 @@ impl Mode {
             Self::Menu => 65_536,
             Self::Utility => 65_536,
             Self::Verdict => 65_536,
+            Self::Direction => 65_536,
+            Self::March => 65_536,
             _ => self.stride() - FENCE,
         }
     }
@@ -305,6 +317,8 @@ impl Mode {
             Self::Menu => c"hc_menu_v1",
             Self::Utility => c"hc_utility_v1",
             Self::Verdict => c"hc_verdict_v1",
+            Self::Direction => c"hc_direction_v1",
+            Self::March => c"hc_march_v1",
         }
     }
     /// Maximum records under both the transfer budget and the dispatch deadline.
@@ -338,6 +352,8 @@ impl Mode {
                 | Self::Menu
                 | Self::Utility
                 | Self::Verdict
+                | Self::Direction
+                | Self::March
         )
     }
     /// Reviewed subdirectory inside a release. The empty label is the primary image.
@@ -389,6 +405,8 @@ impl Mode {
             Self::Menu => "menu",
             Self::Utility => "utility",
             Self::Verdict => "verdict",
+            Self::Direction => "direction",
+            Self::March => "march",
         }
     }
 }
