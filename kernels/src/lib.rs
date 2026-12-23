@@ -48,6 +48,8 @@ mod disposition;
     )
 ))]
 mod draws;
+#[cfg(all(target_arch = "nvptx64", feature = "entropy"))]
+mod entropy;
 #[cfg(all(target_arch = "nvptx64", feature = "exchange"))]
 mod exchange;
 #[cfg(all(target_arch = "nvptx64", any(feature = "factory", feature = "milling")))]
@@ -81,6 +83,8 @@ mod plan;
 #[cfg(target_arch = "nvptx64")]
 #[path = "../probe/mod.rs"]
 mod probe;
+#[cfg(all(target_arch = "nvptx64", feature = "pulse"))]
+mod pulse;
 #[cfg(all(target_arch = "nvptx64", feature = "reason"))]
 mod reason;
 #[cfg(all(target_arch = "nvptx64", feature = "relation"))]
@@ -118,15 +122,38 @@ mod risk;
         feature = "relation",
         feature = "milling",
         feature = "customs",
-        feature = "journey"
+        feature = "journey",
+        feature = "entropy",
+        feature = "space",
+        feature = "pulse"
     )
 ))]
 mod rules;
+
 #[cfg(all(target_arch = "nvptx64", feature = "settlement"))]
 mod settlement;
 #[cfg(all(target_arch = "nvptx64", any(feature = "skill", feature = "milling")))]
 mod skill;
+#[cfg(all(target_arch = "nvptx64", feature = "space"))]
+mod space;
+
 #[cfg(all(target_arch = "nvptx64", feature = "village"))]
 mod village;
 #[cfg(all(target_arch = "nvptx64", feature = "vital"))]
 mod vital;
+
+#[cfg(all(target_arch = "nvptx64", any(feature = "pulse", feature = "entropy")))]
+mod light;
+#[cfg(all(target_arch = "nvptx64", feature = "pulse"))]
+mod people;
+#[cfg(all(
+    target_arch = "nvptx64",
+    any(feature = "exchange", feature = "space", feature = "pulse")
+))]
+mod ray;
+#[cfg(all(target_arch = "nvptx64", any(feature = "entropy", feature = "pulse")))]
+mod streams;
+#[cfg(all(target_arch = "nvptx64", any(feature = "pulse", feature = "space")))]
+mod terrain;
+#[cfg(all(target_arch = "nvptx64", feature = "pulse"))]
+mod weather;

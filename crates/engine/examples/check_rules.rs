@@ -2,13 +2,13 @@
 use hermeneutic_core::{Call, Gpu, Mode, Output, Rule};
 
 fn workspace(output: &Output, mode: Mode) {
-    if mode != Mode::Budget {
+    if mode.workspace() == mode.stride() - 16 {
         return;
     }
     for i in 0..output.count() {
         let row = output.record(i).unwrap();
         assert!(
-            (512..mode.stride() - 16).all(|j| row.get(j) == Some(0)),
+            (mode.workspace()..mode.stride() - 16).all(|j| row.get(j) == Some(0)),
             "workspace {i}"
         );
     }
@@ -59,11 +59,22 @@ fn compare(g: &Gpu, rows: &[Case], block: u32, n: usize) {
         assert_eq!(r.rule, sample.call.rule());
         let status = r.refusal.map_or(0, |v| v as u32);
         let actual: Vec<_> = std::iter::once(status).chain(r.values()).collect();
-        assert_eq!(
-            actual, sample.expected,
-            "sample {:?} at line {}",
-            r.rule, sample.line
-        )
+        if actual != sample.expected {
+            let shared = actual
+                .iter()
+                .zip(&sample.expected)
+                .take_while(|(a, b)| a == b)
+                .count();
+            panic!(
+                "sample {:?} at line {} word {shared}: got {:?} of {}, expected {:?} of {}",
+                r.rule,
+                sample.line,
+                actual.get(shared),
+                actual.len(),
+                sample.expected.get(shared),
+                sample.expected.len()
+            )
+        }
     }
     println!("verified {n} commands block={block} {:?}", out.timing)
 }
@@ -199,6 +210,9 @@ fn main() {
         ("milling", include_str!("../../../eval/native/milling.txt")),
         ("customs", include_str!("../../../eval/native/customs.txt")),
         ("journey", include_str!("../../../eval/native/journey.txt")),
+        ("entropy", include_str!("../../../eval/native/entropy.txt")),
+        ("space", include_str!("../../../eval/native/space.txt")),
+        ("pulse", include_str!("../../../eval/native/pulse.txt")),
     ];
     let mut checked = 0;
     for (name, source) in all {
@@ -229,6 +243,12 @@ fn verify(g: &Gpu, name: &str, source: &str, stress: bool) {
     }
     compare(g, &rows, 128, limit / 2 + 1);
     compare(g, &rows, 256, limit);
+    if name == "pulse" {
+        let dense = &rows[63..65];
+        assert!(dense.iter().all(|case| case.expected.len() > 10000));
+        println!("exercising {limit} dense casts of eight people");
+        compare(g, dense, 128, limit)
+    }
     if name == "budget" {
         let twelve = &rows[102..104];
         assert!(twelve.iter().all(|case| case.input[37] == 12));

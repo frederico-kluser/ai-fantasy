@@ -73,6 +73,9 @@ fn release(name: &str) -> Result<Bundle, Issue> {
         "milling" => Ok(bundle!("milling/")),
         "customs" => Ok(bundle!("customs/")),
         "journey" => Ok(bundle!("journey/")),
+        "entropy" => Ok(bundle!("entropy/")),
+        "space" => Ok(bundle!("space/")),
+        "pulse" => Ok(bundle!("pulse/")),
         _ => Err(Issue::Manifest),
     }
 }

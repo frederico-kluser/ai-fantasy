@@ -43,6 +43,9 @@ const BUNDLES: &[&str] = &[
     "milling",
     "customs",
     "journey",
+    "entropy",
+    "space",
+    "pulse",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
@@ -133,6 +136,27 @@ fn sources(root: &Path) -> Result<String, String> {
     inputs(root, "")
 }
 
+fn shared_files(name: &str, paths: &mut Vec<String>) {
+    if matches!(name, "exchange" | "space" | "pulse") {
+        paths.push(String::from("kernels/src/ray.rs"));
+    }
+    if matches!(name, "entropy" | "pulse") {
+        paths.push(String::from("kernels/src/streams.rs"));
+    }
+    if matches!(name, "pulse" | "space") {
+        paths.push(String::from("kernels/src/terrain.rs"));
+    }
+    if matches!(name, "pulse" | "entropy") {
+        paths.push(String::from("kernels/src/light.rs"));
+    }
+    if name == "pulse" {
+        paths.push(String::from("kernels/src/people.rs"));
+    }
+    if name == "pulse" {
+        paths.push(String::from("kernels/src/weather.rs"));
+    }
+}
+
 fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
     let prefix = format!("kernels/src/{name}");
     let mut paths = vec![String::from("kernels/src/rules.rs")];
@@ -148,9 +172,7 @@ fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
                 .filter(|p| p != "kernels/src/rules.rs"),
         );
     }
-    if name == "exchange" {
-        paths.push(String::from("kernels/src/ray.rs"));
-    }
+    shared_files(name, &mut paths);
     if name == "family" {
         paths.push(String::from("kernels/src/history/calendar.rs"));
         paths.push(String::from("kernels/src/history/stages.rs"));

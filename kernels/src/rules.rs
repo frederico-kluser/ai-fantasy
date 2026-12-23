@@ -25,6 +25,12 @@ pub(crate) struct List {
     width: u32,
 }
 impl List {
+    #[cfg(any(feature = "entropy", feature = "pulse"))]
+    pub fn selector(self, i: u32) -> [u32; 4] {
+        assert!(i < self.n && self.width == 4);
+        let pos = self.start + i * 4;
+        core::array::from_fn(|k| self.r.arg(pos + k as u32))
+    }
     #[inline(never)]
     pub fn at(self, i: u32, field: u32) -> u32 {
         assert!(i < self.n && field < self.width);
@@ -40,7 +46,19 @@ pub(crate) struct Call {
 }
 
 impl Call {
-    #[cfg(feature = "budget")]
+    #[cfg(any(feature = "entropy", feature = "pulse"))]
+    pub fn reserve(&mut self, n: u32) -> Check<u32> {
+        let at = self.len;
+        require(n <= self.r.mode.values() as u32 - at, Fault::Capacity)?;
+        self.len += n;
+        Ok(at)
+    }
+    #[cfg(any(feature = "entropy", feature = "pulse"))]
+    pub fn fill(&self, i: u32, x: u32) {
+        assert!(i < self.len);
+        self.r.put(self.r.mode.status() as u32 + 2 + i, x);
+    }
+    #[cfg(any(feature = "budget", feature = "space", feature = "pulse"))]
     pub fn team(&self) -> Row {
         self.r
     }
@@ -123,7 +141,7 @@ pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
         len: 0,
     };
     let outcome = c.evaluate(apply);
-    #[cfg(feature = "budget")]
+    #[cfg(any(feature = "budget", feature = "space", feature = "pulse"))]
     if r.team() {
         r.clear_workspace();
         if r.lane != 0 {

@@ -170,6 +170,28 @@ pub enum Rule {
     Journey = 103,
     /// Compare two histories and locate their first private and public differences.
     Contrast = 104,
+    /// Seed or resume the eight independent sfc32 streams and return every draw.
+    Streams = 105,
+    /// Resolve the day phase, light and vision for a scene tick.
+    Clock = 106,
+    /// Normalize UTF-16 code units and compute the two legacy FNV fingerprints.
+    Text = 107,
+    /// Evaluate checked fixed-point products and rates using signed truncation.
+    Interpolation = 108,
+    /// Check a grid template and encode its terrain, exits and roof.
+    Grid = 109,
+    /// Trace the open segment and compute visibility, hearing range and earshot.
+    Sight = 110,
+    /// Order listeners and find the nearest site for a private whisper.
+    Audience = 111,
+    /// Find a cheapest path, approach, retreat or exit with the original tie breaks.
+    Navigate = 112,
+    /// Advance all goals in ID order, including claims on just-vacated cells.
+    Movement = 113,
+    /// Evolve a cast in place across one or more five-second ticks, retaining the draw log.
+    Pulse = 114,
+    /// Track actor responses over slices, crystallize traits and rebuild their baselines.
+    Personality = 115,
 }
 
 impl Rule {
@@ -255,6 +277,17 @@ impl Rule {
             102 => Some(Self::Witnessed),
             103 => Some(Self::Journey),
             104 => Some(Self::Contrast),
+            105 => Some(Self::Streams),
+            106 => Some(Self::Clock),
+            107 => Some(Self::Text),
+            108 => Some(Self::Interpolation),
+            109 => Some(Self::Grid),
+            110 => Some(Self::Sight),
+            111 => Some(Self::Audience),
+            112 => Some(Self::Navigate),
+            113 => Some(Self::Movement),
+            114 => Some(Self::Pulse),
+            115 => Some(Self::Personality),
             _ => None,
         }
     }
@@ -303,6 +336,11 @@ impl Rule {
             Self::Research | Self::Milling => Mode::Milling,
             Self::Customs | Self::Witnessed => Mode::Customs,
             Self::Journey | Self::Contrast => Mode::Journey,
+            Self::Streams | Self::Clock | Self::Text | Self::Interpolation => Mode::Entropy,
+            Self::Grid | Self::Sight | Self::Audience | Self::Navigate | Self::Movement => {
+                Mode::Space
+            }
+            Self::Pulse | Self::Personality => Mode::Pulse,
         }
     }
 }

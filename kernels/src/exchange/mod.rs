@@ -4,8 +4,7 @@ use crate::rules::{Call, Check, Fault, List, NONE, Rule, require};
 mod content;
 mod issue;
 mod proof;
-#[path = "../ray.rs"]
-mod ray;
+use crate::ray;
 mod read;
 use content::{Content, Intent, Label};
 use proof::{Decision, Scene, Source};

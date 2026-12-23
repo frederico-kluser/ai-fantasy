@@ -1,2 +1,2 @@
-hermeneutic-kernels v0.0.0 (./kernels) | MIT | features=[appraisal,archive,budget,cohort,credit,customs,daily,default,disposition,exchange,factory,family,finance,goal,history,home,inventory,journey,market,milling,mind,moral,payroll,plan,reason,relation,risk,settlement,skill,village,vital]
+hermeneutic-kernels v0.0.0 (./kernels) | MIT | features=[appraisal,archive,budget,cohort,credit,customs,daily,default,disposition,entropy,exchange,factory,family,finance,goal,history,home,inventory,journey,market,milling,mind,moral,payroll,plan,pulse,reason,relation,risk,settlement,skill,space,village,vital]
 `-- hermeneutic-schema v0.0.0 (./crates/schema) | MIT | features=[]

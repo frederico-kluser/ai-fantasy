@@ -50,6 +50,9 @@ relation = []
 milling = []
 customs = []
 journey = []
+entropy = []
+space = []
+pulse = []
 
 [lints.rust]
 unsafe_code = "deny"

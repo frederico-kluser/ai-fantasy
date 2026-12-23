@@ -75,6 +75,12 @@ pub enum Mode {
     Customs = 30,
     /// Paired histories from a shared childhood, apprenticeship and workshop.
     Journey = 31,
+    /// Reproducible social scene streams, clock and fixed-point primitives.
+    Entropy = 32,
+    /// Parse terrain, trace sight and sound, search weighted paths and arbitrate movement.
+    Space = 33,
+    /// Apply bodily change, arousal, private signals and personality in a scene.
+    Pulse = 34,
 }
 
 impl Mode {
@@ -113,6 +119,9 @@ impl Mode {
             29 => Some(Self::Milling),
             30 => Some(Self::Customs),
             31 => Some(Self::Journey),
+            32 => Some(Self::Entropy),
+            33 => Some(Self::Space),
+            34 => Some(Self::Pulse),
             _ => None,
         }
     }
@@ -125,6 +134,8 @@ impl Mode {
             Self::Milling => 1_024,
             Self::Customs => 1_024,
             Self::Journey => 1_024,
+            Self::Space => 1_024,
+            Self::Pulse => 4_096,
             _ => 256,
         }
     }
@@ -138,6 +149,8 @@ impl Mode {
             Self::Milling => 2_048,
             Self::Customs => 2_048,
             Self::Journey => 2_048,
+            Self::Space => 16_384,
+            Self::Pulse => 65_536,
             _ => 512,
         }
     }
@@ -151,13 +164,23 @@ impl Mode {
     pub const fn status(self) -> usize {
         self.header() + 2
     }
+    /// Start of the private workspace. Any scratch lies before the trailing guard.
+    #[must_use]
+    pub const fn workspace(self) -> usize {
+        match self {
+            Self::Budget => 512,
+            Self::Space => 4096,
+            Self::Pulse => 57_344,
+            _ => self.stride() - FENCE,
+        }
+    }
     /// Domain capacity in result words. No scratch area, status or guard is included.
     #[must_use]
     pub const fn values(self) -> usize {
         match self {
             Self::Village | Self::Advance => 0,
             Self::Budget => crate::rule::MAX_OUTPUT,
-            _ => self.stride() - FENCE - self.status() - 2,
+            _ => self.workspace() - self.status() - 2,
         }
     }
     /// Kernel name in the pinned module.
@@ -195,6 +218,9 @@ impl Mode {
             Self::Milling => c"hc_milling_v1",
             Self::Customs => c"hc_customs_v1",
             Self::Journey => c"hc_journey_v1",
+            Self::Entropy => c"hc_entropy_v1",
+            Self::Space => c"hc_space_v1",
+            Self::Pulse => c"hc_pulse_v1",
         }
     }
     /// Record limit under the per-launch buffer budget.
@@ -205,7 +231,10 @@ impl Mode {
     /// Whether the kernel needs one block per instance instead of one thread.
     #[must_use]
     pub const fn cooperative(self) -> bool {
-        matches!(self, Self::Village | Self::Advance | Self::Budget)
+        matches!(
+            self,
+            Self::Village | Self::Advance | Self::Budget | Self::Space | Self::Pulse
+        )
     }
     /// Reviewed subdirectory inside a release. The empty label is the primary image.
     #[must_use]
@@ -241,6 +270,9 @@ impl Mode {
             Self::Milling => "milling",
             Self::Customs => "customs",
             Self::Journey => "journey",
+            Self::Entropy => "entropy",
+            Self::Space => "space",
+            Self::Pulse => "pulse",
         }
     }
 }

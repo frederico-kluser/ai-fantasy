@@ -431,3 +431,55 @@ A saída contém residente, corte, vínculos próprios e avisos. Aviso com `norm
 - O braço privado recebe `posição [destinatário instante causa objeto estímulo] [notícia]`. Há um contato inicial e uma segunda lembrança. Notícias têm as sete colunas de `Claims`. O cálculo usa a mesma memória e revisão de evidências de `Mind`. Documentos que chegam no mesmo segundo entram juntos.
 - A resposta contém `aprendizado causa destreza expiração saldo`, dois sorteios com `palavra tentativa resultado`, `instante idade estímulo apego`, três decisões e o fechamento. Os sorteios usam as chaves fixadas pelo controle de DIL-03. Cada decisão traz `instante`, a revisão de testemunhos no formato de `Evidence`, `confiança [instante versão] probabilidade utilidade espera escolhida`. Em empate, a espera prevalece. Fechamento com `concluída passo reservasDurante fim contou ouviuRelato direto reservasRestantes reconciliado`.
 - `Contrast` recebe o mesmo cabeçalho e dois braços. Publica o efeito da aula uma vez e os dois resultados privados. Depois emite `eixo cego estímulo mudançaPrivada mudançaDeUtilidade mudançaDeEscolha antecipação trajetóriasIguais falaDiferente`. Eixos 0 intensidade do acontecimento, 1 acesso do residente, 2 destinatário da correção. O controle cego verifica se uma informação privada de outra pessoa mudou a trajetória. A comparação cobre os campos simulados desta operação.
+
+## Cenas, tempo e sorteios
+
+As operações de [Entropy](<../../kernels/src/entropy/mod.rs>) conservam a sequência social anterior para [comparação](<../../eval/native/entropy.txt>). A vila usa Philox por endereço. As chaves dos dois formatos permanecem independentes. Tentar sortear mais de 64 palavras seguidas sem encontrar um valor admissível recusa a operação.
+
+| Operação | Entrada | Saída |
+| --- | --- | --- |
+| Streams | `início tick provável [tipo id alvo resultado] [fluxo espécie propósito alvo parâmetros]`. Até 15 instruções. | Estado posterior e tabela de sorteios. |
+| Clock | `minutoInicial tick máscara`. Bits de iluminação local, escurecimento, tempestade exposta e neblina exposta. Cada tick vale cinco segundos. | Minuto do dia, fase, luz e alcance visual. |
+| Text | `[unidade UTF-16]`. Um substituto isolado produz U+FFFD. | FNV-1a de 32 bits, FNV-1a de 64 bits em duas palavras e `[byte UTF-8]`. |
+| Interpolation | `a b taxa piso teto`, assinados. | Divisão truncada, limite aplicado a A, produto em pontos-base, aproximação de A para B e relaxamento em torno de B. Recusa divisão por zero, produto fora da precisão inteira segura e resultado fora de i32. |
+
+O início `0 sementeElenco sementeCena tentativa` cria os oito fluxos. O início `1 estado` restaura a próxima sequência e quatro palavras sfc32 por fluxo, em ordem de geração, preparação, turno, escolha, sinal, percepção, resolução e partida. O tipo 0 escolhe uma sequência. O tipo 1 seleciona um propósito com alvo opcional. Vale só a primeira entrada correspondente, mesmo quando o resultado desejado é impossível. O modo provável e a escolha forçada consomem a mesma aleatoriedade do percurso natural.
+
+Cada sorteio devolve `sequência tick fluxo espécie propósito alvo limite amostra probabilidade resultado forçado provável`. A espécie 0 recebe um limite exclusivo, a espécie 1 recebe a probabilidade em dez mil e a espécie 2 recebe `[peso]`. A amostra uniforme é anterior à intervenção. A probabilidade das outras espécies é ausente.
+
+## Movimento e percepção no mapa
+
+[Space](<../../kernels/src/space/mod.rs>) processa um mapa por bloco, até 256 no mesmo lote. Cada bloco possui três filas de custos consecutivos. O mínimo atômico da dupla custo e primeira célula preserva a prioridade em empates. Uma aresta custa um ou dois ticks. Toda atualização empatada termina antes de a célula começar a expandir os próprios caminhos. O bloco limpa o espaço temporário depois de qualquer decisão. Os [casos](<../../eval/native/space.txt>) incluem um labirinto de 48 × 48, cantos, janelas, concorrência e desistências.
+
+Um mapa contém `largura altura [pacote]`. Os pacotes seguem a ordem linear de linhas, da esquerda para a direita. Cada um contém até seis células de cinco bits, começando pelo menos significativo, com zeros no preenchimento. Tipos 0 piso, 1 piso difícil, 2 porta aberta, 3 porta fechada, 4 janela, 5 obstáculo baixo, 6 parede. Os bits 3 e 4 indicam saída e cobertura. A distância é o maior deslocamento em X ou Y. Os volumes são 0 sussurro, 1 normal, 2 grito. O alcance classifica cada ouvinte em 0 direto, 1 fragmento possível ou 2 fora de alcance.
+
+| Operação | Entrada | Saída |
+| --- | --- | --- |
+| Grid | `largura altura [símbolos] [saída] [início]`. Até 48 por eixo. Quatro bytes por palavra, em ordem little-endian. Cada byte representa um de `. , d D = o #`, com o bit 7 para cobertura. | Mapa conferido. Pelo menos uma saída de borda e oito pontos iniciais transitáveis, sem repetição em cada conjunto. |
+| Sight | `mapa de até volume ruído visão` | Distância, linha livre, visível, alcance aberto, alcance efetivo, classe de audição e `[célula atravessada]`, incluindo vizinhas no canto. |
+| Audience | `mapa falante volume ruído destinatário [pessoa célula]` | Exclusividade atual do sussurro, célula de aproximação privada em até seis ticks ou ausência, depois `[pessoa classe]` por ID. |
+| Navigate | `mapa origem alvo modo [ocupada]` | Modo 0 entrega `[passo]` sem cortar cantos. Modos 1 aproximação, 2 recuo e 3 saída entregam a célula escolhida. Caminho impossível tem motivo 3. |
+| Movement | `mapa [pessoa célula progresso meta referência]` | A mesma tabela em ordem de ID. Meta 0 parada, 1 célula, 2 perto de alguém, 3 saída. Limite de 16 participantes também em Audience. Uma célula recém-liberada pode ser tomada por quem ainda vai agir. |
+
+## Vivência de uma cena
+
+[Pulse](<../../kernels/src/pulse/mod.rs>) aceita até 64 cenas de uma a oito pessoas em simultâneo. Cada bloco calcula o corpo, o efeito da hora e da temperatura, as emoções, a ameaça, os desejos e a consciência de cada par. O dono da sequência registra os sorteios pela ordem original. Cada observador atualiza a sua própria percepção em paralelo. O emissor, a causa real e a interpretação têm campos separados. Os [testes](<../../eval/native/pulse.txt>) incluem cenas densas com oito personagens, listas concorrentes de intervenções e envelhecimento de sinais sem confirmação.
+
+A ordem numérica das listas de propriedades segue [os catálogos históricos](<../../packages/engine/src/presets/index.ts>), começando em zero. O contexto é `mapa perigo conforto ruído temperatura luzLocal tags exposto clima temperaturaDoClima ruídoAdicional minutoInicial`. As temperaturas e valências são bipolares. O elenco é uma quantidade seguida de 287 campos por pessoa, na ordem do ID, de zero a sete.
+
+| Posição inicial | Conteúdo por pessoa |
+| --- | --- |
+| 0 | Célula linear. |
+| 1, 11, 21 | Dez traços bipolares, dez tendências bipolares e três aptidões. |
+| 24, 34, 44 | Dez desvios assinados da linha de base, dez valores de base e dez emoções. |
+| 54, 61, 76 | Sete estados físicos, quinze pesos e quinze déficits de impulso. Usar zero nos quatro déficits dirigidos. |
+| 91, 92, 102 | Máscara de associações por etiqueta, dez valências e ameaça atual. |
+| 103 | Oito grupos de 23 campos, um por alvo, incluindo posições ausentes. |
+
+Em cada grupo, a máscara de laços ou ausência precede os oito eixos. Seguem os déficits dirigidos de intimidade, desejo, cuidado e justiça, cada um opcional. Por fim vêm ameaça, hostilidade, interesse e sinceridade percebidos, emoção aparente e intensidade, e quatro marcas. A ameaça percebida ausente indica percepção ainda inexistente. Uma marca vale `4 × (idade + 1) + índice` para fadiga, frio, dor e intoxicação. Zero indica fim da lista.
+
+**Pulse** recebe `contexto tick modo passos silêncio andaram interessados mentiram elenco início provável [tipo id alvo resultado]`. O bit 0 do modo ativa a atualização física, emocional e motivacional. O bit 1 ativa os sinais. De um a oito passos compartilham as mesmas máscaras e o mesmo contexto. O início e os controles seguem Streams. Os propósitos 0, 1 e 2 significam emitir, notar e interpretar. Cada sorteio usa o ID da pessoa que o executou.
+
+A resposta contém o elenco atualizado, o estado dos oito fluxos, os detalhes de cada passo e o perfil final de cada participante. Cada passo devolve fase, luz, visão, ruído, etiquetas presentes, tabela de sorteios, `[emissão]` e `[leitura]`. A emissão usa os campos emissor, sinal e causa nas posições de bit 0, 3 e 8. A leitura usa observador, emissor, sinal, causa real e causa interpretada nas posições 0, 3, 6, 11 e 15. O perfil contém necessidade máxima, faixa, excitação, máscara de impulsos dominantes, quinze máximos de déficit, quinze pesos efetivos, quatro alvos e dez traços efetivos. Se o histórico exceder o espaço, o lote devolve a recusa de capacidade da cena sem expor alterações parciais.
+
+**Personality** recebe dez traços, dez tendências, dez desvios de base, dez triplas de evidência `atos fatias últimaFatia` e `[fatia ato tom objeto marcas medo raiva ameaça valorDado valorRecebido]`. As marcas indicam falsidade, obrigação, revelação alheia, interrupção e existência de resposta. A saída contém dez sinais por ato com ausência em -10.001, traços, tendências, triplas de evidência e novas linhas de base. A mudança permanente exige pelo menos trinta atos e duas fatias, com controle do sinal da tendência.

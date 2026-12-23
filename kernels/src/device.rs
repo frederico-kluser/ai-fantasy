@@ -12,7 +12,12 @@ pub(crate) struct Row {
     prior: *const u32,
     pub mode: Mode,
     pub index: u32,
-    #[cfg(any(feature = "village", feature = "budget"))]
+    #[cfg(any(
+        feature = "village",
+        feature = "budget",
+        feature = "space",
+        feature = "pulse"
+    ))]
     pub lane: u32,
     pub width: u32,
 }
@@ -52,27 +57,42 @@ impl Row {
     }
     /// Used only in block-uniform control flow for cooperative entry points.
     #[inline(always)]
-    #[cfg(any(feature = "village", feature = "budget"))]
+    #[cfg(any(
+        feature = "village",
+        feature = "budget",
+        feature = "space",
+        feature = "pulse"
+    ))]
     pub fn sync(self) {
         // SAFETY: every lane in this block reaches the same barriers.
         unsafe { core::arch::nvptx::_syncthreads() }
     }
-    #[cfg(feature = "budget")]
+    #[cfg(any(feature = "budget", feature = "space", feature = "pulse"))]
     pub fn team(self) -> bool {
-        self.mode == Mode::Budget
+        matches!(self.mode, Mode::Budget | Mode::Space | Mode::Pulse)
     }
-    #[cfg(feature = "budget")]
+    #[cfg(any(feature = "budget", feature = "space", feature = "pulse"))]
     pub fn clear_workspace(self) {
         self.sync();
-        let mut i = 512 + self.lane;
-        while i < (Mode::Budget.stride() - FENCE) as u32 {
+        let mut i = self.mode.workspace() as u32 + self.lane;
+        while i < (self.mode.stride() - FENCE) as u32 {
             self.put(i, 0);
             i += self.width
         }
         self.sync()
     }
+    /// All accesses in an atomic frontier phase use this function.
+    /// CTA barriers separate those phases from single-writer initialization.
+    #[cfg(feature = "space")]
+    pub fn atomic(&self, at: u32) -> &core::sync::atomic::AtomicU32 {
+        assert!(at >= self.mode.workspace() as u32 && at < (self.mode.stride() - FENCE) as u32);
+        // SAFETY: bind exclusively assigns this aligned CUDA allocation to
+        // this block. The borrow ends before the next CTA barrier. There is
+        // no simultaneous non-atomic access to an active atomic word.
+        unsafe { core::sync::atomic::AtomicU32::from_ptr(self.base.add(at as usize)) }
+    }
     fn complete(self) {
-        #[cfg(feature = "budget")]
+        #[cfg(any(feature = "budget", feature = "space", feature = "pulse"))]
         if self.team() && self.lane != 0 {
             return;
         }
@@ -129,7 +149,12 @@ unsafe fn bind(base: *mut u32, count: u32, mode: Mode) -> Option<Row> {
         prior,
         mode,
         index,
-        #[cfg(any(feature = "village", feature = "budget"))]
+        #[cfg(any(
+            feature = "village",
+            feature = "budget",
+            feature = "space",
+            feature = "pulse"
+        ))]
         lane,
         width,
     })
@@ -208,7 +233,10 @@ fn simulate(row: Row) {
     feature = "relation",
     feature = "milling",
     feature = "customs",
-    feature = "journey"
+    feature = "journey",
+    feature = "entropy",
+    feature = "space",
+    feature = "pulse"
 ))]
 macro_rules! independent {
     ($feature:literal,$name:ident,$mode:ident,$module:ident) => {
@@ -288,3 +316,9 @@ independent!("milling", hc_milling_v1, Milling, milling);
 independent!("customs", hc_customs_v1, Customs, customs);
 #[cfg(feature = "journey")]
 independent!("journey", hc_journey_v1, Journey, journey);
+#[cfg(feature = "entropy")]
+independent!("entropy", hc_entropy_v1, Entropy, entropy);
+#[cfg(feature = "space")]
+independent!("space", hc_space_v1, Space, space);
+#[cfg(feature = "pulse")]
+independent!("pulse", hc_pulse_v1, Pulse, pulse);
