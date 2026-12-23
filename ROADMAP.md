@@ -6,7 +6,7 @@
 
 | Pergunta | Resposta para esta entrega |
 | --- | --- |
-| Onde começar? | [VRM-01 · Calcular o custo completo de um lote](<docs/planning/prompts/VRM-01.md>). 8 de 136 fichas concluídas após integração. |
+| Onde recomeçar? | [Pausa de 23/12 e falha de retomada](#ponto-de-retomada-em-23122026). A próxima ficha formal é [VRM-01](<docs/planning/prompts/VRM-01.md>). Restam [128 de 136 fichas](#quanto-falta-por-marco). |
 | Qual é o tamanho do plano? | 17 etapas, 136 tarefas em série, 408 cenários obrigatórios e 408 critérios de aceite. Cada linha abre sua ficha completa. |
 | Quando poderei experimentar? | Os [exemplos históricos](<docs/engineering/native-migration.md>) já rodam na máquina de referência. [API-08](<docs/planning/prompts/API-08.md>) entrega o primeiro ciclo completo com um consumidor mínimo em Rust. [BAS-08](<docs/planning/prompts/BAS-08.md>) prova que uma base pronta continua por mais cinco anos. |
 | O que encerra o trabalho? | [LIB-08](<docs/planning/prompts/LIB-08.md>) exige o pacote nativo verificado, os testes da placa, a recuperação comprovada e todos os critérios anteriores aprovados. |
@@ -24,6 +24,40 @@ A frente de [migração das simulações históricas](<docs/engineering/native-m
 | [Cenas e campanhas](<docs/engineering/native-migration.md#sessões-observação-e-ramos>) | Gerar um elenco, acompanhar decisões, consultar perspectivas privadas e reabrir o grupo depois de um intervalo. | Até oito cenas independentes e 64 entradas por cena no lote. |
 
 Os [contratos das regras](<docs/engineering/native-rules.md>) e os [vetores](<eval/native/>) registram as comparações. A fila formal permanece em oito fichas integradas. As tarefas seguintes continuam exigindo as próprias provas, inclusive ao unir os cenários. O objetivo de um mundo contínuo por 50 anos permanece aberto.
+
+### Ponto de retomada em 23/12/2026
+
+**Desenvolvimento pausado por solicitação do mantenedor.** A base integrada é `8dbe8f5`. A conversão está na branch `feat/port-legacy-engine-to-gpu`, com o motor ensaiado em `464940e`. Comece pelos [resultados e pelo diagnóstico pendente](<docs/evaluation/2026-12-23-port-verification.md>). A prioridade da retomada é resolver a falha ao continuar uma cena a frio. `VRM-01` continua como primeira ficha da fila, sem execução iniciada.
+
+| Frente | Resultado preservado | O que o resultado permite afirmar |
+| --- | --- | --- |
+| Inventário | [447 funções públicas em 192 arquivos](<docs/engineering/native-exports.csv>) do protótipo, com origem, contrato e referências. | 301 ligadas a regras, 80 a composições, 49 a formato, 15 a suporte e 2 ao cliente. A equivalência integral ainda exige trajetórias e casos de erro. |
+| Rust e GPU | 50 modos, [122 operações](<docs/evaluation/2026-12-23-port-operations.csv>), 48 famílias de regras e uma imagem de vila. Duas construções limpas reproduziram os 49 módulos PTX e seus manifestos. | 698 testes do workspace na revisão do motor. Cobertura do núcleo no host de 94,5% das linhas e 84,9% dos ramos. Mais um teste independente cobre os pares de controle. |
+| Execução na RTX 4070 Laptop | [251 verificações de infraestrutura](<docs/evaluation/2026-12-23-port-verification.md#na-placa>), incluindo 100 ciclos repetidos e 15 falhas de sincronização induzidas. | 180 aceites e 71 recusas previstas. A execução manteve os limites de supervisão. |
+| Regras herdadas | [16.391 casos e 345.055 chamadas](<docs/evaluation/2026-12-23-port-families.csv>), 109.304 pares alterados e 69.317 recusas estáveis. Comparação adicional de 122 pedidos sem campos com 122 vizinhos válidos. | Conferência de valores por módulo na GPU. As chamadas incompletas retornaram `Invalid` sem dados parciais. A integração de todas as regras em uma história contínua segue aberta. |
+| Histórico e continuidade | 18.250 dias de calendário, 4.096 junções de históricos, 16.777.216 limiares de exposição e 16 receitas de vila. Reabertura de 64 cortes e avanço de 32. | A continuação anual coincidiu com a execução direta. A recusa de um arquivo alterado foi verificada. Os 18.250 dias são um teste de calendário. |
+| Cenas e mês | [Sessões residentes](<docs/architecture/adr/0091-resident-scene.md>), [cache privado](<docs/architecture/adr/0092-private-jit-cache.md>) e [mês de dois lares](<docs/architecture/adr/0093-household-month.md>) com gravação e reabertura. | Há ensaios anteriores de campanhas, observação privada e retomada. A verificação atual de cena parou em `resume` depois de `write` e `read`. |
+| Desempenho | [60 medições anteriores](<docs/evaluation/2026-12-23-port-village.csv>) no mesmo Linux. Para 64 vilas, mediana de 5.354 ms no TypeScript e 570 ms no Rust com GPU. Pico de RSS de 594 e 188 MiB, respectivamente. | Ganho de 9,39× em lote. Uma vila isolada levou 248 e 521 ms, respectivamente. Há custo de inicialização, transferência, leitura e gravação. O resultado vale para esse piloto. |
+
+### Pendências antes de prosseguir
+
+1. **Reproduzir e resolver o bloqueio de cena.** Na abertura do corte de cinco entradas, o supervisor devolveu `Late` e o cliente recebeu `Transport(Worker)`. Preservar o arquivo e usar o [rascunho de diagnóstico e os critérios de revalidação](<docs/evaluation/2026-12-23-port-verification.md#falha-em-aberto-na-retomada-da-cena>). Identificar o módulo e a causa com evidência. Manter os limites de segurança e a recusa de respostas tardias.
+2. **Repetir a continuidade.** Exigir `write → read → resume → fork → observe → campaign → reunion` em processos distintos e depois conferir o mês salvo, a execução a frio, o cache privado e a ausência de vazamentos. Reabrir e continuar precisa produzir os mesmos bytes da execução direta. Um ramo alterado precisa manter o passado intacto.
+3. **Fechar a equivalência do legado.** Revisar o índice por função, testar as composições ainda sem prova integrada e identificar a primeira divergência. Preservar TypeScript como referência e manter os casos de [DIL-03, CUL-01 e TEC-01](<docs/engineering/native-migration.md#referências-das-ramificações-preservadas>). O [PR #158](https://github.com/frederico-kluser/ai-fantasy/pull/158) e sua branch permanecem separados.
+4. **Repetir as medições e integrar.** Comparar os mesmos lotes e arquivos nos dois motores. Separar tempo de GPU, tempo total, RAM do grupo e VRAM. Revalidar os controles afetados e concluir a revisão da branch com os checks exigidos. Os resultados locais desta pausa ainda não conferem aceite formal a nenhuma outra ficha.
+
+**Segurança na retomada.** Manter uma carga supervisionada por vez e [os limites de RAM e VRAM](#capacidade-e-interrupção). Uma tentativa foi interrompida preventivamente com 14.332 MiB de RAM disponíveis em queda rápida. A memória continuou caindo com a carga parada. O grupo só foi refeito após estabilização. Não executar cargas sob pressão ou com telemetria vencida.
+
+### Quanto falta por marco
+
+A [fila formal](#dag) tem **8 de 136 fichas integradas (5,9%) e 128 restantes (94,1%)**, distribuídas por 16 etapas. São 384 cenários e 384 critérios vinculados às fichas restantes. Cada ficha vale uma unidade nesta contagem. O esforço e o tempo de desenvolvimento variam entre fichas.
+
+| Próxima entrega | Etapas ainda necessárias | Fichas no trecho | Total pendente até o marco |
+| --- | --- | ---: | ---: |
+| Primeiro ciclo público pela biblioteca | VRM, DET, GEO, POP, SAV e API | 48 | 48 |
+| Vila integrada por 50 anos | BIO, COG, TRC, ORG e VDA | 40 | 88 |
+| Mundo Base no ano 50 e continuação até o ano 55 | LOC, ESC e BAS | 24 | 112 |
+| Desempenho qualificado e distribuição da biblioteca | VEL e LIB | 16 | 128 |
 
 ## A experiência que o motor precisa permitir
 
@@ -444,7 +478,7 @@ A dependência imediata está em **Requer**. A ordem é transitiva, com uma úni
 
 ## Transição
 
-A [fotografia do roteiro anterior](<ROADMAP-legacy.md>) conserva os 125 IDs, os prompts e as provas da rodada TypeScript. Na revisão `e7da73d` do protótipo, 60 tarefas haviam entrado na `main`. Elas fornecem exemplos e resultados de comparação. A contagem nativa começa em **zero**. O protótipo permanece consultável até a retirada controlada em [LIB-06](<docs/planning/prompts/LIB-06.md>).
+A [fotografia do roteiro anterior](<ROADMAP-legacy.md>) conserva os 125 IDs, os prompts e as provas da rodada TypeScript. Na revisão `e7da73d` do protótipo, 60 tarefas haviam entrado na `main`. Elas fornecem exemplos e resultados de comparação. A contagem nativa considera apenas as fichas integradas do roteiro atual. O protótipo permanece consultável até a retirada controlada em [LIB-06](<docs/planning/prompts/LIB-06.md>).
 
 | Trabalho salvo em 22/12/2026 | Uso no plano nativo |
 | --- | --- |

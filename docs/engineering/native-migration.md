@@ -1,5 +1,7 @@
 # Conversão do motor TypeScript para Rust na GPU
 
+**Pausa de 23/12/2026.** Os [resultados da última rodada](<../evaluation/2026-12-23-port-verification.md>) registram uma falha de prazo na retomada a frio da cena. O [roteiro](<../../ROADMAP.md#pendências-antes-de-prosseguir>) traz as pendências. Os ensaios anteriores abaixo preservam o histórico da comparação.
+
 ## Contrato e plano de testes
 
 O pedido de 22/12/2026 após RIG-08 antecipa a migração das regras que o protótipo já executava. Base integrada `8dbe8f5`. A [matriz histórica](<../planning/native-matrix.md>) identifica a procedência. O [contrato nativo](<native-contract.md>) continua separando a execução das regras no dispositivo da supervisão no host. A conversão é uma entrega específica e mantém a fila do [roteiro](<../../ROADMAP.md#dag>) no mesmo ponto. A próxima ficha exige suas provas próprias.
@@ -8,6 +10,7 @@ O pedido de 22/12/2026 após RIG-08 antecipa a migração das regras que o prot�
 - Testar primeiro o canal de lotes, cardinalidade, tamanho exato, recusa de cabeçalho, alteração de entrada ou de borda, bloco incompatível, resposta parcial, ausência de GPU e erro depois do envio. Preservar a carga, a ABI e a transformação de RIG.
 - Comparar os 365 dias de cada uma das doze células de [VIL-03](<../evaluation/2026-12-22-vil-03-village-pilot.md>) com a revisão congelada. Incluir as fundações, o dia 181, as escolhas, os encontros, o trabalho, a liquidação, as mortes e o próximo sorteio. Variar semente, ordem, tamanho do lote e blocos de 64, 128 e 256 threads. Incluir lotes heterogêneos e entradas inválidas.
 - Exercitar separadamente os mecanismos que o piloto não chamava. Conferir as saídas dos vetores históricos e os controles negativos em GPU real. Comparar a continuidade com o estado reaberto, incluindo efeitos recusados. Não conceder equivalência a uma operação com cenários sem prova.
+- Preparar um controle de ausência de campos por operação, com uma referência aceita na linha vizinha. A lista precisa cobrir todas as operações públicas uma vez. Conferir na placa a recusa por entrada inválida, a ausência de resposta parcial e o resultado completo da vizinha. Conservar as referências históricas separadas dos controles de transporte.
 - Medir em separado o tempo do kernel, o tempo da fila, o custo de inicialização, a memória do grupo e a ocupação global da placa. Rodar uma carga supervisionada por vez. Usar as [regras de recuo](<gpu-qualification.md#recuo-e-recuperação>) e abortar a coleta em divergência ou pressão de memória.
 
 ## Inventário da entrada pública
@@ -116,6 +119,7 @@ O protótipo serializava a sessão em JSONL e usava a representação textual do
 "$bin/examples/check_history" "$bin/hc-guard" "$modules"
 "$bin/examples/check_rules" "$bin/hc-guard" "$modules"
 "$bin/examples/check_rules" "$bin/hc-guard" "$modules" all boundaries
+"$bin/examples/check_rules" "$bin/hc-guard" "$modules" all missing
 "$bin/examples/check_exposure" "$bin/hc-guard" "$modules"
 ```
 
@@ -126,6 +130,8 @@ No teste de reabertura em lote, a biblioteca reproduziu 64 cortes do dia 181 em 
 O [teste histórico](<../../crates/engine/examples/check_history.rs>) percorre os 18.250 dias e as 4.096 junções. O [teste de operações](<../../crates/engine/examples/check_rules.rs>) repete cada tabela com blocos de 64, 128 e 256 threads, ordem inversa, um último bloco incompleto e o teto de 16 MiB. Para `Basket`, um bloco por lar enumera todas as cestas. As threads escolhem seus melhores conjuntos e combinam os resultados em ordem estável. O teste adicional de 128 famílias com 12 ofertas percorre 524.288 combinações. Todas as respostas de orçamento passam por verificação de limpeza da memória temporária, inclusive as recusas. Os testes do host exercitam o protocolo com mensagens sintéticas. Eles não qualificam a execução de nenhuma regra de domínio.
 
 O modo `boundaries` varia o comprimento, os extremos assinados e sem sinal, o zero e os vizinhos de campos individuais. Cada módulo recebe metade do limite de registros em pares espelhados. São 4.096 pares no formato comum, 1.024 em `Customs` e `Journey`, 256 em `Milling`, 128 em `Space`, 64 em `Budget` e `Cast`, 32 em `Pulse` e 16 por módulo de decisão social. Uma recusa precisa ser estável, com zero valores publicados. A comparação não atribui ao resultado de uma mutação o mesmo significado da referência original.
+
+O modo `missing` compara uma chamada sem campos e a primeira referência aceita de cada operação em linhas vizinhas do mesmo lote. A entrada vazia precisa devolver `Invalid` e zero valores. A válida precisa manter todos os valores. O teste offline `cargo test --frozen -p hermeneutic-core --example check_rules` confere a cobertura de `Rule::ALL` sem precisar da placa.
 
 O [teste de exposição](<../../crates/engine/examples/check_exposure.rs>) percorre de 0 a 16.777.215 em ordem. A referência é o SHA-256 da concatenação dos inteiros sem sinal de 32 bits em ordem little-endian da função histórica [exposureThreshold](<../../packages/engine/src/village/mortality-risk.ts>) divididos por 31.536.000, sem cabeçalho. Cada divisão precisa ser exata. Como terceiro argumento opcional, o programa aceita o arquivo de 64 MiB para comparar os bytes antes de verificar o resumo. Os arquivos de teste e os tempos ficam fora do estado do mundo.
 

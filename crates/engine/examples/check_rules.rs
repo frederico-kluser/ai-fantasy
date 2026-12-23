@@ -14,6 +14,7 @@ fn workspace(output: &Output, mode: Mode) {
     }
 }
 
+#[derive(Clone)]
 struct Case {
     line: usize,
     input: Vec<u32>,
@@ -162,7 +163,13 @@ fn main() {
     let g = Gpu::open(args.next().unwrap(), args.next().unwrap()).unwrap();
     let selected = args.next().and_then(|x| x.into_string().ok());
     let mut extra = args.peekable();
-    let stress = extra.next_if(|s| s == "boundaries").is_some();
+    let suite = if extra.next_if(|s| s == "boundaries").is_some() {
+        Suite::Boundaries
+    } else if extra.next_if(|s| s == "missing").is_some() {
+        Suite::Missing
+    } else {
+        Suite::References
+    };
     let g = match extra.next() {
         Some(flag) if flag == "--cache-in" => g
             .with_jit_cache(extra.next().expect("cache parent"))
@@ -180,7 +187,7 @@ fn main() {
         {
             continue;
         }
-        verify(&g, name, source, stress);
+        verify(&g, name, source, suite);
         checked += 1;
     }
     assert!(checked > 0, "unknown module");
@@ -265,14 +272,59 @@ const CATALOG: &[(&str, &str)] = &[
     ("play", include_str!("../../../eval/native/play.txt")),
     ("month", include_str!("../../../eval/native/month.txt")),
 ];
-fn verify(g: &Gpu, name: &str, source: &str, stress: bool) {
+
+#[derive(Clone, Copy)]
+enum Suite {
+    References,
+    Boundaries,
+    Missing,
+}
+
+// Keep transport controls distinct from the historical corpus. Missing
+// fields must never borrow data from a valid row of the same operation.
+fn controls(module: &str, cases: &[Case]) -> Vec<Case> {
+    Rule::ALL
+        .iter()
+        .copied()
+        .filter(|r| r.mode().image() == module)
+        .flat_map(|rule| {
+            let valid = cases
+                .iter()
+                .find(|c| c.call.rule() == rule && c.expected[0] == 0)
+                .unwrap_or_else(|| panic!("missing accepted reference for {rule:?}"));
+            let empty = Case {
+                line: valid.line,
+                input: Vec::new(),
+                call: Call::new(rule, &[]).unwrap(),
+                expected: vec![hermeneutic_core::Refusal::Invalid as u32],
+            };
+            [empty, valid.clone()]
+        })
+        .collect()
+}
+
+fn missing(g: &Gpu, name: &str, rows: &[Case]) {
+    let pairs = controls(name, rows);
+    assert!(!pairs.is_empty(), "unknown family {name}");
+    let limit = pairs[0].call.rule().mode().limit() as usize;
+    assert_eq!(limit % 2, 0);
+    println!("checking {name} with {} control pairs", pairs.len() / 2);
+    for part in pairs.chunks(limit) {
+        compare(g, part, 128, part.len());
+    }
+}
+
+fn verify(g: &Gpu, name: &str, source: &str, suite: Suite) {
     let mut rows = cases(source);
-    if name == "market" && !stress {
+    if matches!(suite, Suite::Missing) {
+        return missing(g, name, &rows);
+    }
+    if name == "market" && matches!(suite, Suite::References) {
         books(&mut rows)
     }
     assert!(!rows.is_empty());
     println!("checking {name} with {} reference cases", rows.len());
-    if stress {
+    if matches!(suite, Suite::Boundaries) {
         return boundaries(g, &rows);
     }
     let limit = rows[0].call.rule().mode().limit() as usize;
@@ -303,5 +355,34 @@ fn stress_dense_rows(g: &Gpu, name: &str, rows: &[Case], limit: usize) {
         assert!(twelve.iter().all(|case| case.input[37] == 12));
         println!("exercising {limit} households with 4096 baskets each");
         compare(g, twelve, 128, limit)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn given_the_frozen_vectors_when_preparing_controls_then_every_rule_has_one_pair() {
+        let mut covered = Vec::new();
+        for &(module, source) in CATALOG {
+            let rows = controls(module, &cases(source));
+            assert_eq!(rows.len() % 2, 0);
+            covered.extend(rows.chunks_exact(2).map(controlled_rule));
+        }
+        covered.sort_by_key(|rule| *rule as u32);
+        assert_eq!(covered, Rule::ALL);
+    }
+
+    fn controlled_rule(pair: &[Case]) -> Rule {
+        let [empty, valid] = pair else {
+            panic!("incomplete control pair")
+        };
+        assert!(empty.input.is_empty());
+        assert_eq!(empty.call.rule(), valid.call.rule());
+        assert_eq!(empty.expected, [hermeneutic_core::Refusal::Invalid as u32]);
+        assert!(!valid.input.is_empty());
+        assert_eq!(valid.expected[0], 0);
+        valid.call.rule()
     }
 }
