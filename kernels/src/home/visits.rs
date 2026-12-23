@@ -260,3 +260,37 @@ pub(super) fn run(c: &mut Call) -> Check {
     a.windows(c)?;
     a.memories(c)
 }
+
+/// Derive residents in ID order once. Attention, physical presence and
+/// access have different meanings. A ninth attendee remains in the agenda.
+pub(super) fn project(c: &mut Call) -> Check {
+    let a = Agenda::open(c)?;
+    let id = c.next()?;
+    let time = c.next()?;
+    let i = (0..a.meet.n)
+        .find(|&j| a.meet.at(j, 0) == id)
+        .ok_or(Fault::Missing)?;
+    let entry = |k| a.meet.at(i, k);
+    require((entry(2)..entry(3)).contains(&time), Fault::Time)?;
+    let place = entry(1);
+    let attention = entry(4);
+    let allowed = a.places.at(place, 1);
+    let present = a
+        .rows()
+        .iter()
+        .filter(|r| r.p == place && r.contains(time))
+        .fold(0, |m, r| m | (1 << r.id));
+    let cast = ids(attention).take(8).fold(0, |m, k| m | (1 << k));
+    c.emit([
+        1,
+        id,
+        place,
+        time,
+        attention,
+        present,
+        cast,
+        attention & !cast,
+        present & !attention,
+        allowed,
+    ])
+}

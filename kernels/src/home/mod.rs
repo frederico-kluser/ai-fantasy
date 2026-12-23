@@ -25,6 +25,7 @@ pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
         Rule::Foundation => foundation::query(c),
         Rule::Housing => housing::run(c),
         Rule::Visits => visits::run(c),
+        Rule::Gather => visits::project(c),
         _ => Err(Fault::Unknown),
     }
 }

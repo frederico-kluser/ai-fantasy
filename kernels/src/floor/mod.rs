@@ -1,7 +1,9 @@
 //! One lane per character inspects that character's own knowledge.
 //! Ordered departures take priority over the shared weighted draw.
+mod deposit;
 mod input;
 mod score;
+mod window;
 use crate::{
     rules::{Call, Check, Fault, NONE, Rule},
     scene::{Scene, Theatre},
@@ -117,6 +119,8 @@ fn run(c: &mut Call) -> Check {
 pub(crate) fn apply(rule: Rule, c: &mut Call) -> Check {
     match rule {
         Rule::Floor => run(c),
+        Rule::Window => window::run(c),
+        Rule::Minutes => deposit::run(c),
         Rule::Enter | Rule::Begin => input::enter(c, rule == Rule::Begin),
         _ => Err(Fault::Unknown),
     }

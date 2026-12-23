@@ -8,6 +8,7 @@ mod flow;
 mod hear;
 mod journal;
 mod layout;
+mod meeting;
 mod split;
 mod tape;
 mod vars;
@@ -39,6 +40,8 @@ impl Script {
         }
         let (rule, t) = self.accept()?;
         match rule {
+            Rule::Window => self.scheduled(t),
+            Rule::Minutes => self.deposited(t),
             Rule::Create => self.generated_cast(t),
             Rule::Begin => self.entered(t),
             Rule::Legality => self.legal(t),

@@ -98,12 +98,15 @@ impl Script {
         if self.v(FLAGS) & 4 != 0 {
             self.packet(w)?
         }
+        if self.meeting() {
+            self.minute_log(w)?
+        }
         self.mark(w)?;
         w.seal(at);
         Ok(())
     }
     #[inline(never)]
-    pub fn close_step(self) -> Check {
+    pub fn complete_entry(self) -> Check {
         let scene = self.scene()?;
         let mut w = self.out();
         self.complete_block(&scene, &mut w)?;
@@ -118,6 +121,9 @@ impl Script {
     pub fn complete_run(self, mut w: Tape, n: u32) -> Check {
         if !self.witness() {
             self.packet(&mut w)?;
+        }
+        if self.meeting() {
+            self.continuation(&mut w)?
         }
         self.0.put(self.v(COUNT), n);
         self.0.put(STATUS, 0);

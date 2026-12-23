@@ -31,6 +31,12 @@ impl Script {
     }
     pub fn options(self, op: Rule, flags: u32, steps: u32) -> Check<bool> {
         require(steps <= program::STEPS, Fault::Range)?;
+        if op == Rule::Confer {
+            require(flags <= 2 && (flags != 2 || steps == 1), Fault::Invalid)?;
+            require(steps > 0, Fault::Range)?;
+            self.set(FLAGS, 1);
+            return Ok(false);
+        }
         let from_seed = if op == Rule::Journal {
             require(flags <= 1, Fault::Range)?;
             self.set(FLAGS, 1);

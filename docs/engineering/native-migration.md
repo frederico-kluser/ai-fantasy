@@ -129,3 +129,16 @@ O complemento de abertura usa 41 formações válidas e quatro recusas. Há vín
 A [proposta de execução residente](<../architecture/adr/0091-resident-scene.md>) descreve o custo de abrir o contexto e carregar os módulos e o limite de residência por lote. A pessoa que consome a biblioteca deve separar os bytes privados do controle e a resposta específica do observador.
 
 Os estados das cenas incluem dados privados. O controlador local recebe o registro bruto para replay e inspeção. Uma aplicação que represente um personagem deve consumir uma projeção autorizada. O tempo de um kernel exclui a abertura do contexto, a preparação do código, a transação de arquivos e o consumidor. Para comparar velocidade, fixar as mesmas regras, horizonte e saídas em ambas as revisões e medir separadamente o tempo completo e o tempo no dispositivo.
+
+## Encontros da vila
+
+Os [testes da decisão e do relógio](<../../packages/engine/src/village/encounter.test.ts>) deram origem às [operações de encontro](<native-rules.md#encontros-no-relógio-da-vila>). As referências usam as funções TypeScript `projectEncounterParticipants`, `decideEncounter` e `advanceEncounter` e os eventos originais da cena. As comparações incluem os campos do fato, os destinatários das notícias e os identificadores de continuação.
+
+| Operação | Casos acrescentados | Exemplos de invariantes |
+| --- | ---: | --- |
+| [Gather](<../../eval/native/home.txt>) | 47 | Uma pessoa presente pode ser observadora. A capacidade da cena não remove um morador da reunião. |
+| [Window](<../../eval/native/floor.txt>) | 65 | O segundo final pertence ao próximo intervalo. Eventos no mesmo segundo de urgência não somem. |
+| [Minutes](<../../eval/native/floor.txt>) | 113 | Personagens e moradores podem ter IDs diferentes. Uma notícia privada só segue para um destinatário correto. |
+| [Confer](<../../eval/native/play.txt>) | 47 | A decisão fica registrada antes de avançar os ticks. Pausar e retomar preserva o fluxo aleatório e a fila. Uma recusa deixa a resposta vazia. |
+
+A fila do encontro comporta 64 entradas novas e 128 aplicadas. O controlador do arquivo conserva os acréscimos confirmados. Uma chegada externa gera o registro previsto pelo encontro anterior. O elenco de uma fala já emitida permanece fixo. Uma cobrança na fila cria um fato de pagamento. A rotina financeira que a originou tem seu próprio lançamento e saldo.

@@ -25,6 +25,9 @@ impl Script {
         }
         self.save(STATE, A, src.sized()?)?;
         self.save(INACTIVE, ASIDE, src.sized()?)?;
+        if self.meeting() {
+            self.arrange(&mut src)?
+        }
         src.close()?;
         require(
             self.scene()?.cast.mask & self.inactive()?.mask == 0,
@@ -68,6 +71,9 @@ impl Script {
         };
         let input = src.sized()?;
         require(input.n > 0, Fault::Invalid)?;
+        if self.continued() {
+            return self.resume(input);
+        }
         self.set(ASK, (input.get(self.0, 0) == 2) as u32);
         self.set(CURSOR, src.at);
         let mut c = self.begin(Rule::Begin)?;
@@ -118,7 +124,7 @@ impl Script {
         self.draws(draws)?;
         s.publish(self)?;
         match self.v(ROUTE) {
-            0 => self.close_step(),
+            0 => self.occupation(true),
             1 => self.silence(),
             2 | 3 => self.validate(),
             _ => self.reply(),
@@ -133,7 +139,7 @@ impl Script {
         self.set(TICKS, 1);
         self.set(FOCUS, 0);
         self.set(LYING, 0);
-        self.clock()
+        self.occupation(false)
     }
     pub fn validate(self) -> Check {
         let mut c = self.action(Rule::Legality)?;

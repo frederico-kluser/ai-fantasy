@@ -385,7 +385,8 @@ mod utterance;
         feature = "utility",
         feature = "verdict",
         feature = "direction",
-        feature = "play"
+        feature = "play",
+        feature = "floor"
     )
 ))]
 mod verbs;

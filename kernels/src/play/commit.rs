@@ -123,6 +123,6 @@ impl Script {
         r.put(s.meta + 9, r.get(s.meta + 9) | reached);
         s.cast = after;
         s.publish(self)?;
-        self.clock()
+        self.occupation(false)
     }
 }

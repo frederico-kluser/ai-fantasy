@@ -63,7 +63,7 @@ const _: () = {
 
 /// Inputs in one atomic transaction. Longer sessions use confirmed cuts.
 pub const STEPS: u32 = 64;
-/// Opening and publication surround up to eighteen phases per input.
-pub const ROUNDS: u32 = STEPS * 18 + 2;
+/// Opening and publication surround up to twenty phases per input.
+pub const ROUNDS: u32 = STEPS * 20 + 2;
 /// A control sweep may dispatch at most one distinct kernel per scene.
 pub const MAX_CALLS: u32 = ROUNDS * (Mode::Play.limit() + 1);

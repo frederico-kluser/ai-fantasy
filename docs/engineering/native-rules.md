@@ -638,3 +638,28 @@ Só a [reprodução](<../../crates/engine/src/scene/replay.rs>) entrega uma sess
 Uma recusa descarta os passos anteriores da mesma cena. Código 14 indica que um limite de espaço foi atingido. O chamador pode dividir a sequência em cortes menores, preservando participantes, fatos e obrigações. Uma entrada após um encerramento leva a `Time`. Um erro de fila, transporte ou supervisão invalida todas as linhas.
 
 `Timing::gpu_ns` e `wall_us` são os maiores intervalos individuais. `launches` conta todos os lançamentos, inclusive os do controlador. `total_gpu_ns` e `total_wall_us` somam seus respectivos intervalos. Esses tempos excluem o carregamento do processo, a compilação de módulos e as cópias de controle. O tempo externo da chamada precisa ser medido em separado.
+
+## Encontros no relógio da vila
+
+As regras [Gather](<../../eval/native/home.txt>), [Window e Minutes](<../../eval/native/floor.txt>) e [Confer](<../../eval/native/play.txt>) preservam a diferença entre a agenda de moradores, a percepção de uma fala e o registro no arquivo. Os identificadores locais são índices do elenco em ordem crescente de morador. O personagem 1 de uma reunião de moradores 1 e 7 corresponde ao morador 7.
+
+### Projeção, tempo e arquivo
+
+- `Gather` recebe os parâmetros da agenda de `Visits`, o ID do encontro e o segundo absoluto. O resultado é `versão encontro lugar abertura atenção presentes elenco excedentes observadores autorizados`. Os últimos seis campos são máscaras de moradores. Até oito dos que prestam atenção entram no elenco. Quem ficou de fora continua na agenda.
+- Um evento externo possui `segundo ID tipo morador valor`. Os tipos 0, 1 e 2 indicam chegada, urgência e cobrança. A urgência omite o morador. Somente a cobrança admite valor diferente de zero.
+- `Window` recebe `agora segundosAcumulados ticks [aplicado] [recebido]`. Aceita até 128 eventos aplicados e 64 recebidos. Descarta repetições idênticas e rejeita conflitos de identidade ou um evento novo no passado. Ordena por segundo e ID. Devolve `início fim acumulado executados cancelados urgência [consumido] [restante]`. Cada tick ocupa cinco segundos. O intervalo exclui seu fim. Uma urgência cancela o tick em curso antes dos seus sorteios e ainda permite registrar os demais eventos no mesmo segundo.
+- `Minutes` recebe a projeção, o próximo fato e a próxima notícia, o tick da decisão, o resultado de `Window` até os consumidos inclusive e a lista de eventos da cena no formato de `Play`. A resposta traz os dois próximos identificadores, `[fato]` e `[notícia]`. São acréscimos ao arquivo anterior. Cabe ao controlador guardar a sequência completa e mantê-la privada.
+
+Um fato contém `ID classe instante consolidação autor participantes quantia contagem indicador termo valor origem fonte tick`. A classe distingue fala, ocorrência, observação e pagamento. A origem distingue ato, silêncio, saída e evento externo. Os cinco atributos opcionais compartilham os leitores da máscara de participantes e ficam visíveis no instante do fato. Uma notícia contém `ID fato morador perspectiva instante`. O registro de um ato inclui somente participantes que o perceberam na emissão. Uma cobrança inclui apenas o morador cobrado.
+
+### Decidir e retomar
+
+[Confer](<../../kernels/src/play/meeting.rs>) aceita `modo quantidade comandos cena continuação`. Os comandos e os dois grupos da cena vêm com os tamanhos de `Play`. A continuação tem a projeção de `Gather` seguida de `agora acumulado próximoFato próximaNotícia vencimento rota ticks interessados mentiram [aplicado] [recebido]`. Sem decisão pendente, o vencimento é o instante atual e os quatro campos seguintes são zero.
+
+| Modo | Execução |
+| --- | --- |
+| 0 | Decide, registra o que foi emitido e avança a duração disponível em cada passo. |
+| 1 | Na última decisão guarda a rota, a duração e os grupos afetados para continuar antes do primeiro tick. Uma espera continua sem tempo pendente. |
+| 2 | Recebe apenas um comando de uma palavra com código 6. Consome a decisão pendente sem sortear outro ato ou refazer as suas notificações. |
+
+O resultado começa com a contagem e os blocos de `Play` com opção 1, cada um estendido com três campos do plano nominal (ticks, interessados e mentirosos), a janela até os eventos consumidos e a resposta de `Minutes`. O comprimento do bloco inclui a extensão. Ao final seguem os dois grupos da cena e a continuação, com as filas atualizadas. O processamento de cada cena ocorre na mesma alocação de dispositivo. A retomada usa um novo lote e exige o último estado confirmado da cena e da continuação.

@@ -60,6 +60,8 @@ pub enum Rule {
     Housing = 41,
     /// Validate stays and moves and derive presence, meeting windows and private copies.
     Visits = 42,
+    /// Project meeting attention, cast, overflow, presence and access from checked visits.
+    Gather = 141,
     /// Select contacts by presence, personal knowledge, attention and tasks.
     Contacts = 43,
     /// Compare known daily options and close time, attendance, expenses and wages.
@@ -202,6 +204,10 @@ pub enum Rule {
     Enter = 118,
     /// Emit a turn decision with its stream checkpoint and private trace.
     Begin = 135,
+    /// Order and apply external events up to the first urgent interruption.
+    Window = 142,
+    /// Publish a meeting's facts and private copies at their absolute times.
+    Minutes = 143,
     /// Check the ordered target list and return the first act diagnostic.
     Legality = 119,
     /// Compute individual readings, new and answered obligations and expiry.
@@ -242,6 +248,8 @@ pub enum Rule {
     Prologue = 139,
     /// Record canonical state markers, draws and events from creation or a prior cut.
     Journal = 140,
+    /// Interleave a village encounter, its audience and external events.
+    Confer = 144,
 }
 
 impl Rule {
@@ -272,6 +280,7 @@ impl Rule {
             40 => Some(Self::Foundation),
             41 => Some(Self::Housing),
             42 => Some(Self::Visits),
+            141 => Some(Self::Gather),
             43 => Some(Self::Contacts),
             44 => Some(Self::Routine),
             45 => Some(Self::Queue),
@@ -343,6 +352,8 @@ impl Rule {
             117 => Some(Self::Floor),
             118 => Some(Self::Enter),
             135 => Some(Self::Begin),
+            142 => Some(Self::Window),
+            143 => Some(Self::Minutes),
             119 => Some(Self::Legality),
             120 => Some(Self::Hearing),
             121 => Some(Self::Reply),
@@ -363,6 +374,7 @@ impl Rule {
             137 => Some(Self::Witness),
             139 => Some(Self::Prologue),
             140 => Some(Self::Journal),
+            144 => Some(Self::Confer),
             _ => None,
         }
     }
@@ -386,7 +398,7 @@ impl Rule {
             Self::Project | Self::Publish | Self::Record | Self::Digest => Mode::Archive,
             Self::Settle | Self::Ledger => Mode::Settlement,
             Self::Credit => Mode::Credit,
-            Self::Foundation | Self::Housing | Self::Visits => Mode::Home,
+            Self::Foundation | Self::Housing | Self::Visits | Self::Gather => Mode::Home,
             Self::Contacts | Self::Routine | Self::Queue | Self::Leisure => Mode::Daily,
             Self::Activity => Mode::Vital,
             Self::Mortality | Self::Threshold | Self::Census | Self::Thresholds => Mode::Cohort,
@@ -417,7 +429,7 @@ impl Rule {
             }
             Self::Pulse | Self::Personality => Mode::Pulse,
             Self::Cast | Self::Create => Mode::Cast,
-            Self::Floor | Self::Enter | Self::Begin => Mode::Floor,
+            Self::Floor | Self::Enter | Self::Begin | Self::Window | Self::Minutes => Mode::Floor,
             Self::Legality | Self::Hearing => Mode::Voice,
             Self::Reply | Self::Deception => Mode::Response,
             Self::Reaction | Self::Changes => Mode::Impact,
@@ -430,7 +442,9 @@ impl Rule {
             Self::Verdict => Mode::Verdict,
             Self::Heading => Mode::Direction,
             Self::Tick => Mode::March,
-            Self::Play | Self::Witness | Self::Prologue | Self::Journal => Mode::Play,
+            Self::Play | Self::Witness | Self::Prologue | Self::Journal | Self::Confer => {
+                Mode::Play
+            }
         }
     }
 }
