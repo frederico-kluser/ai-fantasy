@@ -106,3 +106,40 @@ pub(crate) fn execute(r: Row, apply: impl FnOnce(Rule, &mut Call) -> Check) {
     let outcome = c.evaluate(apply);
     c.publish(outcome);
 }
+
+/// Shared streaming encoder for canonical integer JSON.
+#[cfg(any(feature = "settlement", feature = "credit"))]
+pub(crate) struct Encoder(pub u64);
+#[cfg(any(feature = "settlement", feature = "credit"))]
+impl Encoder {
+    pub fn byte(&mut self, b: u8) {
+        self.0 = (self.0 ^ b as u64).wrapping_mul(0x100000001b3)
+    }
+    #[inline(never)]
+    pub fn text(&mut self, text: &[u8]) {
+        for &b in text {
+            self.byte(b)
+        }
+    }
+    #[inline(never)]
+    pub fn number(&mut self, value: u32) {
+        self.amount(u64::from(value))
+    }
+    #[inline(never)]
+    pub fn amount(&mut self, mut value: u64) {
+        let mut n = 1;
+        while value / n >= 10 {
+            n *= 10
+        }
+        while n > 0 {
+            self.byte(b'0' + (value / n) as u8);
+            value %= n;
+            n /= 10
+        }
+    }
+    #[inline(never)]
+    pub fn field(&mut self, name: &[u8], n: u32) {
+        self.text(name);
+        self.number(n)
+    }
+}

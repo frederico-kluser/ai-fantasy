@@ -23,6 +23,8 @@ default = ["village"]
 village = []
 history = []
 archive = []
+settlement = []
+credit = []
 
 [lints.rust]
 unsafe_code = "deny"

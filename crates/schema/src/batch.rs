@@ -21,6 +21,10 @@ pub enum Mode {
     History = 3,
     /// Facts, news, revision chains, checkpoint integrity and publication.
     Archive = 4,
+    /// Transaction arbitration and double-entry books.
+    Settlement = 5,
+    /// Credit offers, consent, guarantees and bilateral loan servicing.
+    Credit = 6,
 }
 
 impl Mode {
@@ -32,6 +36,8 @@ impl Mode {
             2 => Some(Self::Advance),
             3 => Some(Self::History),
             4 => Some(Self::Archive),
+            5 => Some(Self::Settlement),
+            6 => Some(Self::Credit),
             _ => None,
         }
     }
@@ -41,7 +47,7 @@ impl Mode {
         match self {
             Self::Village => 24,
             Self::Advance => 65_536 + 24,
-            Self::History | Self::Archive => 256,
+            _ => 256,
         }
     }
     /// Total number of words per record, including guards, input and status.
@@ -50,7 +56,7 @@ impl Mode {
         match self {
             Self::Village => 65_536,
             Self::Advance => 131_072,
-            Self::History | Self::Archive => 512,
+            _ => 512,
         }
     }
     /// Index of the completion word. The second word identifies the physical owner.
@@ -66,6 +72,8 @@ impl Mode {
             Self::Advance => c"hc_advance_v1",
             Self::History => c"hc_history_v1",
             Self::Archive => c"hc_archive_v1",
+            Self::Settlement => c"hc_settlement_v1",
+            Self::Credit => c"hc_credit_v1",
         }
     }
     /// Record limit under the per-launch buffer budget.
@@ -85,6 +93,8 @@ impl Mode {
             Self::Village | Self::Advance => "",
             Self::History => "history",
             Self::Archive => "archive",
+            Self::Settlement => "settlement",
+            Self::Credit => "credit",
         }
     }
 }

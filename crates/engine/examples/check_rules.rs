@@ -59,6 +59,11 @@ fn main() {
     let all = [
         ("history", include_str!("../../../eval/native/history.txt")),
         ("archive", include_str!("../../../eval/native/archive.txt")),
+        (
+            "settlement",
+            include_str!("../../../eval/native/settlement.txt"),
+        ),
+        ("credit", include_str!("../../../eval/native/credit.txt")),
     ];
     let mut checked = 0;
     for (name, source) in all {

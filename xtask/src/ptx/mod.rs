@@ -12,7 +12,7 @@ use std::path::Path;
 
 const FILE: &str = "hermeneutic_kernels.ptx";
 const GOLDEN: &str = "kernels/probe/reviewed";
-const BUNDLES: &[&str] = &["history", "archive"];
+const BUNDLES: &[&str] = &["history", "archive", "settlement", "credit"];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
     "kernels/Cargo.lock",

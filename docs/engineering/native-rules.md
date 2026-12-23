@@ -58,3 +58,45 @@ O vocabulário de tipos, atributos, origem e perspectivas segue a [ordem histór
 - Recebimento com `fonte perspectiva percebidoEm destinatário recebidoEm versão origem`. Perspectiva 4 indica cópia de uma notícia anterior e herda a percepção da primeira testemunha.
 - Fato visível com `apelido tipo instante autoridade participantes geração causasVisíveis` e tabela de campos. Cada campo contém atributo, valor, origem, tipo, sujeito, causa e instante de visibilidade. Os apelidos começam em 1. Somente fatos visíveis podem receber apelido.
 - Notícia com `apelido fatoVisível testemunha perspectiva percebidoEm destinatário recebidoEm versão origem notíciaAnterior profundidade` e tabela de campos. Uma cópia não amplia os direitos de origem. O recorte não inclui diagnósticos internos.
+
+## Liquidação
+
+[Módulo](<../../kernels/src/settlement/mod.rs>) e [vetores históricos](<../../eval/native/settlement.txt>). A execução fecha um instante por livro. A ordem do lote é livre entre livros independentes.
+
+### Settle
+
+A entrada tem `último agora chaveBaixa chaveAlta próximoEfeito próximaReserva [saldo] [capacidade] [reserva] [anterior] [pedido] [linha]`. Até 32 contas e recursos, 26 reservas ativas e 22 pedidos, sujeitos ao tamanho da linha.
+
+- Reserva com `id recurso titular quantidade início fim operação`. O fim é exclusivo.
+- Recibo anterior com `operação hashBaixo hashAlto bloqueador primeiroEfeito quantidade`. As referências ausentes usam `-1`.
+- Pedido com sete campos. Choque `0 operação conta delta 0 0 causa`, contrato `1 operação devedor credor valor 0 causa` ou intenção `2 operação direito urgência prazo espera causa`. Delta assinado, causa e prazo opcionais.
+- Linha de intenção com `pedido 0 origem destino valor 0 0` ou `pedido 1 recurso titular quantidade início fim`. Pedido identifica a posição da intenção. Todas as linhas da intenção precisam caber juntas.
+
+Saída com `próximoEfeito próximaReserva [saldo] [reserva] [recibo] [sorteio]`. Um recibo tem `operação decisão bloqueador primeiroEfeito quantidade hashBaixo hashAlto`. Decisões de 0 a 11 significam aplicação, falta de direito, prazo, transferência a si mesmo, intervalo, recurso desconhecido, vaga, saldo, atraso, conflito de ID, repetição e excesso numérico. Cada sorteio registra entidade, posição, índice escolhido, palavra bruta e tentativa aceita.
+
+### Ledger
+
+Uma quantia `Q` ocupa duas palavras, baixa antes da alta. Os saldos respeitam o limite histórico de inteiros exatos de 53 bits. O relatório acumula os totais em 64 bits. A entrada tem `agora origem [diasDoMês] contas [tipoDeRecurso] estado [recibo] [ordem]`. A origem é o ordinal assinado do dia zero da versão do calendário vigente ao contratar. Tipo 0 moeda, 1 bem. Até 64 pares de conta e recurso, 16 recursos e 24 linhas por tabela de reservas, dívidas e ordens.
+
+- Estado com `último próximaEntrada próximaReserva`, uma quantia por conta e recurso em ordem de conta, depois `[reserva] [obrigação]`.
+- Reserva com `id conta recurso Q operação protegida`. Obrigação com `devedor credor recurso principalQ saldoQ abertura fato vencimento protegida`. Uma reserva ou dívida protegida exige a via do contrato de crédito.
+- Recibo com `operação hashBaixo hashAlto conflito entrada obrigação reserva`. Os índices ausentes valem `-1`. O valor zero indica aplicação. Os conflitos começam em um e seguem o [catálogo histórico](<../../packages/engine/src/village/ledger-types.ts>).
+- Ordem com `operação tipo origem destino recurso Q fato ano mês dia`. Preencher os campos sem uso com zero. Tipos de 0 a 6 para produção, perda, transferência, reserva, liberação, empréstimo e pagamento. A origem na liberação é a reserva e no pagamento é a obrigação. A data e o fato pertencem ao empréstimo.
+
+A saída contém o estado atualizado, a tabela de recibos com um indicador de repetição antes de cada recibo e uma tripla de quantias por recurso com saldo, reserva e obrigações abertas. Cada lançamento aplicado referencia a ordem de origem. O fechamento verifica a conservação por recurso depois de somar a produção e descontar as perdas.
+
+## Crédito
+
+[Contrato](<../../kernels/src/credit/mod.rs>) e [vetores](<../../eval/native/credit.txt>). `Credit` recebe a oferta pronunciada, os titulares e suas permissões, a política do credor, as parcelas, a informação que chegou e o diário de ações. O recorte identifica uma oferta financeira de moeda válida com fato livre e o risco da tarefa já calculado na data da oferta. A posição inicial reserva o índice zero para uma eventual garantia. Cada recorte admite até 16 parcelas, 22 ações, 30 causas de notícia e 32 atrasos registrados, sujeitos ao limite comum de palavras.
+
+1. `instante horizonte fato reunião moeda principal dias autor alvo ato direto`. Ato 0 pedido do devedor, 1 oferta do credor. A fala deve ter um só destinatário direto.
+2. Duas partes, credor antes do devedor. Cada uma tem `pessoa conta tipo titular membro mandato acessoLocal saldo reserva`. Tipo 0 individual, 1 familiar.
+3. `política limite exposição perda penalidade bem quantidade reservar liberar estoqueLivre`. Política 0 caixa, 1 fixa, 2 conhecida. Garantia ausente usa bem ausente e quantidade zero. Os IDs de reserva e liberação são exclusivos. A exposição soma os contratos já ativos entre os dois titulares na mesma moeda.
+4. `[parcela vencimento principal encargo] [causa chegada leitor devedor sinal tipo direta marca] [operaçãoUsada] [ação]`. Notícias nascem da projeção com quatro campos de história direta e marca 806. Tipo 0 pagamento, 1 ocorrência, 2 fala. Sinais de 1 a 5 para quitação, atraso, perda do credor, perda do devedor e rumor. A GPU filtra por tempo, origem, leitor e devedor, unifica cada causa e rejeita contradição.
+5. Ação com `operação instante autor tipo alvo valor revisão seloBaixo seloAlto`. Tipos de 0 a 8 para concordar, desembolsar, lançar encargo, cobrar, pagar, estimar, propor extensão, efetivar emenda e propor perdão. O alvo é a parcela ou a proposta ao concordar ou efetivar. Uma concordância inicial usa alvo ausente. O valor da extensão é a nova data. O selo reproduz a serialização histórica dos termos e, para emendas, inclui a proposta e a versão anterior da parcela.
+
+A saída contém `seloBaixo seloAlto limiteEfetivo permitido situação garantia estimativa posição [causa chegada sinal] [parcela] [atraso] [ação]`. Situações de 0 a 4 para proposta, autorizada, aberta, vencida e quitada. A posição tem os dois caixas, direito, dívida e os dois patrimônios líquidos, com o último assinado. Os campos individuais deste recorte ocupam uma palavra. Uma soma que excede o formato recusa a chamada.
+
+- Parcela com `id vencimento valor encargo revisão lançado encargoRestante pago perdoado saldo`.
+- Atraso com `parcela revisão vencimento saldo`. A mudança do prazo mantém o registro anterior.
+- Ação com `operação recusada posiçãoPosterior`. A posição inicial e as posições sucessivas permitem recuperar o antes e o depois de cada ação. A estimativa pertence ao credor. Somente um perdão aprovado pelas duas partes reduz o valor nominal sem pagamento.

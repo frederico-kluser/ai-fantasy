@@ -46,6 +46,12 @@ pub enum Rule {
     Record = 22,
     /// Legacy FNV-1a on canonical UTF-8 bytes, including chunked continuation.
     Digest = 23,
+    /// Close a second of shocks, contractual transfers and competing atomic intentions.
+    Settle = 30,
+    /// Apply double-entry postings, reservations, loans and payments to a dated book.
+    Ledger = 31,
+    /// Quote, seal, sign, fund, service and amend an installment contract.
+    Credit = 32,
 }
 
 impl Rule {
@@ -69,6 +75,9 @@ impl Rule {
             21 => Some(Self::Publish),
             22 => Some(Self::Record),
             23 => Some(Self::Digest),
+            30 => Some(Self::Settle),
+            31 => Some(Self::Ledger),
+            32 => Some(Self::Credit),
             _ => None,
         }
     }
@@ -89,6 +98,8 @@ impl Rule {
             | Self::Bridge
             | Self::Reflection => Mode::History,
             Self::Project | Self::Publish | Self::Record | Self::Digest => Mode::Archive,
+            Self::Settle | Self::Ledger => Mode::Settlement,
+            Self::Credit => Mode::Credit,
         }
     }
 }
