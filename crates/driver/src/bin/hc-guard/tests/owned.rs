@@ -357,3 +357,82 @@ fn given_a_qualification_probe_when_requesting_then_the_scheduled_sample_is_kept
     assert_eq!(h.next, 100_000);
     assert_eq!(h.sent, 0);
 }
+
+fn awaiting(job: Job) -> Linux {
+    let mut h = Linux::new().unwrap();
+    h.job = job;
+    h.next = 100_000;
+    h
+}
+#[test]
+fn given_a_simulation_profile_when_it_arrives_then_the_next_sample_is_immediate() {
+    let mut h = awaiting(program());
+    let (sender, inbox) = mpsc::sync_channel(1);
+    h.inbox = Some(inbox);
+    assert_eq!(h.reply(), None);
+    assert_eq!(h.next, 100_000);
+    sender.send(Err(Error::Limits)).unwrap();
+    assert_eq!(h.reply(), Some(Err(Error::Limits)));
+    assert_eq!(h.next, 0);
+}
+#[test]
+fn given_a_completed_simulation_when_confirmed_then_request_an_immediate_release_sample() {
+    let mut h = awaiting(program());
+    h.sent = h.job.permits();
+    let (sender, result) = mpsc::sync_channel(1);
+    h.result = Some(result);
+    assert!(h.loaded().is_none());
+    assert_eq!(h.next, 100_000);
+    sender.send(Ok(Receipt::default())).unwrap();
+    assert_eq!(h.loaded(), Some(Ok(Receipt::default())));
+    assert_eq!(h.next, 0);
+}
+#[test]
+fn given_a_qualification_probe_when_it_returns_then_keep_both_deadlines() {
+    let mut h = awaiting(abi());
+    h.sent = h.job.permits();
+    let (sender, inbox) = mpsc::sync_channel(1);
+    h.inbox = Some(inbox);
+    sender.send(Err(Error::Limits)).unwrap();
+    assert_eq!(h.reply(), Some(Err(Error::Limits)));
+    assert_eq!(h.next, 100_000);
+    let (tx, result) = mpsc::sync_channel(1);
+    h.result = Some(result);
+    tx.send(Ok(Receipt::default())).unwrap();
+    assert_eq!(h.loaded(), Some(Ok(Receipt::default())));
+    assert_eq!(h.next, 100_000);
+}
+
+#[test]
+fn given_a_simulation_response_signal_when_waiting_then_sample_now_without_granting() {
+    let mut h = awaiting(program());
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.wake = Some(rx);
+    tx.send(()).unwrap();
+    h.wait_for_sample(Duration::ZERO);
+    assert_eq!(
+        h.wake.as_ref().unwrap().try_recv(),
+        Err(TryRecvError::Empty)
+    );
+    assert_eq!(h.sent, 0);
+}
+#[test]
+fn given_a_probe_when_a_response_signal_is_ready_then_its_sampling_cadence_is_unchanged() {
+    let mut h = awaiting(abi());
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.wake = Some(rx);
+    tx.send(()).unwrap();
+    h.wait_for_sample(Duration::ZERO);
+    assert_eq!(h.wake.as_ref().unwrap().try_recv(), Ok(()));
+    assert_eq!(h.sent, 0);
+}
+#[test]
+fn given_a_closed_signal_channel_when_a_reply_is_missing_then_it_cannot_confirm_a_transfer() {
+    let mut h = awaiting(program());
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.wake = Some(rx);
+    drop(tx);
+    h.wait_for_sample(Duration::ZERO);
+    assert_eq!(h.loaded(), Some(Err(protocol())));
+    assert_eq!(h.sent, 0);
+}

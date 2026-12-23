@@ -27,6 +27,7 @@ pub(super) struct Linux {
     reader: Sampler,
     live: Option<Owned>,
     next: u64,
+    wake: Option<Receiver<()>>,
     inbox: Option<Receiver<Result<Profile, Error>>>,
     image: Option<Image>,
     pub(super) cache: Option<WorkerCache>,
@@ -39,8 +40,27 @@ pub(super) struct Linux {
 }
 
 impl Linux {
-    // In a multi-module simulation, an incoming request can wake the sampler
-    // early. The supervisor still needs a fresh reading before every grant.
+    // A simulation response only advances the next sampling time. The
+    // supervisor must still validate a new reading before acting on it.
+    fn answered<T>(&mut self, value: T) -> Option<T> {
+        if matches!(self.job, Job::Batch(_)) {
+            self.next = 0;
+        }
+        Some(value)
+    }
+
+    // A one-slot notification may shorten sleep. It cannot carry a
+    // receipt, grant a reservation or delay the next required reading.
+    fn wait_for_sample(&self, delay: Duration) {
+        if matches!(self.job, Job::Batch(_))
+            && let Some(wake) = &self.wake
+        {
+            let _ = wake.recv_timeout(delay);
+        } else {
+            thread::sleep(delay);
+        }
+    }
+
     fn requested(&mut self) -> bool {
         let Some(requests) = &self.requests else {
             return false;
@@ -84,6 +104,7 @@ impl Linux {
             reader,
             live: None,
             next: 0,
+            wake: None,
             inbox: None,
             result: None,
             image: None,
@@ -139,6 +160,8 @@ impl Probe for Linux {
         let mut output = owned.child.stdout.take().ok_or(Error::Protocol)?;
         let armed = self.image;
         let job = self.job;
+        let (notify, wake) = mpsc::sync_channel(1);
+        self.wake = Some(wake);
         let (request, requests) = mpsc::sync_channel(1);
         self.requests = Some(requests);
         let (reply, result) = mpsc::sync_channel(1);
@@ -148,8 +171,10 @@ impl Probe for Linux {
             .name("hc-reply".into())
             .spawn(move || {
                 let _ = sender.send(Profile::receive(&mut output));
+                let _ = notify.try_send(());
                 if let Some(image) = armed {
                     let _ = reply.send(receive(output, request, image, job));
+                    let _ = notify.try_send(());
                 }
             })
             .map_err(|_| Error::Protocol)?;
@@ -165,7 +190,7 @@ impl Probe for Linux {
             return Some(Err(Error::Protocol));
         };
         match inbox.try_recv() {
-            Ok(response) => Some(response),
+            Ok(response) => self.answered(response),
             Err(TryRecvError::Empty) => None,
             Err(TryRecvError::Disconnected) => Some(Err(Error::Protocol)),
         }
@@ -212,7 +237,7 @@ impl Loader for Linux {
         };
         match channel.try_recv() {
             Ok(Ok(_)) if self.sent != self.job.permits() => invalid,
-            Ok(result) => Some(result),
+            Ok(result) => self.answered(result),
             Err(TryRecvError::Empty) => None,
             Err(TryRecvError::Disconnected) => invalid,
         }
@@ -243,7 +268,7 @@ fn send_payload(pipe: &std::process::ChildStdin, payload: Vec<u8>) -> Result<(),
 impl Host for Linux {
     fn observe(&mut self) -> Observation {
         let delay = self.next.saturating_sub(self.reader.now_us());
-        thread::sleep(Duration::from_micros(delay));
+        self.wait_for_sample(Duration::from_micros(delay));
         self.next = self.reader.now_us().saturating_add(100_000);
         let worker = self.live.as_ref().map(|c| {
             let worker = Worker::of(&c.child, c.attempt);
