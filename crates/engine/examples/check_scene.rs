@@ -1,5 +1,5 @@
 //! Real-device replay and branching of the three-character recording.
-//! Build with --release. Use the modes write, read, resume, fork and observe, in
+//! Build with --release. Use write, read, resume, fork, observe, campaign and reunion, in
 //! order, with the same private directory. No legacy runtime is needed.
 #[path = "support/scene.rs"]
 mod story;
@@ -156,6 +156,53 @@ fn observe(gpu: &Gpu, dir: &Path) {
     println!("verified private perspectives of three participants and one absent observer")
 }
 
+fn campaign(gpu: &Gpu, dir: &Path) {
+    let source = open(gpu, &dir.join("full.hcs"), 256);
+    let after = gpu.adjourn(&source, 24, &[5], 128).unwrap();
+    assert_eq!(
+        (after.members(), after.next_scene(), after.next_fact()),
+        (7, 1, 7)
+    );
+    let mut venue = Venue::new(Place::Home, Weather::Clear, 42);
+    venue.manual = false;
+    let setup = Reunion::new(97, venue, 5);
+    let next = gpu
+        .scene(Run::recast(&after, &setup, &[Input::Wait; 3]).unwrap(), 64)
+        .unwrap();
+    assert_eq!(next.state().present(), 5);
+    assert_eq!(next.state().absent(), 2);
+    assert_eq!(next.opening_draws().len(), 14);
+    next.publish(dir.join("second.hcs")).unwrap();
+    verify(&source, &dir.join("full.hcs"));
+    println!("verified campaign with 2 present, 1 absent and 14 opening draws")
+}
+fn reunion(gpu: &Gpu, dir: &Path) {
+    let prior = open(gpu, &dir.join("second.hcs"), 128);
+    let after = gpu.adjourn(&prior, 12, &[], 64).unwrap();
+    assert_eq!((after.members(), after.next_scene()), (7, 2));
+    let venue = Venue::new(Place::PublicSquare, Weather::Clear, 540);
+    let setup = Reunion::new(98, venue, 7);
+    let stale = Reunion::new(98, venue, 8);
+    let calls = [
+        Run::recast(&after, &setup, &[]).unwrap(),
+        Run::recast(&after, &stale, &[]).unwrap(),
+        Run::resume(&prior, &[Input::Wait]).unwrap(),
+    ];
+    let batch = gpu.record(&calls, 256).unwrap();
+    let current = batch.sessions[0].as_ref().unwrap();
+    assert_eq!(
+        (current.state().present(), current.state().absent()),
+        (7, 0)
+    );
+    assert_eq!(
+        batch.sessions[1].as_ref().err(),
+        Some(&Failure::Refused(Refusal::Missing))
+    );
+    assert_eq!(batch.sessions[2].as_ref().unwrap().len(), 4);
+    verify(&prior, &dir.join("second.hcs"));
+    println!("verified returning participant and two independent continuations")
+}
+
 fn main() {
     let args = std::env::args_os().collect::<Vec<_>>();
     assert_eq!(args.len(), 5);
@@ -167,6 +214,8 @@ fn main() {
         "resume" => resume(&gpu, dir),
         "fork" => fork(&gpu, dir),
         "observe" => observe(&gpu, dir),
-        _ => panic!("expected write, read, resume, fork or observe"),
+        "campaign" => campaign(&gpu, dir),
+        "reunion" => reunion(&gpu, dir),
+        _ => panic!("expected write, read, resume, fork, observe, campaign or reunion"),
     }
 }

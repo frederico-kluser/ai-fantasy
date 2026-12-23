@@ -10,12 +10,13 @@ mod journal;
 mod layout;
 mod meeting;
 mod split;
-mod tape;
 mod vars;
 mod witness;
 use hear::{Heard, Impact};
 mod clock;
 mod report;
+use crate::frame::*;
+use crate::tape::{Span, Tape};
 use crate::{
     device::Row,
     rules::{Check, Fault, NONE, Rule, require},
@@ -24,8 +25,6 @@ use hermeneutic_schema::{
     batch::{CANARY, DONE, FENCE, Mode},
     program,
 };
-use layout::*;
-use tape::{Span, Tape};
 use vars::*;
 
 #[derive(Clone, Copy)]
@@ -42,7 +41,7 @@ impl Script {
         match rule {
             Rule::Window => self.scheduled(t),
             Rule::Minutes => self.deposited(t),
-            Rule::Create => self.generated_cast(t),
+            Rule::Create | Rule::Recast => self.generated_cast(t),
             Rule::Begin => self.entered(t),
             Rule::Legality => self.legal(t),
             _ => self.resolve(rule, t),

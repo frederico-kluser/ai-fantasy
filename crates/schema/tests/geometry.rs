@@ -124,6 +124,15 @@ fn given_a_forged_grid_when_decoded_then_the_inner_launch_is_refused() {
 fn given_a_seed_when_opening_a_script_then_only_the_selected_cast_is_generated() {
     assert_eq!(program::decode(Mode::Cast, 0x8000_0503, 0), Some(3));
     assert_eq!(program::decode(Mode::Cast, 0x8000_0503, 1), None);
-    assert_eq!(program::decode(Mode::Reunion, 0x8000_0503, 2), None);
+    assert_eq!(program::decode(Mode::Interval, 0x8000_0503, 2), None);
     assert!(program::SLOT + Mode::Cast.stride() <= Mode::Play.stride() - 16);
+}
+
+#[test]
+fn given_a_campaign_when_reopened_then_only_the_active_groups_use_reunion() {
+    assert_eq!(program::decode(Mode::Reunion, 0x8000_0503, 0), Some(3));
+    assert_eq!(program::decode(Mode::Reunion, 0x8000_0503, 1), None);
+    assert_eq!(program::decode(Mode::Reunion, 0x8000_0503, 2), Some(3));
+    assert_eq!(program::decode(Mode::Reunion, 0x8000_0503, 3), None);
+    assert!(program::SLOT + Mode::Reunion.stride() <= Mode::Play.stride() - 16);
 }

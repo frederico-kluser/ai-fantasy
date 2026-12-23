@@ -163,7 +163,7 @@ impl Start {
             cell,
         })
     }
-    fn open(self, c: &mut Call, s: Saved) -> Check {
+    fn open(self, c: &mut Call, s: Saved, framed: bool) -> Check {
         let mut streams = Streams::seeded(s.seed, self.seed, 0);
         let count = c.reserve(1)?;
         let mut first = Opening {
@@ -176,6 +176,7 @@ impl Start {
         };
         first.open(c)?;
         c.fill(count, streams.seq);
+        let start = c.reserve(framed as u32)?;
         self.setting.context(c)?;
         c.emit([
             0,
@@ -195,11 +196,25 @@ impl Start {
         streams.publish(c, pos);
         c.emit([0, 0])?;
         s.publish(c, self.live, true)?;
-        s.publish(c, s.all & !self.live, false)
+        self.away(c, &s, framed, start)
+    }
+    fn away(self, c: &mut Call, s: &Saved, framed: bool, start: u32) -> Check {
+        let absent = s.all & !self.live;
+        if !framed {
+            return s.publish(c, absent, false);
+        }
+        let hidden = c.reserve(1)?;
+        c.fill(start, hidden - start - 1);
+        if absent != 0 {
+            s.publish(c, absent, false)?
+        }
+        let end = c.reserve(0)?;
+        c.fill(hidden, end - hidden - 1);
+        Ok(())
     }
 }
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
-    require(code == Rule::Resume, Fault::Unknown)?;
+    require(matches!(code, Rule::Resume | Rule::Recast), Fault::Unknown)?;
     let start = Start::read(c)?;
     let s = Saved::read(c)?;
     let r = c.team();
@@ -212,5 +227,5 @@ pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     }
     require(start.live & !s.all == 0, Fault::Missing)?;
     require(s.valid(), Fault::Conflict)?;
-    start.open(c, s)
+    start.open(c, s, code == Rule::Recast)
 }

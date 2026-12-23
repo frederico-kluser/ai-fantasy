@@ -53,17 +53,17 @@ impl<'a> Run<'a> {
         prior: Option<&'a Session>,
         inputs: Vec<Words>,
     ) -> Check<Self> {
-        let source = if let Some(old) = prior {
+        let (rule, source) = if let Some(old) = prior {
             if inputs.is_empty() {
                 return Err(Failure::Format);
             }
             bound(old.len() + inputs.len(), MAX_STEPS)?;
-            old.state().words()
+            (Rule::Journal, old.state().words())
         } else {
-            &recipe
+            campaign::source(&recipe)?
         };
         let data = payload(u32::from(prior.is_some()), &inputs, source)?;
-        let call = Call::new(Rule::Journal, &data)?;
+        let call = Call::new(rule, &data)?;
         Ok(Self {
             recipe,
             inputs,
@@ -87,7 +87,7 @@ impl<'a> Run<'a> {
         Session::confirmed(log.append(new)?, State::read(r.0)?)
     }
     fn accept(&self, result: crate::Outcome<'_>) -> Check<Session> {
-        if result.rule != Rule::Journal {
+        if result.rule != self.call.rule() {
             return Err(Failure::Format);
         }
         if let Some(reason) = result.refusal {

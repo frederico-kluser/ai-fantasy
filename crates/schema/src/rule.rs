@@ -226,8 +226,12 @@ pub enum Rule {
     Versions = 126,
     /// Age a complete campaign and retain the causal closure of its memories.
     Interlude = 127,
+    /// Unify both scene groups and close a campaign without a host merge.
+    Adjourn = 145,
     /// Open a new scene for a subset of the continuing cast.
     Resume = 128,
+    /// Open a continuing cast and publish the framed scene with its opening draws.
+    Recast = 146,
     /// Enumerate listeners and salient topics for each possible target.
     Insight = 129,
     /// Expand the targets, tones, requests and legal lie variants in a shortlist.
@@ -250,6 +254,8 @@ pub enum Rule {
     Journal = 140,
     /// Interleave a village encounter, its audience and external events.
     Confer = 144,
+    /// Continue a campaign into a new scene with an independent journal.
+    Series = 147,
 }
 
 impl Rule {
@@ -363,7 +369,9 @@ impl Rule {
             125 => Some(Self::Remember),
             126 => Some(Self::Versions),
             127 => Some(Self::Interlude),
+            145 => Some(Self::Adjourn),
             128 => Some(Self::Resume),
+            146 => Some(Self::Recast),
             129 => Some(Self::Insight),
             130 => Some(Self::Candidates),
             131 => Some(Self::Utility),
@@ -375,6 +383,7 @@ impl Rule {
             139 => Some(Self::Prologue),
             140 => Some(Self::Journal),
             144 => Some(Self::Confer),
+            147 => Some(Self::Series),
             _ => None,
         }
     }
@@ -434,17 +443,20 @@ impl Rule {
             Self::Reply | Self::Deception => Mode::Response,
             Self::Reaction | Self::Changes => Mode::Impact,
             Self::Remember | Self::Versions => Mode::Chronicle,
-            Self::Interlude => Mode::Interval,
-            Self::Resume => Mode::Reunion,
+            Self::Interlude | Self::Adjourn => Mode::Interval,
+            Self::Resume | Self::Recast => Mode::Reunion,
             Self::Insight => Mode::Insight,
             Self::Candidates => Mode::Menu,
             Self::Utility => Mode::Utility,
             Self::Verdict => Mode::Verdict,
             Self::Heading => Mode::Direction,
             Self::Tick => Mode::March,
-            Self::Play | Self::Witness | Self::Prologue | Self::Journal | Self::Confer => {
-                Mode::Play
-            }
+            Self::Play
+            | Self::Witness
+            | Self::Prologue
+            | Self::Journal
+            | Self::Confer
+            | Self::Series => Mode::Play,
         }
     }
 }

@@ -8,7 +8,7 @@ use crate::batch::{FENCE, Mode};
 pub const SLOT: usize = Mode::Play.stride() - FENCE - Mode::Floor.stride();
 
 /// Fixed set of admissible modules for the current script version.
-pub const PROGRAM: [Mode; 12] = [
+pub const PROGRAM: [Mode; 13] = [
     Mode::Floor,
     Mode::Response,
     Mode::Insight,
@@ -21,6 +21,7 @@ pub const PROGRAM: [Mode; 12] = [
     Mode::Chronicle,
     Mode::March,
     Mode::Cast,
+    Mode::Reunion,
 ];
 
 /// Control word tag. Only the private driver can construct an inner launch.

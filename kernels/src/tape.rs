@@ -1,9 +1,12 @@
 //! Bounded word spans. No GPU address is accepted from a packet.
 //! Every subspan is carved from a previously admitted region.
-use super::{Check, Fault, Row, require};
+use crate::{
+    device::Row,
+    rules::{Check, Fault, require},
+};
 
 #[derive(Clone, Copy, Default)]
-pub(super) struct Span {
+pub(crate) struct Span {
     pub at: u32,
     pub n: u32,
 }
@@ -39,7 +42,7 @@ impl Span {
         (0..(self.n - 1) / width).map(move |i| Span::new(self.at + 1 + i * width, width))
     }
 }
-pub(super) struct Tape {
+pub(crate) struct Tape {
     pub r: Row,
     pub at: u32,
     pub end: u32,

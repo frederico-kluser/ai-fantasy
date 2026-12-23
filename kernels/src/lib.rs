@@ -66,6 +66,8 @@ mod family;
 mod finance;
 #[cfg(all(target_arch = "nvptx64", feature = "floor"))]
 mod floor;
+#[cfg(all(target_arch = "nvptx64", any(feature = "play", feature = "interval")))]
+mod frame;
 #[cfg(all(target_arch = "nvptx64", feature = "goal"))]
 mod goal;
 #[cfg(all(target_arch = "nvptx64", feature = "history"))]
@@ -168,6 +170,8 @@ mod risk;
     )
 ))]
 mod rules;
+#[cfg(all(target_arch = "nvptx64", any(feature = "play", feature = "interval")))]
+mod tape;
 #[cfg(all(target_arch = "nvptx64", feature = "utility"))]
 mod utility;
 #[cfg(all(target_arch = "nvptx64", feature = "verdict"))]

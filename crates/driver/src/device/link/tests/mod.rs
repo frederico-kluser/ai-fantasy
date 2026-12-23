@@ -476,7 +476,7 @@ fn given_a_resident_run_when_decoding_then_peaks_and_totals_are_distinct() {
         (25, 51, 3)
     );
     assert_eq!((p.wall_us, p.program.wall_us), (5, 9));
-    assert_eq!(job.permits(), 13);
+    assert_eq!(job.permits(), 14);
 }
 #[test]
 fn given_a_forged_total_when_decoding_then_the_frame_is_lost() {

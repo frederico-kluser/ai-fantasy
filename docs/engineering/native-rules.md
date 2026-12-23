@@ -556,6 +556,9 @@ Um ato ocupa `ato tom alvos tipo referência intensidade volume falso objeto des
 - **Interlude** recebe semente do elenco, máscara de participantes, cena com os ausentes restaurados, horas e até 256 máscaras dos grupos que ficaram juntos. Só os participantes têm posição física a validar. IDs da campanha vão de zero a sete sem lacunas. A GPU computa apenas dias inteiros, encerra promessas vencidas e preserva a consolidação dos traços. Um vínculo forte pode gerar saudade durante a separação. Cada rotina de decaimento para ao alcançar o ponto em que a variação inteira desaparece.
 - Cada pessoa conserva até 50 lembranças de importância a partir de 6.000. Em empate vence o fato mais recente. Depois de pelo menos um dia, fidelidade inferior a 3.000 elimina detalhes e evidências da cópia. Uma varredura regressiva preserva fatos históricos, fatos referidos por lembranças, evidências e compromissos e as referências anteriores necessárias para explicá-los.
 - **Resume** recebe semente da cena, máscara dos escolhidos, abertura ativa com os sete campos de localização e controle de `Cast`, oito trios `estadoDoDia x y` por ID absoluto e a campanha. O jogador precisa participar caso definido. Posições explícitas devem ser livres e distintas. Apenas os presentes consomem sorteios de abertura. O resultado contém a lista de sorteios, a nova cena e os dados dos ausentes, com as máscaras e identidades preservadas. A lista de fatos fica somente na cena.
+- **Adjourn** recebe a semente do elenco, os dois blocos de estado com tamanho tal como `Journal` os publica, as horas e os grupos de `Interlude`. A [união dos grupos](<../../kernels/src/interval/groups.rs>) usa uma região separada na memória da GPU. Ela reúne as fichas, preserva a ordem por ID, rejeita donos indevidos e mantém fatos, dívidas, respostas e trajetos exclusivamente no bloco de cena. A saída é a mesma campanha de `Interlude`.
+- **Recast** recebe os argumentos de `Resume`. Depois dos sorteios de abertura vêm os dois grupos com tamanho, prontos para a próxima chamada. O segundo grupo tem tamanho zero quando não há ausentes. Só os escolhidos participam dos sorteios de colocação.
+- **Series** usa o formato de `Journal` com opção zero. No lugar da receita de geração recebe os argumentos de `Recast`. Abre o subconjunto da campanha, monta o diário e processa a sequência de comandos na mesma alocação de GPU. As entradas posteriores usam `Journal` com opção um.
 
 ### Decisão do autor
 
@@ -630,6 +633,8 @@ O [arquivo HCS1](<../../crates/engine/src/scene/archive.rs>) comporta até 16 Mi
 3. Quantidade de passos e, para cada passo, comando com tamanho e resposta com tamanho. Os prefixos indicam quantas palavras vêm a seguir.
 4. Comprimento total da cena final e seus dois grupos, cada um com seu tamanho.
 5. FNV-1a de 64 bits do corpo do arquivo, itens 2 a 4, para detectar danos acidentais de armazenamento. O leitor rejeita truncamento, excesso de bytes, versão desconhecida e contagens fora do limite antes de oferecer um resultado.
+
+A receita de geração tem a quarta palavra igual a um. Uma receita para continuar uma campanha começa por `sementeDoElenco 147 1 0` e contém em seguida o argumento completo de `Recast`, inclusive a campanha. O leitor verifica se as duas ocorrências da semente do elenco coincidem. O novo arquivo reconstitui a cena a partir desse corte. O histórico anterior exige os diários anteriores.
 
 Só a [reprodução](<../../crates/engine/src/scene/replay.rs>) entrega uma sessão confiável. Os marcadores não autenticam autoria ou origem. Um arquivo completo contém dados privados, inclusive versões diferentes do mesmo acontecimento.
 

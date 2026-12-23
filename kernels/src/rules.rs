@@ -15,6 +15,37 @@ pub(crate) fn require(test: bool, why: Fault) -> Check {
     if test { Ok(()) } else { Err(why) }
 }
 
+/// A framed campaign may be normalized into a read-only workspace span
+/// before the ordinary interval parser runs. Public arguments never
+/// contain offsets. Only the internal decoder can switch the source.
+#[inline(always)]
+fn parameter(r: Row, i: u32) -> u32 {
+    #[cfg(feature = "interval")]
+    if i >= r.mode.workspace() as u32 {
+        return r.get(i);
+    }
+    r.arg(i)
+}
+#[cfg(feature = "interval")]
+impl Call {
+    pub fn interval_source(&self) -> crate::tape::Span {
+        use hermeneutic_schema::batch::FENCE;
+        crate::tape::Span::new(FENCE as u32 + self.at, self.end - self.at)
+    }
+    pub fn normalized(&mut self, src: crate::tape::Span) -> Check {
+        use hermeneutic_schema::batch::{FENCE, Mode};
+        let stop = (Mode::Interval.stride() - FENCE) as u32;
+        require(
+            self.r.mode == Mode::Interval && src.at >= Mode::Interval.workspace() as u32,
+            Fault::Invalid,
+        )?;
+        require(src.at <= stop && src.n <= stop - src.at, Fault::Capacity)?;
+        self.at = src.at;
+        self.end = src.at + src.n;
+        Ok(())
+    }
+}
+
 /// A borrowed table in the immutable region. Field indices are fixed by
 /// the operation and every counted row must have been present on admission.
 #[derive(Clone, Copy)]
@@ -30,7 +61,7 @@ impl List {
     pub fn fields<const N: usize>(self, i: u32) -> [u32; N] {
         assert!(i < self.n && N <= self.width as usize);
         let pos = self.start + i * self.width;
-        core::array::from_fn(|k| self.r.arg(pos + k as u32))
+        core::array::from_fn(|k| parameter(self.r, pos + k as u32))
     }
     #[cfg(any(
         feature = "entropy",
@@ -53,12 +84,12 @@ impl List {
     pub fn selector(self, i: u32) -> [u32; 4] {
         assert!(i < self.n && self.width == 4);
         let pos = self.start + i * 4;
-        core::array::from_fn(|k| self.r.arg(pos + k as u32))
+        core::array::from_fn(|k| parameter(self.r, pos + k as u32))
     }
     #[inline(never)]
     pub fn at(self, i: u32, field: u32) -> u32 {
         assert!(i < self.n && field < self.width);
-        self.r.arg(self.start + i * self.width + field)
+        parameter(self.r, self.start + i * self.width + field)
     }
 }
 
@@ -163,7 +194,7 @@ impl Call {
     pub fn next(&mut self) -> Check<u32> {
         require(self.at < self.end, Fault::Invalid)?;
         self.at += 1;
-        Ok(self.r.arg(self.at - 1))
+        Ok(parameter(self.r, self.at - 1))
     }
     #[inline(never)]
     pub fn range(&mut self, lo: u32, hi: u32) -> Check<u32> {

@@ -20,7 +20,7 @@ const TABLES: [(usize, usize); 10] = [
     (5, 80),
 ];
 
-fn cast(r: &mut Reader<'_>) -> Check<u8> {
+pub(super) fn cast(r: &mut Reader<'_>) -> Check<u8> {
     let mask = u8::try_from(r.word()?).map_err(|_| Failure::Format)?;
     if r.table(287)?.len() != mask.count_ones() as usize * 287 {
         return Err(Failure::Format);

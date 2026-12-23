@@ -279,12 +279,13 @@ fn program() -> Job {
 }
 #[test]
 fn given_an_extra_reservation_when_loading_members_then_only_the_catalog_can_request_permission() {
-    let (tx, rx) = mpsc::sync_channel(14);
+    let count = program().permits();
+    let (tx, rx) = mpsc::sync_channel(count + 1);
     assert_eq!(
-        receive(&[b'P'; 14][..], tx, reviewed(), program()),
+        receive(&vec![b'P'; count + 1][..], tx, reviewed(), program()),
         Err(protocol())
     );
-    assert_eq!(rx.try_iter().count(), 13);
+    assert_eq!(rx.try_iter().count(), count);
 }
 #[test]
 fn given_early_success_when_the_child_requested_only_part_of_a_program_then_reject_the_receipt() {

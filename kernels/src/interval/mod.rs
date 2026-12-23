@@ -2,6 +2,7 @@
 //! characters. Time changes lasting state without allocating per day.
 mod carry;
 mod end;
+mod groups;
 
 use crate::{
     rules::{Call, Check, Fault, Rule, require},
@@ -15,9 +16,9 @@ struct Interval {
     days: u32,
 }
 impl Interval {
-    fn read(c: &mut Call) -> Check<Self> {
+    fn read(c: &mut Call, min: u32) -> Check<Self> {
         let seed = c.next()?;
-        let live = c.range(1, 255)?;
+        let live = c.range(min, 255)?;
         let s = Scene::frozen(c, live)?;
         require(
             s.live & (s.live + 1) == 0 && live & !s.live == 0,
@@ -46,7 +47,11 @@ impl Interval {
 }
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     match code {
-        Rule::Interlude => Interval::read(c)?.close(c),
+        Rule::Interlude => Interval::read(c, 1)?.close(c),
+        Rule::Adjourn => {
+            groups::normalize(c)?;
+            Interval::read(c, 0)?.close(c)
+        }
         _ => Err(Fault::Unknown),
     }
 }

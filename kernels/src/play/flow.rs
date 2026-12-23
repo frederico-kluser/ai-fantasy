@@ -19,7 +19,11 @@ impl Script {
         }
         self.set(INPUT_END, src.at);
         if from_seed {
-            let mut c = self.command(Rule::Create);
+            let mut c = self.command(if op == Rule::Series {
+                Rule::Recast
+            } else {
+                Rule::Create
+            });
             c.copy(src.rest())?;
             return self.issue(c);
         }

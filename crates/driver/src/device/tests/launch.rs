@@ -296,8 +296,19 @@ fn given_a_mask_or_a_foreign_module_when_selected_then_it_cannot_redirect_a_call
         k.session.job = scene_job(Mode::Play);
         assert!(k.select(Some((Mode::Floor, 0x8000_0201))).is_err());
         assert!(k.select(Some((Mode::Floor, 0x8000_0102))).is_err());
-        assert!(k.select(Some((Mode::Reunion, 0x8000_0101))).is_err());
+        assert!(k.select(Some((Mode::Interval, 0x8000_0101))).is_err());
+        assert!(k.select(Some((Mode::Reunion, 0x8000_0201))).is_err());
         assert_eq!(k.phase, None)
+    });
+}
+#[test]
+fn given_a_campaign_opening_when_selected_then_a_module_still_must_be_loaded() {
+    with_kernel(|k, _| {
+        k.session.job = scene_job(Mode::Play);
+        let p = Some((Mode::Reunion, 0x8000_0101));
+        assert_eq!(k.select(p), Ok(()));
+        assert_eq!(k.phase, p);
+        assert!(k.arguments(k.session.job).is_err());
     });
 }
 #[test]

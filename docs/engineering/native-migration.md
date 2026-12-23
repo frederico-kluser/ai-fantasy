@@ -44,7 +44,7 @@ A biblioteca oferece um [contrato Rust de cena](<../../crates/engine/src/scene/m
 
 ```bash
 session_dir=$(mktemp -d)
-for action in write read resume fork observe
+for action in write read resume fork observe campaign reunion
 do
   "$bin/examples/check_scene" "$bin/hc-guard" "$modules" "$action" "$session_dir" || break
 done
@@ -58,8 +58,12 @@ done
 | Gravar | `Session::save` escreve em um fluxo. `Session::publish` sincroniza um arquivo novo com modo `0600` em diretório confiável, usa ligação física no mesmo volume e sincroniza o diretório. Um nome ocupado bloqueia a publicação. A falha da sincronização final pode deixar o nome novo visível. |
 | Reabrir | `Gpu::reopen_scene` lê um [diário HCS1](<native-rules.md#diário-de-sessão>) e refaz a trajetória na GPU. Compara a abertura, cada entrada, todos os sorteios, eventos e marcadores, além de todos os campos do último estado. A conferência de dados divergentes informa o primeiro passo diferente. Uma recusa da GPU informa o motivo da recusa. |
 | Ramificar | `Gpu::fork_scene` reproduz até o passo escolhido, inclusive. Zero recupera a abertura. `Gpu::replay_step` avança um passo gravado a partir de um prefixo válido. Para alterar o futuro, aplique `Run::resume` ao ramo. Os bytes da fonte são preservados. |
+| Encerrar a cena | `Gpu::adjourn` recebe a sessão, o intervalo em horas, as máscaras de quem ficou junto e o tamanho do bloco. Entrega uma [campanha privada](<../../crates/engine/src/scene/campaign.rs>) com o elenco completo, as lembranças retidas, as causas e os próximos identificadores. |
+| Iniciar outra cena | `Reunion::new` escolhe semente de cena, ambiente e participantes. `Run::recast` aceita essa configuração, a campanha e as primeiras entradas. O novo diário permite replay independente. Guarde também a sessão anterior para auditar como a campanha se formou. |
 
 Na RTX 4070 Laptop, `write` gerou arquivos de 12.724 bytes na abertura, 13.940 após cinco entradas e 18.948 após doze. A criação, o corte e os doze passos rodaram junto com uma quarta cena que recusou a ação. A abertura teve 175 sorteios. Os comandos seguintes resultaram em 26 sorteios e 24 eventos até o tick 13. Outro processo reabriu o corte e aplicou as sete entradas restantes. O resultado foi idêntico ao arquivo de execução direta. Uma alteração da sexta entrada produziu outro marcador. O ensaio verifica também o retorno aos passos zero e cinco, o avanço da reprodução, o mesmo observador em dois blocos, uma pessoa ausente e os danos no arquivo.
+
+A ação `campaign` reabriu a sessão em outro processo, encerrou o primeiro intervalo com 24 horas e abriu outra cena com participantes 0 e 2 e membro 1 ausente. O motor registrou 14 sorteios de abertura e três decisões. O novo arquivo de 10.952 bytes foi lido pela ação `reunion`. Ela confirmou o tick 5, fechou mais 12 horas e usou um só lote com o grupo completo, uma tentativa com um ID desconhecido e uma continuação independente da cena anterior. A tentativa inválida recebeu `Missing`. Os dois arquivos permaneceram idênticos aos dados originalmente publicados.
 
 O protótipo serializava a sessão em JSONL e usava a representação textual do estado no cálculo do marcador. HCS1 usa os valores numéricos da GPU. Os formatos e seus marcadores são distintos. Ainda é preciso manter os arquivos históricos para verificar o comportamento entre versões. Identidades textuais e chamadas de serviços permanecem com o consumidor. O limite por lote de GPU e os limites do diário não certificam uma campanha sem limite de tempo.
 
@@ -112,6 +116,7 @@ O recorte de cenas usa o mesmo protocolo binário sob supervisão. Um tick socia
 | `acts/appraisal` e `acts/deltas` | [Impact](<../../eval/native/impact.txt>) compara as leituras particulares e o tom real, todos os deltas na ordem de aplicação, as importâncias e o elenco resultante. Inclui ciúme, culpa, vergonha, interrupção, resposta parcial, surgimento de uma percepção e o limite de 1.500 por eixo de relação. |
 | `memory`, `acts/commitments` e fatos revelados | [Chronicle](<../../eval/native/chronicle.txt>) compara memórias diretas e indiretas, mentiras, atualização de fidelidade, origem comum, limite de evidências, compromissos recíprocos e efeitos de segredos que se revelam. |
 | `continuity` e `generation/opening` | [Interval](<../../eval/native/interval.txt>) e [Reunion](<../../eval/native/reunion.txt>) cobrem decaimento diário, memória limitada com fechamento das referências, compromissos vencidos, ausência temporária e reabertura com um subconjunto de IDs, incluindo sequências de sorteios. |
+| `session/startSliceSession` | [Series](<../../eval/native/play.txt>) abre uma nova cena a partir da campanha fechada. [Adjourn e Recast](<native-rules.md#mudança-de-cena>) ligam os dois grupos da sessão aos módulos de passagem do tempo. Os 158 casos acrescentados incluem ausências, troca de participantes, múltiplos intervalos, decisões automáticas após a abertura, duplicação de ID e entradas truncadas. |
 | `decision`, conhecimento e alternativas | [Insight](<../../eval/native/insight.txt>) e [Menu](<../../eval/native/menu.txt>) comparam a possibilidade de contato, o assunto, a oportunidade de mediar uma disputa, a intenção de reparação e a geração ordenada de 28.505 alternativas. |
 | `decision`, avaliação e escolha | [Utility](<../../eval/native/utility.txt>) compara 18.406 ações com as respectivas parcelas de utilidade, lembranças e razões. [Verdict](<../../eval/native/verdict.txt>) confere empates, duplicatas, efeitos do autocontrole e sorteios normais, forçados ou mais prováveis. Inclui notas assinadas extremas e opções com diferentes vínculos a uma obrigação. |
 | `acts/movement`, `scene/private-approach` e `scene/tendencies` | [Direction](<../../eval/native/direction.txt>) cobre saídas bloqueadas, destinos ocupados, aproximação privada, persistência do esforço, influência de uma resposta, mentira e variação da conduta. |

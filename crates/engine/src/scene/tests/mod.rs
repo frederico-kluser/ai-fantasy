@@ -180,6 +180,7 @@ fn given_a_manual_label_when_mapped_then_target_and_reference_are_independent() 
     );
 }
 
+mod campaign;
 #[path = "archive.rs"]
 mod persistence;
 mod perspective;

@@ -343,6 +343,10 @@ fn shared_files(name: &str, paths: &mut Vec<String>) {
     if matches!(name, "cast" | "reunion") {
         paths.push(String::from("kernels/src/opening.rs"));
     }
+    if matches!(name, "interval" | "play") {
+        paths.push(String::from("kernels/src/frame.rs"));
+        paths.push(String::from("kernels/src/tape.rs"));
+    }
     if matches!(name, "interval" | "reunion" | "march") {
         paths.push(String::from("kernels/src/campaign.rs"));
     }

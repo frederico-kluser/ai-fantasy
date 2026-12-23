@@ -9,6 +9,8 @@ use std::sync::Arc;
 pub mod catalog;
 pub use catalog::*;
 mod archive;
+mod campaign;
+pub use campaign::{Campaign, Reunion};
 mod input;
 mod perspective;
 mod record;
