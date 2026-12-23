@@ -147,3 +147,30 @@ Os [testes da decisão e do relógio](<../../packages/engine/src/village/encount
 | [Confer](<../../eval/native/play.txt>) | 47 | A decisão fica registrada antes de avançar os ticks. Pausar e retomar preserva o fluxo aleatório e a fila. Uma recusa deixa a resposta vazia. |
 
 A fila do encontro comporta 64 entradas novas e 128 aplicadas. O controlador do arquivo conserva os acréscimos confirmados. Uma chegada externa gera o registro previsto pelo encontro anterior. O elenco de uma fala já emitida permanece fixo. Uma cobrança na fila cria um fato de pagamento. A rotina financeira que a originou tem seu próprio lançamento e saldo.
+
+## Compilação privada entre lotes
+
+[ADR 0092](<../architecture/adr/0092-private-jit-cache.md>) descreve o cache local de código da GPU. O método `Gpu::with_jit_cache` recebe o caminho de uma pasta confiável do usuário no volume de trabalho. A biblioteca cria uma subpasta nova por cliente. Só habilite em um ensaio de aplicação. Continue usando as execuções frias na qualificação. Sem `/proc` acessível, pasta privada e verificação da identidade, o pedido explícito falha.
+
+Com o supervisor de produção e os módulos revisados já compilados, use uma pasta própria e vazia. O exemplo [check_cache](<../../crates/engine/examples/check_cache.rs>) executa uma cena dirigida com doze entradas e outra automática com trinta. Cada repetição recomeça das mesmas sementes, em um lote de dois blocos de 64 threads. O cliente compara integralmente os diários HCS1 em memória. O tempo total inclui abrir o supervisor, confirmar as imagens, criar o contexto, compilar ou carregar, executar, devolver o resultado, liberar o processo e decodificar as duas sessões. Não inclui a gravação de um arquivo de mundo.
+
+```bash
+scratch="$(mktemp -d ./.hc-scratch-XXXXXXXX)"
+cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
+cargo build --frozen --release -p hermeneutic-core --example check_cache
+bin="${CARGO_TARGET_DIR:-target}/release"
+"$bin/examples/check_cache" "$bin/hc-guard" kernels/probe/reviewed "$scratch"
+rmdir "$scratch"
+```
+
+Em 23/12/2026 na RTX 4070 Laptop, todos os diários coincidiram nas sete chamadas. Cada uma fez 857 lançamentos e reservou 4 MiB de buffers de dados. O monitor cobrou o maior valor observado em cada grupo. A coluna de VRAM é o aumento observado sobre a leitura inicial da placa, incluindo interferência de outros processos. É diferente da soma dos buffers e da memória ocupada por toda a área de trabalho.
+
+| Condição | Tempo da chamada | Soma na GPU | Pico dos grupos | Variação da VRAM |
+| --- | ---: | ---: | ---: | ---: |
+| Sem cache, uma execução | 17,357 s | 664,5 ms | 339,9 MiB | 413,9 MiB |
+| Criação do cache, uma execução | 17,530 s | 635,0 ms | 338,9 MiB | 413,9 MiB |
+| Cinco reusos, medianas dos tempos e maior pico | 1,416 s | 421,9 ms | 162,9 MiB | 413,9 MiB |
+
+Os cinco tempos de chamada com reuso variaram entre 1,393 e 1,437 s. O maior despacho das sete chamadas consumiu 23,12 ms de GPU. A pasta privada ocupou 13.406.208 bytes em blocos de disco durante a observação e ficou vazia ao final. A menor disponibilidade de RAM registrada foi 16.383 MiB. Uma versão que só verificava o próximo pedido de módulo em intervalos regulares mediu mediana de 4,374 s com cache nas mesmas cinco repetições. O aviso antecipado preserva uma leitura nova antes de cada permissão. Clocks e cargas de fundo podem variar entre as séries. O ensaio não estabelece percentis de produção, economia universal nem equivalência de desempenho com o TypeScript.
+
+Também é possível acrescentar `--cache-in "$scratch"` ao final de uma chamada de `check_rules`, depois do filtro de famílias e do opcional `boundaries`. Cada nova invocação começa com o cache vazio.

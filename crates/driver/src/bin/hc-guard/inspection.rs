@@ -50,7 +50,7 @@ impl Lab {
         if baseline.decision != Decision::Idle {
             return Err(Failure::Gate(baseline.decision));
         }
-        let start = self.poll(host, Order::Begin(PEAK), Injection::Actual);
+        let start = self.poll(host, Order::Begin(self.peak), Injection::Actual);
         if start.decision != Decision::Admit {
             return Err(Failure::Gate(start.decision));
         }

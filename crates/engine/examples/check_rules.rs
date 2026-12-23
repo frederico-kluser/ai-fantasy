@@ -161,8 +161,32 @@ fn main() {
     let mut args = std::env::args_os().skip(1);
     let g = Gpu::open(args.next().unwrap(), args.next().unwrap()).unwrap();
     let selected = args.next().and_then(|x| x.into_string().ok());
-    let stress = args.next().is_some_and(|s| s == "boundaries");
-    let all = [
+    let mut extra = args.peekable();
+    let stress = extra.next_if(|s| s == "boundaries").is_some();
+    let g = match extra.next() {
+        Some(flag) if flag == "--cache-in" => g
+            .with_jit_cache(extra.next().expect("cache parent"))
+            .unwrap(),
+        Some(_) => panic!("unknown option"),
+        None => g,
+    };
+    assert!(extra.next().is_none(), "trailing option");
+    let all = catalog();
+    let mut checked = 0;
+    for (name, source) in all.iter().copied() {
+        if selected
+            .as_ref()
+            .is_some_and(|s| s != "all" && !s.split(',').any(|item| item == name))
+        {
+            continue;
+        }
+        verify(&g, name, source, stress);
+        checked += 1;
+    }
+    assert!(checked > 0, "unknown module");
+}
+fn catalog() -> &'static [(&'static str, &'static str)] {
+    &[
         ("history", include_str!("../../../eval/native/history.txt")),
         ("archive", include_str!("../../../eval/native/archive.txt")),
         (
@@ -240,19 +264,7 @@ fn main() {
         ),
         ("march", include_str!("../../../eval/native/march.txt")),
         ("play", include_str!("../../../eval/native/play.txt")),
-    ];
-    let mut checked = 0;
-    for (name, source) in all {
-        if selected
-            .as_ref()
-            .is_some_and(|s| s != "all" && !s.split(',').any(|item| item == name))
-        {
-            continue;
-        }
-        verify(&g, name, source, stress);
-        checked += 1
-    }
-    assert!(checked > 0, "unknown module");
+    ]
 }
 fn verify(g: &Gpu, name: &str, source: &str, stress: bool) {
     let mut rows = cases(source);

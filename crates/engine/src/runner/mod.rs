@@ -34,6 +34,8 @@ pub enum Error {
     Archive,
     /// Earlier history diverged on replay.
     Diverged,
+    /// A requested local compilation cache could not be verified.
+    Cache,
 }
 
 /// A trusted local supervisor binary and an independently checked module.
@@ -42,6 +44,7 @@ pub struct Gpu {
     worker: PathBuf,
     root: PathBuf,
     image: Image,
+    cache: Option<crate::driver::cache::SessionCache>,
 }
 
 impl Gpu {
@@ -57,8 +60,34 @@ impl Gpu {
             worker: worker.as_ref().to_path_buf(),
             root,
             image,
+            cache: None,
         })
     }
+    /// Opt in to a new private CUDA compilation cache during this client's life.
+    /// Supply a trusted scratch directory owned by this account on the working
+    /// volume. Do not modify it concurrently. Each call still uses a separate
+    /// supervised process and a fresh device context. Default execution is cold.
+    /// Cleanup is best effort, including after an interrupted client.
+    ///
+    /// # Errors
+    /// Returns [Error::Cache] if a private directory cannot be established.
+    pub fn with_jit_cache(mut self, parent: impl AsRef<Path>) -> Result<Self, Error> {
+        self.cache = Some(
+            crate::driver::cache::SessionCache::new(parent.as_ref()).map_err(|_| Error::Cache)?,
+        );
+        Ok(self)
+    }
+
+    fn command(&self) -> Result<Command, Error> {
+        let mut cmd = Command::new(&self.worker);
+        cmd.arg("simulate").arg(&self.root);
+        if let Some(cache) = &self.cache {
+            let fd = cache.descriptor().map_err(|_| Error::Cache)?;
+            cmd.arg("--session-cache").arg(fd.to_string());
+        }
+        Ok(cmd)
+    }
+
     /// Submit independent packed inputs together. Block widths are 64, 128 or 256.
     /// The trace is written to standard error. No process is reused after retreat.
     ///
@@ -106,8 +135,7 @@ impl Gpu {
         })
     }
     fn submit(&self, packet: Request) -> Result<Output, Error> {
-        let mut cmd = Command::new(&self.worker);
-        cmd.arg("simulate").arg(&self.root);
+        let mut cmd = self.command()?;
         let image = if packet.job.image().is_empty() {
             self.image
         } else {

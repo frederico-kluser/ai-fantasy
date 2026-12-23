@@ -304,3 +304,30 @@ fn given_early_success_when_the_child_requested_only_part_of_a_program_then_reje
     answer.send(Ok(Receipt::default())).unwrap();
     assert_eq!(h.loaded(), Some(Err(protocol())));
 }
+
+#[test]
+fn given_a_waiting_program_stage_when_polled_then_it_requests_a_new_sample_immediately() {
+    let mut h = host_with_worker();
+    h.job = program();
+    h.next = 100_000;
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.requests = Some(rx);
+    tx.send(()).unwrap();
+    assert!(h.pending());
+    assert_eq!(h.next, 0);
+    assert_eq!(h.sent, 0);
+    assert!(h.pending());
+    assert_eq!(h.sent, 0);
+}
+#[test]
+fn given_a_disconnected_stage_when_polled_then_no_grant_or_unplanned_read_occurs() {
+    let mut h = host_with_worker();
+    h.job = program();
+    h.next = 100_000;
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.requests = Some(rx);
+    drop(tx);
+    assert!(!h.pending());
+    assert_eq!(h.next, 100_000);
+    assert_eq!(h.permit(), Err(Error::Protocol));
+}

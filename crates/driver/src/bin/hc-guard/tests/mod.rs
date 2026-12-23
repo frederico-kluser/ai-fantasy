@@ -17,6 +17,7 @@ struct Fake {
     module_error: Option<hermeneutic_driver::device::link::Fault>,
     loaded_at: u64,
     low_device: bool,
+    available_disk: Option<u64>,
     small_cuda: bool,
     requests: usize,
     ready: u64,
@@ -44,7 +45,7 @@ impl Host for Fake {
             free: Available {
                 ram: 15 * GIB,
                 device: if self.low_device { 2 * GIB } else { 7 * GIB },
-                disk: 20 * GIB,
+                disk: self.available_disk.unwrap_or(20 * GIB),
             },
             pressure: Pressure::default(),
             used: Footprint {
@@ -200,3 +201,15 @@ fn given_a_failed_sensor_when_reporting_then_the_specific_fault_is_preserved() {
 }
 
 mod inspect;
+
+#[test]
+fn given_a_jit_scope_when_reserving_disk_then_cold_space_and_temporary_writes_are_included() {
+    use hermeneutic_driver::capacity::MIB;
+    let cold = Lab::program();
+    let mut warm = Lab::program();
+    warm.charge_cache();
+    assert_eq!(cold.peak.disk, MIB);
+    assert_eq!(warm.peak.disk, 129 * MIB);
+    assert_eq!(warm.peak.device, cold.peak.device);
+    assert_eq!(warm.peak.rss, cold.peak.rss);
+}

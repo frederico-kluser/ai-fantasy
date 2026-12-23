@@ -249,6 +249,7 @@ fn given_a_replayed_plan_when_creating_the_next_payload_then_the_horizon_only_mo
         worker: "/no-such-worker".into(),
         root: ".".into(),
         image: image(),
+        cache: None,
     };
     let batch = year();
     let v = batch.village(0).unwrap();
@@ -339,4 +340,42 @@ fn given_a_wide_response_when_reading_then_preserve_the_immediate_boundary() {
     };
     assert_eq!(packet(988).outcome(0).unwrap().values().last(), Some(71));
     assert!(packet(989).outcome(0).is_none());
+}
+
+#[test]
+fn given_a_new_supervisor_when_a_cache_is_requested_then_the_path_is_private_to_the_client() {
+    let mut gpu = Gpu {
+        worker: "not-used".into(),
+        root: ".".into(),
+        image: image(),
+        cache: None,
+    };
+    let cold = gpu.command().unwrap();
+    assert_eq!(cold.get_args().count(), 2);
+    gpu = gpu.with_jit_cache(".").unwrap();
+    let hot = gpu.command().unwrap();
+    assert_eq!(hot.get_args().count(), 4);
+    assert_eq!(
+        hot.get_args().nth(2),
+        Some(std::ffi::OsStr::new("--session-cache"))
+    );
+    assert!(
+        hot.get_args()
+            .last()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .parse::<u32>()
+            .is_ok()
+    );
+}
+#[test]
+fn given_an_impossible_cache_when_requested_then_the_client_reports_the_error_explicitly() {
+    let gpu = Gpu {
+        worker: ".".into(),
+        root: ".".into(),
+        image: image(),
+        cache: None,
+    };
+    assert_eq!(gpu.with_jit_cache("Cargo.toml").unwrap_err(), Error::Cache);
 }

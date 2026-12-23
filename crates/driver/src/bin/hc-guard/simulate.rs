@@ -1,8 +1,9 @@
 //! Binary IPC for one supervised batch. Keep the trace separate from the result.
 use super::{exercise::Lab, inspect, linux::Linux};
+use hermeneutic_driver::cache::WorkerCache;
 use hermeneutic_driver::device::{image::Image, probe::Job};
 use std::{
-    ffi::OsStr,
+    ffi::{OsStr, OsString},
     io::{self, Read, Write},
     process::ExitCode,
 };
@@ -21,7 +22,7 @@ fn request(mut pipe: impl Read) -> Result<(Job, Vec<u8>), &'static str> {
     Ok((job, bytes))
 }
 
-fn execute(image: Image, job: Job, bytes: &[u8]) -> Result<(), String> {
+fn execute(image: Image, job: Job, bytes: &[u8], cache: Option<WorkerCache>) -> Result<(), String> {
     let id = inspect::resolve(false).map_err(|e| format!("GPU indisponível ({e:?})"))?;
     let mut host = Linux::for_device(id).map_err(|_| "supervisor indisponível")?;
     let mut lab = if job.program() {
@@ -29,6 +30,10 @@ fn execute(image: Image, job: Job, bytes: &[u8]) -> Result<(), String> {
     } else {
         Lab::inspection()
     };
+    if cache.is_some() {
+        lab.charge_cache();
+    }
+    host.cache = cache;
     host.supply(job, bytes.to_vec());
     host.arm(image);
     let result = lab.load(&mut host, id);
@@ -66,13 +71,25 @@ fn execute(image: Image, job: Job, bytes: &[u8]) -> Result<(), String> {
         .map_err(|_| "saída incompleta".into())
 }
 
-pub(super) fn run(dir: &OsStr) -> ExitCode {
-    let result = request(io::stdin().lock())
+fn options(args: &[OsString]) -> Result<(&OsStr, Option<WorkerCache>), &'static str> {
+    match args {
+        [dir] => Ok((dir, None)),
+        [dir, flag, fd] if flag == "--session-cache" => {
+            let cache = WorkerCache::receive(fd).map_err(|_| "cache de compilação inválido")?;
+            Ok((dir, Some(cache)))
+        }
+        _ => Err("opções de simulação inválidas"),
+    }
+}
+
+pub(super) fn run(args: &[OsString]) -> ExitCode {
+    let result = options(args)
         .map_err(String::from)
-        .and_then(|(job, data)| {
+        .and_then(|(dir, cache)| {
+            let (job, data) = request(io::stdin().lock())?;
             let image = Image::open_for(std::path::Path::new(dir), job.image())
                 .map_err(|e| format!("imagem inválida ({e:?})"))?;
-            execute(image, job, &data)
+            execute(image, job, &data, cache)
         });
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -88,6 +105,17 @@ mod tests {
     use super::*;
     use hermeneutic_driver::device::probe::Batch;
     use hermeneutic_schema::batch::Mode;
+
+    #[test]
+    fn given_a_cache_request_when_parsing_then_a_path_or_unknown_argument_is_rejected() {
+        let args = [OsString::from("root")];
+        assert!(matches!(options(&args), Ok((_, None))));
+        assert!(options(&[]).is_err());
+        assert!(options(&["root".into(), "--session-cache".into()]).is_err());
+        assert!(options(&["root".into(), "--session-cache".into(), "/tmp/no".into()]).is_err());
+        assert!(options(&["root".into(), "--cache".into(), "0".into()]).is_err());
+    }
+
     fn packet(size: usize) -> Vec<u8> {
         let mut bytes = Vec::new();
         Job::Batch(Batch::new(Mode::Village, 1, 128).unwrap())

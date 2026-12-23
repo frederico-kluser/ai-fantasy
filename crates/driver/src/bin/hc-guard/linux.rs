@@ -2,6 +2,7 @@
 
 use super::exercise::{Failure, Host, Observation, Timing};
 use super::inspect::{Loader, Probe};
+use hermeneutic_driver::cache::{WorkerCache, configure};
 use hermeneutic_driver::device::probe::Job;
 use hermeneutic_driver::device::{Error, LocalId, Profile};
 use hermeneutic_driver::device::{
@@ -28,6 +29,7 @@ pub(super) struct Linux {
     next: u64,
     inbox: Option<Receiver<Result<Profile, Error>>>,
     image: Option<Image>,
+    pub(super) cache: Option<WorkerCache>,
     pub(super) job: Job,
     payload: Vec<u8>,
     requests: Option<Receiver<()>>,
@@ -37,6 +39,23 @@ pub(super) struct Linux {
 }
 
 impl Linux {
+    // In a multi-module simulation, an incoming request can wake the sampler
+    // early. The supervisor still needs a fresh reading before every grant.
+    fn requested(&mut self) -> bool {
+        let Some(requests) = &self.requests else {
+            return false;
+        };
+        if !self.job.program() {
+            return requests.try_recv().is_ok();
+        }
+        let delay = self.next.saturating_sub(self.reader.now_us()).min(100_000);
+        if requests.recv_timeout(Duration::from_micros(delay)).is_err() {
+            return false;
+        }
+        self.next = 0;
+        true
+    }
+
     pub fn new() -> std::io::Result<Self> {
         Ok(Self::with(Sampler::start()?))
     }
@@ -68,6 +87,7 @@ impl Linux {
             inbox: None,
             result: None,
             image: None,
+            cache: None,
             job: Job::Load,
             payload: Vec::new(),
             requests: None,
@@ -167,13 +187,7 @@ impl Loader for Linux {
     }
 
     fn pending(&mut self) -> bool {
-        if self.grant != Grant::Requested
-            && self.sent < self.job.permits()
-            && self
-                .requests
-                .as_ref()
-                .is_some_and(|rx| rx.try_recv().is_ok())
-        {
+        if self.grant != Grant::Requested && self.sent < self.job.permits() && self.requested() {
             self.grant = Grant::Requested;
         }
         self.grant == Grant::Requested
@@ -250,7 +264,10 @@ impl Host for Linux {
         if self.live.is_some() {
             return Err(Failure::Spawn);
         }
-        self.live = Some(Owned::start(attempt, self.image.is_some()).map_err(|_| Failure::Spawn)?);
+        self.live = Some(
+            Owned::start(attempt, self.image.is_some(), self.cache.as_ref())
+                .map_err(|_| Failure::Spawn)?,
+        );
         Ok(())
     }
 
@@ -281,20 +298,21 @@ struct Owned {
 }
 
 impl Owned {
-    fn start(attempt: u64, context: bool) -> std::io::Result<Self> {
+    fn start(attempt: u64, context: bool, cache: Option<&WorkerCache>) -> std::io::Result<Self> {
         let limit = if context {
             Worker::CONTEXT_LIMIT
         } else {
             Worker::LIMIT
         };
-        let child = Command::new("/usr/bin/systemd-run")
+        let mut cmd = Command::new("/usr/bin/systemd-run");
+        configure(&mut cmd, cache);
+        let child = cmd
             .args(["--user", "--quiet", "--scope", "--expand-environment=no"])
             .arg(format!("--unit={}", Worker::scope(attempt)))
             .arg(format!("--property=MemoryMax={limit}"))
             .args(["--property=MemorySwapMax=0", "--"])
             .arg(env::current_exe()?)
             .arg("--idle-child")
-            .env("CUDA_CACHE_DISABLE", "1")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())

@@ -391,3 +391,31 @@ fn given_a_missing_sample_between_phases_when_requested_then_the_worker_is_retir
     assert_eq!(h.permitted, [600_000]);
     assert_eq!(h.kills, [1]);
 }
+
+#[test]
+fn given_only_cold_space_when_a_cache_is_enabled_then_admission_stops_before_spawn() {
+    let mut host = Fake {
+        available_disk: Some(10 * GIB + 128 * MIB),
+        ..Fake::default()
+    };
+    let mut lab = Lab::program();
+    lab.charge_cache();
+    assert_eq!(
+        lab.load(&mut host, key()),
+        Err(Failure::Gate(Decision::Retreat(Cause::Disk)))
+    );
+    assert_eq!(host.starts, 0);
+}
+
+#[test]
+fn given_exactly_enough_disk_when_a_cache_is_enabled_then_a_regular_batch_fits() {
+    let mut host = Fake {
+        available_disk: Some(10 * GIB + 129 * MIB),
+        loaded_at: 900_000,
+        ..Fake::default()
+    };
+    let mut lab = Lab::inspection();
+    lab.charge_cache();
+    assert!(lab.load(&mut host, key()).is_ok());
+    assert_eq!(host.starts, 1);
+}

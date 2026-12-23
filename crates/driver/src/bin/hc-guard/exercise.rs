@@ -127,6 +127,7 @@ impl Record {
 
 pub(super) struct Lab {
     gate: Monitor,
+    pub(super) peak: Footprint,
     records: Vec<Record>,
     reservation: Option<u64>,
 }
@@ -149,10 +150,15 @@ impl Lab {
         }
     }
 
+    pub(super) fn charge_cache(&mut self) {
+        self.peak.disk = PEAK.disk + hermeneutic_driver::cache::RESERVE;
+    }
+
     fn at(point: u64) -> Self {
         // Preallocate even the cancellation records, and print only after release.
         Self {
             gate: Monitor::new(point),
+            peak: PEAK,
             records: Vec::with_capacity(64),
             reservation: None,
         }
