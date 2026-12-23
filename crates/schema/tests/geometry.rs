@@ -119,3 +119,11 @@ fn given_a_forged_grid_when_decoded_then_the_inner_launch_is_refused() {
     assert_eq!(program::decode(Mode::Floor, 0x8001_0101, 0), None);
     assert_eq!(program::decode(Mode::Floor, 0x8000_0101, u32::MAX), None);
 }
+
+#[test]
+fn given_a_seed_when_opening_a_script_then_only_the_selected_cast_is_generated() {
+    assert_eq!(program::decode(Mode::Cast, 0x8000_0503, 0), Some(3));
+    assert_eq!(program::decode(Mode::Cast, 0x8000_0503, 1), None);
+    assert_eq!(program::decode(Mode::Reunion, 0x8000_0503, 2), None);
+    assert!(program::SLOT + Mode::Cast.stride() <= Mode::Play.stride() - 16);
+}

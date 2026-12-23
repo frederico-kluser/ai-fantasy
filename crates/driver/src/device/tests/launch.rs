@@ -296,7 +296,7 @@ fn given_a_mask_or_a_foreign_module_when_selected_then_it_cannot_redirect_a_call
         k.session.job = scene_job(Mode::Play);
         assert!(k.select(Some((Mode::Floor, 0x8000_0201))).is_err());
         assert!(k.select(Some((Mode::Floor, 0x8000_0102))).is_err());
-        assert!(k.select(Some((Mode::Cast, 0x8000_0101))).is_err());
+        assert!(k.select(Some((Mode::Reunion, 0x8000_0101))).is_err());
         assert_eq!(k.phase, None)
     });
 }

@@ -115,7 +115,7 @@ impl Script {
         if !self.witness() {
             self.packet(&mut w)?;
         }
-        self.0.put(OUTPUT, n);
+        self.0.put(self.v(COUNT), n);
         self.0.put(STATUS, 0);
         self.0.put(STATUS + 1, w.at - OUTPUT);
         self.0.put(HEADER, 0);

@@ -4,10 +4,8 @@ use super::*;
 impl Script {
     pub fn open(self) -> Check {
         let r = self.0;
-        require(
-            r.arg(0) == Rule::Play as u32 || self.witness(),
-            Fault::Unknown,
-        )?;
+        let op = Rule::decode(r.arg(0)).ok_or(Fault::Unknown)?;
+        require(op.mode() == Mode::Play, Fault::Unknown)?;
         let n = r.arg(1);
         require(n <= Mode::Play.inputs() as u32 - 2, Fault::Invalid)?;
         let mut src = self.reserve(FENCE as u32 + 2, n);
@@ -24,6 +22,11 @@ impl Script {
             src.sized()?;
         }
         self.set(INPUT_END, src.at);
+        if op == Rule::Prologue {
+            let mut c = self.command(Rule::Create);
+            c.copy(src.rest())?;
+            return self.issue(c);
+        }
         self.save(STATE, A, src.sized()?)?;
         self.save(INACTIVE, ASIDE, src.sized()?)?;
         src.close()?;
@@ -31,7 +34,30 @@ impl Script {
             self.scene()?.cast.mask & self.inactive()?.mask == 0,
             Fault::Conflict,
         )?;
+        self.set(COUNT, OUTPUT);
         self.set(OUT, OUTPUT + 1);
+        self.input()
+    }
+    #[inline(never)]
+    pub fn generated_cast(self, mut receipt: Tape) -> Check {
+        let draws = receipt.table(12)?;
+        let active = receipt.sized()?;
+        let hidden = receipt.sized()?;
+        receipt.close()?;
+        // The cast output overlaps the next module's larger input area.
+        // Copy all live spans now, before issuing any deferred transfers.
+        self.save(STATE, A, active)?;
+        self.save(INACTIVE, ASIDE, hidden)?;
+        let mut w = self.reserve(OUTPUT, HEAP - OUTPUT);
+        if self.logged() {
+            w.copy(draws)?
+        }
+        if self.v(FLAGS) & 4 != 0 {
+            w.packet(active)?;
+            w.packet(hidden)?
+        }
+        self.set(COUNT, w.room(1)?);
+        self.set(OUT, w.at);
         self.input()
     }
     pub fn input(self) -> Check {

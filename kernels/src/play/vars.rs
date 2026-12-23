@@ -55,3 +55,4 @@ pub(super) const SHIFTS: u32 = HEAP + 128;
 pub(super) const MOVELIM: u32 = (A - SHIFTS) / 3;
 const _: () = assert!(LOG + 30000 < LOG_END && END + FENCE as u32 == Mode::Play.stride() as u32);
 pub(super) const ZIP: u32 = 18;
+pub(super) const COUNT: u32 = 19;

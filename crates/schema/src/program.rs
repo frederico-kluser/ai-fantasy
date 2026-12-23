@@ -8,7 +8,7 @@ use crate::batch::{FENCE, Mode};
 pub const SLOT: usize = Mode::Play.stride() - FENCE - Mode::Floor.stride();
 
 /// Fixed set of admissible modules for the current script version.
-pub const PROGRAM: [Mode; 11] = [
+pub const PROGRAM: [Mode; 12] = [
     Mode::Floor,
     Mode::Response,
     Mode::Insight,
@@ -20,6 +20,7 @@ pub const PROGRAM: [Mode; 11] = [
     Mode::Direction,
     Mode::Chronicle,
     Mode::March,
+    Mode::Cast,
 ];
 
 /// Control word tag. Only the private driver can construct an inner launch.
@@ -53,8 +54,8 @@ const _: () = {
     let mut i = 0;
     while i < PROGRAM.len() {
         let m = PROGRAM[i];
-        assert!(m.cooperative() && m.inputs() == 32768);
-        assert!(m.stride() == Mode::Floor.stride() && m.values() == 32748);
+        assert!(m.cooperative() && m.inputs() <= Mode::Floor.inputs());
+        assert!(m.stride() <= Mode::Floor.stride() && m.values() <= Mode::Floor.values());
         assert!(m.limit() >= Mode::Play.limit());
         i += 1;
     }
@@ -62,7 +63,7 @@ const _: () = {
 
 /// Inputs in one atomic transaction. Longer sessions use confirmed cuts.
 pub const STEPS: u32 = 64;
-/// At most twelve action phases and six clock ticks per input.
-pub const ROUNDS: u32 = STEPS * 18 + 1;
+/// Opening and publication surround up to eighteen phases per input.
+pub const ROUNDS: u32 = STEPS * 18 + 2;
 /// A control sweep may dispatch at most one distinct kernel per scene.
 pub const MAX_CALLS: u32 = ROUNDS * (Mode::Play.limit() + 1);

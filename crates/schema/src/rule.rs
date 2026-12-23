@@ -194,6 +194,8 @@ pub enum Rule {
     Personality = 115,
     /// Validate the family graph and locked drafts, generate actors and open the scene.
     Cast = 116,
+    /// Generate the full opening state and generation draws.
+    Create = 138,
     /// Compute opportunities, private urges, departure scores and the exact next turn.
     Floor = 117,
     /// Apply a control request and select the next route before resolving its act.
@@ -236,6 +238,8 @@ pub enum Rule {
     Play = 136,
     /// Retain only one character's own turns, choices and perceived accounts.
     Witness = 137,
+    /// Open the cast and execute the whole script without a host cut.
+    Prologue = 139,
 }
 
 impl Rule {
@@ -333,6 +337,7 @@ impl Rule {
             114 => Some(Self::Pulse),
             115 => Some(Self::Personality),
             116 => Some(Self::Cast),
+            138 => Some(Self::Create),
             117 => Some(Self::Floor),
             118 => Some(Self::Enter),
             135 => Some(Self::Begin),
@@ -354,6 +359,7 @@ impl Rule {
             134 => Some(Self::Tick),
             136 => Some(Self::Play),
             137 => Some(Self::Witness),
+            139 => Some(Self::Prologue),
             _ => None,
         }
     }
@@ -407,7 +413,7 @@ impl Rule {
                 Mode::Space
             }
             Self::Pulse | Self::Personality => Mode::Pulse,
-            Self::Cast => Mode::Cast,
+            Self::Cast | Self::Create => Mode::Cast,
             Self::Floor | Self::Enter | Self::Begin => Mode::Floor,
             Self::Legality | Self::Hearing => Mode::Voice,
             Self::Reply | Self::Deception => Mode::Response,
@@ -421,7 +427,7 @@ impl Rule {
             Self::Verdict => Mode::Verdict,
             Self::Heading => Mode::Direction,
             Self::Tick => Mode::March,
-            Self::Play | Self::Witness => Mode::Play,
+            Self::Play | Self::Witness | Self::Prologue => Mode::Play,
         }
     }
 }

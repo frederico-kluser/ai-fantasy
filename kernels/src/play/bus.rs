@@ -2,7 +2,12 @@
 //! Its team copies long spans after all the sources have been finalized.
 use super::*;
 const GUARD: u32 = u32::from_ne_bytes([CANARY; 4]);
-const LIMIT: u32 = END - FENCE as u32;
+fn receipt_at(mode: Mode) -> u32 {
+    CHILD + mode.header() as u32
+}
+fn limit(mode: Mode) -> u32 {
+    CHILD + (mode.stride() - FENCE) as u32
+}
 impl Script {
     pub fn v(self, field: u32) -> u32 {
         self.0.get(HEAP + field)
@@ -28,7 +33,7 @@ impl Script {
     }
     pub fn command(self, rule: Rule) -> Tape {
         self.0.put(INNER, rule as u32);
-        self.reserve(INNER + 2, Mode::Floor.inputs() as u32 - 2)
+        self.reserve(INNER + 2, rule.mode().inputs() as u32 - 2)
     }
     pub fn issue(self, c: Tape) -> Check {
         let id = Rule::decode(self.0.get(INNER)).ok_or(Fault::Unknown)?;
@@ -70,37 +75,45 @@ impl Script {
         // The previous output may be a source for the next request.
         // All lanes must finish those reads before recycling its storage.
         r.sync();
-        let mut j = ACK + r.lane;
-        while j < LIMIT {
+        let mode = if r.get(HEADER) == Mode::Cast as u32 {
+            Mode::Cast
+        } else {
+            Mode::Floor
+        };
+        let end = limit(mode);
+        let mut j = receipt_at(mode) + r.lane;
+        while j < end {
             r.put(j, 0);
             j += r.width
         }
         if r.lane < FENCE as u32 {
             r.put(CHILD + r.lane, GUARD);
-            r.put(LIMIT + r.lane, GUARD)
+            r.put(end + r.lane, GUARD)
         }
     }
-    fn receipt(self, id: u32) -> Check<Tape> {
+    fn receipt(self, mode: Mode) -> Check<Tape> {
+        let end = limit(mode);
+        let ack = receipt_at(mode);
         let r = self.0;
-        require(r.get(ACK) == DONE, Fault::Conflict)?;
-        require(r.get(ACK + 1) == (r.index << 16 | r.width), Fault::Conflict)?;
+        require(r.get(ack) == DONE, Fault::Conflict)?;
+        require(r.get(ack + 1) == (r.index << 16 | r.width), Fault::Conflict)?;
         for j in 0..FENCE as u32 {
             require(
-                r.get(CHILD + j) == GUARD && r.get(LIMIT + j) == GUARD,
+                r.get(CHILD + j) == GUARD && r.get(end + j) == GUARD,
                 Fault::Conflict,
             )?
         }
-        let (status, len) = (r.get(ACK + 2), r.get(ACK + 3));
-        require(len <= Mode::Floor.values() as u32, Fault::Capacity)?;
-        require(id == r.get(HEADER), Fault::Conflict)?;
+        let (status, len) = (r.get(ack + 2), r.get(ack + 3));
+        require(len <= mode.values() as u32, Fault::Capacity)?;
+        require(mode as u32 == r.get(HEADER), Fault::Conflict)?;
         if status != 0 {
             return Err(Fault::decode(status).unwrap_or(Fault::Invalid));
         }
-        Ok(self.reserve(RESULT, len))
+        Ok(self.reserve(ack + 4, len))
     }
     pub fn accept(self) -> Check<(Rule, Tape)> {
         let rule = Rule::decode(self.0.get(INNER)).ok_or(Fault::Unknown)?;
-        let view = self.receipt(rule.mode() as u32)?;
+        let view = self.receipt(rule.mode())?;
         Ok((rule, view))
     }
     pub fn out(self) -> Tape {

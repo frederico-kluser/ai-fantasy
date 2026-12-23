@@ -496,6 +496,8 @@ A resposta contém o elenco atualizado, o estado dos oito fluxos, os detalhes de
 
 Os propósitos 12 a 26 registram traço, aptidão, peso, déficit, quantidade de associações, etiqueta, medo, valência, eixo, segredo, autor da tensão, evento de tensão, estado físico, estado emocional e posição inicial.
 
+[Create](<../../kernels/src/cast/scene.rs>) usa a mesma formação, exige abertura 1 e produz o pacote para a primeira decisão. A resposta começa pela lista dos sorteios de geração e abertura com 12 palavras por sorteio. A seguir vêm os dois grupos de `Play` com comprimento em palavras. O segundo tem tamanho zero. O primeiro contém a cena com os fatos históricos, uma cópia de cada fato para cada participante que o conhece e o estado dos fluxos após a abertura. Os rascunhos de edição continuam disponíveis em `Cast`.
+
 ## Registro social compartilhado
 
 Os módulos sociais de uma fase processam até 32 cenas por lote. Cada linha tem 131.072 palavras. Até 32.766 campos de entrada, até 32.748 de resposta e memória temporária privativa a partir da posição 65.536. A [leitura](<../../kernels/src/scene.rs>) valida posições, intervalos, identidades das memórias e referências antes de usar os campos como endereços. O bloco constrói um índice de cópias por par de fato e observador. Ao terminar, retira o conteúdo temporário inclusive nas recusas.
@@ -588,6 +590,12 @@ Enviar opção, quantidade de entradas, entradas na ordem de aplicação e um es
 2. Elenco ausente, começando na máscara de pessoas e incluindo todas as tabelas. Fatos, obrigações, respostas e caminhadas têm contagem zero nessa parte. Sem ausentes, o tamanho do segundo grupo vale zero.
 
 As duas máscaras são disjuntas. A saída de uma pessoa preserva o ID, os vínculos e as memórias da campanha. A operação descarta os estados transitórios da cena para quem já saiu.
+
+### Abertura pela semente
+
+`Prologue` recebe as opções, a quantidade e as entradas de `Play`. No lugar dos dois grupos de estado, recebe diretamente os argumentos de `Create`, sem comprimento adicional. A GPU prepara a cena e aplica o roteiro sobre a mesma alocação. A área de criação tem 32.768 palavras e sua resposta se sobrepõe à entrada das operações seguintes. O controlador copia os dados vivos antes de emitir a próxima ordem e verifica as bordas de cada formato.
+
+A resposta de `Prologue` contém, nesta ordem, a lista de sorteios iniciais se a opção 1 estiver ativa, o pacote da cena de abertura se a opção 4 estiver ativa e a saída completa de `Play`. Uma falha em qualquer fase descarta inclusive os dados de geração.
 
 ### Saída de Play
 

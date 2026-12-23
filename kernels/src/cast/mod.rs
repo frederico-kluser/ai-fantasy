@@ -8,6 +8,7 @@ mod graph;
 mod history;
 use crate::opening;
 mod random;
+mod scene;
 
 use crate::{
     people::People,
@@ -30,13 +31,18 @@ struct Forge {
 }
 
 impl Forge {
-    fn read(c: &mut Call) -> Check<Self> {
+    fn read(c: &mut Call, create: bool) -> Check<Self> {
         let streams = Streams::seeded(c.next()?, c.next()?, c.next()?);
         let setting = opening::Setting::read(c)?;
+        crate::rules::require(!create || setting.open, Fault::Invalid)?;
         let n = c.range(1, 8)?;
         setting.validate(n)?;
         Ok(Self {
-            people: People::create(c, n)?,
+            people: if create {
+                People::scratch(c, n)
+            } else {
+                People::create(c, n)?
+            },
             streams,
             options: Options::natural(c),
             setting,
@@ -65,8 +71,8 @@ impl Forge {
         }
     }
     #[inline(never)]
-    fn generate(mut self, c: &mut Call) -> Check {
-        let first = c.reserve(34)?;
+    fn generate(mut self, c: &mut Call, create: bool) -> Check {
+        let first = c.reserve(if create { 1 } else { 34 })?;
         self.characters(c)?;
         self.graph(c)?;
         self.relationships(c)?;
@@ -84,6 +90,10 @@ impl Forge {
             }
             .open(c)?
         }
+        if create {
+            c.fill(first, self.streams.seq);
+            return self.scene(c);
+        }
         self.streams.publish(c, first);
         c.fill(first + 33, self.streams.seq);
         self.history(c)?;
@@ -98,7 +108,8 @@ pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
         return Ok(());
     }
     match code {
-        Rule::Cast => Forge::read(c)?.generate(c),
+        Rule::Cast => Forge::read(c, false)?.generate(c, false),
+        Rule::Create => Forge::read(c, true)?.generate(c, true),
         _ => Err(Fault::Unknown),
     }
 }

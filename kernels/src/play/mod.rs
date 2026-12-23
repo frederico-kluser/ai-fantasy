@@ -38,6 +38,7 @@ impl Script {
         }
         let (rule, t) = self.accept()?;
         match rule {
+            Rule::Create => self.generated_cast(t),
             Rule::Begin => self.entered(t),
             Rule::Legality => self.legal(t),
             _ => self.resolve(rule, t),

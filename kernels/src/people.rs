@@ -104,6 +104,16 @@ impl People {
     }
 
     #[cfg(feature = "cast")]
+    pub fn scratch(c: &Call, n: u32) -> Self {
+        let r = c.team();
+        // Cast uses words 0..3528 for drafts, pairs, events and history.
+        Self {
+            r,
+            n,
+            at: r.mode.workspace() as u32 + 4000,
+        }
+    }
+    #[cfg(feature = "cast")]
     pub fn create(c: &mut Call, n: u32) -> Check<Self> {
         let base = c.reserve(1 + n * WORDS)?;
         c.fill(base, n);
