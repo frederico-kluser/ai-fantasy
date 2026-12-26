@@ -13,17 +13,22 @@ use hermeneutic_driver::device::{Error, LocalId, Profile};
 struct LoadWindow {
     left: usize,
     remaining: usize,
+    advance: usize,
 }
 impl LoadWindow {
     fn new(count: usize) -> Self {
         Self {
             left: 24,
             remaining: if count > 1 { count } else { 0 },
+            advance: 0,
         }
     }
-    fn poll(&mut self) -> bool {
+    // A request that is already here at the limit still needs a new reading.
+    // The next step pays for it, so no step and no program gains a sample.
+    fn poll(&mut self, arrived: impl FnOnce() -> bool) -> bool {
         if self.left == 0 {
-            return false;
+            self.advance = usize::from(self.remaining > 0 && arrived());
+            return self.advance > 0;
         }
         self.left -= 1;
         true
@@ -31,7 +36,8 @@ impl LoadWindow {
     fn granted(&mut self) {
         if self.remaining > 0 {
             self.remaining -= 1;
-            self.left = if self.remaining == 0 { 72 } else { 24 };
+            let budget = if self.remaining == 0 { 72 } else { 24 };
+            self.left = budget - std::mem::take(&mut self.advance);
         }
     }
 }
@@ -117,27 +123,38 @@ impl Lab {
         loop {
             // Read once after each accepted observation, including the last.
             if let Some(result) = host.loaded() {
+                self.replied = Some(host.now_us());
                 self.finish(host, last, Ok(profile))?;
                 return result
                     .map(|receipt| (profile, receipt))
                     .map_err(Failure::Module);
             }
-            if !window.poll() {
+            if !window.poll(|| host.arrived()) {
                 return self.interrupt(host, last, Failure::Late);
             }
-            let pending = host.pending();
+            let request = host.pending();
             last = self.check(host, last)?;
             if self.available(&profile) < PEAK.device + 2 * super::GIB {
                 return self.interrupt(host, last, Failure::Device(Error::Memory));
             }
-            if pending {
-                if let Err(error) = host.permit() {
-                    return self.interrupt(host, last, Failure::Device(error));
-                }
+            if let Some(request) = request {
+                self.grant(host, last, request)?;
                 window.granted();
-                self.reservation = Some(last.at_us);
             }
         }
+    }
+
+    fn grant(&mut self, host: &mut impl Loader, last: Event, request: u64) -> Result<(), Failure> {
+        if let Err(error) = host.permit() {
+            return self.interrupt(host, last, Failure::Device(error));
+        }
+        self.permits.push(super::Permit {
+            step: host.step(self.permits.len()),
+            request,
+            sample: last.at_us,
+            grant: host.now_us(),
+        });
+        Ok(())
     }
 
     fn interrupt<T>(

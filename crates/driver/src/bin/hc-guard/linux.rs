@@ -13,13 +13,13 @@ use hermeneutic_driver::telemetry::{Sampler, Worker};
 use std::io::{Read, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use std::{env, thread};
 
-#[derive(PartialEq, Eq)]
+#[derive(Clone, Copy)]
 enum Grant {
     Idle,
-    Requested,
+    Requested(u64),
     Sent,
 }
 
@@ -33,7 +33,7 @@ pub(super) struct Linux {
     pub(super) cache: Option<WorkerCache>,
     pub(super) job: Job,
     payload: Vec<u8>,
-    requests: Option<Receiver<()>>,
+    requests: Option<Receiver<Instant>>,
     grant: Grant,
     sent: usize,
     result: Option<Receiver<Result<Receipt, Fault>>>,
@@ -61,19 +61,30 @@ impl Linux {
         }
     }
 
-    fn requested(&mut self) -> bool {
-        let Some(requests) = &self.requests else {
-            return false;
-        };
+    fn requested(&mut self, limit: u64) -> Option<Instant> {
+        let requests = self.requests.as_ref()?;
         if !matches!(self.job, Job::Batch(_)) {
-            return requests.try_recv().is_ok();
+            return requests.try_recv().ok();
         }
-        let delay = self.next.saturating_sub(self.reader.now_us()).min(100_000);
-        if requests.recv_timeout(Duration::from_micros(delay)).is_err() {
-            return false;
-        }
+        let delay = self.next.saturating_sub(self.reader.now_us()).min(limit);
+        let arrival = requests.recv_timeout(Duration::from_micros(delay)).ok()?;
         self.next = 0;
-        true
+        Some(arrival)
+    }
+
+    // The pipe reader stamps the arrival. A sensor reading in progress at
+    // that moment is waiting time and must not be charged to the load.
+    fn demand(&mut self, limit: u64) -> Option<u64> {
+        if let Grant::Requested(at) = self.grant {
+            return Some(at);
+        }
+        if self.sent >= self.job.permits() {
+            return None;
+        }
+        let age = self.requested(limit)?.elapsed();
+        let at = arrival(self.reader.now_us(), age);
+        self.grant = Grant::Requested(at);
+        Some(at)
     }
 
     pub fn new() -> std::io::Result<Self> {
@@ -118,6 +129,10 @@ impl Linux {
     }
 }
 
+fn arrival(now: u64, age: Duration) -> u64 {
+    now.saturating_sub(u64::try_from(age.as_micros()).unwrap_or(now))
+}
+
 fn protocol() -> Fault {
     Fault {
         step: Stage::Protocol,
@@ -129,7 +144,7 @@ fn protocol() -> Fault {
 
 fn receive(
     mut pipe: impl Read,
-    request: mpsc::SyncSender<()>,
+    request: mpsc::SyncSender<Instant>,
     image: Image,
     job: Job,
 ) -> Result<Receipt, Fault> {
@@ -139,7 +154,7 @@ fn receive(
         if &data != b"P" {
             break;
         }
-        request.send(()).map_err(|_| protocol())?;
+        request.send(Instant::now()).map_err(|_| protocol())?;
         pipe.read_exact(&mut data).map_err(|_| protocol())?;
     }
     if &data != b"R" {
@@ -201,6 +216,12 @@ impl Loader for Linux {
     fn permits(&self) -> usize {
         self.job.permits()
     }
+    fn step(&self, index: usize) -> &'static str {
+        self.job.step(index)
+    }
+    fn now_us(&self) -> u64 {
+        self.reader.now_us()
+    }
     fn activate(&mut self) -> Result<(), Error> {
         let image = self.image.ok_or(Error::Protocol)?;
         let owned = self.live.as_mut().ok_or(Error::Protocol)?;
@@ -211,15 +232,16 @@ impl Loader for Linux {
         send_payload(pipe, std::mem::take(&mut self.payload))
     }
 
-    fn pending(&mut self) -> bool {
-        if self.grant != Grant::Requested && self.sent < self.job.permits() && self.requested() {
-            self.grant = Grant::Requested;
-        }
-        self.grant == Grant::Requested
+    fn pending(&mut self) -> Option<u64> {
+        self.demand(100_000)
+    }
+
+    fn arrived(&mut self) -> bool {
+        self.demand(0).is_some()
     }
 
     fn permit(&mut self) -> Result<(), Error> {
-        if self.grant != Grant::Requested || self.sent >= self.job.permits() {
+        if !matches!(self.grant, Grant::Requested(_)) || self.sent >= self.job.permits() {
             return Err(Error::Protocol);
         }
         let child = &mut self.live.as_mut().ok_or(Error::Protocol)?.child;

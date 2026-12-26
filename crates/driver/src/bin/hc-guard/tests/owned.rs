@@ -187,8 +187,8 @@ fn given_no_request_when_the_parent_attempts_a_permit_then_an_early_or_replayed_
     let (tx, rx) = mpsc::sync_channel(1);
     h.requests = Some(rx);
     assert_eq!(h.permit(), Err(Error::Protocol));
-    tx.send(()).unwrap();
-    assert!(h.pending());
+    tx.send(Instant::now()).unwrap();
+    assert!(h.pending().is_some());
     assert_eq!(h.permit(), Ok(()));
     assert_eq!(h.permit(), Err(Error::Protocol));
 }
@@ -214,14 +214,14 @@ fn given_a_reservation_before_a_typed_reply_when_the_channel_reads_then_the_requ
         receive(stream.as_slice(), tx, reviewed(), abi()),
         Err(protocol())
     );
-    assert_eq!(rx.try_recv(), Ok(()));
+    assert!(rx.try_recv().is_ok());
 }
 
 #[test]
 fn given_duplicate_frames_when_the_channel_reads_then_only_one_reservation_can_be_requested() {
     let (tx, rx) = mpsc::sync_channel(1);
     assert_eq!(receive(&b"PP"[..], tx, reviewed(), abi()), Err(protocol()));
-    assert_eq!(rx.try_recv(), Ok(()));
+    assert!(rx.try_recv().is_ok());
     assert!(rx.try_recv().is_err());
 }
 
@@ -293,11 +293,11 @@ fn given_early_success_when_the_child_requested_only_part_of_a_program_then_reje
     h.job = program();
     let (tx, rx) = mpsc::sync_channel(2);
     h.requests = Some(rx);
-    tx.send(()).unwrap();
-    tx.send(()).unwrap();
-    assert!(h.pending());
+    tx.send(Instant::now()).unwrap();
+    tx.send(Instant::now()).unwrap();
+    assert!(h.pending().is_some());
     assert_eq!(h.permit(), Ok(()));
-    assert!(h.pending());
+    assert!(h.pending().is_some());
     assert_eq!(h.permit(), Ok(()));
     let (answer, feedback) = mpsc::sync_channel(1);
     h.result = Some(feedback);
@@ -312,11 +312,11 @@ fn given_a_waiting_program_stage_when_polled_then_it_requests_a_new_sample_immed
     h.next = 100_000;
     let (tx, rx) = mpsc::sync_channel(1);
     h.requests = Some(rx);
-    tx.send(()).unwrap();
-    assert!(h.pending());
+    tx.send(Instant::now()).unwrap();
+    assert!(h.pending().is_some());
     assert_eq!(h.next, 0);
     assert_eq!(h.sent, 0);
-    assert!(h.pending());
+    assert!(h.pending().is_some());
     assert_eq!(h.sent, 0);
 }
 #[test]
@@ -327,7 +327,7 @@ fn given_a_disconnected_stage_when_polled_then_no_grant_or_unplanned_read_occurs
     let (tx, rx) = mpsc::sync_channel(1);
     h.requests = Some(rx);
     drop(tx);
-    assert!(!h.pending());
+    assert!(h.pending().is_none());
     assert_eq!(h.next, 100_000);
     assert_eq!(h.permit(), Err(Error::Protocol));
 }
@@ -340,8 +340,8 @@ fn given_a_single_simulation_module_when_requesting_then_sample_before_granting(
     h.next = 100_000;
     let (tx, rx) = mpsc::sync_channel(1);
     h.requests = Some(rx);
-    tx.send(()).unwrap();
-    assert!(h.pending());
+    tx.send(Instant::now()).unwrap();
+    assert!(h.pending().is_some());
     assert_eq!(h.next, 0);
     assert_eq!(h.sent, 0);
 }
@@ -352,8 +352,8 @@ fn given_a_qualification_probe_when_requesting_then_the_scheduled_sample_is_kept
     h.next = 100_000;
     let (tx, rx) = mpsc::sync_channel(1);
     h.requests = Some(rx);
-    tx.send(()).unwrap();
-    assert!(h.pending());
+    tx.send(Instant::now()).unwrap();
+    assert!(h.pending().is_some());
     assert_eq!(h.next, 100_000);
     assert_eq!(h.sent, 0);
 }
@@ -435,4 +435,26 @@ fn given_a_closed_signal_channel_when_a_reply_is_missing_then_it_cannot_confirm_
     h.wait_for_sample(Duration::ZERO);
     assert_eq!(h.loaded(), Some(Err(protocol())));
     assert_eq!(h.sent, 0);
+}
+
+#[test]
+fn given_a_request_received_during_a_reading_when_noticed_then_its_arrival_keeps_the_original_time()
+{
+    assert_eq!(
+        arrival(5_000_000, Duration::from_micros(120_000)),
+        4_880_000
+    );
+    assert_eq!(arrival(1_000, Duration::from_micros(1_001)), 0);
+    assert_eq!(arrival(1_000, Duration::MAX), 0);
+}
+#[test]
+fn given_a_program_at_its_limit_when_checking_then_a_present_request_only_schedules_a_reading() {
+    let mut h = awaiting(program());
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.requests = Some(rx);
+    assert!(!h.arrived());
+    assert_eq!(h.next, 100_000);
+    tx.send(Instant::now()).unwrap();
+    assert!(h.arrived());
+    assert_eq!((h.next, h.sent), (0, 0));
 }

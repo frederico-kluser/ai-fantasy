@@ -40,6 +40,13 @@ impl Job {
         usize::from(self.count() != 0) + self.modules().len()
     }
 
+    /// Name the work that follows one authorization. Modules keep the catalog
+    /// order and the last authorization covers the buffers.
+    #[must_use]
+    pub fn step(self, index: usize) -> &'static str {
+        self.modules().get(index).map_or("memory", |m| m.image())
+    }
+
     /// Select the exact reviewed module. Callers cannot supply an arbitrary path.
     #[must_use]
     pub fn image(self) -> &'static str {
