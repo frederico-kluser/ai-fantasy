@@ -66,30 +66,13 @@ Transport(Worker)
 
 O trecho acima reúne os campos relevantes do registro. A ordem de carga e a atividade do processo sugerem investigar o custo da compilação a frio e a chegada de pedidos entre a última medição e a decisão de cancelar. O relatório conserva só a amostra da última autorização. Sem os instantes e a sequência dos demais pedidos, a causa e o módulo exato ainda são incertos.
 
-### Caso de diagnóstico proposto
+### Diagnóstico por etapa
 
-Rascunho não executado, preservado no ponto da pausa. Destino previsto em [tests/inspect.rs](<../../crates/driver/src/bin/hc-guard/tests/inspect.rs>). O supervisor ainda não emite a série `permit=` esperada neste rascunho. A próxima sessão precisa testar o diagnóstico com o relógio controlado e preservar as interrupções na ausência de progresso ou de telemetria válida.
+Em 26/12, o supervisor passou a guardar a ordem, o módulo, a chegada do pedido, a amostra e a autorização de cada etapa. O [formato](<../engineering/native-supervision.md#etapas-da-carga>) separa a compilação da espera pelos sensores. O rascunho deixado na pausa virou o primeiro dos [testes com relógio controlado](<../../crates/driver/src/bin/hc-guard/tests/inspect.rs>).
 
-```rust
-#[test]
-fn given_a_cold_program_when_loading_expires_then_grants_identify_the_stalled_step() {
-    let mut h = Fake {
-        program: vec![500_000, 1_000_000, 3_700_000],
-        loaded_at: 4_500_000,
-        ..Fake::default()
-    };
-    let mut lab = Lab::program();
-    assert_eq!(lab.load(&mut h, key()), Err(Failure::Late));
-    let mut out = Vec::new();
-    lab.report(&mut out).unwrap();
-    let report = String::from_utf8(out).unwrap();
-    let steps: Vec<_> = report.lines().filter(|s| s.starts_with("permit=")).collect();
-    assert_eq!(steps, ["permit=1 sample_us=600000", "permit=2 sample_us=1100000"]);
-    assert!(report.ends_with("reservation_sample_us=1100000\n"));
-    assert_eq!(h.us, 3_500_000);
-    assert_eq!(h.kills, [1]);
-}
-```
+O mesmo relógio reproduziu uma interrupção indevida. Um pedido podia chegar durante a 24ª leitura, e o supervisor cancelava sem consultar o canal outra vez. A resposta final já era conferida nesse limite, e o pedido agora segue a mesma regra. Ele recebe uma leitura nova, descontada da etapa seguinte. Um pedido que chega um microssegundo depois continua tardio. O total de leituras do programa não aumenta, e o trabalhador não ganha tempo de compilação.
+
+Essa correção elimina uma causa possível. Ela **não prova** a origem da falha de 23/12, porque aquele registro não guarda os pedidos. Identificar o módulo e repetir a sequência completa dependem de uma nova execução na RTX 4070 Laptop.
 
 ### Como confirmar a correção
 

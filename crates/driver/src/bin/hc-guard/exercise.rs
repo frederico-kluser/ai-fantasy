@@ -125,11 +125,22 @@ impl Record {
     }
 }
 
+/// One answered authorization. The load that follows it ends at the next
+/// request, so consecutive rows separate loading from waiting for a sensor.
+#[derive(Clone, Copy)]
+struct Permit {
+    step: &'static str,
+    request: u64,
+    sample: u64,
+    grant: u64,
+}
+
 pub(super) struct Lab {
     gate: Monitor,
     pub(super) peak: Footprint,
     records: Vec<Record>,
-    reservation: Option<u64>,
+    permits: Vec<Permit>,
+    replied: Option<u64>,
 }
 
 impl Lab {
@@ -146,6 +157,7 @@ impl Lab {
         let count = hermeneutic_schema::program::PROGRAM.len() + 1;
         Self {
             records: Vec::with_capacity(64 + 24 * count + 72),
+            permits: Vec::with_capacity(count),
             ..Self::at(0)
         }
     }
@@ -160,7 +172,8 @@ impl Lab {
             gate: Monitor::new(point),
             peak: PEAK,
             records: Vec::with_capacity(64),
-            reservation: None,
+            permits: Vec::with_capacity(1),
+            replied: None,
         }
     }
 
@@ -168,8 +181,28 @@ impl Lab {
         for record in &self.records {
             record.write(output)?;
         }
-        if let Some(sample) = self.reservation {
-            writeln!(output, "reservation_sample_us={sample}")?;
+        self.timeline(output)
+    }
+
+    // Without a reply, the last row names the step that never finished.
+    // Without any row, the main module never finished loading.
+    fn timeline(&self, output: &mut impl std::io::Write) -> std::io::Result<()> {
+        for (i, p) in self.permits.iter().enumerate() {
+            writeln!(
+                output,
+                "permit={} step={} request_us={} sample_us={} grant_us={}",
+                i + 1,
+                p.step,
+                p.request,
+                p.sample,
+                p.grant
+            )?;
+        }
+        if let Some(time) = self.replied {
+            writeln!(output, "reply_us={time}")?;
+        }
+        if let Some(last) = self.permits.last() {
+            writeln!(output, "reservation_sample_us={}", last.sample)?;
         }
         Ok(())
     }

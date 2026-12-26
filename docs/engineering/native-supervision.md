@@ -54,3 +54,19 @@ Em `exercise`, a reserva conservadora de teste é de 512 MiB de RSS, 528 MiB de 
 A série é pré-alocada e escrita na saída padrão após o encerramento. Cada linha inclui o contador bruto, o tipo de injeção, a decisão, a tentativa e a revisão segura. `signal_us` e `reaped_us` marcam o retorno do pedido de parada e a saída observada. Subtrair `at_us` da leitura saudável imediatamente anterior à injeção de cada um deles. Exigir no máximo 250.000 µs até o sinal e 500.000 µs até a liberação. Conferir a ordem das tentativas e que outro processo continua vivo. Sem kernel em voo, não existe duração física de GPU a atribuir a esse resultado.
 
 Os testes de PR usam vetores, relógio lógico, filas locais e processos de leitura por pipe. O ensaio de máquina é separado e exige evidência do hardware. Um kernel ou driver bloqueado terá sua própria prova de resposta, liberação e reversão antes de ser aceito.
+
+## Etapas da carga
+
+Quando o trabalho pede autorizações, o relatório traz uma linha para cada resposta enviada, depois das amostras.
+
+| Campo | Significado |
+| --- | --- |
+| `permit` | Ordem da autorização, a partir de 1. |
+| `step` | Trabalho liberado. É o nome do módulo, ou `memory` para os buffers. |
+| `request_us` | Chegada do pedido ao leitor do canal. |
+| `sample_us` | Início da leitura que aprovou o pedido. |
+| `grant_us` | Envio da autorização. |
+
+A carga de uma etapa vai de `grant_us` até o `request_us` da linha seguinte. A espera pelos sensores vai de `request_us` até `grant_us`. O módulo principal carrega antes da primeira linha. `reply_us` marca a leitura do recibo pelo supervisor e inclui a amostra que ele antecipou. O tempo medido na placa continua no recibo. Sem `reply_us`, a última linha identifica a etapa que não terminou. Sem nenhuma linha, o módulo principal não terminou de carregar.
+
+Um programa com vários módulos tem até 24 leituras por etapa e 72 depois da última autorização. Um pedido que chega durante a última leitura da etapa recebe uma leitura nova, descontada da etapa seguinte. Um pedido posterior é tardio e interrompe a tentativa. Um trabalho com uma única autorização tem um só orçamento de 24 leituras.

@@ -170,8 +170,18 @@ impl Loader for Fake {
     fn permits(&self) -> usize {
         self.program.len().max(1)
     }
-    fn pending(&mut self) -> bool {
-        self.pending_at == Some(self.us) || self.program.contains(&self.us)
+    fn step(&self, index: usize) -> &'static str {
+        ["first", "second", "third"].get(index).unwrap_or(&"memory")
+    }
+    fn now_us(&self) -> u64 {
+        self.us
+    }
+    fn pending(&mut self) -> Option<u64> {
+        let here = self.pending_at == Some(self.us) || self.program.contains(&self.us);
+        here.then_some(self.us)
+    }
+    fn arrived(&mut self) -> bool {
+        self.pending().is_some()
     }
     fn permit(&mut self) -> Result<(), Error> {
         self.permitted.push(self.us);
@@ -470,4 +480,114 @@ fn given_lost_telemetry_when_a_transfer_becomes_visible_then_the_final_reply_is_
     );
     assert!(host.eof.is_empty());
     assert_eq!(host.kills, [1]);
+}
+
+fn rows(lab: &Lab, prefix: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    lab.report(&mut out).unwrap();
+    let text = String::from_utf8(out).unwrap();
+    let rows = text.lines().filter(|s| s.starts_with(prefix));
+    rows.map(str::to_owned).collect()
+}
+
+#[test]
+fn given_a_cold_program_when_loading_expires_then_grants_identify_the_stalled_step() {
+    let mut h = Fake {
+        program: vec![500_000, 1_000_000, 3_700_000],
+        loaded_at: 4_500_000,
+        ..Fake::default()
+    };
+    let mut lab = Lab::program();
+    assert_eq!(lab.load(&mut h, key()), Err(Failure::Late));
+    assert_eq!(
+        rows(&lab, "permit="),
+        [
+            "permit=1 step=first request_us=500000 sample_us=600000 grant_us=600000",
+            "permit=2 step=second request_us=1000000 sample_us=1100000 grant_us=1100000",
+        ]
+    );
+    assert!(rows(&lab, "reply_us=").is_empty());
+    assert_eq!(
+        rows(&lab, "reservation_sample_us="),
+        ["reservation_sample_us=1100000"]
+    );
+    assert_eq!(h.us, 3_500_000);
+    assert_eq!(h.kills, [1]);
+}
+
+#[test]
+fn given_a_complete_program_when_reporting_then_the_reply_closes_the_last_step() {
+    let mut h = Fake {
+        program: vec![500_000, 900_000],
+        loaded_at: 1_300_000,
+        ..Fake::default()
+    };
+    let mut lab = Lab::program();
+    assert!(lab.load(&mut h, key()).is_ok());
+    assert_eq!(rows(&lab, "permit=").len(), 2);
+    assert_eq!(rows(&lab, "reply_us="), ["reply_us=1300000"]);
+}
+
+#[test]
+fn given_a_request_during_the_last_sample_when_checking_then_a_fresh_reading_still_authorizes_it() {
+    let mut h = Fake {
+        program: vec![600_000, 3_100_000],
+        loaded_at: 3_400_000,
+        ..Fake::default()
+    };
+    let mut lab = Lab::program();
+    assert!(lab.load(&mut h, key()).is_ok());
+    assert_eq!(h.permitted, [700_000, 3_200_000]);
+    assert_eq!(h.eof, [1]);
+}
+
+#[test]
+fn given_a_request_answered_at_the_limit_when_the_next_step_runs_then_it_pays_for_the_reading() {
+    let mut h = Fake {
+        program: vec![600_000, 3_100_000, 5_500_001],
+        loaded_at: 5_600_000,
+        ..Fake::default()
+    };
+    assert_eq!(Lab::program().load(&mut h, key()), Err(Failure::Late));
+    assert_eq!(h.permitted, [700_000, 3_200_000]);
+    assert_eq!(h.us, 5_500_000);
+    assert_eq!(h.kills, [1]);
+}
+
+#[test]
+fn given_a_request_after_the_last_sample_when_checking_then_the_original_deadline_holds() {
+    let mut h = Fake {
+        program: vec![600_000, 3_100_001],
+        loaded_at: 3_400_000,
+        ..Fake::default()
+    };
+    assert_eq!(Lab::program().load(&mut h, key()), Err(Failure::Late));
+    assert_eq!(h.permitted, [700_000]);
+    assert_eq!(h.us, 3_100_000);
+    assert_eq!(h.kills, [1]);
+}
+
+#[test]
+fn given_lost_telemetry_when_a_late_request_becomes_visible_then_no_permit_is_sent() {
+    let mut h = Fake {
+        program: vec![600_000, 3_100_000],
+        missing_at: Some(3_200_000),
+        loaded_at: 3_400_000,
+        ..Fake::default()
+    };
+    assert!(Lab::program().load(&mut h, key()).is_err());
+    assert_eq!(h.permitted, [700_000]);
+    assert_eq!(h.kills, [1]);
+}
+
+#[test]
+fn given_a_single_budget_when_a_request_arrives_at_the_limit_then_no_time_is_added() {
+    let mut h = Fake {
+        pending_at: Some(2_800_000),
+        loaded_at: 3_000_000,
+        ..Fake::default()
+    };
+    assert_eq!(Lab::inspection().load(&mut h, key()), Err(Failure::Late));
+    assert!(h.permitted.is_empty());
+    assert_eq!(h.us, 2_800_000);
 }

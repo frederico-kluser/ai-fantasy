@@ -22,8 +22,14 @@ pub(super) trait Loader: Probe {
     fn permits(&self) -> usize {
         1
     }
+    /// Work started by the authorization at this position.
+    fn step(&self, index: usize) -> &'static str;
+    fn now_us(&self) -> u64;
     fn activate(&mut self) -> Result<(), Error>;
-    fn pending(&mut self) -> bool;
+    /// Arrival time of the request to answer. May wait until the next sample.
+    fn pending(&mut self) -> Option<u64>;
+    /// Whether a request is already here. Never waits for one.
+    fn arrived(&mut self) -> bool;
     fn permit(&mut self) -> Result<(), Error>;
     fn loaded(&mut self) -> Option<Result<Receipt, Fault>>;
 }

@@ -479,6 +479,13 @@ fn given_a_resident_run_when_decoding_then_peaks_and_totals_are_distinct() {
     assert_eq!(job.permits(), 14);
 }
 #[test]
+fn given_a_resident_run_when_naming_steps_then_modules_precede_the_buffers() {
+    let (job, _) = scene_receipt();
+    let steps: Vec<_> = (0..job.permits()).map(|i| job.step(i)).collect();
+    assert_eq!(steps[..3], ["floor", "response", "insight"]);
+    assert_eq!(steps[12..], ["reunion", "memory"]);
+}
+#[test]
 fn given_a_forged_total_when_decoding_then_the_frame_is_lost() {
     let (job, mut bytes) = scene_receipt();
     bytes[24..32].copy_from_slice(&76u64.to_le_bytes());
