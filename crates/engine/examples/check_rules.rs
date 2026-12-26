@@ -367,17 +367,15 @@ mod tests {
         let mut covered = Vec::new();
         for &(module, source) in CATALOG {
             let rows = controls(module, &cases(source));
-            assert_eq!(rows.len() % 2, 0);
-            covered.extend(rows.chunks_exact(2).map(controlled_rule));
+            let (pairs, rest) = rows.as_chunks();
+            assert!(rest.is_empty());
+            covered.extend(pairs.iter().map(controlled_rule));
         }
         covered.sort_by_key(|rule| *rule as u32);
         assert_eq!(covered, Rule::ALL);
     }
 
-    fn controlled_rule(pair: &[Case]) -> Rule {
-        let [empty, valid] = pair else {
-            panic!("incomplete control pair")
-        };
+    fn controlled_rule([empty, valid]: &[Case; 2]) -> Rule {
         assert!(empty.input.is_empty());
         assert_eq!(empty.call.rule(), valid.call.rule());
         assert_eq!(empty.expected, [hermeneutic_core::Refusal::Invalid as u32]);
