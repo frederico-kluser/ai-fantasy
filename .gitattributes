@@ -29,3 +29,4 @@
 # Diffs de lockfiles e snapshots gerados
 Cargo.lock  merge=binary
 *.snap      text eol=lf
+kernels/probe/reviewed/**/*.ptx text eol=lf linguist-generated=true

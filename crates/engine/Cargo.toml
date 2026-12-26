@@ -13,3 +13,8 @@ hermeneutic-schema.workspace = true
 
 [lints]
 workspace = true
+
+# Keep the offline checks for the real-device reference corpus in cargo test.
+[[example]]
+name = "check_rules"
+test = true

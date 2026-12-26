@@ -7,6 +7,9 @@ use crate::device::probe::dispatch::{self, Engine, Event};
 #[derive(Default)]
 struct Fake {
     seen: Vec<Stage>,
+    orders: Vec<u32>,
+    commands: Vec<Option<(Mode, u32)>>,
+    late_child: bool,
     fail: Option<Stage>,
     low: bool,
     dirty: bool,
@@ -30,6 +33,16 @@ impl Fake {
 }
 
 impl Engine for Fake {
+    fn queue(&mut self, job: Job, queue: &mut [u32]) -> Result<(), i32> {
+        assert!(job.program());
+        queue[0] = self.orders.pop().ok_or(-1)?;
+        Ok(())
+    }
+    fn select(&mut self, entry: Option<(Mode, u32)>) -> Result<(), i32> {
+        self.commands.push(entry);
+        Ok(())
+    }
+
     fn parameters(&mut self) -> Result<(), i32> {
         self.step(Stage::Parameters)
     }
@@ -38,11 +51,11 @@ impl Engine for Fake {
         Ok(if self.low { 2 << 30 } else { 6 << 30 })
     }
     fn allocate(&mut self, size: usize) -> Result<(), i32> {
-        assert!(matches!(size, 2368 | 656));
+        assert!(matches!(size, 2368 | 656 | 2_097_152));
         self.step(Stage::Allocate)
     }
     fn upload(&mut self, bytes: &[u8]) -> Result<(), i32> {
-        assert!(matches!(bytes.len(), 2368 | 656));
+        assert!(matches!(bytes.len(), 2368 | 656 | 2_097_152));
         self.step(Stage::Upload)
     }
     fn uploaded(&mut self) -> Result<(), i32> {
@@ -73,7 +86,7 @@ impl Engine for Fake {
         })
     }
     fn submit(&mut self, job: Job) -> Result<(), i32> {
-        assert_eq!(job.count(), 33);
+        assert_eq!(job.count(), if job.program() { 1 } else { 33 });
         self.step(Stage::Submit)
     }
     fn wait(&mut self) -> Result<(), i32> {
@@ -81,6 +94,9 @@ impl Engine for Fake {
     }
     fn elapsed(&mut self) -> Result<u64, i32> {
         self.step(Stage::Timing)?;
+        if self.late_child && self.commands.last().is_some_and(Option::is_some) {
+            return Ok(100_000_001);
+        }
         Ok(self.elapsed_ns.unwrap_or(6000))
     }
     fn download(&mut self, bytes: &mut [u8]) -> Result<(), i32> {
@@ -465,4 +481,88 @@ fn given_a_failed_fallback_when_injecting_then_no_resources_are_falsely_retired(
         (60, 0, 4)
     );
     assert_eq!(host.seen.last(), Some(&Stage::Drain));
+}
+
+use hermeneutic_schema::batch::{DONE, Mode};
+fn scene_trial(h: &mut Fake) -> Result<dispatch::Output, Fault> {
+    let job = Job::Batch(Batch::new(Mode::Play, 1, 64).unwrap());
+    dispatch::transfer(h, job, vec![0; job.size()], || true)
+}
+#[test]
+fn given_a_device_program_when_chaining_then_no_intermediate_frame_is_transferred() {
+    let mut h = Fake {
+        orders: vec![DONE, Mode::Verdict as u32, Mode::Floor as u32],
+        ..Fake::default()
+    };
+    let out = scene_trial(&mut h).unwrap();
+    assert_eq!(out.progress.program.launches, 5);
+    assert_eq!(out.progress.program.gpu_ns, 30000);
+    assert_eq!(out.progress.gpu_ns, 6000);
+    assert_eq!(
+        h.commands,
+        [
+            None,
+            Some((Mode::Floor, 0x80000101)),
+            None,
+            Some((Mode::Verdict, 0x80000101)),
+            None
+        ]
+    );
+    assert_eq!(h.seen.iter().filter(|&&s| s == Stage::Upload).count(), 1);
+    assert_eq!(h.seen.iter().filter(|&&s| s == Stage::Download).count(), 1);
+}
+#[test]
+fn given_a_foreign_phase_when_requested_then_release_without_readback() {
+    let mut h = Fake {
+        orders: vec![Mode::Home as u32],
+        ..Fake::default()
+    };
+    let f = scene_trial(&mut h).unwrap_err();
+    assert_eq!(f.step, Stage::Protocol);
+    assert_eq!(f.progress.live(), 0);
+    assert!(!h.seen.contains(&Stage::Download))
+}
+#[test]
+fn given_a_child_deadline_when_exceeded_then_the_whole_result_is_discarded() {
+    let mut h = Fake {
+        orders: vec![DONE, Mode::Voice as u32],
+        late_child: true,
+        ..Fake::default()
+    };
+    let f = scene_trial(&mut h).unwrap_err();
+    assert_eq!(f.step, Stage::Deadline);
+    assert_eq!(f.progress.live(), 0);
+    assert!(!h.seen.contains(&Stage::Download))
+}
+#[test]
+fn given_an_unfinished_program_when_a_phase_has_no_status_then_abort() {
+    let mut h = Fake::default();
+    assert_eq!(scene_trial(&mut h).unwrap_err().step, Stage::Download)
+}
+
+#[test]
+fn given_a_month_when_requested_to_speak_then_reject_the_phase_before_dispatch() {
+    let mut h = Fake {
+        orders: vec![DONE, Mode::Voice as u32],
+        ..Fake::default()
+    };
+    let job = Job::Batch(Batch::new(Mode::Month, 1, 128).unwrap());
+    assert_eq!(job.permits(), 7);
+    let f = dispatch::transfer(&mut h, job, vec![0; job.size()], || true).unwrap_err();
+    assert_eq!(f.step, Stage::Protocol);
+    assert_eq!(h.commands, [None]);
+    assert_eq!(f.progress.live(), 0);
+}
+
+#[test]
+fn given_a_month_when_requesting_a_daily_plan_then_one_private_load_is_enough() {
+    let mut h = Fake {
+        orders: vec![DONE, Mode::Daily as u32],
+        ..Fake::default()
+    };
+    let job = Job::Batch(Batch::new(Mode::Month, 1, 128).unwrap());
+    let result = dispatch::transfer(&mut h, job, vec![0; job.size()], || true).unwrap();
+    assert_eq!(h.commands, [None, Some((Mode::Daily, 0x80000101)), None]);
+    assert_eq!(result.progress.program.launches, 3);
+    assert_eq!(result.progress.live(), 0);
 }

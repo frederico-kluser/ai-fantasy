@@ -3,6 +3,8 @@
 use super::*;
 use hermeneutic_schema::probe::LAYOUT;
 
+mod batch;
+
 fn plan(n: u32) -> Plan {
     Plan::new(n, 64, Pattern::Mixed).unwrap()
 }

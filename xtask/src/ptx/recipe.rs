@@ -45,7 +45,7 @@ pub fn check(text: &str, executable: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn verify_flags(name: &str, args: &str) -> Result<(), String> {
+pub(super) fn verify_flags(name: &str, args: &str) -> Result<(), String> {
     let words: Vec<_> = args.split_whitespace().collect();
     if words.iter().filter(|v| **v == "--target").count() != 1
         || !words.windows(2).any(|v| v == ["--target", TARGET])
@@ -65,12 +65,25 @@ fn verify_flags(name: &str, args: &str) -> Result<(), String> {
             return Err(format!("{name} diverge em {key}"));
         }
     }
-    if name == "hermeneutic_kernels"
-        && !words
-            .windows(2)
-            .any(|pair| pair == ["--crate-type", "cdylib"])
+    if name == "hermeneutic_kernels" {
+        check_kernel(&words, args)?;
+    }
+    Ok(())
+}
+
+fn check_kernel(words: &[&str], args: &str) -> Result<(), String> {
+    if !words
+        .windows(2)
+        .any(|pair| pair == ["--crate-type", "cdylib"])
     {
         return Err("imagem cdylib ausente".into());
+    }
+    if args.matches("codegen-units").count() != 1
+        || !words
+            .windows(2)
+            .any(|pair| pair == ["-C", "codegen-units=1"])
+    {
+        return Err("hermeneutic_kernels diverge em codegen-units".into());
     }
     Ok(())
 }

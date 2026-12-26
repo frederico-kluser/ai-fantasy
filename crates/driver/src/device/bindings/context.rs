@@ -28,6 +28,7 @@ struct Session<'a> {
     device: i32,
     table: Cuda,
     context: Raw,
+    members: Vec<Member>,
     module: Raw,
     function: Raw,
     other: Raw,
@@ -38,6 +39,47 @@ fn ok(status: i32) -> Result<(), i32> {
     if status == 0 { Ok(()) } else { Err(status) }
 }
 
+// All program members are owned by the same context. The temporary
+// lookup state is restored even if the entry or the ABI is rejected.
+struct Member {
+    job: Job,
+    module: Raw,
+    function: Raw,
+    other: Raw,
+}
+impl Session<'_> {
+    fn park(&mut self, next: Job) -> Member {
+        use std::mem::replace;
+        Member {
+            job: replace(&mut self.job, next),
+            module: replace(&mut self.module, ptr::null_mut()),
+            function: replace(&mut self.function, ptr::null_mut()),
+            other: replace(&mut self.other, ptr::null_mut()),
+        }
+    }
+    fn restore(&mut self, saved: Member) {
+        let member = self.park(saved.job);
+        self.module = saved.module;
+        self.function = saved.function;
+        self.other = saved.other;
+        if !member.module.is_null() {
+            self.members.push(member);
+        }
+    }
+    fn retire_members(&mut self) -> i32 {
+        let mut status = 0;
+        while let Some(member) = self.members.pop() {
+            // SAFETY: only successful loads enter the stack. The parent
+            // calls unload only after quiescence. No handle is reused.
+            let code = unsafe { (self.table.unload)(member.module) };
+            if status == 0 {
+                status = code
+            }
+        }
+        status
+    }
+}
+
 fn populated(value: Raw) -> Result<(), i32> {
     if value.is_null() { Err(-1) } else { Ok(()) }
 }
@@ -46,9 +88,10 @@ pub(in crate::device) fn load(
     driver: &Driver,
     device: i32,
     image: Image,
-    job: Job,
-    permit: impl FnOnce() -> bool,
+    request: (Job, &[u8]),
+    permit: impl FnMut() -> bool,
 ) -> Result<Receipt, Fault> {
+    let (job, input) = request;
     let table = Library::open(c"/usr/lib/libcuda.so.1")
         .and_then(Cuda::load)
         .map_err(|_| Fault::at(Stage::Load, -1))?;
@@ -57,12 +100,15 @@ pub(in crate::device) fn load(
         device,
         table,
         context: ptr::null_mut(),
+        members: Vec::new(),
         module: ptr::null_mut(),
         function: ptr::null_mut(),
         other: ptr::null_mut(),
         job,
     };
-    link::qualify(&mut session, image, |s| execution::run(s, job, permit))
+    link::qualify(&mut session, image, |s| {
+        execution::run(s, job, input, permit)
+    })
 }
 
 impl Session<'_> {
@@ -111,10 +157,13 @@ impl Link for Session<'_> {
 
     fn load(&mut self, image: Image) -> Result<(), i32> {
         populated(self.context)?;
+        let mut module = ptr::null_mut();
         // SAFETY: exact reviewed PTX, immutable static bytes with one final
         // NUL. The module output is aligned, unique and initialized to null.
-        ok(unsafe { (self.table.load)(&mut self.module, image.bytes().as_ptr().cast()) })?;
-        populated(self.module)
+        ok(unsafe { (self.table.load)(&mut module, image.bytes().as_ptr().cast()) })?;
+        populated(module)?;
+        self.module = module;
+        Ok(())
     }
 
     fn find(&mut self) -> Result<(), i32> {
@@ -151,12 +200,14 @@ impl Link for Session<'_> {
     }
 
     fn unload(&mut self) -> i32 {
+        let first = self.retire_members();
         self.function = ptr::null_mut();
         self.other = ptr::null_mut();
         let module = std::mem::replace(&mut self.module, ptr::null_mut());
         // SAFETY: successful load, all borrows ended, no launch in flight.
         // Ownership was removed before this single release attempt.
-        unsafe { (self.table.unload)(module) }
+        let parent = unsafe { (self.table.unload)(module) };
+        if first == 0 { parent } else { first }
     }
 
     fn destroy(&mut self) -> i32 {

@@ -136,7 +136,7 @@ const MIN_FREE: u64 = 2 * GIB + 16 * MIB;
 const EXPECTED: i32 = 89;
 const NOT_FOUND: i32 = 500;
 
-fn free(api: &mut impl Link) -> Result<u64, Fault> {
+pub(super) fn free(api: &mut impl Link) -> Result<u64, Fault> {
     let bytes = api.free().map_err(|v| Fault::at(Stage::Memory, v))?;
     if bytes < MIN_FREE {
         return Err(Fault::at(Stage::Memory, -1));
@@ -144,7 +144,7 @@ fn free(api: &mut impl Link) -> Result<u64, Fault> {
     Ok(bytes)
 }
 
-fn check(api: &mut impl Link) -> Result<u64, Fault> {
+pub(super) fn check(api: &mut impl Link) -> Result<u64, Fault> {
     api.find().map_err(|v| Fault::at(Stage::Entry, v))?;
     let binary = api.binary().map_err(|v| Fault::at(Stage::Binary, v))?;
     if binary != EXPECTED {

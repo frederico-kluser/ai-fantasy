@@ -18,6 +18,10 @@ O [workspace principal](<../../Cargo.toml>) entrega a biblioteca `hermeneutic-co
 
 O [pacote de dispositivo](<../../kernels/Cargo.toml>) é um workspace independente. O host o exclui da resolução padrão. Ambos compartilham [tipos de largura fixa](<../../crates/schema/src/lib.rs>) sem `std`. O perfil do dispositivo recusa a compilação para a CPU. Falhas de compilação, verificação ou limites de recursos bloqueiam a sequência.
 
+O [manifesto de dispositivo dos tipos](<../../kernels/schema/Cargo.toml>) pertence ao workspace de `kernels` e aponta para a mesma raiz Rust do [pacote do host](<../../crates/schema/Cargo.toml>). Uma dependência por caminho fora do workspace de dispositivo fez o Cargo atribuir identificadores diferentes à biblioteca ao mudar o diretório da compilação. O primeiro módulo de vila diferiu no byte 103 entre duas cópias, mesmo com `-Zroot-dir`. A correção mantém o pacote no workspace e compartilha o arquivo de origem. O inventário deve mostrar a dependência local e o próprio membro. O nome `hermeneutic-device-schema` distingue o pacote do dispositivo do pacote do host inclusive nas mutações de teste que introduzem os dois no mesmo grafo. A biblioteca dos dois se chama `hermeneutic_schema`. O manifesto PTX identifica ambos os manifestos dos tipos e a fonte comum.
+
+Ao mudar a construção, verificar as duas raízes com caminhos distintos, comparar a saída com a referência revisada e repetir a [qualificação de todas as famílias](<native-module.md#uma-construção-fria-por-pacote>). Os testes também deslocam a dependência de volta para fora da raiz do dispositivo e exigem que a auditoria a recuse.
+
 ## Preparar as ferramentas
 
 Usar Linux x86-64, Rustup e o ligador de sistema. Os comandos abaixo partem da raiz. Respeitar o [orçamento e a supervisão](<gpu-qualification.md#orçamento-verificável>) e manter um trabalho por vez. O Cargo do projeto limita a construção a um job e configura uma thread para os testes por padrão. Esse limite de paralelismo por si só não monitora a RAM.
@@ -76,7 +80,7 @@ Os inventários revisados do [host](<../../xtask/inventory/host.txt>) e [disposi
 | --- | --- | --- |
 | `hermeneutic-core` | 0.0.0 · MIT | Biblioteca pública do host. Importa driver e esquema diretamente. |
 | `hermeneutic-driver` | 0.0.0 · MIT | Fronteira de driver do host. Importa o esquema e informa requisitos do adaptador. |
-| `hermeneutic-schema` | 0.0.0 · MIT | Tipos comuns aos dois alvos. Sem biblioteca padrão ou alocação de heap. |
+| `hermeneutic-schema` e `hermeneutic-device-schema` | 0.0.0 · MIT | Tipos comuns aos dois alvos. Sem biblioteca padrão ou alocação de heap. |
 | `hermeneutic-kernels` | 0.0.0 · MIT | Biblioteca de dispositivo. A única dependência do projeto é o esquema. |
 | `xtask` | 0.0.0 · MIT | Ferramenta local autônoma de auditoria, fora do grafo da biblioteca. |
 | `std` do host | Distribuição 1.100.1 · avisos da instalação Rust | Biblioteca padrão da plataforma, inclusive processos e arquivos do verificador. |
@@ -91,7 +95,7 @@ Os [testes de recibos](<native-evidence.md>) usam arquivos versionados e criam h
 
 ## Reprodução em duas raízes limpas
 
-O ensaio abaixo usa Bash, Bubblewrap, GNU tar, jq e ferramentas do sistema Linux da máquina de referência. Os controladores ficam do lado de fora. Dentro de cada ambiente há um compilador por vez, as bibliotecas do sistema, cinco executáveis de ligação e montagem, Git para os repositórios sintéticos dos testes, a cópia de fontes, os caches de compilação e diretórios temporários. O isolamento desliga a rede, limpa o ambiente e mantém as fontes somente para leitura. A receita considera o layout local com bibliotecas em `/usr/lib`. Em outra distribuição, rever os caminhos e registrar a diferença.
+O ensaio abaixo usa Bash, Bubblewrap, GNU tar, jq e ferramentas do sistema Linux da máquina de referência. Os controladores ficam do lado de fora. Dentro de cada ambiente há um compilador por vez, as bibliotecas do sistema, cinco executáveis de ligação e montagem, Git para os repositórios sintéticos dos testes, utilitários de verificação, a cópia de fontes, as referências numéricas, os caches de compilação e diretórios temporários. Nos testes de transporte, um processo de teste usa `sh`, `cat`, `cmp`, `false` e `rm` para conferir a requisição e devolver respostas gravadas. Ele só escreve na própria área de teste. A biblioteca não requer esses utilitários para simular. Os testes de cache do driver usam o diretório privado indicado por `HC_TEST_CACHE_PARENT` no mesmo volume da cópia de fontes. A variável é exclusiva dos testes. Sem ela, os testes usam a pasta do pacote. O isolamento desliga a rede, limpa o ambiente e mantém as fontes somente para leitura. A receita considera o layout local com bibliotecas em `/usr/lib`. Em outra distribuição, rever os caminhos e registrar a diferença.
 
 Executar os dois blocos abaixo na mesma sessão, com o código ensaiado em HEAD. Criar uma área nova e popular a pasta de preparação uma única vez. Não copiar o perfil pessoal do Cargo. Na máquina de referência a preparação precisou dos metadados e fontes do registro consultados por `build-std`. O diretório exibido no início guarda as saídas para auditoria.
 
@@ -111,18 +115,19 @@ run_in_box() {
   local tool=$1
   shift
   local bin args=() flags='-D warnings' out=host
-  for bin in ar as cc gcc ld git sha256sum;do args+=(--ro-bind "/usr/bin/$bin" "/usr/bin/$bin");done
+  for bin in ar as cc gcc ld git sha256sum sh cat cmp false rm;do args+=(--ro-bind "/usr/bin/$bin" "/usr/bin/$bin");done
   if [[ "$tool" == "$nightly" ]];then
     flags+=' -Ctarget-cpu=sm_89 -Ctarget-feature=+ptx78'
     out=device
   fi
   bwrap --die-with-parent --unshare-all --clearenv --proc /proc --dev /dev --tmpfs /tmp \
-    --ro-bind /usr/lib /usr/lib --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink lib /usr/lib64 \
+    --ro-bind /usr/lib /usr/lib --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink lib /usr/lib64 --symlink usr/bin /bin \
     "${args[@]}" --ro-bind "$tool_dir/$tool-$cpu" /opt/rust \
     --ro-bind "$base/source" "/$name" --bind "$base/artifacts" /out \
     --bind "$base/cargo" /cache --bind "$base/home" /home/native \
     --chdir "/$name" --setenv PATH /opt/rust/bin:/usr/bin \
-    --setenv HOME /home/native --setenv CARGO_HOME /cache --setenv CARGO_NET_OFFLINE true \
+    --setenv HOME /home/native --setenv HC_TEST_CACHE_PARENT /home/native \
+    --setenv CARGO_HOME /cache --setenv CARGO_NET_OFFLINE true \
     --setenv CARGO_TARGET_DIR "/out/$out" --setenv RUST_TEST_THREADS 1 --setenv CARGO_INCREMENTAL 0 \
     --setenv RUSTDOCFLAGS "$flags" -- "$@"
 }
@@ -134,8 +139,9 @@ Em cada raiz os caminhos do pacote e do cache são independentes. Conceitos como
 for label in a b; do
   name=engine-$label
   base="$proof/$label"
-  mkdir -p "$base"/{source,cargo,artifacts,home}
-  git archive HEAD .cargo/config.toml Cargo.{toml,lock} rust-toolchain.toml crates kernels xtask \
+  mkdir -p "$base"/{source,cargo,artifacts}
+  mkdir -m 700 "$base/home"
+  git archive HEAD .cargo/config.toml Cargo.{toml,lock} rust-toolchain.toml crates kernels xtask eval/native \
     docs/engineering/gpu-qualification.md docs/architecture/adr/0090-native-gpu-engine.md \
     docs/evaluation/2026-12-22-rig-0{1,2}-gpu.{md,txt} |
     tar -xf - -C "$base/source"
@@ -164,6 +170,8 @@ for result in graphs versions host.packages device.packages source/Cargo.lock so
   "artifacts/device/$gpu/release/hermeneutic_kernels.ptx"; do
   cmp "$proof/a/$result" "$proof/b/$result"
 done
+cmp "$proof/a/artifacts/device/$gpu/release/hermeneutic_kernels.ptx" \
+  "$proof/a/source/kernels/probe/reviewed/hermeneutic_kernels.ptx"
 ```
 
 Para a prova negativa de alvo, executar `cargo build --manifest-path kernels/Cargo.toml --frozen --target x86_64-unknown-linux-gnu`. Exigir erro de compilação por alvo incorreto, mantendo a trava. As mutações de grafo usam cópias temporárias em [workspaces.rs](<../../xtask/tests/workspaces.rs>) e nunca substituem o grafo de referência.

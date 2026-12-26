@@ -19,6 +19,9 @@ pub(super) trait Probe: Host {
 }
 
 pub(super) trait Loader: Probe {
+    fn permits(&self) -> usize {
+        1
+    }
     fn activate(&mut self) -> Result<(), Error>;
     fn pending(&mut self) -> bool;
     fn permit(&mut self) -> Result<(), Error>;
@@ -34,7 +37,7 @@ pub(super) fn selector(stream: impl Read) -> Result<LocalId, Error> {
     LocalId::parse(text.strip_suffix('\n').unwrap_or(&text))
 }
 
-fn resolve(explicit: bool) -> Result<LocalId, Error> {
+pub(super) fn resolve(explicit: bool) -> Result<LocalId, Error> {
     let requested = if explicit {
         Some(selector(io::stdin().lock())?)
     } else {
@@ -108,7 +111,7 @@ fn module(mut host: Linux, id: LocalId, image: Image, challenge: Challenge) -> E
     challenge.report(image, proof)
 }
 
-fn report(lab: &Lab, result: Result<Profile, super::exercise::Failure>) -> ExitCode {
+pub(super) fn report(lab: &Lab, result: Result<Profile, super::exercise::Failure>) -> ExitCode {
     let mut output = io::stdout().lock();
     if lab.report(&mut output).is_err() {
         return ExitCode::FAILURE;
@@ -173,7 +176,9 @@ fn work(input: &mut impl Read, mut output: impl Write) -> Result<(), Error> {
         .map_err(|_| Error::Protocol)?;
     let job = hermeneutic_driver::device::probe::Job::receive(&mut *input)
         .map_err(|_| Error::Protocol)?;
-    let result = prepared?.run(&digest, job, || reservation(input, &mut output));
+    let mut data = vec![0; job.payload_size()];
+    input.read_exact(&mut data).map_err(|_| Error::Protocol)?;
+    let result = prepared?.execute(&digest, job, &data, || reservation(input, &mut output));
     answer(&mut output, &digest, job, result)?;
     // Keep the worker available for the last supervised measurement.
     match input.read(&mut [0; 1]) {

@@ -16,4 +16,7 @@ pub const SM_89: ComputeCapability = ComputeCapability { major: 8, minor: 9 };
 
 const _: () = assert!(size_of::<ComputeCapability>() == 4);
 
+pub mod batch;
 pub mod probe;
+pub mod program;
+pub mod rule;

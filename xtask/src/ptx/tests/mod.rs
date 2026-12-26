@@ -7,8 +7,13 @@ fn check(text: &str) -> Result<(), String> {
 }
 
 fn line(unit: &str) -> String {
+    let units = if unit == "hermeneutic_kernels" {
+        " -C codegen-units=1"
+    } else {
+        ""
+    };
     format!(
-        " Running `rustc --crate-name {unit} --crate-type cdylib --target nvptx64-nvidia-cuda -C opt-level=3 -C panic=abort -C overflow-checks=on -C target-cpu=sm_89 -C target-feature=+ptx78`"
+        " Running `rustc --crate-name {unit} --crate-type cdylib --target nvptx64-nvidia-cuda -C opt-level=3{units} -C panic=abort -C overflow-checks=on -C target-cpu=sm_89 -C target-feature=+ptx78`"
     )
 }
 
@@ -58,6 +63,24 @@ fn given_a_missing_core_build_when_checking_then_cached_standard_libraries_are_r
 fn given_an_extra_device_dependency_when_inspecting_then_the_unreviewed_unit_is_rejected() {
     let text = format!("{}\n{}", trace(), line("unreviewed"));
     assert!(check(&text).is_err());
+}
+
+#[test]
+fn given_a_split_kernel_when_qualifying_then_the_receipt_is_refused() {
+    let split = trace().replace("codegen-units=1", "codegen-units=8");
+    assert!(check(&split).unwrap_err().contains("codegen-units"));
+}
+
+#[test]
+fn given_no_kernel_partition_flag_when_qualifying_then_implicit_defaults_are_refused() {
+    let implicit = trace().replace("-C codegen-units=1", "");
+    assert!(check(&implicit).unwrap_err().contains("codegen-units"));
+}
+
+#[test]
+fn given_repeated_codegen_flags_when_qualifying_then_an_override_cannot_mask_the_first() {
+    let duplicate = trace().replace("codegen-units=1", "codegen-units=1 -Ccodegen-units=1");
+    assert!(check(&duplicate).unwrap_err().contains("codegen-units"));
 }
 
 #[test]
@@ -205,6 +228,24 @@ fn project() -> &'static Path {
 }
 
 #[test]
+fn given_the_device_workspace_when_binding_the_schema_then_the_shared_source_is_reviewed() {
+    let sources = sources(project()).unwrap();
+    assert!(sources.contains("source.kernels/schema/Cargo.toml="));
+    assert!(sources.contains("source.crates/schema/src/lib.rs="));
+    let schema = project().join("kernels/schema");
+    let file = fs::read_to_string(schema.join("Cargo.toml")).unwrap();
+    let path = file
+        .lines()
+        .find_map(|line| line.strip_prefix("path = \""))
+        .unwrap()
+        .trim_end_matches('"');
+    assert_eq!(
+        schema.join(path).canonicalize().unwrap(),
+        project().join("crates/schema/src/lib.rs")
+    );
+}
+
+#[test]
 fn given_the_frozen_sources_when_regenerating_fields_then_hashes_and_symbols_agree_with_review() {
     let golden = project().join(GOLDEN);
     let saved = fs::read_to_string(golden.join("manifest.txt")).unwrap();
@@ -243,8 +284,35 @@ fn given_a_foreign_compiler_when_checking_the_trace_then_the_package_is_refused(
 }
 
 #[test]
-fn given_the_qualified_pair_when_reviewed_then_both_rust_kernels_and_their_sources_are_bound() {
+fn given_the_reviewed_module_when_checked_then_every_kernel_and_source_is_bound() {
     let ptx = include_bytes!("../../../../kernels/probe/reviewed/hermeneutic_kernels.ptx");
-    assert_eq!(entries(ptx).unwrap(), "hc_abi_v1,hc_dispatch_v1");
+    assert_eq!(
+        entries(ptx).unwrap(),
+        "hc_abi_v1,hc_advance_v1,hc_dispatch_v1,hc_village_v1"
+    );
+    assert!(INPUTS.contains(&"kernels/src/village/mod.rs"));
     assert!(INPUTS.contains(&"kernels/probe/dispatch.rs"));
 }
+#[test]
+fn given_multi_module_builds_when_comparing_then_the_inventory_covers_each_family() {
+    for &family in BUNDLES {
+        let dest = project().join(GOLDEN).join(family);
+        let ptx = fs::read(dest.join(FILE)).unwrap();
+        let fields = fs::read_to_string(dest.join("manifest.txt")).unwrap();
+        let compiler = &fields[fields.find("channel=").unwrap()..fields.find("source.").unwrap()];
+        let sources = inputs(project(), family).unwrap();
+        assert_eq!(manifest(compiler, &sources, &ptx).unwrap(), fields);
+        assert!(ptx.len() <= 1_048_576);
+        assert!(fields.len() <= 16 * 1024);
+        assert!(entries(&ptx).unwrap().contains(&format!("hc_{family}_v1")));
+    }
+    assert!(command(&["a", "../"]).is_none());
+}
+
+#[test]
+fn given_a_b128_argument_when_creating_a_ptx78_receipt_then_the_build_is_refused() {
+    let text = b".visible .entry main(.param .b128 part)\n";
+    assert_eq!(entries(text), Err("tipo PTX incompatível com 7.8".into()));
+}
+
+mod shared;

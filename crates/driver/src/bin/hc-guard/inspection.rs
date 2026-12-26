@@ -7,6 +7,34 @@ use hermeneutic_driver::device::link::Receipt;
 type Pending = (Event, Result<Profile, Error>);
 use hermeneutic_driver::device::{Error, LocalId, Profile};
 
+// A legacy job still has a single budget of 24 samples. A program
+// gets an independent JIT budget at each grant and a bounded execution
+// window after its last allocation. No unused time is carried forward.
+struct LoadWindow {
+    left: usize,
+    remaining: usize,
+}
+impl LoadWindow {
+    fn new(count: usize) -> Self {
+        Self {
+            left: 24,
+            remaining: if count > 1 { count } else { 0 },
+        }
+    }
+    fn poll(&mut self) -> bool {
+        if self.left == 0 {
+            return false;
+        }
+        self.left -= 1;
+        true
+    }
+    fn granted(&mut self) {
+        if self.remaining > 0 {
+            self.remaining -= 1;
+            self.left = if self.remaining == 0 { 72 } else { 24 };
+        }
+    }
+}
 impl Lab {
     pub(crate) fn inspect(
         &mut self,
@@ -22,7 +50,7 @@ impl Lab {
         if baseline.decision != Decision::Idle {
             return Err(Failure::Gate(baseline.decision));
         }
-        let start = self.poll(host, Order::Begin(PEAK), Injection::Actual);
+        let start = self.poll(host, Order::Begin(self.peak), Injection::Actual);
         if start.decision != Decision::Admit {
             return Err(Failure::Gate(start.decision));
         }
@@ -45,11 +73,13 @@ impl Lab {
 
     fn wait_profile(&mut self, host: &mut impl Probe, mut last: Event) -> Result<Pending, Failure> {
         // Keep the entire run inside the 64 records preallocated in Lab.
-        for _ in 0..24 {
+        for tick in 0..=24 {
+            if tick != 0 {
+                last = self.check(host, last)?;
+            }
             if let Some(reply) = host.reply() {
                 return Ok((last, reply));
             }
-            last = self.check(host, last)?;
         }
         self.interrupt(host, last, Failure::Late)
     }
@@ -83,12 +113,17 @@ impl Lab {
         mut last: Event,
         profile: Profile,
     ) -> Result<(Profile, Receipt), Failure> {
-        for _ in 0..24 {
+        let mut window = LoadWindow::new(host.permits());
+        loop {
+            // Read once after each accepted observation, including the last.
             if let Some(result) = host.loaded() {
                 self.finish(host, last, Ok(profile))?;
                 return result
                     .map(|receipt| (profile, receipt))
                     .map_err(Failure::Module);
+            }
+            if !window.poll() {
+                return self.interrupt(host, last, Failure::Late);
             }
             let pending = host.pending();
             last = self.check(host, last)?;
@@ -99,10 +134,10 @@ impl Lab {
                 if let Err(error) = host.permit() {
                     return self.interrupt(host, last, Failure::Device(error));
                 }
+                window.granted();
                 self.reservation = Some(last.at_us);
             }
         }
-        self.interrupt(host, last, Failure::Late)
     }
 
     fn interrupt<T>(

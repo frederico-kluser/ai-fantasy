@@ -5,6 +5,8 @@ use crate::device::probe::{
     Job,
     dispatch::{self, Engine, Event, Output},
 };
+mod child;
+use hermeneutic_schema::batch::Mode;
 use std::{ptr, time::Instant};
 
 #[cfg(test)]
@@ -105,13 +107,15 @@ struct Kernel<'a, 'b> {
     data: Buffer,
     stream: Raw,
     events: [Raw; 2],
+    phase: Option<(Mode, u32)>,
     clock: Instant,
 }
 
 pub(super) fn run(
     session: &mut Session<'_>,
     job: Job,
-    permit: impl FnOnce() -> bool,
+    input: &[u8],
+    mut permit: impl FnMut() -> bool,
 ) -> Result<Output, Fault> {
     if job.count() == 0 {
         return Ok(Output::default());
@@ -129,8 +133,16 @@ pub(super) fn run(
         data: Buffer::default(),
         stream: ptr::null_mut(),
         events: [ptr::null_mut(); 2],
+        phase: None,
         clock: Instant::now(),
     };
+    if let Job::Batch(batch) = job {
+        let frame = batch
+            .frame(input)
+            .map_err(|_| Fault::at(Stage::Protocol, -1))?;
+        kernel.prepare_program(&mut permit)?;
+        return dispatch::transfer(&mut kernel, job, frame, permit);
+    }
     dispatch::run(&mut kernel, job, permit)
 }
 
@@ -145,6 +157,12 @@ impl Kernel<'_, '_> {
 }
 
 impl Engine for Kernel<'_, '_> {
+    fn queue(&mut self, job: Job, rows: &mut [u32]) -> Result<(), i32> {
+        self.control(job, rows)
+    }
+    fn select(&mut self, phase: Option<(Mode, u32)>) -> Result<(), i32> {
+        self.choose(phase)
+    }
     fn parameters(&mut self) -> Result<(), i32> {
         let f = self.session.function;
         populated(f)?;
@@ -235,10 +253,9 @@ impl Engine for Kernel<'_, '_> {
     fn submit(&mut self, job: Job) -> Result<(), i32> {
         self.data.check(job.size())?;
         populated(self.stream)?;
-        populated(self.session.function)?;
+        let (function, mut count) = self.arguments(job)?;
         let mut ptr_value = self.data.address;
-        let mut count = job.count();
-        if job != self.session.job || !(1..=17).contains(&job.grid()) {
+        if job != self.session.job || job.grid() == 0 {
             return Err(-1);
         }
         let mut args: [Raw; 2] = [
@@ -247,13 +264,11 @@ impl Engine for Kernel<'_, '_> {
         ];
         // SAFETY: the verified function has (CUdeviceptr, u32) parameters.
         // The driver copies argument values during this call. Only the opaque
-        // device address and count reach the GPU. The allocation stays live
+        // device address and count (or validated private row mask) reach the GPU. The allocation stays live
         // through synchronization. The job matches the resolved entry and
-        // the exact allocation. Both entries check the range before access.
-        ok(unsafe {
-            self.launcher
-                .invoke(self.session.function, job, self.stream, &mut args)
-        })
+        // the exact allocation. The sealed job constructor bounds grid and
+        // allocation together. Every entry checks the range before access.
+        ok(unsafe { self.launcher.invoke(function, job, self.stream, &mut args) })
     }
 
     fn wait(&mut self) -> Result<(), i32> {

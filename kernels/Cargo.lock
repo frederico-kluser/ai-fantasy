@@ -3,12 +3,12 @@
 version = 4
 
 [[package]]
+name = "hermeneutic-device-schema"
+version = "0.0.0"
+
+[[package]]
 name = "hermeneutic-kernels"
 version = "0.0.0"
 dependencies = [
- "hermeneutic-schema",
+ "hermeneutic-device-schema",
 ]
-
-[[package]]
-name = "hermeneutic-schema"
-version = "0.0.0"

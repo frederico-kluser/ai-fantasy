@@ -2,6 +2,23 @@
 
 use super::*;
 
+#[test]
+fn given_the_public_modes_when_loading_then_every_image_includes_its_entry() {
+    use hermeneutic_schema::batch::Mode;
+    for &mode in Mode::ALL {
+        let image = Image::embedded_for(mode.image()).unwrap();
+        let text = image.bytes().to_str().unwrap();
+        let symbol = mode.entry().to_str().unwrap();
+        let prefix = format!(".visible .entry {symbol}(");
+        assert_eq!(
+            text.lines()
+                .filter(|line| line.starts_with(&prefix))
+                .count(),
+            1
+        );
+    }
+}
+
 fn change(from: &str, to: &str) -> Result<Image, Issue> {
     let text = std::str::from_utf8(PTX).unwrap();
     let modified = text.replacen(from, to, 1);
@@ -152,4 +169,19 @@ fn given_a_second_target_directive_when_reading_then_the_target_is_ambiguous() {
 #[test]
 fn given_a_symlink_when_opening_then_the_loader_rejects_it_before_reading() {
     assert_eq!(read(Path::new("/proc/self/exe"), 1), Err(Issue::File));
+}
+#[test]
+fn given_a_different_module_when_matching_the_job_then_no_other_digest_is_accepted() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../kernels/probe/reviewed");
+    let history = Image::open_for(&root, "history").unwrap();
+    assert_ne!(history.digest(), Image::open(&root).unwrap().digest());
+    assert_eq!(Image::embedded_for("history"), Ok(history));
+    assert_eq!(Image::open_for(&root, "../"), Err(Issue::Manifest));
+}
+
+#[test]
+fn given_an_unsupported_parameter_when_an_image_claims_ptx_78_then_admission_fails_before_loading()
+{
+    let ptx = [PTX, b"\n.param .b128 expanded_argument;\n"].concat();
+    assert_eq!(verify(&ptx, MANIFEST), Err(Issue::Version));
 }

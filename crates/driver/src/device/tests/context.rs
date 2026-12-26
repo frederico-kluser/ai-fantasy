@@ -23,6 +23,7 @@ extern "C" fn attribute(_: *mut i32, key: i32, _: Raw) -> i32 {
 
 pub(super) fn inert(driver: &Driver) -> Session<'_> {
     Session {
+        members: Vec::new(),
         driver,
         job: Job::Load,
         other: ptr::null_mut(),
@@ -192,4 +193,20 @@ fn given_an_unselected_kernel_of_another_architecture_when_loading_then_the_pair
     s.table.attribute = mixed_version;
     s.find().unwrap();
     assert_eq!(s.binary(), Err(-1));
+}
+
+#[test]
+fn given_a_failed_auxiliary_lookup_when_rolling_back_then_both_modules_remain_owned() {
+    let driver = empty();
+    let mut s = inert(&driver);
+    s.module = ptr::dangling_mut();
+    let keep = s.park(Job::Load);
+    assert!(s.module.is_null());
+    s.module = ptr::dangling_mut();
+    assert_eq!(s.find(), Err(500));
+    s.restore(keep);
+    assert_eq!(s.members.len(), 1);
+    assert!(!s.module.is_null());
+    assert_eq!(s.unload(), 0);
+    assert!(s.members.is_empty() && s.module.is_null());
 }

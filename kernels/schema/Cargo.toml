@@ -1,0 +1,18 @@
+[package]
+name = "hermeneutic-device-schema"
+description = "Device build of the shared fixed-width schema"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+publish = false
+
+[lib]
+name = "hermeneutic_schema"
+path = "../../crates/schema/src/lib.rs"
+test = false
+doctest = false
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"

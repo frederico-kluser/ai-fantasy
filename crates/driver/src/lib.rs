@@ -13,3 +13,5 @@ pub mod capacity;
 pub mod telemetry;
 
 pub mod device;
+
+pub mod cache;

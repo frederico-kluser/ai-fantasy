@@ -6,7 +6,7 @@
 
 O comando `hc-guard load` verifica o pacote, cria um contexto isolado na RTX 4070 Laptop, liga o módulo e confere as duas funções da sonda. O contador esperado é `launches=0`. Esse caminho é um diagnóstico de construção e carga. A [sonda de ABI](<native-abi.md>) mede o contrato dos registros. O [despacho](<native-dispatch.md>) mede a transformação inteira e o ciclo de vida dos recursos.
 
-O fonte mantido é [Rust sem biblioteca padrão](<../../kernels/probe/mod.rs>). O [PTX](<../../kernels/probe/reviewed/hermeneutic_kernels.ptx>) é a saída exata do compilador para a [plataforma NVPTX](https://doc.rust-lang.org/rustc/platform-support/nvptx64-nvidia-cuda.html). A revisão inclui esse arquivo e o [manifesto](<../../kernels/probe/reviewed/manifest.txt>) para que outra máquina possa repetir a comparação offline. Edições manuais de PTX invalidam a prova.
+O fonte mantido é [Rust sem biblioteca padrão](<../../kernels/probe/mod.rs>). O [PTX](<../../kernels/probe/reviewed/hermeneutic_kernels.ptx>) é a saída exata do compilador para a [plataforma NVPTX](https://doc.rust-lang.org/rustc/platform-support/nvptx64-nvidia-cuda.html). A revisão inclui esse arquivo e o [manifesto](<../../kernels/probe/reviewed/manifest.txt>) para que outra máquina possa repetir a comparação offline. Cada família de [operações do motor](<native-rules.md>) tem um par de arquivos equivalente em seu subdiretório. Edições manuais de PTX invalidam a prova.
 
 ## Receita
 
@@ -18,11 +18,16 @@ proof=$(mktemp -d)
 cargo xtask graph
 cargo xtask ptx "$proof/a"
 cargo xtask ptx "$proof/b"
-for file in hermeneutic_kernels.ptx manifest.txt; do
+(cd kernels/probe/reviewed && find . -type f -print | LC_ALL=C sort) > "$proof/catalog"
+for run in a b; do
+  (cd "$proof/$run" && find . -path ./artifacts -prune -o -type f -print | LC_ALL=C sort) > "$proof/$run.list"
+  cmp "$proof/catalog" "$proof/$run.list"
+done
+while IFS= read -r file; do
   cmp "$proof/a/$file" "$proof/b/$file"
   cmp "$proof/a/$file" "kernels/probe/reviewed/$file"
   sha256sum "$proof/a/$file"
-done
+done < "$proof/catalog"
 cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
 guard="${CARGO_TARGET_DIR:-target}/release/hc-guard"
 "$guard" load "$proof/a"
@@ -31,12 +36,23 @@ guard="${CARGO_TARGET_DIR:-target}/release/hc-guard"
 
 Para qualificar a reprodução, repetir `cargo xtask ptx` em duas [raízes limpas](<native-build.md#reprodução-em-duas-raízes-limpas>) de nomes diferentes com caches independentes, sem rede. Disponibilizar `rustup`, o host estável e a nightly no mesmo ambiente de cada compilação. O compilador selecionado para o dispositivo precisa ser o da nightly mesmo com um `rustc` estável anterior no `PATH`. Compilar no CI é independente da etapa física, que requer o [ambiente do driver](<native-device.md#o-que-uma-inspeção-comprova>). Se houver mais de uma placa elegível, usar o [seletor privado](<native-device.md#seleção-local-e-privacidade>) com `load DIR --stdin`.
 
+### Uma construção fria por pacote
+
+`cargo xtask ptx DESTINO` exige um diretório novo. A primeira imagem da execução precisa registrar o compilador de cada uma das quatro unidades. As imagens seguintes compartilham somente `core`, `compiler_builtins` e `hermeneutic_schema` que a própria execução acabou de construir. A verificação envolve o [inventário](<../../xtask/src/ptx/shared.rs>) dos três pares de biblioteca e metadados passados com `--extern`.
+
+- Vincular os seis arquivos ao diretório de artefatos do pacote e registrar seus resumos. A biblioteca `hermeneutic_schema` deve vir do pacote [hermeneutic-device-schema](<../../kernels/schema/Cargo.toml>). Recusar a biblioteca do host mesmo que o nome Rust coincida. Recusar caminhos externos, unidades extras, duplicatas e divergência entre os identificadores da biblioteca e de seus metadados.
+- Antes de cada nova imagem, recalcular os resumos. Conferir que o Cargo identificou os mesmos três componentes como já construídos e invocou o compilador fixado exatamente uma vez para uma nova imagem do kernel. Revalidar os argumentos da arquitetura e as bibliotecas efetivamente referenciadas.
+- Ao terminar o conjunto, verificar novamente os hashes do compilador, das fontes e os bytes das candidatas. A primeira divergência com a revisão encerra a qualificação com falha. O comando não promove arquivos. Uma nova invocação começa sem as bibliotecas anteriores.
+- Para reproduzir uma família isolada, indicar `cargo xtask ptx DESTINO primary` ou substituir `primary` pelo nome do módulo em minúsculas. A construção isolada recompila as quatro unidades. O destino recebe diretamente o PTX e o manifesto. Comparar ambos com o par da construção completa.
+
+O perfil de produção do pacote de kernels fixa `codegen-units = 1`. Em duas raízes independentes, 11 das 49 imagens ainda exibiam sufixos internos distintos do LLVM depois de unificar a origem dos tipos. A configuração controla a geração do código de cada módulo. As grades de execução e a quantidade de threads na GPU permanecem independentes dessa escolha. O verificador inspeciona a opção de cada chamada real de compilação e recusa omissão, duplicação ou valor diferente. A comparação entre raízes usa os bytes originais, inclusive os nomes internos.
+
 ### Da fonte ao manifesto
 
-1. O [construtor](<../../xtask/src/ptx/mod.rs>) compara os resumos dos insumos antes e depois da construção. A lista inclui a configuração, a trava, os perfis, as raízes Rust e os arquivos compartilhados. Toda inclusão de uma fonte exige atualizar `INPUTS` e renovar a prova.
+1. O [construtor](<../../xtask/src/ptx/mod.rs>) compara os resumos dos insumos antes e depois da construção. A lista inclui a configuração, a trava, os perfis, as raízes Rust e os arquivos compartilhados. Uma fonte compartilhada ou exclusiva entra no inventário de `INPUTS`, `family_sources` ou na [tabela de dependências diretas](<../../xtask/src/ptx/modules.rs>) lida por `shared_files` e exige renovar a prova das famílias afetadas.
 2. Conferir o commit e a versão de `rustc`, o host x86-64 e o LLVM. Usar os executáveis `cargo` e `rustc` desse sysroot, sem wrappers. Registrar os hashes desses dois binários, do ligador de bitcode, de `llc` e do arquivo raiz de `core`. O último é uma identificação adicional, não um inventário completo da distribuição Rust.
 3. Recompilar `core` com `-Zbuild-std=core` no alvo `nvptx64-nvidia-cuda`. Usar `--release --frozen --jobs 1 -vv` sem incremental. No [rastro real do compilador](<../../xtask/src/ptx/recipe.rs>), conferir uma invocação por unidade, o caminho do compilador, o alvo, `sm_89`, `+ptx78`, otimização 3, abort em pânico e verificação de overflow. Exigir `cdylib` no kernel. Ausência, duplicidade ou mistura bloqueia o pacote mesmo quando o último argumento produz os bytes esperados.
-4. Enumerar entradas externas únicas, conferir nomes, tamanho e SHA-256. Comparar o manifesto inteiro e cada byte do PTX. A normalização é a identidade. Caminhos, horários e nomes de pessoas ficam fora do manifesto. A distribuição instalada e o checkout revisado são a base de confiança. O SHA não autentica a autoria.
+4. Recusar `.b128` antes de emitir o manifesto. O compilador já gerou esse parâmetro a partir de três inteiros passados juntos mesmo com `+ptx78`. A abertura no driver repete essa proteção antes de criar contexto. O teste impede a regressão conhecida e a validação física continua obrigatória. Enumerar entradas externas únicas, conferir nomes, tamanho e SHA-256. Comparar o manifesto inteiro e cada byte do PTX. A normalização é a identidade. Caminhos, horários e nomes de pessoas ficam fora do manifesto. A distribuição instalada e o checkout revisado são a base de confiança. O SHA não autentica a autoria.
 5. Se uma mudança deliberada alterar a referência, a comparação falha. Manter as candidatas em diretórios separados. Conferir diferenças de fonte e de ABI, duas construções frias, os símbolos e os resumos. Só depois de revisar a candidata copiar os dois arquivos gerados para `kernels/probe/reviewed/` na branch da tarefa. Recompilar o host, repetir os controles e anexar o ensaio físico ao PR. Uma divergência externa permanece bloqueada.
 
 ## Do pacote ao fechamento
@@ -55,6 +71,7 @@ Usar também o [inventário do seletor e da NVML](<native-device.md#inventário-
 | Operação | Contrato e teste negativo |
 | --- | --- |
 | Exportação Rust e pânico | `unsafe(no_mangle)` liga cada símbolo único à ABI `ptx-kernel`. O manipulador de pânico chama `trap` sem acesso a dados nem retorno. Rejeitar nomes duplicados e o alvo do host. |
+| [Filas de rotas no dispositivo](<../../kernels/src/space/path.rs>) | O [acesso atômico](<../../kernels/src/device.rs>) aceita somente palavras alinhadas da área de trabalho da própria linha. A frente atual tem leitores e um dono do contador. As inserções nas duas seguintes usam mínimo e incremento atômicos. Todas as lanes alcançam a barreira antes de observar as escritas e antes de reutilizar áreas. Testar colisões, início inacessível, entrada incompleta e limpeza das filas em caso de recusa. |
 | [Criação e destruição de contexto](https://docs.nvidia.com/cuda/archive/12.6.3/cuda-driver-api/group__CUDA__CTX.html) | `cuCtxCreate_v2` usa o dispositivo conferido e espera bloqueante. Conservar o contexto corrente na thread até `cuCtxDestroy_v2`. Conferir falha de criação, identificador nulo, destruição e contexto residual. |
 | [Memória](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__MEM.html) | `cuMemGetInfo_v2` recebe duas saídas `size_t` independentes. Rejeitar total nulo, livre acima do total ou margem esgotada. |
 | [Módulo](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__MODULE.html) | `cuModuleLoadData` só recebe a imagem estática validada. `cuModuleGetFunction` usa nomes C estáticos e funções emprestadas. Chamar `cuModuleUnload` uma vez mesmo quando a busca falha. Preservar o erro de carga, de busca ou de liberação. |

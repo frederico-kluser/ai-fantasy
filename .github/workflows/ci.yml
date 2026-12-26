@@ -111,7 +111,7 @@ jobs:
 
       - name: Construção cruzada e análise de NVPTX
         run: |
-          args=(--frozen --release --manifest-path kernels/Cargo.toml --target nvptx64-nvidia-cuda -Zbuild-std=core)
+          args=(--frozen --release --all-features --manifest-path kernels/Cargo.toml --target nvptx64-nvidia-cuda -Zbuild-std=core)
           cargo +nightly-2026-12-20 fmt --manifest-path kernels/Cargo.toml -- --check
           cargo +nightly-2026-12-20 clippy "${args[@]}" -- -D warnings
           RUSTDOCFLAGS="-D warnings -Ctarget-cpu=sm_89 -Ctarget-feature=+ptx78" \

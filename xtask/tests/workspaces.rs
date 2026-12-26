@@ -37,8 +37,20 @@ fn given_a_driver_when_added_to_kernels_then_the_device_graph_is_rejected() {
     let dependency = "adapter = { package = \"hermeneutic-driver\", path = \"../crates/driver\" }";
     root.edit(
         "kernels/Cargo.toml",
-        "[lints.rust]",
-        &format!("{dependency}\n[lints.rust]"),
+        "[dependencies]",
+        &format!("[dependencies]\n{dependency}"),
+    );
+
+    root.reject(DEVICE);
+}
+
+#[test]
+fn given_an_external_schema_manifest_when_the_device_build_moves_then_the_graph_is_rejected() {
+    let root = Workspace::new();
+    root.edit(
+        "kernels/Cargo.toml",
+        "package = \"hermeneutic-device-schema\", version = \"=0.0.0\", path = \"schema\"",
+        "version = \"=0.0.0\", path = \"../crates/schema\"",
     );
 
     root.reject(DEVICE);

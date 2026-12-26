@@ -442,3 +442,62 @@ fn given_a_load_only_reply_with_data_when_parsed_then_the_payload_remains_unread
     assert_eq!(reader.len(), 16528);
     assert_eq!(result, Err(Fault::protocol()));
 }
+
+fn scene_receipt() -> (Job, Vec<u8>) {
+    use crate::device::probe::{Batch, ProgramTime};
+    let job = Job::Batch(Batch::new(hermeneutic_schema::batch::Mode::Play, 1, 64).unwrap());
+    let mut r = attempt(&mut Fake::default()).unwrap();
+    r.bytes = vec![0; job.size()];
+    r.progress = Progress {
+        created: 63,
+        closed: 63,
+        free: 5 * GIB,
+        submitted: true,
+        confirmed: true,
+        gpu_ns: 25,
+        wall_us: 5,
+        program: ProgramTime {
+            launches: 3,
+            gpu_ns: 51,
+            wall_us: 9,
+        },
+        ..Progress::default()
+    };
+    let mut frame = vec![];
+    Receipt::send(Ok(r), &mut frame).unwrap();
+    (job, frame)
+}
+#[test]
+fn given_a_resident_run_when_decoding_then_peaks_and_totals_are_distinct() {
+    let (job, frame) = scene_receipt();
+    let p = Receipt::receive(job, frame.as_slice()).unwrap().progress;
+    assert_eq!(
+        (p.gpu_ns, p.program.gpu_ns, p.program.launches),
+        (25, 51, 3)
+    );
+    assert_eq!((p.wall_us, p.program.wall_us), (5, 9));
+    assert_eq!(job.permits(), 14);
+}
+#[test]
+fn given_a_forged_total_when_decoding_then_the_frame_is_lost() {
+    let (job, mut bytes) = scene_receipt();
+    bytes[24..32].copy_from_slice(&76u64.to_le_bytes());
+    assert_eq!(
+        Receipt::receive(job, bytes.as_slice()),
+        Err(Fault::protocol())
+    );
+    bytes[24..32].fill(0);
+    assert_eq!(
+        Receipt::receive(job, bytes.as_slice()),
+        Err(Fault::protocol())
+    );
+}
+#[test]
+fn given_an_oversized_launch_counter_when_decoding_then_it_cannot_wrap() {
+    let (job, mut bytes) = scene_receipt();
+    bytes[16..24].copy_from_slice(&((1u64 << 32) + 3).to_le_bytes());
+    assert_eq!(
+        Receipt::receive(job, bytes.as_slice()),
+        Err(Fault::protocol())
+    )
+}

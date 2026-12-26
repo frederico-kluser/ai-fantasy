@@ -4,6 +4,7 @@ mod challenge;
 mod exercise;
 mod inspect;
 mod linux;
+mod simulate;
 #[cfg(test)]
 mod tests;
 
@@ -13,6 +14,9 @@ use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if args.first().is_some_and(|name| name == "simulate") {
+        return simulate::run(&args[1..]);
+    }
     if args == ["--idle-child"] {
         return inspect::child();
     }

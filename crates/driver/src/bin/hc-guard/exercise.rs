@@ -127,6 +127,7 @@ impl Record {
 
 pub(super) struct Lab {
     gate: Monitor,
+    pub(super) peak: Footprint,
     records: Vec<Record>,
     reservation: Option<u64>,
 }
@@ -140,10 +141,24 @@ impl Lab {
         Self::at(0)
     }
 
+    pub fn program() -> Self {
+        // Preflight, 24 per load, 72 for the script and cancellation.
+        let count = hermeneutic_schema::program::PROGRAM.len() + 1;
+        Self {
+            records: Vec::with_capacity(64 + 24 * count + 72),
+            ..Self::at(0)
+        }
+    }
+
+    pub(super) fn charge_cache(&mut self) {
+        self.peak.disk = PEAK.disk + hermeneutic_driver::cache::RESERVE;
+    }
+
     fn at(point: u64) -> Self {
         // Preallocate even the cancellation records, and print only after release.
         Self {
             gate: Monitor::new(point),
+            peak: PEAK,
             records: Vec::with_capacity(64),
             reservation: None,
         }

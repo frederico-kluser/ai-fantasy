@@ -12,16 +12,101 @@ use std::process::{Command, Stdio};
 mod tests;
 
 const MAX: usize = 1024 * 1024;
-const MANIFEST: &str = include_str!("../../../../../kernels/probe/reviewed/manifest.txt");
-const PTX: &[u8] = include_bytes!("../../../../../kernels/probe/reviewed/hermeneutic_kernels.ptx");
-const NUL_TERMINATED: &str = concat!(
-    include_str!("../../../../../kernels/probe/reviewed/hermeneutic_kernels.ptx"),
-    "\0"
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Bundle {
+    receipt: &'static str,
+    code: &'static [u8],
+}
+
+macro_rules! bundle {
+    ($folder:expr) => {{
+        const DIR_RECEIPT: &str = include_str!(concat!(
+            "../../../../../kernels/probe/reviewed/",
+            $folder,
+            "manifest.txt"
+        ));
+        const CODE: &str = concat!(
+            include_str!(concat!(
+                "../../../../../kernels/probe/reviewed/",
+                $folder,
+                "hermeneutic_kernels.ptx"
+            )),
+            "\0"
+        );
+        Bundle {
+            receipt: DIR_RECEIPT,
+            code: CODE.as_bytes(),
+        }
+    }};
+}
+
+const PRIMARY: Bundle = bundle!("");
+macro_rules! modules {
+    ($($name:literal),+ $(,)?) => {
+        fn release(name: &str) -> Result<Bundle, Issue> {
+            match name {
+                "" => Ok(PRIMARY),
+                $($name => Ok(bundle!(concat!($name, "/"))),)+
+                _ => Err(Issue::Manifest),
+            }
+        }
+    };
+}
+modules!(
+    "history",
+    "archive",
+    "settlement",
+    "credit",
+    "home",
+    "daily",
+    "vital",
+    "cohort",
+    "family",
+    "mind",
+    "disposition",
+    "appraisal",
+    "reason",
+    "goal",
+    "risk",
+    "moral",
+    "plan",
+    "skill",
+    "inventory",
+    "factory",
+    "payroll",
+    "market",
+    "finance",
+    "budget",
+    "exchange",
+    "relation",
+    "milling",
+    "customs",
+    "journey",
+    "entropy",
+    "space",
+    "pulse",
+    "cast",
+    "floor",
+    "voice",
+    "response",
+    "impact",
+    "chronicle",
+    "interval",
+    "reunion",
+    "insight",
+    "menu",
+    "utility",
+    "verdict",
+    "direction",
+    "march",
+    "play",
+    "month",
 );
-const IMAGE: &CStr = match CStr::from_bytes_with_nul(NUL_TERMINATED.as_bytes()) {
-    Ok(image) => image,
-    Err(_) => panic!("reviewed PTX contains a NUL byte"),
-};
+
+#[cfg(test)]
+const PTX: &[u8] = include_bytes!("../../../../../kernels/probe/reviewed/hermeneutic_kernels.ptx");
+#[cfg(test)]
+const MANIFEST: &str = PRIMARY.receipt;
 
 /// The first unsupported field. Untrusted bytes never appear in diagnostics.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -51,9 +136,17 @@ pub enum Issue {
 }
 
 /// A checked image contains no caller-supplied pointer or path.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Image {
     digest: &'static str,
+    bytes: &'static CStr,
+}
+impl std::fmt::Debug for Image {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Image")
+            .field("digest", &self.digest)
+            .finish_non_exhaustive()
+    }
 }
 
 impl Image {
@@ -64,16 +157,44 @@ impl Image {
     ///
     /// Reject any difference from the exact image and recipe bound at build time.
     pub fn open(root: &Path) -> Result<Self, Issue> {
+        Self::open_for(root, "")
+    }
+
+    /// Open only a known member of the reviewed release, without importing any caller code.
+    ///
+    /// # Errors
+    /// Reject unknown modules or any deviation from the embedded recipe and bytes.
+    pub fn open_for(root: &Path, name: &str) -> Result<Self, Issue> {
+        let bundle = release(name)?;
+        use hermeneutic_schema::batch::Mode;
+        if let Some(mode) = [Mode::Play, Mode::Month]
+            .into_iter()
+            .find(|m| m.image() == name)
+        {
+            for member in hermeneutic_schema::program::modules(mode) {
+                Self::open_for(root, member.image())?;
+            }
+        }
+        let root = root.join(name);
         let ptx = read(&root.join("hermeneutic_kernels.ptx"), MAX)?;
         let receipt = read(&root.join("manifest.txt"), 16 * 1024)?;
         let text = std::str::from_utf8(&receipt).map_err(|_| Issue::Encoding)?;
-        let image = verify(&ptx, text)?;
+        let image = verify_bundle(bundle, &ptx, text)?;
         image.check_digest(&ptx)?;
         Ok(image)
     }
 
+    #[cfg(test)]
     pub(super) fn embedded() -> Result<Self, Issue> {
-        verify(PTX, MANIFEST)
+        Self::embedded_for("")
+    }
+    pub(super) fn embedded_for(name: &str) -> Result<Self, Issue> {
+        let bundle = release(name)?;
+        verify_bundle(
+            bundle,
+            &bundle.code[..bundle.code.len() - 1],
+            bundle.receipt,
+        )
     }
 
     /// SHA-256 of the exact bytes before adding a terminal NUL.
@@ -83,7 +204,7 @@ impl Image {
     }
 
     pub(super) fn bytes(self) -> &'static CStr {
-        IMAGE
+        self.bytes
     }
 
     fn check_digest(self, bytes: &[u8]) -> Result<(), Issue> {
@@ -147,7 +268,7 @@ fn directive(text: &str, prefix: &str, expected: &str, issue: Issue) -> Result<(
     Ok(())
 }
 
-fn symbols(text: &str) -> Result<(), Issue> {
+fn symbols(text: &str, manifest: &str) -> Result<(), Issue> {
     let mut names = Vec::new();
     for line in text
         .lines()
@@ -157,14 +278,14 @@ fn symbols(text: &str) -> Result<(), Issue> {
         names.push(line.split_once('(').ok_or(Issue::Symbol)?.0);
     }
     names.sort_unstable();
-    let entries = field(MANIFEST, "entries=").ok_or(Issue::Manifest)?;
+    let entries = field(manifest, "entries=").ok_or(Issue::Manifest)?;
     if names.is_empty() || names.join(",") != entries {
         return Err(Issue::Symbol);
     }
     Ok(())
 }
 
-fn recipe(receipt: &str) -> Result<&'static str, Issue> {
+fn recipe(receipt: &str, manifest: &'static str) -> Result<&'static str, Issue> {
     for (key, error) in [
         ("cpu=", Issue::Architecture),
         ("target=", Issue::Architecture),
@@ -173,17 +294,22 @@ fn recipe(receipt: &str) -> Result<&'static str, Issue> {
         ("entries=", Issue::Symbol),
         ("sha256=", Issue::Digest),
     ] {
-        if field(receipt, key) != field(MANIFEST, key) {
+        if field(receipt, key) != field(manifest, key) {
             return Err(error);
         }
     }
-    if receipt != MANIFEST {
+    if receipt != manifest {
         return Err(Issue::Manifest);
     }
-    field(MANIFEST, "sha256=").ok_or(Issue::Digest)
+    field(manifest, "sha256=").ok_or(Issue::Digest)
 }
 
+#[cfg(test)]
 fn verify(data: &[u8], receipt: &str) -> Result<Image, Issue> {
+    verify_bundle(PRIMARY, data, receipt)
+}
+
+fn verify_bundle(bundle: Bundle, data: &[u8], receipt: &str) -> Result<Image, Issue> {
     if data.len() > MAX {
         return Err(Issue::Size);
     }
@@ -192,12 +318,17 @@ fn verify(data: &[u8], receipt: &str) -> Result<Image, Issue> {
     }
     let text = std::str::from_utf8(data).map_err(|_| Issue::Encoding)?;
     directive(text, ".version ", "7.8", Issue::Version)?;
+    // LLVM can widen a by-value Rust aggregate despite the target flag.
+    if text.contains(".b128") {
+        return Err(Issue::Version);
+    }
     directive(text, ".target ", "sm_89", Issue::Architecture)?;
     directive(text, ".address_size ", "64", Issue::Address)?;
-    symbols(text)?;
-    let digest = recipe(receipt)?;
-    if data != PTX {
+    symbols(text, bundle.receipt)?;
+    let digest = recipe(receipt, bundle.receipt)?;
+    let bytes = CStr::from_bytes_with_nul(bundle.code).map_err(|_| Issue::Encoding)?;
+    if data != bytes.to_bytes() {
         return Err(Issue::Content);
     }
-    Ok(Image { digest })
+    Ok(Image { digest, bytes })
 }

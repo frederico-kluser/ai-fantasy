@@ -273,3 +273,166 @@ fn given_a_valid_receipt_when_the_kernel_or_geometry_changes_then_the_worker_can
     assert_eq!(decode(&bytes, Job::Load), Err(protocol()));
     assert_eq!(decode(&bytes[..65], job), Err(protocol()));
 }
+fn program() -> Job {
+    use hermeneutic_driver::device::probe::Batch;
+    Job::Batch(Batch::new(hermeneutic_schema::batch::Mode::Play, 1, 64).unwrap())
+}
+#[test]
+fn given_an_extra_reservation_when_loading_members_then_only_the_catalog_can_request_permission() {
+    let count = program().permits();
+    let (tx, rx) = mpsc::sync_channel(count + 1);
+    assert_eq!(
+        receive(&vec![b'P'; count + 1][..], tx, reviewed(), program()),
+        Err(protocol())
+    );
+    assert_eq!(rx.try_iter().count(), count);
+}
+#[test]
+fn given_early_success_when_the_child_requested_only_part_of_a_program_then_reject_the_receipt() {
+    let mut h = host_with_worker();
+    h.job = program();
+    let (tx, rx) = mpsc::sync_channel(2);
+    h.requests = Some(rx);
+    tx.send(()).unwrap();
+    tx.send(()).unwrap();
+    assert!(h.pending());
+    assert_eq!(h.permit(), Ok(()));
+    assert!(h.pending());
+    assert_eq!(h.permit(), Ok(()));
+    let (answer, feedback) = mpsc::sync_channel(1);
+    h.result = Some(feedback);
+    answer.send(Ok(Receipt::default())).unwrap();
+    assert_eq!(h.loaded(), Some(Err(protocol())));
+}
+
+#[test]
+fn given_a_waiting_program_stage_when_polled_then_it_requests_a_new_sample_immediately() {
+    let mut h = host_with_worker();
+    h.job = program();
+    h.next = 100_000;
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.requests = Some(rx);
+    tx.send(()).unwrap();
+    assert!(h.pending());
+    assert_eq!(h.next, 0);
+    assert_eq!(h.sent, 0);
+    assert!(h.pending());
+    assert_eq!(h.sent, 0);
+}
+#[test]
+fn given_a_disconnected_stage_when_polled_then_no_grant_or_unplanned_read_occurs() {
+    let mut h = host_with_worker();
+    h.job = program();
+    h.next = 100_000;
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.requests = Some(rx);
+    drop(tx);
+    assert!(!h.pending());
+    assert_eq!(h.next, 100_000);
+    assert_eq!(h.permit(), Err(Error::Protocol));
+}
+
+#[test]
+fn given_a_single_simulation_module_when_requesting_then_sample_before_granting() {
+    use hermeneutic_driver::device::probe::Batch;
+    let mut h = host_with_worker();
+    h.job = Job::Batch(Batch::new(hermeneutic_schema::batch::Mode::Chronicle, 1, 64).unwrap());
+    h.next = 100_000;
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.requests = Some(rx);
+    tx.send(()).unwrap();
+    assert!(h.pending());
+    assert_eq!(h.next, 0);
+    assert_eq!(h.sent, 0);
+}
+#[test]
+fn given_a_qualification_probe_when_requesting_then_the_scheduled_sample_is_kept() {
+    let mut h = host_with_worker();
+    h.job = abi();
+    h.next = 100_000;
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.requests = Some(rx);
+    tx.send(()).unwrap();
+    assert!(h.pending());
+    assert_eq!(h.next, 100_000);
+    assert_eq!(h.sent, 0);
+}
+
+fn awaiting(job: Job) -> Linux {
+    let mut h = Linux::new().unwrap();
+    h.job = job;
+    h.next = 100_000;
+    h
+}
+#[test]
+fn given_a_simulation_profile_when_it_arrives_then_the_next_sample_is_immediate() {
+    let mut h = awaiting(program());
+    let (sender, inbox) = mpsc::sync_channel(1);
+    h.inbox = Some(inbox);
+    assert_eq!(h.reply(), None);
+    assert_eq!(h.next, 100_000);
+    sender.send(Err(Error::Limits)).unwrap();
+    assert_eq!(h.reply(), Some(Err(Error::Limits)));
+    assert_eq!(h.next, 0);
+}
+#[test]
+fn given_a_completed_simulation_when_confirmed_then_request_an_immediate_release_sample() {
+    let mut h = awaiting(program());
+    h.sent = h.job.permits();
+    let (sender, result) = mpsc::sync_channel(1);
+    h.result = Some(result);
+    assert!(h.loaded().is_none());
+    assert_eq!(h.next, 100_000);
+    sender.send(Ok(Receipt::default())).unwrap();
+    assert_eq!(h.loaded(), Some(Ok(Receipt::default())));
+    assert_eq!(h.next, 0);
+}
+#[test]
+fn given_a_qualification_probe_when_it_returns_then_keep_both_deadlines() {
+    let mut h = awaiting(abi());
+    h.sent = h.job.permits();
+    let (sender, inbox) = mpsc::sync_channel(1);
+    h.inbox = Some(inbox);
+    sender.send(Err(Error::Limits)).unwrap();
+    assert_eq!(h.reply(), Some(Err(Error::Limits)));
+    assert_eq!(h.next, 100_000);
+    let (tx, result) = mpsc::sync_channel(1);
+    h.result = Some(result);
+    tx.send(Ok(Receipt::default())).unwrap();
+    assert_eq!(h.loaded(), Some(Ok(Receipt::default())));
+    assert_eq!(h.next, 100_000);
+}
+
+#[test]
+fn given_a_simulation_response_signal_when_waiting_then_sample_now_without_granting() {
+    let mut h = awaiting(program());
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.wake = Some(rx);
+    tx.send(()).unwrap();
+    h.wait_for_sample(Duration::ZERO);
+    assert_eq!(
+        h.wake.as_ref().unwrap().try_recv(),
+        Err(TryRecvError::Empty)
+    );
+    assert_eq!(h.sent, 0);
+}
+#[test]
+fn given_a_probe_when_a_response_signal_is_ready_then_its_sampling_cadence_is_unchanged() {
+    let mut h = awaiting(abi());
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.wake = Some(rx);
+    tx.send(()).unwrap();
+    h.wait_for_sample(Duration::ZERO);
+    assert_eq!(h.wake.as_ref().unwrap().try_recv(), Ok(()));
+    assert_eq!(h.sent, 0);
+}
+#[test]
+fn given_a_closed_signal_channel_when_a_reply_is_missing_then_it_cannot_confirm_a_transfer() {
+    let mut h = awaiting(program());
+    let (tx, rx) = mpsc::sync_channel(1);
+    h.wake = Some(rx);
+    drop(tx);
+    h.wait_for_sample(Duration::ZERO);
+    assert_eq!(h.loaded(), Some(Err(protocol())));
+    assert_eq!(h.sent, 0);
+}

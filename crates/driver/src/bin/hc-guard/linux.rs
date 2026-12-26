@@ -2,6 +2,7 @@
 
 use super::exercise::{Failure, Host, Observation, Timing};
 use super::inspect::{Loader, Probe};
+use hermeneutic_driver::cache::{WorkerCache, configure};
 use hermeneutic_driver::device::probe::Job;
 use hermeneutic_driver::device::{Error, LocalId, Profile};
 use hermeneutic_driver::device::{
@@ -26,15 +27,55 @@ pub(super) struct Linux {
     reader: Sampler,
     live: Option<Owned>,
     next: u64,
+    wake: Option<Receiver<()>>,
     inbox: Option<Receiver<Result<Profile, Error>>>,
     image: Option<Image>,
+    pub(super) cache: Option<WorkerCache>,
     pub(super) job: Job,
+    payload: Vec<u8>,
     requests: Option<Receiver<()>>,
     grant: Grant,
+    sent: usize,
     result: Option<Receiver<Result<Receipt, Fault>>>,
 }
 
 impl Linux {
+    // A simulation response only advances the next sampling time. The
+    // supervisor must still validate a new reading before acting on it.
+    fn answered<T>(&mut self, value: T) -> Option<T> {
+        if matches!(self.job, Job::Batch(_)) {
+            self.next = 0;
+        }
+        Some(value)
+    }
+
+    // A one-slot notification may shorten sleep. It cannot carry a
+    // receipt, grant a reservation or delay the next required reading.
+    fn wait_for_sample(&self, delay: Duration) {
+        if matches!(self.job, Job::Batch(_))
+            && let Some(wake) = &self.wake
+        {
+            let _ = wake.recv_timeout(delay);
+        } else {
+            thread::sleep(delay);
+        }
+    }
+
+    fn requested(&mut self) -> bool {
+        let Some(requests) = &self.requests else {
+            return false;
+        };
+        if !matches!(self.job, Job::Batch(_)) {
+            return requests.try_recv().is_ok();
+        }
+        let delay = self.next.saturating_sub(self.reader.now_us()).min(100_000);
+        if requests.recv_timeout(Duration::from_micros(delay)).is_err() {
+            return false;
+        }
+        self.next = 0;
+        true
+    }
+
     pub fn new() -> std::io::Result<Self> {
         Ok(Self::with(Sampler::start()?))
     }
@@ -45,6 +86,10 @@ impl Linux {
 
     pub fn arm(&mut self, image: Image) {
         self.image = Some(image);
+    }
+    pub fn supply(&mut self, job: Job, input: Vec<u8>) {
+        self.job = job;
+        self.payload = input;
     }
 
     pub fn finish(self) -> Result<(), Failure> {
@@ -59,12 +104,16 @@ impl Linux {
             reader,
             live: None,
             next: 0,
+            wake: None,
             inbox: None,
             result: None,
             image: None,
+            cache: None,
             job: Job::Load,
+            payload: Vec::new(),
             requests: None,
             grant: Grant::Idle,
+            sent: 0,
         }
     }
 }
@@ -86,7 +135,10 @@ fn receive(
 ) -> Result<Receipt, Fault> {
     let mut data = [0];
     pipe.read_exact(&mut data).map_err(|_| protocol())?;
-    if &data == b"P" {
+    for _ in 0..job.permits() {
+        if &data != b"P" {
+            break;
+        }
         request.send(()).map_err(|_| protocol())?;
         pipe.read_exact(&mut data).map_err(|_| protocol())?;
     }
@@ -108,6 +160,8 @@ impl Probe for Linux {
         let mut output = owned.child.stdout.take().ok_or(Error::Protocol)?;
         let armed = self.image;
         let job = self.job;
+        let (notify, wake) = mpsc::sync_channel(1);
+        self.wake = Some(wake);
         let (request, requests) = mpsc::sync_channel(1);
         self.requests = Some(requests);
         let (reply, result) = mpsc::sync_channel(1);
@@ -117,8 +171,10 @@ impl Probe for Linux {
             .name("hc-reply".into())
             .spawn(move || {
                 let _ = sender.send(Profile::receive(&mut output));
+                let _ = notify.try_send(());
                 if let Some(image) = armed {
                     let _ = reply.send(receive(output, request, image, job));
+                    let _ = notify.try_send(());
                 }
             })
             .map_err(|_| Error::Protocol)?;
@@ -134,7 +190,7 @@ impl Probe for Linux {
             return Some(Err(Error::Protocol));
         };
         match inbox.try_recv() {
-            Ok(response) => Some(response),
+            Ok(response) => self.answered(response),
             Err(TryRecvError::Empty) => None,
             Err(TryRecvError::Disconnected) => Some(Err(Error::Protocol)),
         }
@@ -142,34 +198,34 @@ impl Probe for Linux {
 }
 
 impl Loader for Linux {
+    fn permits(&self) -> usize {
+        self.job.permits()
+    }
     fn activate(&mut self) -> Result<(), Error> {
         let image = self.image.ok_or(Error::Protocol)?;
         let owned = self.live.as_mut().ok_or(Error::Protocol)?;
         let pipe = owned.child.stdin.as_mut().ok_or(Error::Protocol)?;
         pipe.write_all(image.digest().as_bytes())
             .map_err(|_| Error::Protocol)?;
-        self.job.send(pipe).map_err(|_| Error::Protocol)
+        self.job.send(&mut *pipe).map_err(|_| Error::Protocol)?;
+        send_payload(pipe, std::mem::take(&mut self.payload))
     }
 
     fn pending(&mut self) -> bool {
-        if self.grant == Grant::Idle
-            && self
-                .requests
-                .as_ref()
-                .is_some_and(|rx| rx.try_recv().is_ok())
-        {
+        if self.grant != Grant::Requested && self.sent < self.job.permits() && self.requested() {
             self.grant = Grant::Requested;
         }
         self.grant == Grant::Requested
     }
 
     fn permit(&mut self) -> Result<(), Error> {
-        if self.grant != Grant::Requested || self.job.count() == 0 {
+        if self.grant != Grant::Requested || self.sent >= self.job.permits() {
             return Err(Error::Protocol);
         }
         let child = &mut self.live.as_mut().ok_or(Error::Protocol)?.child;
         let pipe = child.stdin.as_mut().ok_or(Error::Protocol)?;
         pipe.write_all(b"Y").map_err(|_| Error::Protocol)?;
+        self.sent += 1;
         self.grant = Grant::Sent;
         Ok(())
     }
@@ -180,18 +236,39 @@ impl Loader for Linux {
             return invalid;
         };
         match channel.try_recv() {
-            Ok(Ok(_)) if (self.grant == Grant::Sent) != (self.job.count() != 0) => invalid,
-            Ok(result) => Some(result),
+            Ok(Ok(_)) if self.sent != self.job.permits() => invalid,
+            Ok(result) => self.answered(result),
             Err(TryRecvError::Empty) => None,
             Err(TryRecvError::Disconnected) => invalid,
         }
     }
 }
 
+// Large batches may exceed a pipe's capacity. Never block the sampler
+// on the worker. A failed write closes this duplicate, the worker rejects
+// a short read or the independent deadline cancels the attempt.
+fn send_payload(pipe: &std::process::ChildStdin, payload: Vec<u8>) -> Result<(), Error> {
+    use std::os::fd::AsFd;
+    if payload.is_empty() {
+        return Ok(());
+    }
+    let fd = pipe
+        .as_fd()
+        .try_clone_to_owned()
+        .map_err(|_| Error::Protocol)?;
+    thread::Builder::new()
+        .name("hc-input".into())
+        .spawn(move || {
+            let _ = std::fs::File::from(fd).write_all(&payload);
+        })
+        .map_err(|_| Error::Protocol)?;
+    Ok(())
+}
+
 impl Host for Linux {
     fn observe(&mut self) -> Observation {
         let delay = self.next.saturating_sub(self.reader.now_us());
-        thread::sleep(Duration::from_micros(delay));
+        self.wait_for_sample(Duration::from_micros(delay));
         self.next = self.reader.now_us().saturating_add(100_000);
         let worker = self.live.as_ref().map(|c| {
             let worker = Worker::of(&c.child, c.attempt);
@@ -212,7 +289,10 @@ impl Host for Linux {
         if self.live.is_some() {
             return Err(Failure::Spawn);
         }
-        self.live = Some(Owned::start(attempt, self.image.is_some()).map_err(|_| Failure::Spawn)?);
+        self.live = Some(
+            Owned::start(attempt, self.image.is_some(), self.cache.as_ref())
+                .map_err(|_| Failure::Spawn)?,
+        );
         Ok(())
     }
 
@@ -243,20 +323,21 @@ struct Owned {
 }
 
 impl Owned {
-    fn start(attempt: u64, context: bool) -> std::io::Result<Self> {
+    fn start(attempt: u64, context: bool, cache: Option<&WorkerCache>) -> std::io::Result<Self> {
         let limit = if context {
             Worker::CONTEXT_LIMIT
         } else {
             Worker::LIMIT
         };
-        let child = Command::new("/usr/bin/systemd-run")
+        let mut cmd = Command::new("/usr/bin/systemd-run");
+        configure(&mut cmd, cache);
+        let child = cmd
             .args(["--user", "--quiet", "--scope", "--expand-environment=no"])
             .arg(format!("--unit={}", Worker::scope(attempt)))
             .arg(format!("--property=MemoryMax={limit}"))
             .args(["--property=MemorySwapMax=0", "--"])
             .arg(env::current_exe()?)
             .arg("--idle-child")
-            .env("CUDA_CACHE_DISABLE", "1")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
