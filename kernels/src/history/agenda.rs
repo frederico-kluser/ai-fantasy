@@ -1,5 +1,6 @@
 //! TEM-03. Roots are applied before the instant. Children are evaluated
-//! only for consumed causes, using the next wave at the same second.
+//! only for consumed causes, using the next wave at the same second. A
+//! consumed revision keeps its slot, so its event can be scheduled again.
 use crate::rules::{Call, Check, Fault, List, NONE, require};
 const LIMIT: usize = 30;
 const PENDING: u32 = 0;
@@ -47,8 +48,9 @@ struct Queue {
     outcomes: [u32; LIMIT],
 }
 impl Queue {
+    /// The newest revision of an event.
     fn find(&self, id: u32) -> Option<usize> {
-        (0..self.n).find(|&i| self.list[i].id == id)
+        (0..self.n).rev().find(|&i| self.list[i].id == id)
     }
     fn next(&self, state: u32) -> Option<usize> {
         (0..self.n)
@@ -86,26 +88,28 @@ impl Queue {
         item.state = CANCELLED;
         Ok(3)
     }
+    /// Slot and number of the next revision. Only a pending one is replaced.
     fn revision(&self, id: u32, rev: u32, kind: u32) -> Check<(usize, u32)> {
         let Some(i) = self.find(id) else {
             require(kind == 0, Fault::Missing)?;
-            return Ok((self.n, 1));
+            return Ok((self.n, rev.checked_add(1).ok_or(Fault::Range)?));
         };
         let e = self.list[i];
-        require(e.state != PROCESSED, Fault::Cycle)?;
+        require(kind == 1 || e.state != PROCESSED, Fault::Cycle)?;
         require(kind == 1, Fault::Duplicate)?;
-        require(rev == e.rev && e.state == PENDING, Fault::Conflict)?;
-        Ok((i, rev.checked_add(1).ok_or(Fault::Range)?))
+        require(rev == e.rev && e.state != CANCELLED, Fault::Conflict)?;
+        let slot = if e.state == PROCESSED { self.n } else { i };
+        Ok((slot, rev.checked_add(1).ok_or(Fault::Range)?))
     }
     fn action(&mut self, q: List, i: u32, parent: Option<Event>) -> Check<u32> {
         let f = |j| q.at(i, j);
-        let (kind, id, rev, at, phase) = (f(1), f(2), f(3), f(4), f(5));
+        let (kind, id, rev, at, phase) = (f(2), f(3), f(4), f(5), f(6));
         require(kind <= 2 && id != NONE, Fault::Invalid)?;
         if kind == 2 {
             return self.cancel(id, rev);
         }
         require(phase < 7, Fault::Range)?;
-        require(at >= self.now, Fault::Time)?;
+        require(parent.is_none() || at >= self.now, Fault::Time)?;
         let (j, rev) = self.revision(id, rev, kind)?;
         let wave = if at > self.now {
             0
@@ -127,10 +131,10 @@ impl Queue {
         Ok(1)
     }
     fn children(&mut self, q: List, cause: Option<Event>) -> Check {
-        let id = cause.map_or(NONE, |e| e.id);
+        let source = cause.map_or([NONE, 0], |e| [e.id, e.rev]);
         let mut count = 0;
         for i in 0..q.n {
-            if q.at(i, 0) == id {
+            if [q.at(i, 0), q.at(i, 1)] == source {
                 count += 1;
                 require(cause.is_none() || count <= self.children, Fault::Budget)?;
                 self.outcomes[i as usize] = self.action(q, i, cause)?;
@@ -138,8 +142,22 @@ impl Queue {
         }
         Ok(())
     }
-    fn run(&mut self, q: List) -> Check {
+    /// A child names the revision that caused it. Only a root may continue
+    /// from a revision consumed before this instant.
+    fn open(&mut self, q: List) -> Check {
+        for i in 0..q.n {
+            let child = q.at(i, 0) != NONE;
+            let fresh = q.at(i, 2) != 0 || q.at(i, 4) == 0;
+            require(child == (q.at(i, 1) != 0), Fault::Invalid)?;
+            require(!child || fresh, Fault::Invalid)?
+        }
         self.children(q, None)?;
+        // A past second is valid only in a root that another root removed.
+        let first = self.next(PENDING).map_or(self.now, |i| self.list[i].at);
+        require(first >= self.now, Fault::Time)
+    }
+    fn run(&mut self, q: List) -> Check {
+        self.open(q)?;
         self.charged = self.list[..self.n]
             .iter()
             .filter(|e| e.at == self.now && e.state == PENDING)
@@ -204,7 +222,7 @@ pub(super) fn run(c: &mut Call) -> Check {
         list: [Event::default(); LIMIT],
         outcomes: [0; LIMIT],
     };
-    let input = c.table(6)?;
+    let input = c.table(7)?;
     require(input.n <= LIMIT as u32, Fault::Capacity)?;
     queue.run(input)?;
     queue.publish(c, input.n as usize)
