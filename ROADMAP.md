@@ -27,7 +27,7 @@ Os [contratos das regras](<docs/engineering/native-rules.md>) e os [vetores](<ev
 
 ### Ponto de retomada em 23/12/2026
 
-**Desenvolvimento pausado por solicitação do mantenedor.** A base integrada é `8dbe8f5`. A conversão está na branch `feat/port-legacy-engine-to-gpu`, com o motor ensaiado em `464940e`. Comece pelos [resultados e pelo diagnóstico pendente](<docs/evaluation/2026-12-23-port-verification.md>). A prioridade da retomada é resolver a falha ao continuar uma cena a frio. `VRM-01` continua como primeira ficha da fila, sem execução iniciada.
+**Desenvolvimento pausado por solicitação do mantenedor.** O estado mais recente e a lista do que falta estão na [parada de 27/12](#parada-em-27122026). A base integrada é `8dbe8f5`. A conversão está na branch `feat/port-legacy-engine-to-gpu`, com o motor ensaiado em `464940e`. Comece pelos [resultados e pelo diagnóstico pendente](<docs/evaluation/2026-12-23-port-verification.md>). A prioridade da retomada é resolver a falha ao continuar uma cena a frio. `VRM-01` continua como primeira ficha da fila, sem execução iniciada.
 
 | Frente | Resultado preservado | O que o resultado permite afirmar |
 | --- | --- | --- |
@@ -47,6 +47,51 @@ Os [contratos das regras](<docs/engineering/native-rules.md>) e os [vetores](<ev
 4. **Repetir as medições e integrar.** Comparar os mesmos lotes e arquivos nos dois motores. Separar tempo de GPU, tempo total, RAM do grupo e VRAM. Revalidar os controles afetados e concluir a revisão da branch com os checks exigidos. Os resultados locais desta pausa ainda não conferem aceite formal a nenhuma outra ficha.
 
 **Segurança na retomada.** Manter uma carga supervisionada por vez e [os limites de RAM e VRAM](#capacidade-e-interrupção). Uma tentativa foi interrompida preventivamente com 14.332 MiB de RAM disponíveis em queda rápida. A memória continuou caindo com a carga parada. O grupo só foi refeito após estabilização. Não executar cargas sob pressão ou com telemetria vencida.
+
+### Parada em 27/12/2026
+
+O trabalho parou a pedido do mantenedor. A fila continua em 8 de 136 fichas integradas. Nada desta etapa rodou na RTX 4070 Laptop.
+
+**Decisão do mantenedor.** Hoje só uma prova na RTX libera a ficha seguinte. O [PR #174](https://github.com/frederico-kluser/ai-fantasy/pull/174) propõe que uma conferência funcional no Mac mini também libere, com no máximo oito fichas à espera da placa. Sem essa decisão, `VRM-02` e as seguintes dependem da sessão abaixo.
+
+**Sessão na RTX, em Linux.** Três PRs e as pendências 1 e 2 esperam a mesma sessão.
+
+| Frente | Estado | O que falta rodar na placa |
+| --- | --- | --- |
+| [`VRM-01`, PR #173](https://github.com/frederico-kluser/ai-fantasy/pull/173) | Código e provas no host prontos. `native` e `build` falham no CI até existir o recibo. | 42 medições e 4 recusas de memória. Depois, o commit do recibo. |
+| [Empréstimo de abertura, PR #176](https://github.com/frederico-kluser/ai-fantasy/pull/176) | Correção pronta e CI verde. | Carga, contrato, despacho, `check_village` e `check_quotas`. |
+| [Agenda, contadores, publicações e crédito, PR #178](https://github.com/frederico-kluser/ai-fantasy/pull/178) | Correção pronta e CI verde. | Carga, `check_history` e `check_rules` de `history`, `archive` e `credit`, com campos alterados e ausentes. |
+| Pendências 1 e 2 | O rastreio por etapa da carga a frio já está na `main`. | Cena a frio, continuidade completa e mês salvo. |
+
+O pacote da sessão fica fora do git, em `.work/rtx-session/` no computador do mantenedor. Ele ainda não inclui os três módulos do PR #178.
+
+**Comparação do legado.** A busca por diferenças com entradas novas parou no meio. Os números vêm das funções do kernel compiladas para CPU e servem só de diagnóstico. Falta revisar cada caso e separar defeito do kernel de defeito do gerador de entradas. Nenhuma correção desta tabela está em PR.
+
+| Regras | Linhas novas | Diferenças | Primeira leitura |
+| --- | ---: | ---: | --- |
+| `Service`, `Payroll` e `Contracted` | 22.464 | 811 | O kernel aceita trabalhador com conta de outro lar, cuidado inválido e registro de saúde vazio. Um rascunho de correção resolve duas sementes e deixa 34 diferenças na terceira. |
+| `Produce` | 13.088 | 98 | O kernel aceita retomadas inválidas. |
+| `Foundation`, `Housing` e `Visits` | 31.270 | 112 | Todas em `Housing`. O kernel aceita vendas sem título, despejo ou mudança autorizados. |
+| `Activity` | 7.121 | 57 | 54 respostas têm valores diferentes. Causa desconhecida. |
+| `Project` e `Episodes` | 13.896 | 90 | O kernel aceita notícias com uma palavra alterada. |
+| `Ledger` | 4.097 | 35 | O kernel aceita vencimento com mês ou dia zero. |
+| `Calendar`, `Registry`, `Lifespan` e `Census` | 37.914 | 22 | Todas em `Lifespan`. O kernel aceita uma vida com eventos inválidos. |
+| `Mortality` | 16.492 | 21 | O kernel recusa um número de fato livre que esteja abaixo do contador. Há um rascunho de correção. |
+| `Exchange` e `Interpret` | 579 | 57 | O kernel recusa encontros com nove atentos e alguns atos. Pode ser um limite de domínio. |
+| `Skills` | 173.744 | 5 | O kernel recusa um apelido que volta depois que a cópia antiga some. |
+| `Leisure` | 2.146 | 5 | Três casos já reproduzidos: ordem dos motivos em lugar cheio, reunião repetida e convite oculto. Há um rascunho de correção. |
+| `Reflect` | 8.002 | 54 | Só o motivo da recusa difere. |
+
+Não mostraram diferença `Inventory` (183.324 linhas), `Claims` e `Evidence` (35.923), `Relationship` (31.465), `Settle` (20.662), `Threshold` e `Thresholds` (2.880), cenas (1.500) e campanhas (1.841).
+
+Ainda não receberam entradas novas `Draw`, `Counter`, `LedgerOfDraws`, `Branch`, `Contacts`, `Routine`, `Queue`, `Kinship`, `Births`, `Emotions`, `Justice`, `Formation`, `Values`, `Benefits`, `Material`, `Auction`, `Quote`, `Disburse`, `Consent`, `Streams`, `Clock`, `Text`, `Interpolation` e `Gather`.
+
+**Ordem para retomar.**
+
+1. Decidir o PR #174 ou fazer a sessão na RTX. Antes dela, acrescentar os módulos do PR #178 ao pacote.
+2. Revisar a tabela acima, começando por folha, lazer e óbitos, que já têm rascunho. Cada correção leva linhas novas em `eval/native/`, o PTX oficial e a conferência no simulador.
+3. Comparar as regras que ainda não receberam entradas novas.
+4. Versionar uma amostra das entradas sorteadas de orçamento, plano, promessas e técnicas. Os geradores e os rascunhos estão fora do git, em `.work/legado-2026-12-27/`.
 
 ### Quanto falta por marco
 
