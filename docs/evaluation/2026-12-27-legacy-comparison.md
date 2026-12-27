@@ -65,4 +65,16 @@ node scripts/eval/village-quotas.ts verify eval/native/village-quotas.txt
 node scripts/eval/village-quotas.ts draw 1 1200 > novas.txt
 ```
 
-A correção do kernel fica em um PR separado. Ela altera o módulo revisado e só entra depois de uma execução na RTX 4070 Laptop.
+## Correção
+
+O kernel agora segue o protótipo. A vila conta os empréstimos concedidos, cobra cada devedor uma vez no vencimento e mantém aberta a dívida que ele não consegue pagar. A continuação de um corte aceita os dois desfechos.
+
+O módulo revisado passou de `bc8c0cee` para `f26989fe`. No PTX, só `village::run` e `ledger::close` mudaram. As entradas de contrato, despacho e continuação têm as mesmas instruções de antes.
+
+| Conferência no simulador, módulo `f26989fe` | Resultado |
+| --- | --- |
+| [Referência nova](<../../crates/engine/examples/check_quotas.rs>) | 64 vilas e 46 continuações iguais ao protótipo, 12 recusas mantidas |
+| [Referência histórica](<../../crates/engine/examples/check_village.rs>) | 16 fundações nos dias 181 e 365, 64 cortes reabertos e 32 continuações sem diferença |
+| 1.200 receitas da versão preliminar do gerador | 901 iguais e 299 recusadas nos dois motores |
+
+**Falta a execução na RTX 4070 Laptop.** O módulo novo repete na placa o contrato, o despacho e as duas referências de vila antes de entrar na `main`.
