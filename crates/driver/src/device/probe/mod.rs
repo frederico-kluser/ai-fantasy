@@ -4,6 +4,8 @@ mod batch;
 mod bytes;
 pub use batch::Batch;
 mod command;
+pub mod memory;
+pub use memory::Probe;
 mod progress;
 mod vector;
 pub use vector::Vector;

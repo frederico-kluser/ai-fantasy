@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/engine", "crates/driver", "crates/schema", "xtask"]
+members = ["crates/engine", "crates/driver", "crates/memory", "crates/schema", "xtask"]
 default-members = ["crates/engine"]
 exclude = ["kernels"]
 resolver = "3"
@@ -13,6 +13,7 @@ publish = false
 
 [workspace.dependencies]
 hermeneutic-driver = { version = "=0.0.0", path = "crates/driver" }
+hermeneutic-memory = { version = "=0.0.0", path = "crates/memory" }
 hermeneutic-schema = { version = "=0.0.0", path = "crates/schema" }
 
 [workspace.lints.rust]

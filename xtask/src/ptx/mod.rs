@@ -64,6 +64,7 @@ const BUNDLES: &[&str] = &[
     "march",
     "play",
     "month",
+    "memory",
 ];
 const INPUTS: &[&str] = &[
     ".cargo/config.toml",
@@ -81,6 +82,7 @@ const INPUTS: &[&str] = &[
     "crates/schema/src/batch.rs",
     "crates/schema/src/program.rs",
     "crates/schema/src/rule.rs",
+    "crates/schema/src/memory.rs",
     "kernels/src/device.rs",
     "kernels/src/draws.rs",
     "kernels/src/village/mod.rs",
@@ -156,8 +158,18 @@ fn sources(root: &Path) -> Result<String, String> {
     inputs(root, "")
 }
 
+/// Directory of a module. The memory probe is not a rule of the simulation.
+fn directory(name: &str) -> String {
+    let parent = if name == "memory" {
+        "kernels"
+    } else {
+        "kernels/src"
+    };
+    format!("{parent}/{name}")
+}
+
 fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
-    let prefix = format!("kernels/src/{name}");
+    let prefix = directory(name);
     let mut paths = vec![String::from("kernels/src/rules.rs")];
     let shared: &[&str] = match name {
         "milling" => &["skill", "factory"],

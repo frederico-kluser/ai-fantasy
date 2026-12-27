@@ -4,42 +4,53 @@ mod challenge;
 mod exercise;
 mod inspect;
 mod linux;
+mod memory;
 mod simulate;
 #[cfg(test)]
 mod tests;
 
 use exercise::Lab;
 
+use std::ffi::OsString;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    if args.first().is_some_and(|name| name == "simulate") {
-        return simulate::run(&args[1..]);
+    let Some((name, rest)) = args.split_first() else {
+        return usage();
+    };
+    match name.to_str() {
+        Some("simulate") => simulate::run(rest),
+        Some("abi") => challenge::run(rest, challenge::Mode::Abi),
+        Some("dispatch") => challenge::run(rest, challenge::Mode::Dispatch),
+        Some("memory") => memory::run(rest),
+        _ => fixed(&args),
     }
-    if args == ["--idle-child"] {
-        return inspect::child();
+}
+
+/// Commands without a geometry. One extra argument refuses the whole line.
+fn fixed(args: &[OsString]) -> ExitCode {
+    let names: Vec<_> = args
+        .iter()
+        .map(|a| a.to_str().unwrap_or_default())
+        .collect();
+    match names.as_slice() {
+        ["--idle-child"] => inspect::child(),
+        ["inspect"] => inspect::run(false, None),
+        ["inspect", "--stdin"] => inspect::run(true, None),
+        ["load", _] => inspect::load(&args[1], false),
+        ["load", _, "--stdin"] => inspect::load(&args[1], true),
+        ["observe"] => diagnose(true),
+        ["exercise"] => diagnose(false),
+        _ => usage(),
     }
-    if args == ["inspect"] || args == ["inspect", "--stdin"] {
-        return inspect::run(args.len() == 2, None);
-    }
-    match args.first().and_then(|name| name.to_str()) {
-        Some("abi") => return challenge::run(&args[1..], challenge::Mode::Abi),
-        Some("dispatch") => return challenge::run(&args[1..], challenge::Mode::Dispatch),
-        _ => (),
-    }
-    if args.first().is_some_and(|value| value == "load")
-        && (args.len() == 2 || args.len() == 3 && args[2] == "--stdin")
-    {
-        return inspect::load(&args[1], args.len() == 3);
-    }
-    if args != ["observe"] && args != ["exercise"] {
-        eprintln!(
-            "Erro: comando inválido — Solução: use hc-guard observe, exercise, inspect, load, abi ou dispatch"
-        );
-        return ExitCode::from(2);
-    }
-    diagnose(args == ["observe"])
+}
+
+fn usage() -> ExitCode {
+    eprintln!(
+        "Erro: comando inválido — Solução: use hc-guard observe, exercise, inspect, load, abi, dispatch ou memory"
+    );
+    ExitCode::from(2)
 }
 
 fn diagnose(observe: bool) -> ExitCode {

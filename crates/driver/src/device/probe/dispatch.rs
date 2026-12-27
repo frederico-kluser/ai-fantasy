@@ -1,11 +1,13 @@
 //! One bounded transfer, two ordered events and a single outstanding operation.
 //! A failed launch may leave a previous event pending. Drain before release.
 
+mod memory;
 mod schedule;
 use super::{Job, Progress, Resource, command::DEADLINE_US};
 use crate::capacity::{GIB, MIB};
 use crate::device::link::{Fault, Stage};
 use hermeneutic_schema::batch::Mode;
+pub(crate) use memory::{Slots, measure};
 use schedule::Schedule;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -54,8 +56,18 @@ fn at(step: Stage) -> impl FnOnce(i32) -> Fault {
     move |code| Fault::at(step, code)
 }
 
-impl<E: Engine> Transfer<'_, E> {
-    fn execute(&mut self, job: Job, data: &mut [u8]) -> Result<(), Fault> {
+impl<'a, E: Engine> Transfer<'a, E> {
+    fn new(engine: &'a mut E) -> Self {
+        Self {
+            engine,
+            released: false,
+            pending: false,
+            progress: Progress::default(),
+        }
+    }
+
+    /// Reserve and fill the primary buffer, then create the private queue.
+    fn open(&mut self, data: &[u8]) -> Result<(), Fault> {
         self.progress.free = self.engine.available().map_err(at(Stage::Memory))?;
         if self.progress.free < 2 * GIB + 16 * MIB {
             return Err(Fault::at(Stage::Memory, -1));
@@ -78,6 +90,11 @@ impl<E: Engine> Transfer<'_, E> {
         self.progress.acquire(Resource::Start);
         self.engine.event(Event::End).map_err(at(Stage::EndEvent))?;
         self.progress.acquire(Resource::End);
+        Ok(())
+    }
+
+    fn execute(&mut self, job: Job, data: &mut [u8]) -> Result<(), Fault> {
+        self.open(data)?;
         if job.program() {
             self.sequence(job)?
         } else {
@@ -108,6 +125,11 @@ impl<E: Engine> Transfer<'_, E> {
     }
     fn launch(&mut self, job: Job, phase: Option<(Mode, u32)>) -> Result<(), Fault> {
         self.engine.select(phase).map_err(at(Stage::Entry))?;
+        self.timed(job)
+    }
+
+    /// One launch of a sequence. Totals add up and the plain fields keep the peaks.
+    fn timed(&mut self, job: Job) -> Result<(), Fault> {
         let previous = self.progress;
         self.progress.confirmed = false;
         self.invoke(job)?;
@@ -191,8 +213,8 @@ impl<E: Engine> Drop for Transfer<'_, E> {
     }
 }
 
-fn checked(progress: Progress, result: Result<(), Fault>) -> Result<(), Fault> {
-    result.map_err(|fault| Fault { progress, ..fault })?;
+fn checked<T>(progress: Progress, result: Result<T, Fault>) -> Result<T, Fault> {
+    let value = result.map_err(|fault| Fault { progress, ..fault })?;
     let order = [
         Stage::Drain,
         Stage::CloseEnd,
@@ -208,7 +230,7 @@ fn checked(progress: Progress, result: Result<(), Fault>) -> Result<(), Fault> {
             });
         }
     }
-    Ok(())
+    Ok(value)
 }
 
 pub(crate) fn run(
@@ -235,12 +257,7 @@ pub(crate) fn transfer(
     if !permit() {
         return Err(Fault::at(Stage::Permit, -1));
     }
-    let mut transfer = Transfer {
-        engine,
-        released: false,
-        pending: false,
-        progress: Progress::default(),
-    };
+    let mut transfer = Transfer::new(engine);
     let result = transfer.execute(job, &mut bytes);
     transfer.release();
     let progress = transfer.progress;

@@ -17,14 +17,14 @@ pub(super) struct Challenge {
 }
 
 #[derive(Debug, PartialEq, Eq)]
-enum Rejection {
+pub(super) enum Rejection {
     Original(Difference),
     Control(Difference),
     Missed,
     Output,
 }
 
-fn number(text: &OsStr) -> Result<u32, Invalid> {
+pub(super) fn number<T: std::str::FromStr>(text: &OsStr) -> Result<T, Invalid> {
     let s = text.to_str().ok_or(Invalid::Command)?;
     if !s.bytes().all(|b| b.is_ascii_digit()) {
         return Err(Invalid::Command);
@@ -106,6 +106,10 @@ fn usage(mode: Mode) -> ExitCode {
 }
 
 impl Challenge {
+    pub(super) fn new(job: Job) -> Self {
+        Self { job, damage: None }
+    }
+
     fn parse(args: &[OsString]) -> Result<Self, Invalid> {
         let [n, block, value, opts @ ..] = args else {
             return Err(Invalid::Command);
@@ -129,10 +133,7 @@ impl Challenge {
             [flag, value] if flag == "--inject" && value == "sync" => v.with_sync_fault()?,
             _ => return Err(Invalid::Command),
         };
-        Ok(Self {
-            job: Job::Dispatch(vector),
-            damage: None,
-        })
+        Ok(Self::new(Job::Dispatch(vector)))
     }
 
     pub fn report(self, image: Image, proof: Receipt) -> ExitCode {
@@ -145,7 +146,16 @@ impl Challenge {
         ExitCode::SUCCESS
     }
 
-    fn emit(self, image: Image, mut proof: Receipt, mut out: impl Write) -> Result<(), Rejection> {
+    pub(super) fn emit(
+        self,
+        image: Image,
+        mut proof: Receipt,
+        mut out: impl Write,
+    ) -> Result<(), Rejection> {
+        // A peak above its price must still leave the readings that show it.
+        if let Job::Memory(probe) = self.job {
+            super::memory::table(&mut out, probe, &proof).map_err(|_| Rejection::Output)?;
+        }
         self.job
             .verify(&proof.bytes, &proof.progress)
             .map_err(Rejection::Original)?;
@@ -165,7 +175,7 @@ impl Challenge {
             out,
             "load=ok sha256={} entry={} sm=89 missing=500 context_free={} module_free={} created={} closed={} launches={} live={}",
             image.digest(), self.job.entry().to_string_lossy(),proof.context_free,proof.module_free,
-            proof.progress.created,proof.progress.closed,u8::from(proof.progress.submitted),proof.progress.live()
+            proof.progress.created,proof.progress.closed,launches(&proof.progress),proof.progress.live()
         ).map_err(|_|Rejection::Output)
     }
 
@@ -208,7 +218,8 @@ impl Challenge {
 
     fn trace(self, mut out: impl Write, image: Image, proof: &Receipt) -> io::Result<()> {
         self.status(&mut out, image, proof.progress)?;
-        if !proof.bytes.is_empty() {
+        // The table replaces a dump of up to 16 MiB. Every row was compared.
+        if !proof.bytes.is_empty() && !matches!(self.job, Job::Memory(_)) {
             write!(out, "readback=")?;
             for value in &proof.bytes {
                 write!(out, "{value:02x}")?;
@@ -217,6 +228,11 @@ impl Challenge {
         }
         Ok(())
     }
+}
+
+/// A sequence counts its launches. The other jobs submit at most one.
+fn launches(progress: &Progress) -> u32 {
+    progress.program.launches.max(u32::from(progress.submitted))
 }
 
 #[cfg(test)]

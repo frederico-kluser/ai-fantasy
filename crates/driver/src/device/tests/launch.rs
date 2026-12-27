@@ -80,6 +80,9 @@ extern "C" fn release(address: u64) -> i32 {
 extern "C" fn upload(address: u64, host: *const c_void, bytes: usize) -> i32 {
     i32::from(host.is_null() || !matches!(bytes, 2368 | 16528) || release(address) != 0)
 }
+extern "C" fn fill(_: u64, _: u8, _: usize) -> i32 {
+    -1
+}
 extern "C" fn download(host: Raw, address: u64, bytes: usize) -> i32 {
     upload(address, host, bytes)
 }
@@ -116,6 +119,7 @@ fn calls() -> Operations {
         allocate,
         release,
         upload,
+        fill,
         download,
         stream_create: create,
         stream_destroy: valid,
@@ -144,6 +148,7 @@ fn with_kernel<T>(verify: impl FnOnce(&mut Kernel<'_, '_>, &Spy) -> T) -> T {
         launcher: &spy,
         calls: calls(),
         data: Buffer::default(),
+        slots: Default::default(),
         stream: ptr::null_mut(),
         events: [ptr::null_mut(); 2],
         clock: Instant::now(),
@@ -373,3 +378,5 @@ fn given_an_active_month_when_crossing_programs_then_only_the_months_own_members
         assert!(k.select(Some((Mode::Settlement, 0x8000_0001))).is_err());
     });
 }
+
+mod slots;

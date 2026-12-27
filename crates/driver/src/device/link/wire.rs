@@ -115,7 +115,7 @@ fn success(w: &Frame, job: Job) -> Result<Progress, Fault> {
     p.program.launches = u32::try_from(w[2]).map_err(|_| Fault::protocol())?;
     p.program.gpu_ns = w[3];
     p.program.wall_us = w[4];
-    if !p.program.matches(p, job.program()) {
+    if !p.program.matches(p, job.sequence()) {
         return Err(Fault::protocol());
     }
     if job.inject_sync() || w[20] != job.size() as u64 || !p.valid(job.count() != 0) {

@@ -6,6 +6,8 @@ use crate::device::probe::{
     dispatch::{self, Engine, Event, Output},
 };
 mod child;
+mod slots;
+use crate::device::probe::memory::SLOTS;
 use hermeneutic_schema::batch::Mode;
 use std::{ptr, time::Instant};
 
@@ -21,6 +23,7 @@ table! {
     allocate:c"cuMemAlloc_v2"(*mut u64,usize),
     release:c"cuMemFree_v2"(u64),
     upload:c"cuMemcpyHtoD_v2"(u64,*const c_void,usize),
+    fill:c"cuMemsetD8_v2"(u64,u8,usize),
     download:c"cuMemcpyDtoH_v2"(*mut c_void,u64,usize),
     stream_create:c"cuStreamCreate"(*mut Raw,u32),
     stream_destroy:c"cuStreamDestroy_v2"(Raw),
@@ -105,6 +108,7 @@ struct Kernel<'a, 'b> {
     calls: Operations,
     launcher: &'a dyn Invoke,
     data: Buffer,
+    slots: [Buffer; SLOTS],
     stream: Raw,
     events: [Raw; 2],
     phase: Option<(Mode, u32)>,
@@ -131,6 +135,7 @@ pub(super) fn run(
         session,
         calls,
         data: Buffer::default(),
+        slots: Default::default(),
         stream: ptr::null_mut(),
         events: [ptr::null_mut(); 2],
         phase: None,
@@ -143,6 +148,9 @@ pub(super) fn run(
         kernel.prepare_program(&mut permit)?;
         return dispatch::transfer(&mut kernel, job, frame, permit);
     }
+    if let Job::Memory(probe) = job {
+        return dispatch::measure(&mut kernel, probe, permit);
+    }
     dispatch::run(&mut kernel, job, permit)
 }
 
@@ -153,6 +161,26 @@ impl Kernel<'_, '_> {
         // initialized size_t outputs. The driver never retains these addresses.
         ok(unsafe { (self.calls.param)(self.session.function, index, &mut pos, &mut size) })?;
         parameter(index, pos, size)
+    }
+
+    fn obtain(&self, len: usize) -> Result<Buffer, i32> {
+        let mut address = 0;
+        // SAFETY: one bounded allocation, current admitted context, initialized
+        // CUdeviceptr output. Only this transfer can release the returned handle.
+        ok(unsafe { (self.calls.allocate)(&mut address, len) })?;
+        if address == 0 {
+            return Err(-1);
+        }
+        Ok(Buffer { address, len })
+    }
+
+    fn free(&self, old: Buffer) -> i32 {
+        if old.address == 0 {
+            return -1;
+        }
+        // SAFETY: no pending launches or copies. Exact allocation base,
+        // removed before release. No interior or host pointer can reach free.
+        unsafe { (self.calls.release)(old.address) }
     }
 }
 
@@ -185,17 +213,10 @@ impl Engine for Kernel<'_, '_> {
     }
 
     fn allocate(&mut self, size: usize) -> Result<(), i32> {
-        if size == 0 || size != self.session.job.size() || self.data.address != 0 {
+        if size == 0 || size != self.session.job.frame() || self.data.address != 0 {
             return Err(-1);
         }
-        let mut address = 0;
-        // SAFETY: one bounded allocation, current admitted context, initialized
-        // CUdeviceptr output. Only this transfer can release the returned handle.
-        ok(unsafe { (self.calls.allocate)(&mut address, size) })?;
-        if address == 0 {
-            return Err(-1);
-        }
-        self.data = Buffer { address, len: size };
+        self.data = self.obtain(size)?;
         Ok(())
     }
 
@@ -251,7 +272,7 @@ impl Engine for Kernel<'_, '_> {
     }
 
     fn submit(&mut self, job: Job) -> Result<(), i32> {
-        self.data.check(job.size())?;
+        self.data.check(job.frame())?;
         populated(self.stream)?;
         let (function, mut count) = self.arguments(job)?;
         let mut ptr_value = self.data.address;
@@ -331,12 +352,9 @@ impl Engine for Kernel<'_, '_> {
     }
 
     fn release(&mut self) -> i32 {
+        let slots = self.retire_all();
         let old = std::mem::take(&mut self.data);
-        if old.address == 0 {
-            return -1;
-        }
-        // SAFETY: no pending launches or copies. Exact allocation base,
-        // removed before release. No interior or host pointer can reach free.
-        unsafe { (self.calls.release)(old.address) }
+        let primary = self.free(old);
+        if slots == 0 { primary } else { slots }
     }
 }

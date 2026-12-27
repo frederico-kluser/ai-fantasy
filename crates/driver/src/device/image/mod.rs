@@ -101,6 +101,7 @@ modules!(
     "march",
     "play",
     "month",
+    "memory",
 );
 
 #[cfg(test)]

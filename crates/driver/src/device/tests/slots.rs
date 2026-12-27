@@ -1,0 +1,192 @@
+//! Extents, fill and single release of the secondary buffers. The callbacks
+//! keep a call log and hand out tags that are never dereferenced.
+
+use super::*;
+use crate::device::probe::Probe;
+use crate::device::probe::dispatch::{Slots, measure};
+use crate::device::probe::memory::{INDEX, NEXT, PUBLISHED, QUEUE, ROOT};
+use hermeneutic_schema::batch::CANARY;
+use hermeneutic_schema::memory::{self as wire, Operation};
+use std::cell::RefCell;
+
+type Call = (&'static str, u64, usize);
+
+thread_local! {
+    static CALLS: RefCell<Vec<Call>> = const { RefCell::new(Vec::new()) };
+    static RECORD: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+}
+
+fn note(name: &'static str, address: u64, bytes: usize) -> i32 {
+    CALLS.with_borrow_mut(|calls| calls.push((name, address, bytes)));
+    0
+}
+
+fn calls_named(name: &str) -> Vec<(u64, usize)> {
+    CALLS.with_borrow(|calls| {
+        let named = calls.iter().filter(|(kind, ..)| *kind == name);
+        named
+            .map(|(_, address, bytes)| (*address, *bytes))
+            .collect()
+    })
+}
+
+unsafe extern "C" fn allocate(address: *mut u64, bytes: usize) -> i32 {
+    let tag = CALLS.with_borrow(|calls| (calls.len() as u64 + 1) << 32);
+    // SAFETY: unique device-address slot supplied by the wrapper.
+    unsafe { address.write(tag) };
+    note("allocate", tag, bytes)
+}
+extern "C" fn release(address: u64) -> i32 {
+    note("release", address, 0)
+}
+extern "C" fn fill(address: u64, value: u8, bytes: usize) -> i32 {
+    note("fill", address, bytes) + i32::from(value != CANARY)
+}
+unsafe extern "C" fn upload(address: u64, host: *const c_void, bytes: usize) -> i32 {
+    // SAFETY: the wrapper passes one initialized slice of this exact length.
+    let data = unsafe { std::slice::from_raw_parts(host.cast::<u8>(), bytes) };
+    RECORD.set(data.to_vec());
+    note("upload", address, bytes)
+}
+extern "C" fn download(_: Raw, address: u64, bytes: usize) -> i32 {
+    note("download", address, bytes)
+}
+
+fn probe(reader: bool) -> Probe {
+    Probe::new(33, 128, reader).unwrap()
+}
+
+fn with_slots<T>(reader: bool, verify: impl FnOnce(&mut Kernel<'_, '_>) -> T) -> T {
+    CALLS.set(Vec::new());
+    with_kernel(|k, _| {
+        k.session.job = Job::Memory(probe(reader));
+        k.calls.allocate = allocate;
+        k.calls.release = release;
+        k.calls.fill = fill;
+        k.calls.upload = upload;
+        k.calls.download = download;
+        verify(k)
+    })
+}
+
+#[test]
+fn given_a_plan_line_when_reserved_then_the_driver_receives_its_extent_and_the_fill_covers_it() {
+    with_slots(true, |k| {
+        k.reserve(INDEX).unwrap();
+        k.reserve(NEXT).unwrap();
+
+        // 33 indexes of four bytes and 376 bytes of padded rows.
+        assert_eq!(calls_named("allocate"), [(1 << 32, 132), (3 << 32, 376)]);
+        assert_eq!(calls_named("fill"), calls_named("allocate"));
+    });
+}
+
+#[test]
+fn given_an_occupied_or_unplanned_slot_when_reserved_then_the_driver_is_not_called() {
+    with_slots(false, |k| {
+        k.reserve(INDEX).unwrap();
+
+        assert!(k.reserve(INDEX).is_err());
+        assert!(k.reserve(QUEUE).is_err());
+        assert!(k.reserve(QUEUE + 1).is_err());
+        assert_eq!(calls_named("allocate").len(), 1);
+    });
+}
+
+#[test]
+fn given_a_wrong_extent_or_a_dead_slot_when_copying_then_no_address_reaches_the_driver() {
+    with_slots(true, |k| {
+        k.reserve(PUBLISHED).unwrap();
+
+        assert!(k.write(PUBLISHED, &[0; 375]).is_err());
+        assert!(k.read(PUBLISHED, &mut [0; 377]).is_err());
+        assert!(k.write(NEXT, &[0; 376]).is_err());
+        k.retire(PUBLISHED).unwrap();
+        assert!(k.retire(PUBLISHED).is_err());
+        assert!(k.write(PUBLISHED, &[0; 376]).is_err());
+        assert!(calls_named("upload").is_empty());
+        assert_eq!(calls_named("release"), [(1 << 32, 0)]);
+    });
+}
+
+#[test]
+fn given_live_and_released_buffers_when_pointing_then_only_the_live_ones_reach_the_record() {
+    with_slots(true, |k| {
+        k.allocate(probe(true).bytes(ROOT)).unwrap();
+        k.reserve(PUBLISHED).unwrap();
+        k.reserve(INDEX).unwrap();
+        k.retire(INDEX).unwrap();
+        k.point(Operation::Read).unwrap();
+
+        let word = |at: usize| {
+            RECORD.with_borrow(|r| u32::from_le_bytes(r[4 * at..4 * at + 4].try_into().unwrap()))
+        };
+        let high = |column: usize| word(wire::HEADER + 2 * column + 1);
+        assert_eq!(calls_named("upload"), [(1 << 32, 112)]);
+        assert_eq!(word(2), Operation::Read as u32);
+        assert_eq!([high(wire::PUBLISHED), high(wire::INDEX)], [2, 0]);
+    });
+}
+
+#[test]
+fn given_an_interrupted_probe_when_released_then_each_buffer_is_freed_once_and_the_root_last() {
+    with_slots(true, |k| {
+        k.allocate(probe(true).bytes(ROOT)).unwrap();
+        k.reserve(PUBLISHED).unwrap();
+        k.reserve(INDEX).unwrap();
+
+        assert_eq!(k.release(), 0);
+        assert_eq!(
+            calls_named("release"),
+            [(2 << 32, 0), (4 << 32, 0), (1 << 32, 0)]
+        );
+        assert_eq!(k.release(), -1);
+        assert_eq!(calls_named("release").len(), 3);
+    });
+}
+
+/// Every buffer fails with its own code, the tag of its address.
+extern "C" fn refuse(address: u64) -> i32 {
+    release(address) + (address >> 32) as i32
+}
+
+#[test]
+fn given_releases_that_fail_when_the_probe_closes_then_all_are_tried_and_the_first_code_is_kept() {
+    with_slots(true, |k| {
+        k.allocate(probe(true).bytes(ROOT)).unwrap();
+        k.reserve(PUBLISHED).unwrap();
+        k.reserve(INDEX).unwrap();
+        k.calls.release = refuse;
+
+        assert_eq!(k.release(), 2);
+        assert_eq!(
+            calls_named("release"),
+            [(2 << 32, 0), (4 << 32, 0), (1 << 32, 0)]
+        );
+    });
+}
+
+#[test]
+fn given_a_whole_measurement_when_it_ends_then_every_allocation_was_released() {
+    for (reader, buffers) in [(false, 5), (true, 6)] {
+        with_slots(reader, |k| {
+            let output = measure(k, probe(reader), || true).unwrap();
+
+            let base = |calls: Vec<(u64, usize)>| -> std::collections::BTreeSet<u64> {
+                calls.into_iter().map(|(address, _)| address).collect()
+            };
+            assert_eq!(base(calls_named("allocate")).len(), buffers);
+            assert_eq!(base(calls_named("allocate")), base(calls_named("release")));
+            assert_eq!(calls_named("release").len(), buffers);
+            assert_eq!(output.progress.live(), 0);
+        });
+    }
+}
+
+#[test]
+fn given_another_job_when_a_slot_is_requested_then_it_is_refused() {
+    with_kernel(|k, _| {
+        assert!(k.reserve(INDEX).is_err());
+        assert!(k.point(Operation::Index).is_err());
+    });
+}

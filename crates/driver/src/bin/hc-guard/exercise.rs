@@ -153,9 +153,13 @@ impl Lab {
     }
 
     pub fn program() -> Self {
-        // Preflight, 24 per load, 72 for the script and cancellation.
-        let count = hermeneutic_schema::program::PROGRAM.len() + 1;
+        Self::steps(hermeneutic_schema::program::PROGRAM.len() + 1)
+    }
+
+    /// Room for a job with this number of authorizations.
+    pub fn steps(count: usize) -> Self {
         Self {
+            // Preflight, 24 per load, 72 for the script and cancellation.
             records: Vec::with_capacity(64 + 24 * count + 72),
             permits: Vec::with_capacity(count),
             ..Self::at(0)
@@ -226,6 +230,13 @@ impl Lab {
             return Err(Failure::Admission);
         }
         Ok(())
+    }
+
+    /// One idle reading, kept in the trace like any other.
+    pub fn reading(&mut self, host: &mut impl Host) -> Result<Sample, Failure> {
+        self.prime(host)?;
+        let last = self.records.last().ok_or(Failure::Admission)?;
+        last.actual.map_err(Failure::Sensor)
     }
 
     pub fn idle(&mut self, host: &mut impl Host) -> Result<(), Failure> {

@@ -27,8 +27,8 @@ pub struct ProgramTime {
     pub wall_us: u64,
 }
 impl ProgramTime {
-    pub(crate) fn matches(self, p: Progress, resident: bool) -> bool {
-        if !resident {
+    pub(crate) fn matches(self, p: Progress, sequence: bool) -> bool {
+        if !sequence {
             return self == Self::default();
         }
         let count = u64::from(self.launches);
@@ -41,7 +41,7 @@ impl ProgramTime {
 /// Recorded facts about one worker operation, including failed attempts.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Progress {
-    /// Accumulated times for a resident program. The ordinary fields retain the peaks.
+    /// Accumulated times of a launch sequence. The ordinary fields retain the peaks.
     pub program: ProgramTime,
     /// Available bytes measured immediately before the buffer allocation.
     pub free: u64,

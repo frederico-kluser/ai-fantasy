@@ -5,9 +5,9 @@ use hermeneutic_driver::capacity::*;
 use hermeneutic_driver::telemetry::Sensor;
 
 #[derive(Default)]
-struct Fake {
+pub(crate) struct Fake {
     us: u64,
-    starts: u64,
+    pub(crate) starts: u64,
     loads: u64,
     program: Vec<u64>,
     pending_at: Option<u64>,
@@ -16,7 +16,7 @@ struct Fake {
     load_error: Option<hermeneutic_driver::device::Error>,
     module_error: Option<hermeneutic_driver::device::link::Fault>,
     loaded_at: u64,
-    low_device: bool,
+    free_device: Option<u64>,
     available_disk: Option<u64>,
     small_cuda: bool,
     requests: usize,
@@ -29,6 +29,22 @@ struct Fake {
     missing_at: Option<u64>,
     signal_delay: u64,
     release_delay: u64,
+}
+
+impl Fake {
+    pub(crate) fn with_free_device(bytes: u64) -> Self {
+        Self {
+            free_device: Some(bytes),
+            ..Self::default()
+        }
+    }
+
+    pub(crate) fn without_reading_at(us: u64) -> Self {
+        Self {
+            missing_at: Some(us),
+            ..Self::default()
+        }
+    }
 }
 
 impl Host for Fake {
@@ -44,7 +60,7 @@ impl Host for Fake {
             at_us: self.us,
             free: Available {
                 ram: 15 * GIB,
-                device: if self.low_device { 2 * GIB } else { 7 * GIB },
+                device: self.free_device.unwrap_or(7 * GIB),
                 disk: self.available_disk.unwrap_or(20 * GIB),
             },
             pressure: Pressure::default(),

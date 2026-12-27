@@ -57,35 +57,45 @@ pub(super) fn load(dir: &std::ffi::OsStr, explicit: bool) -> ExitCode {
 }
 
 pub(super) fn open(dir: &std::ffi::OsStr, explicit: bool, challenge: Challenge) -> ExitCode {
-    match Image::open(std::path::Path::new(dir)) {
-        Ok(image) => run(explicit, Some((image, challenge))),
-        Err(issue) => {
-            eprintln!(
-                "Erro: módulo recusado ({issue:?}) — Solução: confira a imagem e o manifesto revisados"
-            );
-            ExitCode::FAILURE
-        }
+    match reviewed(dir, challenge.job) {
+        Some(image) => run(explicit, Some((image, challenge))),
+        None => ExitCode::FAILURE,
     }
 }
 
-pub(super) fn run(explicit: bool, image: Option<(Image, Challenge)>) -> ExitCode {
-    let id = match resolve(explicit) {
-        Ok(id) => id,
-        Err(error) => {
+/// Reviewed module of a job. A refusal is already explained when this returns.
+pub(super) fn reviewed(dir: &std::ffi::OsStr, job: Job) -> Option<Image> {
+    Image::open_for(std::path::Path::new(dir), job.image())
+        .inspect_err(|issue| {
+            eprintln!(
+                "Erro: módulo recusado ({issue:?}) — Solução: confira a imagem e o manifesto revisados"
+            );
+        })
+        .ok()
+}
+
+/// Selected adapter and its supervisor. No worker or context exists yet.
+pub(super) fn attach(explicit: bool) -> Option<(LocalId, Linux)> {
+    let id = resolve(explicit)
+        .inspect_err(|error| {
             eprintln!(
                 "Erro: seleção recusada ({error:?}) — Solução: confira a placa e o seletor local"
             );
-            return ExitCode::FAILURE;
-        }
-    };
-    let Ok(mut host) = Linux::for_device(id) else {
+        })
+        .ok()?;
+    let host = Linux::for_device(id);
+    if host.is_err() {
         eprintln!("Erro: supervisor indisponível — Solução: verifique os recursos locais");
+    }
+    Some((id, host.ok()?))
+}
+
+pub(super) fn run(explicit: bool, image: Option<(Image, Challenge)>) -> ExitCode {
+    let Some((id, mut host)) = attach(explicit) else {
         return ExitCode::FAILURE;
     };
     if let Some((image, challenge)) = image {
-        host.job = challenge.job;
-        host.arm(image);
-        return module(host, id, image, challenge);
+        return module(host, Lab::inspection(), id, (image, challenge));
     }
     let mut lab = Lab::inspection();
     let result = lab.inspect(&mut host, id);
@@ -94,8 +104,14 @@ pub(super) fn run(explicit: bool, image: Option<(Image, Challenge)>) -> ExitCode
     report(&lab, result)
 }
 
-fn module(mut host: Linux, id: LocalId, image: Image, challenge: Challenge) -> ExitCode {
-    let mut lab = Lab::inspection();
+pub(super) fn module(
+    mut host: Linux,
+    mut lab: Lab,
+    id: LocalId,
+    (image, challenge): (Image, Challenge),
+) -> ExitCode {
+    host.job = challenge.job;
+    host.arm(image);
     let result = lab.load(&mut host, id);
     let closed = host.finish();
     let result = result.and_then(|pair| closed.map(|()| pair));

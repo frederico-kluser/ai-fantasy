@@ -1,7 +1,7 @@
 //! Exact local diagnostics. These tests cannot contact the GPU.
 
 use super::*;
-use hermeneutic_driver::device::probe::{Difference, Progress};
+use hermeneutic_driver::device::probe::{Difference, ProgramTime, Progress};
 
 fn image() -> Image {
     let root =
@@ -204,4 +204,22 @@ fn given_a_post_submit_failure_when_reporting_then_the_trace_binds_the_entry_and
     assert!(message.contains("live=0"));
     assert!(!message.contains("load=ok"));
     assert!(!message.contains("readback="));
+}
+
+#[test]
+fn given_a_sequence_when_counted_then_the_receipt_shows_every_launch_and_never_invents_one() {
+    let single = Progress {
+        submitted: true,
+        ..Progress::default()
+    };
+    let sequence = Progress {
+        program: ProgramTime {
+            launches: 3,
+            ..ProgramTime::default()
+        },
+        ..single
+    };
+
+    let counts = [Progress::default(), single, sequence].map(|p| launches(&p));
+    assert_eq!(counts, [0, 1, 3]);
 }

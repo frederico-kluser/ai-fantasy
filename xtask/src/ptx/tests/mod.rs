@@ -293,6 +293,27 @@ fn given_the_reviewed_module_when_checked_then_every_kernel_and_source_is_bound(
     assert!(INPUTS.contains(&"kernels/src/village/mod.rs"));
     assert!(INPUTS.contains(&"kernels/probe/dispatch.rs"));
 }
+
+#[test]
+fn given_the_memory_probe_when_its_sources_are_listed_then_its_own_directory_is_bound() {
+    let sources = inputs(project(), "memory").unwrap();
+    let bound = |path: &str| sources.contains(&format!("\nsource.{path}="));
+
+    assert!(bound("kernels/memory/mod.rs"));
+    assert!(bound("crates/schema/src/memory.rs"));
+}
+
+#[test]
+fn given_the_shared_schema_when_a_module_is_bound_then_every_schema_file_is_an_input() {
+    let folder = project().join("crates/schema/src");
+    let missing: Vec<_> = fs::read_dir(folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| !INPUTS.contains(&format!("crates/schema/src/{name}").as_str()))
+        .collect();
+
+    assert_eq!(missing, Vec::<String>::new());
+}
 #[test]
 fn given_multi_module_builds_when_comparing_then_the_inventory_covers_each_family() {
     for &family in BUNDLES {

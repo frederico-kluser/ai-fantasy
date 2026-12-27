@@ -2,6 +2,8 @@
 
 pub mod graph;
 
+pub mod memory;
+
 pub mod roadmap;
 
 pub mod ptx;

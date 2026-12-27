@@ -1,6 +1,10 @@
 //! One conservative, checked sum over all outstanding promises.
 
-use super::{Available, Cause, Decision, Footprint, GIB, MIB, Sample};
+use super::{Available, Cause, Decision, Footprint, GIB, Sample};
+use hermeneutic_memory::Limits;
+
+// The ceilings that price a batch in advance also supervise its execution.
+const LIMITS: Limits = Limits::PROBE;
 
 impl Footprint {
     pub(super) fn validate(self) -> Result<(), Decision> {
@@ -22,25 +26,25 @@ impl Footprint {
     }
 
     fn limit(self) -> Option<Cause> {
-        if self.rss > 4 * GIB {
+        if self.rss > LIMITS.rss {
             return Some(Cause::Rss);
         }
-        if self.pinned > 256 * MIB {
+        if self.pinned > LIMITS.pinned {
             return Some(Cause::Pinned);
         }
-        if self.device > 5120 * MIB {
+        if self.device > LIMITS.device {
             return Some(Cause::Device);
         }
-        (self.buffers > 16 * MIB).then_some(Cause::Probe)
+        (self.buffers > LIMITS.buffers).then_some(Cause::Probe)
     }
 }
 
 impl Available {
     fn margin(self, planned: Footprint) -> Result<(), Decision> {
-        if self.ram.saturating_sub(planned.rss) <= 10 * GIB {
+        if self.ram.saturating_sub(planned.rss) <= LIMITS.ram {
             return Err(Decision::Retreat(Cause::Ram));
         }
-        if self.device.saturating_sub(planned.device) < 2 * GIB {
+        if self.device.saturating_sub(planned.device) < LIMITS.headroom {
             return Err(Decision::Retreat(Cause::Headroom));
         }
         if self.disk.saturating_sub(planned.disk) < 10 * GIB {
