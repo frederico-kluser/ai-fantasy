@@ -207,7 +207,7 @@ takeTurn,turns/state.ts,Tick,regra,march.txt
 socialPressure,turns/urge.ts,Floor,regra,floor.txt
 urgeToAct,turns/urge.ts,Floor,regra,floor.txt
 createPassiveCounter,village/advance-counters.ts,Advance,regra,history.txt
-advanceVillage,village/advance-run.ts,Agenda|Advance,composição,history.txt
+advanceVillage,village/advance-run.ts,Agenda|Advance|Settle,composição,history.txt|settlement.txt
 createVillageAdvanceState,village/advance-state.ts,Advance|Agenda,composição,history.txt
 setOperatorPause,village/advance-state.ts,Advance,regra,history.txt
 checkVillageArchive,village/archive-check.ts,Project,regra,archive.txt
