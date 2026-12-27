@@ -1,10 +1,10 @@
 # Comparação do legado com entradas novas
 
-Em 27/12/2026 apareceu a **primeira divergência** entre o protótipo TypeScript e o motor da GPU. Ela está no domínio aceito por `Gpu::villages`. Uma vila com pouca moeda, válida no protótipo, era recusada pela GPU. A causa está no empréstimo de abertura. Quando os dois motores aceitam a receita, todos os valores comparados coincidem. A [correção](<#correção>) está pronta e espera a execução na RTX.
+Em 27/12/2026 apareceu a **primeira divergência** entre o protótipo TypeScript e o motor da GPU. Ela está no domínio aceito por `Gpu::villages`. Uma vila com pouca moeda, válida no protótipo, era recusada pela GPU. A causa está no empréstimo de abertura. Quando os dois motores aceitam a receita, todos os valores comparados coincidem. A [correção](<#correção>) está na `main` e ainda não rodou na RTX.
 
 A comparação rodou em um Mac mini com o [PantheonSim 0.2.3](https://github.com/pantheongpu/pantheonsim), que executa em CPU os mesmos módulos PTX revisados. O [PR #174](https://github.com/frederico-kluser/ai-fantasy/pull/174) descreve o ensaio desse simulador. O resultado serve de diagnóstico. Nada nesta página vale como medição ou aceite na RTX.
 
-No mesmo dia apareceram outras quatro divergências. No módulo que avança o relógio da vila, um evento já processado não podia ser remarcado e um contador cheio acordava antes da hora. No módulo de arquivo, repetir uma publicação confirmada exigia reapresentar os blocos. No de crédito, um empréstimo podia ser desembolsado depois do dia combinado. As seções [agenda e contadores](<#agenda-e-contadores>), [diário e publicações](<#diário-e-publicações>) e [crédito](<#crédito>) descrevem os casos e a correção, que também espera a RTX.
+No mesmo dia apareceram outras quatro divergências. No módulo que avança o relógio da vila, um evento já processado não podia ser remarcado e um contador cheio acordava antes da hora. No módulo de arquivo, repetir uma publicação confirmada exigia reapresentar os blocos. No de crédito, um empréstimo podia ser desembolsado depois do dia combinado. As seções [agenda e contadores](<#agenda-e-contadores>), [diário e publicações](<#diário-e-publicações>) e [crédito](<#crédito>) descrevem os casos e as correções, que também não rodaram na RTX.
 
 ## Por que a diferença passou despercebida
 
@@ -118,7 +118,7 @@ A regra está no [contrato de crédito](<../engineering/village-credit.md#diári
 
 As 51.403 linhas rodaram na CPU. Duas mil delas passaram também pelo simulador com o módulo novo, sem diferença.
 
-**Falta a execução na RTX 4070 Laptop.** Os módulos novos repetem na placa as regras das três famílias e o [teste histórico](<../../crates/engine/examples/check_history.rs>) antes de entrar na `main`.
+**Falta a execução na RTX 4070 Laptop.** Os módulos novos entraram na `main` antes dessa prova, por decisão do mantenedor em 27/12/2026. Eles ainda precisam repetir na placa as regras das três famílias e o [teste histórico](<../../crates/engine/examples/check_history.rs>).
 
 ## Limites conhecidos
 
@@ -151,4 +151,4 @@ O módulo revisado passou de `bc8c0cee` para `f26989fe`. No PTX, só `village::r
 | 1.200 receitas da versão preliminar do gerador | 901 iguais e 299 recusadas nos dois motores |
 | 1.200 receitas de `draw 1 1200` | 1.200 iguais ao protótipo |
 
-**Falta a execução na RTX 4070 Laptop.** O módulo novo repete na placa o contrato, o despacho e as duas referências de vila antes de entrar na `main`.
+**Falta a execução na RTX 4070 Laptop.** O módulo novo entrou na `main` antes dessa prova, por decisão do mantenedor em 27/12/2026. Ele ainda precisa repetir na placa o contrato, o despacho e as duas referências de vila.
