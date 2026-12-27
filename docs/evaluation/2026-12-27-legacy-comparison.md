@@ -1,6 +1,6 @@
 # Comparação do legado com entradas novas
 
-Em 27/12/2026 apareceu a **primeira divergência** entre o protótipo TypeScript e o motor da GPU. Ela está no domínio aceito por `Gpu::villages`. Uma vila com pouca moeda, válida no protótipo, é recusada pela GPU. A causa está no empréstimo de abertura. Quando os dois motores aceitam a receita, todos os valores comparados coincidem.
+Em 27/12/2026 apareceu a **primeira divergência** entre o protótipo TypeScript e o motor da GPU. Ela está no domínio aceito por `Gpu::villages`. Uma vila com pouca moeda, válida no protótipo, era recusada pela GPU. A causa está no empréstimo de abertura. Quando os dois motores aceitam a receita, todos os valores comparados coincidem. A [correção](<#correção>) está pronta e espera a execução na RTX.
 
 A comparação rodou em um Mac mini com o [PantheonSim 0.2.3](https://github.com/pantheongpu/pantheonsim), que executa em CPU os mesmos módulos PTX revisados. O [PR #174](https://github.com/frederico-kluser/ai-fantasy/pull/174) descreve o ensaio desse simulador. O resultado serve de diagnóstico. Nada nesta página vale como medição ou aceite na RTX.
 
@@ -17,9 +17,9 @@ O piloto abre uma dívida de quatro moedas, ou cinco dívidas na crise. O lar `i
 | O credor nasce com menos de quatro moedas. | A ordem é recusada e a dívida não existe. O ano segue. | A vila inteira é recusada, com qualquer número de dias. |
 | O devedor chega ao vencimento com menos de quatro moedas. | O pagamento é recusado. A dívida continua aberta e conta como vencida em cada dia seguinte. | A vila é recusada a partir de 121 dias. |
 
-No protótipo, a regra está em [year-books.ts](<../../packages/engine/src/village/year-books.ts>). Na GPU, [ledger.rs](<../../kernels/src/village/ledger.rs>) trata qualquer transferência sem saldo como livro inválido.
+No protótipo, a regra está em [year-books.ts](<../../packages/engine/src/village/year-books.ts>). Na GPU, [ledger.rs](<../../kernels/src/village/ledger.rs>) tratava qualquer transferência sem saldo como livro inválido.
 
-A recusa atinge também as vilas vizinhas. `Gpu::villages` descarta o lote quando uma linha falha e devolve `Error::Worker`, sem dizer qual receita causou o erro. A documentação da biblioteca não menciona o mínimo de quatro moedas.
+A recusa atinge também as vilas vizinhas. `Gpu::villages` descarta o lote quando uma linha falha e devolve `Error::Worker`, sem dizer qual receita causou o erro. A documentação da biblioteca não mencionava o mínimo de quatro moedas.
 
 O segundo caso só foi encontrado em feiras. Um lar com uma moeda recebe quatro, gasta duas numa refeição e chega ao vencimento com três.
 
@@ -76,5 +76,6 @@ O módulo revisado passou de `bc8c0cee` para `f26989fe`. No PTX, só `village::r
 | [Referência nova](<../../crates/engine/examples/check_quotas.rs>) | 64 vilas e 46 continuações iguais ao protótipo, 12 recusas mantidas |
 | [Referência histórica](<../../crates/engine/examples/check_village.rs>) | 16 fundações nos dias 181 e 365, 64 cortes reabertos e 32 continuações sem diferença |
 | 1.200 receitas da versão preliminar do gerador | 901 iguais e 299 recusadas nos dois motores |
+| 1.200 receitas de `draw 1 1200` | 1.200 iguais ao protótipo |
 
 **Falta a execução na RTX 4070 Laptop.** O módulo novo repete na placa o contrato, o despacho e as duas referências de vila antes de entrar na `main`.
