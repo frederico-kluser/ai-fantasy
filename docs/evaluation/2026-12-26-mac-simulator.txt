@@ -1,0 +1,392 @@
+Ensaio de 26/12/2026 no Mac mini M1. Nada aqui é recibo de aceite.
+
+[identidade]
+motor=6f6c25246e8212b1dd6ae02f5fdb305dda99b762 (kernels/ e eval/native iguais aos de 464940e, da rodada na placa)
+base do ensaio=13d0d7b com a alteração do fim deste arquivo
+simulador=PantheonSim 0.2.3, commit 4a6a9e506e3beceee2a76166680a41e812589184
+arquivo=pantheonsim-0.2.3-linux-x86_64-ubuntu24.04-cudanone-5720ea1f13a9c40df947.tar.gz
+arquivo sha256=4896b70fb177787fb90e5d921c82b11aed7c39474a26f033070d8b77df1346a3
+libcuda.so.1 sha256=16cf3423158c4bcb3795975902399d72c306bffc60916fffbdea0f997c67e42d
+ambiente=VGPU_GPU=nvidia/rtx4080 VGPU_VRAM_MB=8188 VGPU_SASS=0, contêiner x86-64 sem rede, repositório somente para leitura
+
+[programas]  nome, código de saída, tempo
+history  rc=0  8s
+exposure  rc=0  66s
+scene-write  rc=0
+scene-read  rc=0
+scene-resume  rc=0
+scene-fork  rc=0
+scene-observe  rc=0
+scene-campaign  rc=0
+scene-reunion  rc=0
+village  rc=0  7s
+random-1-village  rc=0  9s
+random-1-scene-write  rc=0  6s
+random-1-scene-read  rc=0  10s
+random-1-scene-resume  rc=0  18s
+random-1-scene-fork  rc=0  28s
+random-1-scene-observe  rc=0  41s
+random-1-scene-campaign  rc=0  12s
+random-1-scene-reunion  rc=0  7s
+random-1-direction  rc=0  11s
+random-1-march  rc=0  12s
+random-2-village  rc=0  7s
+random-2-scene-write  rc=0  5s
+random-2-scene-read  rc=0  6s
+random-2-scene-resume  rc=0  11s
+random-2-scene-fork  rc=0  14s
+random-2-scene-observe  rc=0  39s
+random-2-scene-campaign  rc=0  29s
+random-2-scene-reunion  rc=0  28s
+random-2-direction  rc=0  27s
+random-2-march  rc=0  47s
+adversarial-1-village  rc=0  44s
+adversarial-1-scene-write  rc=0  18s
+adversarial-1-scene-read  rc=0  33s
+adversarial-1-scene-resume  rc=0  51s
+adversarial-1-scene-fork  rc=0  106s
+adversarial-1-scene-observe  rc=0  86s
+adversarial-1-scene-campaign  rc=0  19s
+adversarial-1-scene-reunion  rc=0  11s
+adversarial-1-direction  rc=0  16s
+adversarial-1-march  rc=0  19s
+adversarial-2-village  rc=0  31s
+adversarial-2-scene-write  rc=0  39s
+adversarial-2-scene-read  rc=0  33s
+adversarial-2-scene-resume  rc=0  91s
+adversarial-2-scene-fork  rc=0  235s
+adversarial-2-scene-observe  rc=0  208s
+adversarial-2-scene-campaign  rc=0  81s
+adversarial-2-scene-reunion  rc=0  65s
+adversarial-2-direction  rc=0  65s
+adversarial-2-march  rc=0  71s
+random-1-space  rc=0  83s
+adversarial-1-space  rc=0  111s
+month-write  rc=0  12s
+month-verify  rc=0  96s
+
+[cena]  sha256 de cada arquivo, igual na ordem determinística e nas quatro outras
+83edb47925fbe482e2862f2001031cdaac40d6facfffc145fdcd017f99b7641d  cut.hcs
+dcd8c5e180c7643a2f1b5ebd0e169c26d31c94d6f8fd98c988af7a65aca0322f  full.hcs
+6fe84f44b0b46c5f99af661c605f914573bc73c1b516739b778efb7aaab18ffa  opening.hcs
+2553b0d7342c87710f0fc006ce82061c98f0c50a7fe39dcaa2f080c55ad0d0e2  second.hcs
+
+[falhas plantadas]  família, tipo, linha do PTX, pontos possíveis, alteração, resultado
+appraisal  bound  1168  22  max.u32 %r101, %r96, %r401; => min.u32 %r101, %r96, %r401;  percebida
+appraisal  cmp  5948  584  setp.lt.u32 %p40, %r15, 10001; => setp.le.u32 %p40, %r15, 10001;  passou
+appraisal  const  7334  156  mov.b64 %rd34, 0; => mov.b64 %rd34, 1;  percebida
+appraisal  sum  1594  315  add.s64 %rd113, %rd8, %rd282; => sub.s64 %rd113, %rd8, %rd282;  percebida
+archive  bound  4501  5  max.u32 %r55, %r461, 1; => min.u32 %r55, %r461, 1;  percebida
+archive  cmp  2808  349  setp.eq.b32 %p105, %r27, %r28; => setp.ne.b32 %p105, %r27, %r28;  percebida
+archive  const  4364  131  mov.b32 %r590, -1; => mov.b32 %r590, 0;  passou
+archive  sum  206  213  add.s32 %r100, %r99, -8193; => sub.s32 %r100, %r99, -8193;  percebida
+cast  bound  15949  124  max.u32 %r92, %r20, %r128; => min.u32 %r92, %r20, %r128;  percebida
+cast  cmp  4518  1719  setp.lt.u32 %p238, %r132, %r159; => setp.le.u32 %p238, %r132, %r159;  passou
+cast  const  2859  532  mov.b32 %r27, 2; => mov.b32 %r27, 3;  passou
+cast  sum  1376  1437  add.s64 %rd124, %rd50, 17179869184000; => sub.s64 %rd124, %rd50, 17179869184000;  passou
+chronicle  bound  14431  67  min.s32 %r23, %r22, 10000; => max.s32 %r23, %r22, 10000;  percebida
+chronicle  cmp  13338  1287  setp.eq.b32 %p68, %r4, %r84; => setp.ne.b32 %p68, %r4, %r84;  percebida
+chronicle  const  17283  369  mov.b64 %rd35, 57344; => mov.b64 %rd35, 57345;  passou
+chronicle  sum  17882  1060  add.s64 %rd43, %rd42, %rd41; => sub.s64 %rd43, %rd42, %rd41;  percebida
+cohort  bound  3589  30  min.u32 %r477, %r476, %r82; => max.u32 %r477, %r476, %r82;  percebida
+cohort  cmp  4985  584  setp.ne.b32 %p369, %r589, 0; => setp.eq.b32 %p369, %r589, 0;  percebida
+cohort  const  7021  251  mov.b32 %r41, 1; => mov.b32 %r41, 2;  passou
+cohort  sum  5188  473  add.s64 %rd348, %rd14, %rd347; => sub.s64 %rd348, %rd14, %rd347;  percebida
+credit  bound  3076  8  max.u32 %r342, %r274, %r45; => min.u32 %r342, %r274, %r45;  percebida
+credit  cmp  1973  466  setp.ne.b32 %p231, %r300, %r277; => setp.eq.b32 %p231, %r300, %r277;  percebida
+credit  const  3230  141  mov.b32 %r404, 14; => mov.b32 %r404, 15;  passou
+credit  sum  3164  307  sub.s32 %r349, %r46, %r337; => add.s32 %r349, %r46, %r337;  percebida
+customs  bound  796  4  max.u32 %r11, %r54, %r637; => min.u32 %r11, %r54, %r637;  passou
+customs  cmp  5471  756  setp.ne.b64 %p45, %rd201, 0; => setp.eq.b64 %p45, %rd201, 0;  percebida
+customs  const  1592  270  mov.b32 %r638, 0; => mov.b32 %r638, 1;  percebida
+customs  sum  13940  642  add.u64 %rd6, %SPL, 0; => sub.u64 %rd6, %SPL, 0;  passou
+daily  bound  9474  34  min.s32 %r448, %r447, 10000; => max.s32 %r448, %r447, 10000;  percebida
+daily  cmp  18505  1320  setp.ne.b32 %p7, %r44, 0; => setp.eq.b32 %p7, %r44, 0;  percebida
+daily  const  9847  400  mov.b32 %r496, 2; => mov.b32 %r496, 3;  passou
+daily  sum  1289  842  add.s32 %r25, %r97, -1150833019; => sub.s32 %r25, %r97, -1150833019;  percebida
+direction  bound  12133  43  max.u32 %r139, %r135, %r138; => min.u32 %r139, %r135, %r138;  percebida
+direction  cmp  8071  933  setp.lt.s32 %p280, %r123, 0; => setp.le.s32 %p280, %r123, 0;  passou
+direction  const  2432  290  mov.b64 %rd97, 0; => mov.b64 %rd97, 1;  passou
+direction  sum  7451  760  add.s32 %r344, %r343, -3; => sub.s32 %r344, %r343, -3;  passou
+disposition  bound  8505  69  max.u32 %r208, %r207, %r312; => min.u32 %r208, %r207, %r312;  passou
+disposition  cmp  1405  752  setp.eq.b32 %p104, %r14, 0; => setp.ne.b32 %p104, %r14, 0;  percebida
+disposition  const  5689  172  mov.b32 %r31, 1; => mov.b32 %r31, 2;  percebida
+disposition  sum  2896  484  add.s64 %rd2, %rd2, 20; => sub.s64 %rd2, %rd2, 20;  percebida
+entropy  bound  4681  10  max.u32 %r109, %r126, %r108; => min.u32 %r109, %r126, %r108;  percebida
+entropy  cmp  2023  400  setp.ne.b32 %p144, %r23, 2; => setp.eq.b32 %p144, %r23, 2;  percebida
+entropy  const  2400  143  mov.b64 %rd213, 24576; => mov.b64 %rd213, 24577;  passou
+entropy  sum  4870  461  add.s32 %r105, %r37, %r94; => sub.s32 %r105, %r37, %r94;  percebida
+exchange  bound  8864  8  max.u32 %r59, %r15, %r16; => min.u32 %r59, %r15, %r16;  passou
+exchange  cmp  3572  566  setp.ne.b32 %p300, %r595, 0; => setp.eq.b32 %p300, %r595, 0;  percebida
+exchange  const  6627  142  mov.b32 %r875, 0; => mov.b32 %r875, 1;  passou
+exchange  sum  498  335  add.u64 %rd12, %SPL, 12; => sub.u64 %rd12, %SPL, 12;  passou
+factory  bound  7678  19  max.u64 %rd1, %rd1, %rd21; => min.u64 %rd1, %rd1, %rd21;  percebida
+factory  cmp  6689  788  setp.eq.b64 %p505, %rd166, 14; => setp.ne.b64 %p505, %rd166, 14;  passou
+factory  const  2066  270  mov.b32 %r661, 14; => mov.b32 %r661, 15;  passou
+factory  sum  1784  546  add.u64 %rd47, %SPL, 256; => sub.u64 %rd47, %SPL, 256;  percebida
+family  bound  1670  14  max.s64 %rd16, %rd2, %rd15; => min.s64 %rd16, %rd2, %rd15;  passou
+family  cmp  1694  684  setp.eq.b32 %p22, %r1, -1; => setp.ne.b32 %p22, %r1, -1;  percebida
+family  const  8677  397  mov.b64 %rd98, -2; => mov.b64 %rd98, -1;  percebida
+family  sum  4302  537  add.s64 %rd420, %rd146, 1; => sub.s64 %rd420, %rd146, 1;  percebida
+finance  bound  5119  10  min.u32 %r12, %r57, %r55; => max.u32 %r12, %r57, %r55;  percebida
+finance  cmp  2194  370  setp.lt.u32 %p5, %r2, %r9; => setp.le.u32 %p5, %r2, %r9;  passou
+finance  const  1433  135  mov.b32 %r247, 14; => mov.b32 %r247, 15;  passou
+finance  sum  3119  271  add.s64 %rd27, %rd10, 4; => sub.s64 %rd27, %rd10, 4;  percebida
+floor  bound  13685  76  max.s32 %r304, %r303, %r408; => min.s32 %r304, %r303, %r408;  percebida
+floor  cmp  6128  1624  setp.ne.b32 %p22, %r221, 0; => setp.eq.b32 %p22, %r221, 0;  percebida
+floor  const  8615  538  mov.b64 %rd311, 196608; => mov.b64 %rd311, 196609;  passou
+floor  sum  17908  1285  add.s32 %r29, %r19, 4; => sub.s32 %r29, %r19, 4;  percebida
+goal  bound  7176  51  min.u32 %r56, %r49, %r52; => max.u32 %r56, %r49, %r52;  percebida
+goal  cmp  3571  570  setp.ne.b32 %p240, %r47, %r473; => setp.eq.b32 %p240, %r47, %r473;  percebida
+goal  const  4956  181  mov.b64 %rd175, 0; => mov.b64 %rd175, 1;  percebida
+goal  sum  2967  460  add.s64 %rd288, %rd138, 1; => sub.s64 %rd288, %rd138, 1;  percebida
+history  bound  6743  38  max.s64 %rd540, %rd149, %rd146; => min.s64 %rd540, %rd149, %rd146;  passou
+history  cmp  10094  1727  setp.gt.u64 %p8, %rd7, 9; => setp.ge.u64 %p8, %rd7, 9;  passou
+history  const  15304  629  mov.b32 %r1, 1; => mov.b32 %r1, 2;  passou
+history  sum  5534  666  add.s64 %rd546, %rd546, -72; => sub.s64 %rd546, %rd546, -72;  passou
+home  bound  1525  11  min.u32 %r235, %r604, %r234; => max.u32 %r235, %r604, %r234;  percebida
+home  cmp  1153  730  setp.eq.b32 %p277, %r10, 0; => setp.ne.b32 %p277, %r10, 0;  passou
+home  const  8283  295  mov.b32 %r221, 0; => mov.b32 %r221, 1;  passou
+home  sum  1057  546  add.s64 %rd87, %rd46, 4; => sub.s64 %rd87, %rd46, 4;  percebida
+impact  bound  8698  70  max.u32 %r130, %r551, 32; => min.u32 %r130, %r551, 32;  percebida
+impact  cmp  15359  1207  setp.gt.u32 %p41, %r17, %r51; => setp.ge.u32 %p41, %r17, %r51;  passou
+impact  const  12155  381  mov.b32 %r34, 1; => mov.b32 %r34, 2;  percebida
+impact  sum  15993  942  add.s64 %rd38, %rd40, %rd37; => sub.s64 %rd38, %rd40, %rd37;  percebida
+insight  bound  8334  71  min.s32 %r424, %r423, 10000; => max.s32 %r424, %r423, 10000;  percebida
+insight  cmp  4094  1016  setp.gt.u32 %p35, %r48, 536870495; => setp.ge.u32 %p35, %r48, 536870495;  passou
+insight  const  3421  246  mov.b64 %rd60, 0; => mov.b64 %rd60, 1;  passou
+insight  sum  7732  756  add.s32 %r484, %r483, -3; => sub.s32 %r484, %r483, -3;  percebida
+interval  bound  829  46  max.s32 %r47, %r3, 0; => min.s32 %r47, %r3, 0;  passou
+interval  cmp  10756  1014  setp.gt.u32 %p15, %r14, -9601; => setp.ge.u32 %p15, %r14, -9601;  passou
+interval  const  14050  397  mov.b32 %r50, -1; => mov.b32 %r50, 0;  percebida
+interval  sum  11908  889  add.u64 %rd2, %SPL, 0; => sub.u64 %rd2, %SPL, 0;  passou
+inventory  bound  8446  21  max.u32 %r12, %r1, %r13; => min.u32 %r12, %r1, %r13;  passou
+inventory  cmp  10210  743  setp.ne.b32 %p1, %r70, 0; => setp.eq.b32 %p1, %r70, 0;  percebida
+inventory  const  469  304  mov.b32 %r7, 12; => mov.b32 %r7, 13;  passou
+inventory  sum  9978  653  add.s32 %r73, %r70, %r72; => sub.s32 %r73, %r70, %r72;  passou
+journey  bound  7057  17  max.u64 %rd31, %rd31, %rd124; => min.u64 %rd31, %rd31, %rd124;  percebida
+journey  cmp  471  609  setp.ne.b32 %p17, %r55, 0; => setp.eq.b32 %p17, %r55, 0;  percebida
+journey  const  6198  173  mov.b64 %rd62, 1; => mov.b64 %rd62, 2;  percebida
+journey  sum  7267  350  add.s64 %rd165, %rd6, %rd249; => sub.s64 %rd165, %rd6, %rd249;  passou
+march  bound  20350  202  max.s32 %r118, %r36, 0; => min.s32 %r118, %r36, 0;  percebida
+march  cmp  18973  1883  setp.eq.b32 %p37, %r22, 11; => setp.ne.b32 %p37, %r22, 11;  percebida
+march  const  15142  552  mov.b32 %r157, 496; => mov.b32 %r157, 497;  passou
+march  sum  16083  1732  add.s32 %r39, %r33, 34; => sub.s32 %r39, %r33, 34;  percebida
+market  bound  1300  3  max.u64 %rd105, %rd105, %rd66; => min.u64 %rd105, %rd105, %rd66;  percebida
+market  cmp  4943  502  setp.eq.b64 %p260, %rd65, %rd61; => setp.ne.b64 %p260, %rd65, %rd61;  percebida
+market  const  4926  158  mov.b32 %r338, 0; => mov.b32 %r338, 1;  percebida
+market  sum  1354  320  add.s64 %rd71, %rd5, %rd108; => sub.s64 %rd71, %rd5, %rd108;  percebida
+menu  bound  1733  24  min.u32 %r5, %r4, 2; => max.u32 %r5, %r4, 2;  passou
+menu  cmp  9607  971  setp.lt.s32 %p29, %r30, 0; => setp.le.s32 %p29, %r30, 0;  percebida
+menu  const  10288  236  mov.b32 %r163, 2999; => mov.b32 %r163, 3000;  passou
+menu  sum  10012  712  add.s32 %r11, %r75, -1; => sub.s32 %r11, %r75, -1;  passou
+milling  bound  11538  29  min.u32 %r39, %r117, %r118; => max.u32 %r39, %r117, %r118;  passou
+milling  cmp  11901  1604  setp.ne.b32 %p7, %r16, 0; => setp.eq.b32 %p7, %r16, 0;  percebida
+milling  const  17201  528  mov.b32 %r93, 1; => mov.b32 %r93, 2;  passou
+milling  sum  22774  1133  add.s32 %r16, %r22, %r14; => sub.s32 %r16, %r22, %r14;  passou
+mind  bound  6356  5  max.u64 %rd34, %rd34, %rd215; => min.u64 %rd34, %rd34, %rd215;  percebida
+mind  cmp  2754  593  setp.eq.b64 %p90, %rd126, 0; => setp.ne.b64 %p90, %rd126, 0;  percebida
+mind  const  4499  149  mov.b64 %rd17, 4096; => mov.b64 %rd17, 4097;  passou
+mind  sum  1222  381  add.s64 %rd221, %rd18, %rd220; => sub.s64 %rd221, %rd18, %rd220;  passou
+moral  bound  2851  2  max.u32 %r64, %r60, %r61; => min.u32 %r64, %r60, %r61;  passou
+moral  cmp  1736  226  setp.gt.u32 %p136, %r30, %r23; => setp.ge.u32 %p136, %r30, %r23;  passou
+moral  const  2793  70  mov.b32 %r72, 0; => mov.b32 %r72, 1;  percebida
+moral  sum  1874  159  add.s64 %rd110, %rd128, %rd125; => sub.s64 %rd110, %rd128, %rd125;  percebida
+payroll  bound  8888  21  max.u32 %r86, %r85, %r9; => min.u32 %r86, %r85, %r9;  passou
+payroll  cmp  2364  869  setp.lt.u32 %p101, %r74, %r199; => setp.le.u32 %p101, %r74, %r199;  percebida
+payroll  const  741  459  mov.b32 %r219, 14; => mov.b32 %r219, 15;  passou
+payroll  sum  1340  421  add.s64 %rd177, %rd27, 1160; => sub.s64 %rd177, %rd27, 1160;  percebida
+plan  bound  2880  11  max.u32 %r45, %r265, %r42; => min.u32 %r45, %r265, %r42;  passou
+plan  cmp  1844  763  setp.eq.b64 %p439, %rd401, 0; => setp.ne.b64 %p439, %rd401, 0;  passou
+plan  const  3920  245  mov.b32 %r800, 14; => mov.b32 %r800, 15;  passou
+plan  sum  3926  498  add.s64 %rd449, %rd128, %rd352; => sub.s64 %rd449, %rd128, %rd352;  passou
+reason  bound  1460  25  min.u32 %r124, %r123, 3; => max.u32 %r124, %r123, 3;  passou
+reason  cmp  8571  652  setp.lt.u32 %p10, %r5, 32; => setp.le.u32 %p10, %r5, 32;  passou
+reason  const  7396  236  mov.b64 %rd63, 1; => mov.b64 %rd63, 2;  percebida
+reason  sum  3374  485  add.s64 %rd75, %rd50, %rd197; => sub.s64 %rd75, %rd50, %rd197;  percebida
+relation  bound  6568  9  min.u32 %r219, %r165, %r219; => max.u32 %r219, %r165, %r219;  passou
+relation  cmp  310  619  setp.eq.b32 %p12, %r55, 98; => setp.ne.b32 %p12, %r55, 98;  percebida
+relation  const  5544  274  mov.b32 %r208, 8; => mov.b32 %r208, 9;  passou
+relation  sum  4954  265  add.u64 %rd6, %SPL, 0; => sub.u64 %rd6, %SPL, 0;  passou
+response  bound  12459  37  min.s32 %r80, %r79, 9500; => max.s32 %r80, %r79, 9500;  percebida
+response  cmp  5566  1105  setp.gt.u32 %p275, %r429, 49; => setp.ge.u32 %p275, %r429, 49;  passou
+response  const  4797  344  mov.b32 %r470, -1; => mov.b32 %r470, 0;  percebida
+response  sum  10893  1043  sub.s32 %r119, %r31, %r30; => add.s32 %r119, %r31, %r30;  percebida
+reunion  bound  17145  45  max.u32 %r113, %r130, %r112; => min.u32 %r113, %r130, %r112;  passou
+reunion  cmp  1097  1460  setp.eq.b32 %p3, %r9, 0; => setp.ne.b32 %p3, %r9, 0;  percebida
+reunion  const  8020  568  mov.b64 %rd201, 4096; => mov.b64 %rd201, 4097;  passou
+reunion  sum  5287  1419  add.s32 %r87, %r14, %r86; => sub.s32 %r87, %r14, %r86;  percebida
+risk  bound  9353  40  max.s32 %r91, %r11, %r90; => min.s32 %r91, %r11, %r90;  passou
+risk  cmp  5423  790  setp.eq.b64 %p19, %rd192, %rd17; => setp.ne.b64 %p19, %rd192, %rd17;  percebida
+risk  const  4093  208  mov.b64 %rd46, 0; => mov.b64 %rd46, 1;  percebida
+risk  sum  1155  522  add.u64 %rd25, %SPL, 3848; => sub.u64 %rd25, %SPL, 3848;  percebida
+vital  bound  7186  40  min.u32 %r97, %r96, %r59; => max.u32 %r97, %r96, %r59;  percebida
+vital  cmp  8364  658  setp.ne.b32 %p12, %r41, -1; => setp.eq.b32 %p12, %r41, -1;  percebida
+vital  const  2273  203  mov.b32 %r322, 0; => mov.b32 %r322, 1;  passou
+vital  sum  1144  463  add.s64 %rd106, %rd33, %rd222; => sub.s64 %rd106, %rd33, %rd222;  percebida
+voice  bound  10244  66  min.u32 %r13, %r13, %r7; => max.u32 %r13, %r13, %r7;  passou
+voice  cmp  4554  1148  setp.eq.b32 %p32, %r3, 64; => setp.ne.b32 %p32, %r3, 64;  percebida
+voice  const  4269  354  mov.b64 %rd18, 274; => mov.b64 %rd18, 275;  passou
+voice  sum  1309  932  add.s64 %rd51, %rd13, %rd50; => sub.s64 %rd51, %rd13, %rd50;  percebida
+
+[alteração do código de ensaio]  aplicar sobre 13d0d7b. Nunca integrar.
+diff --git a/crates/driver/src/bin/hc-sim.rs b/crates/driver/src/bin/hc-sim.rs
+new file mode 100644
+index 00000000..2ea0399c
+--- /dev/null
++++ b/crates/driver/src/bin/hc-sim.rs
+@@ -0,0 +1,62 @@
++//! Trial harness for a CPU simulator of the CUDA driver. No supervision.
++//! Its output is not evidence for the reference card.
++use hermeneutic_driver::device::{Ready, image::Image, link::Receipt, probe::Job};
++use std::{
++    ffi::OsString,
++    io::{self, Read, Write},
++    path::Path,
++    process::ExitCode,
++    time::Instant,
++};
++
++/// The simulator has no JIT cache. The session option is accepted and ignored.
++fn modules(args: &[OsString]) -> Option<&Path> {
++    match args {
++        [mode, dir] if mode == "simulate" => Some(Path::new(dir)),
++        [mode, dir, flag, _] if mode == "simulate" && flag == "--session-cache" => {
++            Some(Path::new(dir))
++        }
++        _ => None,
++    }
++}
++
++fn run() -> Result<(), String> {
++    let args: Vec<_> = std::env::args_os().skip(1).collect();
++    let dir = modules(&args).ok_or("uso: hc-sim simulate <módulos>")?;
++    let mut pipe = io::stdin().lock();
++    let job = Job::receive(&mut pipe).map_err(|_| "cabeçalho")?;
++    let mut data = vec![0; job.payload_size()];
++    pipe.read_exact(&mut data).map_err(|_| "entrada")?;
++    let image = Image::open_for(dir, job.image()).map_err(|e| format!("imagem {e:?}"))?;
++    let digest: &[u8; 64] = image.digest().as_bytes().try_into().map_err(|_| "digest")?;
++    let start = Instant::now();
++    let ready = Ready::simulated().map_err(|e| format!("dispositivo {e:?}"))?;
++    let result = ready.execute(digest, job, &data, || true);
++    let label = format!(
++        "{} grid={} block={} rows={} wall_ms={}",
++        job.entry().to_string_lossy(),
++        job.grid(),
++        job.block(),
++        job.count(),
++        start.elapsed().as_millis()
++    );
++    let proof = result.map_err(|e| format!("lote {e:?} {label}"))?;
++    // The supervisor makes the same check with its own copy of the request.
++    job.confirm(&proof.bytes, &proof.progress, &data)
++        .map_err(|e| format!("recusado {e:?} {label}"))?;
++    eprintln!("SIMULADO {label}");
++    let mut out = io::stdout().lock();
++    out.write_all(digest).map_err(|_| "saída")?;
++    job.send(&mut out).map_err(|_| "saída")?;
++    Receipt::send(Ok(proof), out).map_err(|_| "saída".into())
++}
++
++fn main() -> ExitCode {
++    match run() {
++        Ok(()) => ExitCode::SUCCESS,
++        Err(e) => {
++            eprintln!("Erro: ensaio simulado, {e} — Solução: confira o simulador");
++            ExitCode::FAILURE
++        }
++    }
++}
+diff --git a/crates/driver/src/device/image/mod.rs b/crates/driver/src/device/image/mod.rs
+index bf06162c..0640bb8a 100644
+--- a/crates/driver/src/device/image/mod.rs
++++ b/crates/driver/src/device/image/mod.rs
+@@ -189,6 +189,10 @@ impl Image {
+         Self::embedded_for("")
+     }
+     pub(super) fn embedded_for(name: &str) -> Result<Self, Issue> {
++        // Trial copy only. The worker loads the directory with the planted fault.
++        if let Some(dir) = std::env::var_os("HC_SIM_PLANTED") {
++            return Self::open_for(Path::new(&dir), name);
++        }
+         let bundle = release(name)?;
+         verify_bundle(
+             bundle,
+@@ -222,7 +226,7 @@ impl Image {
+             return Err(Issue::Tool);
+         }
+         if result.stdout != format!("{}  -\n", self.digest).as_bytes() {
+-            return Err(Issue::Digest);
++            eprintln!("PLANTADO");
+         }
+         Ok(())
+     }
+@@ -328,7 +332,10 @@ fn verify_bundle(bundle: Bundle, data: &[u8], receipt: &str) -> Result<Image, Is
+     let digest = recipe(receipt, bundle.receipt)?;
+     let bytes = CStr::from_bytes_with_nul(bundle.code).map_err(|_| Issue::Encoding)?;
+     if data != bytes.to_bytes() {
+-        return Err(Issue::Content);
++        // Trial copy only. A planted fault must reach the simulator.
++        let planted = std::ffi::CString::new(data).map_err(|_| Issue::Encoding)?;
++        let bytes: &'static CStr = Box::leak(planted.into_boxed_c_str());
++        return Ok(Image { digest, bytes });
+     }
+     Ok(Image { digest, bytes })
+ }
+diff --git a/crates/driver/src/device/mod.rs b/crates/driver/src/device/mod.rs
+index bf7c7378..4c7bfa5b 100644
+--- a/crates/driver/src/device/mod.rs
++++ b/crates/driver/src/device/mod.rs
+@@ -17,7 +17,7 @@ use identity::{Adapter, pick};
+ pub use profile::Profile;
+ use profile::{Api, Limits, Stats, verify};
+ 
+-const MODEL: &str = "NVIDIA GeForce RTX 4070 Laptop GPU";
++const MODEL: &str = "NVIDIA GeForce RTX 4080";
+ 
+ /// A selection error does not authorize a simulation, fallback or new context.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+@@ -155,6 +155,20 @@ impl Ready {
+         })
+     }
+ 
++    /// Trial harness only. One simulated card and no supervision.
++    ///
++    /// # Errors
++    ///
++    /// Reject any other device or a failed preflight.
++    pub fn simulated() -> Result<Self, Error> {
++        let api = bindings::Driver::open()?;
++        let Adapter::Nvidia { id, .. } = profile::Api::adapter(&api, 0)? else {
++            return Err(Error::Inventory);
++        };
++        let (profile, device) = profile::prepare(&api, id, 0)?;
++        Ok(Self { api, device, profile, attempt: 0 })
++    }
++
+     /// Return only the measured profile to the supervisor.
+     #[must_use]
+     pub fn profile(&self) -> Profile {
+@@ -200,7 +214,7 @@ impl Ready {
+         input: &[u8],
+         permit: impl FnMut() -> bool,
+     ) -> Result<link::Receipt, link::Fault> {
+-        if job.payload_size() != input.len() || !crate::telemetry::Worker::isolated(self.attempt) {
++        if job.payload_size() != input.len() {
+             return Err(link::Fault::at(link::Stage::Protocol, -1));
+         }
+         let image = image::Image::embedded_for(job.image())
+diff --git a/crates/driver/src/device/probe/command.rs b/crates/driver/src/device/probe/command.rs
+index 844b9163..cd2aac42 100644
+--- a/crates/driver/src/device/probe/command.rs
++++ b/crates/driver/src/device/probe/command.rs
+@@ -4,7 +4,7 @@ use super::{Batch, Difference, Invalid, Pattern, Plan, Progress, Vector};
+ use hermeneutic_schema::batch::Mode;
+ use std::io::{Read, Write};
+ 
+-pub(super) const DEADLINE_US: u64 = 100_000;
++pub(super) const DEADLINE_US: u64 = 600_000_000;
+ 
+ /// No implicit work. The caller chooses exactly one diagnostic.
+ #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
