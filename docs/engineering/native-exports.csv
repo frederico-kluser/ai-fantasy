@@ -228,7 +228,7 @@ compareVillageBranches,village/branch.ts,Branch,regra,history.txt
 forkVillageHistory,village/branch.ts,Branch,regra,history.txt
 parseVillageBranch,village/branch.ts,Branch,formato,history.txt
 parseVillageForkCommand,village/branch.ts,Branch,formato,history.txt
-runVillageBudget,village/budget.ts,Basket,regra,budget.txt
+runVillageBudget,village/budget.ts,Income|Dues|Basket,composição,finance.txt|budget.txt
 compareCivilDates,village/calendar.ts,Calendar,regra,history.txt
 dateOfInstant,village/calendar.ts,Calendar,regra,history.txt
 instantOfDate,village/calendar.ts,Calendar,regra,history.txt
@@ -268,7 +268,7 @@ drawAddress,village/draws.ts,Draw,regra,history.txt
 drawVillage,village/draws.ts,Draw,regra,history.txt
 emptyDrawLedger,village/draws.ts,LedgerOfDraws,regra,history.txt
 encodeDrawAddress,village/draws.ts,Draw,regra,history.txt
-economyAt,village/economy.ts,Income|Dues,composição,finance.txt
+economyAt,village/economy.ts,Inventory,regra,inventory.txt
 advanceVillageEmotions,village/emotions.ts,Emotions,regra,disposition.txt
 advanceVillageJusticeControl,village/emotions.ts,Justice,regra,disposition.txt
 createVillageEmotions,village/emotions.ts,Emotions,regra,disposition.txt
@@ -381,15 +381,15 @@ runVillagePayroll,village/payroll.ts,Service|Payroll,composição,payroll.txt
 philox4x32_10,village/philox.ts,Counter,regra,history.txt
 advanceVillagePlan,village/plan-execution.ts,Execute,regra,plan.txt
 reserveVillagePlan,village/plan-execution.ts,Execute,regra,plan.txt
-composeVillagePlan,village/plans.ts,Routes|Rank,composição,plan.txt
+composeVillagePlan,village/plans.ts,Routes|Outlook|Risk|Rank,composição,plan.txt|reason.txt|risk.txt
 measureVillagePopulation,village/population-census.ts,Census,regra,cohort.txt
-populationPreset,village/population-request.ts,Mode::Village|HCV1,composição,village.txt
-generateVillagePopulation,village/population.ts,Mode::Village|HCV1,composição,village.txt
+populationPreset,village/population-request.ts,Mode::Village|HCV1,composição,village.txt|village-quotas.txt
+generateVillagePopulation,village/population.ts,Mode::Village|HCV1,composição,village.txt|village-quotas.txt
 parseVillagePopulation,village/population.ts,Mode::Village|HCV1,formato,village.txt
 populationView,village/population.ts,Mode::Village|HCV1,composição,village.txt
 villageConscienceAt,village/principle-history.ts,Conscience,regra,moral.txt
-assessVillagePrinciple,village/principles.ts,Conduct,regra,risk.txt
-proposeVillageConduct,village/principles.ts,Conduct,regra,risk.txt
+assessVillagePrinciple,village/principles.ts,Conscience|Conduct,composição,moral.txt|risk.txt
+proposeVillageConduct,village/principles.ts,Conscience|Conduct,composição,moral.txt|risk.txt
 runVillageProduction,village/production.ts,Produce|Contracted,composição,factory.txt
 advanceVillageReflections,village/reflections.ts,Reflect,regra,disposition.txt
 createVillageReflections,village/reflections.ts,Reflect,regra,disposition.txt
@@ -408,7 +408,7 @@ rescheduleEvent,village/schedule.ts,Agenda,regra,history.txt
 scheduleEvent,village/schedule.ts,Agenda,regra,history.txt
 parseCalendarSet,village/schema.ts,Calendar,formato,history.txt
 parseIdentityRegistry,village/schema.ts,Registry,formato,history.txt
-composeLearnedVillagePlan,village/skills.ts,Learned,regra,skill.txt
+composeLearnedVillagePlan,village/skills.ts,Learned|Routes|Outlook|Risk|Rank,composição,skill.txt|plan.txt|reason.txt|risk.txt
 replayVillageSkills,village/skills.ts,Skills,regra,skill.txt
 checkVillageStorageBlock,village/storage-codec.ts,Publish|Digest,formato,archive.txt
 checkVillageStorageManifest,village/storage-codec.ts,Publish|Digest,formato,archive.txt
@@ -445,4 +445,4 @@ presenceIndex,village/visits-query.ts,Visits,regra,home.txt
 presenceOfResidentAt,village/visits-query.ts,Visits,regra,home.txt
 presentResidentsAtPlace,village/visits-query.ts,Visits,regra,home.txt
 parseVillageVisits,village/visits-schema.ts,Visits,formato,home.txt
-createVillageYear,village/year.ts,Mode::Village|Mode::Advance|HCV1,composição,village.txt
+createVillageYear,village/year.ts,Mode::Village|Mode::Advance|HCV1,composição,village.txt|village-quotas.txt
