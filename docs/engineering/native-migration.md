@@ -21,15 +21,15 @@ Procure o nome público em `export`. A coluna `source` é relativa a `packages/e
 
 | Grupo em `scope` | Funções | O que conferir |
 | --- | ---: | --- |
-| `regra` | 301 | Uma operação relacionada. Por exemplo, `drawVillage` remete a `Draw`. Conferir sua entrada, o recibo e o próximo sorteio. |
-| `composição` | 80 | Mais de uma operação ou contrato. Para `stepWithTrace`, conferir o tick, o roteiro completo e o diário. |
+| `regra` | 298 | Uma operação relacionada. Por exemplo, `drawVillage` remete a `Draw`. Conferir sua entrada, o recibo e o próximo sorteio. |
+| `composição` | 83 | Mais de uma operação ou contrato. Para `stepWithTrace`, conferir o tick, o roteiro completo e o diário. |
 | `formato` | 49 | Alterações em leitura, esquema, assinatura, serialização ou restauração. Comparar a informação reconstruída. HCS1 e HCV1 têm representações próprias. |
 | `suporte` | 15 | Tipagem de identificadores (`Id`), resultados (`Result`), números, sementes e catálogo. Conferir restrições e efeitos observáveis no consumidor. |
 | `cliente` | 2 | `recordAiCall` registra uma integração externa. `describeActError` fornece texto ao cliente. O diagnóstico numérico da ação é responsabilidade de `Legality`. |
 
 O índice orienta a revisão. Um mesmo vetor pode exercitar várias rotinas e também pode cobrir apenas parte de uma delas. Para retirar uma referência do protótipo, exigir um caso comparável com os mesmos dados, saídas, rejeições e observações, incluindo a retomada quando houver estado. Registrar a primeira divergência antes de ampliar o domínio aceito. A quantidade de nomes mapeados não mede equivalência.
 
-Para verificar a partir da árvore de conversão, com as dependências do protótipo instaladas por `npm ci`, execute o trecho abaixo na raiz. Ele acusa nomes extras, ausentes, duplicados, origens diferentes e arquivos de referência inexistentes.
+Para verificar a partir da árvore de conversão, com as dependências do protótipo instaladas por `npm ci`, execute o trecho abaixo na raiz. Ele acusa nomes extras, ausentes, duplicados, origens diferentes, arquivos de referência inexistentes e regras sem nenhuma linha nos arquivos citados.
 
 ```bash
 node --input-type=module <<'JS'
@@ -40,6 +40,9 @@ const entries = Object.entries(engine).filter(([, v]) => typeof v === "function"
 const found = new Map(entries)
 const rows = readFileSync("docs/engineering/native-exports.csv", "utf8").trim().split("\n")
 assert.equal(rows.shift(), "export,source,related,scope,reference")
+const tags = new Map(readFileSync("crates/schema/src/rule.rs", "utf8")
+  .matchAll(/^ +(\w+) = (\d+) =>/gm).map(([, rule, tag]) => [rule, tag]))
+const tagsIn = (file) => readFileSync("eval/native/" + file, "utf8").match(/^\d+/gm)
 for (const row of rows) {
   const [name, source, related, scope, files] = row.split(",")
   assert.ok(related && scope && found.has(name), name)
@@ -48,6 +51,10 @@ for (const row of rows) {
   found.delete(name)
   for (const file of files.split("|")) {
     assert.ok(file === "-" || existsSync("eval/native/" + file), file)
+  }
+  const tested = files === "-" ? null : new Set(files.split("|").flatMap(tagsIn))
+  for (const rule of tested ? related.split("|") : []) {
+    assert.ok(!tags.has(rule) || tested.has(tags.get(rule)), name + " " + rule)
   }
 }
 assert.equal(found.size, 0)

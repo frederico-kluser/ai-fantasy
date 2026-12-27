@@ -62,6 +62,15 @@ describe("ECO-06 bilateral rights", () => {
     expect(accepted.ledger.reservations).toEqual([]);
     expect(accepted.ledger.obligations).toEqual([]);
   });
+  it("given two approvals when the money moves on another day then the agreed term no longer fits and nothing opens", () => {
+    const { ctx, opened } = controls();
+    const disburse = (at: number) => [...opened.slice(0, 2), { ...funding, at }];
+    expect(run(ctx, disburse(2 * AT - 1), 2 * AT).status).toBe("OPEN");
+    expect(runVillageCredit(ctx, request(disburse(2 * AT)))).toMatchObject({
+      ok: false,
+      error: { code: "LEDGER_FAILURE" },
+    });
+  });
   it("given a charge and a payment when one side revises its estimate then only bilateral forgiveness reduces the nominal balance", () => {
     const { ctx, paid } = controls();
     const start = hashState(ctx);
