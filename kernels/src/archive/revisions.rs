@@ -23,9 +23,10 @@ pub(super) fn publish(c: &mut Call) -> Check {
     let mut receipts = [[0; 3]; 32];
     for i in 0..q.n {
         let get = |k| q.at(i, k);
-        require(get(6) == get(7), Fault::Missing)?;
         if let Some(j) = (0..i).find(|&j| q.at(j, 0) == get(0)) {
-            require((1..7).all(|k| q.at(j, k) == get(k)), Fault::Conflict)?;
+            // Key, expected revision and asked blocks identify a retry. Nothing else is read again.
+            let same = |k| q.at(j, k) == get(k);
+            require(same(1) && same(6), Fault::Conflict)?;
             let [id, old, _] = receipts[j as usize];
             receipts[i as usize] = [id, old, 1];
             continue;
@@ -35,6 +36,7 @@ pub(super) fn publish(c: &mut Call) -> Check {
             Fault::Conflict,
         )?;
         require(get(4) == rev + 1 && get(5) != root, Fault::Conflict)?;
+        require(get(6) == get(7), Fault::Missing)?;
         rev += 1;
         root = get(5);
         receipts[i as usize] = [rev, root, 0]
