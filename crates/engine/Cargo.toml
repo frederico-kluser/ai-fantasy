@@ -18,7 +18,3 @@ workspace = true
 [[example]]
 name = "check_rules"
 test = true
-
-[[example]]
-name = "check_quotas"
-test = true

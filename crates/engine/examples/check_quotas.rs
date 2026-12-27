@@ -1,62 +1,17 @@
 //! Real-device regression for villages with explicit quotas and poor homes.
 //! Usage: check_quotas /path/to/hc-guard /path/to/reviewed [reference file].
-use hermeneutic_core::{
-    Error, Gpu, Output,
-    village::{Density, Plan, Quotas, Village},
-};
+use hermeneutic_core::{Error, Gpu, Output, village::Village};
 #[path = "support/projection.rs"]
 #[allow(dead_code)]
 mod projection;
+#[path = "support/quotas.rs"]
+mod quotas;
 use projection::{digest, state};
+use quotas::{Case, REFERENCE, cases, plan};
 
-/// Results of the former engine. `scripts/eval/village-quotas.ts` rewrites them.
-const REFERENCE: &str = include_str!("../../../eval/native/village-quotas.txt");
 /// Batch and continuation limits of the public library.
 const BATCH: usize = 64;
 const RESUMED: usize = 32;
-
-struct Case {
-    line: usize,
-    plan: Plan,
-    /// Digests of the historical projection and of the remaining public fields.
-    /// Empty when the former engine refused the recipe.
-    want: Vec<String>,
-}
-
-fn plan(words: &[u32]) -> Plan {
-    let density = [
-        Density::Quiet,
-        Density::Routine,
-        Density::Fair,
-        Density::Crisis,
-    ];
-    let key = [words[2], words[3]];
-    let base = Plan::new(words[0], density[words[1] as usize], key, words[4]);
-    if words[5] == 0 {
-        return base;
-    }
-    let quotas = Quotas {
-        households: std::array::from_fn(|i| words[5 + i]),
-        ages: std::array::from_fn(|i| words[9 + i]),
-        jobs: std::array::from_fn(|i| words[13 + i]),
-        names: words[16],
-        resources: std::array::from_fn(|i| words[17 + i]),
-        business: std::array::from_fn(|i| words[21 + i]),
-    };
-    base.with(quotas).unwrap()
-}
-
-fn parse((index, text): (usize, &str)) -> Case {
-    let (left, right) = text.split_once(" = ").unwrap();
-    let words: Vec<_> = left.split(' ').map(|v| v.parse().unwrap()).collect();
-    assert_eq!(words.len(), 24, "line {}", index + 1);
-    let digests = right.split(' ').filter(|v| v.len() == 64);
-    Case {
-        line: index + 1,
-        plan: plan(&words),
-        want: digests.map(str::to_owned).collect(),
-    }
-}
 
 /// Size, debt, title and opening cash of every home, then parents and credit.
 fn terms(v: Village<'_>) -> Vec<u32> {
@@ -121,8 +76,8 @@ fn main() {
         Some(file) => std::fs::read_to_string(file).unwrap(),
         None => REFERENCE.to_owned(),
     };
-    let cases = text.lines().enumerate().map(parse);
-    let (valid, refused): (Vec<_>, Vec<_>) = cases.partition(|c| !c.want.is_empty());
+    let (valid, refused): (Vec<_>, Vec<_>) =
+        cases(&text).into_iter().partition(|c| !c.want.is_empty());
     let mut resumed = 0;
     for (part, block) in valid.chunks(BATCH).zip([64, 128, 256].into_iter().cycle()) {
         resumed += verify(&g, part, block);
@@ -136,17 +91,4 @@ fn main() {
         valid.len(),
         refused.len()
     );
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn given_the_reference_file_when_parsing_then_one_batch_holds_every_accepted_row() {
-        let cases: Vec<_> = REFERENCE.lines().enumerate().map(parse).collect();
-        let digests = |count| cases.iter().filter(|c| c.want.len() == count).count();
-        assert_eq!([digests(0), digests(2)], [12, BATCH]);
-        assert_eq!(cases.len(), 12 + BATCH);
-    }
 }
