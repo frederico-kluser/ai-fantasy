@@ -1,0 +1,1185 @@
+id=VRM-01
+revision=2d9452a56de9eba456a779a2b6ff2277839138f3
+module=6a03edcdcb521c104161490f5db914e0deec0900a640058050807658b150a0c4
+profile=PantheonSim/0.2.3
+T1.1=pass host/memory.log e host/price-5.log, 5 linhas, offsets 0, 8 e 48, seis bytes finais, total 64
+T1.2=pass device/manual-5, 5 linhas, bloco 64 sem leitor, 176 bytes no envio, saída e alinhamento verificados
+T2.1=pass host/memory.log, estouro no produto e na soma de dimensões
+T2.2=pass host/memory.log, limite de um byte e exemplo de 4052 e 4053 MiB
+T2.3=pass host/guard.log, excesso e dimensões impossíveis recusados antes de iniciar executor
+T2.4=pass host/price-381300.log e host/price-381301.err, limite aceito e uma linha excedente recusada
+T2.5=pass device/refused-false-0, Count antes de carregar o driver
+T2.6=pass device/refused-false-381301, Count antes de carregar o driver
+T2.7=pass host/price--reader-190649.log e host/price--reader-190650.err, limite aceito e uma linha excedente recusada
+T2.8=pass device/refused-true-0, Count antes de carregar o driver
+T2.9=pass device/refused-true-190650, Count antes de carregar o driver
+T3.1=pass device/ok-false-1-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.2=pass device/ok-false-1-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.3=pass device/ok-false-1-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.4=pass device/ok-false-31-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.5=pass device/ok-false-31-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.6=pass device/ok-false-31-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.7=pass device/ok-false-32-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.8=pass device/ok-false-32-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.9=pass device/ok-false-32-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.10=pass device/ok-false-33-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.11=pass device/ok-false-33-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.12=pass device/ok-false-33-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.13=pass device/ok-false-4096-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.14=pass device/ok-false-4096-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.15=pass device/ok-false-4096-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.16=pass device/ok-false-65536-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.17=pass device/ok-false-65536-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.18=pass device/ok-false-65536-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.19=pass device/ok-false-381300-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.20=pass device/ok-false-381300-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.21=pass device/ok-false-381300-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.22=pass device/ok-true-1-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.23=pass device/ok-true-1-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.24=pass device/ok-true-1-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.25=pass device/ok-true-31-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.26=pass device/ok-true-31-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.27=pass device/ok-true-31-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.28=pass device/ok-true-32-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.29=pass device/ok-true-32-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.30=pass device/ok-true-32-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.31=pass device/ok-true-33-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.32=pass device/ok-true-33-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.33=pass device/ok-true-33-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.34=pass device/ok-true-4096-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.35=pass device/ok-true-4096-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.36=pass device/ok-true-4096-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.37=pass device/ok-true-65536-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.38=pass device/ok-true-65536-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.39=pass device/ok-true-65536-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.40=pass device/ok-true-190649-64, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.41=pass device/ok-true-190649-128, cinco fases exatas, saídas verificadas, zero buffers vivos
+T3.42=pass device/ok-true-190649-256, cinco fases exatas, saídas verificadas, zero buffers vivos
+negative.1=pass negative/tag.log, PTX alterado em tag, Field(104)
+negative.2=pass negative/epoch.log, PTX alterado em epoch, Field(144)
+negative.3=pass negative/level.log, PTX alterado em level, Field(408)
+negative.4=pass negative/bytes.log, recusa Content antes da carga
+negative.5=pass negative/manifest.log, recusa Digest antes da carga
+negative.6=pass negative/geometry.log, recusa Block antes da carga
+
+[Parâmetros]
+Árvore 1c057907e13ef74dd034eba9cc6e61e376302145
+Base 57dbb67fef04f5578d9864ff520cc505dbebe644
+Exportação SHA-256 7f0e4e1828c8e8fc5fd586200866682c0eae18f05c355387d4884eb226d1c306
+Linux x86-64, PantheonSim 0.2.3, rede isolada, volume de entrada somente para leitura.
+Cada trecho de saída começa pelo nome do arquivo. Horários e caminhos locais de construção não fazem parte da comparação.
+
+[build]
+  <exportação>: OK
+  revision 2d9452a56de9eba456a779a2b6ff2277839138f3
+  rustc 1.100.1 (20ddd0171 2026-11-25)
+  kernels/probe/reviewed/memory/hermeneutic_kernels.ptx: OK
+  /work/sim/dl/pantheonsim-0.2.3-linux-x86_64-ubuntu24.04-cudanone-5720ea1f13a9c40df947.tar.gz: OK
+  some avg10=0.00 avg60=0.00 avg300=0.00 total=3
+  full avg10=0.00 avg60=0.00 avg300=0.00 total=3
+  cargo test --frozen -p hermeneutic-memory
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+  test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  cargo test --frozen -p hermeneutic-driver --bin hc-guard memory
+  test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 96 filtered out; finished in 0.26s
+  cargo test --frozen -p hermeneutic-driver --lib probe::tests::memory
+  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 305 filtered out; finished in 0.99s
+  cargo test --frozen -p xtask --lib memory::tests
+  test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 109 filtered out; finished in 0.03s
+  crates/driver/src/bin/hc-sim.rs: OK
+  crates/driver/src/device/mod.rs: OK
+  crates/driver/src/device/probe/command.rs: OK
+  9180024a3d94e41174eee255490d9a4680517714e42b12ec8fbdabc098280466  <ensaio>/target-trial/debug/hc-sim
+  some avg10=0.00 avg60=0.00 avg300=0.00 total=3
+  full avg10=0.00 avg60=0.00 avg300=0.00 total=3
+  BUILD_OK
+[run]
+  /usr/lib/libcuda.so.1: OK
+  <ensaio>/source/kernels/probe/reviewed/memory/hermeneutic_kernels.ptx: OK
+  ok-false-1-64
+  ok-false-1-128
+  ok-false-1-256
+  ok-false-31-64
+  ok-false-31-128
+  ok-false-31-256
+  ok-false-32-64
+  ok-false-32-128
+  ok-false-32-256
+  ok-false-33-64
+  ok-false-33-128
+  ok-false-33-256
+  ok-false-4096-64
+  ok-false-4096-128
+  ok-false-4096-256
+  ok-false-65536-64
+  ok-false-65536-128
+  ok-false-65536-256
+  ok-false-381300-64
+  ok-false-381300-128
+  ok-false-381300-256
+  refused-false-0
+  refused-false-381301
+  ok-true-1-64
+  ok-true-1-128
+  ok-true-1-256
+  ok-true-31-64
+  ok-true-31-128
+  ok-true-31-256
+  ok-true-32-64
+  ok-true-32-128
+  ok-true-32-256
+  ok-true-33-64
+  ok-true-33-128
+  ok-true-33-256
+  ok-true-4096-64
+  ok-true-4096-128
+  ok-true-4096-256
+  ok-true-65536-64
+  ok-true-65536-128
+  ok-true-65536-256
+  ok-true-190649-64
+  ok-true-190649-128
+  ok-true-190649-256
+  refused-true-0
+  refused-true-190650
+  low 0
+  high 0
+  max 0
+  oom 0
+  oom_kill 0
+  oom_group_kill 0
+  full avg10=0.00 avg60=0.00 avg300=0.00 total=3
+  done
+[mutants]
+  tag 8a67f95f0f2585421cc6d3b54733a10ed37ad80d92a343679e3baea953106861
+  +	and.b16 	%rs7, %rs3, %rs6;
+  a6f8cc5a00427a8049eddbf635cfba968d7859e1751866099f2d0f84811c999c  <ensaio>/tag/hc-sim
+  full avg10=0.00 avg60=0.00 avg300=0.00 total=3
+  epoch 5716e0a04e6f3ba42676d5c551d70cf03e944a6707e270ef22a723a8e76e16d4
+  +	shf.l.wrap.b32 	%r17, %r15, %r16, 12;
+  +	shf.l.wrap.b32 	%r18, %r16, %r15, 12;
+  d5e301cbf0a08236a40b60c68d56670e00cee9f8ba565684eb9478a0d8218f82  <ensaio>/epoch/hc-sim
+  full avg10=0.00 avg60=0.00 avg300=0.00 total=3
+  level 2d84cc082fa3f1c860a3242daafac8b5d54f22459573863edc4fa87d888412b5
+  +	sub.s16 	%rs8, %rs4, %rs3;
+  c1b652c3d6fdb36bb2773684306607532c678b1f515481179507739f4c1397d5  <ensaio>/level/hc-sim
+  full avg10=0.00 avg60=0.00 avg300=0.00 total=3
+[inject]
+  /usr/lib/libcuda.so.1: OK
+  <ensaio>/source/kernels/probe/reviewed/memory/hermeneutic_kernels.ptx: OK
+  tag output: 1
+    download: previsto=6291456 exato=864 observado=864 rss=20549632
+  Erro: ensaio simulado, recusado Field(104) rows=33 block=64 reader=true — Solução: confira o simulador
+  epoch output: 1
+    download: previsto=6291456 exato=864 observado=864 rss=20553728
+  Erro: ensaio simulado, recusado Field(144) rows=33 block=64 reader=true — Solução: confira o simulador
+  level output: 1
+    download: previsto=6291456 exato=864 observado=864 rss=20545536
+  Erro: ensaio simulado, recusado Field(408) rows=33 block=64 reader=true — Solução: confira o simulador
+  bytes 1
+  Erro: ensaio simulado, imagem Content — Solução: confira o simulador
+  manifest 1
+  Erro: ensaio simulado, imagem Digest — Solução: confira o simulador
+  geometry 1
+  Erro: ensaio simulado, lote Block — Solução: confira o simulador
+  low 0
+  high 0
+  max 0
+  oom 0
+  oom_kill 0
+  oom_group_kill 0
+  full avg10=0.00 avg60=0.00 avg300=0.00 total=3
+  CONTROLS_OK
+
+[host/command.log]
+  running 4 tests
+  test memory::tests::given_a_profile_that_fits_when_priced_then_the_request_and_the_largest_one_are_shown ... ok
+  test memory::tests::given_dimensions_beyond_the_type_when_priced_then_they_are_refused ... ok
+  test memory::tests::given_malformed_arguments_when_parsed_then_nothing_is_priced ... ok
+  test memory::tests::given_one_row_over_the_ceiling_when_priced_then_the_missing_bytes_are_named ... ok
+  test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 109 filtered out; finished in 0.03s
+
+[host/driver.log]
+  running 13 tests
+  test device::probe::tests::memory::given_a_baseline_that_moved_up_when_verified_then_the_peak_is_inconclusive ... ok
+  test device::probe::tests::memory::given_a_missing_launch_when_the_bytes_look_right_then_the_job_is_rejected ... ok
+  test device::probe::tests::memory::given_a_probe_when_scheduled_then_every_phase_asks_for_a_fresh_reading ... ok
+  test device::probe::tests::memory::given_a_probe_when_sent_to_the_worker_then_the_same_request_is_rebuilt ... ok
+  test device::probe::tests::memory::given_an_exact_reply_when_verified_then_both_revisions_and_the_readings_pass ... ok
+  test device::probe::tests::memory::given_another_geometry_when_compared_then_the_physical_owner_is_noticed ... ok
+  test device::probe::tests::memory::given_any_changed_byte_when_verified_then_no_reply_passes ... ok
+  test device::probe::tests::memory::given_live_buffers_when_the_record_is_written_then_addresses_follow_the_priced_layout ... ok
+  test device::probe::tests::memory::given_no_rows_or_an_unknown_block_when_planned_then_nothing_is_priced ... ok
+  test device::probe::tests::memory::given_one_byte_over_the_price_when_verified_then_the_phase_is_named ... ok
+  test device::probe::tests::memory::given_the_ceiling_of_the_probe_when_one_row_is_added_then_the_job_cannot_exist ... ok
+  test device::probe::tests::memory::given_the_plan_when_the_driver_reserves_then_both_name_the_same_extents ... ok
+  test device::probe::tests::memory::given_untouched_buffers_when_compared_then_no_expected_field_equals_the_fill ... ok
+  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 305 filtered out; finished in 0.99s
+
+[host/guard.log]
+  running 11 tests
+  test memory::tests::given_a_group_already_running_when_its_reading_is_charged_then_each_byte_counts_once ... ok
+  test memory::tests::given_a_lost_sensor_when_admitting_then_nothing_is_priced_from_a_guess ... ok
+  test memory::tests::given_a_peak_above_its_price_when_reporting_then_the_readings_come_before_the_refusal ... ok
+  test memory::tests::given_a_peak_inside_its_price_when_the_rows_differ_then_the_first_field_is_reported ... ok
+  test memory::tests::given_a_refusal_when_printed_then_the_cause_and_the_largest_profile_are_readable ... ok
+  test memory::tests::given_an_adapter_without_headroom_when_admitting_then_not_even_the_context_starts ... ok
+  test memory::tests::given_dimensions_beyond_the_type_when_admitting_then_the_largest_profile_is_still_shown ... ok
+  test memory::tests::given_malformed_arguments_when_parsing_then_no_other_geometry_is_run ... ok
+  test memory::tests::given_one_row_over_the_ceiling_when_admitting_then_no_worker_starts_and_the_shortage_is_named ... ok
+  test memory::tests::given_the_largest_profile_when_admitting_then_the_context_and_the_buffers_are_charged ... ok
+  test memory::tests::given_the_last_byte_of_headroom_when_it_is_missing_then_the_same_request_is_refused ... ok
+  test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 96 filtered out; finished in 0.26s
+
+[host/memory.log]
+  running 0 tests
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  running 13 tests
+  test given_a_context_that_uses_the_margin_when_admitting_then_the_batch_is_refused ... ok
+  test given_a_demand_that_saturates_when_admitting_then_it_is_refused_instead_of_wrapping ... ok
+  test given_a_measured_context_when_admitting_then_it_is_charged_apart_from_the_buffers ... ok
+  test given_a_reading_already_over_a_ceiling_when_admitting_then_no_byte_fits ... ok
+  test given_a_search_when_the_request_is_too_large_then_the_request_itself_never_changes ... ok
+  test given_a_small_ceiling_when_searching_then_every_smaller_profile_fits_and_no_larger_one ... ok
+  test given_dimensions_that_overflow_when_searching_then_the_limit_is_still_found ... ok
+  test given_each_smallest_ceiling_when_one_byte_exceeds_it_then_that_ceiling_refuses ... ok
+  test given_fixed_buffers_that_do_not_fit_when_searching_then_there_is_no_profile ... ok
+  test given_the_protocol_example_when_asking_for_4052_mib_then_it_fits_and_4053_does_not ... ok
+  test given_the_protocol_example_when_one_byte_is_added_then_exactly_one_byte_is_missing ... ok
+  test given_the_protocol_example_when_searching_then_the_largest_profile_is_4052_pages ... ok
+  test given_two_kinds_of_shortage_when_refusing_then_each_ceiling_is_reported_once ... ok
+  test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+  running 8 tests
+  test given_a_column_that_breaks_its_own_alignment_when_placed_then_it_is_refused ... ok
+  test given_a_product_beyond_the_byte_type_when_placed_then_the_overflow_is_refused ... ok
+  test given_a_sum_beyond_the_byte_type_when_placed_then_the_overflow_is_refused ... ok
+  test given_an_end_that_cannot_be_aligned_when_placed_then_the_overflow_is_refused ... ok
+  test given_more_rows_than_a_device_index_when_placed_then_the_last_index_is_the_limit ... ok
+  test given_no_rows_when_placed_then_nothing_is_reserved ... ok
+  test given_the_same_columns_in_another_order_when_drawn_by_hand_then_the_gaps_move ... ok
+  test given_three_misaligned_columns_when_drawn_by_hand_then_offsets_padding_and_tail_match ... ok
+  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+  running 8 tests
+  test given_a_granularity_when_priced_then_every_copy_is_rounded_on_its_own ... ok
+  test given_a_lifetime_outside_the_phases_when_priced_then_it_is_never_free_of_charge ... ok
+  test given_a_price_when_asking_for_the_peak_then_each_kind_of_memory_has_its_own_maximum ... ok
+  test given_a_priced_batch_when_the_fields_are_added_then_no_byte_is_unexplained ... ok
+  test given_dimensions_beyond_the_type_when_priced_then_every_product_and_sum_is_refused ... ok
+  test given_every_purpose_when_priced_then_each_phase_adds_only_what_is_alive ... ok
+  test given_fixed_and_variable_rows_when_priced_then_both_are_counted ... ok
+  test given_no_units_when_priced_then_only_fixed_rows_cost ... ok
+  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+  running 6 tests
+  test given_16_mib_of_buffers_when_searching_then_one_more_row_would_cross_a_driver_page ... ok
+  test given_a_reader_when_priced_then_the_old_revision_and_the_queue_are_charged_until_the_copy_ends ... ok
+  test given_no_reader_when_priced_then_the_old_revision_ends_with_the_step ... ok
+  test given_the_positions_when_the_driver_uses_them_then_each_one_names_its_buffer ... ok
+  test given_the_purposes_of_the_sheet_when_the_reader_is_present_then_all_of_them_are_priced ... ok
+  test given_two_processes_when_downloading_then_each_reply_is_charged_twice_in_ram ... ok
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+  running 4 tests
+  test given_a_refusal_when_reported_then_the_phase_the_ceiling_and_the_missing_bytes_are_named ... ok
+  test given_five_rows_when_reported_then_each_phase_and_the_peak_separate_ram_from_vram ... ok
+  test given_five_rows_when_reported_then_every_field_shows_its_place_in_the_buffer ... ok
+  test given_no_reader_when_reported_then_a_buffer_without_copies_is_left_out ... ok
+  test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+  running 0 tests
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+[host/price--reader-190649.log]
+  buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+  field=root.word offset=0 padding=0 bytes=112
+  buffer=published purpose=Published place=Device from=upload to=publish copies=1 bytes=2097152 slack=0
+  field=published.tag offset=0 padding=0 bytes=190649
+  field=published.epoch offset=190656 padding=7 bytes=1525192
+  field=published.level offset=1715848 padding=0 bytes=381298
+  buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=762596 slack=1334556
+  field=index.row offset=0 padding=0 bytes=762596
+  buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=2097152 slack=0
+  field=next.tag offset=0 padding=0 bytes=190649
+  field=next.epoch offset=190656 padding=7 bytes=1525192
+  field=next.level offset=1715848 padding=0 bytes=381298
+  buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=1525192 slack=571960
+  field=scratch.mixed offset=0 padding=0 bytes=1525192
+  buffer=queue purpose=Reader place=Device from=step to=download copies=1 bytes=2097152 slack=0
+  field=queue.tag offset=0 padding=0 bytes=190649
+  field=queue.epoch offset=190656 padding=7 bytes=1525192
+  field=queue.level offset=1715848 padding=0 bytes=381298
+  buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=2097152 slack=0
+  field=staging.tag offset=0 padding=0 bytes=190649
+  field=staging.epoch offset=190656 padding=7 bytes=1525192
+  field=staging.level offset=1715848 padding=0 bytes=381298
+  buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+  field=reply.readings.reading offset=0 padding=0 bytes=104
+  buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=2097152 slack=0
+  field=reply.next.tag offset=0 padding=0 bytes=190649
+  field=reply.next.epoch offset=190656 padding=7 bytes=1525192
+  field=reply.next.level offset=1715848 padding=0 bytes=381298
+  buffer=reply.queue purpose=Transfer place=Pageable from=download to=download copies=2 bytes=2097152 slack=0
+  field=reply.queue.tag offset=0 padding=0 bytes=190649
+  field=reply.queue.epoch offset=190656 padding=7 bytes=1525192
+  field=reply.queue.level offset=1715848 padding=0 bytes=381298
+  phase=upload device=4194304 pinned=0 pageable=2097152
+  phase=index device=6291456 pinned=0 pageable=0
+  phase=step device=12582912 pinned=0 pageable=0
+  phase=publish device=8388608 pinned=0 pageable=0
+  phase=download device=6291456 pinned=0 pageable=8396800
+  peak device=12582912 pinned=0 pageable=8396800
+  rows=190649 largest=190649
+
+[host/price--reader-190650.err]
+  Erro: lote recusado, a fase step pede 18874368 bytes e o teto Buffers aceita 16777216, faltam 2097152, o maior perfil tem 190649 linhas — Solução: confira os insumos e repita a verificação
+
+[host/price--reader-4096.log]
+  buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+  field=root.word offset=0 padding=0 bytes=112
+  buffer=published purpose=Published place=Device from=upload to=publish copies=1 bytes=45056 slack=2052096
+  field=published.tag offset=0 padding=0 bytes=4096
+  field=published.epoch offset=4096 padding=0 bytes=32768
+  field=published.level offset=36864 padding=0 bytes=8192
+  buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=16384 slack=2080768
+  field=index.row offset=0 padding=0 bytes=16384
+  buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=45056 slack=2052096
+  field=next.tag offset=0 padding=0 bytes=4096
+  field=next.epoch offset=4096 padding=0 bytes=32768
+  field=next.level offset=36864 padding=0 bytes=8192
+  buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=32768 slack=2064384
+  field=scratch.mixed offset=0 padding=0 bytes=32768
+  buffer=queue purpose=Reader place=Device from=step to=download copies=1 bytes=45056 slack=2052096
+  field=queue.tag offset=0 padding=0 bytes=4096
+  field=queue.epoch offset=4096 padding=0 bytes=32768
+  field=queue.level offset=36864 padding=0 bytes=8192
+  buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=45056 slack=0
+  field=staging.tag offset=0 padding=0 bytes=4096
+  field=staging.epoch offset=4096 padding=0 bytes=32768
+  field=staging.level offset=36864 padding=0 bytes=8192
+  buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+  field=reply.readings.reading offset=0 padding=0 bytes=104
+  buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=45056 slack=0
+  field=reply.next.tag offset=0 padding=0 bytes=4096
+  field=reply.next.epoch offset=4096 padding=0 bytes=32768
+  field=reply.next.level offset=36864 padding=0 bytes=8192
+  buffer=reply.queue purpose=Transfer place=Pageable from=download to=download copies=2 bytes=45056 slack=0
+  field=reply.queue.tag offset=0 padding=0 bytes=4096
+  field=reply.queue.epoch offset=4096 padding=0 bytes=32768
+  field=reply.queue.level offset=36864 padding=0 bytes=8192
+  phase=upload device=4194304 pinned=0 pageable=45056
+  phase=index device=6291456 pinned=0 pageable=0
+  phase=step device=12582912 pinned=0 pageable=0
+  phase=publish device=8388608 pinned=0 pageable=0
+  phase=download device=6291456 pinned=0 pageable=188416
+  peak device=12582912 pinned=0 pageable=188416
+  rows=4096 largest=190649
+
+[host/price--reader-5.log]
+  buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+  field=root.word offset=0 padding=0 bytes=112
+  buffer=published purpose=Published place=Device from=upload to=publish copies=1 bytes=64 slack=2097088
+  field=published.tag offset=0 padding=0 bytes=5
+  field=published.epoch offset=8 padding=3 bytes=40
+  field=published.level offset=48 padding=0 bytes=10
+  buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=20 slack=2097132
+  field=index.row offset=0 padding=0 bytes=20
+  buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=64 slack=2097088
+  field=next.tag offset=0 padding=0 bytes=5
+  field=next.epoch offset=8 padding=3 bytes=40
+  field=next.level offset=48 padding=0 bytes=10
+  buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=40 slack=2097112
+  field=scratch.mixed offset=0 padding=0 bytes=40
+  buffer=queue purpose=Reader place=Device from=step to=download copies=1 bytes=64 slack=2097088
+  field=queue.tag offset=0 padding=0 bytes=5
+  field=queue.epoch offset=8 padding=3 bytes=40
+  field=queue.level offset=48 padding=0 bytes=10
+  buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=64 slack=4032
+  field=staging.tag offset=0 padding=0 bytes=5
+  field=staging.epoch offset=8 padding=3 bytes=40
+  field=staging.level offset=48 padding=0 bytes=10
+  buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+  field=reply.readings.reading offset=0 padding=0 bytes=104
+  buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=64 slack=4032
+  field=reply.next.tag offset=0 padding=0 bytes=5
+  field=reply.next.epoch offset=8 padding=3 bytes=40
+  field=reply.next.level offset=48 padding=0 bytes=10
+  buffer=reply.queue purpose=Transfer place=Pageable from=download to=download copies=2 bytes=64 slack=4032
+  field=reply.queue.tag offset=0 padding=0 bytes=5
+  field=reply.queue.epoch offset=8 padding=3 bytes=40
+  field=reply.queue.level offset=48 padding=0 bytes=10
+  phase=upload device=4194304 pinned=0 pageable=4096
+  phase=index device=6291456 pinned=0 pageable=0
+  phase=step device=12582912 pinned=0 pageable=0
+  phase=publish device=8388608 pinned=0 pageable=0
+  phase=download device=6291456 pinned=0 pageable=24576
+  peak device=12582912 pinned=0 pageable=24576
+  rows=5 largest=190649
+
+[host/price-381300.log]
+  buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+  field=root.word offset=0 padding=0 bytes=112
+  buffer=published purpose=Published place=Device from=upload to=step copies=1 bytes=4194304 slack=0
+  field=published.tag offset=0 padding=0 bytes=381300
+  field=published.epoch offset=381304 padding=4 bytes=3050400
+  field=published.level offset=3431704 padding=0 bytes=762600
+  buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=1525200 slack=571952
+  field=index.row offset=0 padding=0 bytes=1525200
+  buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=4194304 slack=0
+  field=next.tag offset=0 padding=0 bytes=381300
+  field=next.epoch offset=381304 padding=4 bytes=3050400
+  field=next.level offset=3431704 padding=0 bytes=762600
+  buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=3050400 slack=1143904
+  field=scratch.mixed offset=0 padding=0 bytes=3050400
+  buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=4194304 slack=0
+  field=staging.tag offset=0 padding=0 bytes=381300
+  field=staging.epoch offset=381304 padding=4 bytes=3050400
+  field=staging.level offset=3431704 padding=0 bytes=762600
+  buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+  field=reply.readings.reading offset=0 padding=0 bytes=104
+  buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=4194304 slack=0
+  field=reply.next.tag offset=0 padding=0 bytes=381300
+  field=reply.next.epoch offset=381304 padding=4 bytes=3050400
+  field=reply.next.level offset=3431704 padding=0 bytes=762600
+  phase=upload device=6291456 pinned=0 pageable=4194304
+  phase=index device=8388608 pinned=0 pageable=0
+  phase=step device=16777216 pinned=0 pageable=0
+  phase=publish device=6291456 pinned=0 pageable=0
+  phase=download device=6291456 pinned=0 pageable=8396800
+  peak device=16777216 pinned=0 pageable=8396800
+  rows=381300 largest=381300
+
+[host/price-381301.err]
+  Erro: lote recusado, a fase step pede 20971520 bytes e o teto Buffers aceita 16777216, faltam 4194304, o maior perfil tem 381300 linhas — Solução: confira os insumos e repita a verificação
+
+[host/price-4096.log]
+  buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+  field=root.word offset=0 padding=0 bytes=112
+  buffer=published purpose=Published place=Device from=upload to=step copies=1 bytes=45056 slack=2052096
+  field=published.tag offset=0 padding=0 bytes=4096
+  field=published.epoch offset=4096 padding=0 bytes=32768
+  field=published.level offset=36864 padding=0 bytes=8192
+  buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=16384 slack=2080768
+  field=index.row offset=0 padding=0 bytes=16384
+  buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=45056 slack=2052096
+  field=next.tag offset=0 padding=0 bytes=4096
+  field=next.epoch offset=4096 padding=0 bytes=32768
+  field=next.level offset=36864 padding=0 bytes=8192
+  buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=32768 slack=2064384
+  field=scratch.mixed offset=0 padding=0 bytes=32768
+  buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=45056 slack=0
+  field=staging.tag offset=0 padding=0 bytes=4096
+  field=staging.epoch offset=4096 padding=0 bytes=32768
+  field=staging.level offset=36864 padding=0 bytes=8192
+  buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+  field=reply.readings.reading offset=0 padding=0 bytes=104
+  buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=45056 slack=0
+  field=reply.next.tag offset=0 padding=0 bytes=4096
+  field=reply.next.epoch offset=4096 padding=0 bytes=32768
+  field=reply.next.level offset=36864 padding=0 bytes=8192
+  phase=upload device=4194304 pinned=0 pageable=45056
+  phase=index device=6291456 pinned=0 pageable=0
+  phase=step device=10485760 pinned=0 pageable=0
+  phase=publish device=4194304 pinned=0 pageable=0
+  phase=download device=4194304 pinned=0 pageable=98304
+  peak device=10485760 pinned=0 pageable=98304
+  rows=4096 largest=381300
+
+[host/price-5.log]
+  buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+  field=root.word offset=0 padding=0 bytes=112
+  buffer=published purpose=Published place=Device from=upload to=step copies=1 bytes=64 slack=2097088
+  field=published.tag offset=0 padding=0 bytes=5
+  field=published.epoch offset=8 padding=3 bytes=40
+  field=published.level offset=48 padding=0 bytes=10
+  buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=20 slack=2097132
+  field=index.row offset=0 padding=0 bytes=20
+  buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=64 slack=2097088
+  field=next.tag offset=0 padding=0 bytes=5
+  field=next.epoch offset=8 padding=3 bytes=40
+  field=next.level offset=48 padding=0 bytes=10
+  buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=40 slack=2097112
+  field=scratch.mixed offset=0 padding=0 bytes=40
+  buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=64 slack=4032
+  field=staging.tag offset=0 padding=0 bytes=5
+  field=staging.epoch offset=8 padding=3 bytes=40
+  field=staging.level offset=48 padding=0 bytes=10
+  buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+  field=reply.readings.reading offset=0 padding=0 bytes=104
+  buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=64 slack=4032
+  field=reply.next.tag offset=0 padding=0 bytes=5
+  field=reply.next.epoch offset=8 padding=3 bytes=40
+  field=reply.next.level offset=48 padding=0 bytes=10
+  phase=upload device=4194304 pinned=0 pageable=4096
+  phase=index device=6291456 pinned=0 pageable=0
+  phase=step device=10485760 pinned=0 pageable=0
+  phase=publish device=4194304 pinned=0 pageable=0
+  phase=download device=4194304 pinned=0 pageable=16384
+  peak device=10485760 pinned=0 pageable=16384
+  rows=5 largest=381300
+
+[device/manual-5]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=5 block=64 reader=false permits=5 launches=2 live=0 wall_ms=832 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=176 observado=176 rss=18755584
+    index: previsto=6291456 exato=196 observado=196 rss=20570112
+    step: previsto=10485760 exato=300 observado=300 rss=20615168
+    publish: previsto=4194304 exato=176 observado=176 rss=20652032
+    download: previsto=4194304 exato=176 observado=176 rss=20680704
+    verificado
+
+[device/ok-false-1-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=1 block=128 reader=false permits=5 launches=2 live=0 wall_ms=506 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=136 observado=136 rss=18874368
+    index: previsto=6291456 exato=140 observado=140 rss=20389888
+    step: previsto=10485760 exato=172 observado=172 rss=20430848
+    publish: previsto=4194304 exato=136 observado=136 rss=20467712
+    download: previsto=4194304 exato=136 observado=136 rss=20496384
+    verificado
+
+[device/ok-false-1-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=1 block=256 reader=false permits=5 launches=2 live=0 wall_ms=561 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=136 observado=136 rss=18874368
+    index: previsto=6291456 exato=140 observado=140 rss=20447232
+    step: previsto=10485760 exato=172 observado=172 rss=20488192
+    publish: previsto=4194304 exato=136 observado=136 rss=20525056
+    download: previsto=4194304 exato=136 observado=136 rss=20553728
+    verificado
+
+[device/ok-false-1-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=1 block=64 reader=false permits=5 launches=2 live=0 wall_ms=813 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=136 observado=136 rss=18878464
+    index: previsto=6291456 exato=140 observado=140 rss=20570112
+    step: previsto=10485760 exato=172 observado=172 rss=20611072
+    publish: previsto=4194304 exato=136 observado=136 rss=20647936
+    download: previsto=4194304 exato=136 observado=136 rss=20676608
+    verificado
+
+[device/ok-false-31-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=31 block=128 reader=false permits=5 launches=2 live=0 wall_ms=877 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=456 observado=456 rss=19075072
+    index: previsto=6291456 exato=580 observado=580 rss=20606976
+    step: previsto=10485760 exato=1172 observado=1172 rss=20656128
+    publish: previsto=4194304 exato=456 observado=456 rss=20692992
+    download: previsto=4194304 exato=456 observado=456 rss=20717568
+    verificado
+
+[device/ok-false-31-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=31 block=256 reader=false permits=5 launches=2 live=0 wall_ms=475 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=456 observado=456 rss=18874368
+    index: previsto=6291456 exato=580 observado=580 rss=20463616
+    step: previsto=10485760 exato=1172 observado=1172 rss=20508672
+    publish: previsto=4194304 exato=456 observado=456 rss=20545536
+    download: previsto=4194304 exato=456 observado=456 rss=20574208
+    verificado
+
+[device/ok-false-31-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=31 block=64 reader=false permits=5 launches=2 live=0 wall_ms=596 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=456 observado=456 rss=18878464
+    index: previsto=6291456 exato=580 observado=580 rss=20590592
+    step: previsto=10485760 exato=1172 observado=1172 rss=20643840
+    publish: previsto=4194304 exato=456 observado=456 rss=20680704
+    download: previsto=4194304 exato=456 observado=456 rss=20705280
+    verificado
+
+[device/ok-false-32-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=32 block=128 reader=false permits=5 launches=2 live=0 wall_ms=492 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=464 observado=464 rss=18874368
+    index: previsto=6291456 exato=592 observado=592 rss=20377600
+    step: previsto=10485760 exato=1200 observado=1200 rss=20434944
+    publish: previsto=4194304 exato=464 observado=464 rss=20475904
+    download: previsto=4194304 exato=464 observado=464 rss=20500480
+    verificado
+
+[device/ok-false-32-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=32 block=256 reader=false permits=5 launches=2 live=0 wall_ms=714 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=464 observado=464 rss=18874368
+    index: previsto=6291456 exato=592 observado=592 rss=20635648
+    step: previsto=10485760 exato=1200 observado=1200 rss=20697088
+    publish: previsto=4194304 exato=464 observado=464 rss=20733952
+    download: previsto=4194304 exato=464 observado=464 rss=20762624
+    verificado
+
+[device/ok-false-32-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=32 block=64 reader=false permits=5 launches=2 live=0 wall_ms=548 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=464 observado=464 rss=18878464
+    index: previsto=6291456 exato=592 observado=592 rss=20361216
+    step: previsto=10485760 exato=1200 observado=1200 rss=20414464
+    publish: previsto=4194304 exato=464 observado=464 rss=20455424
+    download: previsto=4194304 exato=464 observado=464 rss=20480000
+    verificado
+
+[device/ok-false-33-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=33 block=128 reader=false permits=5 launches=2 live=0 wall_ms=888 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=488 observado=488 rss=18878464
+    index: previsto=6291456 exato=620 observado=620 rss=20639744
+    step: previsto=10485760 exato=1260 observado=1260 rss=20717568
+    publish: previsto=4194304 exato=488 observado=488 rss=20754432
+    download: previsto=4194304 exato=488 observado=488 rss=20783104
+    verificado
+
+[device/ok-false-33-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=33 block=256 reader=false permits=5 launches=2 live=0 wall_ms=467 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=488 observado=488 rss=18878464
+    index: previsto=6291456 exato=620 observado=620 rss=20492288
+    step: previsto=10485760 exato=1260 observado=1260 rss=20574208
+    publish: previsto=4194304 exato=488 observado=488 rss=20615168
+    download: previsto=4194304 exato=488 observado=488 rss=20635648
+    verificado
+
+[device/ok-false-33-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=33 block=64 reader=false permits=5 launches=2 live=0 wall_ms=1558 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=488 observado=488 rss=19075072
+    index: previsto=6291456 exato=620 observado=620 rss=20606976
+    step: previsto=10485760 exato=1260 observado=1260 rss=20684800
+    publish: previsto=4194304 exato=488 observado=488 rss=20721664
+    download: previsto=4194304 exato=488 observado=488 rss=20750336
+    verificado
+
+[device/ok-false-381300-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=381300 block=128 reader=false permits=5 launches=2 live=0 wall_ms=2479 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=6291456 exato=4194416 observado=4194416 rss=27463680
+    index: previsto=8388608 exato=5719616 observado=5719616 rss=33841152
+    step: previsto=16777216 exato=12964320 observado=12964320 rss=55263232
+    publish: previsto=6291456 exato=4194416 observado=4194416 rss=55431168
+    download: previsto=6291456 exato=4194416 observado=4194416 rss=55459840
+    verificado
+
+[device/ok-false-381300-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=381300 block=256 reader=false permits=5 launches=2 live=0 wall_ms=1693 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=6291456 exato=4194416 observado=4194416 rss=27447296
+    index: previsto=8388608 exato=5719616 observado=5719616 rss=34414592
+    step: previsto=16777216 exato=12964320 observado=12964320 rss=55910400
+    publish: previsto=6291456 exato=4194416 observado=4194416 rss=55951360
+    download: previsto=6291456 exato=4194416 observado=4194416 rss=55971840
+    verificado
+
+[device/ok-false-381300-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=381300 block=64 reader=false permits=5 launches=2 live=0 wall_ms=2310 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=6291456 exato=4194416 observado=4194416 rss=27467776
+    index: previsto=8388608 exato=5719616 observado=5719616 rss=33714176
+    step: previsto=16777216 exato=12964320 observado=12964320 rss=55406592
+    publish: previsto=6291456 exato=4194416 observado=4194416 rss=55443456
+    download: previsto=6291456 exato=4194416 observado=4194416 rss=55468032
+    verificado
+
+[device/ok-false-4096-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=4096 block=128 reader=false permits=5 launches=2 live=0 wall_ms=635 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=45168 observado=45168 rss=18878464
+    index: previsto=6291456 exato=61552 observado=61552 rss=21614592
+    step: previsto=10485760 exato=139376 observado=139376 rss=22245376
+    publish: previsto=4194304 exato=45168 observado=45168 rss=22286336
+    download: previsto=4194304 exato=45168 observado=45168 rss=22310912
+    verificado
+
+[device/ok-false-4096-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=4096 block=256 reader=false permits=5 launches=2 live=0 wall_ms=396 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=45168 observado=45168 rss=18866176
+    index: previsto=6291456 exato=61552 observado=61552 rss=21704704
+    step: previsto=10485760 exato=139376 observado=139376 rss=22659072
+    publish: previsto=4194304 exato=45168 observado=45168 rss=22695936
+    download: previsto=4194304 exato=45168 observado=45168 rss=22724608
+    verificado
+
+[device/ok-false-4096-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=4096 block=64 reader=false permits=5 launches=2 live=0 wall_ms=1171 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=45168 observado=45168 rss=19070976
+    index: previsto=6291456 exato=61552 observado=61552 rss=21495808
+    step: previsto=10485760 exato=139376 observado=139376 rss=21917696
+    publish: previsto=4194304 exato=45168 observado=45168 rss=21954560
+    download: previsto=4194304 exato=45168 observado=45168 rss=21975040
+    verificado
+
+[device/ok-false-65536-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=65536 block=128 reader=false permits=5 launches=2 live=0 wall_ms=2251 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=721008 observado=721008 rss=19800064
+    index: previsto=6291456 exato=983152 observado=983152 rss=23113728
+    step: previsto=10485760 exato=2228336 observado=2228336 rss=28418048
+    publish: previsto=4194304 exato=721008 observado=721008 rss=28450816
+    download: previsto=4194304 exato=721008 observado=721008 rss=28471296
+    verificado
+
+[device/ok-false-65536-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=65536 block=256 reader=false permits=5 launches=2 live=0 wall_ms=371 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=721008 observado=721008 rss=19591168
+    index: previsto=6291456 exato=983152 observado=983152 rss=23269376
+    step: previsto=10485760 exato=2228336 observado=2228336 rss=28225536
+    publish: previsto=4194304 exato=721008 observado=721008 rss=28262400
+    download: previsto=4194304 exato=721008 observado=721008 rss=28291072
+    verificado
+
+[device/ok-false-65536-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=65536 block=64 reader=false permits=5 launches=2 live=0 wall_ms=1276 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=721008 observado=721008 rss=19800064
+    index: previsto=6291456 exato=983152 observado=983152 rss=22921216
+    step: previsto=10485760 exato=2228336 observado=2228336 rss=27803648
+    publish: previsto=4194304 exato=721008 observado=721008 rss=27840512
+    download: previsto=4194304 exato=721008 observado=721008 rss=27869184
+    verificado
+
+[device/ok-true-1-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=1 block=128 reader=true permits=5 launches=3 live=0 wall_ms=267 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=136 observado=136 rss=18870272
+    index: previsto=6291456 exato=140 observado=140 rss=20381696
+    step: previsto=12582912 exato=196 observado=196 rss=20422656
+    publish: previsto=8388608 exato=184 observado=184 rss=20459520
+    download: previsto=6291456 exato=160 observado=160 rss=20488192
+    verificado
+
+[device/ok-true-1-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=1 block=256 reader=true permits=5 launches=3 live=0 wall_ms=213 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=136 observado=136 rss=18878464
+    index: previsto=6291456 exato=140 observado=140 rss=20451328
+    step: previsto=12582912 exato=196 observado=196 rss=20492288
+    publish: previsto=8388608 exato=184 observado=184 rss=20529152
+    download: previsto=6291456 exato=160 observado=160 rss=20557824
+    verificado
+
+[device/ok-true-1-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=1 block=64 reader=true permits=5 launches=3 live=0 wall_ms=117 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=136 observado=136 rss=18882560
+    index: previsto=6291456 exato=140 observado=140 rss=20377600
+    step: previsto=12582912 exato=196 observado=196 rss=20418560
+    publish: previsto=8388608 exato=184 observado=184 rss=20455424
+    download: previsto=6291456 exato=160 observado=160 rss=20484096
+    verificado
+
+[device/ok-true-190649-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=190649 block=128 reader=true permits=5 launches=3 live=0 wall_ms=465 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=2097264 observado=2097264 rss=23072768
+    index: previsto=6291456 exato=2859860 observado=2859860 rss=27561984
+    step: previsto=12582912 exato=8579356 observado=8579356 rss=39661568
+    publish: previsto=8388608 exato=6291568 observado=6291568 rss=41852928
+    download: previsto=6291456 exato=4194416 observado=4194416 rss=43974656
+    verificado
+
+[device/ok-true-190649-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=190649 block=256 reader=true permits=5 launches=3 live=0 wall_ms=502 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=2097264 observado=2097264 rss=23068672
+    index: previsto=6291456 exato=2859860 observado=2859860 rss=28127232
+    step: previsto=12582912 exato=8579356 observado=8579356 rss=39243776
+    publish: previsto=8388608 exato=6291568 observado=6291568 rss=39309312
+    download: previsto=6291456 exato=4194416 observado=4194416 rss=41426944
+    verificado
+
+[device/ok-true-190649-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=190649 block=64 reader=true permits=5 launches=3 live=0 wall_ms=739 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=2097264 observado=2097264 rss=23072768
+    index: previsto=6291456 exato=2859860 observado=2859860 rss=27922432
+    step: previsto=12582912 exato=8579356 observado=8579356 rss=39350272
+    publish: previsto=8388608 exato=6291568 observado=6291568 rss=40726528
+    download: previsto=6291456 exato=4194416 observado=4194416 rss=42844160
+    verificado
+
+[device/ok-true-31-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=31 block=128 reader=true permits=5 launches=3 live=0 wall_ms=257 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=456 observado=456 rss=18866176
+    index: previsto=6291456 exato=580 observado=580 rss=20393984
+    step: previsto=12582912 exato=1516 observado=1516 rss=20443136
+    publish: previsto=8388608 exato=1144 observado=1144 rss=20484096
+    download: previsto=6291456 exato=800 observado=800 rss=20508672
+    verificado
+
+[device/ok-true-31-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=31 block=256 reader=true permits=5 launches=3 live=0 wall_ms=152 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=456 observado=456 rss=18870272
+    index: previsto=6291456 exato=580 observado=580 rss=20459520
+    step: previsto=12582912 exato=1516 observado=1516 rss=20504576
+    publish: previsto=8388608 exato=1144 observado=1144 rss=20545536
+    download: previsto=6291456 exato=800 observado=800 rss=20570112
+    verificado
+
+[device/ok-true-31-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=31 block=64 reader=true permits=5 launches=3 live=0 wall_ms=213 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=456 observado=456 rss=18882560
+    index: previsto=6291456 exato=580 observado=580 rss=20393984
+    step: previsto=12582912 exato=1516 observado=1516 rss=20439040
+    publish: previsto=8388608 exato=1144 observado=1144 rss=20480000
+    download: previsto=6291456 exato=800 observado=800 rss=20504576
+    verificado
+
+[device/ok-true-32-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=32 block=128 reader=true permits=5 launches=3 live=0 wall_ms=150 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=464 observado=464 rss=18878464
+    index: previsto=6291456 exato=592 observado=592 rss=20377600
+    step: previsto=12582912 exato=1552 observado=1552 rss=20430848
+    publish: previsto=8388608 exato=1168 observado=1168 rss=20475904
+    download: previsto=6291456 exato=816 observado=816 rss=20496384
+    verificado
+
+[device/ok-true-32-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=32 block=256 reader=true permits=5 launches=3 live=0 wall_ms=110 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=464 observado=464 rss=18874368
+    index: previsto=6291456 exato=592 observado=592 rss=20434944
+    step: previsto=12582912 exato=1552 observado=1552 rss=20488192
+    publish: previsto=8388608 exato=1168 observado=1168 rss=20533248
+    download: previsto=6291456 exato=816 observado=816 rss=20553728
+    verificado
+
+[device/ok-true-32-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=32 block=64 reader=true permits=5 launches=3 live=0 wall_ms=122 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=464 observado=464 rss=18878464
+    index: previsto=6291456 exato=592 observado=592 rss=20361216
+    step: previsto=12582912 exato=1552 observado=1552 rss=20414464
+    publish: previsto=8388608 exato=1168 observado=1168 rss=20459520
+    download: previsto=6291456 exato=816 observado=816 rss=20480000
+    verificado
+
+[device/ok-true-33-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=33 block=128 reader=true permits=5 launches=3 live=0 wall_ms=180 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=488 observado=488 rss=18874368
+    index: previsto=6291456 exato=620 observado=620 rss=20426752
+    step: previsto=12582912 exato=1636 observado=1636 rss=20508672
+    publish: previsto=8388608 exato=1240 observado=1240 rss=20561920
+    download: previsto=6291456 exato=864 observado=864 rss=20582400
+    verificado
+
+[device/ok-true-33-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=33 block=256 reader=true permits=5 launches=3 live=0 wall_ms=173 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=488 observado=488 rss=18878464
+    index: previsto=6291456 exato=620 observado=620 rss=20496384
+    step: previsto=12582912 exato=1636 observado=1636 rss=20578304
+    publish: previsto=8388608 exato=1240 observado=1240 rss=20631552
+    download: previsto=6291456 exato=864 observado=864 rss=20652032
+    verificado
+
+[device/ok-true-33-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=33 block=64 reader=true permits=5 launches=3 live=0 wall_ms=166 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=488 observado=488 rss=18882560
+    index: previsto=6291456 exato=620 observado=620 rss=20410368
+    step: previsto=12582912 exato=1636 observado=1636 rss=20492288
+    publish: previsto=8388608 exato=1240 observado=1240 rss=20533248
+    download: previsto=6291456 exato=864 observado=864 rss=20553728
+    verificado
+
+[device/ok-true-4096-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=4096 block=128 reader=true permits=5 launches=3 live=0 wall_ms=297 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=45168 observado=45168 rss=18874368
+    index: previsto=6291456 exato=61552 observado=61552 rss=21389312
+    step: previsto=12582912 exato=184432 observado=184432 rss=22036480
+    publish: previsto=8388608 exato=135280 observado=135280 rss=22089728
+    download: previsto=6291456 exato=90224 observado=90224 rss=22110208
+    verificado
+
+[device/ok-true-4096-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=4096 block=256 reader=true permits=5 launches=3 live=0 wall_ms=221 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=45168 observado=45168 rss=18874368
+    index: previsto=6291456 exato=61552 observado=61552 rss=21741568
+    step: previsto=12582912 exato=184432 observado=184432 rss=22700032
+    publish: previsto=8388608 exato=135280 observado=135280 rss=22753280
+    download: previsto=6291456 exato=90224 observado=90224 rss=22777856
+    verificado
+
+[device/ok-true-4096-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=4096 block=64 reader=true permits=5 launches=3 live=0 wall_ms=226 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=45168 observado=45168 rss=18874368
+    index: previsto=6291456 exato=61552 observado=61552 rss=21286912
+    step: previsto=12582912 exato=184432 observado=184432 rss=21716992
+    publish: previsto=8388608 exato=135280 observado=135280 rss=21843968
+    download: previsto=6291456 exato=90224 observado=90224 rss=21864448
+    verificado
+
+[device/ok-true-65536-128]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=65536 block=128 reader=true permits=5 launches=3 live=0 wall_ms=310 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=721008 observado=721008 rss=19599360
+    index: previsto=6291456 exato=983152 observado=983152 rss=22921216
+    step: previsto=12582912 exato=2949232 observado=2949232 rss=28225536
+    publish: previsto=8388608 exato=2162800 observado=2162800 rss=28286976
+    download: previsto=6291456 exato=1441904 observado=1441904 rss=29028352
+    verificado
+
+[device/ok-true-65536-256]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=65536 block=256 reader=true permits=5 launches=3 live=0 wall_ms=465 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=721008 observado=721008 rss=19595264
+    index: previsto=6291456 exato=983152 observado=983152 rss=23347200
+    step: previsto=12582912 exato=2949232 observado=2949232 rss=28499968
+    publish: previsto=8388608 exato=2162800 observado=2162800 rss=28557312
+    download: previsto=6291456 exato=1441904 observado=1441904 rss=29302784
+    verificado
+
+[device/ok-true-65536-64]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=65536 block=64 reader=true permits=5 launches=3 live=0 wall_ms=374 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=721008 observado=721008 rss=19599360
+    index: previsto=6291456 exato=983152 observado=983152 rss=22720512
+    step: previsto=12582912 exato=2949232 observado=2949232 rss=27537408
+    publish: previsto=8388608 exato=2162800 observado=2162800 rss=27578368
+    download: previsto=6291456 exato=1441904 observado=1441904 rss=28327936
+    verificado
+
+[device/refused-false-0]
+  Erro: ensaio simulado, lote Count — Solução: confira o simulador
+
+[device/refused-false-381301]
+  Erro: ensaio simulado, lote Count — Solução: confira o simulador
+
+[device/refused-true-0]
+  Erro: ensaio simulado, lote Count — Solução: confira o simulador
+
+[device/refused-true-190650]
+  Erro: ensaio simulado, lote Count — Solução: confira o simulador
+
+[negative/bytes.log]
+  Erro: ensaio simulado, imagem Content — Solução: confira o simulador
+
+[negative/epoch.log]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=33 block=64 reader=true permits=5 launches=3 live=0 wall_ms=337 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=488 observado=488 rss=18874368
+    index: previsto=6291456 exato=620 observado=620 rss=20410368
+    step: previsto=12582912 exato=1636 observado=1636 rss=20484096
+    publish: previsto=8388608 exato=1240 observado=1240 rss=20525056
+    download: previsto=6291456 exato=864 observado=864 rss=20553728
+  Erro: ensaio simulado, recusado Field(144) rows=33 block=64 reader=true — Solução: confira o simulador
+
+[negative/geometry.log]
+  Erro: ensaio simulado, lote Block — Solução: confira o simulador
+
+[negative/level.log]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=33 block=64 reader=true permits=5 launches=3 live=0 wall_ms=188 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=488 observado=488 rss=18866176
+    index: previsto=6291456 exato=620 observado=620 rss=20402176
+    step: previsto=12582912 exato=1636 observado=1636 rss=20475904
+    publish: previsto=8388608 exato=1240 observado=1240 rss=20516864
+    download: previsto=6291456 exato=864 observado=864 rss=20545536
+  Erro: ensaio simulado, recusado Field(408) rows=33 block=64 reader=true — Solução: confira o simulador
+
+[negative/manifest.log]
+  Erro: ensaio simulado, imagem Digest — Solução: confira o simulador
+
+[negative/tag.log]
+  [vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+  [vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+    hc_abi_v1
+    hc_dispatch_v1
+    hc_memory_v1
+  SIMULADO rows=33 block=64 reader=true permits=5 launches=3 live=0 wall_ms=173 context_free=8585740288 module_free=8585740160 before=8585740160 after=8585740160
+    upload: previsto=4194304 exato=488 observado=488 rss=18874368
+    index: previsto=6291456 exato=620 observado=620 rss=20410368
+    step: previsto=12582912 exato=1636 observado=1636 rss=20484096
+    publish: previsto=8388608 exato=1240 observado=1240 rss=20525056
+    download: previsto=6291456 exato=864 observado=864 rss=20549632
+  Erro: ensaio simulado, recusado Field(104) rows=33 block=64 reader=true — Solução: confira o simulador

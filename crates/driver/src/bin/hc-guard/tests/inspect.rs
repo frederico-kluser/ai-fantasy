@@ -72,7 +72,7 @@ fn given_an_admitted_device_when_the_reply_is_delayed_then_monitoring_continues_
 #[test]
 fn given_unavailable_vram_when_admitting_then_no_worker_is_created() {
     let mut host = Fake {
-        low_device: true,
+        free_device: Some(2 * GIB),
         ..Fake::default()
     };
     assert!(Lab::inspection().inspect(&mut host, key()).is_err());

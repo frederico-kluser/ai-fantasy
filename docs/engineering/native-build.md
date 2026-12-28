@@ -79,10 +79,11 @@ Os inventários revisados do [host](<../../xtask/inventory/host.txt>) e [disposi
 | Componente | Versão e licença declarada | Destino e motivo |
 | --- | --- | --- |
 | `hermeneutic-core` | 0.0.0 · MIT | Biblioteca pública do host. Importa driver e esquema diretamente. |
-| `hermeneutic-driver` | 0.0.0 · MIT | Fronteira de driver do host. Importa o esquema e informa requisitos do adaptador. |
+| `hermeneutic-driver` | 0.0.0 · MIT | Fronteira de driver do host. Importa o esquema e o cálculo de memória e informa requisitos do adaptador. |
+| `hermeneutic-memory` | 0.0.0 · MIT | [Custo de um lote](<native-memory.md>) em bytes, por campo e fase. Sem dependências e sem acesso à placa. |
 | `hermeneutic-schema` e `hermeneutic-device-schema` | 0.0.0 · MIT | Tipos comuns aos dois alvos. Sem biblioteca padrão ou alocação de heap. |
 | `hermeneutic-kernels` | 0.0.0 · MIT | Biblioteca de dispositivo. A única dependência do projeto é o esquema. |
-| `xtask` | 0.0.0 · MIT | Ferramenta local autônoma de auditoria, fora do grafo da biblioteca. |
+| `xtask` | 0.0.0 · MIT | Ferramenta local autônoma de auditoria, fora do grafo da biblioteca. Importa apenas o cálculo de memória. |
 | `std` do host | Distribuição 1.100.1 · avisos da instalação Rust | Biblioteca padrão da plataforma, inclusive processos e arquivos do verificador. |
 | `core` de dispositivo | 0.0.0 · MIT OR Apache-2.0 | Tipos e operações fundamentais da nightly fixada. |
 | `compiler_builtins` | 0.1.160 · MIT AND Apache-2.0 WITH LLVM-exception AND (MIT OR Apache-2.0) | Suporte do compilador para o alvo. Seu script de construção executa no host. |

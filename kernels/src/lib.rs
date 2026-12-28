@@ -33,6 +33,10 @@ mod daily;
     unsafe_code,
     reason = "Typed CUDA entry points and checked address primitives"
 )]
+#[cfg_attr(
+    all(feature = "memory", not(feature = "village")),
+    allow(dead_code, reason = "The memory probe has no row protocol")
+)]
 mod device;
 #[cfg(all(target_arch = "nvptx64", feature = "direction"))]
 mod direction;
@@ -91,6 +95,10 @@ mod journey;
 mod march;
 #[cfg(all(target_arch = "nvptx64", feature = "market"))]
 mod market;
+#[cfg(all(target_arch = "nvptx64", feature = "memory"))]
+#[path = "../memory/mod.rs"]
+#[allow(unsafe_code, reason = "Audited accesses through one root record")]
+mod memory;
 #[cfg(all(target_arch = "nvptx64", feature = "menu"))]
 mod menu;
 #[cfg(all(target_arch = "nvptx64", feature = "milling"))]

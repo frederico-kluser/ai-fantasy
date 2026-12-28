@@ -1,9 +1,7 @@
 //! Byte budgets and monotonic timestamps for an isolated probe.
 
-/// Bytes in one mebibyte.
-pub const MIB: u64 = 1 << 20;
-/// Bytes in one gibibyte.
-pub const GIB: u64 = 1 << 30;
+pub use hermeneutic_memory::{GIB, MIB};
+
 /// Maximum observation gap or age, in microseconds.
 pub const WINDOW_US: u64 = 250_000;
 /// Full-stall time which triggers cancellation in one window, in microseconds.

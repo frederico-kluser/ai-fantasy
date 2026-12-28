@@ -14,6 +14,7 @@ fn main() -> ExitCode {
                 .map_err(|e| e.to_string())
                 .and_then(|root| xtask::graph::audit(&root)),
         ),
+        ["memory", args @ ..] => xtask::memory::command(args),
         ["ptx", args @ ..] => xtask::ptx::command(args),
         ["roadmap", args @ ..] => xtask::roadmap::check(args),
         _ => None,
@@ -33,7 +34,7 @@ fn main() -> ExitCode {
         }
         None => {
             eprintln!(
-                "Erro: comando inválido — Solução: execute cargo xtask graph, ptx DESTINO, roadmap audit, roadmap next ou roadmap pr BASE HEAD PR BRANCH"
+                "Erro: comando inválido — Solução: execute cargo xtask graph, memory LINHAS [--reader], ptx DESTINO, roadmap audit, roadmap next ou roadmap pr BASE HEAD PR BRANCH"
             );
             ExitCode::from(2)
         }

@@ -24,6 +24,7 @@ impl Workspace {
             "crates/engine",
             "crates/schema",
             "crates/driver",
+            "crates/memory",
             "xtask",
             "kernels",
         ] {

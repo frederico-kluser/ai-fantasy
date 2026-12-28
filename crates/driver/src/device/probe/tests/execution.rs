@@ -11,16 +11,23 @@ struct Fake {
     commands: Vec<Option<(Mode, u32)>>,
     late_child: bool,
     fail: Option<Stage>,
+    fail_call: Option<usize>,
     low: bool,
     dirty: bool,
+    /// A copy or a fill that nothing has waited for yet.
+    in_flight: bool,
     host_delay: u64,
     elapsed_ns: Option<u64>,
+    live: Vec<(usize, u64)>,
+    probe: Option<Probe>,
+    operations: Vec<hermeneutic_schema::memory::Operation>,
 }
 
 impl Fake {
     fn step(&mut self, s: Stage) -> Result<(), i32> {
+        heap::note();
         self.seen.push(s);
-        if self.fail == Some(s) {
+        if self.fail == Some(s) || self.fail_call == Some(self.seen.len() - 1) {
             Err(904)
         } else {
             Ok(())
@@ -47,19 +54,29 @@ impl Engine for Fake {
         self.step(Stage::Parameters)
     }
     fn available(&mut self) -> Result<u64, i32> {
+        assert!(!self.in_flight);
         self.step(Stage::Memory)?;
-        Ok(if self.low { 2 << 30 } else { 6 << 30 })
+        let used: u64 = self.live.iter().map(|(_, bytes)| bytes).sum();
+        Ok(if self.low { 2 << 30 } else { (6 << 30) - used })
     }
     fn allocate(&mut self, size: usize) -> Result<(), i32> {
-        assert!(matches!(size, 2368 | 656 | 2_097_152));
-        self.step(Stage::Allocate)
+        assert!(matches!(size, 2368 | 656 | 2_097_152 | phases::ROOT_BYTES));
+        self.step(Stage::Allocate)?;
+        self.charge(0, size);
+        Ok(())
     }
     fn upload(&mut self, bytes: &[u8]) -> Result<(), i32> {
-        assert!(matches!(bytes.len(), 2368 | 656 | 2_097_152));
+        assert!(matches!(
+            bytes.len(),
+            2368 | 656 | 2_097_152 | phases::ROOT_BYTES
+        ));
+        self.in_flight = true;
         self.step(Stage::Upload)
     }
     fn uploaded(&mut self) -> Result<(), i32> {
-        self.step(Stage::Uploaded)
+        self.step(Stage::Uploaded)?;
+        self.in_flight = false;
+        Ok(())
     }
     fn stream(&mut self) -> Result<(), i32> {
         self.step(Stage::Stream)
@@ -86,7 +103,9 @@ impl Engine for Fake {
         })
     }
     fn submit(&mut self, job: Job) -> Result<(), i32> {
-        assert_eq!(job.count(), if job.program() { 1 } else { 33 });
+        assert!(!self.in_flight);
+        let rows = self.probe.map_or(33, |probe| probe.rows);
+        assert_eq!(job.count(), if job.program() { 1 } else { rows });
         self.step(Stage::Submit)
     }
     fn wait(&mut self) -> Result<(), i32> {
@@ -105,6 +124,7 @@ impl Engine for Fake {
         Ok(())
     }
     fn drain(&mut self) -> i32 {
+        self.in_flight = false;
         self.cleanup(Stage::Drain)
     }
     fn close(&mut self, e: Event) -> i32 {
@@ -114,9 +134,13 @@ impl Engine for Fake {
         })
     }
     fn release(&mut self) -> i32 {
+        assert!(!self.in_flight);
+        self.live.clear();
         self.cleanup(Stage::Free)
     }
 }
+
+mod phases;
 
 fn attempt(host: &mut Fake, grant: bool) -> Result<dispatch::Output, Fault> {
     dispatch::run(host, Job::Abi(plan(33)), || grant)

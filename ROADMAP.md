@@ -11,10 +11,10 @@
 | Situação | Fichas | O que já existe | O que falta |
 | --- | ---: | --- | --- |
 | Concluídas | 8 | [RIG-01 a RIG-08](#rig) têm recibos integrados. O contrato, a compilação Rust, o verificador, a proteção da máquina e o primeiro despacho estão comprovados. | Manter os controles cumulativos nas etapas seguintes. |
-| Iniciada, em andamento | 1 | [VRM-01](<docs/planning/prompts/VRM-01.md#o-que-já-foi-feito>) tem cálculo, recusas, sonda e [prévia com 42 casos](<docs/evaluation/2026-12-28-vrm-01-preview.md>). | Vincular a conferência à revisão do [#173](https://github.com/frederico-kluser/ai-fantasy/pull/173) e medir na RTX para concluir. |
-| Ainda não iniciadas | 127 | [VRM-02](<docs/planning/prompts/VRM-02.md>) a [LIB-08](<docs/planning/prompts/LIB-08.md>) têm especificações. | Começar pelas arenas de VRM-02 após integrar a conferência de VRM-01. |
+| Iniciada, conferida e pendente de aceite | 1 | [VRM-01](<docs/planning/prompts/VRM-01.md#o-que-já-foi-feito>) tem cálculo, sonda e [conferência do #173](<docs/evaluation/2026-12-28-vrm-01-sim.md>). Os 42 casos funcionais de T3 e os seis controles negativos passaram. | [Medir na RTX](<docs/planning/prompts/VRM-01.md#o-que-falta>) e anexar o recibo físico para concluir. |
+| Ainda não iniciadas | 127 | [VRM-02](<docs/planning/prompts/VRM-02.md>) está disponível. De VRM-03 a LIB-08, 126 fichas aguardam. | Começar pelas arenas de VRM-02 após a confirmação online. |
 
-**Próxima ação.** Retomar [VRM-01](<docs/planning/prompts/VRM-01.md#o-que-falta>) na revisão do PR. Há **0 de 8** conferências integradas aguardando RTX. O [protocolo v2](<docs/engineering/functional-qualification.md>) permite desenvolver a sucessora após a conferência. Cada recibo físico continua obrigatório para o aceite.
+**Próxima ação.** Na `main` atualizada, executar `cargo xtask roadmap next` e retomar a fila por [VRM-02](<docs/planning/prompts/VRM-02.md>). A sonda de VRM-01 fornece o custo dos buffers. VRM-01 ocupa **1 das 8 vagas** para fichas conferidas que aguardam a RTX. Cada recibo físico continua obrigatório para o aceite. Veja o [protocolo v2](<docs/engineering/functional-qualification.md>).
 
 ### Trabalho iniciado fora da fila de aceite
 
@@ -231,8 +231,8 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 
 | Ficha | Entrega | Requer | Estado | Evidência |
 | --- | --- | --- | --- | --- |
-| [VRM-01](<docs/planning/prompts/VRM-01.md>) | Calcular o custo completo de um lote | RIG-08 | Em andamento | — |
-| [VRM-02](<docs/planning/prompts/VRM-02.md>) | Reutilizar arenas sem alocação no passo | VRM-01 | Aguarda | — |
+| [VRM-01](<docs/planning/prompts/VRM-01.md>) | Calcular o custo completo de um lote | RIG-08 | Conferida | [Simulação](<docs/evaluation/2026-12-28-vrm-01-sim.md>) · [#173](https://github.com/frederico-kluser/ai-fantasy/pull/173) |
+| [VRM-02](<docs/planning/prompts/VRM-02.md>) | Reutilizar arenas sem alocação no passo | VRM-01 | Disponível | — |
 | [VRM-03](<docs/planning/prompts/VRM-03.md>) | Impedir acesso a posições recicladas | VRM-02 | Aguarda | — |
 | [VRM-04](<docs/planning/prompts/VRM-04.md>) | Conter transferências e leitores lentos | VRM-03 | Aguarda | — |
 | [VRM-05](<docs/planning/prompts/VRM-05.md>) | Publicar uma revisão inteira por vez | VRM-04 | Aguarda | — |

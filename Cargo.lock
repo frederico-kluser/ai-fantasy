@@ -14,8 +14,13 @@ dependencies = [
 name = "hermeneutic-driver"
 version = "0.0.0"
 dependencies = [
+ "hermeneutic-memory",
  "hermeneutic-schema",
 ]
+
+[[package]]
+name = "hermeneutic-memory"
+version = "0.0.0"
 
 [[package]]
 name = "hermeneutic-schema"
@@ -24,3 +29,6 @@ version = "0.0.0"
 [[package]]
 name = "xtask"
 version = "0.0.0"
+dependencies = [
+ "hermeneutic-memory",
+]

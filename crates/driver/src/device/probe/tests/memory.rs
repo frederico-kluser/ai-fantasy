@@ -1,0 +1,233 @@
+//! Plan, record and oracle of the memory probe. No device or driver.
+
+use super::*;
+use crate::device::probe::memory::{INDEX, NEXT, PHASES, PUBLISHED, ROOT, SCRATCH, Trace};
+use hermeneutic_memory::{Limits, Place, Price};
+use hermeneutic_schema::batch::CANARY;
+use hermeneutic_schema::memory::{self as wire, Operation};
+
+fn probe(rows: u32, reader: bool) -> Probe {
+    Probe::new(rows, 64, reader).unwrap()
+}
+
+fn price(rows: u32, reader: bool) -> Price {
+    probe(rows, reader).price().unwrap()
+}
+
+#[test]
+fn given_the_ceiling_of_the_probe_when_one_row_is_added_then_the_job_cannot_exist() {
+    for (reader, largest) in [(false, 381_300), (true, 190_649)] {
+        assert!(price(largest, reader).peak().device <= Limits::PROBE.buffers);
+        assert_eq!(Probe::new(largest + 1, 64, reader), Err(Invalid::Count));
+    }
+}
+
+#[test]
+fn given_no_rows_or_an_unknown_block_when_planned_then_nothing_is_priced() {
+    assert_eq!(Probe::new(0, 64, false), Err(Invalid::Count));
+    assert_eq!(Probe::new(u32::MAX, 64, true), Err(Invalid::Count));
+    assert_eq!(Probe::new(1, 32, false), Err(Invalid::Block));
+}
+
+#[test]
+fn given_a_probe_when_sent_to_the_worker_then_the_same_request_is_rebuilt() {
+    for job in [probe(4096, false), probe(4096, true)].map(Job::Memory) {
+        let mut wire = Vec::new();
+        job.send(&mut wire).unwrap();
+
+        assert_eq!(Job::receive(&wire[..]), Ok(job));
+    }
+    assert_eq!(Job::decode([1, 4, 1, 64, 2]), Err(Invalid::Command));
+    assert_eq!(Job::decode([1, 4, 381_301, 64, 0]), Err(Invalid::Count));
+}
+
+#[test]
+fn given_a_probe_when_scheduled_then_every_phase_asks_for_a_fresh_reading() {
+    let job = Job::Memory(probe(65, true));
+
+    assert_eq!((job.image(), job.permits()), ("memory", PHASES.len()));
+    assert_eq!((job.grid(), job.block(), job.count()), (2, 64, 65));
+    let steps: Vec<_> = (0..job.permits()).map(|i| job.step(i)).collect();
+    assert_eq!(steps, PHASES);
+}
+
+#[test]
+fn given_live_buffers_when_the_record_is_written_then_addresses_follow_the_priced_layout() {
+    let words = probe(5, false).record(Operation::Step, |slot| match slot {
+        PUBLISHED => 0x1_0000_0000,
+        NEXT => 0x2_0000_0000,
+        INDEX => 0x3_0000_0000,
+        SCRATCH => 0x4_0000_0000,
+        _ => 0,
+    });
+    let address = |column: usize| {
+        let at = wire::HEADER + 2 * column;
+        u64::from(words[at]) | (u64::from(words[at + 1]) << 32)
+    };
+    let facts = |first: usize| [address(first), address(first + 1), address(first + 2)];
+
+    assert_eq!(words[..6], [wire::MAGIC, wire::VERSION, 2, 5, 64, 0]);
+    // Five tags end at 5, the epochs start at 8 and the levels at 48.
+    assert_eq!(
+        facts(wire::PUBLISHED),
+        [0x1_0000_0000, 0x1_0000_0008, 0x1_0000_0030]
+    );
+    assert_eq!(
+        facts(wire::NEXT),
+        [0x2_0000_0000, 0x2_0000_0008, 0x2_0000_0030]
+    );
+    assert_eq!(facts(wire::QUEUE), [0; 3]);
+    assert_eq!(address(wire::INDEX), 0x3_0000_0000);
+    assert_eq!(address(wire::SCRATCH), 0x4_0000_0000);
+}
+
+#[test]
+fn given_the_plan_when_the_driver_reserves_then_both_name_the_same_extents() {
+    for (rows, reader) in [(1, false), (5, true), (4096, true)] {
+        let extents: Vec<_> = price(rows, reader)
+            .lines
+            .iter()
+            .filter(|line| line.buffer.place == Place::Device)
+            .map(|line| line.layout.bytes * line.buffer.copies)
+            .collect();
+
+        let job = probe(rows, reader);
+        let reserved: Vec<_> = (0..extents.len()).map(|i| job.bytes(i) as u64).collect();
+        assert_eq!(reserved, extents);
+        assert_eq!(Job::Memory(job).frame(), job.bytes(ROOT));
+    }
+    assert_eq!(probe(1, false).bytes(ROOT), 4 * wire::WORDS);
+}
+
+fn reply(probe: Probe) -> Vec<u8> {
+    let before = 6 << 30;
+    let mut trace = Trace {
+        before,
+        after: before,
+        ..Trace::default()
+    };
+    let price = probe.price().unwrap();
+    for (free, cost) in trace.phases.iter_mut().zip(&price.phases) {
+        *free = before - cost.device;
+    }
+    probe.answer(trace)
+}
+
+#[test]
+fn given_an_exact_reply_when_verified_then_both_revisions_and_the_readings_pass() {
+    for probe in [probe(1, false), probe(65, true), probe(190_649, true)] {
+        assert_eq!(probe.verify(&reply(probe)), Ok(()));
+    }
+}
+
+#[test]
+fn given_any_changed_byte_when_verified_then_no_reply_passes() {
+    let probe = probe(5, true);
+    let clean = reply(probe);
+    let rejected = (Trace::BYTES..clean.len())
+        .filter(|&at| {
+            let mut changed = clean.clone();
+            changed[at] ^= 1;
+            probe.verify(&changed).is_err()
+        })
+        .count();
+
+    // Two revisions of 58 bytes, each padded with 3 and 6 to 64.
+    assert_eq!(rejected, 2 * 64);
+    assert_eq!(probe.verify(&clean[1..]), Err(Difference::Size));
+}
+
+fn move_word(bytes: &mut [u8], word: usize, change: i64) {
+    let slot = &mut bytes.as_chunks_mut::<8>().0[word];
+    *slot = u64::from_le_bytes(*slot)
+        .wrapping_add_signed(change)
+        .to_le_bytes();
+}
+
+#[test]
+fn given_one_byte_over_the_price_when_verified_then_the_phase_is_named() {
+    let probe = probe(5, true);
+    for phase in 0..PHASES.len() {
+        let mut bytes = reply(probe);
+        move_word(&mut bytes, 1 + phase, -1);
+
+        assert_eq!(probe.verify(&bytes), Err(Difference::Peak(phase)));
+    }
+}
+
+#[test]
+fn given_a_baseline_that_moved_up_when_verified_then_the_peak_is_inconclusive() {
+    let probe = probe(5, false);
+    let last = Trace::BYTES / 8 - 1;
+    let mut bytes = reply(probe);
+    move_word(&mut bytes, last, 1);
+    assert_eq!(probe.verify(&bytes), Err(Difference::Baseline));
+
+    // Bytes kept by the driver are reported and never hide a cost.
+    let mut bytes = reply(probe);
+    move_word(&mut bytes, last, -4096);
+    assert_eq!(probe.verify(&bytes), Ok(()));
+    let trace = probe.trace(&bytes);
+    assert_eq!(trace.before - trace.after, 4096);
+}
+
+#[test]
+fn given_untouched_buffers_when_compared_then_no_expected_field_equals_the_fill() {
+    // Report the first field of every row whose expected value is the fill.
+    for (rows, block) in [(1, 64), (4096, 128), (190_649, 256)] {
+        let probe = Probe::new(rows, block, true).unwrap();
+        let bytes = &reply(probe)[Trace::BYTES..];
+        let extent = probe.bytes(NEXT);
+        let epochs = (rows as usize).next_multiple_of(8);
+        let fill = |at: usize, width: usize| bytes[at..at + width].iter().all(|b| *b == CANARY);
+        let hidden = (0..rows as usize)
+            .flat_map(|i| {
+                [
+                    (i, 1),
+                    (epochs + 8 * i, 8),
+                    (epochs + 8 * rows as usize + 2 * i, 2),
+                ]
+            })
+            .filter(|&(at, width)| fill(at, width) || fill(extent + at, width))
+            .count();
+
+        assert_eq!(hidden, 0, "{rows} {block}");
+    }
+}
+
+#[test]
+fn given_another_geometry_when_compared_then_the_physical_owner_is_noticed() {
+    let bytes = reply(probe(1000, false));
+
+    let other = Probe::new(1000, 128, false).unwrap();
+    // The first epoch, after the 1,000 tags, carries the block width.
+    let first = Trace::BYTES + 1000;
+    assert_eq!(other.verify(&bytes), Err(Difference::Field(first)));
+}
+
+#[test]
+fn given_a_missing_launch_when_the_bytes_look_right_then_the_job_is_rejected() {
+    let job = Job::Memory(probe(33, true));
+    // Times that two launches could also add up to, so only the count differs.
+    let complete = Progress {
+        program: ProgramTime {
+            launches: 3,
+            gpu_ns: 20,
+            wall_us: 20,
+        },
+        free: 6 << 30,
+        submitted: true,
+        confirmed: true,
+        gpu_ns: 10,
+        wall_us: 10,
+        created: 63,
+        closed: 63,
+        ..Progress::default()
+    };
+    let mut short = complete;
+    short.program.launches = 2;
+    let bytes = reply(probe(33, true));
+
+    assert_eq!(job.verify(&bytes, &complete), Ok(()));
+    assert_eq!(job.verify(&bytes, &short), Err(Difference::Completion));
+}

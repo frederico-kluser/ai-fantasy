@@ -31,6 +31,10 @@ pub enum Difference {
     Field(usize),
     /// Trailing canary offset.
     Suffix(usize),
+    /// This phase took more device memory than its price.
+    Peak(usize),
+    /// Free memory ended above the first reading, so no peak is conclusive.
+    Baseline,
 }
 
 impl Plan {

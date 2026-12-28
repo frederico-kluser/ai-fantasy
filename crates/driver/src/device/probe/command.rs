@@ -1,6 +1,6 @@
 //! Commands contain neither pointers nor native enum representations.
 
-use super::{Batch, Difference, Invalid, Pattern, Plan, Progress, Vector};
+use super::{Batch, Difference, Invalid, Pattern, Plan, Probe, Progress, Vector, memory};
 use hermeneutic_schema::batch::Mode;
 use std::io::{Read, Write};
 
@@ -18,6 +18,8 @@ pub enum Job {
     Dispatch(Vector),
     /// Independent simulations sharing a supervised launch.
     Batch(Batch),
+    /// Reserve and release the buffers of a priced plan, phase by phase.
+    Memory(Probe),
 }
 
 impl Job {
@@ -34,16 +36,28 @@ impl Job {
         }
     }
 
+    /// True when several launches are timed one by one inside the same job.
+    pub(crate) fn sequence(self) -> bool {
+        self.program() || matches!(self, Self::Memory(_))
+    }
+
     /// Number of fresh memory authorizations for auxiliary loads and allocation.
     #[must_use]
     pub fn permits(self) -> usize {
-        usize::from(self.count() != 0) + self.modules().len()
+        match self {
+            Self::Memory(_) => memory::PHASES.len(),
+            _ => usize::from(self.count() != 0) + self.modules().len(),
+        }
     }
 
     /// Name the work that follows one authorization. Modules keep the catalog
-    /// order and the last authorization covers the buffers.
+    /// order and the last authorization covers the buffers. The memory probe
+    /// asks again at each of its phases.
     #[must_use]
     pub fn step(self, index: usize) -> &'static str {
+        if let Self::Memory(_) = self {
+            return memory::PHASES.get(index).copied().unwrap_or("memory");
+        }
         self.modules().get(index).map_or("memory", |m| m.image())
     }
 
@@ -52,6 +66,7 @@ impl Job {
     pub fn image(self) -> &'static str {
         match self {
             Self::Batch(b) => b.mode().image(),
+            Self::Memory(_) => "memory",
             _ => "",
         }
     }
@@ -66,6 +81,7 @@ impl Job {
             Self::Abi(p) => [1, 1, p.count, p.block, p.pattern as u32],
             Self::Dispatch(v) => [1, 2, v.count, v.block, v.fault.into()],
             Self::Batch(b) => [1, 3, b.count, b.block, b.mode as u32],
+            Self::Memory(p) => [1, 4, p.rows, p.block, p.reader.into()],
         };
         pipe.write_all(words.map(u32::to_le_bytes).as_flattened())
             .map_err(|_| Invalid::Command)
@@ -89,18 +105,10 @@ impl Job {
             [1, 3, n, b, tag] => {
                 Batch::new(Mode::from_tag(tag).ok_or(Invalid::Command)?, n, b).map(Self::Batch)
             }
+            [1, 4, n, b, flag @ (0 | 1)] => Probe::new(n, b, flag == 1).map(Self::Memory),
             [1, 2, n, b, 0] => Vector::new(n, b).map(Self::Dispatch),
             [1, 2, n, b, 1] => Vector::new(n, b)?.with_sync_fault().map(Self::Dispatch),
-            [1, 1, count, block, value] => {
-                let pattern = match value {
-                    1 => Pattern::Zero,
-                    2 => Pattern::Max,
-                    3 => Pattern::Alternating,
-                    4 => Pattern::Mixed,
-                    _ => return Err(Invalid::Command),
-                };
-                Plan::new(count, block, pattern).map(Self::Abi)
-            }
+            [1, 1, count, block, tag] => Plan::new(count, block, pattern(tag)?).map(Self::Abi),
             _ => Err(Invalid::Command),
         }
     }
@@ -113,6 +121,7 @@ impl Job {
             Self::Abi(p) => p.count,
             Self::Dispatch(v) => v.count,
             Self::Batch(b) => b.count,
+            Self::Memory(p) => p.rows,
         }
     }
 
@@ -124,6 +133,7 @@ impl Job {
             Self::Abi(p) => p.block,
             Self::Dispatch(v) => v.block,
             Self::Batch(b) => b.block,
+            Self::Memory(p) => p.block,
         }
     }
 
@@ -134,6 +144,7 @@ impl Job {
             Self::Load | Self::Abi(_) => c"hc_abi_v1",
             Self::Dispatch(_) => c"hc_dispatch_v1",
             Self::Batch(b) => b.mode.entry(),
+            Self::Memory(_) => c"hc_memory_v1",
         }
     }
 
@@ -150,7 +161,15 @@ impl Job {
         }
     }
 
-    /// Total frame size in bytes including both guards.
+    /// Extent of the allocation given to the kernel as its first argument.
+    pub(crate) fn frame(self) -> usize {
+        match self {
+            Self::Memory(p) => p.bytes(memory::ROOT),
+            _ => self.size(),
+        }
+    }
+
+    /// Total reply size in bytes including both guards.
     #[must_use]
     pub fn size(self) -> usize {
         match self {
@@ -164,6 +183,7 @@ impl Job {
             }
             Self::Dispatch(v) => v.size(),
             Self::Batch(b) => b.size(),
+            Self::Memory(p) => p.size(),
         }
     }
 
@@ -175,7 +195,7 @@ impl Job {
 
     pub(crate) fn input(self) -> Vec<u8> {
         match self {
-            Self::Load | Self::Batch(_) => Vec::new(),
+            Self::Load | Self::Batch(_) | Self::Memory(_) => Vec::new(),
             Self::Abi(p) => p.input(),
             Self::Dispatch(v) => v.input(),
         }
@@ -189,7 +209,7 @@ impl Job {
     pub fn verify(self, data: &[u8], progress: &Progress) -> Result<(), Difference> {
         if self.inject_sync()
             || !progress.valid(self.count() != 0)
-            || !progress.program.matches(*progress, self.program())
+            || !progress.program.matches(*progress, self.sequence())
         {
             return Err(Difference::Completion);
         }
@@ -198,6 +218,7 @@ impl Job {
             Self::Load => Err(Difference::Size),
             Self::Abi(p) => p.verify(data),
             Self::Dispatch(v) => v.verify(data),
+            Self::Memory(p) => p.confirm(progress.program.launches, data),
             // Batch confirmation also requires the supervisor's original request.
             Self::Batch(_) => Err(Difference::Completion),
         }
@@ -227,5 +248,15 @@ impl Job {
             _ if input.is_empty() => self.verify(data, progress),
             _ => Err(Difference::Completion),
         }
+    }
+}
+
+fn pattern(tag: u32) -> Result<Pattern, Invalid> {
+    match tag {
+        1 => Ok(Pattern::Zero),
+        2 => Ok(Pattern::Max),
+        3 => Ok(Pattern::Alternating),
+        4 => Ok(Pattern::Mixed),
+        _ => Err(Invalid::Command),
     }
 }

@@ -88,6 +88,12 @@ impl Worker {
     pub const CONTEXT_LIMIT: u64 = 384 * MIB;
 }
 
+/// Resident bytes of the calling process.
+pub(crate) fn resident() -> Option<u64> {
+    let status = std::fs::read_to_string("/proc/self/status").ok()?;
+    parse::kib(&status, "VmRSS:")
+}
+
 fn scope_name(owner: u32, attempt: u64) -> String {
     format!("hc-probe-{owner}-{attempt}.scope")
 }

@@ -166,6 +166,7 @@ fn given_no_work_when_a_launch_is_reported_then_reject() {
 }
 
 mod execution;
+mod heap;
 
 #[test]
 fn given_a_correct_lane_but_different_block_width_when_compared_then_geometry_is_detected() {
@@ -181,4 +182,5 @@ fn given_the_last_writer_when_inspecting_its_tag_then_the_lane_and_geometry_are_
     assert_eq!((id & 63, id >> 6), (32, 64));
 }
 
+mod memory;
 mod vector;

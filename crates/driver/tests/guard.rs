@@ -127,6 +127,40 @@ fn given_an_excess_dispatch_when_parsed_then_no_filename_or_device_is_required()
 }
 
 #[test]
+fn given_no_rows_when_measuring_then_the_refusal_needs_no_files_or_device() {
+    let o = stdin(&["memory", "/dev/null/absent", "0", "64"], &[]);
+    assert_eq!(o.status.code(), Some(1));
+    assert!(o.stdout.is_empty());
+    assert!(String::from_utf8(o.stderr).unwrap().contains("Count"));
+}
+
+#[test]
+fn given_an_unknown_option_when_measuring_then_the_command_shows_its_syntax() {
+    let o = stdin(&["memory", "/dev/null/absent", "5", "64", "--x"], &[]);
+    assert_eq!(o.status.code(), Some(2));
+    assert!(o.stdout.is_empty());
+    let help = "hc-guard memory DIR LINHAS BLOCO [--reader] [--stdin]";
+    assert!(String::from_utf8(o.stderr).unwrap().contains(help));
+}
+
+#[test]
+fn given_an_empty_selector_when_measuring_then_no_implicit_device_is_allowed() {
+    let package =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../kernels/probe/reviewed");
+    let o = stdin(
+        &["memory", package.to_str().unwrap(), "5", "64", "--stdin"],
+        b"",
+    );
+    assert_eq!(o.status.code(), Some(1));
+    assert!(o.stdout.is_empty());
+    assert!(
+        String::from_utf8(o.stderr)
+            .unwrap()
+            .contains("InvalidSelector")
+    );
+}
+
+#[test]
 fn given_an_empty_fault_control_when_requested_then_no_launch_can_be_forged() {
     let o = stdin(
         &[
