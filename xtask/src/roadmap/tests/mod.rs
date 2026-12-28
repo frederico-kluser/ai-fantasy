@@ -188,4 +188,5 @@ fn given_an_unchanged_prefix_when_reviewed_then_no_task_is_proposed() {
     assert!(plan(3, 1).candidate(&plan(3, 1)).unwrap().is_none());
 }
 
+mod functional;
 mod receipt;

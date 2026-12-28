@@ -26,6 +26,7 @@ pub enum Density {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Quotas {
     /// Household count, children, parents per child, seats per dwelling.
+    /// The pilot needs six households, or ten in [Density::Crisis].
     pub households: [u32; 4],
     /// Minimum and maximum age in years for adults, then children.
     pub ages: [u32; 4],
@@ -143,7 +144,12 @@ impl<'a> Village<'a> {
     pub fn next(self) -> u32 {
         self.0.word(51)
     }
-    /// Opened and repaid principal installments.
+    /// Opening loans granted and loans already repaid.
+    ///
+    /// Household `i` asks household `i + 5` for four coins before the first day.
+    /// There is one request, or five in [Density::Crisis]. A lender without four
+    /// coins grants nothing. The debt falls due on day index 120. A household
+    /// that cannot repay it then keeps the debt, which counts as overdue every day.
     #[must_use]
     pub fn credit(self) -> [u32; 2] {
         [self.0.word(53), self.0.word(54)]

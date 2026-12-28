@@ -1,6 +1,6 @@
 # Conversão do motor TypeScript para Rust na GPU
 
-**Pausa de 23/12/2026.** Os [resultados da última rodada](<../evaluation/2026-12-23-port-verification.md>) registram uma falha de prazo na retomada a frio da cena. O [roteiro](<../../ROADMAP.md#pendências-antes-de-prosseguir>) traz as pendências. Os ensaios anteriores abaixo preservam o histórico da comparação.
+**Histórico de 23/12/2026.** Os [resultados da rodada](<../evaluation/2026-12-23-port-verification.md>) registram uma falha de prazo na retomada a frio da cena. Os [débitos técnicos](<../planning/technical-debt.md>) indicam as provas pendentes por consumidor. Os ensaios anteriores abaixo preservam o histórico da comparação.
 
 ## Contrato e plano de testes
 
@@ -84,7 +84,7 @@ village new 300 crisis 773300 7703 365 "$save/direct.hc"
 cmp "$save/direct.hc" "$save/end.hc"
 ```
 
-O perfil `quiet` mantém turnos e crédito. `routine` acrescenta reuniões e refeições, `fair` traz feiras mensais e `crisis` concentra uma crise no dia 121. A ordem de argumentos de `new` é população de 100 a 300, perfil, duas palavras da semente, dias completos de 0 a 365 e novo arquivo. `next` recebe o dia absoluto de destino. O dia com índice 120 é o 121.º dia. Os IDs de fundador e lar começam em zero. `read` exibe uma visão de proprietário, que inclui dados privados. O modo de abertura 0600 e a criação exclusiva protegem os arquivos locais. A publicação exige um diretório com suporte a links físicos e sincronização.
+O perfil `quiet` mantém turnos e crédito. `routine` acrescenta reuniões e refeições, `fair` traz feiras mensais e `crisis` concentra uma crise no dia 121. A ordem de argumentos de `new` é população de 100 a 300, perfil, duas palavras da semente, dias completos de 0 a 365 e novo arquivo. `next` recebe o dia absoluto de destino. O dia com índice 120 é o 121.º dia. Antes do primeiro dia, o lar `i` pede quatro moedas ao lar `i + 5` e deve devolvê-las no dia 120. Há um pedido, ou cinco em `crisis`. Quem tem menos de quatro moedas não empresta. Quem não consegue pagar no vencimento continua devendo, e a dívida conta como vencida em cada dia seguinte. Os IDs de fundador e lar começam em zero. `read` exibe uma visão de proprietário, que inclui dados privados. O modo de abertura 0600 e a criação exclusiva protegem os arquivos locais. A publicação exige um diretório com suporte a links físicos e sincronização.
 
 Em Rust, `Gpu::open` valida os bytes aprovados. `Gpu::villages` admite até 64 mundos num lançamento. `Output::village` devolve uma visão emprestada, sem cópia da vila inteira. `Village::save` registra a entrada e o estado com versão. `Village::publish` publica uma revisão privada, sem sobrescrever um destino existente. `Gpu::reopen` reproduz o plano e verifica os bytes antes de expor uma visão confiável. `Gpu::reopen_villages` lê até 64 arquivos HCV1. A forma do lote é validada antes de consumir os leitores. Só depois de validar o tamanho e o cabeçalho de todos os arquivos, a biblioteca envia as receitas para a GPU e exige igualdade de todos os estados antes de devolver o lote. `Gpu::advance` recebe até 32 estados verificados. A GPU recupera as atribuições da fundação, as memórias, os saldos, os totais e o diário já fechado, calcula os dias adicionais e valida o censo e os livros. As três larguras e a posição no lote podem mudar sem alterar o arquivo.
 
@@ -123,6 +123,7 @@ O protótipo serializava a sessão em JSONL e usava a representação textual do
 
 ```bash
 "$bin/examples/check_village" "$bin/hc-guard" "$modules"
+"$bin/examples/check_quotas" "$bin/hc-guard" "$modules"
 "$bin/examples/check_history" "$bin/hc-guard" "$modules"
 "$bin/examples/check_rules" "$bin/hc-guard" "$modules"
 "$bin/examples/check_rules" "$bin/hc-guard" "$modules" all boundaries
@@ -132,7 +133,7 @@ O protótipo serializava a sessão em JSONL e usava a representação textual do
 
 O [teste do piloto](<../../crates/engine/examples/check_village.rs>) verifica as [referências](<../../eval/native/village.txt>) exportadas da revisão `8dbe8f5`. As quatro primeiras colunas são população, perfil e as duas palavras da semente. As duas seguintes são SHA-256 da projeção comum nos dias 181 e 365. A última é a assinatura histórica do estado TypeScript completo, para rastrear a origem. A projeção compara resultados de simulação, não a representação de objetos JS. Ela reúne fundadores, perda, estado dos vivos, saldos por conta, contagens, todos os turnos, contatos propostos, encontros iniciados, compras, fases, vítimas e sorteios de rotação. O exemplo também recusa adulteração e um lote com população 301. A mensagem de recusa do último caso é esperada e o status final precisa ser zero.
 
-Os perfis padrão não exercitam cotas próprias. O arquivo [village-quotas.txt](<../../eval/native/village-quotas.txt>) guarda receitas de `Plan::with` com o resultado do protótipo, incluindo vilas com pouca moeda e pedidos recusados. O [exportador](<../../scripts/eval/village-quotas.ts>) recalcula o arquivo com `verify` e sorteia receitas novas com `draw`. A [comparação de 27/12/2026](<../evaluation/2026-12-27-legacy-comparison.md>) registra a primeira divergência encontrada com ele e o formato de cada linha.
+Os perfis padrão não exercitam cotas próprias. O arquivo [village-quotas.txt](<../../eval/native/village-quotas.txt>) guarda receitas de `Plan::with` com o resultado do protótipo, incluindo vilas com pouca moeda e pedidos recusados. O [exportador](<../../scripts/eval/village-quotas.ts>) recalcula o arquivo com `verify` e sorteia receitas novas com `draw`. A [comparação de 27/12/2026](<../evaluation/2026-12-27-legacy-comparison.md>) registra a primeira divergência encontrada com ele e o formato de cada linha. O [teste de cotas](<../../crates/engine/examples/check_quotas.rs>) exige os mesmos resultados da GPU, corta cada vila em um dia arbitrário, continua a partir do corte e confere que as receitas recusadas continuam recusadas. Como terceiro argumento opcional, ele aceita um arquivo produzido por `draw`.
 
 No teste de reabertura em lote, a biblioteca reproduziu 64 cortes do dia 181 em ordem inversa e retomou 32 deles no bloco de 256 threads. Todos os arquivos do dia 365 ficaram idênticos aos da geração direta. A alteração do último arquivo levou a `Error::Diverged` e reteve o conjunto inteiro. Cada uma dessas operações respeita o limite de 16 MiB por alocação de dados do lote.
 

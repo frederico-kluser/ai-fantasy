@@ -1,7 +1,8 @@
-//! Protocol v1 has one ordered prefix of completed tasks.
+//! Ordered GPU acceptance, followed by at most eight functional checks.
 
 use super::{Check, require};
 
+const LIMIT: usize = 8;
 const STAGES: &str = "RIG VRM DET GEO POP SAV API BIO COG TRC ORG VDA LOC ESC BAS VEL LIB";
 const PULL: &str = "https://github.com/frederico-kluser/ai-fantasy/pull";
 
@@ -12,15 +13,20 @@ pub(super) struct Link {
 }
 
 impl Link {
-    fn parse(id: &str, value: &str) -> Check<Self> {
+    fn parse(id: &str, value: &str, simulation: bool) -> Check<Self> {
+        let (label, kind) = if simulation {
+            ("[Simulação](<", "sim")
+        } else {
+            ("[Recibo](<", "gpu")
+        };
         let (path, tail) = value
-            .strip_prefix("[Recibo](<")
+            .strip_prefix(label)
             .and_then(|s| s.split_once(">) · [#"))
             .ok_or("receipt link")?;
         let (number, _) = tail.split_once(']').ok_or("pr link")?;
         require(number.parse::<u32>().is_ok_and(|n| n != 0), "pr")?;
         require(tail == format!("{number}]({PULL}/{number})"), "pr link")?;
-        let suffix = format!("-{}-gpu.md", id.to_ascii_lowercase());
+        let suffix = format!("-{}-{kind}.md", id.to_ascii_lowercase());
         let date = path
             .strip_prefix("docs/evaluation/")
             .and_then(|s| s.strip_suffix(&suffix))
@@ -36,6 +42,10 @@ impl Link {
         })
     }
 
+    pub fn functional(&self) -> bool {
+        self.path.ends_with("-sim.md")
+    }
+
     pub fn label(&self) -> String {
         let file = self.path.trim_start_matches("docs/");
         let n = &self.number;
@@ -49,9 +59,18 @@ pub(super) struct Row {
     pub title: String,
     pub state: String,
     pub link: Option<Link>,
+    pub simulation: Option<Link>,
 }
 
 impl Row {
+    pub fn evidence(&self) -> impl Iterator<Item = &Link> {
+        self.simulation.iter().chain(self.link.iter())
+    }
+
+    pub fn latest(&self) -> Option<&Link> {
+        self.link.as_ref().or(self.simulation.as_ref())
+    }
+
     pub fn card_path(&self) -> String {
         format!("docs/planning/prompts/{}.md", self.id)
     }
@@ -65,28 +84,44 @@ impl Row {
         require(*reference == path && !title.is_empty(), "ficha")?;
         require(*dependency == prior, format!("requer {prior}"))?;
         require((*state == "Aguarda") == waiting, "prefixo sem aceite")?;
-        let link = parse_state(id, state, evidence)?;
+        let (link, simulation) = parse_state(id, state, evidence)?;
         Ok(Self {
             id: id.into(),
             title: (*title).into(),
             state: (*state).into(),
             link,
+            simulation,
         })
     }
 }
 
-fn parse_state(id: &str, state: &str, evidence: &str) -> Check<Option<Link>> {
+fn parse_state(id: &str, state: &str, evidence: &str) -> Check<(Option<Link>, Option<Link>)> {
     match state {
-        "Concluída" => Link::parse(id, evidence).map(Some),
-        "Disponível" | "Em andamento" | "Aguarda" if evidence == "—" => Ok(None),
-        "Bloqueada" if !evidence.is_empty() && evidence != "—" => Ok(None),
+        "Concluída" => {
+            let (gpu, sim) = match evidence.split_once("<br>") {
+                Some((gpu, sim)) => (gpu, Some(Link::parse(id, sim, true)?)),
+                None => (evidence, None),
+            };
+            Ok((Some(Link::parse(id, gpu, false)?), sim))
+        }
+        "Conferida" => {
+            require(!physical_only(id), "exige recibo da RTX")?;
+            Ok((None, Some(Link::parse(id, evidence, true)?)))
+        }
+        "Disponível" | "Em andamento" | "Aguarda" if evidence == "—" => Ok((None, None)),
+        "Bloqueada" if !evidence.is_empty() && evidence != "—" => Ok((None, None)),
         _ => Err("estado ou evidência".into()),
     }
+}
+
+fn physical_only(id: &str) -> bool {
+    id.starts_with("RIG-") || matches!(id, "VDA-04" | "VEL-01" | "VEL-07" | "VEL-08" | "LIB-08")
 }
 
 pub(super) struct Plan {
     pub rows: Vec<Row>,
     pub completed: usize,
+    pub pending: usize,
 }
 
 impl Plan {
@@ -109,10 +144,17 @@ impl Plan {
             .collect();
         let mut rows = Vec::with_capacity(ids.len());
         let mut completed = 0;
+        let mut pending = 0;
         let mut prior = "—";
         for (i, id) in ids.iter().enumerate() {
             let line = ordered_line(&lines, ids, i)?;
-            let row = Row::read(id, line, prior, i > completed).map_err(|s| format!("{id} {s}"))?;
+            let waiting = i > completed + pending || pending == LIMIT;
+            let row = Row::read(id, line, prior, waiting).map_err(|s| format!("{id} {s}"))?;
+            require(
+                pending == 0 || row.link.is_none(),
+                format!("{id} recibo fora de ordem"),
+            )?;
+            pending += usize::from(row.state == "Conferida");
             completed += usize::from(row.link.is_some());
             rows.push(row);
             prior = id;
@@ -121,11 +163,33 @@ impl Plan {
             lines.len() == ids.len(),
             format!("fila contagem {}/{}", lines.len(), ids.len()),
         )?;
-        Ok(Self { rows, completed })
+        Ok(Self {
+            rows,
+            completed,
+            pending,
+        })
+    }
+
+    pub fn frontier(&self) -> usize {
+        self.completed + self.pending
+    }
+
+    pub fn progress(&self) -> String {
+        let completed = self.completed;
+        let pending = self.pending;
+        let total = self.rows.len();
+        format!("{completed}/{total} concluídas · {pending}/{LIMIT} conferidas")
     }
 
     pub fn first(&self) -> Check<&str> {
-        let Some(task) = self.rows.get(self.completed) else {
+        if self.pending == LIMIT {
+            return Err(format!(
+                "limite de {LIMIT} conferidas, falta RTX para {}",
+                self.rows[self.completed].id
+            ));
+        }
+        let Some(task) = self.rows.get(self.frontier()) else {
+            require(self.pending == 0, "pendência na RTX")?;
             return Ok("encerramento");
         };
         require(
@@ -141,14 +205,50 @@ impl Plan {
             self.rows.starts_with(&base.rows[..n]),
             "prefixo integrado alterado",
         )?;
-        if self.completed == n {
-            return Ok(None);
-        }
-        let active = &self.rows[n];
-        if self.completed != n + 1 {
+        if self.completed > n + 1 {
             return Err(format!("{} prefixo excede um aceite", self.rows[n + 1].id));
         }
-        Ok(Some(active))
+        if self.completed > n && base.pending > 0 {
+            return self.settle(base);
+        }
+        let end = base.frontier();
+        require(
+            self.rows.starts_with(&base.rows[..end]),
+            "conferência integrada alterada",
+        )?;
+        require(
+            self.frontier() >= end && self.frontier() <= end + 1,
+            "uma ficha por PR",
+        )?;
+        if self.frontier() == end {
+            return Ok(None);
+        }
+        let row = &self.rows[end];
+        require(
+            row.simulation.is_none() || row.link.is_none(),
+            "duas provas novas",
+        )?;
+        require(
+            base.rows[end].state != "Bloqueada" || row.link.is_some(),
+            "bloqueio aberto",
+        )?;
+        Ok(Some(row))
+    }
+
+    fn settle(&self, base: &Self) -> Check<Option<&Row>> {
+        let n = base.completed;
+        let end = base.frontier();
+        let row = &self.rows[n];
+        require(self.frontier() == end, "quitação e avanço simultâneos")?;
+        require(
+            row.simulation == base.rows[n].simulation,
+            "conferência perdida",
+        )?;
+        require(
+            self.rows[n + 1..end] == base.rows[n + 1..end],
+            "conferência posterior alterada",
+        )?;
+        Ok(Some(row))
     }
 }
 
