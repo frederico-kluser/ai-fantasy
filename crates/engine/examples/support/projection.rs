@@ -90,7 +90,8 @@ fn journal(day: Day<'_>, words: &mut Vec<u32>) {
     words.push(day.rotation()[0])
 }
 
-pub(super) fn hash(v: Village<'_>) -> String {
+/// Every field compared with the former engine, in its historical order.
+pub(super) fn state(v: Village<'_>) -> Vec<u32> {
     let mut words = v.plan().words()[..5].to_vec();
     words.extend([v.living(), v.next()]);
     words.extend(v.totals());
@@ -99,14 +100,22 @@ pub(super) fn hash(v: Village<'_>) -> String {
     for day in 0..v.days() {
         journal(v.day(day).unwrap(), &mut words)
     }
+    words
+}
+
+pub(super) fn digest(words: &[u32]) -> String {
     let mut proc = Command::new("/usr/bin/sha256sum")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
         .unwrap();
-    let raw: Vec<_> = words.into_iter().flat_map(u32::to_le_bytes).collect();
+    let raw: Vec<_> = words.iter().flat_map(|word| word.to_le_bytes()).collect();
     proc.stdin.take().unwrap().write_all(&raw).unwrap();
     let out = proc.wait_with_output().unwrap();
     assert!(out.status.success());
     String::from_utf8(out.stdout[..64].to_vec()).unwrap()
+}
+
+pub(super) fn hash(v: Village<'_>) -> String {
+    digest(&state(v))
 }
