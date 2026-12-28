@@ -17,3 +17,20 @@ O [ensaio de 26/12](<../../evaluation/2026-12-26-mac-simulator.md>) encontrou os
 ## Consequências
 
 Uma sessão física pode cobrir várias fichas já preparadas. Uma falha tardia pode obrigar a rever até oito fichas. A fila única conserva a ordem de dependências e o vínculo de cada revisão com seu PR. A alternativa de aguardar a placa a cada ficha anteciparia a descoberta de falhas físicas, ao custo de mais interrupções. A execução sem GPU continua indisponível no produto. O simulador e o [arnês experimental](<../../evaluation/2026-12-26-mac-simulator.txt>) ficam restritos a testes.
+
+## Alcance da conferência
+
+A [proposta original](https://github.com/frederico-kluser/ai-fantasy/pull/174) identificou 22 fichas com ao menos uma medida física. A tabela separa a parte que exige a RTX das atividades que podem ter teste funcional. A [qualificação v2](<../../engineering/functional-qualification.md#como-avançar>) fixa os casos em que o recibo físico é obrigatório para prosseguir.
+
+| Fichas | Limite do simulador |
+| --- | --- |
+| VRM-01, VRM-02 e VRM-07 | O conjunto de buffers vivos pode ser conferido. O pico do driver, a ausência de alocações durante o passo e a interrupção supervisionada exigem a placa. |
+| DET-05 e GEO-08 | A ordem lógica e os vetores de terreno podem ser repetidos. A carga real continua na qualificação. |
+| VDA-04, VDA-06, VDA-08, LOC-08, ESC-08 e BAS-07 | Cenários curtos ajudam a encontrar a primeira diferença. Antes de aumentar a escala é preciso medir a carga na máquina alvo. |
+| VEL-01 a VEL-08 e LIB-06 a LIB-08 | Tempos, limites de máquina e ensaios do pacote distribuído dependem do ambiente de referência. |
+
+A [prévia de VRM-01](<../../evaluation/2026-12-28-vrm-01-preview.md>) mostra a diferença entre os bytes vivos que o simulador cobra e as reservas arredondadas usadas no planejamento. Para conferir uma ficha, registrar no próprio prompt as provas já disponíveis e as que ainda faltam. Se um controle com falha plantada passar, explicar o motivo e cobrir a lacuna antes de confiar no resultado.
+
+## Alternativas consideradas
+
+Aguardar a placa para cada mudança reduziria o retrabalho em caso de divergência. Alugar uma GPU permitiria outras execuções, com custo e transferência dos artefatos para fora da máquina local. Traduzir os kernels para Metal introduziria outro compilador e outro modelo de execução. O ensaio local usa o mesmo PTX revisado que a equipe levará à RTX.
