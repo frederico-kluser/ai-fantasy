@@ -1,6 +1,6 @@
 # Conversão do motor TypeScript para Rust na GPU
 
-**Pausa de 23/12/2026.** Os [resultados da última rodada](<../evaluation/2026-12-23-port-verification.md>) registram uma falha de prazo na retomada a frio da cena. O [roteiro](<../../ROADMAP.md#pendências-antes-de-prosseguir>) traz as pendências. Os ensaios anteriores abaixo preservam o histórico da comparação.
+**Histórico de 23/12/2026.** Os [resultados da rodada](<../evaluation/2026-12-23-port-verification.md>) registram uma falha de prazo na retomada a frio da cena. Os [débitos técnicos](<../planning/technical-debt.md>) indicam as provas pendentes por consumidor. Os ensaios anteriores abaixo preservam o histórico da comparação.
 
 ## Contrato e plano de testes
 

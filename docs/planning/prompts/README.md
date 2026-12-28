@@ -2,14 +2,16 @@
 
 A fila vigente é a do [Hermeneutic Core em Rust e GPU](<../../../ROADMAP.md#dag>). Cada tarefa ativa tem uma ficha individual nesta pasta. Os demais arquivos preservam as especificações e as evidências das rodadas anteriores.
 
+**Desde VRM-01**, a [qualificação v2](<../../engineering/functional-qualification.md>) separa o desenvolvimento do aceite. Nas fichas, a exigência de predecessora integrada e comprovada e a cláusula de bloqueio integral regem o aceite. Para desenvolver, a exceção de [D-48](<../decisions.md#motor-nativo-em-rust-e-gpu>) permite até oito conferidas aguardando apenas a prova física.
+
 ## 1. Como iniciar um agente
 
 Para uma tarefa de desenvolvimento autorizada, substituir o ID pelo primeiro liberado em `origin/main`.
 
 ```text
 Execute somente <ID> do ROADMAP nativo. Leia o contrato do projeto, o ADR 0090,
-a ficha docs/planning/prompts/<ID>.md e o protocolo gpu-qualification.md.
-Verifique o prefixo integrado, registre os testes e demonstre os três critérios.
+a ficha docs/planning/prompts/<ID>.md e os protocolos de qualificação v1 e v2.
+Verifique o prefixo, registre os testes e separe conferência funcional de aceite.
 Em falha, pare a fila, preserve a última revisão válida e corrija a causa.
 ```
 
@@ -35,17 +37,21 @@ Em falha, pare a fila, preserve a última revisão válida e corrija a causa.
 
 ## 3. Durante a tarefa
 
+Quando começar uma ficha, atualize a linha do roadmap e inclua no prompt as seções **O que já foi feito** e **O que falta**. Cite revisão ou PR, testes executados, resultado, pendências e o primeiro passo reproduzível. Ao conferir, deixe explícito o que ainda depende da RTX. Ao concluir, vincule o recibo. Preserve o contrato dos testes, os critérios e os recibos já integrados. No registro de evidência, use a ficha da base conforme o [procedimento da fila](<../../engineering/native-evidence.md#como-montar-a-prova>).
+
+Uma ficha em espera pode ter **Trabalho anterior** com vetores ou um piloto a reaproveitar. Esse registro não inicia a ficha. Consulte o [resumo de desenvolvimento](<../../../ROADMAP.md#estado-do-desenvolvimento>) para localizar a frente em andamento.
+
 - Seguir TDD, dentro dos limites de complexidade e segurança das [regras de desenvolvimento](<../../engineering/development-rules.md>). Usar Rustdoc para a API, testes mínimos de regressão e casos de fronteira. Cenários extras podem ir para o backlog. Os controles da ficha e do protocolo ficam na entrega.
-- O trabalho de domínio roda na GPU, inclusive em testes que simulem um mundo. Uma ferramenta no host pode conferir o inventário, os formatos e vetores fixos. Não usar uma implementação alternativa no host para atestar execução na placa.
+- Toda simulação de produto exige GPU. Apenas a conferência funcional pode usar o PTX revisado no simulador isolado. O host pode conferir inventário, formatos e vetores fixos. O simulador nunca atesta execução na placa.
 - Aplicar os [limites de memória](<../../engineering/gpu-qualification.md#máquina-e-limites-de-memória>) em toda carga. Um executor por vez, com supervisor independente. Interromper ao primeiro sinal crítico. Para testar escassez, simular leituras e reduzir cotas de ensaio.
 - Seguir os comandos reais da revisão em teste. RIG-02 estabelece a construção Rust e RIG-03 o verificador de recibos. Até lá, revisar a fila manualmente. Os comandos npm são da base histórica, sem valor como comprovação de kernels.
 - Em falha, marcar a linha como bloqueada, apontar a prova e registrar a ação que permite repetir o caso. Trabalhar somente na recuperação da primeira pendência.
 
 ## 4. Ao terminar
 
-1. Anexar o [recibo](<../../engineering/gpu-qualification.md#recibo-de-aceite>) e preencher A1 a A3 na ficha. A tabela do roteiro guarda situação, link do relatório e PR. O mesmo PR propõe a liberação da próxima linha, efetiva somente após a integração.
+1. Para conferir, anexar o [registro funcional](<../../engineering/functional-qualification.md#registro-funcional>), propor `Conferida` e manter os critérios desmarcados. Para concluir, anexar o [recibo](<../../engineering/gpu-qualification.md#recibo-de-aceite>) e preencher A1 a A3 na ficha. A tabela do roteiro guarda situação, link do relatório e PR. Propor a disponibilidade da próxima linha apenas quando houver vaga. A liberação exige integração e conferência online.
 2. Executar a varredura de segredos, validar o Conventional Commit, cumprir o gate de push e abrir um PR por tarefa. Incluir objetivo, mudanças, ensaios, instruções de reprodução, consumo, riscos e reversão. Se houver código novo que altera a regra ou o contrato, atualizar a especificação e o ADR.
-3. Conferir os checks obrigatórios e a revisão. Ausência de GPU no CI exige recibo real da placa de referência. Ausência de cota mantém o PR pendente. Integrar por squash, sem rebase nem force-push. Conferir a árvore de destino e a validade das provas antes de iniciar outra tarefa.
+3. Conferir os checks obrigatórios e a revisão. O aceite continua exigindo recibo real da placa de referência. Ausência de cota mantém o PR pendente. Integrar por squash, sem rebase nem force-push. Conferir a árvore de destino e a validade das provas antes de iniciar outra tarefa.
 4. Preservar arquivos locais importantes antes de remover apenas a worktree já integrada. Atualizar a memória local pelo procedimento em AGENTS.md quando houver conhecimento durável adicional.
 
 ## 5. Prompt do revisor
@@ -61,7 +67,7 @@ Não promova um resultado inconclusivo ou uma prova do protótipo.
 
 ## 6. Paralelismo
 
-A fila tem um único próximo ID. O paralelismo faz parte do processamento interno da GPU. Não desenvolver tarefas posteriores em paralelo a uma tarefa ainda sem aprovação. A execução dos testes físicos deve respeitar a fila única e o supervisor.
+A fila tem um único próximo ID. O paralelismo faz parte do processamento interno da GPU. A conferência integrada libera uma sucessora por vez até o limite de oito pendências físicas. A execução dos testes físicos deve respeitar a fila única e o supervisor.
 
 ## 7. Índice das tarefas
 

@@ -1,0 +1,1551 @@
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 4454e4bfe818dd8806398f3fc634b01d4d7b0f13..629288aad235d16d6ca5d1905060d947060ee2d2 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -104,7 +104,7 @@ As 20 escolhas de produto permanecem. A numeração acompanha a conversa de prod
+ | --- | --- | --- |
+ | Prova inicial da reconstrução | [RET-00](#ret-00) | Quatro, um e zero passados possíveis conforme a evidência, com massas exatas e diagnóstico de esgotamento. Resultado independente da aceitação da vila. |
+ | Primeiro mês | [LAR-07](#lar-07) | Dois lares, um empréstimo, tempo para trabalho e lazer, um encontro, retomada no dia 15 sem divergência. [Evidência dos 96 casos de E1](<docs/evaluation/2026-12-22-lar-07-first-month.md>). |
+-| Vida familiar | [VID-07](#vid-07), [DIL-03](#dil-03), [ECO-09](#eco-09) | Uma década com balanço demográfico, sucessão, memórias e obrigações auditáveis. [Balanço da década](<docs/evaluation/2026-12-22-vid-07-village-demography.md>) conferido. Sucessão, memórias e obrigações aguardam DIL-03 e ECO-09. |
++| Vida familiar | [VID-07](#vid-07), [DIL-03](#dil-03), [ECO-09](#eco-09) | Uma década com balanço demográfico, sucessão, memórias e obrigações auditáveis. [Balanço da década](<docs/evaluation/2026-12-22-vid-07-village-demography.md>) conferido. [Memória e escolha](<docs/evaluation/2026-12-22-dil-03-village-histories.md>) comparadas em 72 pares. Sucessão e obrigações aguardam ECO-09. |
+ | **Vila de 50 anos** | [VIL-07](#vil-07) | Concluir as 72 tarefas da cadeia de dependências da vila, incluindo o parecer. Acompanhar os dois extremos de população inicial e casos individuais. |
+ | Narrativa opcional | [NAR-07](#nar-07) | Ausência, falha, uso frequente ou troca do narrador deixam a trajetória intacta. |
+ | História e aprendizado | [HIS-05](#his-05), [APR-05](#apr-05) | Reserva independente, versões congeladas e comparação contra uma referência simples. |
+@@ -484,7 +484,7 @@ Seguir um raciocínio falível até a decisão, o ato de conversa e suas consequ
+ | [MEN-07](<docs/planning/prompts/MEN-07.md>) | [Transmitir estratégias e conhecimentos entre gerações](#men-07) | [MEN-06](#men-06), [PSI-04](#psi-04) | ✅ Os irmãos aprenderam só após exposição e prática. Nas 560 combinações, houve 70 aquisições e 15 transmissões possíveis. em [verificação de MEN-07](<docs/evaluation/2026-12-22-men-07-village-skills.md>) no PR #156 |
+ | [DIL-01](<docs/planning/prompts/DIL-01.md>) | [Resolver o significado de uma conversa sem palavras](#dil-01) | [MEN-01](#men-01), [MEN-02](#men-02), [LAR-03](#lar-03) | ✅ A percepção parcial preservou o sigilo dos termos e só o desembolso comprovado transferiu as 100 moedas. em [verificação de DIL-01](<docs/evaluation/2026-12-22-dil-01-village-exchanges.md>) no PR #149 |
+ | [DIL-02](<docs/planning/prompts/DIL-02.md>) | [Sustentar confiança, conflito e reparação no tempo](#dil-02) | [DIL-01](#dil-01), [MEN-05](#men-05) | ✅ A retratação mudou só a crença de quem a ouviu. Nas 2.016 leituras de compromisso a confiança subiu uma única vez por quitação. [Verificação de DIL-02](<docs/evaluation/2026-12-22-dil-02-village-relationships.md>) no PR #157 |
+-| [DIL-03](<docs/planning/prompts/DIL-03.md>) | [Verificar que uma história de vida muda decisões](#dil-03) | [DIL-02](#dil-02), [MEN-07](#men-07), [VID-07](#vid-07) | Disponível |
++| [DIL-03](<docs/planning/prompts/DIL-03.md>) | [Verificar que uma história de vida muda decisões](#dil-03) | [DIL-02](#dil-02), [MEN-07](#men-07), [VID-07](#vid-07) | Em andamento em `test/dil-03-compare-life-histories-under-matched-conditions` |
+
+ ```mermaid
+ flowchart LR
+diff --git a/docs/engineering/test-backlog.md b/docs/engineering/test-backlog.md
+index 36067b1265d058214d16a969dd50aeb674d7a1dc..90d26102335ef37d73dc6c5ce557c28179d50964 100644
+--- a/docs/engineering/test-backlog.md
++++ b/docs/engineering/test-backlog.md
+@@ -1029,7 +1029,7 @@ _(a preencher pela tarefa)_
+
+ ### Automatizar na integração
+
+-- **B** given otherwise identical histories when a late reminder lacks personal support then a present choice and its alternatives remain unchanged — DIL-03
++- **B** given otherwise identical histories when a late reminder lacks personal support then a present choice and its alternatives remain unchanged — coberto pelos [pares cegos de DIL-03](<../../scripts/eval/village-histories.test.ts>)
+ - **B** given a renegotiated loan and a personal promise when only one bears the repayment reference then only that obligation can close — ECO-06
+ - **C** given different contact histories across cohorts when a custom favors reconciliation then the injured party still controls consent — CUL-01
+
+@@ -1050,3 +1050,15 @@ _(a preencher pela tarefa)_
+
+ - Conferir se um leitor consegue distinguir o que a pessoa viu,
+   o que entendeu e o que repetiu, sem ler a avaliação privada do mestre.
++
++## DIL-03 — Verificar que uma história de vida muda decisões
++
++### Automatizar na integração
++
++- **B** given a shared debt and a hidden clause when knowledge reaches one household then their first changed choice follows that receipt — ECO-09
++- **C** given two visits in opposite order when inspecting the same history then personal alternatives and the next receipt stay fixed — OBSERV-02
++
++### Verificar à mão
++
++- Conferir em dois históricos sintéticos o instante em que a lembrança surge,
++  a espera em empate e a diferença entre saber da correção e falar dela.
+diff --git a/docs/evaluation/2026-12-22-dil-03-village-histories.md b/docs/evaluation/2026-12-22-dil-03-village-histories.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..36a02f6a920a890968d8235c4e3ba4f57816014e
+--- /dev/null
++++ b/docs/evaluation/2026-12-22-dil-03-village-histories.md
+@@ -0,0 +1,162 @@
++# DIL-03 — A caixa que a família conservou
++
++Aos 11 anos, o morador 2 pôde se preparar para explicar como conservar
++uma caixa na oficina. Em 48 trajetórias dirigidas ele se preparou quatro
++vezes e esperou nas outras 44. Ao comparar 72 pares, a primeira escolha
++que mudou caiu no segundo 315.360.300 em todos os 12 pares com mudança.
++Nos 12 controles cegos, trocar o antecedente oculto preservou inclusive
++as duas alternativas, as leituras privadas e o recibo do encontro.
++
++## Como repetir
++
++Base `343c5ba` mais os arquivos deste PR. A revisão do
++[observador](<../../scripts/eval/village-histories.ts>) tem identificador
++Git `64af4290c7c5cf8cd02f59c3628c637631615f30`. Os perfis de fundação,
++calendário, família, arquivo, notícia, valores, repertório, agenda, plano,
++relação e encontro usam as regras v1 da base. O
++[protocolo](<../../eval/village/histories/README.md>) fixa o cenário,
++a lista, as previsões e a alteração de visibilidade feita no ensaio
++preliminar. Para repetir na raiz com as dependências instaladas, sem
++modelo, rede ou chave de inferência, use Node 24.
++
++```bash
++node scripts/eval/village-histories.ts
++npx vitest run --project scripts scripts/eval/village-histories.test.ts --maxWorkers=1
++```
++
++A chave da família e da reflexão é (17, 23). A cena usa elenco 11 e
++cena 23. A ordem foi sorteada pelo avaliador no domínio `DIRECT_CHOICE`
++com (17, 23), finalidade 85 e posição individual na grade. A reabertura
++inverteu essa ordem. A sonda separada usou (123, 456), finalidade 84,
++entidade 2, causa 17 e posição 0 em T+300. Suas 144 leituras por passagem
++repetiram `541506d23819c058` antes da deliberação, depois dela e após o
++encontro. O planejamento privado compara expectativas sem pedir um
++sorteio de ação ao mundo.
++
++## Uma família em duas histórias
++
++A fundação de [VID-07](<2026-12-22-vid-07-village-demography.md>)
++iniciou no segundo zero, com oito identidades em duas casas. Conservamos
++os oito moradores por dez anos de 365 dias, sem nascimento, saída ou
++óbito. Cada censo anual fechou e repetiu os identificadores da execução
++direta após restaurar o marco. O hash dos dez balanços foi
++`775f2ec349677193`. No segundo T = 315.360.000, a abertura comum teve
++hash `3906c3db9f025482`. A comparação fixa calendário, meios pessoais,
++necessidades, oficina e prática, incluindo o livro após a prática e a
++mesma oportunidade de estudo. A agenda contém o projeto 1. Esperar e
++preparar-se continuam disponíveis nos três cortes.
++
++O primeiro contato neutro de 2 com o objeto 7 ocorreu aos três anos.
++No segundo 126.144.000, aos cinco anos, o segundo contato teve intensidade
++10.000 no despejo e zero na história estável. São hipóteses sintéticas
++sobre a importância de uma caixa que foi conservada. A entrega a 2 gerou
++apego de 2.500 ou zero em PSI-05. A entrega apenas a 0 deixou a experiência
++ausente para 2. Ambos os antecedentes terminam com o mesmo sinal de
++abrigo na véspera. O caso representa a experiência por uma observação
++particular, sem simular um processo legal de remoção.
++
++Em T−900 o morador leu o gesto 4 e em T−800 praticou a técnica 10 com a
++ferramenta 1. [MEN-07](<2026-12-22-men-07-village-skills.md>) confirmou
++a aprendizagem em todas as leituras. Em T−60 as fontes 1 e 5 informaram
++versões opostas sobre a pessoa 4 ter fechado a oficina. O indicador real
++de abertura ficou restrito às testemunhas de origem. O morador 2 recebeu
++o assunto e as versões alegadas. Em T a versão 2, adversa, tinha apoio
++5.995 contra 4.396 da versão 1. Em T+299 eram 5.974 e 4.381. Em T+300
++a fonte 1 corrigiu a versão para um único destinatário. O apoio à versão 1
++chegou a 10.355 se o destinatário foi 2. Se foi 6, a conta de 2 continuou
++em 5.974 contra 4.381. A confiança de 2 em 4 permaneceu em 2.500 após a
++queda inicial de 4.000, conforme a [regra de DIL-02](<2026-12-22-dil-02-village-relationships.md>).
++
++## O primeiro desvio
++
++A tabela compara quatro trajetórias do morador 2 a custo 5. Os valores
++são da tarefa. Esperar vale zero em todos os casos. Cada identificador
++permite localizar a linha em `run.rows` e os pares em
++`run.contrasts.table`. Só a primeira linha terminou com preparação.
++
++| História de 2 | ID | T | T+299 | T+300 | Assinatura do percurso |
++| --- | --- | ---: | ---: | ---: | --- |
++| Despejo lembrado e correção recebida | `848b1ce46bb8733a` | −3 | −3 | 5 | `81a28b744f1349ed` |
++| Estabilidade lembrada e correção recebida | `cff38b03a0d2cc49` | −8 | −8 | −5 | `8d9e05d5052cd26c` |
++| Despejo lembrado e correção só para 6 | `8e1bb830c7e9e075` | −3 | −3 | −3 | `dd31f5ee9376f5bd` |
++| Despejo conhecido só por 0 e correção recebida | `a35747397e326c55` | −8 | −8 | −5 | `a24402529ac8b7f8` |
++
++Na primeira e terceira linhas, a leitura privada de 2 em T+299 deu
++`ab6d259a6a900b64` e o plano deu `b8dce8700cb3e952` em ambas. A primeira
++diferença desse par ocorreu no intervalo fechado
++[315.360.300, 315.360.300]. Com a correção o plano passou a
++`0dbba1088041fec2`. Sem a correção ficou em `de85bdf4258c8c8e`.
++Na primeira e segunda linhas, a experiência já era distinta aos cinco
++anos e o valor diferia desde a abertura da tarefa. A escolha continuou
++idêntica até a correção.
++
++A comparação de risco usou a frequência pessoal. Antes da correção, uma
++de duas fontes sustentava a versão 1. Com a correção, ambas a sustentam.
++No sucesso, 40 pontos ponderados pelo apego rendem 10 ou zero antes do
++custo. A recusa vale −12. O perfil trunca a expectativa em direção a zero.
++Com apego, a custo 5, a média de 5 e −12 resulta em −3 após truncar.
++A certeza de sucesso eleva a alternativa a 5. Esse cálculo independente
++reproduziu as 144 decisões e os 48 desfechos sem exceção.
++
++## Todos os pares e as esperas
++
++Cada eixo produziu 24 pares a custo fixo. Houve quatro mudanças por eixo
++e 60 pares mantiveram a mesma escolha. Em 36 pares a pista diferenciou
++a história aos cinco anos, em 24 a correção mudou a leitura de 2 em
++T+300 e em 12 a pista não chegou. O primeiro valor distinto apareceu
++em T em 24 pares e em T+300 em 21 pares. Os outros 27 preservaram
++o valor. Nenhum par de correção divergiu antes da entrega.
++
++| Apego e correção recebida por 2 | Trajetórias | Valores finais para custos 12, 10, 8, 5, 2 e 0 | Preparou | Esperou |
++| --- | ---: | --- | ---: | ---: |
++| 0, ausente | 18 | −12, −11, −10, −8, −7, −6 | 0 | 18 |
++| 0, recebida | 18 | −12, −10, −8, −5, −2, 0 | 0 | 18 |
++| 2.500, ausente | 6 | −7, −6, −5, −3, −2, −1 | 0 | 6 |
++| 2.500, recebida | 6 | −2, 0, 2, 5, 8, 10 | 4 | 2 |
++
++As quatro preparações previstas ocorreram aos custos 8, 5, 2 e 0. Os
++quatro empates resultaram em espera. O custo 12 manteve a espera mesmo
++após a correção e com apego. A versão corrigida, por si só, foi
++insuficiente em 20 das 24 trajetórias de quem a ouviu.
++
++Nos quatro casos ativos, MEN-06 reservou a ferramenta e concluiu o passo
++10 em T+420. O caso de custo 5 teve recibo `fc55c565a2856755`. Nos outros
++44 casos o plano de espera ficou sem rota e sem reserva. Todos os livros
++fecharam sem pendência. Em T+420, o roteiro do encontro 303 usou
++`TELL` após o passo concluído e `STAY_SILENT` após esperar. A pessoa 4
++recebeu respectivamente `REPORT` ou `SILENCE` por DIL-01. A fala diferiu
++nos mesmos 12 pares. A resposta foi prescrita pelo ensaio a partir da
++execução. A interpretação pelo destinatário foi calculada pelo motor.
++
++## Controles, custo e limites
++
++O observador neutro falhou nos cinco testes iniciais. Após o primeiro
++ensaio, uma leitura direta revelou que a ocorrência da oficina ainda
++exibia o indicador de abertura à pessoa 2, embora a decisão usasse só os
++relatos. O sexto teste falhou nesse campo. Restringimos o indicador a
++1 e 5 e repetimos a grade inteira. A projeção de 2 expõe só o assunto
++da oficina e as versões recebidas. O número de preparações e os 12 pares
++com mudança se repetiram. A conferência independente foi exigida no
++teste antes de acrescentá-la à medição final. Nenhum caso foi excluído.
++
++A execução e a reabertura em JSON deram `7e4a5306f0708774`, sem primeira
++divergência. O relatório determinístico teve assinatura `dee76ab750e19f55`.
++Após aquecimento, cinco repetições seriais no Mac mini com Node 24.22.3
++levaram em média 489,49 ms por bateria completa incluindo a reabertura
++e 521,12 ms no p95 pelo posto superior. O pico observado no processo foi
++335 MiB. Cada execução terminou no encontro previsto, sem interrupção.
++A suíte focada passou em 43 testes de oito arquivos. A cobertura da
++seleção foi 96,49% das linhas e 84,36% dos ramos.
++
++Os pares compartilham a mesma fundação. A comparação percorre uma
++oportunidade de estudo com três revisões. A projeção física usa a taxa
++neutra de espera enquanto o estudo ocupa 120 segundos no plano.
++Não há produção de bens, sorteio natural de mudança de casa ou seleção
++autônoma da fala. As observações isolam a decisão de um personagem.
++A década de obrigações e sucessão ainda depende de ECO-09. A reserva
++de VIL-05 permaneceu fechada.
++
++Para reverter, preservar o protocolo, a base, o JSON e o último marco
++íntegro. Retirar em PR o ensaio, os testes e a exportação do construtor
++de cena usada aqui. As regras, os formatos e os dados de campanha
++permanecem intactos.
+diff --git a/eval/village/histories/README.md b/eval/village/histories/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e89f132b9e238d8f9bebd60f7f93ed14b230d503
+--- /dev/null
++++ b/eval/village/histories/README.md
+@@ -0,0 +1,146 @@
++# DIL-03 — Histórias diferentes na mesma abertura
++
++## Protocolo registrado antes dos dados
++
++Usar a base `343c5ba`, Node 24 e os contratos v1. Este ensaio
++dirigido verifica a decisão de uma identidade conhecida em cenários
++sintéticos. O [controle de R07](<../../../docs/studies/AI-Fantasy-Pesquisa.md#r07--o-que-a-pessoa-sabe-e-o-que-a-leva-a-agir>)
++exige igualdade sem acesso à pista. A [ressalva de R14](<../../../docs/studies/AI-Fantasy-Pesquisa.md#r14--é-possível-voltar-dez-anos-depois-e-descobrir-o-que-cada-pessoa-fez>)
++impede inferir uma vida original dos totais de população.
++
++Usar as duas casas de VID-07, chave da família 17 e 23. Fixar oito
++fundadores, sem novos nascimentos ou óbitos. O morador 2 nasceu um
++ano antes da origem. Conferir o censo por ano, o balanço, a identidade e
++a idade após dez anos de 365 dias. A abertura T fica no segundo
++315.360.000. Fixar o estoque e a agenda atuais, os titulares, o abrigo,
++a técnica, a ferramenta e a disponibilidade da oficina. Não inferir
++conteúdo mental a partir das margens demográficas.
++
++A infância prévia é um antecedente de cenário. Aos três anos há um contato
++neutro com o objeto 7, uma caixa portátil de lembranças. Aos cinco, a
++família conservou a caixa durante um despejo ou seguiu com moradia estável.
++Atribuir ao contato uma intensidade sintética de 10.000 ou zero.
++O arquivo guarda a observação privada e a causa. Comparar a entrega
++pessoal com a entrega somente a um adulto. Aplicar a atualização de
++um quarto de PSI-05 à intensidade efetivamente recebida. Não simular
++um processo jurídico, deduzir uma preferência de toda criança ou alterar
++o saldo atual. Registrar o mesmo abrigo na véspera da decisão.
++
++O titular aprende o gesto 4 da técnica 10 com manual e prática verificáveis
++em MEN-07. A técnica permite uma tarefa de estudo de 120 segundos.
++O exercício é se preparar para explicar na oficina como conservar a caixa.
++A pessoa 1 diz por engano que a pessoa 4 fechou a oficina (versão 2).
++A pessoa 5 informa que está aberta (versão 1). Fixar a confiança prévia
++nos dois relatos em +4.000 e −4.000, respectivamente. A versão adversa
++deve pesar mais em PSI-02 e em DIL-02. A frequência de MEN-03 começa
++em 1 de 2. Disponibilidade real e relatos são entradas separadas.
++
++## Pares, controles e hipóteses
++
++Usar o produto das quatro dimensões abaixo. Os 48 casos incluem todas
++as combinações. Nenhum caso pode ser retirado em função da resposta.
++
++| Dimensão | Valores |
++| --- | --- |
++| Antecedente | Estabilidade ou despejo |
++| Cópia do segundo contato | Titular 2 ou somente adulto 0 |
++| Correção em T+300 | Informante 1 corrige a versão para 2 ou somente para 6 |
++| Custo da preparação | 12, 10, 8, 5, 2 ou 0 pontos |
++
++Fixar um projeto sem importância adicional ou atraso, uma oportunidade
++real e a alternativa de espera com valor zero. A recusa custa 12 pontos.
++O sucesso rende 40 pontos ponderados apenas pelo apego pessoal à caixa,
++menos o custo de preparação. Testar a escolha determinística de MEN-06
++pelo repertório de MEN-07, com critério de expectativa e pressão zero.
++A espera, de execução local, prevalece em empate. Manter constante o
++orçamento de 64 nós. Uma frequência de 1 de 2 mantém a tarefa abaixo de
++zero mesmo com apego 2.500. Ao receber a correção, a frequência deve ser
++2 de 2. Com apego 2.500 a tarefa passa a valer 10 menos o custo.
++
++Ler em T, T+299 e T+300. Comparar cada par que muda apenas um fator
++entre infância, acesso e correção, mantendo o custo. Procurar o
++primeiro segundo com pista, alteração de valor, mudança de escolha,
++execução e fala. O par de referência usa custo 5. Esperar quatro
++preparações nas 48 trajetórias, todas com despejo, lembrança própria,
++correção ouvida e custo inferior a 10. Os demais resultados devem
++preservar a espera. São quatro empates no corte final, três sem apego
++com custo zero e um com apego e custo 10. Separar a ausência de pista
++da escolha de esperar com a pista disponível.
++
++## Lista de testes e medições
++
++1. Comparar as dez margens do censo e a abertura pública completa.
++   Incluir a situação física, os recursos, o calendário, os fatos
++   públicos, a prática e as oportunidades. Uma diferença interrompe
++   a atribuição causal.
++2. Comparar recibos, idade do contato, intensidade, apego, alternativas,
++   apoio, custo, valor e primeira escolha. O controle sem acesso deve
++   dar igualdade completa da perspectiva de 2 mesmo se a história
++   oculta mudar. O autor de correção e o conteúdo permanecem iguais
++   entre os dois destinos. A resposta privada não antecipa a entrega.
++3. Conferir uma preparação escolhida na reserva e na execução reais de
++   MEN-06. Encerrar em T+420 com a ferramenta liberada. No encontro,
++   emitir um relato após conclusão e permanecer em silêncio quando
++   houver espera. Conferir o recibo de DIL-01 e o efeito social já
++   observado em DIL-02. Uma correção não apaga o dano anterior.
++4. Reabrir os documentos em JSON e conferir os hashes de todas as
++   trajetórias. Preservar a chave da reflexão 17 e 23 e as sementes
++   11 e 23 de elenco e cena. Comparar a sonda de sorteio de chave
++   123 e 456 no domínio `DIRECT_CHOICE`, finalidade 84, entidade 2,
++   causa 17 e posição 0 em T+300. Nenhum futuro ou controle gasta
++   outro sorteio. Divergência exige isolar o fluxo e repetir o par.
++5. Relatar os desvios de cada dimensão e as exceções. Medir a bateria
++   direta com reabertura após aquecimento em cinco repetições seriais.
++   Usar média e p95 por posto superior. Registrar início, fim, custo e
++   condição de término. Não extrapolar para uma campanha de 50 anos.
++
++## Verificação adicional da perspectiva
++
++No ensaio preliminar a projeção pública da ocorrência expunha também o
++estado de abertura da oficina. Antes de repetir a coleta, verificar
++diretamente a vista de 2. O campo comum identifica a pessoa 4 ligada à
++oficina. Reservar o indicador de abertura às testemunhas 1 e 5. Exigir
++que os relatos projetados para 2 conservem apenas o assunto e as versões
++alegadas. A perda de 12 pontos, a pista, os pares e as expectativas
++de escolha ficam inalterados.
++
++## Ordem da coleta confirmatória
++
++As comparações de desenvolvimento percorreram a grade lexicográfica
++com a observação inicial e a corrigida. Para a coleta final no Mac
++mini, sortear a posição das 48 variantes com chave 17 e 23, domínio
++`DIRECT_CHOICE`, finalidade 85, causa 17 e entidade 2 em T. Usar a
++posição na grade acima, com falso antes de verdadeiro e o custo como
++último eixo. Ordenar pelo resultado uniforme entre 0 e 9.999 e pela
++posição em caso de empate. Reabrir na ordem inversa e comparar em ordem
++canônica. Esses sorteios pertencem ao avaliador. O fluxo da pessoa
++continua separado. Interromper a atribuição se a ordem mudar o resultado.
++Trata-se de uma única fundação sintética dirigida. A hipótese rival é que
++a ausência de uma pista pessoal permita a mesma mudança de conduta.
++O efeito mínimo no caso de referência é uma escolha diferente.
++O ensaio termina ao registrar o encontro no último corte ou detectar
++uma divergência. O conjunto reservado de VIL-05 fica fechado.
++
++## Reprodução
++
++Usar Node 24 com as dependências fixadas na raiz. A saída integral
++identifica as 48 trajetórias por `id` e inclui os 72 pares em
++`run.contrasts.table`. Cada linha contém os cortes, os recibos pessoais
++de apoio, o valor das alternativas e o desfecho. O campo
++`run.unexplained` lista desvios da conta independente feita após a decisão.
++O [relatório de DIL-03](<../../../docs/evaluation/2026-12-22-dil-03-village-histories.md>)
++expõe a primeira diferença e os limites da comparação.
++
++```bash
++npx vitest run --project scripts scripts/eval/village-histories.test.ts --maxWorkers=1
++node scripts/eval/village-histories.ts
++```
++
++Os [registros de entrada](<../../../scripts/eval/village-history-records.ts>)
++e a [abertura](<../../../scripts/eval/village-history-opening.ts>)
++usam os controles de [VID-07](<../demography/README.md>),
++[PSI-05](<../values/README.md>), [MEN-07](<../skills/README.md>),
++[MEN-06](<../plans/README.md>) e [DIL-02](<../relationships/README.md>).
++O [encerramento](<../../../scripts/eval/village-history-execution.ts>)
++usa a cena de [DIL-01](<../exchanges/README.md>) sem forçar o que os
++presentes ouvirão.
+diff --git a/scripts/eval/village-exchange-cases.ts b/scripts/eval/village-exchange-cases.ts
+index e17e5ccb5126fbb8e29bd889c8c108a74c87980d..1e4903554543db57ffffed7c650f43a3e7a4894e 100644
+--- a/scripts/eval/village-exchange-cases.ts
++++ b/scripts/eval/village-exchange-cases.ts
+@@ -42,7 +42,7 @@ export const report: ActLabel = { ...WHISPER, act: "TELL" };
+ export const key = { formatVersion: 1, meeting: 19, archiveFact: 0 };
+ export const loan = { kind: "LOAN", resource: 0, quantity: 100, days: 10 };
+
+-function scene(fragment: boolean) {
++export function exchangeScene(fragment: boolean) {
+   const input = {
+     seeds: { castSeed: 11, sceneSeed: 23 },
+     cast: {
+@@ -79,7 +79,7 @@ export function exchangeAt(fragment = true, label = request, start = at, meeting
+     openEncounter({
+       foundation,
+       visits,
+-      scene: scene(fragment),
++      scene: exchangeScene(fragment),
+       meetingId: factOf(meetingId),
+       at: instantOf(start),
+     }),
+diff --git a/scripts/eval/village-histories.test.ts b/scripts/eval/village-histories.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..cee855244ad823439b265d46936fd322e816a90a
+--- /dev/null
++++ b/scripts/eval/village-histories.test.ts
+@@ -0,0 +1,107 @@
++import { projectVillageArchive } from "@ai-fantasy/engine";
++import { instantOf, must, residentOf } from "./village-encounter-fixtures.ts";
++import { END } from "./village-demography-open.ts";
++import { FOCAL, reports } from "./village-history-records.ts";
++import { beforeAll, expect, it } from "vitest";
++import { observeVillageHistories } from "./village-histories.ts";
++
++let report: ReturnType<typeof observeVillageHistories>;
++beforeAll(() => {
++  report = observeVillageHistories();
++});
++
++it("given eight dated residents when ten years elapse then every pair shares a verified public opening", () => {
++  expect(report.public).toMatchObject({
++    years: 10,
++    closing: 8,
++    age: 11,
++    divergence: null,
++    openings: 1,
++    practiced: true,
++  });
++  expect(report.rows).toHaveLength(48);
++  expect(report.unexplained).toEqual([]);
++});
++it("given a private eviction receipt when a later correction makes preparation worthwhile then a learned action completes", () => {
++  expect(report.sample.exposed).toMatchObject({
++    experience: { age: 5, stimulus: 10000, attachment: 2500 },
++    timeline: [
++      { at: 315360000, version: 2, probability: 5000, utility: -3, wait: 0, selected: "WAIT" },
++      { at: 315360299, version: 2, probability: 5000, utility: -3, selected: "WAIT" },
++      {
++        at: 315360300,
++        version: 1,
++        probability: 10000,
++        utility: 5,
++        wait: 0,
++        selected: "TASK",
++        trust: 2500,
++      },
++    ],
++    closing: {
++      status: "COMPLETED",
++      held: 0,
++      heldDuring: 1,
++      closes: true,
++      step: 10,
++      at: 315360420,
++      act: "TELL",
++      heard: "REPORT",
++    },
++  });
++  expect(report.sample.stable).toMatchObject({
++    experience: { age: 5, stimulus: 0, attachment: 0 },
++    closing: {
++      status: "WAIT",
++      held: 0,
++      heldDuring: 0,
++      closes: true,
++      step: null,
++      act: "STAY_SILENT",
++      heard: "SILENCE",
++    },
++  });
++});
++it("given a correction confined to someone else when comparing the receiver then no private choice anticipates delivery", () => {
++  expect(report.sample.hidden.timeline).toMatchObject([
++    { version: 2, selected: "WAIT" },
++    { version: 2, selected: "WAIT" },
++    { version: 2, probability: 5000, utility: -3, selected: "WAIT" },
++  ]);
++  expect(report.contrasts).toMatchObject({
++    total: 72,
++    distinctChoices: 12,
++    unchanged: 60,
++    priorMismatches: 0,
++    byAxis: { childhood: 4, access: 4, correction: 4 },
++    firstChoice: [315360300, 315360300],
++  });
++});
++it("given histories without a personal cue when changing only the hidden cause then even the private trajectories coincide", () => {
++  expect(report.contrasts.blindPairs).toBe(12);
++  expect(report.contrasts.blindDifferences).toEqual([]);
++  expect(report.sample.blind.experience).toMatchObject({
++    age: null,
++    stimulus: null,
++    attachment: 0,
++  });
++  expect(report.counts).toEqual({ task: 4, wait: 44, tie: 4 });
++});
++it("given the same public and random inputs when restoring every trajectory then the whole suite repeats", () => {
++  expect(report.replayDivergence).toBeNull();
++  expect(report.reopened).toBe(report.final);
++  expect(report.draws).toMatchObject({ distinct: 1, mismatches: 0 });
++});
++
++it("given two competing accounts when inspecting the listener's opening then only the shared subject and alleged versions are visible", () => {
++  const observer = { kind: "RESIDENT" as const, resident: residentOf(FOCAL) };
++  const view = must(
++    projectVillageArchive(reports(true, false).archive, { observer, at: instantOf(END) }),
++  );
++  const shared = [{ attribute: "VALUE", value: 4 }];
++  expect(view.facts).toMatchObject([{ fields: shared }]);
++  expect(view.news).toMatchObject([
++    { claims: shared, allegedVersion: { version: 2 } },
++    { claims: shared, allegedVersion: { version: 1 } },
++  ]);
++});
+diff --git a/scripts/eval/village-histories.ts b/scripts/eval/village-histories.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..64af4290c7c5cf8cd02f59c3628c637631615f30
+--- /dev/null
++++ b/scripts/eval/village-histories.ts
+@@ -0,0 +1,240 @@
++/** DIL-03. Matched histories and paired contrasts. This observer never chooses an action. */
++import { drawAddress, drawVillage, hashState } from "@ai-fantasy/engine";
++import { consider, scenario } from "./village-history-choice.ts";
++import { close, probe } from "./village-history-execution.ts";
++import { commonOpening } from "./village-history-opening.ts";
++import { END } from "./village-demography-open.ts";
++import { must } from "./village-encounter-fixtures.ts";
++import { CORRECTION, FOCAL } from "./village-history-records.ts";
++
++const COSTS = [12, 10, 8, 5, 2, 0];
++const AXES = { childhood: "evicted", access: "access", correction: "corrected" } as const;
++type Axis = keyof typeof AXES;
++type Flags = Parameters<typeof scenario>[1];
++type Arm = ReturnType<typeof scenario>;
++type Input = Flags & { cost: number };
++
++function combinations() {
++  const binary = [false, true];
++  return binary.flatMap((evicted) =>
++    binary.flatMap((access) => binary.map((corrected) => ({ evicted, access, corrected }))),
++  );
++}
++
++function journey(arm: Arm, input: Input, replay: boolean) {
++  const before = probe();
++  const options = arm.review.map((view) => consider(view, input.cost, replay));
++  const last = options.at(-1);
++  if (!last || last.reading.at !== CORRECTION) throw new Error("Missing last cut");
++  const middle = probe();
++  const closing = close(last, arm.available);
++  const draws = [before, middle, probe()];
++  const timeline = options.map((row) => row.reading);
++  const path = { experience: arm.experience, timeline, closing };
++  return {
++    id: hashState(input),
++    input,
++    publicOpening: arm.publicOpening,
++    ...path,
++    signature: hashState(path),
++    draws,
++  };
++}
++type Row = ReturnType<typeof journey>;
++
++function positionOf(position: number) {
++  const address = drawAddress({
++    domain: "DIRECT_CHOICE",
++    instant: END,
++    purpose: 85,
++    entity: FOCAL,
++    cause: 17,
++    position,
++  });
++  return must(drawVillage({ low: 17, high: 23 }, address, { kind: "UNIFORM", bound: 10000 }))
++    .outcome;
++}
++
++function battery(replay: boolean) {
++  const opening = commonOpening(replay);
++  const runs = combinations().flatMap((flags, i) => {
++    const arm = scenario(opening, flags, replay);
++    return COSTS.map((cost, k) => {
++      const index = i * COSTS.length + k;
++      return { index, rank: positionOf(index), arm, input: { ...flags, cost } };
++    });
++  });
++  runs.sort((a, b) => a.rank - b.rank || a.index - b.index);
++  if (replay) runs.reverse();
++  const completed = runs.map(({ index, arm, input }) => ({
++    index,
++    row: journey(arm, input, replay),
++  }));
++  const rows = completed.sort((a, b) => a.index - b.index).map((item) => item.row);
++  return { summary: opening.summary, rows };
++}
++
++function match(rows: Row[], input: Input) {
++  const id = hashState(input);
++  const row = rows.find((item) => item.id === id);
++  if (!row) throw new Error("Missing paired arm " + id);
++  return row;
++}
++function sample(rows: Row[]) {
++  const positive = { evicted: true, access: true, corrected: true, cost: 5 };
++  return {
++    exposed: match(rows, positive),
++    stable: match(rows, { ...positive, evicted: false }),
++    hidden: match(rows, { ...positive, corrected: false }),
++    blind: match(rows, { ...positive, access: false }),
++  };
++}
++
++function contrast(left: Row, right: Row, axis: Axis) {
++  const differs = (key: keyof Row["timeline"][number]) =>
++    left.timeline.find((point, i) => point[key] !== right.timeline[i]?.[key])?.at ?? null;
++  const choice = differs("selected");
++  const privateChange = differs("privateDigest");
++  const value = differs("utility");
++  const blind = axis === "childhood" && !left.input.access;
++  const early =
++    (choice !== null && choice < CORRECTION) ||
++    (axis === "correction" &&
++      hashState(left.timeline.slice(0, -1)) !== hashState(right.timeline.slice(0, -1)));
++  const cue = axis === "correction" ? privateChange : (left.experience.at ?? right.experience.at);
++  return {
++    axis,
++    from: left.id,
++    to: right.id,
++    blind,
++    cue,
++    privateChange,
++    value,
++    choice,
++    early,
++    same: left.signature === right.signature,
++    utterance: left.closing.act !== right.closing.act,
++  };
++}
++
++function pairs(rows: Row[], axis: Axis) {
++  const key = AXES[axis];
++  return rows
++    .filter((row) => !row.input[key])
++    .map((row) => {
++      const other = match(rows, { ...row.input, [key]: true });
++      return contrast(row, other, axis);
++    });
++}
++
++function contrasts(rows: Row[]) {
++  const table = [
++    ...pairs(rows, "childhood"),
++    ...pairs(rows, "access"),
++    ...pairs(rows, "correction"),
++  ];
++  const blind = table.filter((pair) => pair.blind);
++  const different = table.filter((pair) => pair.choice !== null);
++  const cuts = different.flatMap((pair) => pair.choice ?? []);
++  const count = (axis: Axis) => different.filter((pair) => pair.axis === axis).length;
++  return {
++    total: table.length,
++    distinctChoices: different.length,
++    unchanged: table.length - different.length,
++    priorMismatches: table.filter((pair) => pair.early).length,
++    byAxis: {
++      childhood: count("childhood"),
++      access: count("access"),
++      correction: count("correction"),
++    },
++    firstChoice: cuts.length ? [Math.min(...cuts), Math.max(...cuts)] : [],
++    blindPairs: blind.length,
++    blindDifferences: blind.filter((pair) => !pair.same),
++    table,
++  };
++}
++
++/** Independent arithmetic for this exercise alone, after the motor has closed each history. */
++function explained(row: Row) {
++  const { evicted, access, corrected, cost } = row.input;
++  const personal = access && evicted;
++  const gain = (personal ? 10 : 0) - cost;
++  const acts = corrected && gain > 0;
++  const expectedAge = access ? 5 : null;
++  if (row.experience.age !== expectedAge || row.experience.attachment !== (personal ? 2500 : 0))
++    return false;
++  return (
++    row.timeline.every((point) => correctReview(point, gain, corrected)) &&
++    correctClose(row.closing, acts)
++  );
++}
++
++function correctReview(point: Row["timeline"][number], gain: number, corrected: boolean) {
++  const informed = point.at === CORRECTION && corrected;
++  const expected = informed ? gain : Math.trunc((gain - 12) / 2);
++  const selected = expected > 0 ? "TASK" : "WAIT";
++  const [version, probability] = informed ? [1, 10000] : [2, 5000];
++  const heard = point.version === version && point.probability === probability;
++  const value = point.utility === expected && point.wait === 0;
++  return heard && value && point.selected === selected && point.trust === 2500;
++}
++
++function correctClose(result: Row["closing"], acts: boolean) {
++  if (!result.closes || result.held !== 0 || result.heldDuring !== Number(acts)) return false;
++  const expected = acts
++    ? ["COMPLETED", 10, "TELL", "REPORT"]
++    : ["WAIT", null, "STAY_SILENT", "SILENCE"];
++  return hashState([result.status, result.step, result.act, result.heard]) === hashState(expected);
++}
++
++function counts(rows: Row[]) {
++  const tie = rows.filter((row) => {
++    const last = row.timeline.at(-1);
++    return last?.utility === last?.wait;
++  }).length;
++  const task = rows.filter((row) => row.closing.status === "COMPLETED").length;
++  const wait = rows.filter((row) => row.closing.status === "WAIT").length;
++  return { task, wait, tie };
++}
++
++/** Compare the restored histories in full. Input names are excluded from blind equality. */
++export function observeVillageHistories() {
++  const { summary, rows } = battery(false);
++  const restored = battery(true);
++  const diff = rows.find((row, i) => hashState(row) !== hashState(restored.rows[i]));
++  const source = rows.flatMap((row) => row.draws);
++  const draws = {
++    distinct: new Set(source).size,
++    mismatches: source.filter((hash) => hash !== source[0]).length,
++  };
++  const openings = new Set(rows.map((row) => row.publicOpening)).size;
++  const final = hashState({ summary, rows });
++  return {
++    public: { ...summary, openings },
++    rows,
++    sample: sample(rows),
++    counts: counts(rows),
++    unexplained: rows.filter((row) => !explained(row)).map((row) => row.id),
++    contrasts: contrasts(rows),
++    draws,
++    final,
++    reopened: hashState(restored),
++    replayDivergence: diff?.id ?? null,
++  };
++}
++
++function benchmark(repetitions: number) {
++  const run = observeVillageHistories();
++  const reference = hashState(run);
++  const durations = Array.from({ length: repetitions }, () => {
++    const start = performance.now();
++    const other = observeVillageHistories();
++    const elapsed = performance.now() - start;
++    if (hashState(other) !== reference) throw new Error("Different repetition");
++    return elapsed;
++  }).sort((a, b) => a - b);
++  const meanMs = durations.reduce((total, x) => total + x, 0) / repetitions;
++  const p95Ms = durations[Math.ceil(repetitions * 0.95) - 1];
++  return { node: process.version, repetitions, durations, meanMs, p95Ms, reference, run };
++}
++if (import.meta.main) process.stdout.write(JSON.stringify(benchmark(5), null, 2) + "\n");
+diff --git a/scripts/eval/village-history-choice.ts b/scripts/eval/village-history-choice.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c099ddd5e875ca724fb6bd1ca0df0164f196bf1f
+--- /dev/null
++++ b/scripts/eval/village-history-choice.ts
+@@ -0,0 +1,224 @@
++/** Frozen present opportunities with private views rebuilt at the three cuts. */
++import {
++  advanceVillageReflections,
++  chooseVillageLeisure,
++  composeLearnedVillagePlan,
++  createVillageEmotions,
++  createVillageReflections,
++  hashState,
++  valueOfTarget,
++  villageGoalsAt,
++  villageRelationshipAt,
++  villageValuesAt,
++  type VillageGoalRequest,
++  type VillageLearnedPlanRequest,
++  type VillagePlanContext,
++} from "@ai-fantasy/engine";
++import { END } from "./village-demography-open.ts";
++import { instantOf, must } from "./village-encounter-fixtures.ts";
++import type { Opening } from "./village-history-opening.ts";
++import {
++  age,
++  BOX,
++  childhood,
++  CUTS,
++  FOCAL,
++  publicDigest,
++  reports,
++  saved,
++  TOPIC,
++} from "./village-history-records.ts";
++import { proposal } from "./village-plans-fixtures.ts";
++
++const OWNER = { formatVersion: 1 as const, resident: FOCAL };
++const project: VillageGoalRequest = {
++  ...OWNER,
++  projects: [
++    {
++      id: 1,
++      motive: "STUDY",
++      at: END,
++      cause: 17,
++      importance: 0,
++      deadline: END + 8 * 3600,
++      delayPerHour: 0,
++    },
++  ],
++  changes: [],
++  reservations: [],
++  offers: CUTS.map((at) => ({ id: 10, at, goals: [1], money: 0, seconds: 120 })),
++};
++type Personal = ReturnType<typeof childhood>;
++type News = ReturnType<typeof reports>;
++
++function reflections(opening: Opening, journal: News) {
++  const emotions = must(createVillageEmotions(opening.body, { formatVersion: 1, baselines: {} }));
++  const context = { body: opening.body, emotions, claims: journal.index };
++  const initial = must(
++    createVillageReflections(context, {
++      formatVersion: 1,
++      key: { low: 17, high: 23 },
++      style: "RUMINATIVE",
++      topics: [{ proposition: TOPIC, motive: "RUMOR", salience: 0, pending: false }],
++      changes: [],
++    }),
++  );
++  return { initial, context };
++}
++function reading(opening: Opening, personal: Personal, journal: News, replay: boolean) {
++  const { context, initial } = reflections(opening, journal);
++  return opening.snapshots.map(({ formation, person }) => {
++    const at = person.at;
++    const { body, state } = must(advanceVillageReflections(initial, context, at));
++    const { archive } = personal;
++    const values = must(
++      villageValuesAt({ formation, archive }, saved(personal.values, replay), instantOf(at)),
++    );
++    const { foundation, visits, ledger } = body;
++    const leisure = must(
++      chooseVillageLeisure(
++        { foundation, visits, ledger, values },
++        {
++          ...OWNER,
++          account: 0,
++          currency: 0,
++          from: at,
++          until: at + 3600,
++          budget: 10,
++          boredom: 10000,
++          loneliness: 10000,
++          lowerDeficit: 0,
++          offers: [],
++        },
++      ),
++    );
++    const frame = { body, leisure, material: opening.material, reflections: state };
++    return { person, formation, values, frame };
++  });
++}
++
++function feeling(archive: Personal["archive"], claims: News["index"], at: number) {
++  const dispute = { proposition: TOPIC, adverse: 2, injured: FOCAL };
++  const pair = { ...OWNER, other: 4, since: 0, trust: 4000, disputes: [dispute], promises: [] };
++  const state = must(
++    villageRelationshipAt({ archive, claims, exchanges: [] }, pair, instantOf(at)),
++  );
++  const support = must(claims.read({ resident: FOCAL, proposition: TOPIC, at }));
++  return {
++    alternatives: support.alternatives,
++    trust: state.trust,
++    version: state.disputes[0]?.version,
++    revisions: state.disputes[0]?.revisions,
++  };
++}
++
++function views(opening: Opening, personal: Personal, journal: News, replay: boolean) {
++  const rows = reading(opening, personal, journal, replay);
++  const archive = personal.archive;
++  const claims = journal.index;
++  const frames = rows.map((row) => row.frame);
++  return rows.map(({ person, formation, values, frame }) => {
++    const at = person.at;
++    const agenda = must(villageGoalsAt({ archive, frames }, saved(project, replay), instantOf(at)));
++    const context: VillagePlanContext = { formation, claims, archive, agenda, values };
++    const bond = feeling(archive, claims, at);
++    const privateDigest = hashState({
++      agenda,
++      values,
++      person,
++      bond,
++      reflections: frame.reflections,
++    });
++    return { at, context, bond, person, privateDigest, body: frame.body };
++  });
++}
++
++type View = ReturnType<typeof views>[number];
++
++function experience(opening: Opening, first: View) {
++  const target = valueOfTarget(first.context.values, BOX);
++  if (!target) throw new Error("No neutral contact");
++  const cue = target.history.find((row) => row.cause === 2);
++  return {
++    at: cue?.at ?? null,
++    age: cue ? age(opening.state, cue.at) : null,
++    stimulus: cue?.stimulus ?? null,
++    attachment: target.attachment,
++  };
++}
++
++/** Vary one old fact, its personal receipt or the recipient of the late correction. */
++export function scenario(
++  opening: Opening,
++  flags: { evicted: boolean; access: boolean; corrected: boolean },
++  replay: boolean,
++) {
++  const personal = childhood(flags.evicted, flags.access, replay);
++  const journal = reports(flags.corrected, replay);
++  const review = views(opening, personal, journal, replay);
++  const first = review[0];
++  if (!first) throw new Error("Missing opening view");
++  const workshop = journal.archive.facts[0];
++  const available = workshop?.fields.find((field) => field.attribute === "FLAG")?.value === 1;
++  const publicOpening = hashState({
++    present: opening.digest,
++    workshop,
++    opportunity: project,
++    childhood: publicDigest(personal.archive),
++    facts: publicDigest(journal.archive),
++  });
++  return { review, publicOpening, available, experience: experience(opening, first) };
++}
++
++function offer(at: number, cost: number): VillageLearnedPlanRequest {
++  const gate = { proposition: TOPIC, version: 1, path: [], loss: -12 };
++  const action = {
++    id: 10,
++    goal: 1,
++    requires: null,
++    grants: null,
++    seconds: 120,
++    price: 0,
++    payee: null,
++    tool: 1,
++    gain: 0 - cost,
++    gate,
++  };
++  const stake = {
++    source: "TASK" as const,
++    id: 10,
++    step: 10,
++    reason: "SUCCESS" as const,
++    target: BOX,
++    change: 40,
++  };
++  return {
++    ...proposal,
++    resident: FOCAL,
++    at,
++    actions: [action],
++    risk: { ...proposal.risk, stakes: [stake] },
++  };
++}
++
++/** Every option, including inaction, comes from the planner with the learner's own evidence. */
++export function consider(view: View, cost: number, replay: boolean) {
++  const { at, context, person, bond, privateDigest } = view;
++  const decision = must(composeLearnedVillagePlan(context, person, saved(offer(at, cost), replay)));
++  const task = decision.options.find((row) => row.source === "TASK");
++  const wait = decision.options.find((row) => row.source === "WAIT");
++  const success = task?.outcomes.find((row) => row.reason === "SUCCESS");
++  if (!task || !wait || !success) throw new Error(`Unavailable comparison at ${String(at)}`);
++  const reading = {
++    at,
++    ...bond,
++    probability: success.probability,
++    utility: task.utility,
++    wait: wait.utility,
++    selected: decision.selected.source,
++    privateDigest,
++    decision: hashState(decision),
++  };
++  return { decision, reading, view };
++}
++export type Choice = ReturnType<typeof consider>;
+diff --git a/scripts/eval/village-history-execution.ts b/scripts/eval/village-history-execution.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..f6c20a016d89c2e8f2246d54a38f2ecfa81c5907
+--- /dev/null
++++ b/scripts/eval/village-history-execution.ts
+@@ -0,0 +1,130 @@
++/** Only the last actual choice may reserve a tool or cause a public utterance. */
++import {
++  advanceVillageNeeds,
++  advanceVillagePlan,
++  drawAddress,
++  drawVillage,
++  hashState,
++  ledgerReport,
++  openEncounter,
++  readVillageExchange,
++  recordVillageExchange,
++  reserveVillagePlan,
++  type ActLabel,
++} from "@ai-fantasy/engine";
++import {
++  CHAT,
++  characterOf,
++  decideWith,
++  factOf,
++  instantOf,
++  must,
++} from "./village-encounter-fixtures.ts";
++import { exchangeScene } from "./village-exchange-cases.ts";
++import type { Choice } from "./village-history-choice.ts";
++import { MEETING } from "./village-history-opening.ts";
++import { CORRECTION, FINISH, FOCAL } from "./village-history-records.ts";
++
++const owner = { formatVersion: 1, resident: FOCAL };
++export function probe() {
++  const address = drawAddress({
++    domain: "DIRECT_CHOICE",
++    instant: CORRECTION,
++    purpose: 84,
++    entity: FOCAL,
++    cause: 17,
++    position: 0,
++  });
++  const draw = must(
++    drawVillage({ low: 123, high: 456 }, address, { kind: "UNIFORM", bound: 10000 }),
++  );
++  return hashState(draw.receipt);
++}
++
++function execute({ view, decision }: Choice, available: boolean) {
++  const { ledger } = view.body;
++  if (decision.selected.source === "WAIT") {
++    if (decision.route !== null) throw new Error("Wait cannot execute");
++    return { status: "WAIT", step: null, ledger, heldDuring: 0, receipt: null };
++  }
++  return book(view, decision, available);
++}
++function book(view: Choice["view"], decision: Choice["decision"], available: boolean) {
++  const { ledger } = view.body;
++  const reserved = must(
++    reserveVillagePlan(ledger, decision, {
++      ...owner,
++      at: CORRECTION,
++      operation: 100,
++      expected: hashState(decision),
++    }),
++  );
++  const outcome = must(
++    advanceVillagePlan(
++      { ...reserved, claims: view.context.claims },
++      {
++        ...owner,
++        kind: "ATTEMPT",
++        from: CORRECTION,
++        at: FINISH,
++        step: 10,
++        operation: 110,
++        expected: hashState(reserved.state),
++        freeUntil: FINISH,
++        access: available ? "OPEN" : "CLOSED",
++        qualified: view.person.skills[0]?.status === "KNOWN",
++        price: 0,
++        payee: null,
++        tool: 1,
++      },
++    ),
++  );
++  const { status, completed } = outcome.state;
++  const receipt = hashState({ reserved: reserved.state, closed: outcome.state });
++  return {
++    status,
++    ledger: outcome.ledger,
++    step: completed[0]?.step ?? null,
++    heldDuring: reserved.ledger.reservations.length,
++    receipt,
++  };
++}
++
++function encounter(choice: Choice, completed: boolean) {
++  const body = must(advanceVillageNeeds(choice.view.body, FINISH));
++  if (body.life.instant !== FINISH) throw new Error("Meeting interrupted");
++  const { foundation, visits } = body;
++  const scene = { ...exchangeScene(true), forced: [] };
++  const opened = must(
++    openEncounter({ foundation, visits, meetingId: factOf(MEETING), at: instantOf(FINISH), scene }),
++  );
++  const label: ActLabel = completed
++    ? { ...CHAT, act: "TELL", topic: { type: "PERSON", person: characterOf(1) } }
++    : { ...CHAT, act: "STAY_SILENT", targets: [], topic: { type: "NONE" } };
++  const decision = decideWith(opened, label);
++  const exchange = must(
++    recordVillageExchange({ decision }, { formatVersion: 1, meeting: MEETING, archiveFact: 0 }),
++  );
++  if (exchange.author !== FOCAL) throw new Error("Wrong speaker");
++  const heard = must(readVillageExchange(exchange, { resident: 4, at: FINISH }));
++  return {
++    at: exchange.at,
++    act: exchange.content.value.act,
++    heard: heard?.content?.kind ?? null,
++    perspective: heard?.perspective ?? null,
++    signature: hashState(exchange),
++  };
++}
++
++/** The scripted response is conditional on execution. Interpretations remain personal. */
++export function close(choice: Choice, available: boolean) {
++  const { ledger, ...outcome } = execute(choice, available);
++  const meeting = encounter(choice, outcome.status === "COMPLETED");
++  return {
++    ...outcome,
++    ...meeting,
++    held: ledger.reservations.length,
++    closes: ledgerReport(ledger).closes,
++    book: hashState(ledger),
++  };
++}
+diff --git a/scripts/eval/village-history-opening.ts b/scripts/eval/village-history-opening.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c13ccbb0ef3cf8bf93dc32669b075d3398293170
+--- /dev/null
++++ b/scripts/eval/village-history-opening.ts
+@@ -0,0 +1,199 @@
++/** A decade from a common VID-07 household. No action has been selected at this cut. */
++import {
++  advanceVillageBirths,
++  allocateVillageDay,
++  createVillageBirths,
++  createVillageLedger,
++  createVillageNeeds,
++  emptyVillageVisits,
++  formVillageTraits,
++  hashState,
++  indexVillageEpisodes,
++  parseVillageLedger,
++  parseVillageLedgerFoundation,
++  replayVillageSkills,
++  startVillageActivity,
++  villageMaterialGoalsAt,
++  type VillageBirthState,
++  type VillageFoundation,
++  type VillageSkillRequest,
++} from "@ai-fantasy/engine";
++import { openBirthHousehold } from "./village-births.ts";
++import { decade, replayYears } from "./village-demography-book.ts";
++import { DAY, EMPTY, END, reopen } from "./village-demography-open.ts";
++import { instantOf, meeting, must, stay } from "./village-encounter-fixtures.ts";
++import {
++  age,
++  archiveAt,
++  CUTS,
++  FINISH,
++  FOCAL,
++  home,
++  manual,
++  saved,
++} from "./village-history-records.ts";
++
++export const ACTORS = [FOCAL, 4, 6];
++export const MEETING = 303;
++const PERSON = { formatVersion: 1 as const, resident: FOCAL, account: 0, currency: 0 };
++function opening(replay: boolean) {
++  const context = openBirthHousehold();
++  const first = must(createVillageBirths(context, EMPTY));
++  const state = replay ? reopen(context, first, END) : must(advanceVillageBirths(first, END));
++  const counts = decade(state, []);
++  const check = replayYears(context);
++  const mismatch = check.cuts.find(
++    (cut, i) => hashState(cut.ids) !== hashState(counts.ledger[i]?.ids),
++  );
++  const divergence = check.divergence ?? counts.divergence ?? mismatch?.at ?? null;
++  if (check.final !== hashState(state) || divergence !== null)
++    throw new Error("Different year-end census");
++  const summary = {
++    years: counts.years,
++    closing: counts.closing,
++    age: age(state, END),
++    divergence,
++    digest: counts.digest,
++  };
++  return { state, summary };
++}
++function meetings(foundation: VillageFoundation) {
++  let visits = stay(foundation, emptyVillageVisits(), 200, FOCAL, [END - 1000, END - 700]);
++  const span = [FINISH, FINISH + 600] as const;
++  for (const id of ACTORS) visits = stay(foundation, visits, 210 + id, id, span);
++  return meeting(foundation, visits, MEETING, ACTORS, span);
++}
++function inventory(foundation: VillageFoundation, replay: boolean) {
++  const resources = [0, 1, 2, 3, 4].map((resource) => ({
++    resource,
++    kind: resource === 0 ? "CURRENCY" : "GOODS",
++  }));
++  const source = {
++    formatVersion: 1,
++    resources,
++    accounts: [{ account: 0, holder: { kind: "RESIDENT", resident: FOCAL } }],
++    balances: resources.map(({ resource }) => ({
++      account: 0,
++      resource,
++      amount: resource === 0 ? 20 : 2,
++    })),
++  };
++  const ledger = must(createVillageLedger(foundation, must(parseVillageLedgerFoundation(source))));
++  return replay ? must(parseVillageLedger(saved(ledger, true))) : ledger;
++}
++
++function apprenticeship(at: number): VillageSkillRequest {
++  const profile = { technique: 10, actor: FOCAL, quality: 8000 };
++  const technique = {
++    id: 10,
++    steps: [4],
++    seconds: 10,
++    retention: DAY,
++    amount: 1,
++    material: 2,
++    tool: 1,
++    prerequisites: [],
++  };
++  const input: VillageSkillRequest = {
++    formatVersion: 1,
++    at,
++    catalog: [technique],
++    events: [
++      { ...profile, kind: "READ", id: 1, at: END - 900, index: 1, alias: 1, understood: 4 },
++      { ...profile, kind: "PRACTICE", id: 2, at: END - 800, account: 0, observers: [] },
++    ],
++  };
++  return input;
++}
++function workshop(state: VillageBirthState, replay: boolean) {
++  const { foundation } = state;
++  const journal = archiveAt(manual(), replay);
++  const episodes = must(indexVillageEpisodes(journal));
++  const ledger = inventory(foundation, replay);
++  const visits = meetings(foundation);
++  return (at: number) => {
++    const { family, life } = must(advanceVillageBirths(state, at));
++    const formation = must(
++      formVillageTraits(
++        { family, life, episodes },
++        { formatVersion: 1, resident: FOCAL, experiences: [] },
++      ),
++    );
++    const context = { foundation, visits, ledger, episodes, formations: [formation] };
++    const input = apprenticeship(at);
++    const outcome = must(replayVillageSkills(context, saved(input, replay)));
++    const person = outcome.people[0];
++    if (!person || person.skills[0]?.status !== "KNOWN") throw new Error("Missing skill");
++    return { formation, person, visits, ledger: outcome.ledger, receipts: outcome.receipts };
++  };
++}
++
++function resources(state: VillageBirthState, replay: boolean) {
++  const snapshots = CUTS.map(workshop(state, replay));
++  const first = snapshots[0];
++  if (!first) throw new Error("Missing opportunity");
++  const { foundation } = state;
++  const { routine, body } = condition(state, first);
++  const context = {
++    foundation,
++    routine,
++    archive: archiveAt(home(), replay),
++    formation: first.formation,
++  };
++  const values = { formatVersion: 1, resident: FOCAL, experiences: [] };
++  const material = must(
++    villageMaterialGoalsAt(
++      context,
++      {
++        formatVersion: 1,
++        resident: FOCAL,
++        values,
++        signals: [{ at: END - 500, alias: 1 }],
++        offers: [],
++      },
++      instantOf(END),
++    ),
++  );
++  return { snapshots, body, material };
++}
++function condition(state: VillageBirthState, first: ReturnType<ReturnType<typeof workshop>>) {
++  const { foundation, life } = state;
++  const routine = must(
++    allocateVillageDay(
++      { foundation, visits: first.visits, ledger: first.ledger },
++      {
++        ...PERSON,
++        day: END / DAY - 1,
++        fatigue: 0,
++        hunger: 0,
++        leisureCooldown: 3600,
++        offers: [],
++      },
++    ),
++  );
++  const { visits, ledger } = routine;
++  const opening = must(
++    createVillageNeeds(
++      { foundation, life, visits, ledger },
++      {
++        ...PERSON,
++        food: 3,
++        water: 4,
++        levels: { fatigue: 1000, hunger: 2000, thirst: 1000, hygiene: 1000 },
++        charges: [],
++      },
++    ),
++  );
++  const body = must(startVillageActivity(opening, { activity: "WAIT", until: END + 6 * 3600 }));
++  return { routine, body };
++}
++
++/** The public hash commits to the actual current means, dates and all physical constraints. */
++export function commonOpening(replay: boolean) {
++  const { state, summary } = opening(replay);
++  const { snapshots, body, material } = resources(state, replay);
++  const practiced = snapshots.every((row) => row.receipts[1]?.correct === true);
++  const digest = hashState({ state, body, material, skills: snapshots.map((row) => row.receipts) });
++  return { state, body, material, snapshots, digest, summary: { ...summary, practiced } };
++}
++export type Opening = ReturnType<typeof commonOpening>;
+diff --git a/scripts/eval/village-history-records.ts b/scripts/eval/village-history-records.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..72ffaeeda5e41e7ea280fcfa089daa5c1ce2aab4
+--- /dev/null
++++ b/scripts/eval/village-history-records.ts
+@@ -0,0 +1,222 @@
++/** Scenario inputs and authorized copies. Only the evaluator can see both arms. */
++import {
++  ageInYears,
++  consolidateArchiveFact,
++  emptyVillageArchive,
++  hashState,
++  indexVillageClaims,
++  parseVillageArchive,
++  projectVillageArchive,
++  recordArchiveNews,
++  type ArchiveField,
++  type ArchiveNewsId,
++  type ArchiveSubject,
++  type VillageArchive,
++  type VillageBirthState,
++  type VillageClaimRecord,
++  type VillageValueRequest,
++} from "@ai-fantasy/engine";
++import { END, YEAR } from "./village-demography-open.ts";
++import { instantOf, must, placeOf, residentOf } from "./village-encounter-fixtures.ts";
++
++export const FOCAL = 2;
++export const TOPIC = 7;
++export const CORRECTION = END + 300;
++export const FINISH = CORRECTION + 120;
++export const CUTS = [END, CORRECTION - 1, CORRECTION];
++export const BOX = { kind: "OBJECT", id: 7 } as const;
++const CHILDHOOD = 4 * YEAR;
++const ANNOUNCEMENT = END - 60;
++interface Notice {
++  at: number;
++  owner: number;
++  subject: ArchiveSubject;
++  data: Partial<Record<ArchiveField["attribute"], number>>;
++}
++export function saved(raw: unknown, replay: boolean): unknown {
++  return replay ? JSON.parse(JSON.stringify(raw)) : raw;
++}
++export function archiveAt(archive: VillageArchive, replay: boolean) {
++  return replay ? must(parseVillageArchive(saved(archive, true))) : archive;
++}
++export function age(state: VillageBirthState, at: number) {
++  const born = state.foundation.identities.residents[FOCAL]?.bornAt;
++  if (born === undefined || born === null) throw new Error("Missing focal birth");
++  return must(ageInYears(state.life.calendar, born, instantOf(at)));
++}
++
++function observation(archive: VillageArchive, receipt: Notice) {
++  const resident = residentOf(receipt.owner);
++  const at = instantOf(receipt.at);
++  const fields = Object.entries(receipt.data).map(([name, value]): ArchiveField => ({
++    attribute: name as ArchiveField["attribute"],
++    value,
++    visibleAt: at,
++    subject: receipt.subject,
++    origin: "DIRECT_HISTORY",
++    cause: null,
++    readers: [{ kind: "RESIDENT", resident }],
++  }));
++  const fact = must(
++    consolidateArchiveFact(archive, {
++      kind: "OBSERVATION",
++      occurredAt: at,
++      consolidatedAt: at,
++      author: { kind: "AUTHORITY", authority: "ENGINE" },
++      participants: [resident],
++      causes: [],
++      fields,
++    }),
++  );
++  return must(
++    recordArchiveNews(fact.archive, {
++      source: { kind: "FACT", fact: fact.fact.id, perspective: "DIRECT", perceivedAt: at },
++      receipt: { resident, receivedAt: at },
++      allegedVersion: { version: 1, origin: "DIRECT_HISTORY" },
++    }),
++  ).archive;
++}
++export function manual() {
++  return observation(emptyVillageArchive(), {
++    at: END - 900,
++    owner: FOCAL,
++    subject: { kind: "SELF" },
++    data: { FLAG: 707, COUNT: 10, TERM: 1, VALUE: 4 },
++  });
++}
++export function home() {
++  return observation(emptyVillageArchive(), {
++    at: END - 500,
++    owner: FOCAL,
++    subject: { kind: "PLACE", place: placeOf(0) },
++    data: { FLAG: 610, AMOUNT: 10000, TERM: 0, COUNT: 10000, VALUE: 10000 },
++  });
++}
++
++function memory(archive: VillageArchive, owner: number, cause: number, strength: number) {
++  const at = cause === 1 ? 2 * YEAR : CHILDHOOD;
++  return observation(archive, {
++    at,
++    owner,
++    subject: { kind: "SELF" },
++    data: { FLAG: 1, COUNT: cause, TERM: BOX.id, VALUE: strength },
++  });
++}
++
++export function childhood(evicted: boolean, access: boolean, replay: boolean) {
++  const prefix = memory(emptyVillageArchive(), FOCAL, 1, 0);
++  const source = memory(prefix, access ? FOCAL : 0, 2, evicted ? 10000 : 0);
++  const archive = archiveAt(source, replay);
++  const observer = { kind: "RESIDENT" as const, resident: residentOf(FOCAL) };
++  const view = must(projectVillageArchive(archive, { observer, at: instantOf(CHILDHOOD) }));
++  const experiences = view.news.map((copy) => ({
++    axis: "ATTACHMENT" as const,
++    target: BOX,
++    alias: copy.alias,
++    at: copy.receipt.receivedAt,
++    cause: copy.claims.find((claim) => claim.attribute === "COUNT")?.value ?? 0,
++  }));
++  const values: VillageValueRequest = { formatVersion: 1, resident: FOCAL, experiences };
++  return { archive, values };
++}
++
++/** All hear the subject. Only eyewitnesses know the workshop state first-hand. */
++function workshop() {
++  const at = instantOf(ANNOUNCEMENT);
++  const readers = [1, 2, 3, 5, 6].map((id) => ({
++    kind: "RESIDENT" as const,
++    resident: residentOf(id),
++  }));
++  const detail = {
++    subject: { kind: "SELF" },
++    origin: "DIRECT_HISTORY",
++    cause: null,
++    visibleAt: at,
++  } as const;
++  const witnesses = readers.filter((reader) => reader.resident === 1 || reader.resident === 5);
++  return must(
++    consolidateArchiveFact(emptyVillageArchive(), {
++      kind: "OCCURRENCE",
++      occurredAt: at,
++      consolidatedAt: at,
++      author: { kind: "AUTHORITY", authority: "ENGINE" },
++      participants: [residentOf(4)],
++      causes: [],
++      fields: [
++        { ...detail, attribute: "VALUE", value: 4, readers },
++        { ...detail, attribute: "FLAG", value: 1, readers: witnesses },
++      ],
++    }),
++  );
++}
++
++class Reports {
++  readonly occurrence = workshop();
++  archive = this.occurrence.archive;
++  claims: VillageClaimRecord[] = [];
++  impressions: { news: number; resident: number; reportedBy: number; importance: number }[] = [];
++  witness(id: number) {
++    const at = instantOf(ANNOUNCEMENT);
++    const result = must(
++      recordArchiveNews(this.archive, {
++        source: {
++          kind: "FACT",
++          fact: this.occurrence.fact.id,
++          perspective: "DIRECT",
++          perceivedAt: at,
++        },
++        receipt: { resident: residentOf(id), receivedAt: at },
++        allegedVersion: { version: 1, origin: "DIRECT_HISTORY" },
++      }),
++    );
++    this.archive = result.archive;
++    return result.news.id;
++  }
++  tell(source: ArchiveNewsId, resident: number, target: number | null = null) {
++    const speaker = this.archive.news[source]?.receipt.resident;
++    if (speaker === undefined) throw new Error("Missing speaker");
++    const at = instantOf(target === null ? ANNOUNCEMENT : CORRECTION);
++    const version = speaker === 1 && target === null ? 2 : 1;
++    const result = must(
++      recordArchiveNews(this.archive, {
++        source: { kind: "NEWS", news: source },
++        receipt: { resident: residentOf(resident), receivedAt: at },
++        allegedVersion: { version, origin: "DIRECT_HISTORY" },
++      }),
++    );
++    this.archive = result.archive;
++    const news = result.news.id;
++    this.claims.push({
++      news,
++      resident,
++      proposition: TOPIC,
++      action: target === null ? "REPORT" : "CORRECT",
++      target,
++      cue: "SPEAKER",
++      trust: speaker === 1 ? 4000 : -4000,
++      diagnosis: version === 2 ? "MISTAKE" : "RUMOR",
++    });
++    this.impressions.push({ news, resident, reportedBy: speaker, importance: 0 });
++    return news;
++  }
++}
++
++/** Both residents heard the same earlier reports. Only one receives the correction at the cut. */
++export function reports(corrected: boolean, replay: boolean) {
++  const rows = new Reports();
++  const one = rows.witness(1);
++  const five = rows.witness(5);
++  const focal = rows.tell(one, FOCAL);
++  const neighbor = rows.tell(one, 6);
++  rows.tell(five, FOCAL);
++  rows.tell(five, 6);
++  rows.tell(one, corrected ? FOCAL : 6, corrected ? focal : neighbor);
++  const archive = archiveAt(rows.archive, replay);
++  const claims = saved({ formatVersion: 1, claims: rows.claims }, replay);
++  const impressions = saved({ formatVersion: 1, impressions: rows.impressions }, replay);
++  return { archive, index: must(indexVillageClaims(archive, claims, impressions)) };
++}
++export function publicDigest(archive: VillageArchive) {
++  const observer = { kind: "RESIDENT" as const, resident: residentOf(3) };
++  return hashState(must(projectVillageArchive(archive, { observer, at: instantOf(FINISH) })));
++}

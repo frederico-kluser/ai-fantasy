@@ -1,5 +1,7 @@
 //! Only the scratch repository is modified. Git never receives a remote.
 
+mod functional;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -66,6 +68,7 @@ impl History {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
         for path in [
             "docs/engineering/gpu-qualification.md",
+            "docs/engineering/functional-qualification.md",
             "docs/architecture/adr/0090-native-gpu-engine.md",
         ] {
             self.write(path, &fs::read_to_string(root.join(path)).unwrap());

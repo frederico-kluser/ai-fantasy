@@ -1,6 +1,6 @@
 # Regras de desenvolvimento
 
-**Roteiro nativo.** Para o motor Rust, siga também o [ADR 0090](<../architecture/adr/0090-native-gpu-engine.md>) e as [provas cumulativas](<gpu-qualification.md#controles-cumulativos>). Os requisitos de TypeScript, navegador, servidor, TSDoc e IA abaixo se aplicam ao protótipo. Use Rustdoc na API nativa. Os três ensaios de cada ficha são obrigatórios. Segurança, determinismo, revisão, TDD e limites de complexidade continuam válidos.
+**Roteiro nativo.** Para o motor Rust, siga também o [ADR 0090](<../architecture/adr/0090-native-gpu-engine.md>) e as [provas cumulativas](<gpu-qualification.md#controles-cumulativos>). Os requisitos de TypeScript, navegador, servidor, TSDoc e IA abaixo se aplicam ao protótipo. Use Rustdoc na API nativa. Os três ensaios de cada ficha são obrigatórios. A [qualificação v2](<functional-qualification.md>) distingue a conferência funcional do aceite físico. Segurança, determinismo, revisão, TDD e limites de complexidade continuam válidos.
 
 > Contrato do dia a dia para quem escreve código no AI Fantasy, pessoa ou agente. Em conflito:
 > instrução direta do maintainer > [`CLAUDE.md`](<../../CLAUDE.md>) > ADR > este documento.

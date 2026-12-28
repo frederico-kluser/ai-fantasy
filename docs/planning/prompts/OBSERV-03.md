@@ -1,5 +1,11 @@
 # OBSERV-03 — Comparar indicadores coletivos com histórias individuais
 
+## Retomada do protótipo arquivado
+
+**O que já foi feito.** A comparação entre duas vilas inclui sete cortes públicos, a leitura das distribuições, histórias familiares e uma alternativa textual. A [cópia recuperada](<../legacy/observ-03.patch>) e a [base para reprodução](<../legacy/README.md>) preservam o trabalho de dezembro.
+
+**O que falta.** Reconstruir os totais pelos lançamentos, preservar as lacunas e verificar a privacidade da projeção. Reaproveitar os casos de dados. O painel web permanece arquivado. O próximo uso está em [VDA-02](<VDA-02.md>). As instruções abaixo documentam a tarefa histórica.
+
 Execute apenas OBSERV-03 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
 
 - **Etapa** — P08 · Vila observável e comparação dos 50 anos

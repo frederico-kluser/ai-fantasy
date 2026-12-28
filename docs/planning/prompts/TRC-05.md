@@ -8,6 +8,12 @@
 - **Título do PR** — `feat(trc): budget household credit`.
 - **Área prevista** — `kernels/ledger`, `kernels/market`, `kernels/rights`.
 
+## Trabalho anterior
+
+**O que já foi feito.** A [regressão de crédito](<../../evaluation/2026-12-27-legacy-comparison.md#crédito>) passou a recusar o desembolso em data diferente da combinada. A vila também distingue a recusa por falta de fundos da mora em dívida efetiva.
+
+**O que falta.** Revalidar `credit` na RTX. Testar saldos insuficientes, pagamento parcial, reabertura e reapresentação de comprovante. Conciliar credor e devedor em cada vencimento. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem acompanha uma família precisa conferir de onde veio cada bem, quem tinha direito de usá-lo e por que o saldo mudou.

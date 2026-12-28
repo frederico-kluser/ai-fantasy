@@ -1,0 +1,1740 @@
+diff --git a/ROADMAP.md b/ROADMAP.md
+index c7e39a64618d9b760969b6076d2bf907db48e97d..9931824871d55e92b921557c38cdb9a21a3608fc 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -596,9 +596,9 @@ Observar novas formas de poder e cooperação a partir dos direitos e das açõe
+
+ | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
+ | --- | --- | --- | --- |
+-| [CUL-01](<docs/planning/prompts/CUL-01.md>) | [Transmitir e contestar costumes](#cul-01) | [MEN-07](#men-07), [DIL-02](#dil-02) | Disponível |
+-| [CUL-02](<docs/planning/prompts/CUL-02.md>) | [Formar, manter e dissolver relações domésticas](#cul-02) | [CUL-01](#cul-01), [VID-05](#vid-05), [LAR-05](#lar-05) | Aguarda |
+-| [POD-01](<docs/planning/prompts/POD-01.md>) | [Representar autoridade, delegação e contestação](#pod-01) | [CUL-01](#cul-01), [ECO-03](#eco-03) | Aguarda |
++| [CUL-01](<docs/planning/prompts/CUL-01.md>) | [Transmitir e contestar costumes](#cul-01) | [MEN-07](#men-07), [DIL-02](#dil-02) | ✅ Em 242 situações houve 115 gestos, 115 recusas e 12 esperas. A conduta pública preservou a privacidade da aprovação e a decisão original após a troca de grupo. [Verificação de CUL-01](<docs/evaluation/2026-12-22-cul-01-village-customs.md>) no PR #158 |
++| [CUL-02](<docs/planning/prompts/CUL-02.md>) | [Formar, manter e dissolver relações domésticas](#cul-02) | [CUL-01](#cul-01), [VID-05](#vid-05), [LAR-05](#lar-05) | Disponível |
++| [POD-01](<docs/planning/prompts/POD-01.md>) | [Representar autoridade, delegação e contestação](#pod-01) | [CUL-01](#cul-01), [ECO-03](#eco-03) | Disponível |
+ | [POD-02](<docs/planning/prompts/POD-02.md>) | [Simular sucessão, perda de poder e transformação institucional](#pod-02) | [POD-01](#pod-01), [ECO-08](#eco-08), [CUL-02](#cul-02) | Aguarda |
+ | [POD-03](<docs/planning/prompts/POD-03.md>) | [Cobrar impostos e financiar bens comuns](#pod-03) | [POD-01](#pod-01), [ECO-06](#eco-06) | Aguarda |
+ | [TEC-01](<docs/planning/prompts/TEC-01.md>) | [Permitir invenção e adoção de técnicas](#tec-01) | [MEN-07](#men-07), [ECO-02](#eco-02) | Disponível |
+diff --git a/docs/architecture/adr/0088-village-customs.md b/docs/architecture/adr/0088-village-customs.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..927717eaf32c9693fda525504bf79de5fce59313
+--- /dev/null
++++ b/docs/architecture/adr/0088-village-customs.md
+@@ -0,0 +1,48 @@
++# ADR 0088 — Explicar a conduta pública a partir do percurso individual
++
++- **Status** — Proposto
++- **Data** — 2026-12-22
++- **Decisores** — @frederico-kluser
++- **Relacionado** — [CUL-01](<../../planning/prompts/CUL-01.md>),
++  [cuidado](<../../engineering/village-family.md>),
++  [relações](<0084-village-relationships.md>) e
++  [aprendizagem](<0085-village-skills.md>)
++
++## Contexto
++
++Um gesto visível pode resultar de admiração, experiência ou receio de punição.
++Aparentar adesão não basta para inferir uma convicção. Um aprendiz pode seguir
++o exemplo do cuidador e pertencer a dois grupos que discordam entre si.
++
++## Decisão
++
++Reconstituir a decisão no instante de cada ocasião. O diário v1 registra
++a origem das práticas, a orientação de cada norma, seus intervalos e os de
++participação. Uma comunicação direta de alcance local identifica autor,
++causa e custo percebido de contrariar a orientação. A saída de um membro
++encerra o efeito naquele vínculo. A memória de um exemplo conserva o cuidado
++efetivo e o prestígio percebido à época.
++
++Separar no histórico a aprovação de quem teve experiência própria, a
++influência de quem demonstrou o gesto, as pressões simultâneas e a resposta
++diante da audiência. Manter o direito de encerrar o contato. Uma testemunha
++atenta só recebe o ato visível. O coordenador mantém a revisão autenticada
++dos históricos, com a versão de cada perfil.
++
++## Consequências e alternativas
++
++- Aplicar uma preferência por etiqueta de grupo apagaria a diferença entre
++  adesão e coerção e alteraria decisões passadas após uma mudança.
++- A conduta pode mudar sem que mude a aprovação. O perfil é uma hipótese
++  explícita, sujeita a medição. A escolha não concede prática, aprendizado,
++  perdão ou poder de executar sanções.
++- O custo de reabrir um caso depende das experiências e dos avisos pessoais.
++  A amostra avalia uma pessoa em um diário limitado. Instituições e projeção
++  populacional têm critérios próprios.
++
++## Verificação e reversão
++
++Seguir o [contrato e os casos](<../../engineering/village-customs.md>).
++Se o grupo determinar a conduta, bloquear a emissão, guardar o prefixo
++verificado e retirar apenas o perfil afetado por PR. Reabrir os comprovantes
++originais com o leitor da versão correspondente.
+diff --git a/docs/architecture/adr/README.md b/docs/architecture/adr/README.md
+index 3cdd3c4c21772c3f87b934231aaa193772d191f5..c1d9d2344e37ee908652165e6510c6cd939bde0b 100644
+--- a/docs/architecture/adr/README.md
++++ b/docs/architecture/adr/README.md
+@@ -79,6 +79,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
+ | [0082](<0082-village-credit.md>) | Manter um saldo bilateral por contrato de crédito | Proposto em [crédito e mora](<../../engineering/village-credit.md>) |
+ | [0084](<0084-village-relationships.md>) | Reconstruir cada lado da relação pelos próprios recibos | Proposto em [relações dirigidas](<../../engineering/village-relationships.md>) |
+ | [0085](<0085-village-skills.md>) | Vincular cada técnica à exposição e à prática do titular | Proposto em [aprendizagem](<../../engineering/village-skills.md>) |
++| [0088](<0088-village-customs.md>) | Explicar a conduta pública a partir do percurso individual | Proposto em [costumes](<../../engineering/village-customs.md>) |
+
+ ## Substituídos (histórico)
+
+diff --git a/docs/architecture/simulation-model.md b/docs/architecture/simulation-model.md
+index 8506f0df9d91a7f64a2cb61ae34c7573cafd8f65..43eacbfb9d3181e79152b3054250628527be4815 100644
+--- a/docs/architecture/simulation-model.md
++++ b/docs/architecture/simulation-model.md
+@@ -1073,8 +1073,13 @@ A vila conserva a [formação de traços](<../engineering/village-traits.md>)
+ e o [repertório aprendido](<../engineering/village-skills.md>) em
+ registros separados. A sensibilidade estável ao ritmo modula a duração
+ da memória de uma técnica. Parentesco e personalidade não fornecem
+-os gestos necessários para executá-la. O registro das conversas
+-existentes mantém as regras desta seção.
++os gestos necessários para executá-la.
++
++A [conduta diante de um costume](<../engineering/village-customs.md>)
++considera a lembrança do gesto, a experiência pessoal, o modelo observado
++e as pressões conhecidas. O gesto feito sob ameaça não altera por si só
++a aprovação íntima, o domínio da técnica ou os traços. O registro das
++conversas existentes mantém as regras desta seção.
+
+ 1. Cada ato escolhido emite **sinais de traço** (tabela em
+    [atos de conversa](<dialogue-acts.md>), seção 10): forte = ±10000; leve = ±5000.
+diff --git a/docs/architecture/village.md b/docs/architecture/village.md
+index 5372bb159fef490e9e67babdf0f4ccd29282afaf..30a9e8059474c8a9e6f0d651570f123de3d44d5c 100644
+--- a/docs/architecture/village.md
++++ b/docs/architecture/village.md
+@@ -437,6 +437,15 @@ observado são registrados separadamente. Quem sofre coerção conserva sua pró
+ família e vínculos; a coerção não é apagada da história. Uma instituição emergente é resultado
+ das regras e das ações, não um enredo predeterminado.
+
++**Costumes e dissenso (CUL-01).** O motor distingue o gesto observado, a
++aprovação íntima derivada da própria experiência e a pressão percebida.
++Grupos simultâneos podem discordar. Cada influência remete ao exemplo
++presenciado, ao cuidado efetivo ou ao aviso recebido em um vínculo datado.
++Uma ameaça pode mudar a conduta em público sem conceder consentimento.
++A testemunha só conhece o ato visível. Consulte o
++[contrato de costumes](<../engineering/village-customs.md>) e o
++[ADR 0088](<adr/0088-village-customs.md>).
++
+ ### 3.4 Época
+
+ **Instante e calendário.** A época é um instante de origem imutável e o tempo transcorrido é um
+diff --git a/docs/engineering/test-backlog.md b/docs/engineering/test-backlog.md
+index 082740d40db31c62e5ba582530ac7cbbfb8deed4..78ad190682e0914330a5e093bc320368549caae3 100644
+--- a/docs/engineering/test-backlog.md
++++ b/docs/engineering/test-backlog.md
+@@ -1044,7 +1044,7 @@ _(a preencher pela tarefa)_
+
+ - **B** given otherwise identical histories when a late reminder lacks personal support then a present choice and its alternatives remain unchanged — DIL-03
+ - **B** given a renegotiated loan and a personal promise when only one bears the repayment reference then only that obligation can close — ECO-06
+-- **C** given different contact histories across cohorts when a custom favors reconciliation then the injured party still controls consent — CUL-01
++- **C** given different contact histories across cohorts when a custom favors reconciliation then the injured party still controls consent — controle bilateral coberto em [CUL-01](<../../packages/engine/src/village/customs.test.ts>), comparação entre coortes em VIL-04
+
+ ### Verificar à mão
+
+@@ -1055,7 +1055,7 @@ _(a preencher pela tarefa)_
+
+ ### Automatizar na integração
+
+-- **B** given a visible customary gesture when the learner complies under pressure then no private endorsement follows from technical mastery — CUL-01
++- **B** given a visible customary gesture when the learner complies under pressure then no private endorsement follows from technical mastery — coberto em [CUL-01](<../../packages/engine/src/village/customs.test.ts>)
+ - **B** given a successful sample when a household sells its next production then book the new output and charge the recipe once — TEC-01
+ - **C** given a remnant workshop record after migration when one resident regains access then measure recovery by exposure and practice — VIL-04
+
+@@ -1063,3 +1063,9 @@ _(a preencher pela tarefa)_
+
+ - Conferir se um leitor consegue distinguir o que a pessoa viu,
+   o que entendeu e o que repetiu, sem ler a avaliação privada do mestre.
++
++## CUL-01 — Transmitir e contestar costumes
++
++- **B** given a contested obligation when a delegate loses office then the right to enforce and the memory of a threat remain distinct — POD-01
++- **C** given several changes of caregivers when a couple discusses forming a household then social approval still cannot substitute for either person's consent — CUL-02
++- **C** given two cohorts with different exposures when one gesture disappears then compare retention by opportunity and practice without imposing a frequency target — VIL-04
+diff --git a/docs/engineering/village-customs.md b/docs/engineering/village-customs.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..26fc5e85f3d2db59fc9355c02f7dffdaa43b0a8f
+--- /dev/null
++++ b/docs/engineering/village-customs.md
+@@ -0,0 +1,153 @@
++# CUL-01 · Origem, pressão e escolha diante de um costume
++
++Versão 1. Hipóteses locais definidas antes de abrir os resultados do ensaio.
++O [ADR 0088](../architecture/adr/0088-village-customs.md) delimita a autoridade.
++As [entradas de controle](../../eval/village/society/customs/README.md) e o
++[relatório](../evaluation/2026-12-22-cul-01-village-customs.md) separam previsão de medição.
++
++## Lista anterior ao primeiro teste
++
++1. Um jovem reproduz um gesto visto do mestre com prestígio ou cuidado efetivo.
++   Sem exemplo, nem a origem familiar nem a pressão permitem inventar o passo.
++2. Com experiência própria de −3 e custo percebido de recusa 5, um morador cumpre
++   a prática em público. Retirado o custo, contesta. Sua aprovação continua −3.
++   A testemunha só vê a conduta. Nenhuma técnica ou crença é concedida.
++3. Um grupo isolado segue a sua própria orientação. Quando duas orientações se
++   encontram, ambas permanecem explicáveis. Sair e reentrar não reativa uma ameaça
++   antiga. O prefixo permanece igual ao reabrir o histórico.
++4. Verificar o alcance da informação direta, a ordem das entradas, sobreposições
++   e versões inválidas. Coerção não passa por cima da recusa de contato em DIL-02.
++
++Na revisão, após ver os oito casos e a matriz sintética, acrescentamos dois
++controles de integridade. Um aviso emitido antes da readmissão e reapresentado
++depois não pode renovar pressão. Uma cópia com custo diferente do fato direto
++não pode alterar a conta. A escala e a matriz previstas permanecem iguais.
++
++## Hipóteses da primeira versão
++
++Uma prática referencia uma parte concreta de técnica de MEN-07. Um costume
++de grupo indica praticar ou recusar. A conduta observável é o gesto ou a recusa
++explícita diante da ocasião. Executar o método completo exige outra decisão. Uma proposta de
++reconciliação exige ainda consentimento bilateral para conversar. O resultado não
++transfere material, habilidade, recursos, perdão, poder ou bem-estar.
++
++Para este perfil, a qualidade percebida na última prática ou uso pessoal que
++reproduziu aquele gesto é um indicador de satisfação. A aprovação íntima vale
++`trunc((qualidade − 5000) / 1000)`, de −5 a +5. Imitar não conta como
++experiência própria. Sem prática, a aprovação fica em zero. A influência do
++exemplo só participa na **ausência** de experiência. Além de ver o gesto
++do modelo, é preciso partilhar grupo com ele ou ter recebido seu cuidado
++naquela data. O prestígio usa a confiança e a reputação na direção do aprendiz para o
++modelo quando chegou a observação, `trunc((confiança + reputação) / 2000)`
++limitado a 0…5. Cuidado efetivo acrescenta um. Ler não confere prestígio.
++
++Cada norma conhecida soma o custo percebido de contrariá-la, de 0 a 10,
++com sinal positivo para praticar e negativo para recusar. Vale a última
++comunicação direta ainda aplicável, inclusive a retirada por zero. É preciso
++também que haja outro membro atento. Com gesto lembrado e ocasião possível,
++resultado positivo leva a praticar, negativo a recusar, empate a aguardar.
++A causa é coerção se remover o custo muda a escolha, influência se retirar o
++exemplo muda a escolha restante, experiência própria nos demais atos. O histórico
++privado preserva os termos da conta e a comparação com cada norma.
++
++A escala, a precedência da experiência e o uso da qualidade como indicador são
++escolhas deste ensaio. Não são estimativas sobre pessoas reais.
++
++## Contrato do motor
++
++O coordenador chama `villageCustomsAt(context, journal, at)`. O resultado
++é a reconstituição privada de um titular até o segundo `at` inclusive.
++O motor não avança o tempo. Não há sorteio, filtro por idade, rótulo de
++instituição ou escrita nos históricos de origem. Consulte o
++[esquema estrito](<../../packages/engine/src/village/custom-schema.ts>).
++
++### Entradas
++
++O diário `VillageCustomRequest` v1 exige `resident` e as quatro coleções
++abaixo. Cada coleção usa identificadores positivos únicos no próprio espaço.
++Referências pessoais e segundos começam em zero. O perfil aceita inteiros
++sem sinal de 32 bits. Um fim nulo representa um intervalo aberto.
++
++| Campo | Limite | Conteúdo |
++| --- | ---: | --- |
++| `practices` | 1…64 | `id`, `kind` (GESTURE ou RECONCILE), `technique`, `index` de 1 a 8 e `gesture` |
++| `memberships` | 512 | `id`, `group`, `resident`, `from`, `until` |
++| `norms` | 128 | `id`, `group`, `practice`, `founder`, `since`, `until`, `expected` (DO ou REFUSE) |
++| `occasions` | 512 | `id`, `at`, `practice`, `meeting`, `other` (interlocutor distinto só para RECONCILE, nulo nos demais casos) |
++
++Um vínculo ou norma inclui o início e exclui o fim. Uma pessoa pode
++pertencer a vários grupos. Duas participações no mesmo grupo não se
++sobrepõem. Uma orientação por prática e grupo pode vigorar a cada instante.
++O fundador deve pertencer ao grupo ao instituir a norma. O coordenador
++declara a origem e a vigência, sem presumir que o fundador tem poder de
++punir ou que um integrante conhece a prática. A projeção oculta encerramentos
++posteriores ao corte. Cada titular tem no máximo uma ocasião por segundo.
++
++O contexto mantém unidos os seguintes comprovantes de uma revisão autenticada.
++
++- A fundação valida a agenda de [encontros](<village-visits.md>).
++  O titular e ao menos outra pessoa devem prestar atenção no encontro
++  durante a ocasião. A saída registrada em MEN-07 remove a presença desde
++  aquele segundo, inclusive para o cálculo da pressão.
++- A [família](<village-family.md>) prova o cuidado no instante do gesto.
++  Filiação, adoção e endereço não substituem essa prova.
++- A [aprendizagem](<village-skills.md>) fornece o último passo recebido
++  até a ocasião e sua interpretação particular. O prazo original só se renova
++  pelo exercício comprovado que ainda usava aquela parte. A aprovação anterior
++  pode ser lembrada sem que o gesto ainda esteja disponível. Um engano de
++  interpretação não dá prestígio ao modelo pelo gesto imaginado.
++- As [relações](<village-relationships.md>) fornecem no máximo um corte
++  por direção e segundo. Para um modelo elegível, exigir o corte do aprendiz
++  sobre ele no recebimento. Para reconciliação, consultar as duas direções
++  exatamente na ocasião. Sem contato direto autorizado não há gesto nem
++  reabertura automática. A evidência da outra direção só participa da permissão.
++- O arquivo contém comunicações pessoais. A revisão de entrada é do
++  coordenador. Só a projeção autorizada do titular alimenta seu histórico.
++
++### Avisos
++
++Uma comunicação é uma observação ou ocorrência do motor com cópia direta
++do próprio destinatário, profundidade zero, mesmo instante de ocorrência,
++percepção e recebimento, cinco valores idênticos aos campos visíveis do
++registro, origem `DIRECT_HISTORY` e sujeito residente igual ao destinatário.
++
++| Atributo | Significado |
++| --- | --- |
++| `FLAG` | 8801 |
++| `COUNT` | Identificador da norma |
++| `TERM` | Emissor distinto do titular |
++| `AMOUNT` | Custo percebido, inteiro de 0 a 10 |
++| `VALUE` | Causa positiva e única no histórico de avisos do titular |
++
++A norma, o vínculo do emissor e o do titular devem estar vigentes na emissão.
++Avisos alheios, fragmentos e cópias divergentes não produzem pressão. Repetir
++o mesmo comprovante tem um efeito. Evidências locais diferentes com a mesma
++causa ou simultâneas sobre a mesma norma invalidam a reconstituição. Ordenar
++por segundo e identificador de norma antes de aplicar um aviso. Uma ocasião
++no mesmo segundo já considera o aviso. Se qualquer vínculo original termina,
++o aviso permanece no histórico e deixa de participar da escolha. O conhecimento
++do exemplo observado na época não depende de permanecer no grupo.
++
++### Decisão e projeção
++
++`VillageCustomHistory` é uma auditoria exclusiva do coordenador. Registra
++`memberships`, `notices` e `decisions`. Cada decisão conserva a ocasião,
++o exemplo, a experiência, aprovação, influência, pressão, soma, normas
++aplicáveis, testemunhas, resposta e causa. As normas guardam a comparação
++CONFORM, DISSENT ou IDLE. O mesmo ato pode contrariar um grupo e seguir outro.
++
++O coordenador autentica a identidade do leitor e entrega somente
++`readVillageCustomConduct(history, { observer, at })`. A saída contém
++`resident`, `at`, `meeting`, `practice` e `action` (DO ou REFUSE) só
++para quem prestava atenção. WAIT não comunica uma intenção. Empate resulta
++em UNDECIDED. Falta de gesto, atenção ou acesso resulta em UNAVAILABLE.
++Uma testemunha não recebe o motivo, a audiência, o aviso ou qualquer
++pontuação. Essa saída por si só não altera uma memória ou relação alheia.
++
++O motor recusa esquema e intervalos inválidos com `INVALID_CUSTOMS`, contexto
++incoerente com `INVALID_CONTEXT`, prova necessária ausente ou contraditória
++com `INVALID_EVIDENCE` e consulta inválida ou futura com `INVALID_READ`.
++Não há publicação parcial. Para reabrir, validar os diários originais,
++reconstituir os livros e cortes dirigidos na mesma revisão e repetir a chamada.
++O hash compara resultados, sem autenticar a origem. Alterar um registro de
++entrada já confirmado equivale a outra revisão, fora da continuação válida.
+diff --git a/docs/evaluation/2026-12-22-cul-01-village-customs.md b/docs/evaluation/2026-12-22-cul-01-village-customs.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a8ec71f87a9fe5fed82264cb7853c3dac40b3f5
+--- /dev/null
++++ b/docs/evaluation/2026-12-22-cul-01-village-customs.md
+@@ -0,0 +1,98 @@
++# CUL-01 — Um mesmo gesto por dois motivos
++
++## Condições e reprodução
++
++Em 2026-12-22, Mac mini com Node 24.22.3 e um trabalhador. Base
++`343c5ba` com as mudanças de CUL-01. A [especificação](<../engineering/village-customs.md>)
++e o [plano de controle](<../../eval/village/society/customs/README.md>)
++fixaram a escala, a matriz e os critérios antes de medir. O
++[ensaio](<../../scripts/eval/village-customs.ts>) usa o perfil de costumes
++v1 sobre os contratos v1 de família, conhecimento, percepções, encontros,
++relações e livro. A chave de família é 101 e 202. A projeção dos costumes
++não sorteia. O cenário sintético dispensa modelo, servidor, rede e reserva.
++
++Para reproduzir com as dependências instaladas, na raiz do projeto, usar os
++comandos abaixo.
++
++```bash
++node scripts/eval/village-customs.ts
++npx vitest run --project engine src/village/customs.test.ts src/index.test.ts --maxWorkers=1
++npx vitest run --project scripts scripts/eval/village-customs.test.ts --maxWorkers=1
++```
++
++## Experiência e pressão
++
++No segundo 85.400 começa a leitura do mestre 4 na
++[sala de MEN-07](<../../scripts/eval/village-skills-fixtures.ts>).
++O morador 2 recebe a aula no segundo 85.570, imita no segundo 85.600 e
++pratica no segundo 85.630. O gesto 9 é a segunda etapa do método 10.
++O morador 4 adotou o aprendiz. O cuidador é 5. O primeiro controle
++termina a sequência de aprendizagem na aula para isolar o efeito do exemplo.
++
++O encontro 400 reúne 0, 2, 4 e 8 na praça entre 86.000 e 86.400.
++A pessoa 4 fundou a norma de praticar no grupo 1 e 8 fundou a de recusar
++no grupo 2. As ocasiões de 2 ocorrem em 86.100 e 86.300. O aviso de
++custo 5 chega em 86.000. A retirada chega em 86.200. O corte final
++é 86.400. A presença por si só não transmite uma regra.
++
++| Entrada | Previsão | Observado |
++| --- | --- | --- |
++| Sem prática própria, confiança 4.000 ou 0 no mestre | A adoção familiar por si só não decide | Prestígio 2 levou à imitação. Com 0 houve espera. |
++| Qualidade 2.000, custo 5 e depois 0 | Aprovação −3 nas duas ocasiões | Com saldo +2 o morador cumpriu sob coerção. Com −3 recusou por experiência própria. |
++| Qualidade 8.000 sem ameaça | Mesma conduta inicial por outra causa | A testemunha 0 viu o mesmo ato do controle sob ameaça. O histórico privado registrou experiência. |
++| Sem prática, prestígio 0, avisos opostos de custo 5 | Pressão do próprio grupo ou cancelamento no cruzamento | Isolado com a norma de 8, o titular recusou. Nos dois grupos, aguardou. |
++| Encerrar a participação em 86.200 mantendo a ameaça | Prefixo preservado e perda da pressão | Histórico idêntico até 86.100. A pressão caiu a zero na segunda oportunidade. |
++
++Mantida a ameaça no controle, o primeiro desvio de comunicação ocorre no
++intervalo [86.200, 86.200] e o da conduta no intervalo [86.300, 86.300].
++O [teste do motor](<../../packages/engine/src/village/customs.test.ts>)
++também verificou readmissão, cuidado efetivo, silêncio por esquecimento e
++veto bilateral a uma proposta de reconciliação. Nenhuma aplicação de
++sanção, alteração de confiança ou aprendizagem técnica foi gerada pelo gesto.
++
++## Variação individual
++
++Cruzar as onze qualidades de 0 a 10.000, de mil em mil, com os onze custos
++de 0 a 10, nas duas orientações. Comparar cada decisão com o sinal da
++soma e com o sinal da aprovação ao retirar a pressão. Em cada combinação
++há prática própria. Os controles de influência estão fora da matriz.
++
++| Casos | Praticou | Recusou | Aguardou | Atribuição à coerção | Atribuição à experiência |
++| ---: | ---: | ---: | ---: | ---: | ---: |
++| 242 | 115 | 115 | 12 | 90 | 140 |
++
++Em cada um dos 230 atos a causa prevista coincidiu com o registro. As
++12 esperas foram empates. Com a mesma norma e o mesmo custo há respostas
++diferentes conforme a experiência. A variação verifica a sensibilidade
++das regras. O desenho simétrico não mede frequências em uma população.
++
++## Integridade, reabertura e custo
++
++A primeira execução dos oito testes falhou pela ausência da API.
++Depois da primeira passagem da matriz acrescentamos duas regressões.
++A primeira versão aceitava uma ameaça passada na entrada de um novo
++vínculo e um custo alterado de 5 para 9 na cópia. As duas falharam de
++forma isolada, com os oito casos originais verdes. Após a conferência
++de instante e valores com o fato visível, os dois avisos indevidos
++ficaram fora da projeção. O ensaio foi repetido sem mudar a escala.
++
++A entrada pessoal em 85.999 teve hash `0df1d84182b31b9b`. Depois da
++reabertura por JSON da família, fontes, livro, diário de ensino,
++relação, avisos e diário de costumes, recalculamos as projeções.
++Invertemos também as coleções de normas, vínculos e ocasiões. O histórico
++final de costumes em 86.400 teve hash `daab75ead1817258` nas duas
++execuções. Não houve intervalo de divergência entre as decisões.
++
++Depois de uma passagem de aquecimento, as dez baterias confirmaram o
++resumo `5635973ed12d9ed7`. Cada uma incluiu a matriz, os controles e a
++reabertura. Média de 105,02 ms e p95 de 121,07 ms pelo posto superior,
++o maior tempo das dez. O processo atingiu 195 MiB de memória residente.
++A execução encerrou na décima comparação. Divergência de resultado,
++atribuição ou prefixo interrompe o ensaio.
++
++Os tempos descrevem o microcaso. A escolha de usar a satisfação com a
++prática como indicador de aprovação, o peso do cuidado e os limites de
++custo são hipóteses locais. O perfil não estima a preferência de uma
++testemunha, a capacidade de punir ou a evolução de uma instituição.
++Para reverter, preservar as entradas e o último corte verificado e
++retirar o perfil por PR conforme o [ADR 0088](<../architecture/adr/0088-village-customs.md>).
+diff --git a/eval/village/society/customs/README.md b/eval/village/society/customs/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1bcda9321f088ebdbf8b2ec38291174924ce338
+--- /dev/null
++++ b/eval/village/society/customs/README.md
+@@ -0,0 +1,23 @@
++# CUL-01 · Ensaio sintético de costumes v1
++
++Plano definido antes dos dados. Repetir da raiz com
++`node scripts/eval/village-customs.ts`. Sem modelo, reserva ou dados de campanha.
++Os casos usam os encontros e o ensino reais de MEN-07, a família registrada e
++as relações dirigidas de DIL-02. A prática comum referencia o segundo gesto
++do método ensinado. A etiqueta de um grupo não entra na equação.
++
++| Variação controlada | Previsão |
++| --- | --- |
++| Sem ensaio próprio, com e sem prestígio | A imitação requer um exemplo e influência positiva |
++| Qualidade 2000, custo 5 seguido de zero | Cumprir e depois recusar, com aprovação −3 nos dois cortes |
++| Isolamento, conflito e troca de vínculo | Só avisos locais conhecidos valem, custos opostos podem se anular, o prefixo permanece |
++| Mesmo gesto, incentivos diferentes | Uma testemunha recebe a mesma observação |
++| Qualidade de 0 a 10000 em passos de 1000, custo 0 a 10, duas direções | Em 242 casos o sinal da soma decide, com espera no zero e sem alteração da experiência |
++| Reabertura por JSON e ordem invertida | Histórico e hashes finais idênticos |
++
++Medir dez execuções do núcleo em um único processo, média e p95 por posto
++superior. Asserções conferem cada célula, não uma distribuição desejada.
++Interromper se um rótulo ditar a escolha, se faltar o rastro de uma adoção ou
++se o mesmo prefixo divergir. Preservar a revisão e localizar a primeira
++divergência antes de repetir. A [especificação](../../../../docs/engineering/village-customs.md)
++registra as hipóteses do perfil.
+diff --git a/packages/engine/src/index.test.ts b/packages/engine/src/index.test.ts
+index 9b2a1b9d13a538fd51a9c8e7ac2f6058951fcc5a..5c1dbb44885f7ba39373c13b4a4b22bccb8a206d 100644
+--- a/packages/engine/src/index.test.ts
++++ b/packages/engine/src/index.test.ts
+@@ -502,6 +502,7 @@ describe("engine entry point", () => {
+       "publishVillageStorageRevision",
+       "quoteVillageCredit",
+       "readTone",
++      "readVillageCustomConduct",
+       "readVillageDisposition",
+       "readVillageEmotions",
+       "readVillageExchange",
+@@ -617,6 +618,7 @@ describe("engine entry point", () => {
+       "villageArchiveSchema",
+       "villageCheckpointSignature",
+       "villageConscienceAt",
++      "villageCustomsAt",
+       "villageEpisodeAt",
+       "villageFamilySchema",
+       "villageFoundationSchema",
+diff --git a/packages/engine/src/village/custom-decision.ts b/packages/engine/src/village/custom-decision.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2eed4a122354f06a877d28f6b71ec07487a83434
+--- /dev/null
++++ b/packages/engine/src/village/custom-decision.ts
+@@ -0,0 +1,70 @@
++/** Combine independent private evidence and live sanctions without changing the underlying books. */
++import type { Audience, Decision, Notice, Occasion, Scope } from "./custom-schema.ts";
++import { pressures } from "./custom-evidence.ts";
++import { assessment } from "./custom-example.ts";
++import { active, relationship } from "./custom-scope.ts";
++import { canDiscussDirectly } from "./relationships.ts";
++
++function audience(scope: Scope, row: Occasion) {
++  const meeting = scope.context.visits.meetings.find((m) => m.eventId === row.meeting);
++  if (!meeting || meeting.from > row.at || meeting.until <= row.at) return [];
++  const { resident } = scope.input;
++  if (!active(scope, resident, row.at) || !meeting.attention.some((id) => id === resident))
++    return [];
++  return meeting.attention.filter((id) => id !== resident && active(scope, id, row.at));
++}
++
++function permitted(scope: Scope, row: Occasion, witnesses: number[]) {
++  if (!witnesses.length) return false;
++  const { other, at } = row;
++  if (other === null) return true;
++  if (!witnesses.includes(other)) return false;
++  const { resident } = scope.input;
++  const first = relationship(scope, resident, other, at);
++  const second = relationship(scope, other, resident, at);
++  if (!first || !second) return null;
++  return canDiscussDirectly(first, second);
++}
++
++function choice(score: number): Decision["action"] {
++  if (score === 0) return "WAIT";
++  return score > 0 ? "DO" : "REFUSE";
++}
++
++function reason(
++  allowed: boolean,
++  action: Decision["action"],
++  base: number,
++  approval: number,
++): Decision["cause"] {
++  if (!allowed) return "UNAVAILABLE";
++  if (action === "WAIT") return "UNDECIDED";
++  if (action !== choice(base)) return "COERCION";
++  return action !== choice(approval) ? "INFLUENCE" : "EXPERIENCE";
++}
++
++function compared(list: Notice[], action: Decision["action"]): Audience[] {
++  return list.map((row) => {
++    if (action === "WAIT") return { ...row, stance: "IDLE" };
++    const stance = action === row.expected ? "CONFORM" : "DISSENT";
++    return { ...row, stance };
++  });
++}
++
++export function decide(scope: Scope, row: Occasion, latest: Map<number, Notice>): Decision | null {
++  const practice = scope.input.practices.find((p) => p.id === row.practice);
++  if (!practice) return null;
++  const view = assessment(scope, practice, row.at);
++  const witnesses = audience(scope, row);
++  const consent = permitted(scope, row, witnesses);
++  if (!view || consent === null) return null;
++  const relevant = pressures(scope, latest, row.at, practice.id, witnesses);
++  const pressure = relevant.reduce((n, r) => n + (r.expected === "DO" ? r.cost : -r.cost), 0);
++  const base = view.approval + view.influence;
++  const score = base + pressure;
++  const allowed = consent && view.example !== null;
++  const action = allowed ? choice(score) : "WAIT";
++  const cause = reason(allowed, action, base, view.approval);
++  const norms = compared(relevant, action);
++  return { ...row, ...view, witnesses, pressure, score, action, cause, norms };
++}
+diff --git a/packages/engine/src/village/custom-evidence.ts b/packages/engine/src/village/custom-evidence.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..dfc72d784d976e6facd089df06348cf41d840e0a
+--- /dev/null
++++ b/packages/engine/src/village/custom-evidence.ts
+@@ -0,0 +1,134 @@
++/** A group label or a hearsay report cannot manufacture an individual expectation of punishment. */
++import { canonicalize } from "../session/canonical.ts";
++import { projectVillageArchive, type ProjectedFact, type ProjectedNews } from "./archive.ts";
++import { parseVillageArchive } from "./archive-schema.ts";
++import type { Instant } from "./calendar.ts";
++import { warning, type Norm, type Notice, type Scope } from "./custom-schema.ts";
++import { member } from "./custom-scope.ts";
++
++function personal(copy: ProjectedNews, resident: number) {
++  const { lineage, perception, claims, receipt } = copy;
++  if (lineage.depth !== 0 || perception.perspective !== "DIRECT") return false;
++  if (perception.observer !== resident || perception.perceivedAt !== receipt.receivedAt)
++    return false;
++  return (
++    claims.length === 5 &&
++    claims.every(
++      (item) =>
++        item.origin === "DIRECT_HISTORY" &&
++        item.subject?.kind === "RESIDENT" &&
++        item.subject.resident === resident,
++    )
++  );
++}
++
++function message(copy: ProjectedNews, resident: number) {
++  if (!personal(copy, resident)) return null;
++  const fields = new Map(copy.claims.map((c) => [c.attribute, c.value]));
++  if (fields.get("FLAG") !== 8801) return null;
++  const result = warning.safeParse({
++    norm: fields.get("COUNT"),
++    issuer: fields.get("TERM"),
++    cost: fields.get("AMOUNT"),
++    cause: fields.get("VALUE"),
++  });
++  return result.success ? result.data : null;
++}
++
++function current(rule: Norm, at: number) {
++  return rule.since <= at && (rule.until === null || at < rule.until);
++}
++
++function local(scope: Scope, copy: ProjectedNews): Notice | null {
++  const { resident } = scope.input;
++  const note = message(copy, resident);
++  if (!note || note.issuer === resident) return null;
++  const at = copy.receipt.receivedAt;
++  const rule = scope.norms.get(note.norm);
++  if (!rule || !current(rule, at)) return null;
++  const { group, practice, founder, since, expected } = rule;
++  const receiver = member(scope, group, resident, at);
++  const sender = member(scope, group, note.issuer, at);
++  if (!receiver || !sender) return null;
++  return {
++    ...note,
++    at,
++    group,
++    practice,
++    founder,
++    since,
++    expected,
++    membership: receiver.id,
++    senderMembership: sender.id,
++  };
++}
++
++function consistent(rows: Notice[]) {
++  const contacts = new Map<string, string>();
++  const causes = new Map<number, Notice>();
++  for (const row of rows) {
++    const key = [row.at, row.norm].join(":");
++    const prior = causes.get(row.cause);
++    const seen = contacts.get(key);
++    if (prior && canonicalize(prior) !== canonicalize(row)) return null;
++    if (seen && seen !== canonicalize(row)) return null;
++    causes.set(row.cause, row);
++    contacts.set(key, canonicalize(row));
++  }
++  return [...causes.values()].sort((a, b) => a.at - b.at || a.norm - b.norm);
++}
++
++// A private copy can differ from its fact. Only an exact contemporaneous receipt carries pressure.
++function matches(fact: ProjectedFact, copy: ProjectedNews) {
++  if (fact.occurredAt !== copy.receipt.receivedAt) return false;
++  return copy.claims.every((claim) =>
++    fact.fields.some((field) => field.attribute === claim.attribute && field.value === claim.value),
++  );
++}
++
++export function notices(scope: Scope, at: Instant) {
++  const parsed = parseVillageArchive(scope.context.archive);
++  if (!parsed.ok) return null;
++  const observer = { kind: "RESIDENT" as const, resident: scope.input.resident };
++  const result = projectVillageArchive(parsed.value, { observer, at });
++  if (!result.ok) return null;
++  const official = new Map(
++    result.value.facts
++      .filter(
++        (f) =>
++          (f.kind === "OCCURRENCE" || f.kind === "OBSERVATION") &&
++          f.author.kind === "AUTHORITY" &&
++          f.author.authority === "ENGINE",
++      )
++      .map((f) => [f.alias, f]),
++  );
++  const rows: Notice[] = [];
++  for (const copy of result.value.news) {
++    const fact = copy.occurrence === null ? undefined : official.get(copy.occurrence);
++    if (!fact || !matches(fact, copy)) continue;
++    const note = local(scope, copy);
++    if (note) rows.push(note);
++  }
++  return consistent(rows);
++}
++
++function applicable(scope: Scope, note: Notice, at: number, witnesses: number[]) {
++  const { group, issuer } = note;
++  const rule = scope.norms.get(note.norm);
++  if (!rule || !current(rule, at)) return false;
++  if (member(scope, group, scope.input.resident, at)?.id !== note.membership) return false;
++  if (member(scope, group, issuer, at)?.id !== note.senderMembership) return false;
++  return witnesses.some((id) => member(scope, group, id, at));
++}
++
++export function pressures(
++  scope: Scope,
++  latest: Map<number, Notice>,
++  at: number,
++  practice: number,
++  witnesses: number[],
++) {
++  return [...latest.values()]
++    .filter((note) => note.practice === practice && applicable(scope, note, at, witnesses))
++    .sort((a, b) => a.norm - b.norm);
++}
+diff --git a/packages/engine/src/village/custom-example.ts b/packages/engine/src/village/custom-example.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a11f15c52f21c0751de9bdb4528d1b7fbec56a38
+--- /dev/null
++++ b/packages/engine/src/village/custom-example.ts
+@@ -0,0 +1,64 @@
++/** Historical MEN-07 cuts use the personal trail. A later assessment cannot qualify an earlier act. */
++import { clampInt, div } from "../domain/math.ts";
++import type { Instant } from "./calendar.ts";
++import type { Example, Experience, Exposure, Practice, Scope, Skill } from "./custom-schema.ts";
++import { relationship, shared } from "./custom-scope.ts";
++import { familyAt } from "./family.ts";
++
++function remembered(skill: Skill, practice: Practice, at: number) {
++  const seen = skill.history.findLast((x) => x.index === practice.index && x.receivedAt <= at);
++  if (!seen || seen.understood !== practice.gesture) return null;
++  const retention = seen.expiresAt - seen.at;
++  let expires = seen.expiresAt;
++  for (const trial of skill.attempts) {
++    if (trial.at > at || trial.at >= expires) break;
++    if (trial.at >= seen.receivedAt && trial.sources.includes(seen.source))
++      expires = trial.at + retention;
++  }
++  return at < expires ? seen : null;
++}
++
++function experience(skill: Skill, practice: Practice, at: number): Experience | null {
++  const matches = new Set(
++    skill.history
++      .filter(
++        (x) =>
++          x.receivedAt <= at && x.index === practice.index && x.understood === practice.gesture,
++      )
++      .map((x) => x.source),
++  );
++  const trial = skill.attempts.findLast(
++    (x) => x.kind !== "IMITATE" && x.at <= at && matches.has(x.sources[practice.index - 1] ?? -1),
++  );
++  if (!trial) return null;
++  const { at: when, quality, operation } = trial;
++  return { at: when, quality, operation };
++}
++
++function example(scope: Scope, seen: Exposure): Example | null {
++  const { source, meeting, at, by, via, receivedAt } = seen;
++  const trace = { source, meeting, at, by, via, receivedAt };
++  const blank = { ...trace, prestige: 0, caregiver: false, groups: [] };
++  if (by === null || seen.observed !== seen.understood) return blank;
++  const { resident } = scope.input;
++  const family = familyAt(scope.context.family, resident, at as Instant);
++  if (!family) return null;
++  const caregiver = family.caregivers.some((id) => id === by);
++  const groups = shared(scope, by, at);
++  if (!caregiver && !groups.length) return blank;
++  const view = relationship(scope, resident, by, receivedAt);
++  if (!view) return null;
++  const prestige = clampInt(div(view.trust + view.reputation, 2000), 0, 5);
++  return { ...trace, caregiver, groups, prestige };
++}
++
++export function assessment(scope: Scope, practice: Practice, at: number) {
++  const skill = scope.person.skills.find((s) => s.id === practice.technique);
++  const seen = skill ? remembered(skill, practice, at) : null;
++  const own = skill ? experience(skill, practice, at) : null;
++  const approval = own ? div(own.quality - 5000, 1000) : 0;
++  const model = seen ? example(scope, seen) : null;
++  if (seen && !model) return null;
++  const influence = model && !own ? model.prestige + Number(model.caregiver) : 0;
++  return { approval, example: model, experience: own, influence };
++}
+diff --git a/packages/engine/src/village/custom-schema.ts b/packages/engine/src/village/custom-schema.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d70e2bc77ecc538c9d014981bf3361004751c3d
+--- /dev/null
++++ b/packages/engine/src/village/custom-schema.ts
+@@ -0,0 +1,132 @@
++/** The v1 custom journal describes opportunities. Only the engine resolves the response. */
++import { z } from "zod";
++import type { DeepReadonly } from "../presets/primitives.ts";
++import type { VillageFamily } from "./family.ts";
++import type { VillageFoundation } from "./foundation-types.ts";
++import type { ResidentId } from "./ids.ts";
++import type { VillageRelationship } from "./relationships.ts";
++import type { VillageRepertoire, VillageSkillReplay } from "./skills.ts";
++import type { VillageVisits } from "./visits.ts";
++
++const key = z.uint32();
++const positive = key.positive();
++const practice = z.strictObject({
++  id: positive,
++  kind: z.enum(["GESTURE", "RECONCILE"]),
++  technique: positive,
++  index: positive.max(8),
++  gesture: positive,
++});
++const interval = { id: positive, group: positive, until: key.nullable() };
++const membership = z.strictObject({ ...interval, resident: key, from: key });
++const norm = z.strictObject({
++  ...interval,
++  practice: positive,
++  founder: key,
++  since: key,
++  expected: z.enum(["DO", "REFUSE"]),
++});
++const occasion = z.strictObject({
++  id: positive,
++  at: key,
++  practice: positive,
++  meeting: key,
++  other: key.nullable(),
++});
++export const journal = z.strictObject({
++  formatVersion: z.literal(1),
++  resident: key.transform((n) => n as ResidentId),
++  practices: z.array(practice).min(1).max(64),
++  memberships: z.array(membership).max(512),
++  norms: z.array(norm).max(128),
++  occasions: z.array(occasion).max(512),
++});
++export const question = z.strictObject({ observer: key, at: key });
++export const warning = z.strictObject({
++  norm: positive,
++  issuer: key,
++  cost: key.max(10),
++  cause: positive,
++});
++
++/** The coordinator authenticates one revision of the underlying contact and learning histories. */
++export interface VillageCustomContext {
++  readonly foundation: VillageFoundation;
++  readonly visits: VillageVisits;
++  readonly family: VillageFamily;
++  readonly archive: unknown;
++  readonly skills: VillageSkillReplay;
++  readonly relationships: readonly VillageRelationship[];
++}
++export interface VillageCustomError {
++  readonly code: "INVALID_CUSTOMS" | "INVALID_CONTEXT" | "INVALID_EVIDENCE" | "INVALID_READ";
++}
++/** Memberships and norms occupy half-open intervals, with a separate id for each admission. */
++export type VillageCustomRequest = z.input<typeof journal>;
++export type Journal = z.output<typeof journal>;
++export type Member = z.output<typeof membership>;
++export type Norm = z.output<typeof norm>;
++export type Practice = z.output<typeof practice>;
++export type Occasion = z.output<typeof occasion>;
++export type Skill = VillageRepertoire["skills"][number];
++export type Exposure = Skill["history"][number];
++export type Experience = Pick<Skill["attempts"][number], "quality" | "at" | "operation">;
++export interface Example extends Pick<
++  Exposure,
++  "source" | "meeting" | "by" | "via" | "at" | "receivedAt"
++> {
++  groups: number[];
++  caregiver: boolean;
++  prestige: number;
++}
++export interface Notice extends z.output<typeof warning> {
++  at: number;
++  group: number;
++  practice: number;
++  founder: number;
++  since: number;
++  expected: Norm["expected"];
++  membership: number;
++  senderMembership: number;
++}
++export interface Audience extends Notice {
++  stance: "CONFORM" | "DISSENT" | "IDLE";
++}
++export interface Decision extends Occasion {
++  action: Norm["expected"] | "WAIT";
++  cause: "INFLUENCE" | "COERCION" | "EXPERIENCE" | "UNDECIDED" | "UNAVAILABLE";
++  approval: number;
++  example: Example | null;
++  experience: Experience | null;
++  pressure: number;
++  influence: number;
++  score: number;
++  norms: Audience[];
++  witnesses: number[];
++}
++/** Coordinator-only reconstruction. Witnesses get the separate conduct projection. */
++export type VillageCustomHistory = DeepReadonly<{
++  formatVersion: 1;
++  resident: number;
++  at: number;
++  memberships: Member[];
++  notices: Notice[];
++  decisions: Decision[];
++}>;
++/** The public gesture includes neither motives nor other observers. */
++export interface VillageCustomConduct {
++  readonly at: number;
++  readonly meeting: number;
++  readonly resident: number;
++  readonly practice: number;
++  readonly action: Norm["expected"];
++}
++export interface Scope {
++  context: VillageCustomContext;
++  input: Journal;
++  person: VillageRepertoire;
++  links: Map<string, VillageRelationship>;
++  departures: Map<number, number>;
++  members: Map<string, Member[]>;
++  norms: Map<number, Norm>;
++}
+diff --git a/packages/engine/src/village/custom-scope.ts b/packages/engine/src/village/custom-scope.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..70018dd4ac942fb877671292841f7c373a8c23f7
+--- /dev/null
++++ b/packages/engine/src/village/custom-scope.ts
+@@ -0,0 +1,127 @@
++/** Validate historical group boundaries and bind each directed relationship to its dated cut. */
++import type { Instant } from "./calendar.ts";
++import type { Journal, Member, Norm, Scope, VillageCustomContext } from "./custom-schema.ts";
++import { familyAt } from "./family.ts";
++import { checkVillageVisits } from "./visits.ts";
++
++function unique(rows: readonly { id: number }[]) {
++  return new Set(rows.map((row) => row.id)).size === rows.length;
++}
++
++function period<T extends { until: number | null }>(
++  rows: T[],
++  key: (row: T) => string,
++  start: (row: T) => number,
++) {
++  const ends = new Map<string, number>();
++  for (const row of rows.toSorted((a, b) => start(a) - start(b))) {
++    const index = key(row);
++    const until = row.until ?? Number.MAX_SAFE_INTEGER;
++    if (start(row) >= until || start(row) < (ends.get(index) ?? 0)) return false;
++    ends.set(index, until);
++  }
++  return true;
++}
++
++function validReferences(input: Journal) {
++  const { practices, memberships, norms, occasions } = input;
++  const byId = new Map(practices.map((p) => [p.id, p]));
++  const dates = new Set(occasions.map((o) => o.at));
++  if (![practices, memberships, norms, occasions].every(unique)) return false;
++  if (dates.size !== occasions.length || !norms.every((n) => byId.has(n.practice))) return false;
++  return occasions.every((o) => {
++    const practice = byId.get(o.practice);
++    if (!practice || o.other === input.resident) return false;
++    return (o.other !== null) === (practice.kind === "RECONCILE");
++  });
++}
++
++export function validJournal(input: Journal) {
++  const memberKey = (row: Member) => [row.group, row.resident].join(":");
++  const normKey = (row: Norm) => [row.group, row.practice].join(":");
++  return (
++    validReferences(input) &&
++    period(input.memberships, memberKey, (m) => m.from) &&
++    period(input.norms, normKey, (n) => n.since)
++  );
++}
++
++export function active(scope: Scope, resident: number, at: number) {
++  return at < (scope.departures.get(resident) ?? Number.MAX_SAFE_INTEGER);
++}
++
++export function member(scope: Scope, group: number, resident: number, at: number) {
++  if (!active(scope, resident, at)) return;
++  const rows = scope.members.get([group, resident].join(":"));
++  return rows?.find((row) => row.from <= at && (row.until === null || at < row.until));
++}
++
++export function shared(scope: Scope, model: number, at: number) {
++  const groups = scope.input.memberships.filter(
++    (row) =>
++      row.resident === scope.input.resident &&
++      member(scope, row.group, row.resident, at)?.id === row.id &&
++      member(scope, row.group, model, at),
++  );
++  return groups.map((row) => row.group).sort((a, b) => a - b);
++}
++
++export function relationship(scope: Scope, from: number, to: number, at: number) {
++  return scope.links.get([from, to, at].join(":"));
++}
++
++function indexContext(scope: Scope) {
++  for (const rel of scope.context.relationships) {
++    const k = [rel.resident, rel.other, rel.at].join(":");
++    if (scope.links.has(k)) return false;
++    scope.links.set(k, rel);
++  }
++  for (const row of scope.context.skills.receipts) {
++    if (row.kind === "LEAVE" && row.reason === null) scope.departures.set(row.actor, row.at);
++  }
++  return indexMemberships(scope);
++}
++
++function indexMemberships(scope: Scope) {
++  for (const row of scope.input.memberships) {
++    if (scope.context.foundation.identities.residents[row.resident]?.id !== row.resident)
++      return false;
++    if (!active(scope, row.resident, row.from)) return false;
++    const k = [row.group, row.resident].join(":");
++    const members = scope.members.get(k) ?? [];
++    members.push(row);
++    scope.members.set(k, members);
++  }
++  return scope.input.norms.every((n) => member(scope, n.group, n.founder, n.since));
++}
++
++export function openScope(
++  context: VillageCustomContext,
++  input: Journal,
++  at: Instant,
++): Scope | null {
++  if (!Number.isSafeInteger(at) || at < 0 || context.skills.at < at) return null;
++  const person = context.skills.people.find((p) => p.resident === input.resident);
++  if (!person || !familyAt(context.family, input.resident, at)) return null;
++  if (!checkVillageVisits(context.foundation, context.visits).ok) return null;
++  const norms = new Map(input.norms.map((n) => [n.id, n]));
++  const scope: Scope = {
++    context,
++    input,
++    person,
++    norms,
++    links: new Map(),
++    departures: new Map<number, number>(),
++    members: new Map<string, Member[]>(),
++  };
++  return indexContext(scope) ? scope : null;
++}
++
++export function ownMemberships(scope: Scope, at: Instant) {
++  const own = scope.input.memberships.filter(
++    (m) => m.resident === scope.input.resident && m.from <= at,
++  );
++  return own
++    .sort((a, b) => a.from - b.from || a.id - b.id)
++    .map((m) => ({ ...m, until: m.until !== null && m.until <= at ? m.until : null }));
++}
+diff --git a/packages/engine/src/village/customs.test.ts b/packages/engine/src/village/customs.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ff582017c4bd26030dc51ecf0bcebbea75fe62d
+--- /dev/null
++++ b/packages/engine/src/village/customs.test.ts
+@@ -0,0 +1,160 @@
++import { describe, it, expect } from "vitest";
++import { instant, value } from "../../test/support/village.ts";
++import {
++  BOTH,
++  EARLY,
++  FIRST,
++  JOURNAL,
++  LATER,
++  MEMBER,
++  MOVE,
++  OPPOSITE,
++  PRACTICE,
++  THREAT,
++  WITHDRAW,
++  changedCopy,
++  customs,
++  link,
++} from "../../test/support/village-customs.ts";
++import { NOW } from "../../test/support/village-outcomes.ts";
++import { BASE, TEACH } from "../../test/support/village-skills.ts";
++import { readVillageCustomConduct, villageCustomsAt } from "./index.ts";
++
++function history(context: ReturnType<typeof customs>, input: unknown = JOURNAL, at = NOW) {
++  return value(villageCustomsAt(context, input, instant(at)));
++}
++describe("personal customs and observed conduct", () => {
++  it("given a young witness when a trusted caregiver demonstrates a gesture then imitation carries a dated example without private approval", () => {
++    const context = customs([], BASE);
++    const before = JSON.stringify(context.skills);
++    expect(history(context).decisions[0]).toMatchObject({
++      approval: 0,
++      action: "DO",
++      cause: "INFLUENCE",
++      example: { by: 2, source: 4, meeting: 50, caregiver: true, prestige: 2 },
++    });
++    expect(JSON.stringify(context.skills)).toBe(before);
++  });
++  it("given a disliked gesture when a threat ends then public compliance stops without a change in approval", () => {
++    const context = customs([THREAT, WITHDRAW]);
++    const view = history(context);
++    expect(view.decisions).toMatchObject([
++      {
++        approval: -3,
++        pressure: 5,
++        score: 2,
++        action: "DO",
++        cause: "COERCION",
++        norms: [{ norm: 1, founder: 2, cause: 1, stance: "CONFORM" }],
++      },
++      {
++        approval: -3,
++        pressure: 0,
++        score: -3,
++        action: "REFUSE",
++        cause: "EXPERIENCE",
++        experience: { operation: 8 },
++        norms: [{ norm: 1, cause: 2, stance: "DISSENT" }],
++      },
++    ]);
++    expect(value(readVillageCustomConduct(view, { observer: 1, at: EARLY }))).toEqual([
++      { resident: 0, at: EARLY, meeting: 90, practice: 1, action: "DO" },
++    ]);
++    expect(value(readVillageCustomConduct(view, { observer: 3, at: NOW }))).toEqual([]);
++  });
++  it("given opposed norms when one group is isolated then only experienced membership contributes", () => {
++    const context = customs([OPPOSITE, THREAT], [...BASE, TEACH]);
++    const remote = { ...JOURNAL, memberships: BOTH.slice(1) };
++    expect(history(context, remote).decisions[0]).toMatchObject({
++      pressure: -5,
++      action: "REFUSE",
++      norms: [{ norm: 2, stance: "CONFORM" }],
++    });
++    expect(history(context).decisions[0]).toMatchObject({
++      pressure: 0,
++      action: "DO",
++      norms: [
++        { norm: 1, stance: "CONFORM" },
++        { norm: 2, stance: "DISSENT" },
++      ],
++    });
++  });
++  it("given departure and readmission when replayed then old sanctions expire without rewriting earlier choices", () => {
++    const context = customs([THREAT]);
++    const prior = history(context, JOURNAL, EARLY);
++    const memberships = [
++      { ...MEMBER, id: 5, from: MOVE },
++      ...BOTH.slice(1),
++      { ...MEMBER, until: MOVE },
++    ];
++    const moved = { ...JOURNAL, memberships, occasions: [...JOURNAL.occasions].reverse() };
++    expect(history(context, moved, EARLY)).toEqual(prior);
++    const reopened = history(context, JSON.parse(JSON.stringify(moved)));
++    expect(reopened.decisions).toMatchObject([
++      { at: EARLY, pressure: 5 },
++      { at: LATER, pressure: 0, action: "REFUSE" },
++    ]);
++  });
++  it("given a fragment, another reader, a personal claim and a nonmember when projected then none adds pressure", () => {
++    const context = customs([
++      { ...THREAT, fragment: true },
++      { ...THREAT, hearer: 1 },
++      { ...THREAT, outsider: true },
++      { ...THREAT, issuer: 1 },
++    ]);
++    expect(history(context).notices).toEqual([]);
++  });
++  it("given a threat when a gesture was never observed or is forgotten then pressure cannot grant knowledge", () => {
++    const unseen = customs([THREAT], BASE.slice(0, 3));
++    expect(history(unseen).decisions[0]).toMatchObject({ action: "WAIT", cause: "UNAVAILABLE" });
++    const late = NOW + 2000;
++    const context = customs([THREAT], undefined, late);
++    const expired = { ...JOURNAL, occasions: [FIRST, { ...FIRST, id: 3, at: late }] };
++    expect(history(context, expired, late).decisions).toMatchObject([
++      { action: "DO" },
++      { action: "WAIT", cause: "UNAVAILABLE" },
++    ]);
++  });
++  it("given a reconciliation custom when the injured party declines direct contact then a threat cannot reopen it", () => {
++    const context = customs([THREAT]);
++    const meeting = {
++      ...JOURNAL,
++      practices: [{ ...PRACTICE, kind: "RECONCILE" }],
++      occasions: [{ ...FIRST, other: 1 }],
++    };
++    const contact = [...context.relationships, link(0, 1, EARLY)];
++    const closed = history(
++      { ...context, relationships: [...contact, link(1, 0, EARLY, true)] },
++      meeting,
++    );
++    const open = history({ ...context, relationships: [...contact, link(1, 0, EARLY)] }, meeting);
++    expect(closed.decisions[0]).toMatchObject({ action: "WAIT", cause: "UNAVAILABLE" });
++    expect(open.decisions[0]).toMatchObject({ action: "DO", cause: "COERCION" });
++    expect(value(readVillageCustomConduct(closed, { observer: 1, at: NOW }))).toEqual([]);
++  });
++  it("given a past threat when received under a new membership then it cannot renew an earlier sanction", () => {
++    const context = customs([{ ...THREAT, issuedAt: THREAT.at, at: MOVE }]);
++    const memberships = [
++      ...BOTH.slice(1),
++      { ...MEMBER, until: MOVE },
++      { ...MEMBER, id: 5, from: MOVE },
++    ];
++    expect(history(context, { ...JOURNAL, memberships }).notices).toEqual([]);
++  });
++  it("given an altered copy when projected then it cannot override its direct record", () => {
++    expect(history(changedCopy()).notices).toEqual([]);
++  });
++  it("given an ambiguous or incompatible history when reopened then no partial projection is issued", () => {
++    const context = customs();
++    const collision = { ...JOURNAL, memberships: [...BOTH, { ...MEMBER, id: 5 }] };
++    const conflict = customs([THREAT, { ...WITHDRAW, at: THREAT.at }]);
++    expect(villageCustomsAt(context, { ...JOURNAL, formatVersion: 2 }, instant(NOW)).ok).toBe(
++      false,
++    );
++    expect(villageCustomsAt(context, collision, instant(NOW)).ok).toBe(false);
++    expect(villageCustomsAt(conflict, JOURNAL, instant(NOW)).ok).toBe(false);
++    expect(villageCustomsAt({ ...context, relationships: [] }, JOURNAL, instant(NOW)).ok).toBe(
++      false,
++    );
++  });
++});
+diff --git a/packages/engine/src/village/customs.ts b/packages/engine/src/village/customs.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6087451676e0a0b7290944c3c47c21c403f35b88
+--- /dev/null
++++ b/packages/engine/src/village/customs.ts
+@@ -0,0 +1,85 @@
++/** Trace each public response back to an individual's own history (CUL-01, ADR 0088). */
++import { err, ok, type Result } from "../domain/result.ts";
++import type { Instant } from "./calendar.ts";
++import { decide } from "./custom-decision.ts";
++import { notices } from "./custom-evidence.ts";
++import {
++  journal,
++  question,
++  type Decision,
++  type Notice,
++  type Scope,
++  type VillageCustomConduct,
++  type VillageCustomContext,
++  type VillageCustomError,
++  type VillageCustomHistory,
++} from "./custom-schema.ts";
++import { openScope, ownMemberships, validJournal } from "./custom-scope.ts";
++
++export type {
++  VillageCustomConduct,
++  VillageCustomContext,
++  VillageCustomError,
++  VillageCustomHistory,
++  VillageCustomRequest,
++} from "./custom-schema.ts";
++
++function replay(scope: Scope, rows: Notice[], at: Instant) {
++  const decisions: Decision[] = [];
++  const latest = new Map<number, Notice>();
++  let cursor = 0;
++  for (const row of scope.input.occasions.sort((a, b) => a.at - b.at)) {
++    if (row.at > at) break;
++    let next = rows[cursor];
++    while (next && next.at <= row.at) {
++      latest.set(next.norm, next);
++      cursor += 1;
++      next = rows[cursor];
++    }
++    const decision = decide(scope, row, latest);
++    if (!decision) return null;
++    decisions.push(decision);
++  }
++  return decisions;
++}
++
++/** Rebuild private choices through a closed instant without modifying learning or consent. */
++export function villageCustomsAt(
++  context: VillageCustomContext,
++  raw: unknown,
++  at: Instant,
++): Result<VillageCustomHistory, VillageCustomError> {
++  const parsed = journal.safeParse(raw);
++  if (!parsed.success || !validJournal(parsed.data)) return err({ code: "INVALID_CUSTOMS" });
++  const scope = openScope(context, parsed.data, at);
++  if (!scope) return err({ code: "INVALID_CONTEXT" });
++  const rows = notices(scope, at);
++  const decisions = rows ? replay(scope, rows, at) : null;
++  if (!rows || !decisions) return err({ code: "INVALID_EVIDENCE" });
++  const memberships = ownMemberships(scope, at);
++  return ok({
++    formatVersion: 1,
++    at,
++    resident: parsed.data.resident,
++    memberships,
++    notices: rows,
++    decisions,
++  });
++}
++
++/** The coordinator authenticates the observer. An absent action has no public explanation. */
++export function readVillageCustomConduct(
++  history: VillageCustomHistory,
++  raw: unknown,
++): Result<readonly VillageCustomConduct[], VillageCustomError> {
++  const questionAt = question.safeParse(raw);
++  if (!questionAt.success || questionAt.data.at > history.at) return err({ code: "INVALID_READ" });
++  const { observer, at } = questionAt.data;
++  const seen: VillageCustomConduct[] = [];
++  for (const row of history.decisions) {
++    if (row.at > at || row.action === "WAIT" || !row.witnesses.includes(observer)) continue;
++    const { meeting, practice, action } = row;
++    seen.push({ resident: history.resident, at: row.at, meeting, practice, action });
++  }
++  return ok(seen);
++}
+diff --git a/packages/engine/src/village/index.ts b/packages/engine/src/village/index.ts
+index 8f1d2242db74e6da8600d2c40ed84e732b0dd3ec..69e1cc0aebaed3138830aec32a319e359ce7efa7 100644
+--- a/packages/engine/src/village/index.ts
++++ b/packages/engine/src/village/index.ts
+@@ -275,6 +275,7 @@ export * from "./population.ts";
+ export * from "./contacts.ts";
+ export * from "./exchanges.ts";
+ export * from "./relationships.ts";
++export * from "./customs.ts";
+ export * from "./year.ts";
+
+ /** ECO-06 · bilateral loans, installment rights and missed payments. */
+diff --git a/packages/engine/test/support/village-customs.ts b/packages/engine/test/support/village-customs.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c3d2a21b24777868bed9206d5f73e34e37e9eaf
+--- /dev/null
++++ b/packages/engine/test/support/village-customs.ts
+@@ -0,0 +1,119 @@
++/** Real teaching, directed trust, care, attention and private notices for CUL-01. */
++import { emptyVillageArchive, type VillageArchive } from "../../src/village/archive.ts";
++import { villageRelationshipAt } from "../../src/village/relationships.ts";
++import { replayVillageSkills } from "../../src/village/skills.ts";
++import { planMeeting } from "../../src/village/visits.ts";
++import { instant, value } from "./village.ts";
++import {
++  field,
++  factInput,
++  factNewsSource,
++  newsInput,
++  recordFactOk,
++  recordNewsOk,
++  residentId,
++  residentReader,
++} from "./village-archive.ts";
++import { NOW } from "./village-outcomes.ts";
++import { relationContext, versions } from "./village-relationships.ts";
++import { AGAIN, BASE, TEACH, TRY, curriculum, school } from "./village-skills.ts";
++import { upbringing } from "./village-traits.ts";
++import { meetingRequest } from "./village-visits.ts";
++
++export const EARLY = NOW - 200;
++export const LATER = NOW - 100;
++export const MOVE = NOW - 150;
++export const PRACTICE = { id: 1, kind: "GESTURE", technique: 10, index: 2, gesture: 9 };
++export const LOCAL = {
++  id: 1,
++  group: 7,
++  practice: 1,
++  founder: 2,
++  since: 1,
++  until: null,
++  expected: "DO",
++};
++export const RIVAL = { ...LOCAL, id: 2, group: 8, founder: 1, expected: "REFUSE" };
++export const MEMBER = { id: 1, group: 7, resident: 0, from: 0, until: null };
++export const OTHER = { ...MEMBER, id: 3, resident: 1, group: 8 };
++export const BOTH = [
++  MEMBER,
++  { ...MEMBER, id: 2, resident: 2 },
++  OTHER,
++  { ...OTHER, id: 4, resident: 0 },
++];
++export const FIRST = { id: 1, meeting: 90, at: EARLY, other: null, practice: 1 };
++export const JOURNAL = {
++  formatVersion: 1,
++  resident: 0,
++  practices: [PRACTICE],
++  memberships: BOTH,
++  norms: [LOCAL, RIVAL],
++  occasions: [FIRST, { ...FIRST, id: 2, at: LATER }],
++};
++export const THREAT = { norm: 1, issuer: 2, at: NOW - 300, cost: 5, cause: 1 };
++export const WITHDRAW = { ...THREAT, at: MOVE, cost: 0, cause: 2 };
++export const OPPOSITE = { ...THREAT, norm: 2, issuer: 1, cause: 3 };
++export const DISLIKE = [...BASE, TEACH, { ...TRY, quality: 2000 }];
++
++type Notice = typeof THREAT & {
++  fragment?: boolean;
++  outsider?: boolean;
++  hearer?: number;
++  issuedAt?: number;
++};
++function record(archive: VillageArchive, item: Notice) {
++  const { at, norm, issuer, cost, cause, hearer = 0 } = item;
++  const common = {
++    visibleAt: at,
++    readers: [residentReader(hearer)],
++    subject: { kind: "RESIDENT" as const, resident: residentId(hearer) },
++  };
++  const fields = [
++    field({ ...common, attribute: "FLAG", value: 8801 }),
++    field({ ...common, attribute: "COUNT", value: norm }),
++    field({ ...common, attribute: "TERM", value: issuer }),
++    field({ ...common, attribute: "AMOUNT", value: cost }),
++    field({ ...common, attribute: "VALUE", value: cause }),
++  ];
++  const author = item.outsider
++    ? { kind: "RESIDENT" as const, resident: residentId(issuer) }
++    : { kind: "AUTHORITY" as const, authority: "ENGINE" as const };
++  const entry = recordFactOk(
++    archive,
++    factInput({ occurredAt: item.issuedAt ?? at, fields, author }),
++  );
++  const source = factNewsSource(entry.fact.id, item.fragment ? "SEEN" : "DIRECT", at);
++  return recordNewsOk(entry.archive, newsInput({ source, recipient: hearer, receivedAt: at }))
++    .archive;
++}
++
++export function link(resident: number, other: number, at: number, blocked = false, trust = 4000) {
++  const archive = blocked
++    ? relationContext([{ flag: 8020, term: 0, at, resident, other }]).archive
++    : emptyVillageArchive();
++  const pair = { formatVersion: 1, resident, other, since: 0, trust, disputes: [], promises: [] };
++  return value(
++    villageRelationshipAt({ archive, claims: versions(), exchanges: [] }, pair, instant(at)),
++  );
++}
++
++export function customs(notices: Notice[] = [], events: readonly unknown[] = DISLIKE, at = NOW) {
++  const opened = school(at);
++  const request = meetingRequest(90, 4, NOW - 400, NOW + 5000, [0, 1, 2]);
++  const visits = value(planMeeting(opened.foundation, opened.visits, request)).visits;
++  const skills = value(replayVillageSkills({ ...opened, visits }, curriculum(events, at)));
++  const archive = notices.reduce(record, emptyVillageArchive());
++  const { family } = upbringing([], at).context;
++  const relationships = [link(0, 2, TEACH.at), link(0, 2, AGAIN.at)];
++  return { foundation: opened.foundation, visits, skills, archive, family, relationships };
++}
++
++export function changedCopy() {
++  const original = customs([THREAT]);
++  const news = original.archive.news.map((row) => ({
++    ...row,
++    claims: row.claims.map((c) => (c.attribute === "AMOUNT" ? { ...c, value: 9 } : c)),
++  }));
++  return { ...original, archive: { ...original.archive, news } };
++}
+diff --git a/scripts/eval/village-customs-fixtures.ts b/scripts/eval/village-customs-fixtures.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a20c678fbee52733423291c748046acbd23e9235
+--- /dev/null
++++ b/scripts/eval/village-customs-fixtures.ts
+@@ -0,0 +1,135 @@
++/** CUL-01 uses the same family, instruction, material receipts and attention as MEN-07. */
++import {
++  advanceLife,
++  consolidateArchiveFact,
++  emptyVillageArchive,
++  indexVillageClaims,
++  parseVillageArchive,
++  parseVillageFamily,
++  recordArchiveNews,
++  recordFamilyEvents,
++  replayVillageSkills,
++  villageRelationshipAt,
++  type ArchiveField,
++  type VillageArchive,
++  type VillageCustomRequest,
++} from "@ai-fantasy/engine";
++import { instantOf, meeting, must, residentOf } from "./village-encounter-fixtures.ts";
++import { familyRoleChanges, openFamilyScenario } from "./village-family.ts";
++import { NOW } from "./village-plans-fixtures.ts";
++import { classroomCase, FIRST } from "./village-skills-fixtures.ts";
++
++export const FIRST_CHOICE = NOW - 300;
++export const SECOND_CHOICE = NOW - 100;
++const group = { id: 1, resident: 2, from: 0, until: null, group: 1 };
++const local = {
++  id: 1,
++  group: 1,
++  founder: 4,
++  since: 1,
++  until: null,
++  practice: 1,
++  expected: "DO",
++} as const;
++const occasion = { id: 1, at: FIRST_CHOICE, practice: 1, meeting: 400, other: null };
++export const input: VillageCustomRequest = {
++  formatVersion: 1,
++  resident: 2,
++  practices: [{ id: 1, kind: "GESTURE", technique: 10, index: 2, gesture: 9 }],
++  memberships: [
++    group,
++    { ...group, id: 2, resident: 4 },
++    { ...group, id: 3, resident: 8, group: 2 },
++    { ...group, id: 4, group: 2 },
++  ],
++  norms: [local, { ...local, id: 2, group: 2, founder: 8, expected: "REFUSE" }],
++  occasions: [occasion, { ...occasion, id: 2, at: SECOND_CHOICE }],
++};
++export const threat = { norm: 1, issuer: 4, at: NOW - 400, cost: 5, cause: 1 };
++export const rival = { ...threat, norm: 2, issuer: 8, cause: 2 };
++export const withdrawal = { ...threat, cost: 0, at: NOW - 200, cause: 3 };
++
++export function saved(value: unknown): unknown {
++  return JSON.parse(JSON.stringify(value)) as unknown;
++}
++
++function add(archive: VillageArchive, note: typeof threat) {
++  const at = instantOf(note.at);
++  const resident = residentOf(input.resident);
++  const attributes = ["FLAG", "COUNT", "TERM", "AMOUNT", "VALUE"] as const;
++  const data = [8801, note.norm, note.issuer, note.cost, note.cause];
++  const fields = attributes.map((attribute, i): ArchiveField => ({
++    attribute,
++    value: data[i] ?? 0,
++    visibleAt: at,
++    origin: "DIRECT_HISTORY",
++    subject: { kind: "RESIDENT", resident },
++    cause: null,
++    readers: [{ kind: "RESIDENT", resident }],
++  }));
++  const row = must(
++    consolidateArchiveFact(archive, {
++      author: { kind: "AUTHORITY", authority: "ENGINE" },
++      participants: [resident],
++      causes: [],
++      kind: "OBSERVATION",
++      occurredAt: at,
++      consolidatedAt: at,
++      fields,
++    }),
++  );
++  return must(
++    recordArchiveNews(row.archive, {
++      source: { kind: "FACT", fact: row.fact.id, perspective: "DIRECT", perceivedAt: at },
++      receipt: { resident, receivedAt: at },
++      allegedVersion: { version: 1, origin: "DIRECT_HISTORY" },
++    }),
++  ).archive;
++}
++
++export function messages(notes: (typeof threat)[], reopen = false) {
++  const opened = notes.reduce(add, emptyVillageArchive());
++  return reopen ? must(parseVillageArchive(saved(opened))) : opened;
++}
++
++function learner(reopen: boolean) {
++  const seed = openFamilyScenario();
++  const life = must(advanceLife(seed.life, instantOf(NOW)));
++  const initial = must(recordFamilyEvents(life, seed.family, familyRoleChanges(seed).initial));
++  return reopen ? must(parseVillageFamily(saved(initial), life)) : initial;
++}
++
++function regard(trust: number, reopen: boolean) {
++  const archive = emptyVillageArchive();
++  const claims = must(indexVillageClaims(archive, { formatVersion: 1, claims: [] }));
++  const raw = {
++    formatVersion: 1,
++    resident: 2,
++    other: 4,
++    since: 0,
++    trust,
++    disputes: [],
++    promises: [],
++  };
++  return must(
++    villageRelationshipAt(
++      { archive, claims, exchanges: [] },
++      reopen ? saved(raw) : raw,
++      instantOf(FIRST + 170),
++    ),
++  );
++}
++
++export function course(quality: number | null, trust = 4000, reopen = false) {
++  const { journal, context } = classroomCase("TAUGHT", reopen);
++  const visits = meeting(context.foundation, context.visits, 400, [0, 2, 4, 8], [FIRST + 400, NOW]);
++  const events = journal.events
++    .filter((row) => row.id <= (quality === null ? 10 : 12))
++    .map((row) =>
++      row.kind === "PRACTICE" && row.id === 12 ? { ...row, quality: quality ?? 0 } : row,
++    );
++  const source = { ...journal, events };
++  const skills = must(replayVillageSkills({ ...context, visits }, reopen ? saved(source) : source));
++  const relationships = [regard(trust, reopen)];
++  return { foundation: context.foundation, visits, skills, relationships, family: learner(reopen) };
++}
+diff --git a/scripts/eval/village-customs.test.ts b/scripts/eval/village-customs.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2de647bb02e3cc2b06b0c1e04f8569bec674db11
+--- /dev/null
++++ b/scripts/eval/village-customs.test.ts
+@@ -0,0 +1,22 @@
++import { expect, it } from "vitest";
++import { observeVillageCustoms } from "./village-customs.ts";
++
++it("given an identical gesture in conflicting groups when varying experience and costs then the same public act admits different motives", () => {
++  const result = observeVillageCustoms();
++  expect(result.compliance).toEqual(["DO", "REFUSE"]);
++  expect(result.motives).toEqual(["COERCION", "EXPERIENCE"]);
++  expect(result.models).toEqual(["DO", "WAIT"]);
++  expect(result.scope).toEqual(["REFUSE", "WAIT"]);
++  expect(result.samePublicAct).toBe(true);
++  expect(result.samePrefix).toBe(true);
++  expect(result.grid).toEqual({
++    cases: 242,
++    DO: 115,
++    REFUSE: 115,
++    WAIT: 12,
++    COERCION: 90,
++    EXPERIENCE: 140,
++  });
++  expect(result.divergence).toBeNull();
++  expect(result.restored).toBe(result.final);
++});
+diff --git a/scripts/eval/village-customs.ts b/scripts/eval/village-customs.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..f8cfdaf9fc28ebe3ba8ebb04a5baded0a21ab011
+--- /dev/null
++++ b/scripts/eval/village-customs.ts
+@@ -0,0 +1,147 @@
++/** CUL-01 paired controls, with a fixed grid crossing satisfaction and sanctions. */
++import {
++  hashState,
++  readVillageCustomConduct,
++  villageCustomsAt,
++  type VillageCustomHistory,
++} from "@ai-fantasy/engine";
++import {
++  FIRST_CHOICE,
++  SECOND_CHOICE,
++  course,
++  input,
++  messages,
++  rival,
++  saved,
++  threat,
++  withdrawal,
++} from "./village-customs-fixtures.ts";
++import { instantOf, must } from "./village-encounter-fixtures.ts";
++import { NOW } from "./village-plans-fixtures.ts";
++
++type Class = ReturnType<typeof course>;
++type Notice = typeof threat;
++function read(scene: Class, notes: Notice[], request: unknown = input, at = NOW, reopen = false) {
++  const context = { ...scene, archive: messages(notes, reopen) };
++  return must(villageCustomsAt(context, request, instantOf(at)));
++}
++function first(history: VillageCustomHistory) {
++  const row = history.decisions[0];
++  if (!row) throw new Error("Missing occasion");
++  return row;
++}
++function witnessed(history: VillageCustomHistory) {
++  return hashState(must(readVillageCustomConduct(history, { observer: 0, at: FIRST_CHOICE })));
++}
++function one(scene: Class, approval: number, note: Notice) {
++  const decision = first(read(scene, [note], input, FIRST_CHOICE));
++  const expected = approval + (note.norm === 1 ? note.cost : -note.cost);
++  const sign = decision.action === "DO" ? 1 : decision.action === "REFUSE" ? -1 : 0;
++  if (decision.approval !== approval || Math.sign(expected) !== sign)
++    throw new Error("Unexpected individual response");
++  const reason =
++    sign === 0 ? "UNDECIDED" : Math.sign(approval) === sign ? "EXPERIENCE" : "COERCION";
++  if (decision.cause !== reason) throw new Error("Unexpected attribution");
++  return decision;
++}
++function grid() {
++  const counts = { cases: 0, DO: 0, REFUSE: 0, WAIT: 0, COERCION: 0, EXPERIENCE: 0 };
++  const costs = Array.from({ length: 11 }, (_, cost) => [
++    { ...threat, cost },
++    { ...rival, cost },
++  ]).flat();
++  for (let approval = -5; approval <= 5; approval++) {
++    const scene = course(5000 + approval * 1000);
++    for (const note of costs) {
++      const row = one(scene, approval, note);
++      counts.cases += 1;
++      counts[row.action] += 1;
++      if (row.cause === "EXPERIENCE" || row.cause === "COERCION") counts[row.cause] += 1;
++    }
++  }
++  return counts;
++}
++function control() {
++  const expectant = course(null);
++  const neutral = course(null, 0);
++  const isolated = { ...input, memberships: input.memberships.slice(1) };
++  const both = [threat, rival];
++  const controls = [read(neutral, both, isolated), read(neutral, both)];
++  return {
++    models: [first(read(expectant, [])).action, first(read(neutral, [])).action],
++    scope: controls.map((row) => first(row).action),
++  };
++}
++function move(scene: Class) {
++  const memberships = input.memberships.map((row) =>
++    row.id === 1 ? { ...row, until: withdrawal.at } : row,
++  );
++  const changed = { ...input, memberships };
++  const prior = hashState(read(scene, [threat], input, FIRST_CHOICE));
++  const after = read(scene, [threat], changed);
++  const samePrefix = prior === hashState(read(scene, [threat], changed, FIRST_CHOICE));
++  if (!samePrefix || after.decisions[1]?.pressure !== 0)
++    throw new Error("Departure rewrites a decision");
++  return samePrefix;
++}
++function savedHistory() {
++  const reversed = {
++    ...input,
++    norms: input.norms.toReversed(),
++    memberships: input.memberships.toReversed(),
++    occasions: input.occasions.toReversed(),
++  };
++  return read(course(2000, 4000, true), [threat, withdrawal], saved(reversed), NOW, true);
++}
++function checked() {
++  const scene = course(2000);
++  const notes = [threat, withdrawal];
++  const history = read(scene, notes);
++  const saved = savedHistory();
++  const opening = hashState(read(scene, notes, input, threat.at - 1));
++  const final = hashState(history);
++  const restored = hashState(saved);
++  const difference = history.decisions.findIndex(
++    (row, i) => hashState(row) !== hashState(saved.decisions[i]),
++  );
++  if (final !== restored || difference >= 0) throw new Error("Replay differs");
++  const samePublicAct = witnessed(history) === witnessed(read(course(8000), []));
++  const samePrefix = move(scene);
++  const retained = read(scene, [threat]);
++  const changed = history.decisions.find((r, i) => r.action !== retained.decisions[i]?.action);
++  if (!samePublicAct || changed?.at !== SECOND_CHOICE)
++    throw new Error("Witness or withdrawal control differs");
++  return {
++    compliance: history.decisions.map((row) => row.action),
++    motives: history.decisions.map((row) => row.cause),
++    approval: history.decisions.map((row) => row.approval),
++    pressure: history.decisions.map((row) => row.pressure),
++    samePublicAct,
++    samePrefix,
++    opening,
++    final,
++    restored,
++    divergence: null,
++    intervention: { notice: withdrawal.at, conduct: changed.at },
++  };
++}
++
++/** The comparison is deterministic and contains only aggregate controls and synthetic outcomes. */
++export function observeVillageCustoms() {
++  return { ...checked(), ...control(), grid: grid() };
++}
++function benchmark(repetitions: number) {
++  const result = observeVillageCustoms();
++  const reference = hashState(result);
++  const samples = Array.from({ length: repetitions }, () => {
++    const start = performance.now();
++    const observed = observeVillageCustoms();
++    const elapsed = performance.now() - start;
++    if (hashState(observed) !== reference) throw new Error("Repetition differs");
++    return elapsed;
++  }).sort((a, b) => a - b);
++  const meanMs = samples.reduce((total, d) => total + d, 0) / repetitions;
++  const p95Ms = samples[Math.ceil(repetitions * 0.95) - 1];
++  return { node: process.version, repetitions, meanMs, p95Ms, reference, result };
++}
++if (import.meta.main) process.stdout.write(JSON.stringify(benchmark(10), null, 2) + "\n");

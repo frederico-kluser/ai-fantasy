@@ -24,8 +24,8 @@ O consumidor pode enumerar os modos com `Mode::ALL` e as operações com `Rule::
 | Draw | `chaveBaixa chaveAlta domínio propósito causa entidade segundo posição tentativas limite [peso]`. Limite zero ativa os pesos. | Seleção, palavra bruta, tentativa, massa, teto em duas palavras, próxima posição opcional e quatro palavras do endereço. |
 | Counter | Duas palavras da chave e quatro do contador. | Quatro palavras do Philox4x32 após dez rodadas. |
 | Registry | `próximoFato [tipo fato nascimento família ordinal]`. Tipos 0 fato, 1 residente, 2 lar, 3 lugar. | Próximos IDs das quatro classes e alocações na ordem pedida. Repetição compatível conserva o ID. |
-| Agenda | `agora limitePorSegundo ondaMáxima filhosMáximos [causa ação fato revisão segundo fase]`. Ações 0 criar, 1 remarcar, 2 cancelar. Causa ausente para raízes. Até 30 ações. | Contagens processadas, pendentes e canceladas. Decisão por ação, em seguida `fato revisão segundo onda fase causa` para processadas e pendentes. Canceladas contêm fato e revisão. |
-| Advance | `agora alvo pausa [id nível resto taxa escala mínimo máximo] [id limiar direção]`. Nível, taxa e limites assinados. Subida 0, descida 1. | Segundo de parada, motivo 0 alvo, 1 limiar, 2 pausa, próximo despertar, triplas de ID, nível e resto, e tabela dos limiares atravessados. |
+| Agenda | `agora limitePorSegundo ondaMáxima filhosMáximos [causa revisãoDaCausa ação fato revisão segundo fase]`. Ações 0 criar, 1 remarcar, 2 cancelar. Raízes têm causa ausente e revisão da causa zero. Até 30 ações. | Contagens processadas, pendentes e canceladas. [Decisão por ação](#agenda), em seguida `fato revisão segundo onda fase causa` para processadas e pendentes. Canceladas contêm fato e revisão. |
+| Advance | `agora alvo pausa [id nível resto taxa escala mínimo máximo] [id limiar direção]`. Nível, taxa e limites assinados. Subida 0, descida 1. | Segundo de parada, motivo 0 alvo, 1 limiar, 2 pausa, próximo despertar, triplas de ID, nível e resto, e tabela dos limiares atravessados. Ver o [resto no teto](#advance). |
 | LedgerOfDraws | `[segundo entidade causa posição domínio propósito chaveId pedidoId]`. Os últimos dois IDs referem-se a valores internados sem colisões no recorte. | Índices das primeiras reivindicações em ordem canônica. Conflito de conteúdo recusa o conjunto. |
 | Branch | Campanhas esquerda e direita, corte, domínio, duas palavras da chave, indicador de choque pareado, duas da chave de choque, duas tabelas `[manifesto raiz]`. | Prefixo comum, primeira diferença opcional, manifesto e raiz no corte e chave aplicável. |
 | Reconstruct | Par e óbito documentados ou ausentes, orçamento, viajante, exigência de presença, três pesos de união e dois de óbito. | Para a década de Vale e Porto, 0 candidato com massa, titular, censos e seis pesos, 1 impossível com massa zero, 2 inconclusivo. |
@@ -49,6 +49,28 @@ Depois das versões do calendário, enviar `inícioQ fimQ certeza mínimoQ máxi
 
 O retorno contém `certeza nascimentoQ idade posição fase dependência autonomia mobilidade trabalho cognição [tipo instanteQ anoOuPosição suprimida]`. Fases de 0 a 4 para bebê, criança, adolescente, adulto e idoso. O evento 0 marca aniversário e o 1, a mudança de posição. Uma data desconhecida permanece desconhecida, com idade ausente e lista vazia. Até 41 acontecimentos no intervalo, que deve cobrir menos de 65 anos civis de aniversários.
 
+### Agenda
+
+A tabela descreve um único segundo. As raízes montam a agenda antes dele. Cada filho informa o fato e a revisão que o causaram e só é avaliado quando essa revisão é processada. A decisão por ação é 0 não avaliada, 1 aplicada, 2 cancelamento de revisão vencida, 3 cancelamento aplicado ou 4 cancelamento repetido.
+
+- Uma revisão processada continua na resposta. O próprio fato ou outra causa pode remarcá-lo. Ele ganha a revisão seguinte e, se o segundo for o mesmo, entra na onda seguinte. Criar de novo um fato já processado é recusado com o motivo 9.
+- Uma raiz pode continuar um fato processado em outro segundo. Para isso, a criação informa a última revisão processada e a entrada recebe a seguinte. Num filho, a criação usa sempre revisão zero.
+- A resposta traz só o fato da causa. A revisão dela está na ação que gerou a entrada.
+- Uma raiz pode apontar para um segundo anterior a `agora` se outra raiz a cancelar ou remarcar. Se ela continuar pendente, o motivo é 10.
+
+### Advance
+
+Um contador pode começar no nível máximo com resto acima de zero, por exemplo quando uma regra fixa o nível e conserva o resto. Esse resto entra no cálculo do próximo limiar, também na consulta pausada. Fechar qualquer segundo satura o nível e zera o resto, mesmo que o alvo seja igual a `agora`.
+
+### Conferir com o protótipo
+
+O [verificador](<../../scripts/eval/native-rules.ts>) recalcula com o protótipo as linhas de `Agenda`, `Advance` e `Publish` e aponta as que diferem. Nas recusas de `Agenda` e `Advance` ele confere só a decisão, porque o protótipo usa outros códigos.
+
+```bash
+node scripts/eval/native-rules.ts verify eval/native/history.txt
+node scripts/eval/native-rules.ts verify eval/native/archive.txt
+```
+
 ## Arquivo
 
 [Implementação](<../../kernels/src/archive/mod.rs>) e [vetores](<../../eval/native/archive.txt>). O arquivo trabalha com recortes ordenados. Os fatos têm até 32 posições. Direitos de leitura e participantes são máscaras locais.
@@ -62,6 +84,9 @@ O retorno contém `certeza nascimentoQ idade posição fase dependência autonom
 
 O vocabulário de tipos, atributos, origem e perspectivas segue a [ordem histórica](<../../packages/engine/src/village/archive-types.ts>). A versão e o ID de uma pessoa são campos diferentes.
 
+- Uma publicação repetida é reconhecida pelo pedido, pela revisão esperada e pelo bloco pedido. O motor não lê os outros campos e devolve o recibo, mesmo que os blocos já não existam. O mesmo pedido com outra revisão ou outro bloco é recusado com o motivo 4.
+- Num pedido novo, a campanha, a revisão e a raiz vêm antes do bloco. Quem publica atrasado recebe o motivo 4, mesmo que também falte um bloco. O motivo 3 indica só o bloco ausente.
+- Uma linha comporta 31 pedidos em `Publish`, sempre a partir da revisão zero, e 49 registros em `Record`.
 - Fato com `tipo instante consolidação autoridade participantes causas`.
 - Campo com `fato atributo valor origem tipoDeSujeito sujeito causa visívelEm leitores arquivista`. Sujeito 0 significa o próprio fato, 1 outro fato. Outros tipos conservam o ID do sujeito.
 - Recebimento com `fonte perspectiva percebidoEm destinatário recebidoEm versão origem`. Perspectiva 4 indica cópia de uma notícia anterior e herda a percepção da primeira testemunha.
@@ -102,7 +127,7 @@ A saída contém o estado atualizado, a tabela de recibos com um indicador de re
 2. Duas partes, credor antes do devedor. Cada uma tem `pessoa conta tipo titular membro mandato acessoLocal saldo reserva`. Tipo 0 individual, 1 familiar.
 3. `política limite exposição perda penalidade bem quantidade reservar liberar estoqueLivre`. Política 0 caixa, 1 fixa, 2 conhecida. Garantia ausente usa bem ausente e quantidade zero. Os IDs de reserva e liberação são exclusivos. A exposição soma os contratos já ativos entre os dois titulares na mesma moeda.
 4. `[parcela vencimento principal encargo] [causa chegada leitor devedor sinal tipo direta marca] [operaçãoUsada] [ação]`. Notícias nascem da projeção com quatro campos de história direta e marca 806. Tipo 0 pagamento, 1 ocorrência, 2 fala. Sinais de 1 a 5 para quitação, atraso, perda do credor, perda do devedor e rumor. A GPU filtra por tempo, origem, leitor e devedor, unifica cada causa e rejeita contradição.
-5. Ação com `operação instante autor tipo alvo valor revisão seloBaixo seloAlto`. Tipos de 0 a 8 para concordar, desembolsar, lançar encargo, cobrar, pagar, estimar, propor extensão, efetivar emenda e propor perdão. O alvo é a parcela ou a proposta ao concordar ou efetivar. Uma concordância inicial usa alvo ausente. O valor da extensão é a nova data. O selo reproduz a serialização histórica dos termos e, para emendas, inclui a proposta e a versão anterior da parcela.
+5. Ação com `operação instante autor tipo alvo valor revisão seloBaixo seloAlto`. Tipos de 0 a 8 para concordar, desembolsar, lançar encargo, cobrar, pagar, estimar, propor extensão, efetivar emenda e propor perdão. O alvo é a parcela ou a proposta ao concordar ou efetivar. Uma concordância inicial usa alvo ausente. O desembolso só é aceito no dia civil da oferta, porque a prova conta o prazo a partir dele. O valor da extensão é a nova data. O selo reproduz a serialização histórica dos termos e, para emendas, inclui a proposta e a versão anterior da parcela.
 
 A saída contém `seloBaixo seloAlto limiteEfetivo permitido situação garantia estimativa posição [causa chegada sinal] [parcela] [atraso] [ação]`. Situações de 0 a 4 para proposta, autorizada, aberta, vencida e quitada. A posição tem os dois caixas, direito, dívida e os dois patrimônios líquidos, com o último assinado. Os campos individuais deste recorte ocupam uma palavra. Uma soma que excede o formato recusa a chamada.
 

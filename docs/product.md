@@ -8,7 +8,7 @@ Quem integra escolhe uma receita e o período de formação. O motor gera o terr
 
 A entrega termina na biblioteca e nos dados verificáveis. Ficam fora o cliente web, React, servidor, interface gráfica, renderização, narração automática ou sob demanda, modelos de linguagem e desenvolvimento de jogos ou mods. Quem consumir os dados poderá criar esses produtos depois.
 
-O [ROADMAP](<../ROADMAP.md>) é a fila ativa. Consulte a [decisão de plataforma](<architecture/adr/0090-native-gpu-engine.md>), a [qualificação bloqueante](<engineering/gpu-qualification.md>) e [D-44 a D-47](<planning/decisions.md#motor-nativo-em-rust-e-gpu>).
+O [ROADMAP](<../ROADMAP.md>) é a fila ativa. Consulte a [decisão de plataforma](<architecture/adr/0090-native-gpu-engine.md>), a [qualificação v2](<engineering/functional-qualification.md>) e [D-44 a D-48](<planning/decisions.md#motor-nativo-em-rust-e-gpu>).
 
 ## Acervo do protótipo
 

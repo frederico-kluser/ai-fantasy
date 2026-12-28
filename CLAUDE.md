@@ -16,10 +16,11 @@
   e o [roteiro anterior](ROADMAP-legacy.md) são referências. Escrever código exige
   pedido explícito do maintainer para a tarefa.
 - **Retomada.** Ler o [guia](docs/planning/prompts/README.md), a ficha e a
-  [qualificação cumulativa](docs/engineering/gpu-qualification.md). Toda falha ou prova
-  ausente bloqueia a sequência até correção e revalidação. Respeitar os limites de RAM
-  e VRAM e interromper o trabalho em pressão crítica.
-- **Decisões.** [D-44 a D-47](docs/planning/decisions.md#motor-nativo-em-rust-e-gpu)
+  [qualificação v2](docs/engineering/functional-qualification.md). D-48 permite até oito
+  fichas conferidas com prova física pendente. Falha ou prova funcional ausente bloqueia
+  a fila. Aceite e entrega exigem a RTX. Respeitar os limites de RAM e VRAM e interromper
+  o trabalho em pressão crítica.
+- **Decisões.** [D-44 a D-48](docs/planning/decisions.md#motor-nativo-em-rust-e-gpu)
   definem a plataforma e o aceite nativo. As regras de TypeScript, TSDoc, site, IA,
   navegador e comandos npm abaixo descrevem o protótipo enquanto ele permanecer no repositório.
 - **Licença:** código MIT; pesos de modelos não são distribuídos (ADR 0019).

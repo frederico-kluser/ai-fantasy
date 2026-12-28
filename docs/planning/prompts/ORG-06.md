@@ -8,6 +8,12 @@
 - **Título do PR** — `feat(org): discover and practice techniques`.
 - **Área prevista** — `kernels/society`, `kernels/technology`, `kernels/institutions`.
 
+## Trabalho anterior
+
+**O que já foi feito.** O [registro de TEC-01](<TEC-01.md#retomada-do-protótipo-arquivado>) preserva a referência do protótipo. O perfil trata invenção, aprendizagem e custo de produção. O ensaio registrou 13 casos e repetiu a leitura de 65 saídas históricas.
+
+**O que falta.** Incluir a [regressão do inventor](<../retomada-2026-12-22-inventor.patch>), conferir adoção e custos e repetir a leitura de registros antigos sem alterar os bytes. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem estuda mudanças sociais precisa ver quem sabia de uma prática, quem tinha autoridade e quem pagou o custo da transformação.

@@ -1,0 +1,2586 @@
+diff --git a/ROADMAP.md b/ROADMAP.md
+index f7a589db7922303df1ead04ecd2fd90523cd9638..eb32e4c4574e79344c0bc5f15b7dce15fb41665f 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -654,7 +654,7 @@ Operar uma vila sem chave, inspecionar causas e demonstrar a faixa de 100 a 300
+ | [VIL-03](<docs/planning/prompts/VIL-03.md>) | [Medir o piloto de um ano e congelar orçamento](#vil-03) | [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05) | ✅ Os 60 pares anuais e os 60 ramos de junho fecharam a conta em 12 fundações. A ficha foi congelada e a reserva segue fechada. em [verificação de VIL-03](<docs/evaluation/2026-12-22-vil-03-village-pilot.md>) no PR #151 |
+ | [OBSERV-01](<docs/planning/prompts/OBSERV-01.md>) | [Criar e acompanhar uma vila no navegador](#observ-01) | [VIL-01](#vil-01), [ARQ-04](#arq-04) | ✅ Configuração, pausa e retomada por teclado com publicação confirmada em [verificação de OBSERV-01](<docs/evaluation/2026-12-22-observ-01-village-observatory.md>) no PR #147 |
+ | [OBSERV-02](<docs/planning/prompts/OBSERV-02.md>) | [Explorar a vida de um morador e de seus bens](#observ-02) | [OBSERV-01](#observ-01), [DIL-03](#dil-03), [ECO-07](#eco-07) | Aguarda |
+-| [OBSERV-03](<docs/planning/prompts/OBSERV-03.md>) | [Comparar indicadores coletivos com histórias individuais](#observ-03) | [OBSERV-01](#observ-01), [VIL-03](#vil-03) | Disponível |
++| [OBSERV-03](<docs/planning/prompts/OBSERV-03.md>) | [Comparar indicadores coletivos com histórias individuais](#observ-03) | [OBSERV-01](#observ-01), [VIL-03](#vil-03) | Em andamento em `feat/observ-03-compare-village-distributions-and-timelines` |
+ | [VIL-04](<docs/planning/prompts/VIL-04.md>) | [Integrar crescimento, migração e ciclos coletivos](#vil-04) | [VIL-03](#vil-03), [ECO-09](#eco-09), [POD-02](#pod-02), [TEC-02](#tec-02) | Aguarda |
+ | [VIL-05](<docs/planning/prompts/VIL-05.md>) | [Validar cinquenta anos nos dois tamanhos de vila](#vil-05) | [VIL-04](#vil-04), [OBSERV-02](#observ-02), [OBSERV-03](#observ-03) | Aguarda |
+ | [VIL-06](<docs/planning/prompts/VIL-06.md>) | [Comparar vilas gêmeas com e sem inovação](#vil-06) | [VIL-05](#vil-05), [BASE-04](#base-04) | Aguarda |
+diff --git a/apps/web/e2e/comparison.spec.ts b/apps/web/e2e/comparison.spec.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..aeff89cc4ef6ff02407fa0de42e03ad1a9d28917
+--- /dev/null
++++ b/apps/web/e2e/comparison.spec.ts
+@@ -0,0 +1,105 @@
++import { expect, test } from "@playwright/test";
++
++test("given a narrow screen when comparing by keyboard then the data link and the table describe the same sale", async ({
++  page,
++}) => {
++  await page.setViewportSize({ width: 320, height: 760 });
++  await page.goto("/#/village");
++  const traffic: { method: string; url: string }[] = [];
++  page.on("request", (request) => {
++    traffic.push({ method: request.method(), url: request.url() });
++  });
++  await page.getByRole("button", { name: "Comparar vilas" }).press("Enter");
++  const table = page.getByRole("table", { name: /Indicadores/ });
++  await expect(table).toBeVisible();
++  await page.keyboard.press("Tab");
++  await expect(page.getByRole("combobox", { name: "Vila A", exact: true })).toBeFocused();
++  await expect(page.getByRole("combobox", { name: "Vila A", exact: true })).toBeInViewport();
++  await expect(table.getByRole("row", { name: /Preço por porção/ })).toContainText("Sem vendas");
++  await expect(table.getByRole("row", { name: /Preço por porção/ })).toContainText(
++    "253 moedas / 181 porções",
++  );
++  await expect(page.getByText(/O lançamento 238 debitou/)).toBeVisible();
++  const file = page.getByRole("link", { name: /Baixar resumo das séries/ });
++  const download = page.waitForEvent("download");
++  await file.press("Enter");
++  expect((await download).suggestedFilename()).toBe("vila-indicadores-v1.json");
++  const href = await file.getAttribute("href");
++  const data = decodeURIComponent(href?.split(",")[1] ?? "");
++  expect(JSON.parse(data) as unknown).toMatchObject({
++    version: 1,
++    series: [
++      { summary: { metrics: { price: { total: 253, base: 181 } } } },
++      { summary: { metrics: { price: { total: null, base: 0 } } } },
++    ],
++  });
++  expect(data).not.toMatch(/resident|buyer|eventId|thought|nameId|seed|households|hash/);
++  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
++  expect(traffic.filter((row) => row.method !== "GET" || row.url.includes("/api/ai/"))).toEqual([]);
++});
++
++test("given enlarged text when comparing at 320 pixels then controls fit and every measure keeps its heading", async ({
++  page,
++}) => {
++  await page.setViewportSize({ width: 320, height: 760 });
++  await page.goto("/#/village");
++  await page.getByRole("button", { name: "Comparar vilas" }).press("Enter");
++  const table = page.getByRole("table", { name: /Indicadores/ });
++  await expect(table).toBeVisible();
++  await page.addStyleTag({ content: "html { font-size: 200% !important }" });
++  await page.evaluate(() => document.fonts.ready);
++  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
++  await expect(table.getByRole("rowheader")).toHaveCount(8);
++  const controls = page.locator(".village-fields, .village-preview, .compare-intro, .comparison");
++  const spill = await controls.evaluateAll((nodes) =>
++    nodes.map((node) => node.scrollWidth - node.clientWidth),
++  );
++  expect(Math.max(...spill)).toBe(0);
++});
++
++test("given two saved villages when returning to the inspector then the pinned and current populations have separate denominators", async ({
++  page,
++}) => {
++  await page.goto("/#/village");
++  const press = async (name: string) =>
++    page.getByRole("button", { name, exact: true }).press("Enter");
++  await page.getByLabel("Moradores", { exact: true }).fill("100");
++  await press("Criar vila");
++  await press("Fixar leitura");
++  await press("Trocar vila");
++  await page.getByLabel("Moradores", { exact: true }).fill("300");
++  await press("Criar vila");
++  await expect(page.getByLabel("Última data confirmada")).toHaveText("01/01/0001");
++  await press("Comparar vilas");
++  const row = page
++    .getByRole("table", { name: /Indicadores/ })
++    .getByRole("row", { name: /População/ });
++  await expect(row.getByRole("cell").first()).toContainText("300 pessoas / 300 pessoas");
++  await expect(row.getByRole("cell").last()).toContainText("100 pessoas / 100 pessoas");
++  await expect(page.getByLabel("Revisão confirmada")).toHaveText("1");
++  const address = await page.getByRole("link", { name: /Baixar resumo/ }).getAttribute("href");
++  const json = decodeURIComponent(address?.split(",")[1] ?? "");
++  expect(JSON.parse(json) as unknown).toMatchObject({
++    series: [
++      { kind: "CAMPAIGN", points: [{ throughDay: 1, summary: { atRisk: 300, exposure: null } }] },
++      { kind: "PINNED", points: [{ throughDay: 1, summary: { atRisk: 100, exposure: null } }] },
++    ],
++  });
++});
++
++test("given a saved cut when the comparison fails to load then the village and pinned reference remain available", async ({
++  page,
++}) => {
++  await page.goto("/#/village");
++  const press = async (name: string) =>
++    page.getByRole("button", { name, exact: true }).press("Enter");
++  await press("Criar vila");
++  await press("Fixar leitura");
++  await page.route("**/*.js", (route) => route.abort("failed"));
++  await press("Comparar vilas");
++  await expect(page.getByRole("alert")).toContainText("Erro: comparação indisponível");
++  await expect(page.getByLabel("Última data confirmada")).toHaveText("01/01/0001");
++  await press("Fechar comparação");
++  await expect(page.getByRole("button", { name: "Desafixar leitura" })).toBeEnabled();
++  await expect(page.getByLabel("Revisão confirmada")).toHaveText("1");
++});
+diff --git a/apps/web/src/styles.css b/apps/web/src/styles.css
+index ce0868c38f3b4b9ad093606274b7cf4f3511c819..5549590cc45c3891647395cc53b3dcdb1df27459 100644
+--- a/apps/web/src/styles.css
++++ b/apps/web/src/styles.css
+@@ -89,6 +89,15 @@ main {
+   color: var(--color-muted);
+ }
+
++.shell .field {
++  max-width: 100%;
++}
++
++.shell select {
++  min-width: min(10rem, 100%);
++  max-width: 100%;
++}
++
+ .shell nav ul {
+   display: flex;
+   flex-wrap: wrap;
+diff --git a/apps/web/src/village/Campaign.tsx b/apps/web/src/village/Campaign.tsx
+index 22b4b5eb440df7b6d2589f2853a674d07a38353c..e9dfa37861e53dd707df5ed69f3d173959b438f4 100644
+--- a/apps/web/src/village/Campaign.tsx
++++ b/apps/web/src/village/Campaign.tsx
+@@ -2,6 +2,7 @@ import { HORIZON_SECONDS } from "@ai-fantasy/engine";
+ import { useEffect, useRef, useState, type SubmitEvent, type JSX } from "react";
+
+ import { Feedback } from "./Feedback.tsx";
++import { ComparePanel, type Reference } from "./comparison/ComparePanel.tsx";
+ import type { VillageView } from "./protocol.ts";
+ import type { VillageControls } from "./useVillage.ts";
+
+@@ -229,7 +230,11 @@ function Details({ view }: { readonly view: VillageView }) {
+ }
+
+ /** A frozen panel retains its own date while the confirmed cursor continues to update. */
+-export function Campaign({ view, controls }: Props): JSX.Element {
++export function Campaign({
++  view,
++  controls,
++  reference,
++}: Props & { readonly reference: Reference }): JSX.Element {
+   const [frozen, setFrozen] = useState<VillageView | null>(null);
+   const panel = frozen ?? view;
+   return (
+@@ -257,6 +262,7 @@ export function Campaign({ view, controls }: Props): JSX.Element {
+         O calendário acompanha o envelhecimento do grupo inicial. Nascimentos, mortes e mudanças de
+         trabalho ficam fora deste acompanhamento.
+       </p>
++      <ComparePanel key={view.campaign} view={panel} reference={reference} />
+     </>
+   );
+ }
+diff --git a/apps/web/src/village/VillagePage.test.tsx b/apps/web/src/village/VillagePage.test.tsx
+index 0d69a455da9e7af70b96163b7ddf7120b2dcc3c4..fe0e50d8c49b10daac0e53cb6a577c9550759e4b 100644
+--- a/apps/web/src/village/VillagePage.test.tsx
++++ b/apps/web/src/village/VillagePage.test.tsx
+@@ -133,3 +133,44 @@ it("given the end of fifty years when reopening then the calendar stops requesti
+   expect(screen.queryByLabelText("Data de destino")).toBeNull();
+   expect(screen.queryByText(/Informe uma data posterior/)).toBeNull();
+ });
++
++it("given a frozen campaign when opening its comparison then household inspection cannot move the cursor or publish a revision", async () => {
++  const disk = archive();
++  vi.spyOn(client, "browserPort").mockImplementation(() => inProcessVillage(disk));
++  render(<VillagePage />);
++  click("Criar vila");
++  await screen.findByLabelText("Última data confirmada");
++  click("Pausar painel");
++  change("Data de destino", "02/01/0001");
++  click("Avançar");
++  await waitFor(() => {
++    expect(date()).toBe("02/01/0001");
++  });
++  click("Comparar vilas");
++  await screen.findByText(/Retrato de 01\/01\/0001, revisão 1/);
++  change("Lar de origem", "1");
++  expect(screen.getByText(/Família 2 · Campanha/)).toBeTruthy();
++  click("Atualizar painel");
++  expect(screen.getByText(/Retrato de 01\/01\/0001/)).toBeTruthy();
++  click("Fechar comparação");
++  click("Comparar vilas");
++  expect(screen.getByText(/Retrato de 02\/01\/0001/)).toBeTruthy();
++  expect(disk.blocks).toHaveLength(2);
++});
++
++it("given a confirmed campaign when pinning it across the village switch then the reference disappears on request without another write", async () => {
++  const disk = archive();
++  vi.spyOn(client, "browserPort").mockImplementation(() => inProcessVillage(disk));
++  render(<VillagePage />);
++  click("Criar vila");
++  await screen.findByLabelText("Última data confirmada");
++  click("Fixar leitura");
++  click("Trocar vila");
++  click("Comparar vilas");
++  await screen.findByRole("columnheader", { name: "B · Leitura fixada" });
++  click("Fechar comparação");
++  click("Desafixar leitura");
++  click("Comparar vilas");
++  expect(screen.queryByText(/Leitura fixada/)).toBeNull();
++  expect(disk.blocks).toHaveLength(1);
++});
+diff --git a/apps/web/src/village/VillagePage.tsx b/apps/web/src/village/VillagePage.tsx
+index 0fb6ab7c4fd19f80ab97a12d5bfb316b27a0c713..94a3e79d32c8e5907d47f9aa303f2b33808b5bfe 100644
+--- a/apps/web/src/village/VillagePage.tsx
++++ b/apps/web/src/village/VillagePage.tsx
+@@ -1,5 +1,6 @@
+ import type { JSX } from "react";
+ import { Campaign } from "./Campaign.tsx";
++import { ComparePanel, useReference } from "./comparison/ComparePanel.tsx";
+ import { Settings } from "./Settings.tsx";
+ import { useVillage } from "./useVillage.ts";
+ import "./village.css";
+@@ -33,6 +34,7 @@ function Landscape() {
+ /** An independent route. Its worker, form and local campaign can never mutate a conversation. */
+ export function VillagePage(): JSX.Element {
+   const controls = useVillage();
++  const reference = useReference();
+   const { view } = controls.status;
+   return (
+     <section className="village" aria-labelledby="village-title">
+@@ -53,7 +55,12 @@ export function VillagePage(): JSX.Element {
+           <Landscape />
+         )}
+       </header>
+-      {view ? <Campaign view={view} controls={controls} /> : <Settings controls={controls} />}
++      {view ? (
++        <Campaign view={view} controls={controls} reference={reference} />
++      ) : (
++        <Settings controls={controls} />
++      )}
++      {!view && !controls.busy ? <ComparePanel reference={reference} /> : null}
+     </section>
+   );
+ }
+diff --git a/apps/web/src/village/calendar.ts b/apps/web/src/village/calendar.ts
+index b88660e2b53824f7c5479e5bc1055436ea0b4e89..62f6772cf2ab5c9c11008d5c5a74b0316224280b 100644
+--- a/apps/web/src/village/calendar.ts
++++ b/apps/web/src/village/calendar.ts
+@@ -108,12 +108,12 @@ export function restoreCalendar(block: VillageStorageBlock): Outcome {
+ }
+
+ function roster({ world, life }: CalendarState) {
+-  return world.people.map(({ resident, nameId }) => {
++  return world.people.map(({ resident, nameId, household }) => {
+     const row = life.residents[resident];
+     if (row?.birth.certainty !== "EXACT") throw new Error("Missing founder");
+     const age = ageInYears(life.calendar, row.birth.instant, life.instant);
+     if (!age.ok) throw new Error("Invalid founder date");
+-    return { resident, nameId, age: age.value, stage: row.position.stage };
++    return { resident, nameId, household, age: age.value, stage: row.position.stage };
+   });
+ }
+
+diff --git a/apps/web/src/village/client.test.ts b/apps/web/src/village/client.test.ts
+index 0c605f54dc4ffa031952addb851e3d25bd2e5cba..cd83f6c371a2434b38acf715142b19647bcd31eb 100644
+--- a/apps/web/src/village/client.test.ts
++++ b/apps/web/src/village/client.test.ts
+@@ -1,5 +1,6 @@
+ import { expect, it } from "vitest";
+ import { connections, onward, resume } from "../../test/village.ts";
++import { replySchema } from "./protocol.ts";
+
+ it("given a pending batch when pausing then the clock only moves after confirmation and no next batch is sent", async () => {
+   const { client, sent, confirm } = await connections();
+@@ -124,3 +125,10 @@ it("given a resume when the original start changes then the progress denominator
+     view: { revision: 2, from: 0, at: 7776000 },
+   });
+ });
++
++it("given an oversized household count when reading a worker reply then chart allocation is blocked at the schema", async () => {
++  const { client } = await connections();
++  const view = client.state().view;
++  const answer = replySchema.safeParse({ v: 1, id: 1, ok: true, view: { ...view, homes: 301 } });
++  expect(answer.success).toBe(false);
++});
+diff --git a/apps/web/src/village/comparison/ComparePanel.tsx b/apps/web/src/village/comparison/ComparePanel.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..feeaaaa3728e6cecc1fe2a9c70e39e15038d15f7
+--- /dev/null
++++ b/apps/web/src/village/comparison/ComparePanel.tsx
+@@ -0,0 +1,123 @@
++import { lazy, Suspense, useState } from "react";
++import type { VillageView } from "../protocol.ts";
++import { campaignFrame, type Frame } from "./recordings.ts";
++
++function Unavailable() {
++  return (
++    <p role="alert">
++      Erro: comparação indisponível — Solução: feche a comparação. Para tentar de novo, aguarde a
++      confirmação da gravação e recarregue a página.
++    </p>
++  );
++}
++
++// A missing local chunk must not unmount a campaign or discard its in-memory reference.
++const Compare = lazy(async () => {
++  try {
++    return { default: (await import("./Comparison.tsx")).Comparison };
++  } catch {
++    return { default: Unavailable };
++  }
++});
++
++interface Pinned {
++  readonly date: string;
++  readonly revision: number;
++  readonly frame: Frame;
++}
++
++/** A reference lasts only while the village route stays mounted. No storage or worker writes. */
++export function useReference() {
++  const [current, save] = useState<Pinned | null>(null);
++  return { current, save };
++}
++/** A single transient comparison slot, scoped to the village route. */
++export type Reference = ReturnType<typeof useReference>;
++interface Options {
++  readonly view?: VillageView;
++  readonly reference: Reference;
++}
++
++function Unpin({
++  record: current,
++  reference,
++}: {
++  readonly record: Pinned;
++  readonly reference: Reference;
++}) {
++  return (
++    <div className="compare-reference">
++      <p>
++        Leitura fixada · {current.date}, revisão {current.revision}. Esta referência sai ao deixar a
++        tela Vila.
++      </p>
++      <button
++        type="button"
++        onClick={() => {
++          reference.save(null);
++        }}
++      >
++        Desafixar leitura
++      </button>
++    </div>
++  );
++}
++
++function Pin({ view, reference }: Options) {
++  const { current, save } = reference;
++  if (current) return <Unpin record={current} reference={reference} />;
++  if (!view) return null;
++  function pin(active: VillageView) {
++    save({
++      date: active.date,
++      revision: active.revision,
++      frame: { ...campaignFrame(active), kind: "PINNED" },
++    });
++  }
++  return (
++    <div className="compare-reference">
++      <p>Fixe a leitura do painel antes de trocar de vila para comparar duas campanhas.</p>
++      <button
++        type="button"
++        onClick={() => {
++          pin(view);
++        }}
++      >
++        Fixar leitura
++      </button>
++    </div>
++  );
++}
++
++/** Freeze on opening. The cut passed to the comparison stays unchanged until the user closes it. */
++export function ComparePanel(props: Options) {
++  const [snapshot, setSnapshot] = useState<{ view: VillageView | undefined } | null>(null);
++  return (
++    <section className="village-sheet compare-panel" aria-labelledby="compare-title">
++      <div className="compare-intro">
++        <div>
++          <h3 id="compare-title">Da vila ao lar</h3>
++          <p>Compare os totais e acompanhe uma venda até o lançamento da família.</p>
++        </div>
++        <button
++          type="button"
++          aria-expanded={!!snapshot}
++          aria-controls="village-comparison"
++          onClick={() => {
++            setSnapshot(snapshot ? null : { view: props.view });
++          }}
++        >
++          {snapshot ? "Fechar comparação" : "Comparar vilas"}
++        </button>
++      </div>
++      {snapshot ? null : <Pin {...props} />}
++      <div id="village-comparison">
++        {snapshot ? (
++          <Suspense fallback={<p role="status">Abrindo registros…</p>}>
++            <Compare view={snapshot.view} pinned={props.reference.current ?? undefined} />
++          </Suspense>
++        ) : null}
++      </div>
++    </section>
++  );
++}
+diff --git a/apps/web/src/village/comparison/Comparison.test.tsx b/apps/web/src/village/comparison/Comparison.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..dca2a48cf8125fe43f0b9bf643aa978729061a89
+--- /dev/null
++++ b/apps/web/src/village/comparison/Comparison.test.tsx
+@@ -0,0 +1,28 @@
++import { fireEvent, render, screen, within } from "@testing-library/react";
++import { expect, it } from "vitest";
++import { Comparison } from "./Comparison.tsx";
++
++it("given the two annual examples when filtering the inspector then both the table and family detail respect the cut", () => {
++  render(<Comparison />);
++  const table = screen.getByRole("table", { name: /Indicadores/ });
++  expect(within(table).getByText("População")).toBeTruthy();
++  expect(within(table).getByText(/Sem vendas/)).toBeTruthy();
++  expect(screen.getByRole("heading", { name: /Família/ })).toBeTruthy();
++  fireEvent.change(screen.getByLabelText("Ano"), { target: { value: "2" } });
++  expect(screen.getByRole("status").textContent).toContain("Sem registros");
++  expect(screen.queryByRole("heading", { name: /Família/ })).toBeNull();
++});
++
++it("given the day at the square when selecting the second semester then only the other village remains inspectable", () => {
++  render(<Comparison />);
++  fireEvent.change(screen.getByLabelText("Vila A"), { target: { value: "DAY" } });
++  const table = screen.getByRole("table", { name: /Indicadores/ });
++  expect(table.textContent).toContain("360.000 segundos");
++  fireEvent.change(screen.getByLabelText("Período"), { target: { value: "SECOND" } });
++  expect(screen.getByRole("heading", { name: /Família/ }).textContent).toContain("Mercado quieto");
++  fireEvent.change(screen.getByLabelText("Vila B"), { target: { value: "CRISIS" } });
++  expect(screen.getByRole("status").textContent).toContain("198 em risco");
++  fireEvent.change(screen.getByLabelText("Período"), { target: { value: "FIRST" } });
++  fireEvent.change(screen.getByLabelText("Vila para investigar"), { target: { value: "1" } });
++  expect(screen.getByRole("heading", { name: /Família/ }).textContent).toContain("Crise");
++});
+diff --git a/apps/web/src/village/comparison/Comparison.tsx b/apps/web/src/village/comparison/Comparison.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..543642fb5a4b07232d68e501b3f27d1de8cfbb15
+--- /dev/null
++++ b/apps/web/src/village/comparison/Comparison.tsx
+@@ -0,0 +1,215 @@
++import { useMemo, useState } from "react";
++import raw from "./public.ndjson?raw";
++import type { VillageView } from "../protocol.ts";
++import { campaignFrame, readFrames, sources, type Frame, type Source } from "./recordings.ts";
++import { inspectYear, publicSeries, type Cut } from "./series.ts";
++import { labels, Exposure, Measures, type Pair } from "./Readings.tsx";
++import { FamilyStory } from "./FamilyStory.tsx";
++import "./comparison.css";
++
++const snapshots = readFrames(raw);
++const years = Array.from({ length: 51 }, (_, i) => i + 1);
++const periods = {
++  YEAR: "Ano completo",
++  FIRST: "Janeiro a junho",
++  SECOND: "Julho a dezembro",
++} as const;
++
++interface Choice {
++  readonly name: string;
++  readonly value: Source;
++  readonly change: (next: Source) => void;
++  readonly frames: Frame[];
++}
++
++function SourceSelect({ name, value, change, frames }: Choice) {
++  return (
++    <label>
++      {name}
++      <select
++        value={value}
++        onChange={(event) => {
++          const next = sources.find((kind) => kind === event.target.value);
++          if (next) change(next);
++        }}
++      >
++        {sources
++          .filter((kind) => frames.some((row) => row.kind === kind))
++          .map((kind) => (
++            <option key={kind} value={kind}>
++              {labels[kind]}
++            </option>
++          ))}
++      </select>
++    </label>
++  );
++}
++
++function Period({ cut, change }: { readonly cut: Cut; readonly change: (next: Cut) => void }) {
++  return (
++    <>
++      <label>
++        Ano
++        <select
++          value={cut.year}
++          onChange={(event) => {
++            change({ ...cut, year: Number(event.target.value) });
++          }}
++        >
++          {years.map((n) => (
++            <option key={n} value={n}>
++              {n}
++            </option>
++          ))}
++        </select>
++      </label>
++      <label>
++        Período
++        <select
++          value={cut.period}
++          onChange={(event) => {
++            const period = event.target.value;
++            if (period === "YEAR" || period === "FIRST" || period === "SECOND")
++              change({ ...cut, period });
++          }}
++        >
++          {Object.entries(periods).map(([key, label]) => (
++            <option key={key} value={key}>
++              {label}
++            </option>
++          ))}
++        </select>
++      </label>
++    </>
++  );
++}
++
++function Key() {
++  return (
++    <details className="compare-guide">
++      <summary>Como ler as unidades e as lacunas</summary>
++      <p>
++        Em cada linha, a barra maior representa a maior razão observada. Compare a mesma medida nas
++        duas vilas. O destaque divide o total pela base. População e moradia aparecem em
++        porcentagem.
++      </p>
++      <p>
++        O grupo em risco reúne os moradores no começo da janela. Cada dia de vida conta um
++        pessoa-dia. Quem chega vivo ao corte recebe censura à direita. Um óbito encerra a exposição.
++      </p>
++      <p>
++        Os limites mostram o que é possível afirmar sobre este recorte, sem estimar outra vila.
++        Quando os registros são completos, os limites coincidem. Os valores são arredondados para
++        até cinco casas.
++      </p>
++      <p>
++        Renda soma vendas brutas. Riqueza considera apenas dinheiro em caixa no fim do período. Sem
++        vendas, o preço não tem base. O ano registra turnos de trabalho e não identifica lazer. O
++        intervalo de 0 a 86.400 segundos por pessoa-dia cobre essa lacuna.
++      </p>
++      <p>
++        A praça registra uma hora de lazer oferecida por pessoa em uma única jornada. A campanha em
++        tela fornece um retrato dos fundadores. Essas leituras só aparecem no período que contém o
++        corte. Não são extrapoladas para o ano.
++      </p>
++    </details>
++  );
++}
++
++function Conclusions({
++  pair,
++  frames,
++  cut,
++}: {
++  readonly pair: Pair;
++  readonly frames: Frame[];
++  readonly cut: Cut;
++}) {
++  const exportData = publicSeries(
++    frames,
++    pair.map((column) => column.source),
++    cut,
++  );
++  const uri =
++    "data:application/json;charset=utf-8," +
++    encodeURIComponent(JSON.stringify(exportData, null, 2));
++  return (
++    <>
++      <Exposure pair={pair} />
++      <p className="compare-help">
++        Compare o total dividido pela base na mesma linha. Os intervalos descrevem apenas os dados
++        observados.
++      </p>
++      <Key />
++      <Measures pair={pair} />
++      <a className="compare-download" href={uri} download="vila-indicadores-v1.json">
++        Baixar resumo das séries (JSON v1)
++      </a>
++      <FamilyStory pair={pair} />
++    </>
++  );
++}
++
++interface Choices {
++  readonly view?: VillageView | undefined;
++  readonly pinned?: { date: string; revision: number; frame: Frame } | undefined;
++}
++
++function ReadingNote({ view, pinned }: Choices) {
++  return (
++    <>
++      <p>
++        Exemplos do ano 1 · Feira, mercado quieto e crise são vilas independentes. Os números após o
++        nome indicam a população inicial.
++      </p>
++      {view ? (
++        <p>
++          Campanha em tela · Retrato de {view.date}, revisão {view.revision}. Feche e abra a
++          comparação para atualizar.
++        </p>
++      ) : null}
++      {pinned ? (
++        <p>
++          Leitura fixada · Retrato de {pinned.date}, revisão {pinned.revision}.
++        </p>
++      ) : null}
++    </>
++  );
++}
++
++/** Compare a pinned campaign view and/or recorded examples. No live store or worker port is available. */
++export function Comparison({ view, pinned }: Choices) {
++  const [a, setA] = useState<Source>(view ? "CAMPAIGN" : "FAIR");
++  const [b, setB] = useState<Source>(pinned ? "PINNED" : view ? "FAIR" : "QUIET");
++  const [cut, setCut] = useState<Cut>({
++    year: view ? Number(view.date.slice(-4)) : (pinned?.frame.year ?? 1),
++    period: "YEAR",
++  });
++  const frames = useMemo(() => {
++    const list = [...snapshots];
++    if (view) list.push(campaignFrame(view));
++    if (pinned) list.push(pinned.frame);
++    return list;
++  }, [view, pinned]);
++  if (snapshots.length === 0)
++    return (
++      <p role="alert">
++        Erro: registros de comparação inválidos — Solução: recarregue a versão local verificada.
++      </p>
++    );
++  const pair: Pair = [
++    { source: a, reading: inspectYear(frames, a, cut) },
++    { source: b, reading: inspectYear(frames, b, cut) },
++  ];
++  return (
++    <div className="comparison">
++      <ReadingNote view={view} pinned={pinned} />
++      <div className="compare-filters">
++        <SourceSelect name="Vila A" value={a} change={setA} frames={frames} />
++        <SourceSelect name="Vila B" value={b} change={setB} frames={frames} />
++        <Period cut={cut} change={setCut} />
++      </div>
++      <Conclusions pair={pair} frames={frames} cut={cut} />
++    </div>
++  );
++}
+diff --git a/apps/web/src/village/comparison/FamilyStory.tsx b/apps/web/src/village/comparison/FamilyStory.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..26916f58c89024cf988678b17d1538b440bceadf
+--- /dev/null
++++ b/apps/web/src/village/comparison/FamilyStory.tsx
+@@ -0,0 +1,146 @@
++import { useState } from "react";
++import { familyCounts, type Family, type Reading } from "./series.ts";
++import { fmt, labels, type Pair } from "./Readings.tsx";
++import type { Member, Sale } from "./recordings.ts";
++
++const outcomes = {
++  HOME: "com moradia",
++  AWAY: "sem moradia",
++  DIED: "morte confirmada",
++  FOUNDER: "lar de origem",
++};
++
++function fate([id, days, status, work, leisure]: Member) {
++  const person = "Pessoa " + fmt(id + 1) + " · " + outcomes[status];
++  if (work === null) return person;
++  const time = fmt(days) + " dias, " + fmt(work) + " turnos";
++  const extra = leisure === null ? "" : ", " + fmt(leisure) + " s de lazer";
++  return person + " · " + time + extra;
++}
++
++function Receipt({ row }: { readonly row: Sale }) {
++  const [event, day, from, buyer, to, amount, entry] = row;
++  return (
++    <li>
++      <strong>
++        Dia {day} · {amount} {amount === 1 ? "moeda" : "moedas"}
++      </strong>
++      <span>
++        {" "}
++        A pessoa {buyer + 1} propôs a compra de uma porção na oferta {event}. O lançamento {entry}{" "}
++        debitou a família {from + 1} e creditou a família {to + 1} pelo mesmo valor.
++      </span>
++    </li>
++  );
++}
++
++function Receipts({ family }: { readonly family: Family }) {
++  const rows = [...family.sales, ...family.purchases].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
++  const income = familyCounts(family).income;
++  return (
++    <>
++      <p>
++        Vendas · {family.sales.length}. Receita · {fmt(income)} {income === 1 ? "moeda" : "moedas"}.
++        A soma exclui as compras desta família.
++      </p>
++      {rows.length === 0 ? (
++        <p>Sem compras ou vendas neste período.</p>
++      ) : (
++        <ol aria-label="Cadeia das transações">
++          {rows.map((row) => (
++            <Receipt key={row[0]} row={row} />
++          ))}
++        </ol>
++      )}
++    </>
++  );
++}
++
++function Distribution({ report }: { readonly report: Reading }) {
++  const amounts = report.families.map((row) => familyCounts(row).income).sort((a, b) => a - b);
++  const middle = amounts.length / 2;
++  const median = ((amounts[Math.floor(middle)] ?? 0) + (amounts[Math.ceil(middle) - 1] ?? 0)) / 2;
++  const n = amounts.filter((x) => x > 0).length;
++  const total = amounts.reduce((sum, x) => sum + x, 0);
++  return (
++    <p>
++      Renda das vendas em {amounts.length} lares · {n} com receita. Mínimo {amounts[0]}, mediana{" "}
++      {fmt(median)}, máximo {amounts.at(-1)}. Soma dos lares · {fmt(total)} moedas.
++    </p>
++  );
++}
++
++function householdLabel(row: Family, recorded: boolean) {
++  const measure = recorded
++    ? "receita de vendas " + fmt(familyCounts(row).income)
++    : "pessoas no início " + String(row.members.length);
++  return "Lar " + String(row.id + 1) + " · " + measure;
++}
++
++function Story({ report }: { readonly report: Reading }) {
++  const [id, setId] = useState(0);
++  const family = report.families.find((row) => row.id === id) ?? report.families[0];
++  if (!family) return null;
++  const recorded = report.metrics.income.total !== null;
++  return (
++    <>
++      <label>
++        Lar de origem
++        <select
++          value={family.id}
++          onChange={(event) => {
++            setId(Number(event.target.value));
++          }}
++        >
++          {report.families.map((row) => (
++            <option key={row.id} value={row.id}>
++              {householdLabel(row, recorded)}
++            </option>
++          ))}
++        </select>
++      </label>
++      <div className="compare-story">
++        <h4>
++          Família {family.id + 1} · {labels[report.kind]}
++        </h4>
++        {recorded ? <Distribution report={report} /> : <p>Esta fonte não acompanha o mercado.</p>}
++        <ul>
++          {family.members.map((row) => (
++            <li key={row[0]}>{fate(row)}</li>
++          ))}
++        </ul>
++        {family.cash === null ? null : <p>Caixa no fim do período · {fmt(family.cash)} moedas.</p>}
++        {recorded ? <Receipts family={family} /> : null}
++      </div>
++    </>
++  );
++}
++
++/** Family-level inspector only. The export never receives these aliases or account entries. */
++export function FamilyStory({ pair }: { readonly pair: Pair }) {
++  const [side, setSide] = useState(0);
++  const chosen = pair[side]?.reading ? side : Number(pair[0].reading === null);
++  const report = pair[chosen]?.reading;
++  if (!report) return null;
++  return (
++    <section className="compare-families" aria-label="Inspecionar os lares">
++      <h3>Por trás dos totais</h3>
++      <label>
++        Vila para investigar
++        <select
++          value={chosen}
++          onChange={(event) => {
++            setSide(Number(event.target.value));
++          }}
++        >
++          {pair.map(({ source, reading }, i) => (
++            <option key={source + String(i)} disabled={!reading} value={i}>
++              {i === 0 ? "A" : "B"} · {labels[source]}
++            </option>
++          ))}
++        </select>
++      </label>
++      <Story key={report.kind} report={report} />
++    </section>
++  );
++}
+diff --git a/apps/web/src/village/comparison/Readings.tsx b/apps/web/src/village/comparison/Readings.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c8b76aba1773fc07290b9a239daf67d8f683e5f
+--- /dev/null
++++ b/apps/web/src/village/comparison/Readings.tsx
+@@ -0,0 +1,148 @@
++import type { Source } from "./recordings.ts";
++import { average, indicators, measures, type Indicator, type Reading } from "./series.ts";
++
++/** Human-readable labels. The number denotes founders at the origin of each example. */
++export const labels: Record<Source, string> = {
++  PINNED: "Leitura fixada",
++  FAIR: "Feira · 300",
++  QUIET: "Mercado quieto · 100",
++  CRISIS: "Crise · 200",
++  DAY: "Um dia na praça · 100",
++  CAMPAIGN: "Campanha em tela",
++};
++const number = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 5 });
++/** Format the original value only at display time, without changing its exported precision. */
++export const fmt = (n: number) => number.format(n);
++type Value = Reading["metrics"][Indicator];
++/** One side of the display. A missing reading remains a visible column. */
++export interface Column {
++  readonly source: Source;
++  readonly reading: Reading | null;
++}
++/** Display order is the export order, even when both sources are identical. */
++export type Pair = readonly [Column, Column];
++
++function exposure(reading: Reading) {
++  const { exposure, censored, deaths, days, atRisk } = reading;
++  if (exposure === null || censored === null || deaths === null)
++    return fmt(atRisk) + " fundadores no retrato. Exposição e censura indisponíveis.";
++  return (
++    fmt(atRisk) +
++    " em risco · " +
++    fmt(days) +
++    " dias · " +
++    fmt(exposure) +
++    " pessoa-dias · " +
++    fmt(deaths) +
++    " mortes · " +
++    fmt(censored) +
++    " censuras à direita."
++  );
++}
++
++/** Announce both at-risk populations and the censoring rule whenever the filters change. */
++export function Exposure({ pair }: { readonly pair: Pair }) {
++  return (
++    <div className="compare-exposure" role="status">
++      {pair.map(({ source, reading }, i) => (
++        <div key={source + String(i)}>
++          <strong>
++            {i === 0 ? "A" : "B"} · {labels[source]}
++          </strong>
++          <span>{reading ? exposure(reading) : "Sem registros neste período."}</span>
++        </div>
++      ))}
++    </div>
++  );
++}
++
++function perUnit(id: Indicator, value: number) {
++  if (id === "population" || id === "housing") return fmt(value * 100) + "%";
++  return fmt(value);
++}
++
++function valueLabel(id: Indicator, metric: Value) {
++  if (metric.reason === "NO_SALES") return "Sem vendas";
++  if (metric.reason === "UNMEASURED") return "Sem medição";
++  const value = average(metric);
++  return value === null ? "Sem exposição" : perUnit(id, value);
++}
++
++function Bounds({ id, metric }: { readonly id: Indicator; readonly metric: Value }) {
++  if (!metric.bounds) return <small>Sem intervalo</small>;
++  const [low, high] = metric.bounds;
++  return (
++    <small>
++      Intervalo [{perUnit(id, low)} a {perUnit(id, high)}]
++    </small>
++  );
++}
++
++function Ratio({ id, metric }: { readonly id: Indicator; readonly metric: Value }) {
++  const [, unit, base] = measures[id];
++  return (
++    <>
++      <strong>{valueLabel(id, metric)}</strong>
++      <span>
++        {metric.total === null ? "—" : fmt(metric.total)} {unit} /{" "}
++        {metric.base === null ? "—" : fmt(metric.base)} {base}
++      </span>
++      <Bounds id={id} metric={metric} />
++    </>
++  );
++}
++
++function bars(id: Indicator, pair: Pair) {
++  const numbers = pair.map(({ reading }) => (reading ? (average(reading.metrics[id]) ?? 0) : 0));
++  return Math.max(...numbers);
++}
++
++function Cell({
++  column,
++  id,
++  largest,
++}: {
++  readonly column: Column;
++  readonly id: Indicator;
++  readonly largest: number;
++}) {
++  const metric = column.reading?.metrics[id];
++  if (!metric) return <td>Sem registros</td>;
++  const value = average(metric);
++  const width = value !== null && largest > 0 ? (100 * value) / largest : 0;
++  return (
++    <td>
++      <Ratio id={id} metric={metric} />
++      {value !== null ? (
++        <div className="compare-track" aria-hidden="true">
++          <span style={{ width: String(width) + "%" }} />
++        </div>
++      ) : null}
++    </td>
++  );
++}
++
++/** The textual ratio, counts and limits are the source of the decorative bars in each row. */
++export function Measures({ pair }: { readonly pair: Pair }) {
++  return (
++    <table className="compare-table">
++      <caption>Indicadores por unidade</caption>
++      <thead>
++        <tr>
++          <th scope="col">Medida</th>
++          <th scope="col">A · {labels[pair[0].source]}</th>
++          <th scope="col">B · {labels[pair[1].source]}</th>
++        </tr>
++      </thead>
++      <tbody>
++        {indicators.map((id) => (
++          <tr key={id}>
++            <th scope="row">{measures[id][0]}</th>
++            <Cell column={pair[0]} id={id} largest={bars(id, pair)} />
++            <Cell column={pair[1]} id={id} largest={bars(id, pair)} />
++          </tr>
++        ))}
++      </tbody>
++    </table>
++  );
++}
+diff --git a/apps/web/src/village/comparison/comparison.css b/apps/web/src/village/comparison/comparison.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..790e7e7dfd3db6fe2cf9fd37b45bc635a7faaf94
+--- /dev/null
++++ b/apps/web/src/village/comparison/comparison.css
+@@ -0,0 +1,207 @@
++.comparison {
++  margin-top: 1.25rem;
++  border-top: 1px solid var(--color-line);
++  padding-top: 1.25rem;
++  --second: #266b64;
++}
++@media (prefers-color-scheme: dark) {
++  :root:not([data-theme="light"]) .comparison {
++    --second: #85d5cc;
++  }
++}
++[data-theme="dark"] .comparison {
++  --second: #85d5cc;
++}
++.compare-filters,
++.compare-families,
++.compare-exposure {
++  display: grid;
++  gap: 0.875rem;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  margin: 1rem 0;
++}
++.compare-filters {
++  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(6rem, 0.65fr) minmax(0, 1.3fr);
++}
++.comparison label {
++  margin: 0;
++  font-size: 0.94rem;
++}
++.compare-exposure > div {
++  display: grid;
++  align-content: start;
++  padding: 0.75rem 1rem;
++  gap: 0.35rem;
++  font-size: 0.91rem;
++  border-inline-start: 3px solid var(--color-accent);
++  background: var(--village-bg);
++}
++.compare-exposure > div:last-child {
++  border-color: var(--second);
++  background: color-mix(in srgb, var(--second) 6%, var(--color-surface));
++}
++.compare-exposure strong {
++  font-size: 1.0625rem;
++}
++.compare-guide {
++  margin-block: 0.75rem 1rem;
++}
++.comparison .compare-guide p {
++  margin: 0.65rem 0;
++  max-width: 75ch;
++}
++.compare-table {
++  width: 100%;
++  max-width: 100%;
++  table-layout: fixed;
++  overflow-wrap: anywhere;
++  margin: 1.5rem 0 1rem;
++  vertical-align: top;
++}
++.compare-table caption {
++  font-size: 1.19rem;
++  margin-bottom: 0.75rem;
++  letter-spacing: -0.01em;
++}
++.compare-table thead th {
++  font-size: 0.94rem;
++}
++.compare-table :is(th, td) {
++  vertical-align: top;
++  padding: 0.75rem 0.85rem 0.75rem 0;
++  line-height: 1.38;
++}
++.compare-table :is(th, td):last-child {
++  padding-inline-end: 0;
++}
++.compare-table th:first-child {
++  width: 24%;
++}
++.compare-table td {
++  font-size: 0.875rem;
++}
++.compare-table td span,
++.compare-table td small,
++.compare-table td strong {
++  display: block;
++}
++.compare-table td strong {
++  font-size: 1.09rem;
++  margin-bottom: 0.125rem;
++}
++.compare-table td small {
++  font-size: 0.83rem;
++  color: var(--color-muted);
++  margin-top: 0.15rem;
++}
++.compare-track {
++  height: 0.35rem;
++  margin-top: 0.56rem;
++  background: var(--color-line);
++  border-radius: 0.125rem;
++  overflow: hidden;
++}
++.compare-track > span {
++  height: 100%;
++  background: var(--color-accent);
++}
++.compare-table td:last-child .compare-track > span {
++  background: var(--second);
++}
++.compare-download {
++  display: inline-block;
++  padding-block: 0.55rem;
++  font-weight: 600;
++}
++.compare-families {
++  gap: 1rem;
++  margin: 1.125rem 0 0;
++  border-top: 1px solid var(--color-line);
++  padding-top: 1.25rem;
++}
++.compare-families h3,
++.compare-story {
++  grid-column: 1 / -1;
++  margin: 0;
++}
++.compare-story {
++  padding: 1rem;
++  background: var(--village-bg);
++  border-radius: var(--radius);
++  line-height: 1.55;
++  overflow-wrap: anywhere;
++}
++.compare-story h4 {
++  font:
++    bold 1.4rem/1.3 Georgia,
++    serif;
++  margin: 0 0 0.65rem;
++}
++.compare-story :is(ol, ul) {
++  padding-left: 1.4rem;
++  font-size: 0.9375rem;
++  margin-block: 0.75rem;
++}
++.compare-story li {
++  margin-block: 0.45rem;
++}
++.compare-story ol strong {
++  display: block;
++}
++@media (max-width: 51rem) {
++  .compare-filters {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++  .compare-table :is(th, td) {
++    padding-inline-end: 0.55rem;
++  }
++}
++@media (max-width: 38rem) {
++  .compare-filters,
++  .compare-families,
++  .compare-exposure {
++    grid-template-columns: minmax(0, 1fr);
++  }
++  .compare-filters {
++    gap: 0.6rem;
++  }
++  .compare-intro button {
++    width: 100%;
++  }
++  .compare-table tr {
++    display: grid;
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++  .compare-table th:first-child {
++    grid-column: 1/-1;
++    border-bottom: 0;
++    width: auto;
++    padding-bottom: 0;
++  }
++  .compare-table thead th:first-child {
++    position: absolute;
++    clip-path: inset(50%);
++    width: 1px;
++    padding: 0;
++    overflow: hidden;
++  }
++  .compare-table td strong {
++    font-size: 1rem;
++  }
++  .compare-table td {
++    display: flex;
++    flex-direction: column;
++  }
++  .compare-table td small {
++    padding-bottom: 0.56rem;
++  }
++  .compare-table td .compare-track {
++    margin-top: auto;
++  }
++}
++@container village (max-width: 17rem) {
++  .compare-exposure > div,
++  .compare-story {
++    padding-inline: 0.4rem;
++  }
++}
+diff --git a/apps/web/src/village/comparison/public.ndjson b/apps/web/src/village/comparison/public.ndjson
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d007df899137773bfd97fd3909ffe335cc6535d
+--- /dev/null
++++ b/apps/web/src/village/comparison/public.ndjson
+@@ -0,0 +1,7 @@
++{"version":1,"kind":"FAIR","year":1,"period":"FIRST","days":181,"households":[{"id":0,"cash":86,"members":[[1,181,"HOME",97,null],[76,181,"HOME",0,null],[150,181,"HOME",97,null],[226,181,"HOME",0,null]]},{"id":1,"cash":73,"members":[[2,181,"HOME",97,null],[77,181,"HOME",0,null],[151,181,"HOME",97,null],[227,181,"HOME",0,null]]},{"id":2,"cash":84,"members":[[3,181,"HOME",97,null],[78,181,"HOME",0,null],[152,181,"HOME",97,null],[228,181,"HOME",0,null]]},{"id":3,"cash":76,"members":[[4,181,"HOME",97,null],[79,181,"HOME",0,null],[153,181,"HOME",97,null],[229,181,"HOME",0,null]]},{"id":4,"cash":89,"members":[[5,181,"HOME",97,null],[80,181,"HOME",0,null],[154,181,"HOME",97,null],[230,181,"HOME",0,null]]},{"id":5,"cash":69,"members":[[6,181,"HOME",97,null],[81,181,"HOME",0,null],[155,181,"HOME",97,null],[231,181,"HOME",0,null]]},{"id":6,"cash":86,"members":[[7,181,"HOME",97,null],[82,181,"HOME",0,null],[156,181,"HOME",97,null],[232,181,"HOME",0,null]]},{"id":7,"cash":74,"members":[[8,181,"HOME",97,null],[83,181,"HOME",0,null],[157,181,"HOME",97,null],[233,181,"HOME",0,null]]},{"id":8,"cash":74,"members":[[9,181,"HOME",97,null],[84,181,"HOME",0,null],[158,181,"HOME",97,null],[234,181,"HOME",0,null]]},{"id":9,"cash":86,"members":[[10,181,"HOME",97,null],[85,181,"HOME",0,null],[159,181,"HOME",97,null],[235,181,"HOME",0,null]]},{"id":10,"cash":80,"members":[[11,181,"HOME",97,null],[86,181,"HOME",0,null],[160,181,"HOME",97,null],[236,181,"HOME",0,null]]},{"id":11,"cash":82,"members":[[12,181,"HOME",97,null],[87,181,"HOME",0,null],[161,181,"HOME",97,null],[237,181,"HOME",0,null]]},{"id":12,"cash":90,"members":[[13,181,"HOME",97,null],[88,181,"HOME",0,null],[162,181,"HOME",97,null],[238,181,"HOME",0,null]]},{"id":13,"cash":70,"members":[[14,181,"HOME",97,null],[89,181,"HOME",0,null],[163,181,"HOME",97,null],[239,181,"HOME",0,null]]},{"id":14,"cash":71,"members":[[15,181,"HOME",97,null],[90,181,"HOME",0,null],[164,181,"HOME",97,null],[240,181,"HOME",0,null]]},{"id":15,"cash":87,"members":[[16,181,"HOME",97,null],[91,181,"HOME",0,null],[165,181,"HOME",97,null],[241,181,"HOME",0,null]]},{"id":16,"cash":76,"members":[[17,181,"HOME",0,null],[92,181,"HOME",97,null],[166,181,"HOME",97,null],[242,181,"HOME",0,null]]},{"id":17,"cash":84,"members":[[18,181,"HOME",0,null],[93,181,"HOME",97,null],[167,181,"HOME",97,null],[243,181,"HOME",0,null]]},{"id":18,"cash":71,"members":[[19,181,"HOME",0,null],[94,181,"HOME",97,null],[168,181,"HOME",97,null],[244,181,"HOME",0,null]]},{"id":19,"cash":89,"members":[[20,181,"HOME",0,null],[95,181,"HOME",97,null],[169,181,"HOME",97,null],[245,181,"HOME",0,null]]},{"id":20,"cash":89,"members":[[21,181,"HOME",0,null],[96,181,"HOME",97,null],[170,181,"HOME",97,null],[246,181,"HOME",0,null]]},{"id":21,"cash":73,"members":[[22,181,"HOME",0,null],[97,181,"HOME",97,null],[171,181,"HOME",97,null],[247,181,"HOME",0,null]]},{"id":22,"cash":74,"members":[[23,181,"HOME",0,null],[98,181,"HOME",97,null],[172,181,"HOME",97,null],[248,181,"HOME",0,null]]},{"id":23,"cash":86,"members":[[24,181,"HOME",0,null],[99,181,"HOME",97,null],[173,181,"HOME",97,null],[249,181,"HOME",0,null]]},{"id":24,"cash":84,"members":[[25,181,"HOME",0,null],[100,181,"HOME",97,null],[174,181,"HOME",97,null],[250,181,"HOME",0,null]]},{"id":25,"cash":74,"members":[[26,181,"HOME",0,null],[101,181,"HOME",97,null],[175,181,"HOME",97,null],[251,181,"HOME",0,null]]},{"id":26,"cash":88,"members":[[27,181,"HOME",0,null],[102,181,"HOME",97,null],[176,181,"HOME",97,null],[252,181,"HOME",0,null]]},{"id":27,"cash":72,"members":[[28,181,"HOME",0,null],[103,181,"HOME",97,null],[177,181,"HOME",97,null],[253,181,"HOME",0,null]]},{"id":28,"cash":89,"members":[[29,181,"HOME",0,null],[104,181,"HOME",97,null],[178,181,"HOME",97,null],[254,181,"HOME",0,null]]},{"id":29,"cash":71,"members":[[30,181,"HOME",0,null],[105,181,"HOME",97,null],[179,181,"HOME",97,null],[255,181,"HOME",0,null]]},{"id":30,"cash":84,"members":[[31,181,"HOME",0,null],[106,181,"HOME",97,null],[180,181,"HOME",97,null],[256,181,"HOME",0,null]]},{"id":31,"cash":78,"members":[[32,181,"HOME",0,null],[107,181,"HOME",97,null],[181,181,"HOME",97,null],[257,181,"HOME",0,null]]},{"id":32,"cash":72,"members":[[33,181,"HOME",0,null],[108,181,"HOME",97,null],[182,181,"HOME",97,null],[258,181,"HOME",0,null]]},{"id":33,"cash":88,"members":[[34,181,"HOME",0,null],[109,181,"HOME",97,null],[183,181,"HOME",97,null],[259,181,"HOME",0,null]]},{"id":34,"cash":70,"members":[[35,181,"HOME",0,null],[110,181,"HOME",97,null],[184,181,"HOME",97,null],[260,181,"HOME",0,null]]},{"id":35,"cash":88,"members":[[36,181,"HOME",0,null],[111,181,"HOME",97,null],[185,181,"HOME",97,null],[261,181,"HOME",0,null]]},{"id":36,"cash":76,"members":[[37,181,"HOME",0,null],[112,181,"HOME",97,null],[186,181,"HOME",97,null],[262,181,"HOME",0,null]]},{"id":37,"cash":84,"members":[[38,181,"HOME",0,null],[113,181,"HOME",97,null],[187,181,"HOME",97,null],[263,181,"HOME",0,null]]},{"id":38,"cash":81,"members":[[39,181,"HOME",0,null],[114,181,"HOME",97,null],[188,181,"HOME",97,null],[264,181,"HOME",0,null]]},{"id":39,"cash":79,"members":[[40,181,"HOME",0,null],[115,181,"HOME",97,null],[189,181,"HOME",97,null],[265,181,"HOME",0,null]]},{"id":40,"cash":72,"members":[[41,181,"HOME",0,null],[116,181,"HOME",97,null],[190,181,"HOME",97,null],[266,181,"HOME",0,null]]},{"id":41,"cash":90,"members":[[42,181,"HOME",0,null],[117,181,"HOME",97,null],[191,181,"HOME",97,null],[267,181,"HOME",0,null]]},{"id":42,"cash":90,"members":[[43,181,"HOME",0,null],[118,181,"HOME",97,null],[192,181,"HOME",97,null],[268,181,"HOME",0,null]]},{"id":43,"cash":70,"members":[[44,181,"HOME",0,null],[119,181,"HOME",97,null],[193,181,"HOME",97,null],[269,181,"HOME",0,null]]},{"id":44,"cash":82,"members":[[45,181,"HOME",0,null],[120,181,"HOME",97,null],[194,181,"HOME",97,null],[270,181,"HOME",0,null]]},{"id":45,"cash":76,"members":[[46,181,"HOME",0,null],[121,181,"HOME",97,null],[195,181,"HOME",97,null],[271,181,"HOME",0,null]]},{"id":46,"cash":84,"members":[[47,181,"HOME",0,null],[122,181,"HOME",97,null],[196,181,"HOME",97,null],[272,181,"HOME",0,null]]},{"id":47,"cash":76,"members":[[48,181,"HOME",0,null],[123,181,"HOME",97,null],[197,181,"HOME",97,null],[273,181,"HOME",0,null]]},{"id":48,"cash":86,"members":[[49,181,"HOME",0,null],[124,181,"HOME",97,null],[198,181,"HOME",97,null],[274,181,"HOME",0,null]]},{"id":49,"cash":74,"members":[[50,181,"HOME",0,null],[125,181,"HOME",97,null],[199,181,"HOME",97,null],[275,181,"HOME",0,null]]},{"id":50,"cash":82,"members":[[51,181,"HOME",0,null],[126,181,"HOME",97,null],[200,181,"HOME",97,null],[276,181,"HOME",0,null]]},{"id":51,"cash":80,"members":[[52,181,"HOME",0,null],[127,181,"HOME",97,null],[201,181,"HOME",97,null],[277,181,"HOME",0,null]]},{"id":52,"cash":75,"members":[[53,181,"HOME",0,null],[128,181,"HOME",97,null],[202,181,"HOME",97,null],[278,181,"HOME",0,null]]},{"id":53,"cash":85,"members":[[54,181,"HOME",0,null],[129,181,"HOME",97,null],[203,181,"HOME",97,null],[279,181,"HOME",0,null]]},{"id":54,"cash":71,"members":[[55,181,"HOME",0,null],[130,181,"HOME",97,null],[204,181,"HOME",97,null],[280,181,"HOME",0,null]]},{"id":55,"cash":87,"members":[[56,181,"HOME",0,null],[131,181,"HOME",97,null],[205,181,"HOME",97,null],[281,181,"HOME",0,null]]},{"id":56,"cash":71,"members":[[57,181,"HOME",0,null],[132,181,"HOME",97,null],[206,181,"HOME",97,null],[282,181,"HOME",0,null]]},{"id":57,"cash":89,"members":[[58,181,"HOME",0,null],[133,181,"HOME",97,null],[207,181,"HOME",97,null],[283,181,"HOME",0,null]]},{"id":58,"cash":77,"members":[[59,181,"HOME",0,null],[134,181,"HOME",97,null],[208,181,"HOME",97,null],[284,181,"HOME",0,null]]},{"id":59,"cash":83,"members":[[60,181,"HOME",0,null],[135,181,"HOME",97,null],[209,181,"HOME",97,null],[285,181,"HOME",0,null]]},{"id":60,"cash":85,"members":[[61,181,"HOME",0,null],[136,181,"HOME",97,null],[210,181,"HOME",97,null],[286,181,"HOME",0,null]]},{"id":61,"cash":78,"members":[[62,181,"HOME",0,null],[137,181,"HOME",97,null],[211,181,"HOME",97,null],[287,181,"HOME",0,null]]},{"id":62,"cash":79,"members":[[63,181,"HOME",0,null],[138,181,"HOME",97,null],[212,181,"HOME",97,null],[288,181,"HOME",0,null]]},{"id":63,"cash":81,"members":[[64,181,"HOME",0,null],[139,181,"HOME",97,null],[213,181,"HOME",97,null],[289,181,"HOME",0,null]]},{"id":64,"cash":88,"members":[[65,181,"HOME",0,null],[140,181,"HOME",97,null],[214,181,"HOME",97,null],[290,181,"HOME",0,null]]},{"id":65,"cash":72,"members":[[66,181,"HOME",0,null],[141,181,"HOME",97,null],[215,181,"HOME",97,null],[291,181,"HOME",0,null]]},{"id":66,"cash":77,"members":[[67,181,"HOME",0,null],[142,181,"HOME",97,null],[216,181,"HOME",97,null],[292,181,"HOME",0,null]]},{"id":67,"cash":83,"members":[[68,181,"HOME",0,null],[143,181,"HOME",97,null],[217,181,"HOME",97,null],[293,181,"HOME",0,null]]},{"id":68,"cash":74,"members":[[69,181,"HOME",0,null],[144,181,"HOME",97,null],[218,181,"HOME",97,null],[294,181,"HOME",0,null]]},{"id":69,"cash":86,"members":[[70,181,"HOME",0,null],[145,181,"HOME",97,null],[219,181,"HOME",97,null],[295,181,"HOME",0,null]]},{"id":70,"cash":81,"members":[[71,181,"HOME",0,null],[146,181,"HOME",97,null],[220,181,"HOME",97,null],[296,181,"HOME",0,null]]},{"id":71,"cash":79,"members":[[72,181,"HOME",0,null],[147,181,"HOME",97,null],[221,181,"HOME",97,null],[297,181,"HOME",0,null]]},{"id":72,"cash":71,"members":[[73,181,"HOME",0,null],[148,181,"HOME",97,null],[222,181,"HOME",97,null],[298,181,"HOME",0,null]]},{"id":73,"cash":89,"members":[[74,181,"HOME",0,null],[149,181,"HOME",97,null],[223,181,"HOME",97,null],[299,181,"HOME",0,null]]},{"id":74,"cash":80,"members":[[0,181,"HOME",97,null],[75,181,"HOME",0,null],[224,181,"HOME",97,null],[225,181,"HOME",0,null]]}],"sales":[[200200,3,0,1,1,1,238],[200500,6,1,2,2,1,241],[200800,9,2,3,3,1,244],[201100,12,3,4,4,1,247],[201400,15,4,5,5,2,250],[201410,15,5,6,6,2,253],[201420,15,6,7,7,2,256],[201430,15,7,8,8,2,259],[201440,15,8,9,9,2,262],[201450,15,9,10,10,2,265],[201700,18,5,6,6,1,268],[202000,21,6,7,7,1,271],[202300,24,7,8,8,1,274],[202600,27,8,9,9,1,277],[202900,30,9,10,10,1,280],[203200,33,10,11,11,1,283],[203500,36,11,12,12,1,286],[203800,39,12,13,13,1,289],[204100,42,13,14,14,1,292],[204400,45,14,15,15,2,295],[204410,45,15,16,16,2,298],[204420,45,16,17,17,2,301],[204430,45,17,18,18,2,304],[204440,45,18,19,19,2,307],[204450,45,19,20,20,2,310],[204700,48,15,16,16,1,313],[205000,51,16,17,17,1,316],[205300,54,17,18,18,1,319],[205600,57,18,19,19,1,322],[205900,60,19,20,20,1,325],[206200,63,20,21,21,1,328],[206500,66,21,22,22,1,331],[206800,69,22,23,23,1,334],[207100,72,23,24,24,1,337],[207400,75,24,25,25,2,340],[207410,75,25,26,26,2,343],[207420,75,26,27,27,2,346],[207430,75,27,28,28,2,349],[207440,75,28,29,29,2,352],[207450,75,29,30,30,2,355],[207700,78,25,26,26,1,358],[208000,81,26,27,27,1,361],[208300,84,27,28,28,1,364],[208600,87,28,29,29,1,367],[208900,90,29,30,30,1,370],[209200,93,30,31,31,1,373],[209500,96,31,32,32,1,376],[209800,99,32,33,33,1,379],[210100,102,33,34,34,1,382],[210400,105,34,35,35,2,385],[210410,105,35,36,36,2,388],[210420,105,36,37,37,2,391],[210430,105,37,38,38,2,394],[210440,105,38,39,39,2,397],[210450,105,39,40,40,2,400],[210700,108,35,36,36,1,403],[211000,111,36,37,37,1,406],[211300,114,37,38,38,1,409],[211600,117,38,39,39,1,412],[211900,120,39,40,40,1,415],[212200,123,40,41,41,1,419],[212500,126,41,42,42,1,422],[212800,129,42,43,43,1,425],[213100,132,43,44,44,1,428],[213400,135,44,45,45,2,431],[213410,135,45,46,46,2,434],[213420,135,46,47,47,2,437],[213430,135,47,48,48,2,440],[213440,135,48,49,49,2,443],[213450,135,49,50,50,2,446],[213700,138,45,46,46,1,449],[214000,141,46,47,47,1,452],[214300,144,47,48,48,1,455],[214600,147,48,49,49,1,458],[214900,150,49,50,50,1,461],[215200,153,50,51,51,1,464],[215500,156,51,52,52,1,467],[215800,159,52,53,53,1,470],[216100,162,53,54,54,1,473],[216400,165,54,55,55,2,476],[216410,165,55,56,56,2,479],[216420,165,56,57,57,2,482],[216430,165,57,58,58,2,485],[216440,165,58,59,59,2,488],[216450,165,59,60,60,2,491],[216700,168,55,56,56,1,494],[217000,171,56,57,57,1,497],[217300,174,57,58,58,1,500],[217600,177,58,59,59,1,503],[217900,180,59,60,60,1,506]]}
++{"version":1,"kind":"FAIR","year":1,"period":"SECOND","days":184,"households":[{"id":0,"cash":85,"members":[[1,184,"HOME",99,null],[76,184,"HOME",0,null],[150,184,"HOME",99,null],[226,184,"HOME",0,null]]},{"id":1,"cash":73,"members":[[2,184,"HOME",99,null],[77,184,"HOME",0,null],[151,184,"HOME",99,null],[227,184,"HOME",0,null]]},{"id":2,"cash":84,"members":[[3,184,"HOME",99,null],[78,184,"HOME",0,null],[152,184,"HOME",99,null],[228,184,"HOME",0,null]]},{"id":3,"cash":76,"members":[[4,184,"HOME",99,null],[79,184,"HOME",0,null],[153,184,"HOME",99,null],[229,184,"HOME",0,null]]},{"id":4,"cash":89,"members":[[5,184,"HOME",99,null],[80,184,"HOME",0,null],[154,184,"HOME",99,null],[230,184,"HOME",0,null]]},{"id":5,"cash":71,"members":[[6,184,"HOME",99,null],[81,184,"HOME",0,null],[155,184,"HOME",99,null],[231,184,"HOME",0,null]]},{"id":6,"cash":86,"members":[[7,184,"HOME",99,null],[82,184,"HOME",0,null],[156,184,"HOME",99,null],[232,184,"HOME",0,null]]},{"id":7,"cash":74,"members":[[8,184,"HOME",99,null],[83,184,"HOME",0,null],[157,184,"HOME",99,null],[233,184,"HOME",0,null]]},{"id":8,"cash":74,"members":[[9,184,"HOME",99,null],[84,184,"HOME",0,null],[158,184,"HOME",99,null],[234,184,"HOME",0,null]]},{"id":9,"cash":85,"members":[[10,184,"HOME",99,null],[85,184,"HOME",0,null],[159,184,"HOME",99,null],[235,184,"HOME",0,null]]},{"id":10,"cash":79,"members":[[11,184,"HOME",99,null],[86,184,"HOME",0,null],[160,184,"HOME",99,null],[236,184,"HOME",0,null]]},{"id":11,"cash":82,"members":[[12,184,"HOME",99,null],[87,184,"HOME",0,null],[161,184,"HOME",99,null],[237,184,"HOME",0,null]]},{"id":12,"cash":90,"members":[[13,184,"HOME",99,null],[88,184,"HOME",0,null],[162,184,"HOME",99,null],[238,184,"HOME",0,null]]},{"id":13,"cash":70,"members":[[14,184,"HOME",99,null],[89,184,"HOME",0,null],[163,184,"HOME",99,null],[239,184,"HOME",0,null]]},{"id":14,"cash":71,"members":[[15,184,"HOME",99,null],[90,184,"HOME",0,null],[164,184,"HOME",99,null],[240,184,"HOME",0,null]]},{"id":15,"cash":89,"members":[[16,184,"HOME",99,null],[91,184,"HOME",0,null],[165,184,"HOME",99,null],[241,184,"HOME",0,null]]},{"id":16,"cash":76,"members":[[17,184,"HOME",0,null],[92,184,"HOME",99,null],[166,184,"HOME",99,null],[242,184,"HOME",0,null]]},{"id":17,"cash":84,"members":[[18,184,"HOME",0,null],[93,184,"HOME",99,null],[167,184,"HOME",99,null],[243,184,"HOME",0,null]]},{"id":18,"cash":71,"members":[[19,184,"HOME",0,null],[94,184,"HOME",99,null],[168,184,"HOME",99,null],[244,184,"HOME",0,null]]},{"id":19,"cash":88,"members":[[20,184,"HOME",0,null],[95,184,"HOME",99,null],[169,184,"HOME",99,null],[245,184,"HOME",0,null]]},{"id":20,"cash":88,"members":[[21,184,"HOME",0,null],[96,184,"HOME",99,null],[170,184,"HOME",99,null],[246,184,"HOME",0,null]]},{"id":21,"cash":73,"members":[[22,184,"HOME",0,null],[97,184,"HOME",99,null],[171,184,"HOME",99,null],[247,184,"HOME",0,null]]},{"id":22,"cash":74,"members":[[23,184,"HOME",0,null],[98,184,"HOME",99,null],[172,184,"HOME",99,null],[248,184,"HOME",0,null]]},{"id":23,"cash":86,"members":[[24,184,"HOME",0,null],[99,184,"HOME",99,null],[173,184,"HOME",99,null],[249,184,"HOME",0,null]]},{"id":24,"cash":84,"members":[[25,184,"HOME",0,null],[100,184,"HOME",99,null],[174,184,"HOME",99,null],[250,184,"HOME",0,null]]},{"id":25,"cash":76,"members":[[26,184,"HOME",0,null],[101,184,"HOME",99,null],[175,184,"HOME",99,null],[251,184,"HOME",0,null]]},{"id":26,"cash":88,"members":[[27,184,"HOME",0,null],[102,184,"HOME",99,null],[176,184,"HOME",99,null],[252,184,"HOME",0,null]]},{"id":27,"cash":72,"members":[[28,184,"HOME",0,null],[103,184,"HOME",99,null],[177,184,"HOME",99,null],[253,184,"HOME",0,null]]},{"id":28,"cash":89,"members":[[29,184,"HOME",0,null],[104,184,"HOME",99,null],[178,184,"HOME",99,null],[254,184,"HOME",0,null]]},{"id":29,"cash":70,"members":[[30,184,"HOME",0,null],[105,184,"HOME",99,null],[179,184,"HOME",99,null],[255,184,"HOME",0,null]]},{"id":30,"cash":83,"members":[[31,184,"HOME",0,null],[106,184,"HOME",99,null],[180,184,"HOME",99,null],[256,184,"HOME",0,null]]},{"id":31,"cash":78,"members":[[32,184,"HOME",0,null],[107,184,"HOME",99,null],[181,184,"HOME",99,null],[257,184,"HOME",0,null]]},{"id":32,"cash":72,"members":[[33,184,"HOME",0,null],[108,184,"HOME",99,null],[182,184,"HOME",99,null],[258,184,"HOME",0,null]]},{"id":33,"cash":88,"members":[[34,184,"HOME",0,null],[109,184,"HOME",99,null],[183,184,"HOME",99,null],[259,184,"HOME",0,null]]},{"id":34,"cash":70,"members":[[35,184,"HOME",0,null],[110,184,"HOME",99,null],[184,184,"HOME",99,null],[260,184,"HOME",0,null]]},{"id":35,"cash":90,"members":[[36,184,"HOME",0,null],[111,184,"HOME",99,null],[185,184,"HOME",99,null],[261,184,"HOME",0,null]]},{"id":36,"cash":76,"members":[[37,184,"HOME",0,null],[112,184,"HOME",99,null],[186,184,"HOME",99,null],[262,184,"HOME",0,null]]},{"id":37,"cash":84,"members":[[38,184,"HOME",0,null],[113,184,"HOME",99,null],[187,184,"HOME",99,null],[263,184,"HOME",0,null]]},{"id":38,"cash":81,"members":[[39,184,"HOME",0,null],[114,184,"HOME",99,null],[188,184,"HOME",99,null],[264,184,"HOME",0,null]]},{"id":39,"cash":78,"members":[[40,184,"HOME",0,null],[115,184,"HOME",99,null],[189,184,"HOME",99,null],[265,184,"HOME",0,null]]},{"id":40,"cash":71,"members":[[41,184,"HOME",0,null],[116,184,"HOME",99,null],[190,184,"HOME",99,null],[266,184,"HOME",0,null]]},{"id":41,"cash":90,"members":[[42,184,"HOME",0,null],[117,184,"HOME",99,null],[191,184,"HOME",99,null],[267,184,"HOME",0,null]]},{"id":42,"cash":90,"members":[[43,184,"HOME",0,null],[118,184,"HOME",99,null],[192,184,"HOME",99,null],[268,184,"HOME",0,null]]},{"id":43,"cash":70,"members":[[44,184,"HOME",0,null],[119,184,"HOME",99,null],[193,184,"HOME",99,null],[269,184,"HOME",0,null]]},{"id":44,"cash":82,"members":[[45,184,"HOME",0,null],[120,184,"HOME",99,null],[194,184,"HOME",99,null],[270,184,"HOME",0,null]]},{"id":45,"cash":78,"members":[[46,184,"HOME",0,null],[121,184,"HOME",99,null],[195,184,"HOME",99,null],[271,184,"HOME",0,null]]},{"id":46,"cash":85,"members":[[47,184,"HOME",0,null],[122,184,"HOME",99,null],[196,184,"HOME",99,null],[272,184,"HOME",0,null]]},{"id":47,"cash":76,"members":[[48,184,"HOME",0,null],[123,184,"HOME",99,null],[197,184,"HOME",99,null],[273,184,"HOME",0,null]]},{"id":48,"cash":86,"members":[[49,184,"HOME",0,null],[124,184,"HOME",99,null],[198,184,"HOME",99,null],[274,184,"HOME",0,null]]},{"id":49,"cash":74,"members":[[50,184,"HOME",0,null],[125,184,"HOME",99,null],[199,184,"HOME",99,null],[275,184,"HOME",0,null]]},{"id":50,"cash":82,"members":[[51,184,"HOME",0,null],[126,184,"HOME",99,null],[200,184,"HOME",99,null],[276,184,"HOME",0,null]]},{"id":51,"cash":80,"members":[[52,184,"HOME",0,null],[127,184,"HOME",99,null],[201,184,"HOME",99,null],[277,184,"HOME",0,null]]},{"id":52,"cash":75,"members":[[53,184,"HOME",0,null],[128,184,"HOME",99,null],[202,184,"HOME",99,null],[278,184,"HOME",0,null]]},{"id":53,"cash":85,"members":[[54,184,"HOME",0,null],[129,184,"HOME",99,null],[203,184,"HOME",99,null],[279,184,"HOME",0,null]]},{"id":54,"cash":71,"members":[[55,184,"HOME",0,null],[130,184,"HOME",99,null],[204,184,"HOME",99,null],[280,184,"HOME",0,null]]},{"id":55,"cash":87,"members":[[56,184,"HOME",0,null],[131,184,"HOME",99,null],[205,184,"HOME",99,null],[281,184,"HOME",0,null]]},{"id":56,"cash":71,"members":[[57,184,"HOME",0,null],[132,184,"HOME",99,null],[206,184,"HOME",99,null],[282,184,"HOME",0,null]]},{"id":57,"cash":89,"members":[[58,184,"HOME",0,null],[133,184,"HOME",99,null],[207,184,"HOME",99,null],[283,184,"HOME",0,null]]},{"id":58,"cash":77,"members":[[59,184,"HOME",0,null],[134,184,"HOME",99,null],[208,184,"HOME",99,null],[284,184,"HOME",0,null]]},{"id":59,"cash":83,"members":[[60,184,"HOME",0,null],[135,184,"HOME",99,null],[209,184,"HOME",99,null],[285,184,"HOME",0,null]]},{"id":60,"cash":84,"members":[[61,184,"HOME",0,null],[136,184,"HOME",99,null],[210,184,"HOME",99,null],[286,184,"HOME",0,null]]},{"id":61,"cash":78,"members":[[62,184,"HOME",0,null],[137,184,"HOME",99,null],[211,184,"HOME",99,null],[287,184,"HOME",0,null]]},{"id":62,"cash":79,"members":[[63,184,"HOME",0,null],[138,184,"HOME",99,null],[212,184,"HOME",99,null],[288,184,"HOME",0,null]]},{"id":63,"cash":81,"members":[[64,184,"HOME",0,null],[139,184,"HOME",99,null],[213,184,"HOME",99,null],[289,184,"HOME",0,null]]},{"id":64,"cash":87,"members":[[65,184,"HOME",0,null],[140,184,"HOME",99,null],[214,184,"HOME",99,null],[290,184,"HOME",0,null]]},{"id":65,"cash":71,"members":[[66,184,"HOME",0,null],[141,184,"HOME",99,null],[215,184,"HOME",99,null],[291,184,"HOME",0,null]]},{"id":66,"cash":77,"members":[[67,184,"HOME",0,null],[142,184,"HOME",99,null],[216,184,"HOME",99,null],[292,184,"HOME",0,null]]},{"id":67,"cash":83,"members":[[68,184,"HOME",0,null],[143,184,"HOME",99,null],[217,184,"HOME",99,null],[293,184,"HOME",0,null]]},{"id":68,"cash":74,"members":[[69,184,"HOME",0,null],[144,184,"HOME",99,null],[218,184,"HOME",99,null],[294,184,"HOME",0,null]]},{"id":69,"cash":86,"members":[[70,184,"HOME",0,null],[145,184,"HOME",99,null],[219,184,"HOME",99,null],[295,184,"HOME",0,null]]},{"id":70,"cash":83,"members":[[71,184,"HOME",0,null],[146,184,"HOME",99,null],[220,184,"HOME",99,null],[296,184,"HOME",0,null]]},{"id":71,"cash":79,"members":[[72,184,"HOME",0,null],[147,184,"HOME",99,null],[221,184,"HOME",99,null],[297,184,"HOME",0,null]]},{"id":72,"cash":71,"members":[[73,184,"HOME",0,null],[148,184,"HOME",99,null],[222,184,"HOME",99,null],[298,184,"HOME",0,null]]},{"id":73,"cash":89,"members":[[74,184,"HOME",0,null],[149,184,"HOME",99,null],[223,184,"HOME",99,null],[299,184,"HOME",0,null]]},{"id":74,"cash":79,"members":[[0,184,"HOME",99,null],[75,184,"HOME",0,null],[224,184,"HOME",99,null],[225,184,"HOME",0,null]]}],"sales":[[218200,183,60,61,61,1,509],[218500,186,61,62,62,1,512],[218800,189,62,63,63,1,515],[219100,192,63,64,64,1,518],[219400,195,64,65,65,2,521],[219410,195,65,66,66,2,524],[219420,195,66,67,67,2,527],[219430,195,67,68,68,2,530],[219440,195,68,69,69,2,533],[219450,195,69,70,70,2,536],[219700,198,65,66,66,1,539],[220000,201,66,67,67,1,542],[220300,204,67,68,68,1,545],[220600,207,68,69,69,1,548],[220900,210,69,70,70,1,551],[221200,213,70,71,71,1,554],[221500,216,71,72,72,1,557],[221800,219,72,73,73,1,560],[222100,222,73,74,74,1,563],[222400,225,74,0,0,2,566],[222410,225,0,1,1,2,569],[222420,225,1,2,2,2,572],[222430,225,2,3,3,2,575],[222440,225,3,4,4,2,578],[222450,225,4,5,5,2,581],[222700,228,0,1,1,1,584],[223000,231,1,2,2,1,587],[223300,234,2,3,3,1,590],[223600,237,3,4,4,1,593],[223900,240,4,5,5,1,596],[224200,243,5,6,6,1,599],[224500,246,6,7,7,1,602],[224800,249,7,8,8,1,605],[225100,252,8,9,9,1,608],[225400,255,9,10,10,2,611],[225410,255,10,11,11,2,614],[225420,255,11,12,12,2,617],[225430,255,12,13,13,2,620],[225440,255,13,14,14,2,623],[225450,255,14,15,15,2,626],[225700,258,10,11,11,1,629],[226000,261,11,12,12,1,632],[226300,264,12,13,13,1,635],[226600,267,13,14,14,1,638],[226900,270,14,15,15,1,641],[227200,273,15,16,16,1,644],[227500,276,16,17,17,1,647],[227800,279,17,18,18,1,650],[228100,282,18,19,19,1,653],[228400,285,19,20,20,2,656],[228410,285,20,21,21,2,659],[228420,285,21,22,22,2,662],[228430,285,22,23,23,2,665],[228440,285,23,24,24,2,668],[228450,285,24,25,25,2,671],[228700,288,20,21,21,1,674],[229000,291,21,22,22,1,677],[229300,294,22,23,23,1,680],[229600,297,23,24,24,1,683],[229900,300,24,25,25,1,686],[230200,303,25,26,26,1,689],[230500,306,26,27,27,1,692],[230800,309,27,28,28,1,695],[231100,312,28,29,29,1,698],[231400,315,29,30,30,2,701],[231410,315,30,31,31,2,704],[231420,315,31,32,32,2,707],[231430,315,32,33,33,2,710],[231440,315,33,34,34,2,713],[231450,315,34,35,35,2,716],[231700,318,30,31,31,1,719],[232000,321,31,32,32,1,722],[232300,324,32,33,33,1,725],[232600,327,33,34,34,1,728],[232900,330,34,35,35,1,731],[233200,333,35,36,36,1,734],[233500,336,36,37,37,1,737],[233800,339,37,38,38,1,740],[234100,342,38,39,39,1,743],[234400,345,39,40,40,2,746],[234410,345,40,41,41,2,749],[234420,345,41,42,42,2,752],[234430,345,42,43,43,2,755],[234440,345,43,44,44,2,758],[234450,345,44,45,45,2,761],[234700,348,40,41,41,1,764],[235000,351,41,42,42,1,767],[235300,354,42,43,43,1,770],[235600,357,43,44,44,1,773],[235900,360,44,45,45,1,776],[236200,363,45,46,46,1,779]]}
++{"version":1,"kind":"CRISIS","year":1,"period":"FIRST","days":181,"households":[{"id":0,"cash":87,"members":[[22,181,"HOME",97,null],[72,181,"HOME",97,null],[100,181,"HOME",0,null],[172,181,"HOME",0,null]]},{"id":1,"cash":72,"members":[[23,181,"HOME",97,null],[73,181,"HOME",97,null],[101,181,"HOME",0,null],[173,181,"HOME",0,null]]},{"id":2,"cash":75,"members":[[24,181,"HOME",97,null],[74,181,"HOME",97,null],[102,181,"HOME",0,null],[174,181,"HOME",0,null]]},{"id":3,"cash":85,"members":[[25,181,"HOME",97,null],[75,181,"HOME",97,null],[103,181,"HOME",0,null],[175,181,"HOME",0,null]]},{"id":4,"cash":82,"members":[[26,181,"HOME",97,null],[76,181,"HOME",97,null],[104,181,"HOME",0,null],[176,181,"HOME",0,null]]},{"id":5,"cash":78,"members":[[27,181,"HOME",97,null],[77,181,"HOME",97,null],[105,181,"HOME",0,null],[177,181,"HOME",0,null]]},{"id":6,"cash":85,"members":[[28,181,"HOME",97,null],[78,181,"HOME",97,null],[106,181,"HOME",0,null],[178,181,"HOME",0,null]]},{"id":7,"cash":75,"members":[[29,181,"HOME",97,null],[79,181,"HOME",97,null],[107,181,"HOME",0,null],[179,181,"HOME",0,null]]},{"id":8,"cash":85,"members":[[30,181,"HOME",97,null],[80,181,"HOME",97,null],[108,181,"HOME",0,null],[180,181,"HOME",0,null]]},{"id":9,"cash":75,"members":[[31,181,"HOME",97,null],[81,181,"HOME",0,null],[109,181,"HOME",0,null],[181,181,"HOME",0,null]]},{"id":10,"cash":80,"members":[[32,181,"HOME",97,null],[82,181,"HOME",0,null],[110,181,"HOME",0,null],[182,181,"HOME",0,null]]},{"id":11,"cash":81,"members":[[33,181,"HOME",97,null],[83,181,"HOME",0,null],[111,181,"HOME",0,null],[183,181,"HOME",0,null]]},{"id":12,"cash":84,"members":[[34,181,"HOME",97,null],[84,181,"HOME",0,null],[112,181,"HOME",0,null],[184,181,"HOME",0,null]]},{"id":13,"cash":76,"members":[[35,181,"HOME",97,null],[85,181,"HOME",0,null],[113,181,"HOME",0,null],[185,181,"HOME",0,null]]},{"id":14,"cash":76,"members":[[36,181,"HOME",97,null],[86,181,"HOME",0,null],[114,181,"HOME",0,null],[186,181,"HOME",0,null]]},{"id":15,"cash":84,"members":[[37,181,"HOME",97,null],[87,181,"HOME",0,null],[115,181,"HOME",0,null],[187,181,"HOME",0,null]]},{"id":16,"cash":74,"members":[[38,181,"HOME",97,null],[88,181,"HOME",0,null],[116,181,"HOME",0,null],[188,181,"HOME",0,null]]},{"id":17,"cash":86,"members":[[39,181,"HOME",97,null],[89,181,"HOME",0,null],[117,181,"HOME",0,null],[189,181,"HOME",0,null]]},{"id":18,"cash":70,"members":[[40,181,"HOME",97,null],[90,181,"HOME",0,null],[118,181,"HOME",0,null],[190,181,"HOME",0,null]]},{"id":19,"cash":90,"members":[[41,181,"HOME",97,null],[91,181,"HOME",0,null],[119,181,"HOME",0,null],[191,181,"HOME",0,null]]},{"id":20,"cash":83,"members":[[42,181,"HOME",97,null],[92,181,"HOME",0,null],[120,181,"HOME",0,null],[192,181,"HOME",0,null]]},{"id":21,"cash":77,"members":[[43,181,"HOME",97,null],[93,181,"HOME",0,null],[121,181,"HOME",0,null],[193,181,"HOME",0,null]]},{"id":22,"cash":85,"members":[[44,181,"HOME",97,null],[94,181,"HOME",0,null],[122,181,"HOME",0,null],[194,181,"HOME",0,null]]},{"id":23,"cash":75,"members":[[45,181,"HOME",97,null],[95,181,"HOME",0,null],[123,181,"HOME",0,null],[195,181,"HOME",0,null]]},{"id":24,"cash":73,"members":[[46,181,"HOME",97,null],[96,181,"HOME",0,null],[124,181,"HOME",0,null],[196,181,"HOME",0,null]]},{"id":25,"cash":87,"members":[[47,181,"HOME",97,null],[97,181,"HOME",0,null],[125,181,"HOME",0,null],[197,181,"HOME",0,null]]},{"id":26,"cash":78,"members":[[48,181,"HOME",97,null],[98,181,"HOME",0,null],[126,181,"HOME",0,null],[198,181,"HOME",0,null]]},{"id":27,"cash":82,"members":[[49,181,"HOME",97,null],[99,181,"HOME",0,null],[127,181,"HOME",0,null],[199,181,"HOME",0,null]]},{"id":28,"cash":71,"members":[[0,120,"DIED",64,null],[50,181,"HOME",97,null],[128,181,"HOME",0,null],[150,181,"HOME",0,null]]},{"id":29,"cash":89,"members":[[1,120,"DIED",64,null],[51,181,"HOME",97,null],[129,181,"HOME",0,null],[151,181,"HOME",0,null]]},{"id":30,"cash":80,"members":[[2,181,"HOME",97,null],[52,181,"HOME",97,null],[130,181,"HOME",0,null],[152,181,"HOME",0,null]]},{"id":31,"cash":80,"members":[[3,181,"HOME",97,null],[53,181,"HOME",97,null],[131,181,"HOME",97,null],[153,181,"HOME",0,null]]},{"id":32,"cash":89,"members":[[4,181,"HOME",97,null],[54,181,"HOME",97,null],[132,181,"HOME",97,null],[154,181,"HOME",0,null]]},{"id":33,"cash":71,"members":[[5,181,"HOME",97,null],[55,181,"HOME",97,null],[133,181,"HOME",97,null],[155,181,"HOME",0,null]]},{"id":34,"cash":77,"members":[[6,181,"HOME",97,null],[56,181,"HOME",97,null],[134,181,"HOME",97,null],[156,181,"HOME",0,null]]},{"id":35,"cash":83,"members":[[7,181,"HOME",97,null],[57,181,"HOME",97,null],[135,181,"HOME",97,null],[157,181,"HOME",0,null]]},{"id":36,"cash":83,"members":[[8,181,"HOME",97,null],[58,181,"HOME",97,null],[136,181,"HOME",97,null],[158,181,"HOME",0,null]]},{"id":37,"cash":77,"members":[[9,181,"HOME",97,null],[59,181,"HOME",97,null],[137,181,"HOME",97,null],[159,181,"HOME",0,null]]},{"id":38,"cash":80,"members":[[10,181,"HOME",97,null],[60,181,"HOME",97,null],[138,181,"HOME",97,null],[160,181,"HOME",0,null]]},{"id":39,"cash":80,"members":[[11,181,"HOME",97,null],[61,181,"HOME",97,null],[139,181,"HOME",97,null],[161,181,"HOME",0,null]]},{"id":40,"cash":82,"members":[[12,181,"HOME",97,null],[62,181,"HOME",97,null],[140,181,"HOME",97,null],[162,181,"HOME",0,null]]},{"id":41,"cash":76,"members":[[13,181,"HOME",97,null],[63,181,"HOME",97,null],[141,181,"HOME",97,null],[163,181,"HOME",0,null]]},{"id":42,"cash":87,"members":[[14,181,"HOME",97,null],[64,181,"HOME",97,null],[142,181,"HOME",97,null],[164,181,"HOME",0,null]]},{"id":43,"cash":73,"members":[[15,181,"HOME",97,null],[65,181,"HOME",97,null],[143,181,"HOME",97,null],[165,181,"HOME",0,null]]},{"id":44,"cash":87,"members":[[16,181,"HOME",97,null],[66,181,"HOME",97,null],[144,181,"HOME",97,null],[166,181,"HOME",0,null]]},{"id":45,"cash":73,"members":[[17,181,"HOME",97,null],[67,181,"HOME",97,null],[145,181,"HOME",97,null],[167,181,"HOME",0,null]]},{"id":46,"cash":81,"members":[[18,181,"HOME",97,null],[68,181,"HOME",97,null],[146,181,"HOME",97,null],[168,181,"HOME",0,null]]},{"id":47,"cash":81,"members":[[19,181,"HOME",97,null],[69,181,"HOME",97,null],[147,181,"HOME",97,null],[169,181,"HOME",0,null]]},{"id":48,"cash":76,"members":[[20,181,"HOME",97,null],[70,181,"HOME",97,null],[148,181,"HOME",97,null],[170,181,"HOME",0,null]]},{"id":49,"cash":84,"members":[[21,181,"HOME",97,null],[71,181,"HOME",97,null],[149,181,"HOME",97,null],[171,181,"HOME",0,null]]}],"sales":[[200200,3,0,22,1,1,163],[200500,6,1,23,2,1,166],[200800,9,2,24,3,1,169],[201100,12,3,25,4,1,172],[201400,15,4,26,5,1,175],[201700,18,5,27,6,1,178],[202000,21,6,28,7,1,181],[202300,24,7,29,8,1,184],[202600,27,8,30,9,1,187],[202900,30,9,31,10,1,190],[203200,33,10,32,11,1,193],[203500,36,11,33,12,1,196],[203800,39,12,34,13,1,199],[204100,42,13,35,14,1,202],[204400,45,14,36,15,1,205],[204700,48,15,37,16,1,208],[205000,51,16,38,17,1,211],[205300,54,17,39,18,1,214],[205600,57,18,40,19,1,217],[205900,60,19,41,20,1,220],[206200,63,20,42,21,1,223],[206500,66,21,43,22,1,226],[206800,69,22,44,23,1,229],[207100,72,23,45,24,1,232],[207400,75,24,46,25,1,235],[207700,78,25,47,26,1,238],[208000,81,26,48,27,1,241],[208300,84,27,49,28,1,244],[208600,87,28,0,29,1,247],[208900,90,29,1,30,1,250],[209200,93,30,2,31,1,253],[209500,96,31,3,32,1,256],[209800,99,32,4,33,1,259],[210100,102,33,5,34,1,262],[210400,105,34,6,35,1,265],[210700,108,35,7,36,1,268],[211000,111,36,8,37,1,271],[211300,114,37,9,38,1,274],[211600,117,38,10,39,1,277],[211900,120,39,11,40,1,280],[212000,121,40,12,41,2,288],[212010,121,41,13,42,2,291],[212020,121,42,14,43,2,294],[212030,121,43,15,44,2,297],[212040,121,44,16,45,2,300],[212050,121,45,17,46,2,303],[212200,123,40,12,41,1,306],[212500,126,41,13,42,1,309],[212800,129,42,14,43,1,312],[213100,132,43,15,44,1,315],[213400,135,44,16,45,1,318],[213700,138,45,17,46,1,321],[214000,141,46,18,47,1,324],[214300,144,47,19,48,1,327],[214600,147,48,20,49,1,330],[214900,150,49,21,0,1,333],[215200,153,0,22,1,1,336],[215500,156,1,23,2,1,339],[215800,159,2,24,3,1,342],[216100,162,3,25,4,1,345],[216400,165,4,26,5,1,348],[216700,168,5,27,6,1,351],[217000,171,6,28,7,1,354],[217300,174,7,29,8,1,357],[217600,177,8,30,9,1,360],[217900,180,9,31,10,1,363]]}
++{"version":1,"kind":"CRISIS","year":1,"period":"SECOND","days":184,"households":[{"id":0,"cash":87,"members":[[22,184,"HOME",99,null],[72,184,"HOME",99,null],[100,184,"HOME",0,null],[172,184,"HOME",0,null]]},{"id":1,"cash":72,"members":[[23,184,"HOME",99,null],[73,184,"HOME",99,null],[101,184,"HOME",0,null],[173,184,"HOME",0,null]]},{"id":2,"cash":75,"members":[[24,184,"HOME",99,null],[74,184,"HOME",99,null],[102,184,"HOME",0,null],[174,184,"HOME",0,null]]},{"id":3,"cash":85,"members":[[25,184,"HOME",99,null],[75,184,"HOME",99,null],[103,184,"HOME",0,null],[175,184,"HOME",0,null]]},{"id":4,"cash":82,"members":[[26,184,"HOME",99,null],[76,184,"HOME",99,null],[104,184,"HOME",0,null],[176,184,"HOME",0,null]]},{"id":5,"cash":78,"members":[[27,184,"HOME",99,null],[77,184,"HOME",99,null],[105,184,"HOME",0,null],[177,184,"HOME",0,null]]},{"id":6,"cash":85,"members":[[28,184,"HOME",99,null],[78,184,"HOME",99,null],[106,184,"HOME",0,null],[178,184,"HOME",0,null]]},{"id":7,"cash":75,"members":[[29,184,"HOME",99,null],[79,184,"HOME",99,null],[107,184,"HOME",0,null],[179,184,"HOME",0,null]]},{"id":8,"cash":85,"members":[[30,184,"HOME",99,null],[80,184,"HOME",99,null],[108,184,"HOME",0,null],[180,184,"HOME",0,null]]},{"id":9,"cash":75,"members":[[31,184,"HOME",99,null],[81,184,"HOME",0,null],[109,184,"HOME",0,null],[181,184,"HOME",0,null]]},{"id":10,"cash":79,"members":[[32,184,"HOME",99,null],[82,184,"HOME",0,null],[110,184,"HOME",0,null],[182,184,"HOME",0,null]]},{"id":11,"cash":81,"members":[[33,184,"HOME",99,null],[83,184,"HOME",0,null],[111,184,"HOME",0,null],[183,184,"HOME",0,null]]},{"id":12,"cash":84,"members":[[34,184,"HOME",99,null],[84,184,"HOME",0,null],[112,184,"HOME",0,null],[184,184,"HOME",0,null]]},{"id":13,"cash":76,"members":[[35,184,"HOME",99,null],[85,184,"HOME",0,null],[113,184,"HOME",0,null],[185,184,"HOME",0,null]]},{"id":14,"cash":76,"members":[[36,184,"HOME",99,null],[86,184,"HOME",0,null],[114,184,"HOME",0,null],[186,184,"HOME",0,null]]},{"id":15,"cash":84,"members":[[37,184,"HOME",99,null],[87,184,"HOME",0,null],[115,184,"HOME",0,null],[187,184,"HOME",0,null]]},{"id":16,"cash":74,"members":[[38,184,"HOME",99,null],[88,184,"HOME",0,null],[116,184,"HOME",0,null],[188,184,"HOME",0,null]]},{"id":17,"cash":86,"members":[[39,184,"HOME",99,null],[89,184,"HOME",0,null],[117,184,"HOME",0,null],[189,184,"HOME",0,null]]},{"id":18,"cash":70,"members":[[40,184,"HOME",99,null],[90,184,"HOME",0,null],[118,184,"HOME",0,null],[190,184,"HOME",0,null]]},{"id":19,"cash":90,"members":[[41,184,"HOME",99,null],[91,184,"HOME",0,null],[119,184,"HOME",0,null],[191,184,"HOME",0,null]]},{"id":20,"cash":83,"members":[[42,184,"HOME",99,null],[92,184,"HOME",0,null],[120,184,"HOME",0,null],[192,184,"HOME",0,null]]},{"id":21,"cash":78,"members":[[43,184,"HOME",99,null],[93,184,"HOME",0,null],[121,184,"HOME",0,null],[193,184,"HOME",0,null]]},{"id":22,"cash":85,"members":[[44,184,"HOME",99,null],[94,184,"HOME",0,null],[122,184,"HOME",0,null],[194,184,"HOME",0,null]]},{"id":23,"cash":75,"members":[[45,184,"HOME",99,null],[95,184,"HOME",0,null],[123,184,"HOME",0,null],[195,184,"HOME",0,null]]},{"id":24,"cash":73,"members":[[46,184,"HOME",99,null],[96,184,"HOME",0,null],[124,184,"HOME",0,null],[196,184,"HOME",0,null]]},{"id":25,"cash":87,"members":[[47,184,"HOME",99,null],[97,184,"HOME",0,null],[125,184,"HOME",0,null],[197,184,"HOME",0,null]]},{"id":26,"cash":78,"members":[[48,184,"HOME",99,null],[98,184,"HOME",0,null],[126,184,"HOME",0,null],[198,184,"HOME",0,null]]},{"id":27,"cash":82,"members":[[49,184,"HOME",99,null],[99,184,"HOME",0,null],[127,184,"HOME",0,null],[199,184,"HOME",0,null]]},{"id":28,"cash":71,"members":[[50,184,"HOME",99,null],[128,184,"HOME",0,null],[150,184,"HOME",0,null]]},{"id":29,"cash":89,"members":[[51,184,"HOME",99,null],[129,184,"HOME",0,null],[151,184,"HOME",0,null]]},{"id":30,"cash":80,"members":[[2,184,"HOME",99,null],[52,184,"HOME",99,null],[130,184,"HOME",0,null],[152,184,"HOME",0,null]]},{"id":31,"cash":80,"members":[[3,184,"HOME",99,null],[53,184,"HOME",99,null],[131,184,"HOME",99,null],[153,184,"HOME",0,null]]},{"id":32,"cash":89,"members":[[4,184,"HOME",99,null],[54,184,"HOME",99,null],[132,184,"HOME",99,null],[154,184,"HOME",0,null]]},{"id":33,"cash":71,"members":[[5,184,"HOME",99,null],[55,184,"HOME",99,null],[133,184,"HOME",99,null],[155,184,"HOME",0,null]]},{"id":34,"cash":77,"members":[[6,184,"HOME",99,null],[56,184,"HOME",99,null],[134,184,"HOME",99,null],[156,184,"HOME",0,null]]},{"id":35,"cash":83,"members":[[7,184,"HOME",99,null],[57,184,"HOME",99,null],[135,184,"HOME",99,null],[157,184,"HOME",0,null]]},{"id":36,"cash":83,"members":[[8,184,"HOME",99,null],[58,184,"HOME",99,null],[136,184,"HOME",99,null],[158,184,"HOME",0,null]]},{"id":37,"cash":77,"members":[[9,184,"HOME",99,null],[59,184,"HOME",99,null],[137,184,"HOME",99,null],[159,184,"HOME",0,null]]},{"id":38,"cash":80,"members":[[10,184,"HOME",99,null],[60,184,"HOME",99,null],[138,184,"HOME",99,null],[160,184,"HOME",0,null]]},{"id":39,"cash":80,"members":[[11,184,"HOME",99,null],[61,184,"HOME",99,null],[139,184,"HOME",99,null],[161,184,"HOME",0,null]]},{"id":40,"cash":82,"members":[[12,184,"HOME",99,null],[62,184,"HOME",99,null],[140,184,"HOME",99,null],[162,184,"HOME",0,null]]},{"id":41,"cash":76,"members":[[13,184,"HOME",99,null],[63,184,"HOME",99,null],[141,184,"HOME",99,null],[163,184,"HOME",0,null]]},{"id":42,"cash":87,"members":[[14,184,"HOME",99,null],[64,184,"HOME",99,null],[142,184,"HOME",99,null],[164,184,"HOME",0,null]]},{"id":43,"cash":73,"members":[[15,184,"HOME",99,null],[65,184,"HOME",99,null],[143,184,"HOME",99,null],[165,184,"HOME",0,null]]},{"id":44,"cash":87,"members":[[16,184,"HOME",99,null],[66,184,"HOME",99,null],[144,184,"HOME",99,null],[166,184,"HOME",0,null]]},{"id":45,"cash":73,"members":[[17,184,"HOME",99,null],[67,184,"HOME",99,null],[145,184,"HOME",99,null],[167,184,"HOME",0,null]]},{"id":46,"cash":81,"members":[[18,184,"HOME",99,null],[68,184,"HOME",99,null],[146,184,"HOME",99,null],[168,184,"HOME",0,null]]},{"id":47,"cash":81,"members":[[19,184,"HOME",99,null],[69,184,"HOME",99,null],[147,184,"HOME",99,null],[169,184,"HOME",0,null]]},{"id":48,"cash":76,"members":[[20,184,"HOME",99,null],[70,184,"HOME",99,null],[148,184,"HOME",99,null],[170,184,"HOME",0,null]]},{"id":49,"cash":84,"members":[[21,184,"HOME",99,null],[71,184,"HOME",99,null],[149,184,"HOME",99,null],[171,184,"HOME",0,null]]}],"sales":[[218200,183,10,32,11,1,366],[218500,186,11,33,12,1,369],[218800,189,12,34,13,1,372],[219100,192,13,35,14,1,375],[219400,195,14,36,15,1,378],[219700,198,15,37,16,1,381],[220000,201,16,38,17,1,384],[220300,204,17,39,18,1,387],[220600,207,18,40,19,1,390],[220900,210,19,41,20,1,393],[221200,213,20,42,21,1,396],[221500,216,21,43,22,1,399],[221800,219,22,44,23,1,402],[222100,222,23,45,24,1,405],[222400,225,24,46,25,1,408],[222700,228,25,47,26,1,411],[223000,231,26,48,27,1,414],[223300,234,27,49,28,1,417],[223600,237,28,50,29,1,420],[223900,240,29,51,30,1,423],[224200,243,30,2,31,1,426],[224500,246,31,3,32,1,429],[224800,249,32,4,33,1,432],[225100,252,33,5,34,1,435],[225400,255,34,6,35,1,438],[225700,258,35,7,36,1,441],[226000,261,36,8,37,1,444],[226300,264,37,9,38,1,447],[226600,267,38,10,39,1,450],[226900,270,39,11,40,1,453],[227200,273,40,12,41,1,456],[227500,276,41,13,42,1,459],[227800,279,42,14,43,1,462],[228100,282,43,15,44,1,465],[228400,285,44,16,45,1,468],[228700,288,45,17,46,1,471],[229000,291,46,18,47,1,474],[229300,294,47,19,48,1,477],[229600,297,48,20,49,1,480],[229900,300,49,21,0,1,483],[230200,303,0,22,1,1,486],[230500,306,1,23,2,1,489],[230800,309,2,24,3,1,492],[231100,312,3,25,4,1,495],[231400,315,4,26,5,1,498],[231700,318,5,27,6,1,501],[232000,321,6,28,7,1,504],[232300,324,7,29,8,1,507],[232600,327,8,30,9,1,510],[232900,330,9,31,10,1,513],[233200,333,10,32,11,1,516],[233500,336,11,33,12,1,519],[233800,339,12,34,13,1,522],[234100,342,13,35,14,1,525],[234400,345,14,36,15,1,528],[234700,348,15,37,16,1,531],[235000,351,16,38,17,1,534],[235300,354,17,39,18,1,537],[235600,357,18,40,19,1,540],[235900,360,19,41,20,1,543],[236200,363,20,42,21,1,546]]}
++{"version":1,"kind":"QUIET","year":1,"period":"FIRST","days":181,"households":[{"id":0,"cash":73,"members":[[12,181,"HOME",97,null],[37,181,"HOME",0,null],[50,181,"HOME",97,null],[87,181,"HOME",0,null]]},{"id":1,"cash":87,"members":[[13,181,"HOME",97,null],[38,181,"HOME",0,null],[51,181,"HOME",97,null],[88,181,"HOME",0,null]]},{"id":2,"cash":73,"members":[[14,181,"HOME",97,null],[39,181,"HOME",0,null],[52,181,"HOME",97,null],[89,181,"HOME",0,null]]},{"id":3,"cash":87,"members":[[15,181,"HOME",97,null],[40,181,"HOME",0,null],[53,181,"HOME",97,null],[90,181,"HOME",0,null]]},{"id":4,"cash":82,"members":[[16,181,"HOME",97,null],[41,181,"HOME",0,null],[54,181,"HOME",97,null],[91,181,"HOME",0,null]]},{"id":5,"cash":78,"members":[[17,181,"HOME",97,null],[42,181,"HOME",0,null],[55,181,"HOME",97,null],[92,181,"HOME",0,null]]},{"id":6,"cash":73,"members":[[18,181,"HOME",97,null],[43,181,"HOME",0,null],[56,181,"HOME",97,null],[93,181,"HOME",0,null]]},{"id":7,"cash":87,"members":[[19,181,"HOME",97,null],[44,181,"HOME",0,null],[57,181,"HOME",97,null],[94,181,"HOME",0,null]]},{"id":8,"cash":79,"members":[[20,181,"HOME",97,null],[45,181,"HOME",0,null],[58,181,"HOME",97,null],[95,181,"HOME",0,null]]},{"id":9,"cash":81,"members":[[21,181,"HOME",0,null],[46,181,"HOME",97,null],[59,181,"HOME",97,null],[96,181,"HOME",0,null]]},{"id":10,"cash":83,"members":[[22,181,"HOME",0,null],[47,181,"HOME",97,null],[60,181,"HOME",97,null],[97,181,"HOME",0,null]]},{"id":11,"cash":77,"members":[[23,181,"HOME",0,null],[48,181,"HOME",97,null],[61,181,"HOME",97,null],[98,181,"HOME",0,null]]},{"id":12,"cash":74,"members":[[24,181,"HOME",0,null],[49,181,"HOME",97,null],[62,181,"HOME",97,null],[99,181,"HOME",0,null]]},{"id":13,"cash":86,"members":[[0,181,"HOME",97,null],[25,181,"HOME",0,null],[63,181,"HOME",97,null],[75,181,"HOME",0,null]]},{"id":14,"cash":80,"members":[[1,181,"HOME",97,null],[26,181,"HOME",0,null],[64,181,"HOME",97,null],[76,181,"HOME",0,null]]},{"id":15,"cash":80,"members":[[2,181,"HOME",97,null],[27,181,"HOME",0,null],[65,181,"HOME",97,null],[77,181,"HOME",0,null]]},{"id":16,"cash":89,"members":[[3,181,"HOME",97,null],[28,181,"HOME",0,null],[66,181,"HOME",97,null],[78,181,"HOME",0,null]]},{"id":17,"cash":71,"members":[[4,181,"HOME",97,null],[29,181,"HOME",0,null],[67,181,"HOME",97,null],[79,181,"HOME",0,null]]},{"id":18,"cash":88,"members":[[5,181,"HOME",97,null],[30,181,"HOME",0,null],[68,181,"HOME",97,null],[80,181,"HOME",0,null]]},{"id":19,"cash":72,"members":[[6,181,"HOME",97,null],[31,181,"HOME",0,null],[69,181,"HOME",97,null],[81,181,"HOME",0,null]]},{"id":20,"cash":87,"members":[[7,181,"HOME",97,null],[32,181,"HOME",0,null],[70,181,"HOME",97,null],[82,181,"HOME",0,null]]},{"id":21,"cash":73,"members":[[8,181,"HOME",97,null],[33,181,"HOME",0,null],[71,181,"HOME",97,null],[83,181,"HOME",0,null]]},{"id":22,"cash":75,"members":[[9,181,"HOME",97,null],[34,181,"HOME",0,null],[72,181,"HOME",97,null],[84,181,"HOME",0,null]]},{"id":23,"cash":85,"members":[[10,181,"HOME",97,null],[35,181,"HOME",0,null],[73,181,"HOME",97,null],[85,181,"HOME",0,null]]},{"id":24,"cash":80,"members":[[11,181,"HOME",97,null],[36,181,"HOME",0,null],[74,181,"HOME",97,null],[86,181,"HOME",0,null]]}],"sales":[]}
++{"version":1,"kind":"QUIET","year":1,"period":"SECOND","days":184,"households":[{"id":0,"cash":73,"members":[[12,184,"HOME",99,null],[37,184,"HOME",0,null],[50,184,"HOME",99,null],[87,184,"HOME",0,null]]},{"id":1,"cash":87,"members":[[13,184,"HOME",99,null],[38,184,"HOME",0,null],[51,184,"HOME",99,null],[88,184,"HOME",0,null]]},{"id":2,"cash":73,"members":[[14,184,"HOME",99,null],[39,184,"HOME",0,null],[52,184,"HOME",99,null],[89,184,"HOME",0,null]]},{"id":3,"cash":87,"members":[[15,184,"HOME",99,null],[40,184,"HOME",0,null],[53,184,"HOME",99,null],[90,184,"HOME",0,null]]},{"id":4,"cash":82,"members":[[16,184,"HOME",99,null],[41,184,"HOME",0,null],[54,184,"HOME",99,null],[91,184,"HOME",0,null]]},{"id":5,"cash":78,"members":[[17,184,"HOME",99,null],[42,184,"HOME",0,null],[55,184,"HOME",99,null],[92,184,"HOME",0,null]]},{"id":6,"cash":73,"members":[[18,184,"HOME",99,null],[43,184,"HOME",0,null],[56,184,"HOME",99,null],[93,184,"HOME",0,null]]},{"id":7,"cash":87,"members":[[19,184,"HOME",99,null],[44,184,"HOME",0,null],[57,184,"HOME",99,null],[94,184,"HOME",0,null]]},{"id":8,"cash":79,"members":[[20,184,"HOME",99,null],[45,184,"HOME",0,null],[58,184,"HOME",99,null],[95,184,"HOME",0,null]]},{"id":9,"cash":81,"members":[[21,184,"HOME",0,null],[46,184,"HOME",99,null],[59,184,"HOME",99,null],[96,184,"HOME",0,null]]},{"id":10,"cash":83,"members":[[22,184,"HOME",0,null],[47,184,"HOME",99,null],[60,184,"HOME",99,null],[97,184,"HOME",0,null]]},{"id":11,"cash":77,"members":[[23,184,"HOME",0,null],[48,184,"HOME",99,null],[61,184,"HOME",99,null],[98,184,"HOME",0,null]]},{"id":12,"cash":74,"members":[[24,184,"HOME",0,null],[49,184,"HOME",99,null],[62,184,"HOME",99,null],[99,184,"HOME",0,null]]},{"id":13,"cash":86,"members":[[0,184,"HOME",99,null],[25,184,"HOME",0,null],[63,184,"HOME",99,null],[75,184,"HOME",0,null]]},{"id":14,"cash":80,"members":[[1,184,"HOME",99,null],[26,184,"HOME",0,null],[64,184,"HOME",99,null],[76,184,"HOME",0,null]]},{"id":15,"cash":80,"members":[[2,184,"HOME",99,null],[27,184,"HOME",0,null],[65,184,"HOME",99,null],[77,184,"HOME",0,null]]},{"id":16,"cash":89,"members":[[3,184,"HOME",99,null],[28,184,"HOME",0,null],[66,184,"HOME",99,null],[78,184,"HOME",0,null]]},{"id":17,"cash":71,"members":[[4,184,"HOME",99,null],[29,184,"HOME",0,null],[67,184,"HOME",99,null],[79,184,"HOME",0,null]]},{"id":18,"cash":88,"members":[[5,184,"HOME",99,null],[30,184,"HOME",0,null],[68,184,"HOME",99,null],[80,184,"HOME",0,null]]},{"id":19,"cash":72,"members":[[6,184,"HOME",99,null],[31,184,"HOME",0,null],[69,184,"HOME",99,null],[81,184,"HOME",0,null]]},{"id":20,"cash":87,"members":[[7,184,"HOME",99,null],[32,184,"HOME",0,null],[70,184,"HOME",99,null],[82,184,"HOME",0,null]]},{"id":21,"cash":73,"members":[[8,184,"HOME",99,null],[33,184,"HOME",0,null],[71,184,"HOME",99,null],[83,184,"HOME",0,null]]},{"id":22,"cash":75,"members":[[9,184,"HOME",99,null],[34,184,"HOME",0,null],[72,184,"HOME",99,null],[84,184,"HOME",0,null]]},{"id":23,"cash":85,"members":[[10,184,"HOME",99,null],[35,184,"HOME",0,null],[73,184,"HOME",99,null],[85,184,"HOME",0,null]]},{"id":24,"cash":80,"members":[[11,184,"HOME",99,null],[36,184,"HOME",0,null],[74,184,"HOME",99,null],[86,184,"HOME",0,null]]}],"sales":[]}
++{"version":1,"kind":"DAY","year":1,"period":"FIRST","days":1,"households":[{"id":0,"cash":73,"members":[[12,1,"HOME",0,3600],[37,1,"HOME",0,3600],[50,1,"HOME",0,3600],[87,1,"HOME",0,3600]]},{"id":1,"cash":87,"members":[[13,1,"HOME",0,3600],[38,1,"HOME",0,3600],[51,1,"HOME",0,3600],[88,1,"HOME",0,3600]]},{"id":2,"cash":73,"members":[[14,1,"HOME",0,3600],[39,1,"HOME",0,3600],[52,1,"HOME",0,3600],[89,1,"HOME",0,3600]]},{"id":3,"cash":87,"members":[[15,1,"HOME",0,3600],[40,1,"HOME",0,3600],[53,1,"HOME",0,3600],[90,1,"HOME",0,3600]]},{"id":4,"cash":82,"members":[[16,1,"HOME",0,3600],[41,1,"HOME",0,3600],[54,1,"HOME",0,3600],[91,1,"HOME",0,3600]]},{"id":5,"cash":78,"members":[[17,1,"HOME",0,3600],[42,1,"HOME",0,3600],[55,1,"HOME",0,3600],[92,1,"HOME",0,3600]]},{"id":6,"cash":73,"members":[[18,1,"HOME",0,3600],[43,1,"HOME",0,3600],[56,1,"HOME",0,3600],[93,1,"HOME",0,3600]]},{"id":7,"cash":87,"members":[[19,1,"HOME",0,3600],[44,1,"HOME",0,3600],[57,1,"HOME",0,3600],[94,1,"HOME",0,3600]]},{"id":8,"cash":79,"members":[[20,1,"HOME",0,3600],[45,1,"HOME",0,3600],[58,1,"HOME",0,3600],[95,1,"HOME",0,3600]]},{"id":9,"cash":81,"members":[[21,1,"HOME",0,3600],[46,1,"HOME",0,3600],[59,1,"HOME",0,3600],[96,1,"HOME",0,3600]]},{"id":10,"cash":83,"members":[[22,1,"HOME",0,3600],[47,1,"HOME",0,3600],[60,1,"HOME",0,3600],[97,1,"HOME",0,3600]]},{"id":11,"cash":77,"members":[[23,1,"HOME",0,3600],[48,1,"HOME",0,3600],[61,1,"HOME",0,3600],[98,1,"HOME",0,3600]]},{"id":12,"cash":74,"members":[[24,1,"HOME",0,3600],[49,1,"HOME",0,3600],[62,1,"HOME",0,3600],[99,1,"HOME",0,3600]]},{"id":13,"cash":86,"members":[[0,1,"HOME",0,3600],[25,1,"HOME",0,3600],[63,1,"HOME",0,3600],[75,1,"HOME",0,3600]]},{"id":14,"cash":80,"members":[[1,1,"HOME",0,3600],[26,1,"HOME",0,3600],[64,1,"HOME",0,3600],[76,1,"HOME",0,3600]]},{"id":15,"cash":80,"members":[[2,1,"HOME",0,3600],[27,1,"HOME",0,3600],[65,1,"HOME",0,3600],[77,1,"HOME",0,3600]]},{"id":16,"cash":89,"members":[[3,1,"HOME",0,3600],[28,1,"HOME",0,3600],[66,1,"HOME",0,3600],[78,1,"HOME",0,3600]]},{"id":17,"cash":71,"members":[[4,1,"HOME",0,3600],[29,1,"HOME",0,3600],[67,1,"HOME",0,3600],[79,1,"HOME",0,3600]]},{"id":18,"cash":88,"members":[[5,1,"HOME",0,3600],[30,1,"HOME",0,3600],[68,1,"HOME",0,3600],[80,1,"HOME",0,3600]]},{"id":19,"cash":72,"members":[[6,1,"HOME",0,3600],[31,1,"HOME",0,3600],[69,1,"HOME",0,3600],[81,1,"HOME",0,3600]]},{"id":20,"cash":87,"members":[[7,1,"HOME",0,3600],[32,1,"HOME",0,3600],[70,1,"HOME",0,3600],[82,1,"HOME",0,3600]]},{"id":21,"cash":73,"members":[[8,1,"HOME",0,3600],[33,1,"HOME",0,3600],[71,1,"HOME",0,3600],[83,1,"HOME",0,3600]]},{"id":22,"cash":75,"members":[[9,1,"HOME",0,3600],[34,1,"HOME",0,3600],[72,1,"HOME",0,3600],[84,1,"HOME",0,3600]]},{"id":23,"cash":85,"members":[[10,1,"HOME",0,3600],[35,1,"HOME",0,3600],[73,1,"HOME",0,3600],[85,1,"HOME",0,3600]]},{"id":24,"cash":80,"members":[[11,1,"HOME",0,3600],[36,1,"HOME",0,3600],[74,1,"HOME",0,3600],[86,1,"HOME",0,3600]]}],"sales":[]}
+diff --git a/apps/web/src/village/comparison/recordings.ts b/apps/web/src/village/comparison/recordings.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..41d6527cb6092749fede4bf0e7645c04bf94708d
+--- /dev/null
++++ b/apps/web/src/village/comparison/recordings.ts
+@@ -0,0 +1,177 @@
++/** Read-only inspector projection. No engine state, instructions or prose cross this boundary. */
++import { z } from "zod";
++import type { VillageView } from "../protocol.ts";
++
++/** Annual development cohorts, the single-day control and two optional local snapshots. */
++export const sources = ["FAIR", "QUIET", "CRISIS", "DAY", "CAMPAIGN", "PINNED"] as const;
++/** An inspector column must name a known profile. */
++export type Source = (typeof sources)[number];
++
++const id = z.uint32();
++const days = z.int().min(0).max(365);
++const member = z.tuple([
++  id,
++  days,
++  z.enum(["HOME", "AWAY", "DIED", "FOUNDER"]),
++  days.nullable(),
++  z.int().min(0).max(86400).nullable(),
++]);
++const household = z.strictObject({
++  id,
++  cash: id.nullable(),
++  members: z.array(member).max(300),
++});
++const sale = z.tuple([id, days.positive(), id, id, id, z.uint32().positive(), id]);
++const schema = z.strictObject({
++  version: z.literal(1),
++  kind: z.enum(sources),
++  year: z.int().min(1).max(51),
++  period: z.enum(["FIRST", "SECOND"]),
++  days,
++  households: z.array(household).min(1).max(300),
++  sales: z.array(sale).max(500),
++});
++
++/** Resident, days observed, closing housing status, work shifts and leisure seconds. */
++export type Member = z.output<typeof member>;
++/** Offer, day, paying household, buyer, selling household, currency and book entry. */
++export type Sale = z.output<typeof sale>;
++/** Closing cash and public resident observations grouped by household of origin. */
++export type Household = z.output<typeof household>;
++/** The extra day exists only on an instantaneous local reference, outside the recording file. */
++export type Frame = z.output<typeof schema> & { readonly observedDay?: number };
++
++function coherentHome(row: Household, frame: Frame) {
++  if (row.cash === null) return false;
++  return row.members.every(([, duration, status, work, leisure]) => {
++    if (status === "FOUNDER" || duration > frame.days) return false;
++    if (status !== "DIED" && duration !== frame.days) return false;
++    if (work === null || work > duration) return false;
++    return frame.kind === "DAY" ? leisure !== null : leisure === null;
++  });
++}
++
++function distinct(ids: number[]) {
++  return new Set(ids).size === ids.length;
++}
++
++function coherentSales(frame: Frame) {
++  const { sales, households } = frame;
++  if (frame.kind === "DAY" || frame.kind === "QUIET") return sales.length === 0;
++  const start = frame.period === "FIRST" ? 0 : 181;
++  return (
++    distinct(sales.map((row) => row[0])) &&
++    distinct(sales.map((row) => row[6])) &&
++    sales.every(([, day, payer, buyer, vendor]) => {
++      const home = households.find((row) => row.id === payer);
++      return (
++        day > start &&
++        day <= start + frame.days &&
++        vendor !== payer &&
++        households.some((row) => row.id === vendor) &&
++        home?.members.some(([id, period]) => id === buyer && day - start <= period)
++      );
++    })
++  );
++}
++
++function accepted(frame: Frame) {
++  if (snapshotSource(frame.kind)) return false;
++  if (frame.kind === "DAY") return frame.days === 1 && frame.period === "FIRST";
++  return frame.days === (frame.period === "FIRST" ? 181 : 184);
++}
++
++function coherent(frame: Frame) {
++  const { households } = frame;
++  const residents = households.flatMap((row) => row.members.map((m) => m[0]));
++  return (
++    accepted(frame) &&
++    residents.length > 0 &&
++    residents.length <= 300 &&
++    distinct(residents) &&
++    distinct(households.map((row) => row.id)) &&
++    households.every((home) => coherentHome(home, frame)) &&
++    coherentSales(frame)
++  );
++}
++
++function survivors(frame: Frame) {
++  return frame.households.map((row) => [
++    row.id,
++    ...row.members.filter((m) => m[2] !== "DIED").map((m) => m[0]),
++  ]);
++}
++
++// The pilot settles loans before July. Only meal transfers move household currency thereafter.
++function reconciled(june: Frame, end: Frame) {
++  const sales = [...june.sales, ...end.sales];
++  if (!distinct(sales.map((row) => row[0])) || !distinct(sales.map((row) => row[6]))) return false;
++  const balances = new Map(june.households.map((h) => [h.id, h.cash ?? 0]));
++  for (const [, , debit, , credit, price] of end.sales) {
++    balances.set(debit, (balances.get(debit) ?? 0) - price);
++    balances.set(credit, (balances.get(credit) ?? 0) + price);
++  }
++  return end.households.every((h) => balances.get(h.id) === h.cash);
++}
++
++function confirmed(frames: Frame[]) {
++  const keys = frames.map((frame) => [frame.kind, frame.year, frame.period].join("/"));
++  if (new Set(keys).size !== frames.length) return false;
++  return frames.every((frame) => {
++    if (frame.kind === "DAY") return true;
++    if (frame.period === "SECOND")
++      return frames.some(
++        (peer) => peer.kind === frame.kind && peer.year === frame.year && peer.period === "FIRST",
++      );
++    const next = frames.find(
++      (candidate) =>
++        candidate.kind === frame.kind &&
++        candidate.year === frame.year &&
++        candidate.period === "SECOND",
++    );
++    if (!next || !reconciled(frame, next)) return false;
++    const opening = next.households.map((row) => [row.id, ...row.members.map((m) => m[0])]);
++    return JSON.stringify(survivors(frame)) === JSON.stringify(opening);
++  });
++}
++
++/** Decode bounded, complete development recordings or reject the entire source. */
++export function readFrames(raw: string): Frame[] {
++  if (raw.length > 524288) return [];
++  try {
++    const lines = raw.trim().split("\n");
++    if (lines.length > 24) return [];
++    const frames = lines.map((line) => schema.parse(JSON.parse(line) as unknown));
++    if (!frames.every(coherent) || !confirmed(frames)) return [];
++    return frames;
++  } catch {
++    return [];
++  }
++}
++
++/** Campaign cuts have no flow records. */
++export function snapshotSource(kind: Source) {
++  return kind === "CAMPAIGN" || kind === "PINNED";
++}
++
++/** Project the pinned inspector view, without invoking a worker command or replay. */
++export function campaignFrame(view: VillageView): Frame {
++  const year = Number(view.date.slice(-4));
++  const households = Array.from({ length: view.homes }, (_, id): Household => ({
++    id,
++    cash: null,
++    members: view.people
++      .filter((p) => p.household === id)
++      .map((p) => [p.resident, 0, "FOUNDER", null, null]),
++  }));
++  return {
++    version: 1,
++    kind: "CAMPAIGN",
++    year,
++    period: Number(view.date.slice(3, 5)) <= 6 ? "FIRST" : "SECOND",
++    observedDay: ((view.at / 86400) % 365) + 1,
++    days: 0,
++    households,
++    sales: [],
++  };
++}
+diff --git a/apps/web/src/village/comparison/series.test.ts b/apps/web/src/village/comparison/series.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ac192e1aa9c2764d09a9d2f1e8fc06d74591ae5
+--- /dev/null
++++ b/apps/web/src/village/comparison/series.test.ts
+@@ -0,0 +1,103 @@
++import { expect, it } from "vitest";
++import { readFrames } from "./recordings.ts";
++import { inspectYear, publicSeries } from "./series.ts";
++
++const year = { year: 1, period: "YEAR" } as const;
++const source = {
++  version: 1,
++  kind: "QUIET",
++  year: 1,
++  period: "FIRST",
++  days: 181,
++  households: [
++    { id: 0, cash: 12, members: [[0, 181, "HOME", 7, null]] },
++    { id: 1, cash: 9, members: [[1, 181, "HOME", 3, null]] },
++  ],
++  sales: [],
++};
++const close = {
++  ...source,
++  period: "SECOND",
++  days: 184,
++  households: [
++    { id: 0, cash: 12, members: [[0, 184, "HOME", 3, null]] },
++    { id: 1, cash: 9, members: [[1, 184, "HOME", 3, null]] },
++  ],
++};
++const raw = [source, close].map((row) => JSON.stringify(row)).join("\n");
++
++it("given no sales when measuring a closed year then zero income and an undefined price have different bases", () => {
++  const report = inspectYear(readFrames(raw), "QUIET", year);
++  expect(report?.metrics.sales.total).toBe(0);
++  expect(report?.metrics.income).toMatchObject({ total: 0, base: 2 });
++  expect(report?.metrics.price).toMatchObject({ total: null, base: 0, reason: "NO_SALES" });
++  expect(report?.metrics.leisure).toMatchObject({
++    total: null,
++    base: 730,
++    reason: "UNMEASURED",
++    bounds: [0, 86400],
++  });
++});
++
++it("given two semesters when combining stocks and flows then exposure accumulates but the closing cash and population appear once", () => {
++  const report = inspectYear(readFrames(raw), "QUIET", year);
++  expect(report?.metrics.work).toMatchObject({ total: 16, base: 730 });
++  expect(report?.metrics.wealth).toMatchObject({ total: 21, base: 2 });
++  expect(report?.metrics.population).toMatchObject({ total: 2, base: 2 });
++  expect(report?.metrics.housing).toMatchObject({ total: 2, base: 2 });
++});
++
++it("given an empty year when exporting then the gap survives without a zero or a donor year", () => {
++  const gap = { ...year, year: 2 };
++  const report = inspectYear(readFrames(raw), "QUIET", gap);
++  expect(report).toBeNull();
++  expect(publicSeries(readFrames(raw), ["QUIET", "FAIR"], gap)).toMatchObject({
++    version: 1,
++    filter: gap,
++    series: [
++      { kind: "QUIET", summary: null },
++      { kind: "FAIR", summary: null },
++    ],
++  });
++});
++
++it("given repeated or private receipts when decoding the public inspector then no partial projection escapes", () => {
++  expect(readFrames(JSON.stringify({ ...source, thought: "hidden" }))).toEqual([]);
++  expect(readFrames(raw + "\n" + raw)).toEqual([]);
++  expect(readFrames("unreadable")).toEqual([]);
++});
++
++it("given a private annotation on a typed local frame when exporting then it cannot enter the aggregated file", () => {
++  const frames = readFrames(raw).map((frame) => ({ ...frame, thought: "private note" }));
++  const text = JSON.stringify(publicSeries(frames, ["QUIET", "FAIR"], year));
++  expect(text).toContain('"wealth"');
++  expect(text).not.toMatch(/private|thought|members|households|resident|seed|eventId|block|hash/);
++});
++
++it("given the two disjoint semester readings when downloading then each point has the correct closing day", () => {
++  const data = publicSeries(readFrames(raw), ["QUIET"], year);
++  expect(data.series[0]?.points).toMatchObject([
++    { throughDay: 181, summary: { exposure: 362 } },
++    { throughDay: 365, summary: { exposure: 368 } },
++  ]);
++});
++
++it("given the same book entry claimed in both halves when aggregating then a repeated credit cannot enter the year", () => {
++  const first = { ...source, kind: "FAIR", sales: [[31, 2, 0, 0, 1, 1, 17]] };
++  const second = {
++    ...close,
++    kind: "FAIR",
++    sales: [[32, 182, 1, 1, 0, 1, 17]],
++    households: [
++      { ...close.households[0], cash: 13 },
++      { ...close.households[1], cash: 8 },
++    ],
++  };
++  expect(readFrames(JSON.stringify(first) + "\n" + JSON.stringify(second))).toEqual([]);
++});
++
++it("given a missing debit after June when checking the new balances then inconsistent cash blocks inspection", () => {
++  const first = { ...source, kind: "FAIR" };
++  const second = { ...close, kind: "FAIR", sales: [[32, 182, 1, 1, 0, 1, 18]] };
++  expect(readFrames(JSON.stringify(first) + "\n" + JSON.stringify(second))).toEqual([]);
++});
+diff --git a/apps/web/src/village/comparison/series.ts b/apps/web/src/village/comparison/series.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d12b59c085f70d9f77078e333be5358043f2ad8
+--- /dev/null
++++ b/apps/web/src/village/comparison/series.ts
+@@ -0,0 +1,192 @@
++/** Stock measures take the closing cut. Period flows sum only disjoint confirmed windows. */
++import { snapshotSource } from "./recordings.ts";
++import type { Frame, Member, Sale, Source } from "./recordings.ts";
++
++/** Label, numerator unit and denominator unit of each public measure. */
++export const measures = {
++  population: ["População", "pessoas", "pessoas no início"],
++  income: ["Renda de vendas", "moedas", "lares"],
++  wealth: ["Riqueza em caixa", "moedas", "lares"],
++  sales: ["Vendas", "porções", "pessoa-dias"],
++  price: ["Preço por porção", "moedas", "porções vendidas"],
++  work: ["Trabalho", "turnos", "pessoa-dias"],
++  leisure: ["Lazer", "segundos", "pessoa-dias"],
++  housing: ["Moradia", "pessoas alojadas", "pessoas no fim"],
++} as const;
++/** Stable measure keys used in version one of the series file. */
++export type Indicator = keyof typeof measures;
++/** The table follows the declared measure order. */
++export const indicators = Object.keys(measures) as Indicator[];
++/** The civil year and optional half-year shared by both columns. */
++export interface Cut {
++  readonly year: number;
++  readonly period: "YEAR" | "FIRST" | "SECOND";
++}
++interface Measure {
++  readonly total: number | null;
++  readonly base: number | null;
++  readonly reason: "NO_SALES" | "UNMEASURED" | "NO_EXPOSURE" | null;
++  readonly bounds: readonly [number, number] | null;
++}
++
++function counted(total: number, base: number): Measure {
++  if (base === 0) return { total, base, reason: "NO_EXPOSURE", bounds: null };
++  const rate = total / base;
++  return { total, base, reason: null, bounds: [rate, rate] };
++}
++
++function missing(base: number | null = null, upper?: number): Measure {
++  return {
++    total: null,
++    base,
++    reason: "UNMEASURED",
++    bounds: upper === undefined ? null : [0, upper],
++  };
++}
++
++/** A ratio per displayed unit. A zero count of sales has no corresponding price. */
++export function average(metric: Measure) {
++  return metric.total !== null && metric.base ? metric.total / metric.base : null;
++}
++
++/** Only the selected synthetic household receives individual detail in the inspector. */
++export interface Family {
++  readonly id: number;
++  readonly members: Member[];
++  readonly sales: Sale[];
++  readonly purchases: Sale[];
++  readonly cash: number | null;
++}
++
++function addPeriods(rows: Member[]): Member[] {
++  const persons = new Map<number, Member>();
++  for (const [id, days, status, work, leisure] of rows) {
++    const prior = persons.get(id);
++    const turns = work === null ? null : work + (prior?.[3] ?? 0);
++    persons.set(id, [id, days + (prior?.[1] ?? 0), status, turns, leisure]);
++  }
++  return [...persons.values()];
++}
++
++function familiesOf(frames: readonly Frame[], last: Frame): Family[] {
++  const receipts = frames.flatMap((frame) => frame.sales);
++  return last.households.map(({ id, cash }) => {
++    const parts = frames.flatMap((frame) => frame.households.filter((h) => h.id === id));
++    return {
++      id,
++      cash,
++      members: addPeriods(parts.flatMap((row) => row.members)),
++      sales: receipts.filter((row) => row[4] === id),
++      purchases: receipts.filter((row) => row[2] === id),
++    };
++  });
++}
++
++/** Local totals are derived from public receipts, never from the inspector's private trace. */
++export function familyCounts(family: Family) {
++  const people = family.members;
++  return {
++    residents: people.filter((m) => m[2] !== "DIED").length,
++    housed: people.filter((m) => m[2] === "HOME").length,
++    income: family.sales.reduce((n, sale) => n + sale[5], 0),
++    sales: family.sales.length,
++    wealth: family.cash ?? 0,
++    work: people.reduce((n, p) => n + (p[3] ?? 0), 0),
++    leisure: people.reduce((n, p) => n + (p[4] ?? 0), 0),
++    exposure: people.reduce((n, p) => n + p[1], 0),
++  };
++}
++type Totals = ReturnType<typeof familyCounts>;
++function sums(families: Family[]) {
++  const rows = families.map(familyCounts);
++  return (field: keyof Totals) => rows.reduce((n, row) => n + row[field], 0);
++}
++
++function market(sum: ReturnType<typeof sums>, n: number, recorded: boolean) {
++  if (!recorded) return { income: missing(n), sales: missing(), price: missing() };
++  const count = sum("sales");
++  const price: Measure =
++    count === 0
++      ? { total: null, base: 0, reason: "NO_SALES", bounds: null }
++      : counted(sum("income"), count);
++  return { price, income: counted(sum("income"), n), sales: counted(count, sum("exposure")) };
++}
++
++function metrics(families: Family[], kind: Source, atRisk: number) {
++  const sum = sums(families);
++  const n = families.length;
++  const people = sum("residents");
++  const days = snapshotSource(kind) ? null : sum("exposure");
++  const leisure =
++    kind === "DAY"
++      ? counted(sum("leisure"), sum("exposure"))
++      : missing(days, days === null ? undefined : 86400);
++  return {
++    population: counted(people, atRisk),
++    ...market(sum, n, !snapshotSource(kind) && kind !== "DAY"),
++    wealth: snapshotSource(kind) ? missing(n) : counted(sum("wealth"), n),
++    work: days === null ? missing() : counted(sum("work"), days),
++    leisure,
++    housing: snapshotSource(kind) ? missing(people) : counted(sum("housed"), people),
++  };
++}
++
++function selected(frames: readonly Frame[], kind: Source, cut: Cut) {
++  return frames
++    .filter(
++      (row) =>
++        row.kind === kind &&
++        row.year === cut.year &&
++        (cut.period === "YEAR" || cut.period === row.period),
++    )
++    .sort((a, b) => Number(a.period === "SECOND") - Number(b.period === "SECOND"));
++}
++
++/** Select the exact recorded window. Never interpolate a missing year or charge a stock twice. */
++export function inspectYear(frames: readonly Frame[], kind: Source, cut: Cut) {
++  const rows = selected(frames, kind, cut);
++  const last = rows.at(-1);
++  if (!last) return null;
++  const families = familiesOf(rows, last);
++  const atRisk = families.reduce((n, row) => n + row.members.length, 0);
++  const closing = sums(families)("residents");
++  return {
++    kind,
++    families,
++    atRisk,
++    days: rows.reduce((n, row) => n + row.days, 0),
++    exposure: snapshotSource(kind) ? null : sums(families)("exposure"),
++    deaths: snapshotSource(kind) ? null : atRisk - closing,
++    censored: snapshotSource(kind) ? null : closing,
++    metrics: metrics(families, kind, atRisk),
++  };
++}
++/** Selection with at least one confirmed point, before redaction for output. */
++export type Reading = NonNullable<ReturnType<typeof inspectYear>>;
++
++function summary(report: Reading | null) {
++  if (!report) return null;
++  const { atRisk, days, exposure, censored, deaths, metrics } = report;
++  return { atRisk, days, exposure, censored, deaths, metrics };
++}
++
++/** Explicit, aggregate-only schema, including each disjoint point and the combined reading. */
++export function publicSeries(frames: readonly Frame[], kinds: readonly Source[], cut: Cut) {
++  const { year, period } = cut;
++  const series = kinds.map((kind) => {
++    const points = selected(frames, kind, cut).map((frame) => ({
++      year,
++      period: frame.period,
++      throughDay: frame.observedDay ?? (frame.period === "FIRST" ? frame.days : 181 + frame.days),
++      summary: summary(inspectYear([frame], kind, cut)),
++    }));
++    return { kind, summary: summary(inspectYear(frames, kind, cut)), points };
++  });
++  return {
++    version: 1,
++    filter: { year, period },
++    measures,
++    interval: "IDENTIFICATION_PER_BASE",
++    series,
++  };
++}
+diff --git a/apps/web/src/village/protocol.ts b/apps/web/src/village/protocol.ts
+index c2f79ca916fee87a1fa713e1f190a87c0c92bc5b..ec38a752d7cfffdd7525086702b1203e598f55c7 100644
+--- a/apps/web/src/village/protocol.ts
++++ b/apps/web/src/village/protocol.ts
+@@ -33,6 +33,7 @@ export const requestSchema = z.strictObject({
+ const personSchema = z.strictObject({
+   resident: z.uint32(),
+   nameId: z.int().min(0).max(15),
++  household: z.uint32(),
+   age: z.uint32(),
+   stage: z.enum(["INFANT", "CHILD", "ADOLESCENT", "ADULT", "ELDER"]),
+ });
+@@ -52,7 +53,7 @@ const viewSchema = z
+     calendar: calendarSetSchema.transform((value): CalendarSet => value),
+     date: label,
+     targetDate: label,
+-    homes: z.uint32(),
++    homes: z.int().min(1).max(300),
+     workers: z.uint32(),
+     workshops: z.uint32(),
+     personDays: z.int().min(0),
+@@ -69,7 +70,8 @@ const viewSchema = z
+   .refine(
+     (view) =>
+       view.people.length === view.config.population &&
+-      view.people.every((p, i) => p.resident === i),
++      new Set(view.people.map((p) => p.household)).size === view.homes &&
++      view.people.every((p, i) => p.resident === i && p.household < view.homes),
+   );
+
+ const issue = z.enum([
+diff --git a/apps/web/src/village/village.css b/apps/web/src/village/village.css
+index 8bbf77b097084d8ee832cfd3afc45c96153668ec..9e8387efb2548dfae3ce6f79210c2e4a07eb9621 100644
+--- a/apps/web/src/village/village.css
++++ b/apps/web/src/village/village.css
+@@ -1,5 +1,7 @@
+ /* The existing light, dark and system theme variables also govern the observatory. */
+ .village {
++  container: village / inline-size;
++  overflow-wrap: anywhere;
+   --village-bg: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+   margin-block: var(--space-m) var(--space-l);
+   font-variant-numeric: tabular-nums;
+@@ -356,3 +358,56 @@
+ .village-sheet .village-status:last-child {
+   margin-bottom: 0;
+ }
++
++.compare-panel {
++  margin-top: var(--space-l);
++}
++.compare-intro {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  flex-wrap: wrap;
++  gap: 1rem;
++}
++.compare-intro > div {
++  flex: 1 1 22rem;
++}
++.compare-intro button {
++  color: var(--color-accent);
++  border-color: currentColor;
++}
++
++.compare-reference {
++  display: flex;
++  gap: 0.75rem;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  margin-top: 1rem;
++}
++.compare-reference p {
++  flex: 1 1 25rem;
++}
++
++/* Fit the controls when enlarged text occupies most of a narrow column. */
++@container village (max-width: 17rem) {
++  .village-sheet,
++  .village button {
++    padding-inline: 0.5rem;
++  }
++  .village-fields,
++  .village-preview {
++    grid-template-columns: minmax(0, 1fr);
++  }
++  .village-preview div {
++    flex-direction: row;
++    align-items: center;
++    justify-content: space-between;
++    gap: 0.25rem;
++    padding: 0.25rem 0.5rem;
++  }
++  .village-preview div + div {
++    border-left: 0;
++    border-top: 1px solid var(--color-line);
++  }
++}
+diff --git a/docs/architecture/adr/0083-village-comparison.md b/docs/architecture/adr/0083-village-comparison.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9816b2821a175374b8cc19a0f032cc42b20fade8
+--- /dev/null
++++ b/docs/architecture/adr/0083-village-comparison.md
+@@ -0,0 +1,48 @@
++# ADR 0083 — Reconciliar cortes da vila com recibos das famílias
++
++- **Status** Proposto
++- **Data** 2026-12-22
++- **Relacionado** OBSERV-03, [OBSERV-01](<0073-village-observatory.md>),
++  [VIL-03](<0077-village-pilot.md>) e [LAR-06](<../../engineering/village-routines.md>)
++
++## Contexto
++
++O calendário de idades mantém a coorte de origem. O piloto anual mede trabalho,
++saídas por morte e compras. O diário de uma jornada distingue lazer de repouso.
++Exibir os três como um único histórico faria parecer que uma venda de outra
++vila pertence à campanha em tela. A simples soma de dois saldos também duplicaria
++o dinheiro contado.
++
++## Decisão
++
++Comparar fontes identificadas, em janelas fechadas e no papel de inspetor.
++Conservar em memória uma leitura fixada para a troca de vila. O worker informa
++o lar de origem junto de cada pessoa da revisão já confirmada. A consulta recebe
++essa projeção sem porta de comando, sem nova execução do calendário e sem mudança
++nos blocos salvos. Não entregar a consulta ao personagem ou a um modelo.
++
++Gerar separadamente os exemplos de desenvolvimento, com uma linha validada por
++janela. Um teste reproduz os bytes a partir dos livros e diários. As decisões
++do piloto não são repetidas ao abrir o painel. Carregar o conjunto local com
++a comparação e conferir a forma, os limites, as pessoas e os vínculos das vendas
++antes de exibir qualquer linha.
++
++Somar os movimentos, conservar o estoque final e ligar cada porção à sua
++transferência de moeda. Fazer a tabela, as barras e a série usarem o mesmo cálculo.
++Apresentar limites de identificação sobre as unidades observadas, sem extrapolar
++uma população de referência. O arquivo usa uma lista explícita de campos coletivos.
++
++## Consequências
++
++O [contrato](<../../engineering/village-comparison.md>) discrimina cortes diários,
++semestrais e instantâneos. O usuário pode confrontar duas campanhas próprias,
++com as limitações do calendário de cada uma. Transferências e ofertas permanecem
++no exemplo que as originou. Uma revisão das fontes do calendário muda o compromisso
++do leitor usado pela recuperação. Conservar o leitor de cada mídia anterior.
++
++## Reversão
++
++Retirar o controle da tela e o carregamento dos exemplos. Reter a revisão e o
++leitor anteriores para consultas de contingência. Em caso de divergência, impedir
++a exportação da fonte, registrar o primeiro lançamento divergente e refazer a
++conferência antes de habilitar a leitura.
+diff --git a/docs/architecture/adr/README.md b/docs/architecture/adr/README.md
+index 9fbc285af36c544d5a8e22d44eeeeceb13e32c26..9801349c87333f8031c5110fd126fe6c89edf575 100644
+--- a/docs/architecture/adr/README.md
++++ b/docs/architecture/adr/README.md
+@@ -76,6 +76,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
+ | [0079](<0079-village-risk.md>) | Separar chance percebida e disposição de arriscar | Proposto em [risco pessoal](<../../engineering/village-risk.md>) |
+ | [0080](<0080-village-principles.md>) | Tratar convicção como custo e remorso como consequência percebida | Proposto em [convicção e reparação](<../../engineering/village-principles.md>) |
+ | [0081](<0081-village-plans.md>) | Conferir cada passo de um plano aprendido | Proposto em [planos do morador](<../../engineering/village-plans.md>) |
++| [0083](<0083-village-comparison.md>) | Reconciliar cortes da vila com recibos das famílias | Proposto em [comparação da vila](<../../engineering/village-comparison.md>) |
+
+ ## Substituídos (histórico)
+
+diff --git a/docs/engineering/test-backlog.md b/docs/engineering/test-backlog.md
+index 4407638b4a0969e6b243a160f340ea38dd5c7b4d..dbd7a6e5bedf5288b5a70e3bdfad206808e4108d 100644
+--- a/docs/engineering/test-backlog.md
++++ b/docs/engineering/test-backlog.md
+@@ -999,6 +999,17 @@ _(a preencher pela tarefa)_
+ - Conferir se o leitor identifica o custo de esperar, o risco para um bem
+   e o ganho do dependente sem consultar o diagnóstico de outra pessoa.
+
++## OBSERV-03 — Comparar distribuições e famílias
++
++### Automatizar na integração
++
++- **B** given a partially retained decade when comparing years then each missing interval and each suppressed source has a distinct reason — VIL-05
++- **B** given a regional query when a visitor asks to inspect a household then the allowed perspective bounds every receipt — MUN-04
++
++### Verificar à mão
++
++- Repetir a consulta com ampliação e leitor de tela, alternar os temas e recuperar a linha em foco depois de trocar de família.
++
+ ## MEN-06 — Montar e revisar planos por ações conhecidas
+
+ ### Automatizar na integração
+diff --git a/docs/engineering/village-comparison.md b/docs/engineering/village-comparison.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..dfc5b92931a465e23d963dba5298f0853f6cfe41
+--- /dev/null
++++ b/docs/engineering/village-comparison.md
+@@ -0,0 +1,147 @@
++# OBSERV-03 — Comparar duas leituras da vila
++
++## Lista anterior aos testes
++
++- No mercado quieto, zero vendas e nenhuma observação do preço. Separar o caso de ano sem registro.
++- Entre duas vilas com tamanhos distintos, mostrar unidade, exposição e denominador de cada indicador. A soma das partes deve recuperar a janela anual, sem somar estoques.
++- Seguir uma venda da pessoa que propôs a compra até os lares pagador e recebedor, com o lançamento confirmado. Conferir mortes e moradia no corte de crise.
++- No calendário de idades, consultar a revisão congelada sem alterar a agenda ou publicar outra revisão. Exportar só campos coletivos, inclusive com entrada contendo um campo privado inesperado.
++- Comparar pelo teclado, conferir a tabela equivalente, foco e largura estreita. Alternar o ano e ler a lacuna também na exportação.
++
++## Controle anterior à geração dos dados
++
++Sobre a base `2927764`, usar exclusivamente três fundações de desenvolvimento do
++[piloto anual](<village-pilot.md>). Escolher o mercado quieto de 100 pessoas,
++a crise de 200 e a feira de 300. Projetar separadamente os dias 1 a 181 e
++182 a 365, sem abertura de reserva, cronômetro ou recomputação no navegador.
++Conferir totais, lançamentos de moeda, exposições, óbitos e cortes contra o livro,
++o diário e os selos de cada execução. Regerar a projeção duas vezes com as mesmas
++entradas. A unidade de repetição é a fundação, não cada família ou semestre.
++
++As decisões de recuperação do piloto não discriminam lazer. Em um quarto
++caso, abrir a mesma fundação de 100 e oferecer a cada pessoa uma hora de
++lazer na praça às 14h do dia 1, com o alocador de LAR-06. Conferir o tempo
++aceito no diário. Tratar esse dia como uma observação independente, sem
++adicioná-lo ao ano. O calendário da campanha ativa tem ainda outro perfil.
++Nele ler apenas a população, seus lares de origem e o corte indicado no painel.
++
++## Como comparar
++
++Na aba **Vila**, abra **Comparar vilas**. Os exemplos funcionam sem campanha
++e sem chave. Comece pela feira e pelo mercado quieto. Escolha o ano e a janela,
++confira os totais e, em **Por trás dos totais**, escolha a vila e o lar.
++Os códigos de pessoa e de família começam em 1 na tela. A oferta e o lançamento
++usam seus números originais. Os nomes são locais a cada fundação.
++
++Para comparar duas campanhas, abra a primeira e use **Fixar leitura** com
++a comparação fechada. Use **Trocar vila**, crie ou abra a segunda e volte a
++**Comparar vilas**. A coluna A mostra a revisão do painel ao abrir e B mostra
++a referência fixada. A data da coluna pode ser anterior à do último avanço.
++Feche e reabra a comparação para acompanhar o painel. **Desafixar leitura**
++ou sair da tela Vila descarta a referência. A fixação não usa o armazenamento
++do navegador ou a API de campanhas.
++
++O controlador confirma a revisão antes de oferecer a comparação da nova vila.
++Além de validar as pessoas, o protocolo aceita de 1 a 300 lares e exige que
++cada lar esteja representado. A consulta não publica revisões, altera o relógio,
++sorteia ou produz pedidos de IA. Não se trata de informação disponível para
++um personagem. O [ADR 0083](<../architecture/adr/0083-village-comparison.md>)
++registra a separação entre fonte, inspetor e exportação.
++
++## Indicadores e hipóteses
++
++As barras representam o quociente entre total e base, escalado pela maior razão
++observada na linha. O texto mostra a mesma quantidade. As duas porcentagens
++de população e moradia são frações no arquivo. A tabela identifica o universo,
++a janela, as unidades e a presença ou ausência de observações.
++
++| Medida | Numerador | Base |
++| --- | --- | --- |
++| População | Vivos ao fechamento | Pessoas no início da janela |
++| Renda de vendas | Moeda que entrou por porções vendidas | Lares de origem, inclusive os de receita zero |
++| Riqueza em caixa | Dinheiro das contas domésticas no corte final | Lares de origem |
++| Vendas | Porções negociadas | Pessoa-dias expostos |
++| Preço por porção | Total pago pelas porções confirmadas | Porções vendidas |
++| Trabalho | Turnos com atividade de trabalho | Pessoa-dias expostos |
++| Lazer | Segundos aceitos na jornada de atividades | Pessoa-dias expostos |
++| Moradia | Pessoas vivas com ocupação confirmada | Vivos no fim da janela |
++
++Renda exclui empréstimos e quitações. Riqueza em caixa exclui estoques físicos,
++contas de oficinas, direitos e dívidas. Trabalho mede turnos, sem estimar horas.
++Usamos o lar de origem como unidade doméstica para evitar inferir a genealogia
++ou a situação residencial atual apenas pelo parentesco. O perfil de idades
++mostra a coorte e seus lares originais. Não presume uma ocupação atual ou uma
++observação contínua de renda, óbitos, trabalho e lazer nesse perfil.
++
++A população em risco cobre quem estava vivo no início. Uma morte ao amanhecer
++encerra a exposição no dia anterior. A censura à direita inclui os vivos
++no corte. Para a janela anual, cada óbito e cada sobrevivente entram uma vez,
++os turnos e movimentos se somam e os saldos vêm do fim. Não há imputação de
++ano ausente. O número de presentes em encontros não é o número de moradores
++expostos.
++
++O intervalo é de identificação da razão na janela observada. Um censo completo
++identifica um único valor. Sem discriminação de lazer no diário anual,
++o limite físico contém de 0 a 86.400 segundos por pessoa-dia. Sem vendas o
++preço é indefinido. Sem medição ou base válida o campo conserva o motivo da
++lacuna. Os intervalos não medem erro amostral, causalidade ou variação de outra
++semente. As vilas usam perfis distintos, sem contrafactual pareado.
++
++## Reprodução e resumo externo
++
++O [gerador](<../../scripts/eval/village-comparison.ts>) cruza o dia e a oferta com
++a transferência de moeda, os dois titulares, o instante, o recurso e o valor.
++Conserva os turnos na ordem das pessoas ainda vivas e confronta o total com
++o fechamento anual. O [leitor](<../../apps/web/src/village/comparison/recordings.ts>)
++rejeita campos extras, pessoas repetidas, transações incompatíveis, semestres
++duplicados, tamanho excessivo e quebras na composição dos grupos. O ensaio
++refaz a [projeção sintética](<../../eval/village/comparison/README.md>) byte a byte.
++A inspeção dos exemplos carrega só essa projeção junto do painel.
++Os [sete cortes públicos](<../../apps/web/src/village/comparison/public.ndjson>)
++residem dentro do pacote web. O gerador de avaliação compara seus bytes
++com a saída do motor. Não há uma segunda cópia dos dados nem importação
++do aplicativo para fora de sua fronteira.
++
++**Baixar resumo das séries** produz `vila-indicadores-v1.json` no navegador.
++O arquivo contém `version`, `filter`, `measures`, `interval` e duas colunas em
++`series`. Cada coluna tem o perfil, o resumo da janela e seus pontos em ordem
++temporal. Cada ponto indica o ano, o semestre e o dia de fechamento em
++`throughDay`. Um retrato local usa o dia observado. A praça cobre somente o
++primeiro dia. Um período ausente tem `summary: null` e `points: []`.
++
++Cada medida contém o numerador, a base, os limites e uma razão de ausência
++quando aplicável. Os marcadores `NO_SALES`, `NO_EXPOSURE` e `UNMEASURED`
++distinguem ausência de vendas, exposição zero e medida indisponível. O escritor
++[seleciona somente agregados](<../../apps/web/src/village/comparison/series.ts>).
++Nenhum código de pessoa, família, conta, campanha ou recibo entra na saída.
++A seleção de uma família tampouco altera o conjunto exportado.
++
++Consulte as [medições e os casos de controle](<../evaluation/2026-12-22-observ-03-village-comparison.md>).
++Se o leitor recusar um registro, interromper a exibição daquela fonte, conferir
++os bytes e comparar o primeiro corte divergente com a geração de referência.
++
++## Custo de uma consulta
++
++Depois de conferir os totais descritivos, fixar o perfil de consulta no Node 24
++do Mac mini. Para uma leitura do ano 1 da feira e da crise, decodificar o arquivo
++uma vez e aquecer com cinco consultas. Medir em seguida 50 repetições na mesma
++fila, com `process.hrtime.bigint()`, do primeiro filtro até a string JSON com
++duas colunas, seus quatro pontos semestrais e dois resumos. Inspeção de bytes e
++assinatura ficam fora da região cronometrada. Conferir arquivos estáveis,
++média das 50 durações e p95 na posição 48, em milissegundos. A amostra é técnica
++e inclui a serialização. Exclui renderização, instalação, geração e escrita em disco.
++Conservar o primeiro índice divergente se houver. O perfil não cria meta para VIL-05.
++
++## Indisponibilidade durante a consulta
++
++Controle adicional sobre `9c16b61` antes da verificação. Abra a
++campanha, fixe a referência e interrompa o carregamento do módulo
++de comparação. A tela deve informar a falha só nessa seção e
++manter visível a data confirmada. Após fechar a comparação, a mesma
++referência deve permanecer disponível, sem nova revisão no servidor.
++
++Na segunda passagem, repetir a tela estreita de 320 px com tamanho
++de fonte em 200%. Conferir a largura da página, a largura interna
++dos campos e do painel e as oito linhas de medidas na estrutura
++acessível do navegador. Ampliar só a fonte exercita a quebra de
++palavras sem alterar o tamanho da janela.
+diff --git a/docs/engineering/village-observatory.md b/docs/engineering/village-observatory.md
+index 2ce49ee7b26dddc377cbd5d2974a8535d00bd941..0d55055581624f598910aa306e397c490f037acc 100644
+--- a/docs/engineering/village-observatory.md
++++ b/docs/engineering/village-observatory.md
+@@ -4,6 +4,7 @@ A aba Vila em `#/village` é independente do playground e da cena de conversa.
+ O [ADR 0073](<../architecture/adr/0073-village-observatory.md>) fixa a revisão visível.
+ A [fundação](<village-population.md>) e a [persistência](<village-storage.md>) usam o
+ servidor local e dispensam uma chave de inferência.
++A [comparação](<village-comparison.md>) permite fixar uma leitura e acompanhar duas vilas.
+
+ ## Lista anterior aos testes
+
+diff --git a/docs/evaluation/2026-12-22-observ-03-village-comparison.md b/docs/evaluation/2026-12-22-observ-03-village-comparison.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..022afa38ccca26471bc50bb6c67095bebfe51e6d
+--- /dev/null
++++ b/docs/evaluation/2026-12-22-observ-03-village-comparison.md
+@@ -0,0 +1,143 @@
++# OBSERV-03 — Dos totais da vila às famílias
++
++## Pergunta e controles
++
++É possível reproduzir a distribuição das vendas a partir dos lançamentos
++e comparar vilas com tamanhos diferentes, mesmo quando um preço não existe?
++O [plano de controle](<../engineering/village-comparison.md>) fixou a feira,
++a crise, o ano sem vendas e uma jornada independente. As entradas e a janela
++de calendário já eram públicas no [piloto](<2026-12-22-vil-03-village-pilot.md>).
++Não houve acesso às reservas, chamadas de modelo ou mudança no calendário da
++vila pela consulta.
++
++A referência é `2927764`, motor 0.12.0, presets 0.1.0, perfil anual 1,
++cortes de inspeção e exportação 1. Os selos do piloto foram conferidos sobre
++a base integrada antes de projetar os registros. Todas as chaves usam a palavra
++alta 7703. Os dias são civis, de 86.400 segundos. Os cortes anuais encerram
++o dia 181 e o dia 365 do ano 1. A observação da praça termina no dia 1.
++
++| Perfil | Palavra baixa | Fundação | Abertura | Junho | Dezembro |
++| --- | ---: | --- | --- | --- | --- |
++| Quieto | 770100 | `0b95e68b204b0e3c` | `889f6067d83641ff` | `aab651271f8f06ef` | `2512ad8cc16d65cb` |
++| Crise | 773200 | `6b3b781351e3524f` | `2bd37d2801b96708` | `90119b77359c6e8b` | `afc8c805bb185505` |
++| Feira | 772300 | `5a2c2a60c6d4a4f1` | `8c54dab32c636c6e` | `3034fdeb0bb7f5de` | `496ffa2d8351093f` |
++
++## Conferência dos indicadores
++
++| Fonte | Início | Fim | Pessoa-dias | Turnos | Lares | Caixa final | Vendas | Receita |
++| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
++| Quieto | 100 | 100 | 36.500 | 9.800 | 25 | 2.000 | 0 | 0 |
++| Crise | 200 | 198 | 72.510 | 19.336 | 50 | 4.000 | 127 | 133 |
++| Feira | 300 | 300 | 109.500 | 29.400 | 75 | 6.000 | 181 | 253 |
++| Praça, dia 1 | 100 | 100 | 100 | 0 | 25 | 2.000 | Sem medição | Sem medição |
++
++- **Sem vendas.** A renda por lar no perfil quieto é zero. O preço permanece
++  indisponível com base zero e motivo `NO_SALES`. Na feira foram 90 e 91
++  porções nos semestres, por 126 e 127 moedas. O preço anual é 253/181.
++  A renda por lar varia de 1 a 5, com mediana 4. O caixa do fim do ano
++  permanece 6.000, sem somar o estoque de junho.
++- **Uma venda concreta.** Dia 3 da feira, oferta 200200. A pessoa 2 propôs a
++  compra. A linha 238 do razão debitou uma moeda do lar 1 e creditou o lar 2.
++  A soma das compras, a soma das vendas e a receita das 75 famílias coincidiram.
++  Cada compra contabilizada usou uma única transferência confirmada.
++- **Saídas e censura.** A crise teve dois óbitos no amanhecer do dia 121.
++  A exposição foi 198 × 365 + 2 × 120. O segundo semestre abriu com 198 pessoas.
++  Houve 198 censuras à direita ao final do ano. Todos os sobreviventes estavam
++  alojados no fechamento. Essa leitura não afirma ocupação ininterrupta.
++- **Atividade.** Cada uma das 100 pessoas recebeu uma oportunidade de lazer
++  de 3.600 segundos no alocador diário. Os diários registraram 360.000 segundos.
++  O perfil anual não tem essa distinção e mantém o intervalo de identificação
++  de 0 a 86.400 segundos por pessoa-dia.
++- **Lacunas.** No ano 2, cada exemplo apresentou uma coluna sem registro e
++  exportou uma série sem pontos. Uma verificação complementar cruzou os 16
++  pares ordenados de perfis, os três filtros temporais e os 51 anos da interface.
++  Nas 2.448 consultas, 4.808 das 4.896 colunas estavam vazias. Nas outras 88,
++  os oito indicadores reproduziram as 704 medidas de referência. Inverter a
++  ordem de leitura e adicionar uma anotação privada à entrada tipada preservou
++  a saída, sem incluir a anotação.
++
++## Falhas encontradas e controles finais
++
++O primeiro teste da leitura falhou por ausência dos módulos. A primeira
++geração confundia presenças em encontros com turnos. Na abertura da feira
++a conta esperava zero e havia 300 pessoas. O gerador agora confere a ordem e
++o número de turnos depois das mortes. A primeira verificação de foco buscava
++o texto do rótulo junto das opções. O teste passou a usar o nome acessível
++que o navegador expõe no controle.
++
++O teste com duas campanhas identificou uma abertura da comparação durante a
++criação da segunda vila. A tela agora aguarda a resposta confirmada. O protocolo
++antes aceitava uma declaração de 301 lares e a leitura aceitava uma linha
++do livro repetida em dois semestres ou um débito ausente em julho. Os testes
++reproduziram e bloquearam os três casos antes de habilitar a consulta.
++
++A tabela e o JSON concordaram no Chromium 161.0.8219.4 com largura de 320 px.
++Foram abertas duas campanhas pelo teclado, de 100 e 300 fundadores. A referência
++da primeira sobreviveu à troca de vila em memória. Cada revisão permaneceu em
++1 e a exportação conservou os denominadores separados. Em 320, 375 e 1.280 px,
++os oito controles da comparação ficaram visíveis ao receber foco, sem rolagem
++horizontal. Nenhuma consulta usou IA ou gravou a campanha. A conferência de
++foco é automatizada. Avaliação com pessoas e leitor de tela permanece em ENT-03.
++
++## Falha de carregamento e ampliação
++
++Em uma verificação adicional sobre `9c16b61`, bloqueei os módulos de
++JavaScript após criar a vila e fixar a revisão 1. A abertura falhou sem
++mostrar como recuperar a consulta. Agora o painel avisa quando a comparação
++não carrega. Fechei a seção pelo teclado e a data confirmada e a referência
++continuaram disponíveis.
++
++Com fonte de 32 px no elemento raiz e largura de 320 px, o seletor de
++tema expandiu a página para 352 px. Havia transbordamento local nos campos
++da vila, na previsão e na comparação. O teste falhou na largura da página.
++Depois de ajustar os controles, a primeira leitura das larguras internas
++mostrou cinco grupos ajustados onde o teste esperava quatro. A criação
++tem dois grupos de campos. A verificação agora usa o maior excesso de
++largura de todos eles. Foi zero.
++
++Nas larguras de 320, 375, 640 e 1.280 px, o documento manteve a largura
++da janela com a fonte ampliada. O Chromium reconheceu oito cabeçalhos de
++linha, três de coluna e 16 células. A tecla de seta trocou a família e
++manteve o foco no seletor. Em espaço estreito, o seletor nativo pode mostrar
++só parte da opção. O título e o resumo abaixo identificam a seleção completa.
++
++## Limite do pacote web
++
++O teste de dependências na integração recusou a importação direta que
++atravessava a raiz do pacote web para abrir os dados de avaliação.
++A projeção de 50.127 bytes passou para a pasta do componente. O gerador
++e a validação continuam nos scripts. O arquivo permaneceu idêntico byte
++a byte e a reprodução percorreu a origem novamente. O medidor recebeu
++apenas o novo caminho. A amostra anterior mantém a assinatura do programa
++que a produziu.
++
++## Custo, limites e reprodução
++
++No Mac mini M1, Node 24.22.3 e uma tarefa por vez, a verificação focada passou
++em 54 testes distribuídos em sete arquivos. Nos módulos de comparação, geração
++e medição, cobriu 97,98% das linhas e 89,33% dos ramos. O pico amostrado do grupo
++foi de 665 MiB e a menor folga recuperável foi de 6.328 MiB. Os 24 percursos
++do site, sete deles na vila, passaram em 37,5 s no Chromium completo,
++com um trabalhador, pico de 1.595 MiB e pelo menos 6.154 MiB recuperáveis.
++
++Use a [reprodução dos cortes](<../../eval/village/comparison/README.md>) e execute
++`node scripts/eval/village-comparison-cost.ts`. O
++[medidor](<../../scripts/eval/village-comparison-cost.ts>) registrou a
++[amostra técnica](<../../eval/village/comparison/cost.ndjson>) sem divergência
++ou censura. Foram 50 consultas da feira e crise depois de cinco aquecimentos.
++A média foi 1,194 ms e o p95 foi 1,563 ms. A medição inclui a serialização do
++resumo de 13.386 bytes. Exclui leitura inicial, navegador e escrita em arquivo.
++O grupo terminou antes da próxima amostra de memória, sem medição útil do pico.
++
++| Artefato | SHA-256 |
++| --- | --- |
++| Gerador | `cb2770fc1ee2ec7b8bcf479e497ae831e28006bdeb34f760fc28d197b7cb2ec4` |
++| Medidor da amostra original | `5e1acecf8b940c98fa57ffcdfceb68fd088dc60f05d1957350280dcc08571dcd` |
++| Medidor com o novo caminho | `403bbc4d265b5d2d7b01a6fcf3e4400c4728f80f4cecc31c74c17c23e4801029` |
++| Sete cortes, 50.127 bytes | `f85299e642f36a78b2d48b5ef7dfc536f27008a812ede40d52fe87340dfe898c` |
++| JSON das duas vilas | `03ab331782f5f76397ef8525db740ebf093308e34270f7743c44d3ff02a00d29` |
++
++Em divergência, interromper a leitura da fonte, conservar o primeiro corte
++divergente e repetir a verificação sobre o gerador e os registros da revisão.
++As campanhas de idades continuam com o perfil `FOUNDING_LIFE`. A aprovação
++da observação deixa em aberto a validação demográfica posterior.
+diff --git a/eval/village/comparison/README.md b/eval/village/comparison/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1fb65f104961be2075cb1f9ebc95a44deb021cc7
+--- /dev/null
++++ b/eval/village/comparison/README.md
+@@ -0,0 +1,28 @@
++# Séries de desenvolvimento de OBSERV-03
++
++A [especificação](<../../../docs/engineering/village-comparison.md>) fixa a escolha
++dos registros e as unidades. Os [sete cortes](<../../../apps/web/src/village/comparison/public.ndjson>) contêm apenas a
++projeção sintética de inspeção. Cada linha é um objeto JSON completo. Não importar
++o arquivo como campanha, dar acesso a personagens ou misturar as linhas com dados
++de pessoas reais.
++
++Para repetir sobre a mesma revisão, na raiz do projeto com Node 24, use
++
++```bash
++node scripts/eval/village-comparison.ts | cmp - apps/web/src/village/comparison/public.ndjson
++npx vitest run scripts/eval/village-comparison.test.ts apps/web/src/village --maxWorkers=1
++```
++
++O primeiro comando compara sem substituir os bytes. O teste refaz o conjunto e
++confere também o formato validado. As três fundações anuais vêm do plano
++[pilot-v1](<../performance/pilot-v1.json>), com palavra alta 7703. O [gerador](<../../../scripts/eval/village-comparison.ts>)
++usa exclusivamente as células de desenvolvimento. A jornada da praça usa a mesma
++abertura de 100 em um cálculo separado. Assinatura SHA-256 do arquivo registrado
++
++```text
++f85299e642f36a78b2d48b5ef7dfc536f27008a812ede40d52fe87340dfe898c
++```
++
++Os campos de inspeção e de exportação diferem. Para compartilhar um resumo use
++**Baixar resumo das séries** no navegador. O [relatório](<../../../docs/evaluation/2026-12-22-observ-03-village-comparison.md>)
++contém as contagens de controle e os limites.
+diff --git a/eval/village/comparison/cost.ndjson b/eval/village/comparison/cost.ndjson
+new file mode 100644
+index 0000000000000000000000000000000000000000..c4bc9d92a515ea77f2a38fc03b949de494367f95
+--- /dev/null
++++ b/eval/village/comparison/cost.ndjson
+@@ -0,0 +1 @@
++{"version":1,"source":"f85299e642f36a78b2d48b5ef7dfc536f27008a812ede40d52fe87340dfe898c","summary":"03ab331782f5f76397ef8525db740ebf093308e34270f7743c44d3ff02a00d29","bytes":13386,"observations":50,"meanMs":1.19365666,"p95Ms":1.562875,"divergence":null,"elapsedMs":[1.562875,1.504417,1.634333,1.463833,1.881625,1.462209,1.480583,1.344958,1.2665,1.341958,1.227834,1.19875,1.296666,1.308875,1.300666,1.331625,1.193167,1.22775,1.015334,1.043375,1.032459,1.264583,0.990041,1.034542,1.017875,1.395,1.527334,1.272958,1.052458,1.018708,1.017792,1.025708,1.158708,1.00575,1.010417,1.010625,1.01275,1.010542,1.156959,1.0115,1.007291,1.010208,1.007334,1.47425,1.1115,1.006292,1.005792,0.9865,0.984458,0.975166]}
+diff --git a/scripts/eval/village-comparison-cost.ts b/scripts/eval/village-comparison-cost.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..757e93de14c0d5ab2ac25070672f3a96bb06d3fd
+--- /dev/null
++++ b/scripts/eval/village-comparison-cost.ts
+@@ -0,0 +1,49 @@
++/** Time only a read of the committed FAIR and CRISIS examples, never any simulation. */
++import { createHash } from "node:crypto";
++import { readFileSync } from "node:fs";
++import { readFrames, type Frame } from "../../apps/web/src/village/comparison/recordings.ts";
++import { publicSeries } from "../../apps/web/src/village/comparison/series.ts";
++
++function output(frames: Frame[]) {
++  const data = publicSeries(frames, ["FAIR", "CRISIS"], { year: 1, period: "YEAR" });
++  return JSON.stringify(data, null, 2);
++}
++
++function digest(text: string) {
++  return createHash("sha256").update(text).digest("hex");
++}
++
++/** Compare hashes outside the timed region. Record the first differing index and fail the CLI. */
++export function compareCost(raw: string, now: () => bigint) {
++  const frames = readFrames(raw);
++  if (frames.length !== 7) throw new Error("INCOMPLETE_COMPARISON");
++  const baseline = output(frames);
++  for (let i = 1; i < 5; i++) if (output(frames) !== baseline) throw new Error("WARMUP_MISMATCH");
++  const elapsedMs: number[] = [];
++  let divergence: number | null = null;
++  for (let i = 1; i <= 50; i++) {
++    const start = now();
++    const json = output(frames);
++    elapsedMs.push(Number(now() - start) / 1e6);
++    if (json !== baseline && divergence === null) divergence = i;
++  }
++  const ordered = [...elapsedMs].sort((a, b) => a - b);
++  return {
++    version: 1,
++    source: digest(raw),
++    summary: digest(baseline),
++    bytes: Buffer.byteLength(baseline),
++    observations: elapsedMs.length,
++    meanMs: elapsedMs.reduce((n, x) => n + x, 0) / elapsedMs.length,
++    p95Ms: ordered[47],
++    divergence,
++    elapsedMs,
++  };
++}
++
++if (import.meta.main) {
++  const file = new URL("../../apps/web/src/village/comparison/public.ndjson", import.meta.url);
++  const result = compareCost(readFileSync(file, "utf8"), () => process.hrtime.bigint());
++  console.log(JSON.stringify(result));
++  if (result.divergence !== null) process.exitCode = 1;
++}
+diff --git a/scripts/eval/village-comparison.test.ts b/scripts/eval/village-comparison.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b5ff7109aa8b227c75c79a15216e315b310a7da3
+--- /dev/null
++++ b/scripts/eval/village-comparison.test.ts
+@@ -0,0 +1,57 @@
++import { expect, it } from "vitest";
++import { readFileSync } from "node:fs";
++import { inspectYear } from "../../apps/web/src/village/comparison/series.ts";
++import { readFrames } from "../../apps/web/src/village/comparison/recordings.ts";
++import { generateComparison } from "./village-comparison.ts";
++
++const year = { year: 1, period: "YEAR" } as const;
++const committed = () =>
++  readFileSync(
++    new URL("../../apps/web/src/village/comparison/public.ndjson", import.meta.url),
++    "utf8",
++  );
++
++it("given the development seals when rebuilding the inspector then the public projection matches every byte", () => {
++  expect(generateComparison()).toBe(committed());
++});
++
++it("given two deaths on day 121 when counting exposure then both lives end after 120 days", () => {
++  const report = inspectYear(readFrames(committed()), "CRISIS", year);
++  expect(report).toMatchObject({ atRisk: 200, deaths: 2, censored: 198, exposure: 72510 });
++  expect(report?.metrics.population.total).toBe(198);
++});
++
++it("given a leisure-only day when measuring recorded seconds then annual recovery is still not leisure", () => {
++  const recordings = readFrames(committed());
++  expect(inspectYear(recordings, "DAY", year)?.metrics.leisure).toMatchObject({
++    total: 360000,
++    base: 100,
++  });
++  expect(inspectYear(recordings, "FAIR", year)?.metrics.leisure.total).toBeNull();
++});
++
++it("given 300 residents when following receipts then payers and sellers reproduce the same total", () => {
++  const report = inspectYear(readFrames(committed()), "FAIR", year);
++  const debits = report?.families
++    .flatMap((f) => f.purchases)
++    .reduce((total, row) => total + row[5], 0);
++  expect(report?.atRisk).toBe(300);
++  expect(debits).toBeGreaterThan(0);
++  expect(report?.metrics.income.total).toBe(debits);
++  expect(report?.metrics.price.total).toBe(debits);
++});
++
++it("given quiet days without any encounters when measuring work then every resident-day is still exposed", () => {
++  const reading = inspectYear(readFrames(committed()), "QUIET", year);
++  expect(reading?.exposure).toBe(36500);
++  expect(reading?.metrics.work.total).toBeGreaterThan(0);
++});
++
++it("given deterministic timestamps around one export when timing the fixed cohort then every query must match and the percentile is ranked", async () => {
++  const { compareCost } = await import("./village-comparison-cost.ts");
++  const ticks = Array.from({ length: 50 }, (_, i) => [0n, BigInt(i + 1) * 1000000n])
++    .flat()
++    .values();
++  const result = compareCost(committed(), () => ticks.next().value ?? 0n);
++  expect(result).toMatchObject({ observations: 50, meanMs: 25.5, p95Ms: 48, divergence: null });
++});
+diff --git a/scripts/eval/village-comparison.ts b/scripts/eval/village-comparison.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c08fb9f0fa9fd2162e42850c79f0a50eb3a7ce0e
+--- /dev/null
++++ b/scripts/eval/village-comparison.ts
+@@ -0,0 +1,213 @@
++/** Rebuild only the public development cuts. Never call this generator in a browser or on reads. */
++import assert from "node:assert/strict";
++import {
++  allocateVillageDay,
++  generateVillagePopulation,
++  housingSituation,
++  SECONDS_PER_DAY,
++  type Founder,
++  type Instant,
++  type VillageLedger,
++  type VillagePopulation,
++} from "@ai-fantasy/engine";
++import {
++  readFrames,
++  type Frame,
++  type Household,
++  type Member,
++  type Sale,
++} from "../../apps/web/src/village/comparison/recordings.ts";
++import { inspectYear } from "../../apps/web/src/village/comparison/series.ts";
++import { pilotPlan, type Cell } from "./pilot-plan.ts";
++import { advancePilot, type AnnualSample } from "./pilot-year.ts";
++import { must } from "./village-encounter-fixtures.ts";
++
++type Window = AnnualSample["frames"][number];
++type Entry = Window["journal"][number];
++type Purchase = Entry["purchases"][number];
++
++function cash(ledger: VillageLedger, id: number) {
++  return ledger.balances.find((row) => row.account === id && row.resource === 0)?.amount ?? 0;
++}
++
++function receipt(ledger: VillageLedger, day: Entry, p: Purchase): Sale {
++  const lines = ledger.entries.filter((row) => row.operationId === p.eventId && row.resource === 0);
++  assert.equal(lines.length, 1);
++  const line = lines[0];
++  assert.ok(line);
++  assert.equal(line.instant, day.at);
++  assert.equal(line.kind, "TRANSFER");
++  assert.equal(line.amount, p.cost);
++  assert.deepEqual(line.from, { kind: "ACCOUNT", account: p.household });
++  assert.deepEqual(line.to, { kind: "ACCOUNT", account: p.vendor });
++  return [p.eventId, day.day, p.household, p.buyer, p.vendor, p.cost, line.id];
++}
++
++function closeDay(people: Map<number, Member>, day: Entry) {
++  for (const shock of day.shocks) {
++    const row = people.get(shock.resident);
++    assert.ok(row);
++    row[2] = "DIED";
++  }
++  let i = 0;
++  for (const row of people.values()) {
++    if (row[2] === "DIED") continue;
++    const turn = day.turns[i++];
++    assert.ok(turn !== undefined);
++    row[1] += 1;
++    if (turn === 1) row[3] = (row[3] ?? 0) + 1;
++  }
++  assert.equal(i, day.turns.length);
++}
++
++function personal(world: VillagePopulation, part: Window) {
++  const state = part.state.state;
++  const start = (part.day - part.journal.length) * SECONDS_PER_DAY;
++  const deadBefore = new Set(state.deaths.filter((d) => d.at < start).map((d) => d.resident));
++  const people = new Map<number, Member>();
++  for (const { resident } of world.people) {
++    if (deadBefore.has(resident)) continue;
++    const end = (part.day * SECONDS_PER_DAY) as Instant;
++    const point = housingSituation(world.foundation, state.housing, resident, end);
++    assert.ok(point);
++    people.set(resident, [resident, 0, point.housed ? "HOME" : "AWAY", 0, null]);
++  }
++  for (const day of part.journal) closeDay(people, day);
++  return people;
++}
++
++function homes(
++  world: VillagePopulation,
++  ledger: VillageLedger,
++  people: Map<number, Member>,
++): Household[] {
++  return world.foundation.households.map(({ id }) => {
++    const members: Member[] = [];
++    for (const p of world.people) {
++      const member = people.get(p.resident);
++      if (p.household === id && member) members.push(member);
++    }
++    return { id, cash: cash(ledger, id), members };
++  });
++}
++
++function project(world: VillagePopulation, part: Window): Frame {
++  const { ledger, density } = part.state.state;
++  assert.ok(density !== "ROUTINE");
++  const sales = part.journal.flatMap((day) =>
++    day.purchases.filter((p) => p.cost > 0).map((p) => receipt(ledger, day, p)),
++  );
++  const households = homes(world, ledger, personal(world, part));
++  return {
++    version: 1,
++    kind: density,
++    year: 1,
++    period: part.day === 181 ? "FIRST" : "SECOND",
++    days: part.journal.length,
++    households,
++    sales,
++  };
++}
++
++function leisure(world: VillagePopulation, person: Founder, index: number) {
++  const { resident, household: account } = person;
++  const offer = {
++    eventId: 900000 + index,
++    activity: "LEISURE",
++    place: world.square,
++    from: 50400,
++    until: 54000,
++    preference: 11,
++  };
++  const day = must(
++    allocateVillageDay(world, {
++      formatVersion: 1,
++      day: 0,
++      resident,
++      account,
++      currency: 0,
++      fatigue: 0,
++      hunger: 0,
++      leisureCooldown: 3600,
++      offers: [offer],
++    }),
++  );
++  const booked = day.journal.filter((row) => row.chosen.activity === "LEISURE");
++  assert.equal(
++    day.time.leisure,
++    booked.reduce((n, row) => n + row.chosen.seconds, 0),
++  );
++  assert.equal(day.time.work, 0);
++  return day.time.leisure;
++}
++
++function square(world: VillagePopulation): Frame {
++  const people = new Map<number, Member>();
++  for (const [index, p] of world.people.entries()) {
++    const status = housingSituation(
++      world.foundation,
++      world.housing,
++      p.resident,
++      SECONDS_PER_DAY as Instant,
++    );
++    assert.ok(status);
++    people.set(p.resident, [
++      p.resident,
++      1,
++      status.housed ? "HOME" : "AWAY",
++      0,
++      leisure(world, p, index),
++    ]);
++  }
++  return {
++    version: 1,
++    kind: "DAY",
++    year: 1,
++    period: "FIRST",
++    days: 1,
++    households: homes(world, world.ledger, people),
++    sales: [],
++  };
++}
++
++function verify(frames: Frame[], sample: AnnualSample) {
++  const { proof } = sample;
++  const kind = sample.frames[0].state.state.density;
++  assert.ok(kind !== "ROUTINE");
++  const reading = inspectYear(frames, kind, { year: 1, period: "YEAR" });
++  assert.ok(reading);
++  assert.equal(reading.exposure, proof.end.census.residents.personDays);
++  assert.equal(reading.metrics.population.total, proof.end.census.residents.count);
++  assert.equal(reading.metrics.work.total, proof.work);
++  assert.equal(reading.metrics.sales.total, proof.meals);
++  assert.equal(reading.deaths, proof.deaths);
++}
++
++function opening(cell: Cell) {
++  const sample = advancePilot(cell, false);
++  const world = must(generateVillagePopulation(sample.frames[0].state.request));
++  assert.equal(world.block, sample.proof.block);
++  const frames = sample.frames.map((part) => project(world, part));
++  verify(frames, sample);
++  if (cell.density === "QUIET") frames.push(square(world));
++  return frames;
++}
++
++function chosen(cell: Cell) {
++  return (
++    (cell.population === 100 && cell.density === "QUIET") ||
++    (cell.population === 200 && cell.density === "CRISIS") ||
++    (cell.population === 300 && cell.density === "FAIR")
++  );
++}
++
++/** Re-run the prescribed annual cells without timers, then validate the safe projection. */
++export function generateComparison() {
++  const cells = pilotPlan().cells.filter(chosen);
++  assert.equal(cells.length, 3);
++  const frames = cells.flatMap(opening);
++  const text = frames.map((row) => JSON.stringify(row)).join("\n") + "\n";
++  assert.deepEqual(readFrames(text), frames);
++  return text;
++}
++if (import.meta.main) process.stdout.write(generateComparison());

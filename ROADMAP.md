@@ -2,16 +2,68 @@
 
 **O produto é uma biblioteca Rust nativa que gera um Mundo Base na GPU.** Quem a usa escolhe uma semente, cria uma história, consulta o que aconteceu e continua a simulação a partir de uma revisão salva. O criador do próximo produto escolhe como apresentar esses dados.
 
-**Replanejamento de 22/12/2026** · [Decisão arquitetural](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Critérios bloqueantes](<docs/engineering/gpu-qualification.md>) · [Fila de tarefas](#dag) · [O que aproveitar do protótipo](#transição)
+**Retomada em 28/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação v2](<docs/engineering/functional-qualification.md>)
 
-| Pergunta | Resposta para esta entrega |
-| --- | --- |
-| Onde recomeçar? | [Pausa de 23/12 e falha de retomada](#ponto-de-retomada-em-23122026). A próxima ficha formal é [VRM-01](<docs/planning/prompts/VRM-01.md>). Restam [128 de 136 fichas](#quanto-falta-por-marco). |
-| Qual é o tamanho do plano? | 17 etapas, 136 tarefas em série, 408 cenários obrigatórios e 408 critérios de aceite. Cada linha abre sua ficha completa. |
-| Quando poderei experimentar? | Os [exemplos históricos](<docs/engineering/native-migration.md>) já rodam na máquina de referência. [API-08](<docs/planning/prompts/API-08.md>) entrega o primeiro ciclo completo com um consumidor mínimo em Rust. [BAS-08](<docs/planning/prompts/BAS-08.md>) prova que uma base pronta continua por mais cinco anos. |
-| O que encerra o trabalho? | [LIB-08](<docs/planning/prompts/LIB-08.md>) exige o pacote nativo verificado, os testes da placa, a recuperação comprovada e todos os critérios anteriores aprovados. |
-| Qual máquina vale para o aceite? | Linux x86-64, NVIDIA GeForce RTX 4070 Laptop GPU, 8.188 MiB de VRAM reportada e capacidade de computação 8.9. Uma única carga supervisionada. |
-| O que fica para depois? | A aplicação do usuário. Site, React, interface gráfica, renderização, narração, áudio, modelos de linguagem, servidor, integrações de jogos e loja ficam fora desta entrega. |
+## Estado do desenvolvimento
+
+**8 das 136 fichas estão concluídas. Uma começou e ainda precisa de aceite. As outras 127 não começaram na fila nativa.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
+
+| Situação | Fichas | O que já existe | O que falta |
+| --- | ---: | --- | --- |
+| Concluídas | 8 | [RIG-01 a RIG-08](#rig) têm recibos integrados. O contrato, a compilação Rust, o verificador, a proteção da máquina e o primeiro despacho estão comprovados. | Manter os controles cumulativos nas etapas seguintes. |
+| Iniciada, em andamento | 1 | [VRM-01](<docs/planning/prompts/VRM-01.md#o-que-já-foi-feito>) tem cálculo, recusas, sonda e [prévia com 42 casos](<docs/evaluation/2026-12-28-vrm-01-preview.md>). | Vincular a conferência à revisão do [#173](https://github.com/frederico-kluser/ai-fantasy/pull/173) e medir na RTX para concluir. |
+| Ainda não iniciadas | 127 | [VRM-02](<docs/planning/prompts/VRM-02.md>) a [LIB-08](<docs/planning/prompts/LIB-08.md>) têm especificações. | Começar pelas arenas de VRM-02 após integrar a conferência de VRM-01. |
+
+**Próxima ação.** Retomar [VRM-01](<docs/planning/prompts/VRM-01.md#o-que-falta>) na revisão do PR. Há **0 de 8** conferências integradas aguardando RTX. O [protocolo v2](<docs/engineering/functional-qualification.md>) permite desenvolver a sucessora após a conferência. Cada recibo físico continua obrigatório para o aceite.
+
+### Trabalho iniciado fora da fila de aceite
+
+| Frente | Já feito | Falta e onde retomar |
+| --- | --- | --- |
+| Qualificação no Mac | A decisão do [#174](https://github.com/frederico-kluser/ai-fantasy/pull/174) e o verificador do [#182](https://github.com/frederico-kluser/ai-fantasy/pull/182) separam prova funcional e física. | Conferir a primeira série contra a RTX e renovar os artefatos da [sessão Linux](<docs/planning/technical-debt.md#quando-pagar-cada-dívida>). |
+| Vila e dois lares | O piloto anual, o mês e a correção dos empréstimos de abertura do [#176](https://github.com/frederico-kluser/ai-fantasy/pull/176) já têm código. | [Validar cotas](<docs/planning/prompts/POP-04.md#trabalho-anterior>), [repetir o mês](<docs/planning/prompts/POP-08.md#trabalho-anterior>) e [medir a vila](<docs/planning/prompts/VDA-04.md#trabalho-anterior>). |
+| Cenas e campanhas | Gravação e leitura passaram. O rastreio de carga a frio está integrado. | [Localizar a falha de retomada e verificar o futuro](<docs/planning/prompts/SAV-04.md#trabalho-anterior>). |
+| Migração das regras | O [#178](https://github.com/frederico-kluser/ai-fantasy/pull/178) corrigiu casos de agenda, publicação e crédito. | Revalidar [agenda](<docs/planning/prompts/DET-05.md#trabalho-anterior>), [diário](<docs/planning/prompts/SAV-02.md#trabalho-anterior>) e [crédito](<docs/planning/prompts/TRC-05.md#trabalho-anterior>). Completar a [triagem do legado](<docs/planning/technical-debt.md#triagem-do-legado>). |
+| Protótipo arquivado | Cinco [cópias recuperáveis](<docs/planning/legacy/README.md>) preservam os ensaios e o código das tarefas antigas. | Reutilizar os casos indicados na [transição](#transição). A aplicação web fica no acervo. |
+
+Para ver um resultado agora, compare os dois lares abaixo. Na RTX, é possível [salvar, consultar e continuar uma vila](<docs/engineering/native-migration.md#usar-a-biblioteca-e-o-observador-local>) de 300 pessoas. A primeira entrega pública exige o ciclo completo de [API-08](<docs/planning/prompts/API-08.md>). [BAS-08](<docs/planning/prompts/BAS-08.md>) exige continuar do ano 50 ao 55. [LIB-08](<docs/planning/prompts/LIB-08.md>) exige todos os recibos e a distribuição verificada.
+
+## Um segundo muda a história
+
+No [experimento de dois lares](<docs/engineering/native-migration.md#primeiro-mês-no-contrato-histórico>), o aluguel é 7 e o salário é 9. Ao fim do dia 15, a ordem dos pagamentos muda o que ocorreu. No fim do mês, só o histórico permite distinguir as duas trajetórias.
+
+| Salário | Dia 15 · saldos do inquilino e do credor | Dívida no vencimento | Dia 30 · saldos | Dia 30 · dívida | Cobranças recusadas até o dia 30 |
+| --- | --- | ---: | --- | ---: | ---: |
+| Pontual | 2 e 14 | 0 | 2 e 14 | 0 | 0 |
+| Um segundo depois | 0 e 16 | 7 | 2 e 14 | 0 | 1 |
+
+No Mac ou no Linux, leia as linhas 18 e 26 dos [vetores históricos](<eval/native/month.txt>) na raiz do projeto. O comando só lê os dois [cabeçalhos do mês](<docs/engineering/native-rules.md#resposta-privada-e-diário-hcm1>). Para gerar uma trajetória nova, use a biblioteca na GPU.
+
+```bash
+awk -F ' => ' 'NR == 18 || NR == 26 {
+  split($2, v, " ")
+  fim = 2 + v[17]
+  print (v[22] ? "atrasado" : "pontual"), "dia 15", v[4], v[5], "dívida", v[6],
+        "dia 30", v[fim+2], v[fim+3], "dívida", v[fim+4], "recusas", v[fim+5]
+}' eval/native/month.txt
+```
+
+Na placa, o [exemplo de vila](<crates/engine/examples/village.rs>) permite parar no dia 120, atravessar a crise no 121, consultar pessoa e lar e continuar até o dia 365. Compare o arquivo final com o ano direto usando `cmp`. Use a receita padrão do guia. Para usar cotas personalizadas com pouco dinheiro, concluir a [validação física do crédito de abertura](<docs/planning/technical-debt.md#quando-pagar-cada-dívida>).
+
+## Dependências técnicas
+
+A coluna **Requer** no [índice](#dag) fixa a ordem de integração e de aceite. A tabela abaixo identifica o dado ou a garantia que cada entrega consome. Serve para delimitar correções, aproveitar testes existentes e evitar que toda a migração do protótipo vire pré-requisito de cada tarefa. A autorização continua sendo de uma ficha por vez.
+
+| Entrega | O que precisa receber | O que pode esperar |
+| --- | --- | --- |
+| [Memória](#vrm) | VRM-01 usa os limites e o despacho de RIG. VRM-02 usa a reserva calculada. VRM-03 protege a reutilização. VRM-04 e 05 preservam leitores e revisões. VRM-06 a 08 exercitam falha, interrupção e auditoria. | Cobertura integral das regras sociais e econômicas. A cifra real de VRAM continua na sessão física. |
+| [Determinismo](#det) | Tempo e identidade alimentam sorteios e ordenação. DET-05 usa a agenda, DET-06 resolve disputas, DET-07 sela o futuro e DET-08 compara as 18 execuções. | Relevo, demografia e texto. Levar a [regressão de agenda](<docs/evaluation/2026-12-27-legacy-comparison.md#agenda-e-contadores>) para DET-05. |
+| [Território](#geo) e [povoamento](#pop) | Receita, coordenadas, sorteios e páginas produzem relevo, água e sítios. POP-01 consome os sítios elegíveis. Para POP-08, juntar lares, direitos, livros e rotinas por 30 dias. | O ensaio de dois lares já ilustra o vencimento. A formação geográfica e as três fundações de POP-08 têm prova própria. |
+| [Persistência](#sav) | SAV-01 usa o esquema de colunas e a revisão íntegra. SAV-02 e 03 precisam de fatos selados e páginas publicadas. SAV-04 compara o corte de POP-08 em outro processo. | Ramificação, retenção e migração entram em SAV-05 a 07. A recuperação após perda de contexto fecha SAV-08. |
+| [Biblioteca](#api) | Abertura exige manifesto e escritor único. Avanço exige agenda e revisão. Consultas e cursores exigem páginas estáveis. API-07 e 08 comparam o futuro observado com o direto. | A primeira integração dispensa décadas de história, regiões, interface e IA. |
+| [Vida](#bio), [cognição](#cog), [trocas](#trc) e [instituições](#org) | Idade usa calendário. Percepção usa presença. Estoque usa titularidade. Autoridade usa vigência. O espólio em TRC-07 cruza óbito e direitos. ORG-07 cruza notícias, técnica e propriedade. | A comparação integral de cada família entra com seu consumidor. A integração dos antigos PRs de TypeScript é dispensável. |
+| [Vila](#vda), [região](#loc) e [escala mundial](#esc) | VDA-01 reúne as regras anteriores. Separar reservas antes das medições. LOC-02 precisa de trajetórias da vila. ESC-05 precisa de perfis regionais aprovados. | LOC-01 reaproveita os casos finitos de RET-00. Um ano de piloto não certifica uma vila de 50 anos. |
+| [Mundo Base](#bas), [desempenho](#vel) e [distribuição](#lib) | BAS-08 precisa da base congelada e do controle até o ano 55. VEL-01 congela a referência correta antes da otimização. LIB-08 confere o artefato distribuído e toda a cadeia de recibos. | A aplicação consumidora fica fora desta entrega. Nenhuma dívida de qualificação passa para a entrega. |
 
 ## Conversão do protótipo após RIG-08
 
@@ -23,11 +75,11 @@ A frente de [migração das simulações históricas](<docs/engineering/native-m
 | [Mês de dois lares](<docs/engineering/native-migration.md#primeiro-mês-no-contrato-histórico>) | Distinguir uma dívida vencida de um salário atrasado, reproduzir o dia 15 e comparar uma fala com a sua correção. | Fundação e agenda do experimento de 30 dias. |
 | [Cenas e campanhas](<docs/engineering/native-migration.md#sessões-observação-e-ramos>) | Gerar um elenco, acompanhar decisões, consultar perspectivas privadas e reabrir o grupo depois de um intervalo. | Até oito cenas independentes e 64 entradas por cena no lote. |
 
-Os [contratos das regras](<docs/engineering/native-rules.md>) e os [vetores](<eval/native/>) registram as comparações. A fila formal permanece em oito fichas integradas. As tarefas seguintes continuam exigindo as próprias provas, inclusive ao unir os cenários. O objetivo de um mundo contínuo por 50 anos permanece aberto.
+Os [contratos das regras](<docs/engineering/native-rules.md>) e os [vetores](<eval/native/>) registram as comparações. A fila formal contabiliza oito fichas concluídas. As tarefas seguintes continuam exigindo as próprias provas, inclusive ao unir os cenários. O objetivo de um mundo contínuo por 50 anos permanece aberto.
 
 ### Ponto de retomada em 23/12/2026
 
-**Desenvolvimento pausado por solicitação do mantenedor.** O estado mais recente e a lista do que falta estão na [parada de 27/12](#parada-em-27122026). A base integrada é `8dbe8f5`. A conversão está na branch `feat/port-legacy-engine-to-gpu`, com o motor ensaiado em `464940e`. Comece pelos [resultados e pelo diagnóstico pendente](<docs/evaluation/2026-12-23-port-verification.md>). A prioridade da retomada é resolver a falha ao continuar uma cena a frio. `VRM-01` continua como primeira ficha da fila, sem execução iniciada.
+**Registro histórico.** Na pausa de 23/12, a base era `8dbe8f5` e o motor ensaiado era `464940e`. A conversão já entrou na `main`. Os [resultados da época](<docs/evaluation/2026-12-23-port-verification.md>) delimitam o que foi testado antes das correções seguintes. Consulte o [estado dos PRs e das provas](<docs/planning/technical-debt.md>) para retomar.
 
 | Frente | Resultado preservado | O que o resultado permite afirmar |
 | --- | --- | --- |
@@ -39,63 +91,15 @@ Os [contratos das regras](<docs/engineering/native-rules.md>) e os [vetores](<ev
 | Cenas e mês | [Sessões residentes](<docs/architecture/adr/0091-resident-scene.md>), [cache privado](<docs/architecture/adr/0092-private-jit-cache.md>) e [mês de dois lares](<docs/architecture/adr/0093-household-month.md>) com gravação e reabertura. | Há ensaios anteriores de campanhas, observação privada e retomada. A verificação atual de cena parou em `resume` depois de `write` e `read`. |
 | Desempenho | [60 medições anteriores](<docs/evaluation/2026-12-23-port-village.csv>) no mesmo Linux. Para 64 vilas, mediana de 5.354 ms no TypeScript e 570 ms no Rust com GPU. Pico de RSS de 594 e 188 MiB, respectivamente. | Ganho de 9,39× em lote. Uma vila isolada levou 248 e 521 ms, respectivamente. Há custo de inicialização, transferência, leitura e gravação. O resultado vale para esse piloto. |
 
-### Pendências antes de prosseguir
+### Pendências por cenário
 
-1. **Reproduzir e resolver o bloqueio de cena.** Na abertura do corte de cinco entradas, o supervisor devolveu `Late` e o cliente recebeu `Transport(Worker)`. Preservar o arquivo e usar a [série por etapa e os critérios de revalidação](<docs/evaluation/2026-12-23-port-verification.md#falha-em-aberto-na-retomada-da-cena>). Identificar o módulo e a causa com evidência. Manter os limites de segurança e a recusa de respostas tardias.
-2. **Repetir a continuidade.** Exigir `write → read → resume → fork → observe → campaign → reunion` em processos distintos e depois conferir o mês salvo, a execução a frio, o cache privado e a ausência de vazamentos. Reabrir e continuar precisa produzir os mesmos bytes da execução direta. Um ramo alterado precisa manter o passado intacto.
-3. **Fechar a equivalência do legado.** Revisar o índice por função, testar as composições ainda sem prova integrada e corrigir a [primeira divergência](<docs/evaluation/2026-12-27-legacy-comparison.md>). Ela foi encontrada em 27/12/2026. A GPU recusa vilas em que falta moeda para o empréstimo de abertura ou para a quitação dele. Preservar TypeScript como referência e manter os casos de [DIL-03, CUL-01 e TEC-01](<docs/engineering/native-migration.md#referências-das-ramificações-preservadas>). O [PR #158](https://github.com/frederico-kluser/ai-fantasy/pull/158) e sua branch permanecem separados.
-4. **Repetir as medições e integrar.** Comparar os mesmos lotes e arquivos nos dois motores. Separar tempo de GPU, tempo total, RAM do grupo e VRAM. Revalidar os controles afetados e concluir a revisão da branch com os checks exigidos. Os resultados locais desta pausa ainda não conferem aceite formal a nenhuma outra ficha.
+Para declarar a continuidade de cenas, reproduzir a falha a frio e repetir a sequência completa. Para alegar equivalência do legado, revalidar os módulos corrigidos e conferir os casos ainda sem referência. Os [débitos técnicos](<docs/planning/technical-debt.md>) identificam o primeiro consumidor, a prova de encerramento e os trabalhos de origem. Nenhum item dessa lista vale como recibo de ficha.
 
 **Segurança na retomada.** Manter uma carga supervisionada por vez e [os limites de RAM e VRAM](#capacidade-e-interrupção). Uma tentativa foi interrompida preventivamente com 14.332 MiB de RAM disponíveis em queda rápida. A memória continuou caindo com a carga parada. O grupo só foi refeito após estabilização. Não executar cargas sob pressão ou com telemetria vencida.
 
-### Parada em 27/12/2026
-
-O trabalho parou a pedido do mantenedor. A fila continua em 8 de 136 fichas integradas. Nada desta etapa rodou na RTX 4070 Laptop.
-
-**Decisão do mantenedor.** Hoje só uma prova na RTX libera a ficha seguinte. O [PR #174](https://github.com/frederico-kluser/ai-fantasy/pull/174) propõe que uma conferência funcional no Mac mini também libere, com no máximo oito fichas à espera da placa. Sem essa decisão, `VRM-02` e as seguintes dependem da sessão abaixo.
-
-**Sessão na RTX, em Linux.** Três PRs e as pendências 1 e 2 esperam a mesma sessão.
-
-| Frente | Estado | O que falta rodar na placa |
-| --- | --- | --- |
-| [`VRM-01`, PR #173](https://github.com/frederico-kluser/ai-fantasy/pull/173) | Código e provas no host prontos. `native` e `build` falham no CI até existir o recibo. | 42 medições e 4 recusas de memória. Depois, o commit do recibo. |
-| [Empréstimo de abertura, PR #176](https://github.com/frederico-kluser/ai-fantasy/pull/176) | Correção pronta e CI verde. | Carga, contrato, despacho, `check_village` e `check_quotas`. |
-| [Agenda, contadores, publicações e crédito, PR #178](https://github.com/frederico-kluser/ai-fantasy/pull/178) | Correção pronta e CI verde. | Carga, `check_history` e `check_rules` de `history`, `archive` e `credit`, com campos alterados e ausentes. |
-| Pendências 1 e 2 | O rastreio por etapa da carga a frio já está na `main`. | Cena a frio, continuidade completa e mês salvo. |
-
-O pacote da sessão fica fora do git, em `.work/rtx-session/` no computador do mantenedor. Ele ainda não inclui os três módulos do PR #178.
-
-**Comparação do legado.** A busca por diferenças com entradas novas parou no meio. Os números vêm das funções do kernel compiladas para CPU e servem só de diagnóstico. Falta revisar cada caso e separar defeito do kernel de defeito do gerador de entradas. Nenhuma correção desta tabela está em PR.
-
-| Regras | Linhas novas | Diferenças | Primeira leitura |
-| --- | ---: | ---: | --- |
-| `Service`, `Payroll` e `Contracted` | 22.464 | 811 | O kernel aceita trabalhador com conta de outro lar, cuidado inválido e registro de saúde vazio. Um rascunho de correção resolve duas sementes e deixa 34 diferenças na terceira. |
-| `Produce` | 13.088 | 98 | O kernel aceita retomadas inválidas. |
-| `Foundation`, `Housing` e `Visits` | 31.270 | 112 | Todas em `Housing`. O kernel aceita vendas sem título, despejo ou mudança autorizados. |
-| `Activity` | 7.121 | 57 | 54 respostas têm valores diferentes. Causa desconhecida. |
-| `Project` e `Episodes` | 13.896 | 90 | O kernel aceita notícias com uma palavra alterada. |
-| `Ledger` | 4.097 | 35 | O kernel aceita vencimento com mês ou dia zero. |
-| `Calendar`, `Registry`, `Lifespan` e `Census` | 37.914 | 22 | Todas em `Lifespan`. O kernel aceita uma vida com eventos inválidos. |
-| `Mortality` | 16.492 | 21 | O kernel recusa um número de fato livre que esteja abaixo do contador. Há um rascunho de correção. |
-| `Exchange` e `Interpret` | 579 | 57 | O kernel recusa encontros com nove atentos e alguns atos. Pode ser um limite de domínio. |
-| `Skills` | 173.744 | 5 | O kernel recusa um apelido que volta depois que a cópia antiga some. |
-| `Leisure` | 2.146 | 5 | Três casos já reproduzidos: ordem dos motivos em lugar cheio, reunião repetida e convite oculto. Há um rascunho de correção. |
-| `Reflect` | 8.002 | 54 | Só o motivo da recusa difere. |
-
-Não mostraram diferença `Inventory` (183.324 linhas), `Claims` e `Evidence` (35.923), `Relationship` (31.465), `Settle` (20.662), `Threshold` e `Thresholds` (2.880), cenas (1.500) e campanhas (1.841).
-
-Ainda não receberam entradas novas `Draw`, `Counter`, `LedgerOfDraws`, `Branch`, `Contacts`, `Routine`, `Queue`, `Kinship`, `Births`, `Emotions`, `Justice`, `Formation`, `Values`, `Benefits`, `Material`, `Auction`, `Quote`, `Disburse`, `Consent`, `Streams`, `Clock`, `Text`, `Interpolation` e `Gather`.
-
-**Ordem para retomar.**
-
-1. Decidir o PR #174 ou fazer a sessão na RTX. Antes dela, acrescentar os módulos do PR #178 ao pacote.
-2. Revisar a tabela acima, começando por folha, lazer e óbitos, que já têm rascunho. Cada correção leva linhas novas em `eval/native/`, o PTX oficial e a conferência no simulador.
-3. Comparar as regras que ainda não receberam entradas novas.
-4. Versionar uma amostra das entradas sorteadas de orçamento, plano, promessas e técnicas. Os geradores e os rascunhos estão fora do git, em `.work/legado-2026-12-27/`.
-
 ### Quanto falta por marco
 
-A [fila formal](#dag) tem **8 de 136 fichas integradas (5,9%) e 128 restantes (94,1%)**, distribuídas por 16 etapas. São 384 cenários e 384 critérios vinculados às fichas restantes. Cada ficha vale uma unidade nesta contagem. O esforço e o tempo de desenvolvimento variam entre fichas.
+A [fila formal](#dag) tem **8 de 136 fichas concluídas (5,9%) e 128 restantes (94,1%)**, distribuídas por 16 etapas. São 384 cenários e 384 critérios vinculados às fichas restantes. Cada ficha vale uma unidade nesta contagem. O esforço e o tempo de desenvolvimento variam entre fichas.
 
 | Próxima entrega | Etapas ainda necessárias | Fichas no trecho | Total pendente até o marco |
 | --- | --- | ---: | ---: |
@@ -158,20 +162,20 @@ Os nomes representam operações da biblioteca que ainda será construída. O ex
 
 ## Contrato de execução
 
-**Uma falha barra o desenvolvimento seguinte.** A fila é global. Um cenário sem execução, falha de ferramenta, prova ausente, limite ultrapassado ou resultado inconclusivo fecha a passagem. Enquanto a linha estiver bloqueada, só se trabalha no diagnóstico, correção e revalidação da primeira pendência. Não se inicia outra etapa para contornar uma falha.
+**Desenvolvimento e aceite têm contagens separadas.** [D-48](<docs/planning/decisions.md#motor-nativo-em-rust-e-gpu>) permite avançar com até oito provas físicas pendentes após conferência funcional. Uma falha, divergência ou prova funcional incompleta interrompe a fila. O [protocolo v2](<docs/engineering/functional-qualification.md>) conserva os limites e os controles de aceite da [versão 1](<docs/engineering/gpu-qualification.md>).
 
-1. Consulte a primeira linha sem aceite válido na versão integrada. Abra sua ficha e confira o [guia](<docs/planning/prompts/README.md>). Registre a lista de testes, as entradas, os valores esperados e a métrica antes de escrever código.
-2. Trabalhe em uma branch por tarefa. Escreva o teste que falha para o comportamento central e para cada invariante nova. Faça os três ensaios da ficha e os controles cumulativos do [protocolo](<docs/engineering/gpu-qualification.md#controles-cumulativos>). Nenhum deles pode ir para o backlog.
-3. Marque separadamente os três critérios na ficha. Ligue a linha à evidência versionada e ao PR. O [modelo de recibo](<docs/engineering/gpu-qualification.md#recibo-de-aceite>) identifica exatamente o que foi testado.
-4. O aceite vale após integração na `main`, com todos os checks obrigatórios verdes. A próxima tarefa só se torna disponível quando todo o prefixo estiver comprovado. A revisão manual começa em RIG-01. [RIG-03](<docs/planning/prompts/RIG-03.md>) torna essa conferência executável e revisita as duas primeiras fichas.
-5. Regressão descoberta depois reabre a primeira tarefa responsável e suspende as dependentes. Registre causa, menor reprodução, responsável e condição de retorno. Guarde o resultado ruim, corrija e repita os controles afetados na ordem original. Uma mudança de meta requer decisão registrada e medição nova.
+1. Na `main` limpa, use `cargo xtask roadmap audit` e `cargo xtask roadmap next`. Leia a ficha e o [guia](<docs/planning/prompts/README.md>). Registre testes, entradas, resultados e métricas antes do código.
+2. Mantenha uma branch por tarefa, TDD e os três cenários. Para avançar antes da RTX, vincule o [registro funcional](<docs/engineering/functional-qualification.md#registro-funcional>) e o PR. Mantenha os critérios de aceite abertos. Com oito conferidas, quite a primeira antes de abrir outra vaga.
+3. Execute a sessão física em ordem. Anexe o [recibo](<docs/engineering/functional-qualification.md#aceite-físico>) e marque A1 a A3 só após cumprir todos os controles. Preserve os relatórios anteriores.
+4. Cada transição vale após o squash, os checks verdes e a conferência online da árvore integrada. Regressão reabre a primeira responsável e suspende as seguintes até correção e nova prova. Nenhum marco é anunciado com dívida física aberta.
 
 | Estado | Significado |
 | --- | --- |
-| Disponível | Primeira ficha com todos os pré-requisitos válidos. O plano por si só não autoriza iniciar código. |
-| Em andamento | Há uma branch ativa e uma lista de testes registrada. |
-| Bloqueada | Existe pendência identificável. A coluna de evidência aponta o impedimento. |
-| Aguarda | A ficha anterior ou alguma prova anterior ainda está pendente. |
+| Disponível | Primeira ficha liberável para desenvolvimento. O plano por si só não autoriza iniciar código. |
+| Em andamento | A execução começou. O prompt registra o trabalho feito, o que falta e como validar. |
+| Bloqueada | A coluna de evidência aponta o impedimento. |
+| Aguarda | A predecessora ainda precisa de prova ou as oito vagas estão ocupadas. |
+| Conferida | Testes funcionais e controles negativos passaram. Falta a RTX. |
 | Concluída | Todos os critérios, controles e evidências passaram e a integração está confirmada. |
 
 ### Capacidade e interrupção
@@ -188,7 +192,7 @@ Os valores abaixo são limites de projeto a verificar na máquina indicada. O [p
 
 ## DAG
 
-A dependência imediata está em **Requer**. A ordem é transitiva, com uma única entrada e uma única saída. As fichas contêm o funcionamento, os testes, os critérios bloqueantes, a prova e a retomada. A tabela abaixo é a única fonte de estado da fila.
+A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela de conferência](#contrato-de-execução). Para concluir, exija o prefixo integral de recibos. As fichas contêm o funcionamento, os testes, os critérios bloqueantes, a prova e a retomada. A tabela abaixo é a única fonte de estado da fila.
 
 | Fundação técnica | Mundo e continuação | Sociedade | Escala e entrega |
 | --- | --- | --- | --- |
@@ -227,7 +231,7 @@ A dependência imediata está em **Requer**. A ordem é transitiva, com uma úni
 
 | Ficha | Entrega | Requer | Estado | Evidência |
 | --- | --- | --- | --- | --- |
-| [VRM-01](<docs/planning/prompts/VRM-01.md>) | Calcular o custo completo de um lote | RIG-08 | Disponível | — |
+| [VRM-01](<docs/planning/prompts/VRM-01.md>) | Calcular o custo completo de um lote | RIG-08 | Em andamento | — |
 | [VRM-02](<docs/planning/prompts/VRM-02.md>) | Reutilizar arenas sem alocação no passo | VRM-01 | Aguarda | — |
 | [VRM-03](<docs/planning/prompts/VRM-03.md>) | Impedir acesso a posições recicladas | VRM-02 | Aguarda | — |
 | [VRM-04](<docs/planning/prompts/VRM-04.md>) | Conter transferências e leitores lentos | VRM-03 | Aguarda | — |
@@ -527,18 +531,18 @@ A [fotografia do roteiro anterior](<ROADMAP-legacy.md>) conserva os 125 IDs, os 
 
 | Trabalho salvo em 22/12/2026 | Uso no plano nativo |
 | --- | --- |
-| [CUL-01 · PR #158](https://github.com/frederico-kluser/ai-fantasy/pull/158) em `a5f6322`, aberto na revisão deste plano | Usar o cenário das normas e da influência em [ORG-01](<docs/planning/prompts/ORG-01.md>). A integração desse PR deixou de ser pré-requisito do roteiro. |
+| [CUL-01 · PR #158](https://github.com/frederico-kluser/ai-fantasy/pull/158) em `a5f6322`, fechado sem integração em 26/12 | Usar o cenário das normas e da influência em [ORG-01](<docs/planning/prompts/ORG-01.md>). A integração desse PR deixou de ser pré-requisito do roteiro. |
 | DIL-03 em `e4ab18c` e TEC-01 em `30bd331` | Portar os pares de histórias para [COG-08](<docs/planning/prompts/COG-08.md>) e o [caso do inventor](<docs/planning/retomada-2026-12-22-inventor.patch>) para [ORG-06](<docs/planning/prompts/ORG-06.md>). |
 | ECO-07 em `01a3fc9` e correção de RET-00 em `9bd7702` | Reutilizar os requisitos de propriedade em [TRC-06](<docs/planning/prompts/TRC-06.md>) e os casos de extremidades em [LOC-01](<docs/planning/prompts/LOC-01.md>). |
 | OBSERV-03 em `a939150` | Preservar as comparações e lacunas em [VDA-02](<docs/planning/prompts/VDA-02.md>). O painel web fica no acervo. |
 | Medições do Mac mini, pilotos, reservas e avaliações humanas | Manter identificados como históricos. As medições de aceite são novas, na RTX. O Mac mini pode conferir documentos e dados. |
 | Tarefas de site, encenação, IA, autoria e integração visual | Retiradas do produto. [API](#api) e [LIB](#lib) oferecem ao futuro cliente atos, projeções e causas em dados estruturados. |
 
-As pontas locais acima constam no [inventário da pausa](<ROADMAP-legacy.md#trabalho-salvo>). Um clone do remoto pode não conter essas branches. Antes de extrair casos, confira os objetos disponíveis e a procedência da cópia local. Não misture o código das pontas antigas com o workspace nativo.
+Os identificadores acima são do [inventário da pausa](<ROADMAP-legacy.md#trabalho-salvo>). As [cinco cópias recuperadas](<docs/planning/legacy/README.md>) indicam bases presentes no Git, conteúdo e forma de conferir cada cópia. ECO-07 tinha apenas uma branch preparada. O código do protótipo permanece separado do workspace nativo.
 
 ## Protocolos de decisão
 
-A [pesquisa sobre os mecanismos](<docs/planning/research-findings.md>) continua útil para escolher experiências. O [protocolo nativo](<docs/engineering/gpu-qualification.md>) rege sua execução e seu aceite.
+A [pesquisa sobre os mecanismos](<docs/planning/research-findings.md>) continua útil para escolher experiências. O [protocolo nativo](<docs/engineering/functional-qualification.md>) rege sua execução e seu aceite.
 
 ### E1
 
