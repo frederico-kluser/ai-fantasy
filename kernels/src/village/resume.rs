@@ -1,20 +1,19 @@
 //! Advance restores only a confirmed, immutable boundary. The public library
 //! replays external checkpoints before they acquire a Village view.
 //! Even a raw IPC request cannot choose a pointer or trip count.
-use super::{CRISIS, LOST_DAY, NONE, World, home, journal, person};
+use super::{LOAN, LOST_DAY, NONE, World, home, journal, person};
 
 fn header(w: World) -> bool {
     let old = |i| w.r.prior(i);
-    let loans = if w.density == CRISIS { 5 } else { 1 };
-    let due = u32::from(w.start > LOST_DAY) * loans;
+    let opened = (0..w.loans()).map(|i| u32::from(w.funded(i))).sum::<u32>();
     w.start < w.days
         && old(20) == w.start
         && old(40) == hermeneutic_schema::batch::DONE
         && old(42) == 0
         && old(43) == 1
         && old(45) == w.alive(w.start.saturating_sub(1))
-        && old(53) == loans
-        && old(54) == due
+        && old(53) == opened
+        && (old(54) == 0 || (old(54) == opened && w.start > LOST_DAY))
         && (0..24).all(|i| i == 4 || old(16 + i) == w.r.arg(i))
         && (56..68).all(|i| old(i) <= 10_000_000)
 }
@@ -34,12 +33,13 @@ fn memory(w: World, i: u32) -> bool {
 fn books(w: World, i: u32) -> bool {
     let p = home(i);
     let old = |slot| w.r.prior(p + slot);
-    let remaining = i < w.r.prior(53) && w.start <= LOST_DAY;
+    // The due date settles every loan of the village or none of them.
+    let open = w.funded(i) && w.r.prior(54) == 0;
     old(0) == w.r.get(p)
         && old(1) <= 2_001_000
         && old(2) <= w.r.get(p + 2)
         && old(3) == w.r.get(p + 3)
-        && old(4) == 4 * u32::from(remaining)
+        && old(4) == LOAN * u32::from(open)
 }
 
 fn valid(w: World) -> bool {
@@ -67,9 +67,6 @@ pub(super) fn restore(w: World) -> bool {
         }
     });
     w.each(w.start * 144, |i| copy(journal(0) + i));
-    if w.r.lane == 0 {
-        copy(54)
-    }
     w.r.sync();
     true
 }
