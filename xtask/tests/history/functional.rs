@@ -83,14 +83,18 @@ impl History {
     }
 
     fn checked() -> Self {
+        Self::checked_under("memory")
+    }
+
+    fn checked_under(family: &str) -> Self {
         let mut repo = Self::new();
         repo.squash();
         repo.write(
-            "kernels/probe/reviewed/memory/hermeneutic_kernels.ptx",
+            &format!("kernels/probe/reviewed/{family}/hermeneutic_kernels.ptx"),
             "reviewed PTX\n",
         );
         repo.commit(
-            "kernels/probe/reviewed/memory/manifest.txt",
+            &format!("kernels/probe/reviewed/{family}/manifest.txt"),
             &format!("sha256={}\n", MODULE),
         );
         for pr in 2..=8 {
@@ -182,5 +186,11 @@ fn given_modified_ptx_bytes_when_checking_the_manifest_then_the_module_is_reject
         "kernels/probe/reviewed/memory/hermeneutic_kernels.ptx",
         "altered",
     );
+    history.reject(&history.vrm("9"), "VRM-01 module");
+}
+
+#[test]
+fn given_only_a_reviewed_credit_module_when_checking_vrm_01_then_the_proof_is_rejected() {
+    let history = History::checked_under("credit");
     history.reject(&history.vrm("9"), "VRM-01 module");
 }

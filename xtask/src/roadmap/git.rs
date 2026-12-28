@@ -137,7 +137,11 @@ fn unchanged(at: &str, link: &Link, proof: &Proof, row: &Row) -> Check<()> {
     Ok(())
 }
 
-fn reviewed_ptx(at: &str, module: &str) -> Check<()> {
+fn reviewed_ptx(at: &str, id: &str, module: &str) -> Check<()> {
+    let scope = match id {
+        "VRM-01" => "kernels/probe/reviewed/memory/manifest.txt",
+        _ => ":(glob)kernels/probe/reviewed/**/manifest.txt",
+    };
     let manifests = git(&[
         "grep",
         "-l",
@@ -145,8 +149,7 @@ fn reviewed_ptx(at: &str, module: &str) -> Check<()> {
         &format!("^sha256={module}$"),
         at,
         "--",
-        "kernels/probe/reviewed/manifest.txt",
-        "kernels/probe/reviewed/**/manifest.txt",
+        scope,
     ])
     .map_err(|_| "module fora dos manifestos revisados")?;
     let dir = manifests
@@ -170,7 +173,7 @@ fn reviewed_ptx(at: &str, module: &str) -> Check<()> {
 
 pub(super) fn tree(at: &str, proof: &Proof, link: &Link, row: &Row) -> Check<()> {
     if link.functional() {
-        reviewed_ptx(at, &proof.module)?;
+        reviewed_ptx(at, &row.id, &proof.module)?;
     }
     let card = row.card_path();
     let base = file(&proof.base, &card)?;

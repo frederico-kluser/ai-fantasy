@@ -4,7 +4,7 @@
 
 **Retomada em 28/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação v2](<docs/engineering/functional-qualification.md>)
 
-**Próximo passo — retomar [VRM-01 no PR #173](https://github.com/frederico-kluser/ai-fantasy/pull/173).** Atualizar a branch por merge da base integrada e repetir a conferência na árvore resultante. O cálculo do pico de memória alimenta as arenas de VRM-02. A correção do empréstimo, a cena a frio e a comparação de todas as regras do protótipo têm consumidores próprios.
+**Próximo passo — retomar [VRM-01 no PR #173](https://github.com/frederico-kluser/ai-fantasy/pull/173).** Atualizar a branch por merge da base integrada e repetir a conferência na árvore resultante. A [prévia no simulador](<docs/evaluation/2026-12-28-vrm-01-preview.md>) cobriu os 42 casos e as quatro recusas. O cálculo do pico de memória alimenta as arenas de VRM-02. A correção do empréstimo, a cena a frio e a comparação de todas as regras do protótipo têm consumidores próprios.
 
 | Situação na revisão de 28/12 | Alcance |
 | --- | --- |
