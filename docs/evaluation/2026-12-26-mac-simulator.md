@@ -1,6 +1,6 @@
 # Kernels da GPU em um simulador no Mac mini
 
-[Proposta que usa este ensaio](<../architecture/adr/0094-mac-functional-check.md>) · [Tabela por módulo](<2026-12-26-mac-simulator.csv>) · [Arnês e saídas](<2026-12-26-mac-simulator.txt>) · [Rodada física de 23/12](<2026-12-23-port-verification.md>)
+[Decisão que usa este ensaio](<../architecture/adr/0094-mac-functional-check.md>) · [Tabela por módulo](<2026-12-26-mac-simulator.csv>) · [Arnês e saídas](<2026-12-26-mac-simulator.txt>) · [Rodada física de 23/12](<2026-12-23-port-verification.md>)
 
 Em 26/12/2026, os 49 módulos PTX revisados rodaram no Mac mini M1, dentro de um simulador do driver CUDA que executa em CPU. Nas 48 famílias de regras, os resultados foram os mesmos da RTX 4070 Laptop em 23/12. **Nada desta página vale como aceite.** O ensaio responde a uma pergunta só. Um erro de lógica em um kernel apareceria no Mac antes de ocupar a placa? Sim, quando algum caso de referência passa pelo trecho errado.
 

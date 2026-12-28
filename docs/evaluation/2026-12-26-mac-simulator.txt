@@ -341,16 +341,16 @@ index bf7c7378..4c7bfa5b 100644
 @@ -17,7 +17,7 @@ use identity::{Adapter, pick};
  pub use profile::Profile;
  use profile::{Api, Limits, Stats, verify};
- 
+
 -const MODEL: &str = "NVIDIA GeForce RTX 4070 Laptop GPU";
 +const MODEL: &str = "NVIDIA GeForce RTX 4080";
- 
+
  /// A selection error does not authorize a simulation, fallback or new context.
  #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 @@ -155,6 +155,20 @@ impl Ready {
          })
      }
- 
+
 +    /// Trial harness only. One simulated card and no supervision.
 +    ///
 +    /// # Errors
@@ -384,9 +384,9 @@ index 844b9163..cd2aac42 100644
 @@ -4,7 +4,7 @@ use super::{Batch, Difference, Invalid, Pattern, Plan, Progress, Vector};
  use hermeneutic_schema::batch::Mode;
  use std::io::{Read, Write};
- 
+
 -pub(super) const DEADLINE_US: u64 = 100_000;
 +pub(super) const DEADLINE_US: u64 = 600_000_000;
- 
+
  /// No implicit work. The caller chooses exactly one diagnostic.
  #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]

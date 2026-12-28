@@ -94,13 +94,16 @@ fn when(x: Passive, item: u32, events: List, start: u32) -> Check<u32> {
     Ok(u32::try_from(at).unwrap_or(NONE))
 }
 
-fn upcoming(q: List, events: List, from: u32, to: u32) -> Check<u32> {
+/// First crossing after `at`. A step of any length drops the remainder of a
+/// full level. Without a step, the counter still falls from where it was read.
+fn upcoming(q: List, events: List, at: u32, step: Option<u32>) -> Check<u32> {
     let mut first = NONE;
     for i in 0..q.n {
-        let x = Passive::read(q, i)?.moved(to - from)?;
+        let x = Passive::read(q, i)?;
+        let x = step.map_or(Ok(x), |delta| x.moved(delta))?;
         for j in 0..events.n {
             if x.id == events.at(j, 0) {
-                first = first.min(when(x, j, events, to)?)
+                first = first.min(when(x, j, events, at)?)
             }
         }
     }
@@ -154,13 +157,13 @@ pub(super) fn apply(c: &mut Call) -> Check {
     let q = c.table(7)?;
     let events = c.table(3)?;
     validate(q, events)?;
-    let wake = upcoming(q, events, now, now)?;
+    let wake = upcoming(q, events, now, None)?;
     let stop = if paused { now } else { target.min(wake) };
     let reason = if paused { 2 } else { u32::from(stop < target) };
     let next = if paused {
         wake
     } else {
-        upcoming(q, events, now, stop)?
+        upcoming(q, events, stop, Some(stop - now))?
     };
     c.emit([stop, reason, next])?;
     publish(c, q, stop - now, paused)?;

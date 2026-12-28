@@ -1,0 +1,114 @@
+diff -Nur source/crates/driver/src/bin/hc-sim.rs trial/crates/driver/src/bin/hc-sim.rs
+--- /dev/null
++++ trial/crates/driver/src/bin/hc-sim.rs
+@@ -0,0 +1,56 @@
++//! Trial harness for a CPU simulator of the CUDA driver. No supervision.
++//! Its output is not evidence for the reference card.
++use hermeneutic_driver::device::{Ready, image::Image, probe::{Job, Probe}};
++use hermeneutic_memory::Place;
++use std::{path::Path, process::ExitCode, time::Instant};
++
++fn run() -> Result<(), String> {
++    let args: Vec<_> = std::env::args().skip(1).collect();
++    let (dir, rows, block, reader) = match args.as_slice() {
++        [mode, dir, rows, block] if mode == "memory" => (dir, rows, block, false),
++        [mode, dir, rows, block, flag] if mode == "memory" && flag == "--reader" => (dir, rows, block, true),
++        _ => return Err("uso: hc-sim memory <módulos> <linhas> <bloco> [--reader]".into()),
++    };
++    let rows = rows.parse().map_err(|_| "linhas")?;
++    let block = block.parse().map_err(|_| "bloco")?;
++    let probe = Probe::new(rows, block, reader).map_err(|e| format!("lote {e:?}"))?;
++    let job = Job::Memory(probe);
++    let image = Image::open_for(Path::new(dir), job.image()).map_err(|e| format!("imagem {e:?}"))?;
++    let digest: &[u8; 64] = image.digest().as_bytes().try_into().map_err(|_| "digest")?;
++    let start = Instant::now();
++    let ready = Ready::simulated().map_err(|e| format!("dispositivo {e:?}"))?;
++    let mut permits = 0;
++    let proof = ready
++        .execute(digest, job, &[], || { permits += 1; true })
++        .map_err(|e| format!("lote {e:?}"))?;
++    let price = probe.price().map_err(|e| format!("preço {e:?}"))?;
++    let trace = probe.trace(&proof.bytes);
++    println!(
++        "SIMULADO rows={rows} block={block} reader={reader} permits={permits} launches={} live={} wall_ms={} context_free={} module_free={} before={} after={}",
++        proof.progress.program.launches, proof.progress.live(), start.elapsed().as_millis(),
++        proof.context_free, proof.module_free, trace.before, trace.after
++    );
++    for (i, (name, cost)) in price.names.iter().zip(&price.phases).enumerate() {
++        // The simulator charges exact extents, so the live set itself is checked.
++        let exact: u64 = price.lines.iter()
++            .filter(|l| l.buffer.place == Place::Device && (l.buffer.life.first..=l.buffer.life.last).contains(&i))
++            .map(|l| l.layout.bytes * l.buffer.copies).sum();
++        println!("  {name}: previsto={} exato={exact} observado={} rss={}", cost.device, trace.cost(i), trace.resident[i + 1]);
++        if exact != trace.cost(i) {
++            return Err(format!("conjunto vivo difere em {name}"));
++        }
++    }
++    job.verify(&proof.bytes, &proof.progress).map_err(|e| format!("recusado {e:?} rows={rows} block={block} reader={reader}"))?;
++    println!("  verificado");
++    Ok(())
++}
++
++fn main() -> ExitCode {
++    match run() {
++        Ok(()) => ExitCode::SUCCESS,
++        Err(e) => {
++            eprintln!("Erro: ensaio simulado, {e} — Solução: confira o simulador");
++            ExitCode::FAILURE
++        }
++    }
++}
+diff -Nur source/crates/driver/src/device/mod.rs trial/crates/driver/src/device/mod.rs
+--- source/crates/driver/src/device/mod.rs
++++ trial/crates/driver/src/device/mod.rs
+@@ -17,7 +17,7 @@
+ pub use profile::Profile;
+ use profile::{Api, Limits, Stats, verify};
+
+-const MODEL: &str = "NVIDIA GeForce RTX 4070 Laptop GPU";
++const MODEL: &str = "NVIDIA GeForce RTX 4080";
+
+ /// A selection error does not authorize a simulation, fallback or new context.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+@@ -155,6 +155,20 @@
+         })
+     }
+
++    /// Trial harness only. One simulated card and no supervision.
++    ///
++    /// # Errors
++    ///
++    /// Reject any other device or a failed preflight.
++    pub fn simulated() -> Result<Self, Error> {
++        let api = bindings::Driver::open()?;
++        let Adapter::Nvidia { id, .. } = profile::Api::adapter(&api, 0)? else {
++            return Err(Error::Inventory);
++        };
++        let (profile, device) = profile::prepare(&api, id, 0)?;
++        Ok(Self { api, device, profile, attempt: 0 })
++    }
++
+     /// Return only the measured profile to the supervisor.
+     #[must_use]
+     pub fn profile(&self) -> Profile {
+@@ -200,7 +214,7 @@
+         input: &[u8],
+         permit: impl FnMut() -> bool,
+     ) -> Result<link::Receipt, link::Fault> {
+-        if job.payload_size() != input.len() || !crate::telemetry::Worker::isolated(self.attempt) {
++        if job.payload_size() != input.len() {
+             return Err(link::Fault::at(link::Stage::Protocol, -1));
+         }
+         let image = image::Image::embedded_for(job.image())
+diff -Nur source/crates/driver/src/device/probe/command.rs trial/crates/driver/src/device/probe/command.rs
+--- source/crates/driver/src/device/probe/command.rs
++++ trial/crates/driver/src/device/probe/command.rs
+@@ -4,7 +4,7 @@
+ use hermeneutic_schema::batch::Mode;
+ use std::io::{Read, Write};
+
+-pub(super) const DEADLINE_US: u64 = 100_000;
++pub(super) const DEADLINE_US: u64 = 600_000_000;
+
+ /// No implicit work. The caller chooses exactly one diagnostic.
+ #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]

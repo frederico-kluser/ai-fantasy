@@ -1,6 +1,6 @@
 # Conversão do motor TypeScript para Rust na GPU
 
-**Pausa de 23/12/2026.** Os [resultados da última rodada](<../evaluation/2026-12-23-port-verification.md>) registram uma falha de prazo na retomada a frio da cena. O [roteiro](<../../ROADMAP.md#pendências-antes-de-prosseguir>) traz as pendências. Os ensaios anteriores abaixo preservam o histórico da comparação.
+**Histórico de 23/12/2026.** Os [resultados da rodada](<../evaluation/2026-12-23-port-verification.md>) registram uma falha de prazo na retomada a frio da cena. Os [débitos técnicos](<../planning/technical-debt.md>) indicam as provas pendentes por consumidor. Os ensaios anteriores abaixo preservam o histórico da comparação.
 
 ## Contrato e plano de testes
 
@@ -21,15 +21,15 @@ Procure o nome público em `export`. A coluna `source` é relativa a `packages/e
 
 | Grupo em `scope` | Funções | O que conferir |
 | --- | ---: | --- |
-| `regra` | 301 | Uma operação relacionada. Por exemplo, `drawVillage` remete a `Draw`. Conferir sua entrada, o recibo e o próximo sorteio. |
-| `composição` | 80 | Mais de uma operação ou contrato. Para `stepWithTrace`, conferir o tick, o roteiro completo e o diário. |
+| `regra` | 298 | Uma operação relacionada. Por exemplo, `drawVillage` remete a `Draw`. Conferir sua entrada, o recibo e o próximo sorteio. |
+| `composição` | 83 | Mais de uma operação ou contrato. Para `stepWithTrace`, conferir o tick, o roteiro completo e o diário. |
 | `formato` | 49 | Alterações em leitura, esquema, assinatura, serialização ou restauração. Comparar a informação reconstruída. HCS1 e HCV1 têm representações próprias. |
 | `suporte` | 15 | Tipagem de identificadores (`Id`), resultados (`Result`), números, sementes e catálogo. Conferir restrições e efeitos observáveis no consumidor. |
 | `cliente` | 2 | `recordAiCall` registra uma integração externa. `describeActError` fornece texto ao cliente. O diagnóstico numérico da ação é responsabilidade de `Legality`. |
 
 O índice orienta a revisão. Um mesmo vetor pode exercitar várias rotinas e também pode cobrir apenas parte de uma delas. Para retirar uma referência do protótipo, exigir um caso comparável com os mesmos dados, saídas, rejeições e observações, incluindo a retomada quando houver estado. Registrar a primeira divergência antes de ampliar o domínio aceito. A quantidade de nomes mapeados não mede equivalência.
 
-Para verificar a partir da árvore de conversão, com as dependências do protótipo instaladas por `npm ci`, execute o trecho abaixo na raiz. Ele acusa nomes extras, ausentes, duplicados, origens diferentes e arquivos de referência inexistentes.
+Para verificar a partir da árvore de conversão, com as dependências do protótipo instaladas por `npm ci`, execute o trecho abaixo na raiz. Ele acusa nomes extras, ausentes, duplicados, origens diferentes, arquivos de referência inexistentes e regras sem nenhuma linha nos arquivos citados.
 
 ```bash
 node --input-type=module <<'JS'
@@ -40,6 +40,9 @@ const entries = Object.entries(engine).filter(([, v]) => typeof v === "function"
 const found = new Map(entries)
 const rows = readFileSync("docs/engineering/native-exports.csv", "utf8").trim().split("\n")
 assert.equal(rows.shift(), "export,source,related,scope,reference")
+const tags = new Map(readFileSync("crates/schema/src/rule.rs", "utf8")
+  .matchAll(/^ +(\w+) = (\d+) =>/gm).map(([, rule, tag]) => [rule, tag]))
+const tagsIn = (file) => readFileSync("eval/native/" + file, "utf8").match(/^\d+/gm)
 for (const row of rows) {
   const [name, source, related, scope, files] = row.split(",")
   assert.ok(related && scope && found.has(name), name)
@@ -48,6 +51,10 @@ for (const row of rows) {
   found.delete(name)
   for (const file of files.split("|")) {
     assert.ok(file === "-" || existsSync("eval/native/" + file), file)
+  }
+  const tested = files === "-" ? null : new Set(files.split("|").flatMap(tagsIn))
+  for (const rule of tested ? related.split("|") : []) {
+    assert.ok(!tags.has(rule) || tested.has(tags.get(rule)), name + " " + rule)
   }
 }
 assert.equal(found.size, 0)
@@ -124,6 +131,8 @@ O protótipo serializava a sessão em JSONL e usava a representação textual do
 ```
 
 O [teste do piloto](<../../crates/engine/examples/check_village.rs>) verifica as [referências](<../../eval/native/village.txt>) exportadas da revisão `8dbe8f5`. As quatro primeiras colunas são população, perfil e as duas palavras da semente. As duas seguintes são SHA-256 da projeção comum nos dias 181 e 365. A última é a assinatura histórica do estado TypeScript completo, para rastrear a origem. A projeção compara resultados de simulação, não a representação de objetos JS. Ela reúne fundadores, perda, estado dos vivos, saldos por conta, contagens, todos os turnos, contatos propostos, encontros iniciados, compras, fases, vítimas e sorteios de rotação. O exemplo também recusa adulteração e um lote com população 301. A mensagem de recusa do último caso é esperada e o status final precisa ser zero.
+
+Os perfis padrão não exercitam cotas próprias. O arquivo [village-quotas.txt](<../../eval/native/village-quotas.txt>) guarda receitas de `Plan::with` com o resultado do protótipo, incluindo vilas com pouca moeda e pedidos recusados. O [exportador](<../../scripts/eval/village-quotas.ts>) recalcula o arquivo com `verify` e sorteia receitas novas com `draw`. A [comparação de 27/12/2026](<../evaluation/2026-12-27-legacy-comparison.md>) registra a primeira divergência encontrada com ele e o formato de cada linha.
 
 No teste de reabertura em lote, a biblioteca reproduziu 64 cortes do dia 181 em ordem inversa e retomou 32 deles no bloco de 256 threads. Todos os arquivos do dia 365 ficaram idênticos aos da geração direta. A alteração do último arquivo levou a `Error::Diverged` e reteve o conjunto inteiro. Cada uma dessas operações respeita o limite de 16 MiB por alocação de dados do lote.
 
