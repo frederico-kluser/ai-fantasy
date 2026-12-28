@@ -1,5 +1,11 @@
 # DIL-03 — Verificar que uma história de vida muda decisões
 
+## Retomada do protótipo arquivado
+
+**O que já foi feito.** A experiência de 48 trajetórias e 72 pares registrou a primeira escolha diferente em 12 pares e preservou os 12 controles cegos. A [cópia recuperada](<../legacy/dil-03.patch>) e a [base para reprodução](<../legacy/README.md>) preservam o trabalho de dezembro.
+
+**O que falta.** Reproduzir os pares no motor nativo, localizar o primeiro fato que muda a decisão e conferir os efeitos públicos e privados sem revelar o antecedente oculto. O próximo uso está em [COG-08](<COG-08.md>). As instruções abaixo documentam a tarefa histórica.
+
 Execute apenas DIL-03 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
 
 - **Etapa** — P05 · Cognição, deliberação e relações

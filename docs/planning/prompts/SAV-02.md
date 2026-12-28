@@ -8,6 +8,12 @@
 - **Título do PR** — `feat(sav): journal committed events`.
 - **Área prevista** — `crates/archive`, `kernels/snapshot`, `crates/schema`.
 
+## Trabalho anterior
+
+**O que já foi feito.** A [correção do diário e das publicações](<../../evaluation/2026-12-27-legacy-comparison.md#diário-e-publicações>) preserva a resposta de um pedido confirmado e a precedência do conflito de revisão.
+
+**O que falta.** Revalidar `archive` na RTX e demonstrar, no diário segmentado, que interrupção, reenvio e truncamento conservam exatamente o prefixo confirmado. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem encerra o processo precisa reabrir o mesmo mundo, inclusive eventos ainda não resolvidos, após uma falha ou troca de diretório.

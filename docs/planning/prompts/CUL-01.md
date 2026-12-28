@@ -1,5 +1,11 @@
 # CUL-01 — Transmitir e contestar costumes
 
+## Retomada do protótipo arquivado
+
+**O que já foi feito.** Há regras de transmissão de costumes, testes e um ensaio com 242 situações. O [#158](https://github.com/frederico-kluser/ai-fantasy/pull/158) foi encerrado sem integrar a implementação. A [cópia recuperada](<../legacy/cul-01.patch>) e a [base para reprodução](<../legacy/README.md>) preservam o trabalho de dezembro.
+
+**O que falta.** Separar o efeito da presença e o da aprovação. Repetir os cenários no motor nativo e demonstrar que mudar de grupo preserva os fatos passados. O próximo uso está em [ORG-01](<ORG-01.md>). As instruções abaixo documentam a tarefa histórica.
+
 Execute apenas CUL-01 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
 
 - **Etapa** — P07 · Cultura, instituições e mudança tecnológica

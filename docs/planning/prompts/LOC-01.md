@@ -8,6 +8,12 @@
 - **Título do PR** — `test(loc): port finite history controls`.
 - **Área prevista** — `kernels/region`, `kernels/return`, `benches/region`.
 
+## Trabalho anterior
+
+**O que já foi feito.** O [registro de RET-00](<RET-00.md#retomada-do-protótipo-arquivado>) preserva a referência do protótipo. A tarefa original já conta no roteiro legado. Uma correção posterior registra os titulares nas extremidades das janelas da peça F7 na junção de dois períodos.
+
+**O que falta.** Repetir as 4.096 combinações, conferir as 256 junções válidas e provar os titulares de cada extremidade. Comparar dois cálculos independentes no dispositivo. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem volta a uma cidade precisa encontrar os compromissos já conhecidos e uma história individual compatível com o que ocorreu fora dela.

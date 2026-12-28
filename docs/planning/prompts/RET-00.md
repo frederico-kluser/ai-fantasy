@@ -1,5 +1,11 @@
 # RET-00 — Verificar a existência e a distribuição dos passados em domínios pequenos
 
+## Retomada do protótipo arquivado
+
+**O que já foi feito.** A tarefa original já conta no roteiro legado. Uma correção posterior registra os titulares nas extremidades das janelas da peça F7 na junção de dois períodos. A [cópia recuperada](<../legacy/ret-00.patch>) e a [base para reprodução](<../legacy/README.md>) preservam o trabalho de dezembro.
+
+**O que falta.** Repetir as 4.096 combinações, conferir as 256 junções válidas e provar os titulares de cada extremidade. Comparar dois cálculos independentes no dispositivo. O próximo uso está em [LOC-01](<LOC-01.md>). As instruções abaixo documentam a tarefa histórica.
+
 Execute apenas RET-00 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
 
 - **Etapa** — P13 · Volta ao foco e reconstrução completa

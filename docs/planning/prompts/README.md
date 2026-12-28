@@ -37,6 +37,10 @@ Em falha, pare a fila, preserve a última revisão válida e corrija a causa.
 
 ## 3. Durante a tarefa
 
+Quando começar uma ficha, atualize a linha do roadmap e inclua no prompt as seções **O que já foi feito** e **O que falta**. Cite revisão ou PR, testes executados, resultado, pendências e o primeiro passo reproduzível. Ao conferir, deixe explícito o que ainda depende da RTX. Ao concluir, vincule o recibo. Preserve o contrato dos testes, os critérios e os recibos já integrados. No registro de evidência, use a ficha da base conforme o [procedimento da fila](<../../engineering/native-evidence.md#como-montar-a-prova>).
+
+Uma ficha em espera pode ter **Trabalho anterior** com vetores ou um piloto a reaproveitar. Esse registro não inicia a ficha. Consulte o [resumo de desenvolvimento](<../../../ROADMAP.md#estado-do-desenvolvimento>) para localizar a frente em andamento.
+
 - Seguir TDD, dentro dos limites de complexidade e segurança das [regras de desenvolvimento](<../../engineering/development-rules.md>). Usar Rustdoc para a API, testes mínimos de regressão e casos de fronteira. Cenários extras podem ir para o backlog. Os controles da ficha e do protocolo ficam na entrega.
 - Toda simulação de produto exige GPU. Apenas a conferência funcional pode usar o PTX revisado no simulador isolado. O host pode conferir inventário, formatos e vetores fixos. O simulador nunca atesta execução na placa.
 - Aplicar os [limites de memória](<../../engineering/gpu-qualification.md#máquina-e-limites-de-memória>) em toda carga. Um executor por vez, com supervisor independente. Interromper ao primeiro sinal crítico. Para testar escassez, simular leituras e reduzir cotas de ensaio.

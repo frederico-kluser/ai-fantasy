@@ -1,5 +1,11 @@
 # TEC-01 — Permitir invenção e adoção de técnicas
 
+## Retomada do protótipo arquivado
+
+**O que já foi feito.** O perfil trata invenção, aprendizagem e custo de produção. O ensaio registrou 13 casos e repetiu a leitura de 65 saídas históricas. A [cópia recuperada](<../legacy/tec-01.patch>) e a [base para reprodução](<../legacy/README.md>) preservam o trabalho de dezembro.
+
+**O que falta.** Incluir a [regressão do inventor](<../retomada-2026-12-22-inventor.patch>), conferir adoção e custos e repetir a leitura de registros antigos sem alterar os bytes. O próximo uso está em [ORG-06](<ORG-06.md>). As instruções abaixo documentam a tarefa histórica.
+
 Execute apenas TEC-01 no AI Fantasy quando o maintainer pedir a tarefa. Confira as dependências integradas na main e trabalhe em branch própria.
 
 - **Etapa** — P07 · Cultura, instituições e mudança tecnológica

@@ -8,6 +8,12 @@
 - **Título do PR** — `feat(org): transmit cultural practices`.
 - **Área prevista** — `kernels/society`, `kernels/technology`, `kernels/institutions`.
 
+## Trabalho anterior
+
+**O que já foi feito.** O [registro de CUL-01](<CUL-01.md#retomada-do-protótipo-arquivado>) preserva a referência do protótipo. Há regras de transmissão de costumes, testes e um ensaio com 242 situações. O [#158](https://github.com/frederico-kluser/ai-fantasy/pull/158) foi encerrado sem integrar a implementação.
+
+**O que falta.** Separar o efeito da presença e o da aprovação. Repetir os cenários no motor nativo e demonstrar que mudar de grupo preserva os fatos passados. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem estuda mudanças sociais precisa ver quem sabia de uma prática, quem tinha autoridade e quem pagou o custo da transformação.

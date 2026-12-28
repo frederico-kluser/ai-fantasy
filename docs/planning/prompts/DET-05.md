@@ -8,6 +8,12 @@
 - **Título do PR** — `feat(det): schedule due events`.
 - **Área prevista** — `crates/schema`, `kernels/time`, `kernels/events`.
 
+## Trabalho anterior
+
+**O que já foi feito.** O [#178](<../../evaluation/2026-12-27-legacy-comparison.md#agenda-e-contadores>) corrigiu a remarcação de eventos já atendidos e o despertar antecipado do contador cheio.
+
+**O que falta.** Repetir na RTX os vetores de `history` e verificar o primeiro evento no limite de duas chamadas contíguas. Comparar o avanço em partes com o avanço direto. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem retoma a campanha precisa obter o mesmo futuro quando repete as mesmas entradas, ainda que mude a divisão em lotes.

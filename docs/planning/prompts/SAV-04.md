@@ -8,6 +8,12 @@
 - **Título do PR** — `feat(sav): resume in fresh process`.
 - **Área prevista** — `crates/archive`, `kernels/snapshot`, `crates/schema`.
 
+## Trabalho anterior
+
+**O que já foi feito.** A [retomada da cena](<../../evaluation/2026-12-23-port-verification.md#falha-em-aberto-na-retomada-da-cena>) passou por gravação e leitura. A operação `resume` excedeu o prazo. O [#172](https://github.com/frederico-kluser/ai-fantasy/pull/172) adicionou rastreio à carga.
+
+**O que falta.** Localizar a causa com o processo a frio e repetir a sequência de DT-05 em [dívidas técnicas](<../technical-debt.md#quando-pagar-cada-dívida>). Em outra sessão, comparar o futuro com a execução direta, incluindo sorteios e vencimentos. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem encerra o processo precisa reabrir o mesmo mundo, inclusive eventos ainda não resolvidos, após uma falha ou troca de diretório.

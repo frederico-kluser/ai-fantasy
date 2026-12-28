@@ -8,6 +8,12 @@
 - **Título do PR** — `perf(vda): profile integrated village`.
 - **Área prevista** — `kernels/village`, `crates/engine`, `benches/village`.
 
+## Trabalho anterior
+
+**O que já foi feito.** O [piloto de um ano](<../../evaluation/2026-12-23-port-village.md>) comparou a execução isolada e os lotes de vilas e verificou continuações em separado.
+
+**O que falta.** Medir o cenário completo desta ficha na RTX com as reservas, todas as tentativas e a interrupção controlada. O piloto antigo não dá aceite ao perfil de 50 anos. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem gera uma história longa precisa saber que a vila mantém as próprias contas e que as medições cobrem falhas e anos difíceis.

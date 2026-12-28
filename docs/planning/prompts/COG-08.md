@@ -8,6 +8,12 @@
 - **Título do PR** — `test(cog): compare matched life histories`.
 - **Área prevista** — `kernels/mind`, `kernels/encounters`, `kernels/relationships`.
 
+## Trabalho anterior
+
+**O que já foi feito.** O [registro de DIL-03](<DIL-03.md#retomada-do-protótipo-arquivado>) preserva a referência do protótipo. A experiência de 48 trajetórias e 72 pares registrou a primeira escolha diferente em 12 pares e preservou os 12 controles cegos.
+
+**O que falta.** Reproduzir os pares no motor nativo, localizar o primeiro fato que muda a decisão e conferir os efeitos públicos e privados sem revelar o antecedente oculto. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem investiga uma ação precisa separar o fato ocorrido, a lembrança de quem agiu e o que outra pessoa podia inferir naquele momento.
