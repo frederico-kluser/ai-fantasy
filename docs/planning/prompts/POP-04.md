@@ -8,6 +8,12 @@
 - **Título do PR** — `feat(pop): endow household ledgers`.
 - **Área prevista** — `kernels/foundation`, `kernels/households`, `crates/world-schema`.
 
+## Trabalho anterior
+
+**O que já foi feito.** O [#176](<../../evaluation/2026-12-27-legacy-comparison.md#correção>) conserva a recusa do credor sem fundos e a dívida não liquidada no vencimento. Há vetores de [cotas personalizadas](<../../../eval/native/village-quotas.txt>).
+
+**O que falta.** Executar `check_village` e `check_quotas` na RTX. Conferir 64 receitas aceitas, 12 recusas e 46 continuações. Vincular cada saldo ao livro de abertura e cada bem à sua origem. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem recebe um mundo precisa encontrar pessoas com história, lugar, vínculos e meios para viver desde a primeira revisão.

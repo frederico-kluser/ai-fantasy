@@ -8,6 +8,12 @@
 - **Título do PR** — `test(pop): prove first autonomous month`.
 - **Área prevista** — `kernels/foundation`, `kernels/households`, `crates/world-schema`.
 
+## Trabalho anterior
+
+**O que já foi feito.** O [piloto de dois lares](<../../engineering/native-migration.md#primeiro-mês-no-contrato-histórico>) distingue o aluguel vencido do salário um segundo atrasado e conserva o corte do dia 15.
+
+**O que falta.** Revalidar o mês salvo e comparar os seis percursos das três fundações. Conferir as obrigações que sobrevivem ao mês, inclusive quando os saldos finais coincidem. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem recebe um mundo precisa encontrar pessoas com história, lugar, vínculos e meios para viver desde a primeira revisão.

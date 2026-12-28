@@ -11,7 +11,7 @@
 
 **O próximo produto é uma biblioteca Rust nativa.** A GPU gera o Mundo Base e executa as regras de cada simulação. A biblioteca permite inspecionar o passado, acompanhar mudanças e continuar uma campanha salva. A aplicação final fica a cargo de quem usar o motor.
 
-- [Plano completo e fila de trabalho](<ROADMAP.md>) · [Decisão de plataforma](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Qualificação na RTX 4070 Laptop](<docs/engineering/gpu-qualification.md>).
+- [Plano e exemplo dos dois lares](<ROADMAP.md>) · [Dívidas técnicas](<docs/planning/technical-debt.md>) · [Decisão de plataforma](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Conferência no Mac e aceite na RTX](<docs/engineering/functional-qualification.md>).
 - **O que já roda** — A [biblioteca experimental](<docs/engineering/native-migration.md>) simula o piloto anual com 100 a 300 fundadores, o primeiro mês de dois lares e cenas sociais. Permite consultar dados privados, salvar, reabrir e continuar. Esses cenários têm contratos e horizontes próprios.
 - **O que falta** — Integrar as regras na formação de um Mundo Base por décadas, verificar escalabilidade, recuperação e desempenho e entregar uma API estável. As evidências da [conversão do protótipo](<docs/engineering/native-rules.md>) e os recibos do roteiro têm escopos diferentes.
 
@@ -26,7 +26,7 @@ cargo xtask graph
 cargo xtask roadmap audit
 ```
 
-A auditoria local confere os recibos no checkout limpo. Para confirmar a primeira ficha liberada, consulte o [procedimento de integração](<docs/engineering/native-evidence.md>) e use `cargo xtask roadmap next` na versão integrada.
+A auditoria local separa os recibos de aceite das até oito conferências funcionais que aguardam a RTX. Para confirmar a primeira ficha liberada, consulte o [procedimento de integração](<docs/engineering/native-evidence.md>) e use `cargo xtask roadmap next` na versão integrada.
 
 A [sonda de memória](<docs/engineering/native-supervision.md>) confere a máquina em repouso e testa a interrupção de uma carga ociosa. A [inspeção da GPU](<docs/engineering/native-device.md>) confere a RTX 4070 Laptop e os limites de memória antes de criar contexto. A [receita do módulo](<docs/engineering/native-module.md>) reproduz o PTX, valida a arquitetura e as entradas, carrega a sonda e confere a liberação dos recursos. A [prova de ABI](<docs/engineering/native-abi.md>) executa a primeira leitura e escrita na GPU e verifica campos e sentinelas byte a byte. O [despacho de diagnóstico](<docs/engineering/native-dispatch.md>) ensaia a fila, a confirmação de término, o aborto e a liberação dos recursos. O [custo de um lote](<docs/engineering/native-memory.md>) é calculado em bytes antes da primeira reserva. `cargo xtask memory LINHAS` mostra a conta sem placa.
 

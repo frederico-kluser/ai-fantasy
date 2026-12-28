@@ -55,10 +55,9 @@ impl Draft {
             Fault::Denied,
         )?;
         require(!self.funded, Fault::Invalid)?;
-        require(
-            t.allowed() && t.stock >= t.quantity && e.at <= t.due,
-            Fault::Funds,
-        )?;
+        // The loan proof counts the term from the day of the disbursement.
+        let today = e.at / DAY == t.at / DAY;
+        require(t.allowed() && t.stock >= t.quantity && today, Fault::Funds)?;
         self.cash -= t.principal;
         self.borrowed = add(self.borrowed, t.principal)?;
         self.debt = t.principal;

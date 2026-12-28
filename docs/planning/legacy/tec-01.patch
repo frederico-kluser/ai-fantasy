@@ -1,0 +1,1736 @@
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 26b7b05466f20d23f7be9dbb955ceb118f6c88d7..f94bf334c524edff871d8a7aa141e135feaabf25 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -601,7 +601,7 @@ Observar novas formas de poder e cooperação a partir dos direitos e das açõe
+ | [POD-01](<docs/planning/prompts/POD-01.md>) | [Representar autoridade, delegação e contestação](#pod-01) | [CUL-01](#cul-01), [ECO-03](#eco-03) | Aguarda |
+ | [POD-02](<docs/planning/prompts/POD-02.md>) | [Simular sucessão, perda de poder e transformação institucional](#pod-02) | [POD-01](#pod-01), [ECO-08](#eco-08), [CUL-02](#cul-02) | Aguarda |
+ | [POD-03](<docs/planning/prompts/POD-03.md>) | [Cobrar impostos e financiar bens comuns](#pod-03) | [POD-01](#pod-01), [ECO-06](#eco-06) | Aguarda |
+-| [TEC-01](<docs/planning/prompts/TEC-01.md>) | [Permitir invenção e adoção de técnicas](#tec-01) | [MEN-07](#men-07), [ECO-02](#eco-02) | Disponível |
++| [TEC-01](<docs/planning/prompts/TEC-01.md>) | [Permitir invenção e adoção de técnicas](#tec-01) | [MEN-07](#men-07), [ECO-02](#eco-02) | Em andamento em `feat/tec-01-diffuse-production-techniques-through-learning` |
+ | [TEC-02](<docs/planning/prompts/TEC-02.md>) | [Medir efeitos indiretos da inovação](#tec-02) | [TEC-01](#tec-01), [POD-03](#pod-03), [ECO-07](#eco-07) | Aguarda |
+
+ ```mermaid
+diff --git a/docs/architecture/adr/0089-village-techniques.md b/docs/architecture/adr/0089-village-techniques.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3d503a9dd90ce12c70e35239bca583ef715e050
+--- /dev/null
++++ b/docs/architecture/adr/0089-village-techniques.md
+@@ -0,0 +1,48 @@
++# ADR 0089 — Exigir domínio e um lote concluído para medir o uso de uma técnica
++
++- **Status** — Proposto
++- **Data** — 2026-12-22
++- **Relacionado** — [TEC-01](<../../planning/prompts/TEC-01.md>),
++  [produção](<0058-village-production.md>),
++  [transmissão](<0085-village-skills.md>) e
++  [perfil da moagem](<../../engineering/village-techniques.md>)
++
++## Contexto
++
++Contar uma descoberta como aumento de produção atribuiria ao aprendiz
++a vantagem antes de usar o moinho. Mesmo um operador habilitado pode
++preferir o método anterior, encontrar o moinho quebrado ou ser interrompido
++antes de completar o primeiro lote. A formação também usa estoque real.
++
++## Decisão
++
++O coordenador recompõe o diário de aprendizagem e um turno a partir
++de uma abertura comum. Só o perfil de pesquisa admite experiências.
++A hipótese contém os gestos propostos pelo agente. O motor verifica
++o domínio anterior, a agenda e os custos antes de conferir o acerto.
++A prática confirma a aprendizagem. O morador precisa reter a sequência e
++seus pré-requisitos durante o serviço.
++
++O catálogo tem duas sequências distintas, uma inicial e sua melhoria.
++O trabalhador compara o custo percebido de mudar com o tempo poupável
++em um lote. O registro guarda essa decisão mesmo se faltar equipamento.
++Só o coordenador define a duração. A receita, o grão livre, os direitos
++de acesso e o desgaste limitam o resultado. A produção e a aprendizagem
++compartilham o livro e o inventário. Uma divergência interrompe ambas
++antes de publicar o corte.
++
++## Consequências
++
++O documento de produção v1 continua com a duração original. O documento
++de aprendizagem v1 avulso recusa o novo ato. A reprodução da melhoria
++requer a abertura e o documento de pesquisa. A ficha privada do
++trabalhador, o recibo da decisão e a transformação dos lotes têm
++destinatários diferentes. A capacidade de explicar o caso não autoriza
++revelar a terceiros o raciocínio de quem recusou.
++
++Este recorte resolve uma técnica e um turno sem continuação entre versões.
++A medição de emprego, renda, partilha e poder depende de
++[TEC-02](<../../planning/prompts/TEC-02.md>). Os tempos e a regra de
++preferência constituem hipóteses sintéticas. Para recuar, interromper novas
++experiências e conservar o leitor do perfil junto do último corte validado.
++Uma correção precisa preservar materiais e lançamentos já confirmados.
+diff --git a/docs/architecture/adr/README.md b/docs/architecture/adr/README.md
+index e19e83d8ccd9ea606af39b0bc858692ceb54b056..13b67dec2bafe85d2ee5554c99ba123d4c061e9f 100644
+--- a/docs/architecture/adr/README.md
++++ b/docs/architecture/adr/README.md
+@@ -77,6 +77,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
+ | [0080](<0080-village-principles.md>) | Tratar convicção como custo e remorso como consequência percebida | Proposto em [convicção e reparação](<../../engineering/village-principles.md>) |
+ | [0081](<0081-village-plans.md>) | Conferir cada passo de um plano aprendido | Proposto em [planos do morador](<../../engineering/village-plans.md>) |
+ | [0085](<0085-village-skills.md>) | Vincular cada técnica à exposição e à prática do titular | Proposto em [aprendizagem](<../../engineering/village-skills.md>) |
++| [0089](<0089-village-techniques.md>) | Exigir domínio e um lote concluído para medir o uso de uma técnica | Proposto em [moagem](<../../engineering/village-techniques.md>) |
+
+ ## Substituídos (histórico)
+
+diff --git a/docs/architecture/village.md b/docs/architecture/village.md
+index 885b57bea76288686357057901de7627536136d6..cf1a52223b4c24fe84def3030e5a04a26f0c1fa8 100644
+--- a/docs/architecture/village.md
++++ b/docs/architecture/village.md
+@@ -357,6 +357,14 @@ corte da decisão reflete uso, esquecimento e saída do praticante.
+ Consulte o [perfil de aprendizagem](<../engineering/village-skills.md>)
+ e o [ADR 0085](<adr/0085-village-skills.md>).
+
++**Mudança de procedimento (TEC-01).** Uma experiência consome tempo e
++material. O acerto abre a prática da nova sequência. O ensino exige
++contato e o domínio continua pessoal. O trabalhador habilitado pode
++recusar a troca. O uso produtivo exige acesso, estoque, capacidade da
++máquina e um lote completo no turno. Consulte a
++[moagem](<../engineering/village-techniques.md>) e o
++[ADR 0089](<adr/0089-village-techniques.md>).
++
+ **Morte, ausência e trânsito.** Um morador que sai do foco, viaja ou está ausente continua no
+ registro com estado recuperável. A morte encerra a agenda e as obrigações pessoais cabíveis,
+ aciona a sucessão segundo as regras e preserva filiação, dívidas, bens e memórias passadas; o
+diff --git a/docs/engineering/test-backlog.md b/docs/engineering/test-backlog.md
+index 72529c646b671ce8d88bcd7e9e1d15763740414c..88a199a42640bb5fe3e69faa92868dcf8d86e5af 100644
+--- a/docs/engineering/test-backlog.md
++++ b/docs/engineering/test-backlog.md
+@@ -991,7 +991,7 @@ _(a preencher pela tarefa)_
+
+ - **B** given a moral objection and an unavailable act when an emergency increases the stakes then only the eligible comparison can change — coberto em [MEN-05](<../../packages/engine/src/village/principles.test.ts>)
+ - **B** given a disappointed proposal with a personal receipt when the same plan is retried then experience increases once and the next occasion has a fresh draw address — coberto em [MEN-06](<../../packages/engine/src/village/plans.test.ts>)
+-- **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — [técnicas separadas em MEN-07](<../../packages/engine/src/village/skills.test.ts>) e ligação com as previsões de produção em TEC-01
++- **C** given a change of task or technique when recalling personal trials then only outcomes from comparable attempts enter the new estimate — [técnicas separadas em MEN-07](<../../packages/engine/src/village/skills.test.ts>) e [seleção por domínio em TEC-01](<../../packages/engine/src/village/techniques.test.ts>). A estimativa de renda muda com o trabalho observado em TEC-02
+ - **C** given held-out mission outcomes when comparing private forecasts and confidence then report calibration by exposure and context — VIL-07
+
+ ### Verificar à mão
+@@ -1030,10 +1030,23 @@ _(a preencher pela tarefa)_
+ ### Automatizar na integração
+
+ - **B** given a visible customary gesture when the learner complies under pressure then no private endorsement follows from technical mastery — CUL-01
+-- **B** given a successful sample when a household sells its next production then book the new output and charge the recipe once — TEC-01
++- **B** given a successful sample when a household sells its next production then book the new output and charge the recipe once — [transformação e consumo cobertos em TEC-01](<../../scripts/eval/village-techniques.test.ts>), venda dependente de um perfil de mercado de farinha
+ - **C** given a remnant workshop record after migration when one resident regains access then measure recovery by exposure and practice — VIL-04
+
+ ### Verificar à mão
+
+ - Conferir se um leitor consegue distinguir o que a pessoa viu,
+   o que entendeu e o que repetiu, sem ler a avaliação privada do mestre.
++
++## TEC-01 — Invenção e adoção de uma moagem
++
++### Automatizar na integração
++
++- **B** given the same milling rights when the worker refuses to switch then use the observed recipe in both employment and leisure accounts — TEC-02
++- **B** given a common opening before innovation when only one branch gets an offer then keep the other branch free of adoption knowledge — VIL-06
++- **C** given an interrupted batch when the operator changes technique then carry no minutes between incompatible recipes — futuro perfil de retomada
++
++### Verificar à mão
++
++- Seguir o custo de uma hipótese errada até as origens do insumo.
++  Conferir a diferença entre a recusa do trabalhador e a falta de máquina.
+diff --git a/docs/engineering/village-techniques.md b/docs/engineering/village-techniques.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e4e7b0d4d75c9f5800b2b48bf9c0175433faad5
+--- /dev/null
++++ b/docs/engineering/village-techniques.md
+@@ -0,0 +1,160 @@
++# TEC-01 — Descobrir, transmitir e usar uma moagem
++
++## Hipóteses e controles antes da execução
++
++A receita tradicional de [ECO-02](<village-production.md>) exige 60 minutos
++e 10 kg de grão para 8 kg de farinha, 1 kg de farelo e 1 kg de perda.
++A versão 2 reduz a duração a 30 minutos por lote. A hipótese de R10 é
++uma redução local do tempo. Permanecem os direitos de uso, o desgaste,
++as reservas, o balanço por origem e a escolha do turno. A mudança de
++renda ou de lazer requer outras decisões.
++
++A sessão combina uma etapa de [aprendizagem](<village-skills.md>) e uma
++ordem de moagem na jornada seguinte. O motor confronta uma hipótese de
++gestos com a técnica candidata só depois de comprometer tempo e insumo.
++Uma descoberta correta permite praticar. O domínio exige prática correta.
++A transmissão exige as condições de atenção, ensino ou observação de MEN-07.
++O operador não escolhe o acerto nem os lotes produzidos.
++
++O novo método exige domínio do anterior. Oferecer a versão 2 permite
++considerar a troca. O trabalhador conserva o procedimento anterior se
++o custo pessoal previsto de mudar alcançar os 30 minutos poupáveis por
++lote. A preferência é uma avaliação subjetiva em minutos. Os custos
++efetivos são o estudo, os materiais gastos e o turno. Só um lote concluído
++conta como uso produtivo. O mecanismo verifica acesso no local de trabalho.
++
++## Lista de testes
++
++1. O aprendiz pratica a técnica comum, inventa a nova e a pratica.
++   Distinguir descoberta, domínio, adoção e uso com o mesmo insumo.
++   Em uma hora comparar um e dois lotes, com os custos da formação,
++   o desgaste e as origens no mesmo balanço.
++2. Repetir a oferta com custo percebido igual à vantagem e sem oferta.
++   Repetir uma experiência incorreta. Exigir o gasto também ao errar
++   e impedir uma receita nova sem prática.
++3. Retirar o equipamento e o saldo livre. A destreza não autoriza
++   o moinho nem cria grão. Testar a disponibilidade sem acesso.
++4. Permutar os registros. Negar o ciclo sem fonte inicial, a troca de
++   titular e o material sem origem. Não alterar as entradas ao recusar.
++5. Fazer partir o único mestre antes da transmissão e expirar um gesto
++   antes do turno. Ensinar a alternativa por contato e auditar a fonte.
++6. Reabrir o documento e comparar a assinatura com a ordem invertida.
++   Separar emissão de hipótese, conhecimento e trabalho nos ensaios.
++
++## Fronteiras da primeira integração
++
++Na primeira montagem, uma linha de saldo da fundação entrou fora da ordem
++canônica. Após ordenar as contas e recursos, o segundo aluno obteve domínio
++e o turno foi recusado. A fundação original não lhe permitia trabalhar na
++oficina. A abertura da comparação confere essa permissão aos dois aprendizes.
++Manter um controle negativo com a fundação original.
++
++Conferir também o estoque de prática dividido entre lotes, inclusive ao mudar
++a ordem dos lotes, e uma ferramenta de treino situada em outro lugar.
++Uma hipótese que só repete a sequência já recebida não pode reatribuir ao
++aluno a invenção. Manter o registro do mestre e não cobrar nova descoberta.
++
++## Controles de identificação
++
++Trocar apenas o número da técnica e tentar a sequência tradicional. A
++mesma lista de gestos não deve dobrar a produção. Negar também uma
++tentativa de lançamento com o número reservado à remuneração e uma
++experiência submetida ao leitor v1 de MEN-07 fora do estudo.
++
++## Contrato v1 da pesquisa
++
++`runVillageMilling(context, request)` usa a mesma revisão de fundação,
++moradia, visitas, formações, episódios e livro em todas as etapas. O
++coordenador autentica essa abertura, as oportunidades e o catálogo.
++O pedido estrito indica `traditional`, `alternative`, `offered`,
++`switchingMinutes`, `learning`, `production` e `formatVersion` igual a 1.
++O trabalhador não dita a duração do lote. A oferta e o custo da troca
++são entradas experimentais que o coordenador fixa antes da decisão.
++
++O catálogo tem duas técnicas de gestos diferentes. A inicial não tem
++pré-requisitos. A segunda exige apenas a primeira. O leitor de MEN-07
++confere unicidade, dependências, presença, destreza, erros, exposição e
++retenção. A fundação precisa permitir a entrada do operador na oficina.
++O catálogo completo e as respostas das outras pessoas ficam no
++coordenador. O planejador do morador pode receber sua ficha no próprio
++corte. Qualquer decisão posterior precisa conferir a retenção de novo.
++
++### Descoberta
++
++O diário de pesquisa admite o evento `EXPERIMENT` para a alternativa.
++O ID, autor, técnica, instante, conta e sequência proposta bastam para
++reconstituir o ensaio. O domínio do procedimento antigo deve existir
++antes da tentativa. Repetir a sequência que a pessoa já recorda devolve
++`ALREADY_SEEN` e conserva a fonte. O motor exige a conta do ator e
++debita a quantidade configurada do saldo livre. O tempo em segundos é o
++número de etapas da técnica vezes a duração de uma etapa. O resultado
++`correct` só aparece depois desse custo. Cada gesto descoberto conserva
++o instante, o autor e o evento `INVENTED` na memória da pessoa.
++
++O acerto de uma hipótese não habilita o uso. Um exercício `PRACTICE`
++correto e pago estabelece o domínio. Explicação e observação continuam
++sujeitas às janelas de contato e às etapas efetivamente transmitidas.
++As instruções vistas podem estar erradas. A saída do último praticante
++antes do ensino deixa o aluno sem método. Nenhum saldo de conhecimento
++é criado para o conjunto da população.
++
++### Formação e estoque
++
++O perfil começa com um inventário conciliado. Seus eventos de abertura
++terminam até o primeiro registro do diário. A formação termina à
++meia-noite que inicia o dia de produção. O trabalhador não pode ter uma
++visita sobreposta ao serviço. Todos os lançamentos de prática são perdas
++no livro e saem de lotes da mesma conta e do mesmo recurso. No lugar da
++prática, debitar os lotes utilizáveis por ID crescente e registrar cada
++porção de origem. Uma ferramenta de treino exigida também precisa estar
++ali. A máquina de produção tem verificação própria.
++
++O motor recusa contradições entre locais, lotes, livro e compromissos de
++pagamento em vez de publicar uma aprendizagem sem custo. O identificador
++do salário proposto permanece reservado. `learning.ledger` documenta o
++corte intermediário. O único saldo final é `production.ledger`. Nunca somar
++os dois saldos nem reaplicar a formação. O pagamento pendente de ECO-02
++preserva uma proposta. Só os intervalos do diário de trabalho constituem
++evidência de serviço para avaliar a remuneração.
++
++### Escolha e transformação
++
++A decisão na abertura do serviço registra o turno, operador, instante,
++oferta, custo percebido em minutos inteiros de 0 a 1.440, versão,
++técnica, prática que a habilitou, minutos por lote, motivo e uso efetivo.
++
++| Motivo | Regra | Versão considerada |
++| --- | --- | --- |
++| `NO_METHOD` | Sem domínio inicial ou operador ausente | Nenhuma |
++| `UNAVAILABLE` | Sem oferta de troca | 1 |
++| `UNTRAINED` | Alternativa sem domínio retido até o fim | 1 |
++| `DECLINED` | Custo percebido de pelo menos 30 minutos | 1 |
++| `IMPROVED` | Custo percebido inferior à economia por lote | 2 |
++
++A condição de retenção é estrita. Se a validade termina junto com o
++serviço, a pessoa não dispõe do método pelo intervalo exigido. O custo
++subjetivo só ordena alternativas. Os segundos de formação e os minutos
++de produção são a duração efetivamente registrada.
++
++Um turno admitido pode falhar por falta de equipamento, desgaste ou
++estoque. A máquina perde 1.000 pontos-base por lote. Cada lote completo
++consome 10 kg e entrega 8 kg de farinha e 1 kg de farelo. O restante é
++perda. Uma interrupção pode ter minutos trabalhados e zero lotes.
++`decision.used` indica pelo menos um lote da versão selecionada.
++O denominador de adoção da melhoria distingue versão 2 usada, versão 2
++tentada sem conclusão e opção pela versão 1.
++
++## Repetição e limites
++
++O perfil exige uma ordem de moagem, sem retomar minutos de outro turno.
++A decisão de treinamento, as hipóteses, a estimativa individual de custo
++e a disponibilidade da melhoria vêm da montagem autenticada. A regra não
++estima o efeito da invenção na economia inteira. O perfil atual de ECO-04
++vende grão. A venda de farinha precisará de um mercado compatível.
++
++Em caso de recusa estrutural, conservar a abertura e repetir o documento
++completo. Confrontar custos, origens, decisão, produtos e hash com o último
++corte validado antes de retomar. Consulte o
++[ADR 0089](<../architecture/adr/0089-village-techniques.md>), o
++[protocolo](<../../eval/village/society/milling/README.md>) e a
++[medição](<../evaluation/2026-12-22-tec-01-village-techniques.md>).
+diff --git a/docs/evaluation/2026-12-22-tec-01-village-techniques.md b/docs/evaluation/2026-12-22-tec-01-village-techniques.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0cdcff89e35e51a94501584e3e8a4fda14d2598
+--- /dev/null
++++ b/docs/evaluation/2026-12-22-tec-01-village-techniques.md
+@@ -0,0 +1,107 @@
++# TEC-01 — Uma ideia no pátio e dois lotes no moinho
++
++## Condições
++
++Perfil v1, revisão `b37e886` com as mudanças de TEC-01, Node 24.22.3 no
++Mac mini, 22/12/2026. Os 13 casos sintéticos partem da
++[abertura de treino](<../../packages/engine/test/support/village-techniques.ts>).
++O [protocolo](<../../eval/village/society/milling/README.md>) indica os
++controles. A [especificação](<../engineering/village-techniques.md>)
++descreve a retenção, o custo e a decisão. O ensaio dispensa rede e IA.
++
++```sh
++node scripts/eval/village-techniques.ts
++npx vitest run packages/engine/src/village/techniques.test.ts scripts/eval/village-techniques.test.ts --maxWorkers=1
++```
++
++## Quem tinha o conhecimento
++
++O mestre 2 leu o manual da primeira versão e praticou duas vezes.
++O aprendiz 0 recebeu a aula no evento 6 e praticou no 8. Sua hipótese
++no 12 demorou 20 segundos e consumiu 1 kg de amostra. O acerto registrou
++os gestos 4 e 7. Só a prática 13 habilitou a troca. A tentativa errada
++custou a mesma quantidade e deixou o aluno sem a segunda técnica.
++
++Para avaliar transmissão, conservar a formação tradicional do aluno 1
++e a nova tentativa de prática 18. Com a aula 17, os dois gestos indicaram
++o morador 0 como fonte e o aluno 1 concluiu dois lotes. Sem a aula, a
++prática 18 foi recusada e esse aluno concluiu um lote tradicional.
++A descoberta do colega não lhe concedeu acesso privado à alternativa.
++
++## Formação, decisão e uso
++
++Os segundos somam as durações dos eventos de formação aceitos pelo
++grupo. Uma aula comum conta uma vez nesse total. O insumo de formação
++sai das contas dos participantes. O grão da produção sai da oficina.
++A coluna versão registra a escolha antes de assegurar equipamento e
++estoque. Todos os valores de massa estão em quilos.
++
++| Intervenção | Formação em s | Amostra | Versão | Serviço em min | Lotes | Farinha |
++| --- | ---: | ---: | ---: | ---: | ---: | ---: |
++| Troca avaliada em 29 min | 120 | 5 | 2 | 60 | 2 | 16 |
++| Troca avaliada em 30 min | 120 | 5 | 1 | 60 | 1 | 8 |
++| Sem oferta | 120 | 5 | 1 | 60 | 1 | 8 |
++| Sem máquina | 120 | 5 | 2 | 0 | 0 | 0 |
++| Apenas 9 kg de grão | 120 | 5 | 2 | 0 | 0 | 0 |
++| Interrupção aos 29 min | 120 | 5 | 2 | 29 | 0 | 0 |
++| Interrupção aos 30 min | 120 | 5 | 2 | 30 | 1 | 8 |
++| Hipótese errada | 100 | 4 | 1 | 60 | 1 | 8 |
++| Descoberta sem prática | 100 | 4 | 1 | 60 | 1 | 8 |
++| Alternativa expirada no turno | 120 | 5 | 1 | 60 | 1 | 8 |
++| Partida antes da primeira aula | 40 | 2 | — | 0 | 0 | 0 |
++| Segundo aluno sem a aula 17 | 180 | 7 | 1 | 60 | 1 | 8 |
++| Segundo aluno com a aula 17 | 220 | 8 | 2 | 60 | 2 | 16 |
++
++O ganho por hora veio do segundo lote. Os 20 kg debitados resultaram
++em 16 kg de farinha, 2 kg de farelo e 2 kg de perda. A máquina usou seus
++2.000 pontos-base de condição. No controle com recusa permaneceram
++10 kg de grão e 1.000 pontos-base. O turno de 29 minutos teve trabalho
++sem lote concluído. A remuneração ainda é uma proposta.
++
++## Conferência independente
++
++Cruzei dois trabalhadores habilitados, oferta presente ou ausente,
++custos de 0, 29, 30, 31 e 1.440 minutos, estoques de 9, 10, 19 e 20 kg,
++máquina ausente ou com 999, 1.000, 1.999 ou 2.000 pontos-base e serviço
++de 29, 30, 59 ou 60 minutos. Para repetir, usar `trained` para o trabalhador
++0 e `transmitted` para o 1. Em cada combinação reconstruir `yard` e
++`millingDay` com o estoque indicado. Para encurtar o turno, definir
++`stop.at` em 115.200 mais os minutos vezes 60, sem derramamento.
++
++Comparar com o menor número inteiro de lotes permitido pelas três
++divisões inteiras de condição por 1.000, grão por 10 e duração por
++30 ou 60. A falta de máquina equivale a capacidade zero. Das 1.600
++combinações, 320 não tinham máquina, 320 não tinham capacidade e 240
++não tinham grão suficiente. Entre os outros 720 serviços, 468 ficaram
++sem lote e 252 completaram pelo menos um. Os 256 lotes consumiram
++2.560 kg e geraram 2.048 kg de farinha, 256 kg de farelo e 256 kg
++de perda. Os 10.400 kg de amostras foram apurados separadamente.
++As somas agregam réplicas da abertura.
++
++A primeira tentativa de cruzamento reutilizou a ordem interrompida
++no braço de hora cheia. Passei a copiar a ordem antes de interromper.
++As duas execuções completas concordaram. Nos controles do motor
++também recusei a tentativa de renomear gestos idênticos para obter
++vantagem e a tentativa de usar o ID da promessa salarial para treinar.
++
++## Repetição e custo
++
++Cada caso teve reprodução integral após serialização e inversão das
++entradas do catálogo e do diário. Três séries de dez repetições do
++conjunto produziram a assinatura `118dfb44db040f39`. As médias foram
++69,66, 100,69 e 119,20 ms por conjunto. O p95 foi 82,96, 131,72 e 158,26 ms,
++respectivamente. O máximo de RSS observado nas três séries foi 227 MiB.
++Essas medições incluem a reconstrução e a conferência das 13 duplas.
++O p95 com dez medições coincide com o máximo.
++
++A comparação com a base usou 49 execuções de produção, 12 de folha
++e quatro de aprendizagem no formato anterior. Na primeira revisão os 65
++hashes e objetos coincidiram, mas a ordem de campos mudou em 37 saídas
++JSON. Restaurei a ordem original dos dados do turno. A repetição confirmou
++igualdade de valores, hashes e bytes nas 65 saídas.
++
++A disponibilidade por si só não garantiu adoção e a contratação não
++garantiu produção. O ensaio é local. Nenhuma trajetória populacional,
++decisão de preço, redistribuição de renda ou melhora de bem-estar foi
++inferida. Para reverter, guardar a abertura e os recibos válidos e
++seguir o [ADR 0089](<../architecture/adr/0089-village-techniques.md>).
+diff --git a/eval/village/society/milling/README.md b/eval/village/society/milling/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..62f680add0233959bf3e513aa148f0c2e9a82bce
+--- /dev/null
++++ b/eval/village/society/milling/README.md
+@@ -0,0 +1,33 @@
++# TEC-01 — Comparações da moagem
++
++## Protocolo
++
++Partir da [mesma abertura sintética](../../../../packages/engine/test/support/village-techniques.ts)
++dos testes do motor. O mestre e os dois alunos têm oito quilos cada
++para treino. O moinho tem 20 kg de grão, condição para dois lotes
++e um posto por uma hora. O trabalho não liquida a folha.
++
++Medir o caso com oferta e troca aceita. Conservar o mesmo treino ao
++retirar a oferta, subir o custo subjetivo de 29 para 30 minutos, retirar
++a máquina ou reduzir o grão a nove quilos. Interromper o serviço após
++29 ou 30 minutos. Medir o erro de uma etapa, a descoberta sem prática,
++a expiração do segundo método, a partida do único mestre antes do
++ensino e o contato com um segundo aluno. Fazer trabalhar o segundo
++aluno com e sem a aula adicional. A medida de uso exige lote concluído.
++
++O [ensaio](../../../../scripts/eval/village-techniques.ts) confere as duas
++quantidades físicas contra o saldo inicial e verifica que a soma da farinha,
++farelo, perdas e sobra cobre o grão. Confere ainda cada origem do gasto
++de prática, o desgaste e a validade do livro. Repetir cada braço com
++entrada serializada e ordem de eventos e catálogo invertida. Uma diferença
++de recibos, decisão ou produto interrompe a coleta. Repetir dez vezes
++para informar custo local, sem extrapolar para uma aldeia.
++
++Executar na raiz, com Node 24 e as dependências do projeto.
++
++```sh
++node scripts/eval/village-techniques.ts
++```
++
++As intervenções são controles da regra e têm parâmetros fixos. O número de
++adoções nesses casos não estima a probabilidade de adoção na população.
+diff --git a/packages/engine/src/index.test.ts b/packages/engine/src/index.test.ts
+index 090eadd81b1f12d1a443c4611bc6d556744d3b94..4724cca34e666128eb05e1dadc1283716f67efdc 100644
+--- a/packages/engine/src/index.test.ts
++++ b/packages/engine/src/index.test.ts
+@@ -553,6 +553,7 @@ describe("engine entry point", () => {
+       "runTransaction",
+       "runVillageBudget",
+       "runVillageMarket",
++      "runVillageMilling",
+       "runVillagePayroll",
+       "runVillageProduction",
+       "salientTopics",
+diff --git a/packages/engine/src/village/index.ts b/packages/engine/src/village/index.ts
+index 661d8af4a8bcd58cd7bf24edcccc8df1a1db761c..b65847b3ce38311deb38285c16b392b7baabdb30 100644
+--- a/packages/engine/src/village/index.ts
++++ b/packages/engine/src/village/index.ts
+@@ -270,6 +270,7 @@ export * from "./outcomes.ts";
+ export * from "./risk.ts";
+ export * from "./plans.ts";
+ export * from "./skills.ts";
++export * from "./techniques.ts";
+ export * from "./principles.ts";
+ export * from "./population.ts";
+ export * from "./contacts.ts";
+diff --git a/packages/engine/src/village/production-close.ts b/packages/engine/src/village/production-close.ts
+index 26b7a573d7e7befd879b651385d73aa3cd07106f..00e8df9387755653d201c468c2898e3d82cac764 100644
+--- a/packages/engine/src/village/production-close.ts
++++ b/packages/engine/src/village/production-close.ts
+@@ -31,7 +31,8 @@ function yields(state: Workshop, job: Job, batches: number): ProductionOutput[]
+
+ function measure(job: Job) {
+   const { shift, carried, reserved, capacity } = job;
+-  const { input, minutes: needed } = RECIPES[shift.order.recipe];
++  const { input, minutes: standard } = RECIPES[shift.order.recipe];
++  const needed = shift.millMinutes ?? standard;
+   const minutes = div(shift.until - shift.from, 60);
+   const total = minutes + carried;
+   const batches = Math.min(div(reserved, input), div(total, needed), capacity);
+@@ -115,12 +116,16 @@ function record(
+   origins: LotPortion[],
+   outputs: ProductionOutput[],
+ ) {
+-  const { order, ...assignment } = job.shift;
++  const { order, from, until, worker, place, account } = job.shift;
+   const { work, recipe } = order;
+   const { carried, capacity, reserved, operations } = job;
+   const produced = outputs.reduce((sum, row) => sum + row.amount, 0);
+   const row: ProductionRecord = {
+-    ...assignment,
++    from,
++    until,
++    worker,
++    place,
++    account,
+     ...calculation,
+     recipe,
+     work,
+diff --git a/packages/engine/src/village/production-types.ts b/packages/engine/src/village/production-types.ts
+index bdc0b5771b0f234f029dcdd6aff24f1d2c4b089a..a56a5e2161b5bb90bd60f42ac2e30afb41790d2a 100644
+--- a/packages/engine/src/village/production-types.ts
++++ b/packages/engine/src/village/production-types.ts
+@@ -92,6 +92,8 @@ export interface VillageProduction {
+ }
+
+ export interface Shift extends Assignment {
++  /** Only the coordinator can select a learned duration, after proving mastery. */
++  readonly millMinutes?: 30 | 60;
+   readonly order: WorkOrder;
+ }
+
+diff --git a/packages/engine/src/village/skill-exercise.ts b/packages/engine/src/village/skill-exercise.ts
+index 089adccc372a0a8844d2967eda684b0bddcc7834..b130efaefbc002542257353b1ed724f210485685 100644
+--- a/packages/engine/src/village/skill-exercise.ts
++++ b/packages/engine/src/village/skill-exercise.ts
+@@ -2,8 +2,8 @@
+ import type { Instant } from "./calendar.ts";
+ import { freeBalanceOf, runLedgerOrders } from "./ledger.ts";
+ import { duration, receipt, watch } from "./skill-contact.ts";
+-import { exercise, prerequisites, recall, status } from "./skill-history.ts";
+-import type { Note, Refusal, Session, Trial } from "./skill-schema.ts";
++import { exercise, expires, expose, prerequisites, recall, status } from "./skill-history.ts";
++import type { Experiment, Note, Refusal, Session, Trial } from "./skill-schema.ts";
+ import type { AccountId, OperationId } from "./transaction-types.ts";
+
+ function readiness(session: Session, trial: Trial, note: Note): Refusal | null {
+@@ -21,7 +21,7 @@ function available({ world }: Session, account: AccountId, id: number, amount: n
+   return item?.kind === "GOODS" && freeBalanceOf(ledger, account, item.resource) >= amount;
+ }
+
+-function consume({ world, method }: Session, trial: Trial, account: AccountId) {
++function consume({ world, method }: Session, trial: Trial | Experiment, account: AccountId) {
+   const { ledger } = world;
+   const stock = ledger.resources.find((row) => row.resource === method.material);
+   if (!stock) return null;
+@@ -37,7 +37,7 @@ function consume({ world, method }: Session, trial: Trial, account: AccountId) {
+   return batch.value.ledger;
+ }
+
+-function authorize(session: Session, trial: Trial) {
++function authorize(session: Session, trial: Trial | Experiment) {
+   const { method, world } = session;
+   const account = world.ledger.accounts.find((a) => a.account === trial.account);
+   if (account?.holder.kind !== "RESIDENT" || account.holder.resident !== trial.actor)
+@@ -70,3 +70,52 @@ export function perform(session: Session, trial: Trial) {
+     material: session.method.amount,
+   };
+ }
++
++/** Only a successful experiment gives the inventor a description, still without practice. */
++function recordIdea(session: Session, trial: Experiment) {
++  for (const [i, understood] of trial.steps.entries()) {
++    expose(session, {
++      via: "INVENTED",
++      index: i + 1,
++      understood,
++      observed: understood,
++      at: trial.at,
++      receivedAt: trial.at,
++      source: trial.id,
++      by: trial.actor,
++      meeting: null,
++      alias: null,
++      quality: 10000,
++      expiresAt: expires(session, trial.at),
++    });
++  }
++}
++
++function repeated(session: Session, trial: Experiment) {
++  const { parts } = recall(session, trial.at);
++  if (parts.length !== session.method.steps.length || trial.steps.length !== parts.length)
++    return false;
++  return parts.every((part) => trial.steps[part.index - 1] === part.understood);
++}
++
++/** Spend time and material before comparing the actual trial with the hidden procedure. */
++export function experiment(session: Session, trial: Experiment) {
++  if (!prerequisites(session, trial.at)) return receipt(trial, "PREREQUISITE");
++  if (repeated(session, trial)) return receipt(trial, "ALREADY_SEEN");
++  const ledger = authorize(session, trial);
++  if (typeof ledger === "string") return receipt(trial, ledger);
++  if (!ledger) return null;
++  session.world.ledger = ledger;
++  session.person.until = trial.at;
++  const expected = session.method.steps;
++  const correct =
++    expected.length === trial.steps.length &&
++    expected.every((step, index) => step === trial.steps[index]);
++  if (correct) recordIdea(session, trial);
++  return {
++    ...receipt(trial),
++    correct,
++    material: session.method.amount,
++    seconds: duration(session),
++  };
++}
+diff --git a/packages/engine/src/village/skill-schema.ts b/packages/engine/src/village/skill-schema.ts
+index 7f35bacfe97699b1340dfe49b1b778daa477fa53..71959fbcd22ba593a7c4bfd9f479103760c08470 100644
+--- a/packages/engine/src/village/skill-schema.ts
++++ b/packages/engine/src/village/skill-schema.ts
+@@ -52,11 +52,22 @@ export const journal = z.strictObject({
+   events: z.array(event).max(4096),
+ });
+
++const hypothesis = z.strictObject({
++  ...record,
++  kind: z.literal("EXPERIMENT"),
++  account: id,
++  steps: z.array(positive).min(1).max(8),
++});
++const research = z.discriminatedUnion("kind", [...event.options, hypothesis]);
++/** Extended input for TEC-01. MEN-07 on its own still accepts only the original journal. */
++export const researchJournal = journal.extend({ events: z.array(research).max(4096) });
++export type Experiment = z.output<typeof hypothesis>;
++
+ const offer = method.omit({ owner: true, learnedAt: true, cause: true });
+ export const learned = planning.extend({ actions: z.array(offer).max(6) });
+-export type SkillInput = z.output<typeof journal>;
++export type SkillInput = z.output<typeof researchJournal>;
+ export type Technique = z.output<typeof technique>;
+-export type Event = z.output<typeof event>;
++export type Event = z.output<typeof research>;
+ export type Copy = z.output<typeof part>;
+ export type Student = z.output<typeof witness>;
+ export type Read = z.output<typeof read>;
+@@ -78,7 +89,7 @@ export interface VillageSkillContext {
+ }
+
+ export interface Exposure extends Copy {
+-  via: "READ" | "SEEN" | "TAUGHT";
++  via: "READ" | "SEEN" | "TAUGHT" | "INVENTED";
+   by: number | null;
+   source: number;
+   receivedAt: number;
+@@ -131,6 +142,7 @@ export type Refusal =
+   | "BUSY"
+   | "ABSENT"
+   | "UNQUALIFIED"
++  | "ALREADY_SEEN"
+   | "PREREQUISITE"
+   | "INCOMPLETE"
+   | "TOOL"
+diff --git a/packages/engine/src/village/skill-session.ts b/packages/engine/src/village/skill-session.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..cfbef6e77aedc7bf0e59b843aacf70ccc9b5f4b6
+--- /dev/null
++++ b/packages/engine/src/village/skill-session.ts
+@@ -0,0 +1,66 @@
++/** Common execution of checked learning journals. Only a milling study may include trials by invention. */
++import { err, ok, type Result } from "../domain/result.ts";
++import { duration, receipt, study, teach } from "./skill-contact.ts";
++import { experiment, perform } from "./skill-exercise.ts";
++import { repertoire } from "./skill-history.ts";
++import type {
++  Event,
++  Receipt,
++  Session,
++  SkillInput,
++  VillageSkillContext,
++  VillageSkillError,
++  VillageSkillReplay,
++  Workshop,
++} from "./skill-schema.ts";
++import { openWorkshop } from "./skill-validation.ts";
++
++function execute(session: Session, row: Exclude<Event, { kind: "LEAVE" }>) {
++  const { world, person } = session;
++  const from = row.kind === "READ" ? row.at : row.at - duration(session);
++  if (from < person.until) return receipt(row, "BUSY");
++  if (row.kind === "READ") return study(session, row);
++  if (row.kind === "TEACH") return teach(session, row);
++  const present = world.context.visits.stays.some(
++    (stay) =>
++      stay.resident === row.actor &&
++      stay.from <= from &&
++      row.at <= stay.until &&
++      stay.activity !== "REST",
++  );
++  if (!present) return receipt(row, "ABSENT");
++  return row.kind === "EXPERIMENT" ? experiment(session, row) : perform(session, row);
++}
++
++function apply(world: Workshop, row: Event): Receipt | null {
++  const person = world.people.get(row.actor);
++  if (!person) return null;
++  if (!person.active) return receipt(row, "LEFT");
++  if (row.kind === "LEAVE") {
++    person.active = false;
++    return receipt(row);
++  }
++  const method = world.methods.get(row.technique);
++  if (!method) return null;
++  return execute({ person, method, world }, row);
++}
++
++/** Canonical order does not depend on the submitted list. */
++export function learn(
++  context: VillageSkillContext,
++  input: SkillInput,
++): Result<VillageSkillReplay, VillageSkillError> {
++  const world = openWorkshop(context, input);
++  if (typeof world === "string") return err({ code: world });
++  const { events, at } = input;
++  const receipts: Receipt[] = [];
++  for (const row of events.sort((a, b) => a.at - b.at || a.id - b.id)) {
++    const entry = apply(world, row);
++    if (!entry) return err({ code: row.kind === "READ" ? "INVALID_SOURCE" : "INVALID_LEDGER" });
++    receipts.push(entry);
++  }
++  const people = [...world.people.values()]
++    .map((person) => repertoire(world, person, at))
++    .sort((a, b) => a.resident - b.resident);
++  return ok({ formatVersion: 1, at, people, ledger: world.ledger, receipts });
++}
+diff --git a/packages/engine/src/village/skill-validation.ts b/packages/engine/src/village/skill-validation.ts
+index fa4d9556bb3a6f53eb270ef880bbc1e900874905..5d006e810300fd3b5a4a154431fe0a0836d9815c 100644
+--- a/packages/engine/src/village/skill-validation.ts
++++ b/packages/engine/src/village/skill-validation.ts
+@@ -66,6 +66,7 @@ function witness(world: Workshop, row: Event, method: Technique, student: Studen
+
+ function references(world: Workshop, row: Event) {
+   if (row.kind === "LEAVE") return true;
++  if (row.kind === "EXPERIMENT") return world.methods.has(row.technique);
+   const method = world.methods.get(row.technique);
+   if (!method) return false;
+   if (row.kind === "READ") return row.index <= method.steps.length;
+diff --git a/packages/engine/src/village/skills.ts b/packages/engine/src/village/skills.ts
+index f1d68c195b5ed39aecdacfbc5cb83546cb701a84..9742dc70638e2428c9aaccf9875bc27b35eed7e7 100644
+--- a/packages/engine/src/village/skills.ts
++++ b/packages/engine/src/village/skills.ts
+@@ -1,28 +1,21 @@
+ /** Transmit a learned technique through an observed action or a deliberate lesson (ADR 0085). */
+-import { err, ok, type Result } from "../domain/result.ts";
++import { err, type Result } from "../domain/result.ts";
+ import {
+   composeVillagePlan,
+   type VillagePlanContext,
+   type VillagePlanDecision,
+   type VillagePlanError,
+ } from "./plans.ts";
+-import { duration, receipt, study, teach } from "./skill-contact.ts";
+-import { perform } from "./skill-exercise.ts";
+-import { repertoire } from "./skill-history.ts";
++import { learn } from "./skill-session.ts";
+ import {
+   journal,
+   learned,
+-  type Event,
+   type MethodOffer,
+-  type Receipt,
+-  type Session,
+   type VillageRepertoire,
+   type VillageSkillContext,
+   type VillageSkillError,
+   type VillageSkillReplay,
+-  type Workshop,
+ } from "./skill-schema.ts";
+-import { openWorkshop } from "./skill-validation.ts";
+
+ export type {
+   VillageSkillContext,
+@@ -33,35 +26,6 @@ export type {
+   VillageLearnedPlanRequest,
+ } from "./skill-schema.ts";
+
+-function execute(session: Session, row: Exclude<Event, { kind: "LEAVE" }>) {
+-  const { world, person } = session;
+-  const from = row.kind === "READ" ? row.at : row.at - duration(session);
+-  if (from < person.until) return receipt(row, "BUSY");
+-  if (row.kind === "READ") return study(session, row);
+-  if (row.kind === "TEACH") return teach(session, row);
+-  const present = world.context.visits.stays.some(
+-    (stay) =>
+-      stay.resident === row.actor &&
+-      stay.from <= from &&
+-      row.at <= stay.until &&
+-      stay.activity !== "REST",
+-  );
+-  return present ? perform(session, row) : receipt(row, "ABSENT");
+-}
+-
+-function apply(world: Workshop, row: Event): Receipt | null {
+-  const person = world.people.get(row.actor);
+-  if (!person) return null;
+-  if (!person.active) return receipt(row, "LEFT");
+-  if (row.kind === "LEAVE") {
+-    person.active = false;
+-    return receipt(row);
+-  }
+-  const method = world.methods.get(row.technique);
+-  if (!method) return null;
+-  return execute({ person, method, world }, row);
+-}
+-
+ /**
+  * Rebuild personal learning from an authenticated opening, a contact schedule and v1 events.
+  * Refused activities remain auditable. A malformed source or failed posting aborts the draft.
+@@ -73,19 +37,7 @@ export function replayVillageSkills(
+ ): Result<VillageSkillReplay, VillageSkillError> {
+   const parsed = journal.safeParse(raw);
+   if (!parsed.success) return err({ code: "INVALID_SKILLS" });
+-  const world = openWorkshop(context, parsed.data);
+-  if (typeof world === "string") return err({ code: world });
+-  const { events, at } = parsed.data;
+-  const receipts: Receipt[] = [];
+-  for (const row of events.sort((a, b) => a.at - b.at || a.id - b.id)) {
+-    const entry = apply(world, row);
+-    if (!entry) return err({ code: row.kind === "READ" ? "INVALID_SOURCE" : "INVALID_LEDGER" });
+-    receipts.push(entry);
+-  }
+-  const people = [...world.people.values()]
+-    .map((person) => repertoire(world, person, at))
+-    .sort((a, b) => a.resident - b.resident);
+-  return ok({ formatVersion: 1, at, people, ledger: world.ledger, receipts });
++  return learn(context, parsed.data);
+ }
+
+ function acquired(person: VillageRepertoire, offer: MethodOffer) {
+diff --git a/packages/engine/src/village/technique-choice.ts b/packages/engine/src/village/technique-choice.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9adddac87f4ad875c396cdad36c9e3dd85c839e
+--- /dev/null
++++ b/packages/engine/src/village/technique-choice.ts
+@@ -0,0 +1,36 @@
++/** The alternative may be considered only from the worker's own living repertoire. */
++import type { Shift } from "./production-types.ts";
++import type { VillageRepertoire } from "./skill-schema.ts";
++
++interface Offer {
++  readonly traditional: number;
++  readonly alternative: number;
++  readonly offered: boolean;
++  readonly switchingMinutes: number;
++}
++
++export interface Choice {
++  readonly version: 1 | 2 | null;
++  readonly reason: "IMPROVED" | "NO_METHOD" | "UNAVAILABLE" | "DECLINED" | "UNTRAINED";
++  readonly minutesPerBatch: 30 | 60 | null;
++  readonly practice: number | null;
++}
++
++function qualified(person: VillageRepertoire, id: number, until: number) {
++  const skill = person.skills.find((row) => row.id === id);
++  if (skill?.status !== "KNOWN" || !person.active) return null;
++  return skill.parts.every((part) => part.expiresAt > until) ? skill.cause : null;
++}
++
++/** The advantage is per 10 kg before machine, material and duration constraints. */
++export function selectMethod(person: VillageRepertoire, shift: Shift, offer: Offer): Choice {
++  const base = qualified(person, offer.traditional, shift.until);
++  if (base === null)
++    return { version: null, reason: "NO_METHOD", minutesPerBatch: null, practice: null };
++  const original = { version: 1, minutesPerBatch: 60, practice: base } as const;
++  if (!offer.offered) return { ...original, reason: "UNAVAILABLE" };
++  const next = qualified(person, offer.alternative, shift.until);
++  if (next === null) return { ...original, reason: "UNTRAINED" };
++  if (offer.switchingMinutes >= 30) return { ...original, reason: "DECLINED" };
++  return { version: 2, reason: "IMPROVED", minutesPerBatch: 30, practice: next };
++}
+diff --git a/packages/engine/src/village/technique-stock.ts b/packages/engine/src/village/technique-stock.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..630845a4c7a4cf1fa9bb4748230330333a3ca31b
+--- /dev/null
++++ b/packages/engine/src/village/technique-stock.ts
+@@ -0,0 +1,95 @@
++/** Debit the physical origins of each paid practice exactly once before production. */
++import { take } from "./economy-lots.ts";
++import { reconciled } from "./economy-opening.ts";
++import type { LotPortion } from "./economy-types.ts";
++import type { LedgerEntry, VillageLedger } from "./ledger-types.ts";
++import type { Workshop } from "./production-types.ts";
++import type { SkillInput } from "./skill-schema.ts";
++import type { VillageVisits } from "./visits.ts";
++
++export interface PracticeDebit {
++  readonly event: number;
++  readonly lot: number;
++  readonly origins: readonly LotPortion[];
++}
++
++function lotsAt(state: Workshop, line: LedgerEntry, place: number) {
++  const { from, instant } = line;
++  if (from.kind !== "ACCOUNT") return [];
++  return [...state.lots.values()]
++    .filter(
++      (lot) =>
++        lot.account === from.account &&
++        lot.place === place &&
++        lot.condition > 0 &&
++        (lot.until === null || lot.until > instant),
++    )
++    .sort((a, b) => a.id - b.id);
++}
++
++function location(state: Workshop, line: LedgerEntry, visits: VillageVisits) {
++  const { from, instant } = line;
++  if (from.kind !== "ACCOUNT") return null;
++  const owner = state.ledger.accounts.find((row) => row.account === from.account)?.holder;
++  if (owner?.kind !== "RESIDENT") return null;
++  const visit = visits.stays.find(
++    (row) => row.resident === owner.resident && row.from < instant && instant <= row.until,
++  );
++  return visit?.place ?? null;
++}
++
++function equipment(journal: SkillInput) {
++  const tools = new Map(journal.catalog.map((m) => [m.id, m.tool]));
++  const byEvent = new Map<number, number | null>();
++  for (const row of journal.events) {
++    if (row.kind !== "LEAVE") byEvent.set(row.id, tools.get(row.technique) ?? null);
++  }
++  return byEvent;
++}
++
++function debit(
++  state: Workshop,
++  line: LedgerEntry,
++  visits: VillageVisits,
++  tools: Map<number, number | null>,
++) {
++  const event = line.operationId;
++  const place = location(state, line, visits);
++  if (event === null || place === null || line.kind !== "LOSS") return null;
++  const lots = lotsAt(state, line, place);
++  const tool = tools.get(event);
++  if (tool !== null && !lots.some((lot) => lot.resource === tool)) return null;
++  const payments: PracticeDebit[] = [];
++  let left = line.amount;
++  for (const lot of lots.filter((entry) => entry.resource === line.resource)) {
++    const amount = Math.min(lot.amount, left);
++    const { taken, rest } = take(lot, amount);
++    if (lot.amount === amount) state.lots.delete(lot.id);
++    else state.lots.set(lot.id, { ...lot, amount: lot.amount - amount, origins: rest });
++    payments.push({ event, lot: lot.id, origins: taken });
++    left -= amount;
++    if (left === 0) return payments;
++  }
++  return null;
++}
++
++/** Match ledger losses to training lots, preserving all other workshop balances and holds. */
++export function practiceDebits(
++  state: Workshop,
++  ledger: VillageLedger,
++  visits: VillageVisits,
++  journal: SkillInput,
++) {
++  const payments: PracticeDebit[] = [];
++  const tools = equipment(journal);
++  for (const line of ledger.entries.slice(state.ledger.entries.length)) {
++    const parts = debit(state, line, visits, tools);
++    if (!parts) return null;
++    for (const cost of parts) {
++      payments.push(cost);
++      state.nextOperation = Math.max(state.nextOperation, cost.event + 1);
++    }
++  }
++  state.ledger = ledger;
++  return reconciled(state) ? payments : null;
++}
+diff --git a/packages/engine/src/village/techniques.test.ts b/packages/engine/src/village/techniques.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..02d06c11b9dc05a34c2ab2f9dfcd34accc394dbb
+--- /dev/null
++++ b/packages/engine/src/village/techniques.test.ts
+@@ -0,0 +1,228 @@
++import { describe, expect, it } from "vitest";
++
++import { baseFoundation } from "../../test/support/village-foundation.ts";
++import { value } from "../../test/support/village.ts";
++import { accountId, resourceId } from "../../test/support/village-ledgers.ts";
++import { LEAVE } from "../../test/support/village-skills.ts";
++import {
++  apprentice,
++  faster,
++  idea,
++  master,
++  millingDay,
++  millStudy,
++  ordinary,
++  practice,
++  splitSamples,
++  trained,
++  transmitted,
++  yard,
++} from "../../test/support/village-techniques.ts";
++import { balanceOf, checkVillageLedger } from "./ledger.ts";
++import { replayVillageSkills } from "./skills.ts";
++import { runVillageMilling } from "./techniques.ts";
++
++describe("versioned milling after learning", () => {
++  it("given a trained apprentice when two batches fit then both processes pay for their inputs", () => {
++    const ctx = yard();
++    const result = value(runVillageMilling(ctx, millStudy()));
++    expect(result.decision).toMatchObject({
++      worker: 0,
++      version: 2,
++      used: true,
++      practice: 13,
++      minutesPerBatch: 30,
++    });
++    expect(result.production.journal).toMatchObject([
++      {
++        minutes: 60,
++        batches: 2,
++        consumed: 20,
++        waste: 2,
++        origins: [{ root: 8, amount: 20 }],
++        outputs: [{ amount: 16 }, { amount: 2 }],
++      },
++    ]);
++    expect(result.production.tools[0]?.condition).toBe(0);
++    expect(balanceOf(result.production.ledger, accountId(0), resourceId(5))).toBe(5);
++    expect(balanceOf(ctx.ledger, accountId(0), resourceId(5))).toBe(8);
++    expect(checkVillageLedger(result.production.ledger).ok).toBe(true);
++  });
++
++  it("given a discovery without practice when the faster recipe is offered then knowing the steps alone grants no gain", () => {
++    const result = value(runVillageMilling(yard(), millStudy([...apprentice, idea])));
++    expect(result.learning.receipts.at(-1)).toMatchObject({
++      kind: "EXPERIMENT",
++      correct: true,
++      seconds: 20,
++      material: 1,
++    });
++    expect(result.decision).toMatchObject({ version: 1, reason: "UNTRAINED", minutesPerBatch: 60 });
++    expect(result.production.journal[0]?.batches).toBe(1);
++  });
++
++  it("given an incorrect hypothesis when practicing next then only the failed trial consumed material", () => {
++    const events = [...apprentice, { ...idea, steps: [4, 8] }, practice];
++    const result = value(runVillageMilling(yard(), millStudy(events)));
++    expect(result.learning.receipts.slice(-2)).toMatchObject([
++      { correct: false, seconds: 20, material: 1 },
++      { reason: "INCOMPLETE", material: 0 },
++    ]);
++    expect(result.decision.version).toBe(1);
++  });
++
++  it("given a skilled miller when switching seems as costly as the saving then the traditional batch is used", () => {
++    const result = value(runVillageMilling(yard(), { ...millStudy(), switchingMinutes: 30 }));
++    expect(result.decision).toMatchObject({
++      work: 101,
++      at: 115200,
++      offered: true,
++      switchingMinutes: 30,
++      version: 1,
++      reason: "DECLINED",
++      used: true,
++    });
++    expect(result.production.journal).toMatchObject([{ batches: 1, consumed: 10, waste: 1 }]);
++  });
++
++  it("given a known technique when no offer exists then the mill uses its original procedure", () => {
++    const result = value(runVillageMilling(yard(), { ...millStudy(), offered: false }));
++    expect(result.decision).toMatchObject({ version: 1, reason: "UNAVAILABLE" });
++  });
++
++  it("given an apprentice without a mill when trained then the knowledge survives but yields no output", () => {
++    const result = value(
++      runVillageMilling(yard(), { ...millStudy(), production: millingDay(0, 20, false) }),
++    );
++    expect(result.decision).toMatchObject({ version: 2, used: false, practice: 13 });
++    expect(result.decision).toMatchObject({
++      at: 115200,
++      offered: true,
++      switchingMinutes: 0,
++      technique: 20,
++    });
++    expect(result.production.refused).toMatchObject([{ reason: "NO_TOOL" }]);
++    expect(result.production.journal).toEqual([]);
++  });
++
++  it("given nine kilograms when the improved method is selected then it cannot create the missing grain", () => {
++    const result = value(
++      runVillageMilling(yard(9), { ...millStudy(), production: millingDay(0, 9) }),
++    );
++    expect(result.production.refused).toMatchObject([{ reason: "INSUFFICIENT_STOCK" }]);
++    expect(result.decision.used).toBe(false);
++  });
++
++  it("given the departure of the only master when no transmission occurred then there is no qualified operator", () => {
++    const result = value(runVillageMilling(yard(), millStudy([...master, LEAVE])));
++    expect(result.decision).toMatchObject({ version: null, used: false, reason: "NO_METHOD" });
++    expect(result.production.journal).toEqual([]);
++  });
++
++  it("given a forgotten improvement when the shift begins then the worker still uses the retained method", () => {
++    const request = millStudy();
++    const learning = { ...request.learning, catalog: [ordinary, { ...faster, retention: 1800 }] };
++    const result = value(runVillageMilling(yard(), { ...request, learning }));
++    expect(result.decision).toMatchObject({ version: 1, reason: "UNTRAINED" });
++  });
++
++  it("given a student taught after invention when practicing then the new method travels only with the received lesson", () => {
++    const result = value(
++      runVillageMilling(yard(), { ...millStudy(transmitted), production: millingDay(1) }),
++    );
++    expect(result.decision).toMatchObject({ worker: 1, practice: 18, version: 2, used: true });
++    expect(result.learning.people[1]?.skills[1]?.parts).toMatchObject([
++      { via: "TAUGHT", by: 0, source: 17 },
++      { via: "TAUGHT", by: 0, source: 17 },
++    ]);
++  });
++
++  it("given a circular dependency when loading the catalog then no trial starts", () => {
++    const request = millStudy();
++    const learning = {
++      ...request.learning,
++      catalog: [{ ...ordinary, prerequisites: [20] }, faster],
++    };
++    expect(runVillageMilling(yard(), { ...request, learning })).toEqual({
++      ok: false,
++      error: { code: "INVALID_SKILLS" },
++    });
++  });
++
++  it("given the same receipts when replayed in reverse input order then the entire history is identical", () => {
++    const source = millStudy(trained);
++    const restored = JSON.parse(JSON.stringify(millStudy([...trained].reverse()))) as unknown;
++    expect(value(runVillageMilling(yard(), restored))).toEqual(
++      value(runVillageMilling(yard(), source)),
++    );
++  });
++
++  it("given a trained worker outside the workshop permissions when taking a shift then no work is authorized", () => {
++    const ctx = { ...yard(), foundation: baseFoundation() };
++    const request = { ...millStudy(transmitted), production: millingDay(1) };
++    expect(runVillageMilling(ctx, request)).toEqual({
++      ok: false,
++      error: { code: "INVALID_SHIFT" },
++    });
++  });
++
++  it("given a lesson already received when the student repeats its exact gestures as an idea then credit remains with the teacher", () => {
++    const repeat = { ...idea, actor: 1, account: 1, id: 19, at: practice.at + 180 };
++    const request = { ...millStudy([...transmitted, repeat]), production: millingDay(1) };
++    const result = value(runVillageMilling(yard(), request));
++    expect(result.learning.receipts.at(-1)).toMatchObject({ reason: "ALREADY_SEEN", material: 0 });
++    expect(result.learning.people[1]?.skills[1]?.parts[0]?.by).toBe(0);
++  });
++
++  it("given material split across lots when the trial draws from both then the ordered roots cover the debit exactly", () => {
++    const result = value(runVillageMilling(yard(), splitSamples()));
++    expect(result.materials).toEqual(
++      expect.arrayContaining([
++        { event: 12, lot: 105, origins: [{ root: 105, amount: 1 }] },
++        { event: 12, lot: 110, origins: [{ root: 110, amount: 1 }] },
++      ]),
++    );
++    expect(balanceOf(result.production.ledger, accountId(0), resourceId(5))).toBe(3);
++  });
++
++  it("given the teaching tool is kept elsewhere when claiming it as available then the draft cannot invent access", () => {
++    const study = millStudy();
++    const learning = { ...study.learning, catalog: [{ ...ordinary, tool: 1 }, faster] };
++    const ctx = yard();
++    expect(runVillageMilling(ctx, { ...study, learning })).toEqual({
++      ok: false,
++      error: { code: "INVALID_INVENTORY" },
++    });
++    expect(balanceOf(ctx.ledger, accountId(2), resourceId(1))).toBe(20);
++  });
++
++  it("given a fabricated duration when submitted with the request then it cannot change the recipe", () => {
++    expect(runVillageMilling(yard(), { ...millStudy(), millMinutes: 1 })).toEqual({
++      ok: false,
++      error: { code: "INVALID_PLAN" },
++    });
++  });
++
++  it("given a relabeled method when a trial copies every original step then the catalog cannot grant a speedup", () => {
++    const data = millStudy([...apprentice, { ...idea, steps: ordinary.steps }, practice]);
++    const catalog = [ordinary, { ...faster, steps: ordinary.steps }];
++    const input = { ...data, learning: { ...data.learning, catalog } };
++    const result = runVillageMilling(yard(), input);
++    expect(result.ok).toBe(false);
++    expect(result).toEqual({ ok: false, error: { code: "INVALID_SKILLS" } });
++  });
++
++  it("given an experiment billed under the pending wage id when closing the workshop then the payment remains unclaimed", () => {
++    const data = millStudy([...apprentice, { ...idea, id: 101 }, practice]);
++    const ctx = yard();
++    expect(runVillageMilling(ctx, data)).toEqual({ ok: false, error: { code: "INVALID_LEDGER" } });
++    expect(ctx.ledger.receipts).toEqual([]);
++  });
++
++  it("given an experiment when reading a plain teaching journal then the earlier schema remains strict", () => {
++    expect(replayVillageSkills(yard(), millStudy().learning)).toEqual({
++      ok: false,
++      error: { code: "INVALID_SKILLS" },
++    });
++  });
++});
+diff --git a/packages/engine/src/village/techniques.ts b/packages/engine/src/village/techniques.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e8b5763f09f8083b53169d423ded88716c96ebe
+--- /dev/null
++++ b/packages/engine/src/village/techniques.ts
+@@ -0,0 +1,153 @@
++/** Invention and adoption of two milling procedures (TEC-01). The coordinator alone sees this replay. */
++import { z } from "zod";
++import { err, ok, type Result } from "../domain/result.ts";
++import { SECONDS_PER_DAY } from "./calendar.ts";
++import type { EconomyContext } from "./economy.ts";
++import { prepareWorkshop } from "./production-plan.ts";
++import { processWorkshop } from "./production-run.ts";
++import { productionSchema } from "./production-schema.ts";
++import type { ProductionError, Shift, VillageProduction } from "./production-types.ts";
++import {
++  researchJournal,
++  type VillageSkillContext,
++  type VillageSkillError,
++  type VillageSkillReplay,
++} from "./skill-schema.ts";
++import { learn } from "./skill-session.ts";
++import { selectMethod, type Choice } from "./technique-choice.ts";
++import { practiceDebits, type PracticeDebit } from "./technique-stock.ts";
++
++const request = z.strictObject({
++  formatVersion: z.literal(1),
++  offered: z.boolean(),
++  switchingMinutes: z.uint32().max(1440),
++  traditional: z.uint32().positive(),
++  alternative: z.uint32().positive(),
++  learning: researchJournal,
++  production: productionSchema,
++});
++type Study = z.output<typeof request>;
++export type VillageMillingRequest = z.input<typeof request>;
++export type VillageMillingContext = VillageSkillContext & EconomyContext;
++export type VillageMillingError = VillageSkillError | ProductionError;
++
++/** An offer and a decision are not evidence of work. The journal records actual outputs. */
++export interface VillageMilling {
++  readonly formatVersion: 1;
++  readonly learning: VillageSkillReplay;
++  readonly materials: readonly PracticeDebit[];
++  readonly decision: Choice & {
++    readonly at: number;
++    readonly offered: boolean;
++    readonly switchingMinutes: number;
++    readonly worker: number;
++    readonly work: number;
++    readonly technique: number | null;
++    readonly used: boolean;
++  };
++  readonly production: VillageProduction;
++}
++
++function sameSteps(initial: readonly number[], proposed: readonly number[]) {
++  return (
++    initial.length === proposed.length && initial.every((step, index) => step === proposed[index])
++  );
++}
++
++function pair({ traditional, alternative, learning }: Study) {
++  const base = learning.catalog.find((m) => m.id === traditional);
++  const next = learning.catalog.find((m) => m.id === alternative);
++  if (learning.catalog.length !== 2 || base?.prerequisites.length !== 0) return false;
++  if (next?.prerequisites.length !== 1 || next.prerequisites[0] !== traditional) return false;
++  if (sameSteps(base.steps, next.steps)) return false;
++  return learning.events.every((row) => row.kind !== "EXPERIMENT" || row.technique === alternative);
++}
++
++function chronological(ctx: VillageMillingContext, study: Study, shift: Shift) {
++  const { production, learning } = study;
++  const earliest = learning.events.reduce((at, event) => Math.min(at, event.at), learning.at);
++  if (production.inventory.events.some((event) => event.at > earliest)) return false;
++  const overlaps = ctx.visits.stays.some(
++    (stay) => stay.resident === shift.worker && stay.from < shift.until && stay.until > shift.from,
++  );
++  return !overlaps && shift.order.recipe === "MILL" && shift.order.resume === undefined;
++}
++
++function technique(study: Study, choice: Choice) {
++  if (choice.version === null) return null;
++  return choice.version === 2 ? study.alternative : study.traditional;
++}
++
++type Prepared = Extract<ReturnType<typeof prepareWorkshop>, { ok: true }>["value"];
++
++function record(
++  study: Study,
++  shift: Shift,
++  choice: Choice,
++  output: Pick<VillageProduction, "journal">,
++) {
++  return {
++    ...choice,
++    at: shift.from,
++    offered: study.offered,
++    switchingMinutes: study.switchingMinutes,
++    worker: shift.worker,
++    work: shift.order.work,
++    technique: technique(study, choice),
++    used: output.journal.some((row) => row.batches > 0),
++  };
++}
++
++function produce(
++  prepared: Prepared,
++  shift: Shift,
++  study: Study,
++  learning: VillageSkillReplay,
++  ctx: VillageMillingContext,
++): Result<VillageMilling, VillageMillingError> {
++  const { day, state, pending, schedules } = prepared;
++  const person = learning.people.find((row) => row.resident === shift.worker);
++  if (!person) return err({ code: "INVALID_CONTEXT" });
++  const ids = new Set(pending.map((row) => row.order.operationId));
++  if (learning.ledger.receipts.some((row) => ids.has(row.operationId)))
++    return err({ code: "INVALID_LEDGER" });
++  const materials = practiceDebits(state, learning.ledger, ctx.visits, study.learning);
++  if (!materials) return err({ code: "INVALID_INVENTORY" });
++  const choice = selectMethod(person, shift, study);
++  const millMinutes = choice.minutesPerBatch;
++  const shifts = millMinutes === null ? [] : [{ ...shift, millMinutes }];
++  const output = processWorkshop(state, shifts, day);
++  if (!output.ok) return output;
++  return ok({
++    formatVersion: 1,
++    learning,
++    materials,
++    decision: record(study, shift, choice, output.value),
++    production: { ...output.value, schedules, pending },
++  });
++}
++
++/**
++ * Reproduce paid training followed by one accepted milling shift. The ledger and inventory
++ * start at the same opening, training precedes production and the procedure comes from
++ * the worker's demonstrated repertoire. Any structural failure discards both drafts.
++ */
++export function runVillageMilling(
++  ctx: VillageMillingContext,
++  raw: unknown,
++): Result<VillageMilling, VillageMillingError> {
++  const parsed = request.safeParse(raw);
++  if (!parsed.success) return err({ code: "INVALID_PLAN" });
++  const study = parsed.data;
++  if (!pair(study)) return err({ code: "INVALID_SKILLS" });
++  const prepared = prepareWorkshop(ctx, study.production);
++  if (!prepared.ok) return prepared;
++  const { shifts, state, day } = prepared.value;
++  const [shift] = shifts;
++  if (shifts.length !== 1 || !shift || study.learning.at !== day * SECONDS_PER_DAY)
++    return err({ code: "INVALID_SHIFT" });
++  if (!chronological(ctx, study, shift)) return err({ code: "INVALID_SHIFT" });
++  const learned = learn({ ...ctx, ledger: state.ledger }, study.learning);
++  if (!learned.ok) return learned;
++  return produce(prepared.value, shift, study, learned.value, ctx);
++}
+diff --git a/packages/engine/test/support/village-techniques.ts b/packages/engine/test/support/village-techniques.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e0846bed1db53c4164facf09ad63fe0850cf1000
+--- /dev/null
++++ b/packages/engine/test/support/village-techniques.ts
+@@ -0,0 +1,139 @@
++/** A practice yard on day zero followed by a paid milling shift on day one. */
++import { createVillageLedger } from "../../src/village/ledger.ts";
++import { emptyVillageVisits, planMeeting, planStay } from "../../src/village/visits.ts";
++import { value } from "./village.ts";
++import { foundationWithPlace, residentId } from "./village-foundation.ts";
++import { baseHousing } from "./village-housing.ts";
++import { accountId, resourceId } from "./village-ledgers.ts";
++import { NOW } from "./village-outcomes.ts";
++import { grain, mill, plan, shift, stock, tool, worker } from "./village-production.ts";
++import { AGAIN, BEGIN, FIRST, METHOD, SECOND, TEACH, TRY, school } from "./village-skills.ts";
++import { meetingRequest, stayRequest } from "./village-visits.ts";
++
++export const ordinary = { ...METHOD, tool: null, material: 5, retention: 172800 };
++export const faster = { ...ordinary, id: 20, prerequisites: [10], steps: [4, 7] };
++export const master = [FIRST, SECOND, BEGIN, { ...AGAIN, observers: [] }];
++export const apprentice = [...master, TEACH, TRY];
++export const idea = {
++  kind: "EXPERIMENT",
++  actor: 0,
++  id: 12,
++  at: NOW - 540,
++  technique: 20,
++  account: 0,
++  steps: [4, 7],
++};
++export const practice = { ...TRY, id: 13, at: NOW - 510, technique: 20 };
++export const trained = [...apprentice, idea, practice];
++export const transmitted = [
++  ...trained,
++  { ...TEACH, id: 14, at: NOW - 620, student: 1, meeting: 53 },
++  { ...TRY, id: 15, actor: 1, account: 1 },
++  { ...practice, id: 16, at: NOW - 480 },
++  {
++    ...TEACH,
++    id: 17,
++    at: NOW - 400,
++    actor: 0,
++    student: 1,
++    meeting: 54,
++    technique: 20,
++    parts: [
++      { index: 1, understood: 4 },
++      { index: 2, understood: 7 },
++    ],
++  },
++  { ...practice, id: 18, actor: 1, account: 1, at: NOW - 370 },
++];
++
++const people = [0, 1, 2];
++function trainingSquare({ foundation }: ReturnType<typeof school>) {
++  let visits = emptyVillageVisits();
++  for (const id of people) {
++    const visit = stayRequest(40 + id, id, 4, "LEISURE", [NOW - 1200, NOW]);
++    visits = value(planStay(foundation, visits, visit)).visits;
++  }
++  for (const meeting of [
++    meetingRequest(52, 4, NOW - 670, NOW - 650, [0, 2]),
++    meetingRequest(53, 4, NOW - 640, NOW - 620, [1, 2]),
++    meetingRequest(54, 4, NOW - 420, NOW - 400, [0, 1]),
++  ])
++    visits = value(planMeeting(foundation, visits, meeting)).visits;
++  return visits;
++}
++
++export function yard(grainKg = 20) {
++  const lesson = school();
++  const foundation = foundationWithPlace(lesson.foundation, 3, {
++    allowed: [0, 1, 4].map(residentId),
++    offers: [{ kind: "WORK", knownBy: [0, 1, 4, 5].map(residentId) }],
++  });
++  const world = { ...lesson, foundation };
++  const accounts = people.map((id) => ({
++    account: accountId(id),
++    holder: { kind: "RESIDENT" as const, resident: residentId(id) },
++  }));
++  const resources = [0, 1, 2, 3, 4, 5].map((id) => ({
++    resource: resourceId(id),
++    kind: id === 0 ? ("CURRENCY" as const) : ("GOODS" as const),
++  }));
++  const balances = accounts.flatMap(({ account }) => [
++    { account, resource: resourceId(0), amount: 20 },
++    { account, resource: resourceId(5), amount: 8 },
++  ]);
++  balances.push({ account: accountId(2), resource: resourceId(1), amount: grainKg });
++  balances.sort((a, b) => a.account - b.account || a.resource - b.resource);
++  const ledger = value(
++    createVillageLedger(world.foundation, { formatVersion: 1, accounts, resources, balances }),
++  );
++  return { ...world, housing: baseHousing(), visits: trainingSquare(world), ledger };
++}
++
++export function millingDay(resident = 0, grainKg = 20, access = true) {
++  const from = NOW + 28800;
++  const offer = shift(101, from, from + 3600);
++  const job = { ...offer, payment: { ...offer.payment, at: 2 * NOW } };
++  const samples = people.map((id) => ({
++    ...grain,
++    place: 4,
++    id: 105 + id,
++    resource: 5,
++    account: id,
++    amount: 8,
++  }));
++  const machine = { ...tool, custodian: resident, holder: resident };
++  const inventory = {
++    ...stock,
++    catalog: [...stock.catalog, { resource: 5, unit: "KILOGRAM" }],
++    lots: [{ ...grain, amount: grainKg }, ...samples],
++    tools: access ? [machine] : [],
++  };
++  return { ...plan, inventory, routines: [{ ...worker(resident, job), day: 1 }], orders: [mill] };
++}
++
++/** Replace the trainee's eight units by two lots. The first practice leaves one unit in the lower id. */
++export function splitSamples() {
++  const study = millStudy();
++  const { production } = study;
++  const { inventory } = production;
++  const lots = inventory.lots.filter((lot) => lot.id !== 105);
++  const sample = { ...grain, place: 4, account: 0, resource: 5 };
++  lots.push({ ...sample, id: 110, amount: 6 }, { ...sample, id: 105, amount: 2 });
++  return {
++    ...study,
++    learning: { ...study.learning, catalog: [ordinary, { ...faster, amount: 2 }] },
++    production: { ...production, inventory: { ...inventory, lots } },
++  };
++}
++
++export function millStudy(events: readonly unknown[] = trained) {
++  return {
++    formatVersion: 1,
++    offered: true,
++    switchingMinutes: 0,
++    traditional: 10,
++    alternative: 20,
++    learning: { at: NOW, formatVersion: 1, catalog: [ordinary, faster], events },
++    production: millingDay(),
++  };
++}
+diff --git a/scripts/eval/village-techniques.test.ts b/scripts/eval/village-techniques.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4719c2c35bea3e25e7955705a689b3bc4f8d66d
+--- /dev/null
++++ b/scripts/eval/village-techniques.test.ts
+@@ -0,0 +1,48 @@
++import { expect, it } from "vitest";
++import { observeVillageMilling } from "./village-techniques.ts";
++
++it("given the same costs and instruction when only the switching cost changes then service changes at the threshold", () => {
++  const { adopt, decline, unavailable } = observeVillageMilling();
++  expect(adopt).toMatchObject({
++    learned: 13,
++    training: 5,
++    batches: 2,
++    flour: 16,
++    waste: 2,
++    wear: 2000,
++    reason: "IMPROVED",
++  });
++  expect(decline).toMatchObject({
++    learned: 13,
++    training: 5,
++    batches: 1,
++    flour: 8,
++    waste: 1,
++    wear: 1000,
++    reason: "DECLINED",
++  });
++  expect(unavailable).toMatchObject({
++    learned: 13,
++    training: 5,
++    batches: 1,
++    reason: "UNAVAILABLE",
++  });
++});
++
++it("given a mastery record when the service is interrupted then only actual batches count", () => {
++  const { short, complete, noMill, scarce } = observeVillageMilling();
++  expect(short).toMatchObject({ minutes: 29, used: false, flour: 0, wear: 0 });
++  expect(complete).toMatchObject({ minutes: 30, used: true, flour: 8, wear: 1000 });
++  expect(noMill).toMatchObject({ learned: 13, used: false, refusal: "NO_TOOL" });
++  expect(scarce).toMatchObject({ learned: 13, used: false, refusal: "INSUFFICIENT_STOCK" });
++});
++
++it("given two pupils when the inventor teaches only one then mastery and output follow contact", () => {
++  const result = observeVillageMilling();
++  expect(result.alone).toMatchObject({ worker: 1, learned: null, batches: 1 });
++  expect(result.taught).toMatchObject({ worker: 1, learned: 18, source: 17, batches: 2 });
++  expect(result.departed).toMatchObject({ learned: null, reason: "NO_METHOD", batches: 0 });
++  expect(result.expired).toMatchObject({ reason: "UNTRAINED", batches: 1 });
++  expect(result.wrong).toMatchObject({ discovery: null, training: 4, batches: 1 });
++  expect(result.idea).toMatchObject({ discovery: 12, learned: null, training: 4, batches: 1 });
++});
+diff --git a/scripts/eval/village-techniques.ts b/scripts/eval/village-techniques.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed5cb367b06b23d6afc3a7fb869b1f576e2ad6f7
+--- /dev/null
++++ b/scripts/eval/village-techniques.ts
+@@ -0,0 +1,163 @@
++/** TEC-01. Keep one opening across isolated changes in information, costs and machine access. */
++import assert from "node:assert/strict";
++import {
++  checkVillageLedger,
++  hashState,
++  runVillageMilling,
++  type VillageMilling,
++} from "@ai-fantasy/engine";
++import { LEAVE } from "../../packages/engine/test/support/village-skills.ts";
++import {
++  apprentice,
++  faster,
++  idea,
++  master,
++  millingDay,
++  millStudy,
++  ordinary,
++  practice,
++  trained,
++  transmitted,
++  yard,
++} from "../../packages/engine/test/support/village-techniques.ts";
++
++type Study = ReturnType<typeof millStudy>;
++
++function checked(study: unknown, grain: number) {
++  const result = runVillageMilling(yard(grain), study);
++  if (!result.ok) throw new Error(result.error.code);
++  assert.equal(checkVillageLedger(result.value.production.ledger).ok, true);
++  return result.value;
++}
++
++function quantity({ production }: VillageMilling, resource: number) {
++  return production.lots
++    .filter((row) => row.resource === resource)
++    .reduce((sum, row) => sum + row.amount, 0);
++}
++
++function trainingCosts(result: VillageMilling) {
++  const payments = new Map<number, number>();
++  for (const part of result.materials) {
++    const amount = part.origins.reduce((sum, origin) => sum + origin.amount, 0);
++    payments.set(part.event, (payments.get(part.event) ?? 0) + amount);
++    for (const origin of part.origins) assert.equal(origin.root, part.lot);
++  }
++  let training = 0;
++  let seconds = 0;
++  for (const row of result.learning.receipts) {
++    assert.equal(payments.get(row.event) ?? 0, row.material);
++    payments.delete(row.event);
++    training += row.material;
++    seconds += row.seconds;
++  }
++  assert.equal(payments.size, 0);
++  assert.equal(quantity(result, 5) + training, 24);
++  return { training, seconds };
++}
++
++function audit(result: VillageMilling, grain: number) {
++  const { production, decision } = result;
++  const { batches, minutes, waste } = production.journal[0] ?? { batches: 0, minutes: 0, waste: 0 };
++  const flour = quantity(result, 2);
++  const bran = quantity(result, 3);
++  const wear = 2000 - (production.tools[0]?.condition ?? 2000);
++  assert.equal(wear, 1000 * batches);
++  assert.equal(flour, 8 * batches);
++  assert.equal(bran, batches);
++  assert.equal(waste, batches);
++  assert.equal(quantity(result, 1) + flour + bran + waste, grain);
++  assert.equal(decision.used, batches > 0);
++  return {
++    minutes,
++    batches,
++    flour,
++    bran,
++    waste,
++    wear,
++    refusal: production.refused[0]?.reason ?? null,
++  };
++}
++
++function trace({ learning, decision }: VillageMilling) {
++  const person = learning.people.find((row) => row.resident === decision.worker);
++  const skill = person?.skills.find((row) => row.id === 20);
++  const discovery = learning.receipts.find((row) => row.kind === "EXPERIMENT" && row.correct);
++  return {
++    ...decision,
++    discovery: discovery?.event ?? null,
++    learned: skill?.cause ?? null,
++    source: skill?.parts[0]?.source ?? null,
++  };
++}
++
++function compare(study: Study, grain = 20) {
++  const result = checked(study, grain);
++  const { learning } = study;
++  const reverse = {
++    ...learning,
++    events: learning.events.toReversed(),
++    catalog: learning.catalog.toReversed(),
++  };
++  const reopened: unknown = JSON.parse(JSON.stringify({ ...study, learning: reverse }));
++  const again = checked(reopened, grain);
++  assert.deepEqual(again, result);
++  return {
++    ...trace(result),
++    ...trainingCosts(result),
++    ...audit(result, grain),
++    hash: hashState(result),
++  };
++}
++
++function interrupted(study: Study, minutes: number) {
++  const { production } = study;
++  const stop = { at: 115200 + minutes * 60, loss: 0 };
++  const orders = production.orders.map((row) => ({ ...row, stop }));
++  return compare({ ...study, production: { ...production, orders } });
++}
++
++/** Reconstruct the registered contrasts and check every result before reporting a gain. */
++export function observeVillageMilling() {
++  const standard = { ...millStudy(trained), switchingMinutes: 29 };
++  const catalog = [ordinary, { ...faster, retention: 1800 }];
++  const student = transmitted.filter((event) => event.id !== 17);
++  return {
++    adopt: compare(standard),
++    decline: compare({ ...standard, switchingMinutes: 30 }),
++    unavailable: compare({ ...standard, offered: false }),
++    noMill: compare({ ...standard, production: millingDay(0, 20, false) }),
++    scarce: compare({ ...standard, production: millingDay(0, 9) }, 9),
++    short: interrupted(standard, 29),
++    complete: interrupted(standard, 30),
++    wrong: compare(millStudy([...apprentice, { ...idea, steps: [4, 8] }, practice])),
++    idea: compare(millStudy([...apprentice, idea])),
++    expired: compare({ ...standard, learning: { ...standard.learning, catalog } }),
++    departed: compare(millStudy([...master, LEAVE])),
++    alone: compare({ ...millStudy(student), production: millingDay(1) }),
++    taught: compare({ ...millStudy(transmitted), production: millingDay(1) }),
++  };
++}
++
++function benchmark(repetitions: number) {
++  const report = observeVillageMilling();
++  const signature = hashState(report);
++  const sorted = Array.from({ length: repetitions }, () => {
++    const start = performance.now();
++    const current = observeVillageMilling();
++    const elapsed = performance.now() - start;
++    assert.equal(hashState(current), signature);
++    return elapsed;
++  }).sort((a, b) => a - b);
++  const meanMs = sorted.reduce((a, b) => a + b, 0) / repetitions;
++  return {
++    node: process.version,
++    repetitions,
++    meanMs,
++    p95Ms: sorted[Math.ceil(repetitions * 0.95) - 1],
++    signature,
++    report,
++  };
++}
++
++if (import.meta.main) process.stdout.write(JSON.stringify(benchmark(10), null, 2) + "\n");

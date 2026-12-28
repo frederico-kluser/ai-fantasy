@@ -8,6 +8,12 @@
 - **Título do PR** — `feat(vda): reconcile public indicators`.
 - **Área prevista** — `kernels/village`, `crates/engine`, `benches/village`.
 
+## Trabalho anterior
+
+**O que já foi feito.** O [registro de OBSERV-03](<OBSERV-03.md#retomada-do-protótipo-arquivado>) preserva a referência do protótipo. A comparação entre duas vilas inclui sete cortes públicos, a leitura das distribuições, histórias familiares e uma alternativa textual.
+
+**O que falta.** Reconstruir os totais pelos lançamentos, preservar as lacunas e verificar a privacidade da projeção. Reaproveitar os casos de dados. O painel web permanece arquivado. Esta ficha permanece na [fila nativa](<../../../ROADMAP.md#dag>) e exige os próprios testes e recibo.
+
 ## História e escopo
 
 Quem gera uma história longa precisa saber que a vila mantém as próprias contas e que as medições cobrem falhas e anos difíceis.

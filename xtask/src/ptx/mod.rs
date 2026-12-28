@@ -9,6 +9,7 @@ mod shared;
 mod tests;
 
 use modules::shared_files;
+pub(crate) use recipe::sha;
 use recipe::{CHANNEL, REVISION, TARGET, UNITS};
 use std::fs;
 use std::path::Path;

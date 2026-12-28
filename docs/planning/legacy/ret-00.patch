@@ -1,0 +1,253 @@
+diff --git a/ROADMAP.md b/ROADMAP.md
+index f7a589db7922303df1ead04ecd2fd90523cd9638..510699f447719500824458a362d5c288761895e0 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -872,7 +872,7 @@ Distinguir uma história admissível de uma história provável e recuperar o co
+
+ | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
+ | --- | --- | --- | --- |
+-| [RET-00](<docs/planning/prompts/RET-00.md>) | [Verificar a existência e a distribuição dos passados em domínios pequenos](#ret-00) | [PES-01](#pes-01), [BASE-03](#base-03) | ✅ [Oráculo finito de reconstrução](<docs/engineering/reconstruction-oracle.md>) no PR #95 |
++| [RET-00](<docs/planning/prompts/RET-00.md>) | [Verificar a existência e a distribuição dos passados em domínios pequenos](#ret-00) | [PES-01](#pes-01), [BASE-03](#base-03) | ✅ [Oráculo finito de reconstrução](<docs/engineering/reconstruction-oracle.md>) no PR #95 · [Composição de três períodos de F7](<docs/evaluation/2026-12-22-ret-00-asset-windows.md>) |
+ | [RET-01](<docs/planning/prompts/RET-01.md>) | [Classificar fatos fixos e variáveis do intervalo](#ret-01) | [REG-04](#reg-04) | Aguarda |
+ | [RET-02](<docs/planning/prompts/RET-02.md>) | [Atribuir eventos de vida à população elegível](#ret-02) | [RET-01](#ret-01), [VID-07](#vid-07) | Aguarda |
+ | [RET-03](<docs/planning/prompts/RET-03.md>) | [Reconstruir empregos, moradias e circulação de bens](#ret-03) | [RET-02](#ret-02), [ECO-08](#eco-08) | Aguarda |
+diff --git a/docs/engineering/reconstruction-oracle.md b/docs/engineering/reconstruction-oracle.md
+index 934d0f1fc06d5053fd666e68a23ba4579ababafb..9446e1683815c64b10f91a6c7ec4d354b425bde8 100644
+--- a/docs/engineering/reconstruction-oracle.md
++++ b/docs/engineering/reconstruction-oracle.md
+@@ -139,3 +139,19 @@ contrato de igualdade para escolhas livres. O teste cego de cobertura, diversida
+ continua em RET-07; a integração no motor fica em RET-01 a RET-06; o aprendizado, em APR-01.
+ **Reversão.** Reverter o PR remove este documento, o oráculo e seus links, sem tocar em
+ campanhas publicadas, regras do motor, formatos existentes ou dados de `eval/`.
++
++## Composição de titulares de F7 em janelas consecutivas
++
++Lista de regressão de 22/12/2026 sobre `9513b84`, após um controle
++exploratório de RET-00. Ao unir os intervalos de partida, transferência
++e retorno de B, preservar a origem E, o destino B e a ordem dos três
++registros. Se o terceiro trecho começar com E, recusar o candidato.
++Conferir o resultado nos dois agrupamentos. Os controles publicados que
++declaram somente a fronteira são pontos de observação. Seus resultados
++e as assinaturas do manifesto devem permanecer idênticos.
++
++A validação adicional cruza quatro titulares sintéticos B, C, D e E
++nas seis pontas de três intervalos. São 4.096 combinações. Os titulares
++de cada fronteira precisam coincidir, deixando 256 trios compatíveis.
++Essa contagem verifica somente a ligação de trechos individuais. O livro
++da década continua responsável por validar cada transferência interna.
+diff --git a/docs/engineering/test-backlog.md b/docs/engineering/test-backlog.md
+index 4407638b4a0969e6b243a160f340ea38dd5c7b4d..df2aec6526fac121c603e7e8ec6fb5d7dc4e929d 100644
+--- a/docs/engineering/test-backlog.md
++++ b/docs/engineering/test-backlog.md
+@@ -269,7 +269,7 @@ _(a preencher pela tarefa)_
+ ### Automatizar depois
+
+ - **B** given the published R14 sampling table when repeating 16,384 trials per method with the fixed seed then acceptance and empirical TV match the published frequencies — decade sampler (future RET-01/integration).
+-- **B** given three or more adjacent asset windows when joining then boundary states propagate as sets and any incompatible holder stops the join — `joinAssetWindows` (future RET-01).
++- **B** given three or more adjacent asset windows when joining then boundary states propagate as sets and any incompatible holder stops the join — titular único coberto no [controle de RET-00](<../evaluation/2026-12-22-ret-00-asset-windows.md>), conjuntos em RET-01.
+ - **C** given an unknown holder or window version when joining then the request is a contract error instead of an impossibility — `joinAssetWindows`.
+ - **C** given a short reflection schedule when running the direct rejection sampler then its empirical acceptance matches the exact 0.013206 per attempt and the ten-person simultaneous value — reflection sampler (future integration).
+ - **B** given a bridge budget equal to the explored state count when exhausting the impossible margins then the result is still proved-impossible, not inconclusive — `attemptBridge30`.
+diff --git a/docs/evaluation/2026-12-22-ret-00-asset-windows.md b/docs/evaluation/2026-12-22-ret-00-asset-windows.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ad7bd7ea4db2c31bcc5f435de8f7b167777a097
+--- /dev/null
++++ b/docs/evaluation/2026-12-22-ret-00-asset-windows.md
+@@ -0,0 +1,103 @@
++# RET-00 — Titular da peça F7 depois de uma transferência
++
++## Caso e correção
++
++B foi a Porto, recebeu F7 de E e voltou ao Vale. Antes da transferência
++e no começo dela, E era o titular. Depois da transferência, o retorno
++exigia B. Na revisão `9513b84`, a junção dos dois primeiros períodos
++devolvia E nas duas pontas. Recusava o retorno com B e aceitava um
++retorno incompatível com E.
++
++Registrei o [controle](<../engineering/reconstruction-oracle.md#composição-de-titulares-de-f7-em-janelas-consecutivas>)
++após detectar o problema. Os dois [testes](<../../scripts/eval/reconstruction/two-cities.test.ts>)
++falharam antes da correção. A junção agora confere a fronteira interna,
++conserva os titulares externos e mantém os nomes dos períodos na ordem
++original. Quando o ensaio fornece apenas uma observação de fronteira,
++continua sendo uma observação pontual.
++
++## Três períodos
++
++O controle exploratório inicial comparou quatro nomes possíveis em cada
++uma das seis pontas. Das 4.096 combinações, 1.024 passaram na primeira
++junção. Destas, 960 perderam pelo menos um extremo. Ao usar o resultado
++na segunda junção, houve 192 recusas indevidas e 192 aceitações indevidas.
++
++Depois da correção, cada agrupamento aceitou as mesmas 256 combinações
++e rejeitou as outras 3.840. Quando há duas incompatibilidades, os
++agrupamentos podem denunciar a primeira fronteira examinada em cada
++ordem. Nenhuma recusa entrega um candidato. Os 29 testes de reconstrução
++passaram em cinco arquivos no Mac mini com Node 24, em um trabalhador.
++O comando `npm run eval:reconstruction` confirmou os seis artefatos e o
++[manifesto de 18 de dezembro](<../../eval/reconstruction/oracle/manifest.json>).
++
++Para reproduzir o controle adicional, execute na raiz do projeto. O
++teste admite os intervalos isolados como entrada e verifica os dois
++agrupamentos de cada trio.
++
++```bash
++node --input-type=module <<'JS'
++import assert from "node:assert/strict";
++import { joinAssetWindows as join } from "./scripts/eval/reconstruction/two-cities.ts";
++const names = ["a", "b", "c"];
++const ids = ["E", "B", "C", "D"];
++const ranges = ids.flatMap(startHolder => ids.map(endHolder => ({ startHolder, endHolder })));
++let accepted = 0;
++let rejected = 0;
++for (const start of ranges) for (const middle of ranges) for (const end of ranges) {
++  const a = { window: "a", ...start };
++  const b = { window: "b", ...middle };
++  const c = { window: "c", ...end };
++  const ab = join(a, b);
++  const bc = join(b, c);
++  const left = ab.published ? join(ab.candidate, c) : ab;
++  const right = bc.published ? join(a, bc.candidate) : bc;
++  const expected = a.endHolder === b.startHolder && b.endHolder === c.startHolder;
++  for (const result of [left, right]) {
++    assert.equal(result.published, expected);
++    if (expected) {
++      assert.deepEqual(result.candidate, {
++        windows: names, startHolder: a.startHolder, endHolder: c.endHolder,
++      });
++    } else {
++      assert.equal(result.kind, "proved-impossible");
++      assert.equal("candidate" in result, false);
++    }
++  }
++  if (expected) accepted++;
++  else rejected++;
++}
++assert.deepEqual([accepted, rejected], [256,3840]);
++console.log({ accepted, rejected });
++JS
++```
++
++## Distribuição da década
++
++Repeti separadamente a tabela de [R14](<../studies/AI-Fantasy-Pesquisa.md#r14--é-possível-voltar-dez-anos-depois-e-descobrir-o-que-cada-pessoa-fez>).
++Usei os pesos de união e óbito de
++[decade-cases.json](<../../eval/reconstruction/oracle/decade-cases.json>),
++na ordem B, C, D para a união e C, D para o óbito. A união de A com B
++é incompatível com a separação no ano 5. Reiniciei `random.Random(2301)`
++do CPython a cada método. Foram 16.384 escolhas com reposição por método,
++com uma ocorrência por unidade de peso ou uma por alternativa na urna
++uniforme. Calculei a metade da soma dos desvios absolutos das massas
++de CC, CD, DC e DD contra 3/16, 9/16, 1/16 e 3/16.
++
++| Método | Aceitas | CC | CD | DC | DD | Variação total empírica |
++| --- | ---: | ---: | ---: | ---: | ---: | ---: |
++| Rejeição | 8.237 | 1.595 | 4.542 | 508 | 1.592 | 0,011913 |
++| Uniforme nas válidas | 16.384 | 4.110 | 4.037 | 4.147 | 4.090 | 0,316101 |
++| Condicional por peso | 16.384 | 3.118 | 9.176 | 996 | 3.094 | 0,004150 |
++
++As aceitações e as distâncias arredondadas a seis casas coincidiram
++com `resultados.json` dos [ensaios](<../studies/AI-Fantasy-Ensaios.zip>).
++A repetição verifica as frequências daquela semente. As massas exatas
++continuam no oráculo.
++
++## Limites e reversão
++
++Cada ponta especificada tem um único titular. Conjuntos de titulares,
++a legalidade dos movimentos dentro de uma janela e a reconstrução
++regional exigem seus próprios controles. Em caso de divergência, suspender
++o uso de janelas compostas, retornar às comparações pontuais e manter
++as entradas para localizar a primeira divergência.
+diff --git a/scripts/eval/reconstruction/two-cities.test.ts b/scripts/eval/reconstruction/two-cities.test.ts
+index a0e90eba9277afb4f4b2619d33332e512b827a73..82733f3897e93a4bc151cc6274a2aed7a8119680 100644
+--- a/scripts/eval/reconstruction/two-cities.test.ts
++++ b/scripts/eval/reconstruction/two-cities.test.ts
+@@ -1,4 +1,4 @@
+-import { expect, it } from "vitest";
++import { assert, expect, it } from "vitest";
+
+ import {
+   attemptSecondF7Sale,
+@@ -74,3 +74,31 @@ it("given the F7 ledger through year ten when checking invariants then it keeps
+     ],
+   });
+ });
++
++const departure = { window: "departure", startHolder: "E", endHolder: "E" };
++const transfer = { window: "transfer", startHolder: "E", endHolder: "B" };
++const returning = { window: "return", startHolder: "B", endHolder: "B" };
++
++function firstPair(left: typeof departure, right: typeof transfer) {
++  const pair = joinAssetWindows(left, right);
++  assert(pair.published);
++  return pair.candidate;
++}
++
++it("given a transfer inside the interval when joining either pair first then all windows and both outer holders survive", () => {
++  const forward = joinAssetWindows(firstPair(departure, transfer), returning);
++  const backward = joinAssetWindows(departure, firstPair(transfer, returning));
++  expect(forward).toEqual({
++    kind: "valid-candidate",
++    published: true,
++    candidate: { windows: ["departure", "transfer", "return"], startHolder: "E", endHolder: "B" },
++  });
++  expect(backward).toEqual(forward);
++});
++
++it("given an asset already transferred when a third window names the previous holder then no interval is published", () => {
++  const invalid = { ...returning, startHolder: "E" };
++  const result = joinAssetWindows(firstPair(departure, transfer), invalid);
++  expect(result).toMatchObject({ kind: "proved-impossible", published: false });
++  expect(result).not.toHaveProperty("candidate");
++});
+diff --git a/scripts/eval/reconstruction/two-cities.ts b/scripts/eval/reconstruction/two-cities.ts
+index 9609a1d567de0cad98ca68f106487022bfac4511..f0b48495057639f466ad1dd98442e18cb08a4532 100644
+--- a/scripts/eval/reconstruction/two-cities.ts
++++ b/scripts/eval/reconstruction/two-cities.ts
+@@ -24,10 +24,21 @@ export interface JoinedWindow {
+   readonly endHolder: string;
+ }
+
+-/** Joins two adjacent windows when their boundary holders agree. */
++type Segment = AssetWindow | JoinedWindow;
++type EndingWindow = Segment & { readonly endHolder: string };
++type StartingWindow = Segment & { readonly startHolder: string };
++
++function windowNames(segment: Segment): readonly string[] {
++  return "windows" in segment ? segment.windows : [segment.window];
++}
++
++/**
++ * Check the common boundary and retain the outer holders for the next join.
++ * A single boundary observation has the same holder at both ends.
++ */
+ export function joinAssetWindows(
+-  first: AssetWindow & { readonly endHolder: string },
+-  second: AssetWindow & { readonly startHolder: string },
++  first: EndingWindow,
++  second: StartingWindow,
+ ): Attempt<JoinedWindow> {
+   if (first.endHolder !== second.startHolder) {
+     return {
+@@ -44,17 +55,17 @@ export function joinAssetWindows(
+     kind: "valid-candidate",
+     published: true,
+     candidate: {
+-      windows: [first.window, second.window],
+-      startHolder: first.endHolder,
+-      endHolder: second.startHolder,
++      windows: [...windowNames(first), ...windowNames(second)],
++      startHolder: first.startHolder ?? first.endHolder,
++      endHolder: second.endHolder ?? second.startHolder,
+     },
+   };
+ }
+
+ /** Deletion check for the incompatible-window core. */
+ export function joinCoreRemovals(
+-  first: AssetWindow & { readonly endHolder: string },
+-  second: AssetWindow & { readonly startHolder: string },
++  first: EndingWindow,
++  second: StartingWindow,
+ ): readonly { readonly removed: string; readonly satisfiable: boolean }[] {
+   if (first.endHolder === second.startHolder) return [];
+   return [
