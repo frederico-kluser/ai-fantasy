@@ -316,3 +316,11 @@ fn given_a_b128_argument_when_creating_a_ptx78_receipt_then_the_build_is_refused
 }
 
 mod shared;
+
+#[test]
+fn given_known_bytes_when_reviewed_on_the_host_then_the_digest_is_portable() {
+    assert_eq!(
+        recipe::sha(b"reviewed PTX\n").unwrap(),
+        "84530b7a12735e57530a960f44434119d2f7d017d3853cebb50f12d13053bb5a"
+    );
+}

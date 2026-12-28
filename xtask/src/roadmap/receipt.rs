@@ -27,6 +27,27 @@ const KEYS: [&str; 19] = [
     "decision",
 ];
 
+const FUNCTIONAL: [&str; 18] = [
+    "functional",
+    "id",
+    "protocol",
+    "contract",
+    "pr",
+    "base",
+    "revision",
+    "tree",
+    "profile",
+    "module",
+    "attachment",
+    "blob",
+    "T1",
+    "T2",
+    "T3",
+    "negative",
+    "rtx",
+    "decision",
+];
+
 type Fields<'a> = BTreeMap<&'a str, &'a str>;
 
 pub(super) struct Proof {
@@ -35,14 +56,17 @@ pub(super) struct Proof {
     pub tree: String,
     pub attachment: String,
     pub blob: String,
-    module: String,
-    counts: [usize; 3],
+    pub module: String,
+    profile: Option<String>,
+    counts: Vec<usize>,
     incomplete: Option<String>,
 }
 
 impl Proof {
     pub fn parse(id: &str, link: &Link, text: &str) -> Check<Self> {
-        let fields = parse_fields(text)?;
+        let functional = link.functional();
+        let keys: &[&'static str] = if functional { &FUNCTIONAL } else { &KEYS };
+        let fields = parse_fields(text, keys)?;
         identity(id, link, &fields)?;
         let attachment = link.path.trim_end_matches(".md").to_owned() + ".txt";
         require(fields["attachment"] == attachment, "attachment path")?;
@@ -56,12 +80,16 @@ impl Proof {
             },
             "module",
         )?;
-        check_mappings(&fields)?;
-        let tests = [
+        let mut tests = vec![
             count("T1", &fields)?,
             count("T2", &fields)?,
             count("T3", &fields)?,
         ];
+        if functional {
+            tests.push(count("negative", &fields)?);
+        } else {
+            check_mappings(&fields)?;
+        }
         Ok(Self {
             base: fields["base"].into(),
             revision: fields["revision"].into(),
@@ -69,7 +97,8 @@ impl Proof {
             attachment,
             blob: fields["blob"].into(),
             module: module.into(),
-            counts: tests.each_ref().map(|v| v.0),
+            profile: (fields["protocol"] == "2").then(|| fields["profile"].into()),
+            counts: tests.iter().map(|v| v.0).collect(),
             incomplete: tests.into_iter().find_map(|v| v.1),
         })
     }
@@ -127,9 +156,15 @@ impl Proof {
             let entry = format!("{key}={value}");
             require(lines.next() == Some(entry.as_str()), key)?;
         }
-        for (i, count) in self.counts.iter().enumerate() {
+        if let Some(profile) = &self.profile {
+            require(
+                lines.next() == Some(format!("profile={profile}").as_str()),
+                "profile",
+            )?;
+        }
+        for (name, count) in ["T1", "T2", "T3", "negative"].iter().zip(&self.counts) {
             for number in 1..=*count {
-                let key = format!("T{}.{number}", i + 1);
+                let key = format!("{name}.{number}");
                 let evidence = lines
                     .next()
                     .and_then(|s| s.strip_prefix(&format!("{key}=pass ")));
@@ -150,43 +185,60 @@ fn is_binding(line: &str) -> bool {
     let Some((key, _)) = line.split_once('=') else {
         return false;
     };
-    KEYS.contains(&key) || key.starts_with(['T', 'A']) && key.contains('.')
+    KEYS.contains(&key)
+        || FUNCTIONAL.contains(&key)
+        || key.starts_with("negative.")
+        || key.starts_with(['T', 'A']) && key.contains('.')
 }
 
-fn parse_fields(text: &str) -> Check<Fields<'_>> {
-    let receipts = text.lines().filter(|s| s.starts_with("receipt=")).count();
-    require(receipts == 1, "receipt ausente ou duplicado")?;
-    let (_, rest) = text.split_once("```text\nreceipt=").ok_or("receipt")?;
-    let (data, _) = rest.split_once("\n```").ok_or("receipt")?;
+fn parse_fields<'a>(text: &'a str, keys: &[&'static str]) -> Check<Fields<'a>> {
+    let marker = keys[0];
+    let headers = text
+        .lines()
+        .filter(|s| s.starts_with("receipt=") || s.starts_with("functional="));
+    require(
+        headers.count() == 1,
+        format!("{marker} ausente ou duplicado"),
+    )?;
+    let start = format!("```text\n{marker}=");
+    let (_, rest) = text.split_once(&start).ok_or(marker)?;
+    let (data, _) = rest.split_once("\n```").ok_or(marker)?;
     let mut lines = data.lines();
     let mut fields = BTreeMap::new();
-    fields.insert("receipt", lines.next().ok_or("receipt")?);
-    for key in KEYS.into_iter().skip(1) {
+    fields.insert(marker, lines.next().ok_or(marker)?);
+    for key in &keys[1..] {
         let (name, value) = lines
             .next()
             .and_then(|line| line.split_once('='))
-            .ok_or(key)?;
+            .ok_or(*key)?;
         require(
-            name == key && !value.trim().is_empty() && !value.contains('='),
-            key,
+            name == *key && !value.trim().is_empty() && !value.contains('='),
+            *key,
         )?;
-        fields.insert(key, value);
+        fields.insert(name, value);
     }
-    require(lines.next().is_none(), "receipt campo inesperado")?;
+    require(lines.next().is_none(), format!("{marker} campo inesperado"))?;
     Ok(fields)
 }
 
 fn identity(id: &str, link: &Link, fields: &Fields<'_>) -> Check<()> {
+    let legacy = id.starts_with("RIG-");
+    let (marker, decision, profile) = if link.functional() {
+        ("functional", "checked", "PantheonSim/0.2.3")
+    } else {
+        ("receipt", "pass", "rtx-4070-laptop")
+    };
     for (key, value) in [
-        ("receipt", "1"),
+        (marker, "1"),
         ("id", id),
-        ("protocol", "1"),
+        ("protocol", if legacy { "1" } else { "2" }),
         ("contract", "0090"),
         ("pr", link.number.as_str()),
-        ("decision", "pass"),
+        ("decision", decision),
     ] {
         require(fields[key] == value, key)?;
     }
+    require(legacy || fields["profile"] == profile, "profile")?;
     for key in ["base", "revision", "tree", "blob"] {
         require(is_hex(fields[key], 40), key)?;
     }

@@ -6,7 +6,7 @@ e o planejamento do AI Fantasy. O [README raiz](<../README.md>) apresenta o proj
 
 ## Comece por aqui
 
-O [produto nativo](<product.md>) está em planejamento. A [decisão de plataforma](<architecture/adr/0090-native-gpu-engine.md>) e os [critérios de qualificação](<engineering/gpu-qualification.md>) regem as tarefas Rust. O [arquivo do protótipo](<../ROADMAP-legacy.md>) conserva os testes e as decisões anteriores.
+O [produto nativo](<product.md>) está em planejamento. A [decisão de plataforma](<architecture/adr/0090-native-gpu-engine.md>) e a [qualificação v2](<engineering/functional-qualification.md>) regem as tarefas Rust. O [arquivo do protótipo](<../ROADMAP-legacy.md>) conserva os testes e as decisões anteriores.
 
 | Se você… | Leia |
 | --- | --- |
@@ -21,7 +21,7 @@ O [produto nativo](<product.md>) está em planejamento. A [decisão de plataform
 | vai conferir as referências e os controles | [Revisão independente](<planning/research-audit-2026-12-18.md>) · [Prompt de pesquisa](<planning/deep-research.md>) · [PES-01](<planning/prompts/PES-01.md>) · [RET-00](<planning/prompts/RET-00.md>) · [Hipóteses históricas](<engineering/historical-validation.md>) · [Fontes históricas](<engineering/historical-sources.md>) · [Harmonização histórica](<engineering/historical-harmonization.md>) · [Independência da narração](<engineering/independence-control.md>) |
 | vai conferir a reconstrução de passados | [Oráculo finito de reconstrução](<engineering/reconstruction-oracle.md>) · [Artefatos e limites](<../eval/reconstruction/oracle/README.md>) · [Contrato para APR-01](<../eval/reconstruction/oracle/apr-01-contract.md>) |
 | vai copiar, migrar ou restaurar campanhas | [procedimento local](<engineering/campaign-recovery.md>) · [ensaio de recuperação](<evaluation/2026-12-22-ent-01-campaign-recovery.md>) |
-| vai validar o motor | [qualificação Rust e GPU](<engineering/gpu-qualification.md>) · [avaliação de conversas do protótipo](<engineering/evaluation.md>) |
+| vai validar o motor | [qualificação Rust e GPU](<engineering/functional-qualification.md>) · [dívidas técnicas](<planning/technical-debt.md>) · [avaliação de conversas do protótipo](<engineering/evaluation.md>) |
 | quer saber por quê | [decisões](<planning/decisions.md>) → [ADRs](<architecture/adr/README.md>) |
 | vai revisar um PR | [checklist de revisão](<engineering/development-rules.md#14-checklist-rápido-de-revisão>) |
 

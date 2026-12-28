@@ -107,3 +107,67 @@ fn given_a_second_revision_in_raw_output_when_verifying_then_ambiguity_fails() {
 fn given_an_extra_outcome_when_verifying_then_the_unplanned_case_fails() {
     assert!(verify_cases("T2.2=pass extra").is_err());
 }
+
+fn functional(change: (&str, &str), raw_change: (&str, &str)) -> Result<(), String> {
+    let path = "docs/evaluation/2026-12-28-vrm-01-sim.md";
+    let link = Link {
+        path: path.into(),
+        number: "173".into(),
+    };
+    let revision = "a".repeat(40);
+    let sha = "b".repeat(64);
+    let report = format!(
+        "```text\nfunctional=1\nid=VRM-01\nprotocol=2\ncontract=0090\npr=173\nbase={revision}\n\
+        revision={revision}\ntree={revision}\nprofile=PantheonSim/0.2.3\nmodule={sha}\n\
+        attachment=docs/evaluation/2026-12-28-vrm-01-sim.txt\nblob={revision}\n\
+        T1=1/1\nT2=1/1\nT3=1/1\nnegative=1/1\nrtx=T3 peaks\ndecision=checked\n```"
+    );
+    let raw = format!(
+        "id=VRM-01\nrevision={revision}\nmodule={sha}\nprofile=PantheonSim/0.2.3\n\
+        T1.1=pass a\nT2.1=pass b\nT3.1=pass c\nnegative.1=pass detected\n"
+    );
+    let proof = Proof::parse("VRM-01", &link, &report.replace(change.0, change.1))?;
+    proof.verify("VRM-01", &raw.replace(raw_change.0, raw_change.1))
+}
+
+const SAME: (&str, &str) = ("unchanged", "unchanged");
+
+#[test]
+fn given_complete_functional_cases_when_checked_then_the_simulator_is_identified() {
+    assert!(functional(SAME, SAME).is_ok());
+}
+
+#[test]
+fn given_incomplete_simulation_when_checked_then_the_missing_case_is_named() {
+    assert!(
+        functional(("T3=1/1", "T3=1/2"), SAME)
+            .unwrap_err()
+            .contains("T3.2")
+    );
+}
+
+#[test]
+fn given_a_missing_negative_control_when_checked_then_simulation_cannot_advance() {
+    assert!(functional(SAME, ("negative.1=pass detected", "")).is_err());
+}
+
+#[test]
+fn given_a_simulator_without_a_version_when_checked_then_the_profile_fails() {
+    let change = ("PantheonSim/0.2.3", "PantheonSim");
+    assert!(functional(change, change).is_err());
+}
+
+#[test]
+fn given_missing_hardware_obligations_when_checked_then_the_record_fails() {
+    assert!(functional(("rtx=T3 peaks", "rtx="), SAME).is_err());
+}
+
+#[test]
+fn given_a_gpu_pass_in_a_functional_file_when_checked_then_the_status_fails() {
+    assert!(functional(("decision=checked", "decision=pass"), SAME).is_err());
+}
+
+#[test]
+fn given_mixed_reports_when_checked_then_neither_is_accepted() {
+    assert!(functional(("```text", "receipt=1\n```text"), SAME).is_err());
+}
