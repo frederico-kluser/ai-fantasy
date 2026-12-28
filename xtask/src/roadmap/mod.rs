@@ -11,7 +11,7 @@ mod tests;
 
 use std::process::Command;
 
-use index::{Plan, Row};
+use index::{Link, Plan, Row};
 
 type Check<T> = Result<T, String>;
 
@@ -79,12 +79,20 @@ fn inspect(pr: Option<Proposal<'_>>, online: bool) -> Check<String> {
         .transpose()?
         .flatten();
     check_files(&plan)?;
-    for (i, row) in plan.rows.iter().take(plan.completed).enumerate() {
-        let event = pr.as_ref().filter(|_| Some(row) == candidate);
-        prove(row, &branches[i], event, reference, online)
-            .map_err(|s| format!("{} {s}", row.id))?;
+    for (i, row) in plan.rows.iter().take(plan.frontier()).enumerate() {
+        for link in row.evidence() {
+            let event = pr
+                .as_ref()
+                .filter(|_| candidate.and_then(Row::latest) == Some(link));
+            let context = Review {
+                event,
+                reference,
+                online,
+            };
+            prove(row, link, &branches[i], &context).map_err(|s| format!("{} {s}", row.id))?;
+        }
     }
-    let prefix = format!("{}/{}", plan.completed, plan.rows.len());
+    let prefix = plan.progress();
     if online {
         let current = plan.first()?;
         live::ready(&plan).map_err(|s| format!("{current} {s}"))?;
@@ -117,28 +125,27 @@ fn compare<'a>(plan: &'a Plan, pr: &Proposal<'_>) -> Check<Option<&'a Row>> {
                 .rows
                 .iter()
                 .any(|r| pr.branch.contains(&format!("/{}-", r.id.to_lowercase()))),
-            "branch de tarefa sem novo receipt",
+            "branch de tarefa sem novo receipt ou conferência",
         )?;
     }
     Ok(candidate)
 }
 
-fn prove(
-    row: &Row,
-    branch: &str,
-    pr: Option<&Proposal<'_>>,
-    reference: &str,
+struct Review<'a> {
+    event: Option<&'a Proposal<'a>>,
+    reference: &'a str,
     online: bool,
-) -> Check<()> {
-    let link = row.link.as_ref().ok_or("receipt")?;
+}
+
+fn prove(row: &Row, link: &Link, branch: &str, review: &Review<'_>) -> Check<()> {
     let proof = git::read(link, &row.id)?;
-    if let Some(pr) = pr {
+    if let Some(pr) = review.event {
         git::proposal(pr, &proof, branch, link)?;
         return git::tree(pr.head, &proof, link, row);
     }
-    let commit = git::integration(reference, &proof, link, row)?;
+    let commit = git::integration(review.reference, &proof, link, row)?;
     git::tree(&commit, &proof, link, row)?;
-    if online {
+    if review.online {
         live::confirm(&link.number, branch, &proof, &commit)?;
     }
     Ok(())
@@ -156,14 +163,20 @@ fn check_files(plan: &Plan) -> Check<()> {
     let linked: std::collections::BTreeSet<_> = plan
         .rows
         .iter()
-        .filter_map(|row| row.link.as_ref())
+        .flat_map(Row::evidence)
         .map(|l| l.path.as_str())
         .collect();
-    for path in files.lines().filter(|s| s.ends_with("-gpu.md")) {
+    for path in files
+        .lines()
+        .filter(|s| s.ends_with("-gpu.md") || s.ends_with("-sim.md"))
+    {
         let id = path
             .split('/')
             .next_back()
-            .and_then(|s| s.strip_suffix("-gpu.md"))
+            .and_then(|s| {
+                s.strip_suffix("-gpu.md")
+                    .or_else(|| s.strip_suffix("-sim.md"))
+            })
             .and_then(|s| s.get(11..))
             .unwrap_or("fila")
             .to_ascii_uppercase();

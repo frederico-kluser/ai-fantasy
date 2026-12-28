@@ -1,6 +1,6 @@
 //! One causally ordered ledger per village. Credit conserves total cash.
 //! An accepted meal records payment, food delivery and consumption in order.
-use super::{CRISIS, LOST_DAY, NONE, World, home, journal, person};
+use super::{LOAN, LOST_DAY, NONE, World, home, journal, person};
 
 fn transfer(w: World, from: u32, to: u32, amount: u32) -> bool {
     let src = home(from) + 1;
@@ -14,15 +14,29 @@ fn transfer(w: World, from: u32, to: u32, amount: u32) -> bool {
     true
 }
 
-fn credit(w: World, loans: u32, repay: bool) -> bool {
-    for i in 0..loans {
-        let (from, to) = if repay { (i, i + 5) } else { (i + 5, i) };
-        if !transfer(w, from, to, 4) {
-            return false;
+fn lend(w: World) -> u32 {
+    let mut opened = 0;
+    for i in 0..w.loans() {
+        if transfer(w, i + 5, i, LOAN) {
+            w.r.put(home(i) + 4, LOAN);
+            opened += 1;
         }
-        w.r.put(home(i) + 4, if repay { 0 } else { 4 });
     }
-    true
+    opened
+}
+
+/// Ask each debtor once. Whoever cannot pay the whole debt keeps it, because
+/// repeating a settled operation id has no effect in the former engine.
+fn collect(w: World) -> u32 {
+    let mut paid = 0;
+    for i in 0..w.loans() {
+        let debt = home(i) + 4;
+        if w.r.get(debt) > 0 && transfer(w, i, i + 5, LOAN) {
+            w.r.put(debt, 0);
+            paid += 1;
+        }
+    }
+    paid
 }
 
 fn queue(w: World, day: u32) -> u32 {
@@ -100,7 +114,7 @@ impl Totals {
             inspected: old(67),
         }
     }
-    fn settle(&mut self, w: World, day: u32, paid: u32) {
+    fn settle(&mut self, w: World, day: u32, overdue: u32, paid: u32) {
         let p = journal(day);
         let (mut proposals, mut accepted) = (0, 0);
         for j in 0..queue(w, day) {
@@ -111,12 +125,12 @@ impl Totals {
         }
         let rows = 3 * accepted + paid;
         let read = |slot| w.r.get(p + slot);
-        let events = 7 + read(1) + read(2) + read(6) + proposals + read(12) + read(13) + paid;
+        let events = 7 + read(1) + read(2) + read(6) + proposals + read(12) + read(13) + overdue;
         w.r.put(p + 7, proposals);
         w.r.put(p + 8, accepted);
         w.r.put(p + 9, rows);
-        w.r.put(p + 10, paid);
-        w.r.put(p + 11, paid);
+        w.r.put(p + 10, overdue);
+        w.r.put(p + 11, overdue);
         w.r.put(p + 14, events);
         self.turns += read(1);
         self.work += read(15);
@@ -175,23 +189,26 @@ impl Totals {
     }
 }
 
-pub(super) fn close(w: World) -> bool {
-    let loans = if w.density == CRISIS { 5 } else { 1 };
-    if !w.r.resuming() && !credit(w, loans, false) {
-        return false;
+/// Loans opened and repaid before the first day of this interval.
+fn opening(w: World) -> [u32; 2] {
+    if w.r.resuming() {
+        [w.r.prior(53), w.r.prior(54)]
+    } else {
+        [lend(w), 0]
     }
-    w.r.put(53, loans);
+}
+
+pub(super) fn close(w: World) -> bool {
+    let [opened, mut settled] = opening(w);
+    w.r.put(53, opened);
     let mut totals = Totals::initial(w);
     for day in w.start..w.days {
-        let paid = if day == LOST_DAY { loans } else { 0 };
-        if paid > 0 {
-            if !credit(w, loans, true) {
-                return false;
-            }
-            w.r.put(54, paid);
-        }
-        totals.settle(w, day, paid);
+        let overdue = if day < LOST_DAY { 0 } else { opened - settled };
+        let paid = if day == LOST_DAY { collect(w) } else { 0 };
+        settled += paid;
+        totals.settle(w, day, overdue, paid);
     }
+    w.r.put(54, settled);
     if !totals.balances(w) || !totals.census(w) {
         return false;
     }

@@ -120,21 +120,32 @@ pub fn rustc(args: &[&str]) -> Result<String, String> {
     String::from_utf8(out.stdout).map_err(|_| "versão inválida".into())
 }
 
+fn digest_command() -> Command {
+    #[cfg(target_os = "macos")]
+    {
+        let mut command = Command::new("/usr/bin/shasum");
+        command.args(["-a", "256"]);
+        command
+    }
+    #[cfg(not(target_os = "macos"))]
+    Command::new("/usr/bin/sha256sum")
+}
+
 pub fn sha_file(path: &Path) -> Result<String, String> {
     let file = std::fs::File::open(path).map_err(|_| "arquivo de construção ausente")?;
-    let output = Command::new("/usr/bin/sha256sum")
+    let output = digest_command()
         .stdin(file)
         .output()
-        .map_err(|_| "ferramenta ausente: sha256sum")?;
+        .map_err(|_| "ferramenta ausente: SHA-256")?;
     digest(output)
 }
 
 pub fn sha(data: &[u8]) -> Result<String, String> {
-    let mut child = Command::new("/usr/bin/sha256sum")
+    let mut child = digest_command()
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
-        .map_err(|_| "ferramenta ausente: sha256sum")?;
+        .map_err(|_| "ferramenta ausente: SHA-256")?;
     let sent = child
         .stdin
         .take()
@@ -158,7 +169,7 @@ pub fn parse_digest(bytes: &[u8]) -> Result<String, String> {
     let text = std::str::from_utf8(bytes).map_err(|_| "resumo inválido")?;
     let value = text
         .strip_suffix("  -\n")
-        .ok_or("saída inesperada de sha256sum")?;
+        .ok_or("saída inesperada de SHA-256")?;
     if value.len() != 64
         || !value
             .bytes()
