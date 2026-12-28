@@ -14,6 +14,7 @@ const SECOND: u32 = 86400;
 const CRISIS: u32 = 3;
 const FAIR: u32 = 2;
 const LOST_DAY: u32 = 120;
+const LOAN: u32 = 4;
 
 #[derive(Clone, Copy)]
 struct World {
@@ -55,6 +56,14 @@ impl World {
     }
     fn fair(self, day: u32) -> bool {
         (self.density == CRISIS && day == LOST_DAY) || (self.density == FAIR && day % 30 == 14)
+    }
+    /// One opening loan, or five in a crisis. Home `i` borrows from `i + 5`.
+    fn loans(self) -> u32 {
+        if self.density == CRISIS { 5 } else { 1 }
+    }
+    /// Slot 7 keeps the founding cash. A lender without it opens no debt.
+    fn funded(self, i: u32) -> bool {
+        i < self.loans() && self.r.get(home(i + 5) + 7) >= LOAN
     }
     fn rotation(self, day: u32) -> crate::draws::Roll {
         self.key.direct(77, 0, day * SECOND, self.n)
