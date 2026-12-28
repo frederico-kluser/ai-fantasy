@@ -36,6 +36,8 @@ Exigir os três resultados abaixo e os [controles cumulativos](<../../engineerin
 
 ## Evidência e retomada
 
+Para a [conferência v2](<../../engineering/functional-qualification.md#registro-funcional>), registrar o cálculo de T1, as recusas de T2 e os casos funcionais das fases de T3 no PTX revisado, inclusive os controles negativos. Manter os picos físicos de T3 e a supervisão pendentes. A regra de bloqueio abaixo se aplica ao aceite.
+
 Anexar memória por campo e fase. Se o pico exceder a previsão, localizar e contabilizar o custo omitido.
 
 **Bloqueio.** Qualquer pendência em `VRM-01` impede [VRM-02](<VRM-02.md>) e todo o restante da fila. Registrar o [recibo](<../../engineering/gpu-qualification.md#recibo-de-aceite>) e repetir os controles afetados na última revisão corrigida.

@@ -12,10 +12,7 @@ pub(super) fn verify(plan: &Plan, i: usize, text: &str) -> Check<String> {
     require(field(text, "Ordem")? == number, "ordem")?;
     check_edges(plan, i, text)?;
     scenarios(section(text, "Testes obrigatórios")?)?;
-    criteria(
-        section(text, "Critérios de aceite bloqueantes")?,
-        row.link.is_some(),
-    )?;
+    criteria(section(text, "Critérios de aceite bloqueantes")?, row)?;
     receipt(text, row)?;
     let branch = field(text, "Branch")?
         .strip_prefix('`')
@@ -87,7 +84,7 @@ fn scenarios(text: &str) -> Check<()> {
     require(items.next().is_none(), "T4 inesperado")
 }
 
-fn criteria(text: &str, completed: bool) -> Check<()> {
+fn criteria(text: &str, row: &Row) -> Check<()> {
     let items: Vec<_> = text.lines().filter(|s| s.starts_with("- [")).collect();
     require(items.len() == 3, format!("critérios {}/3", items.len()))?;
     for (i, entry) in items.iter().enumerate() {
@@ -98,8 +95,12 @@ fn criteria(text: &str, completed: bool) -> Check<()> {
             format!("A{} vazio", i + 1),
         )?;
         require(
-            !completed || check.is_some(),
+            row.link.is_none() || check.is_some(),
             format!("A{} pendente", i + 1),
+        )?;
+        require(
+            row.state != "Conferida" || check.is_none(),
+            format!("A{} sem RTX", i + 1),
         )?;
     }
     Ok(())
