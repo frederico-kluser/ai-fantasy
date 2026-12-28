@@ -38,6 +38,10 @@ pub(super) fn checkout() -> Check<()> {
             "8eec0593ac0eaab404754635509ccd9cd30634c8",
         ),
         (
+            "docs/engineering/functional-qualification.md",
+            "83f3d31bb4cbd492e4e003c6af088b3246f67ab3",
+        ),
+        (
             "docs/architecture/adr/0090-native-gpu-engine.md",
             "b7b3ebac4299ccdcf0dbac6c98625fa775ba2262",
         ),
@@ -95,24 +99,82 @@ pub(super) fn integration(reference: &str, proof: &Proof, link: &Link, row: &Row
     require(!commit.is_empty(), "squash ausente")?;
     let parents = git(&["show", "-s", "--format=%P", &commit])?;
     require(parents == proof.base, "base do squash")?;
-    git(&[
+    unchanged(&commit, link, proof, row)?;
+    let before = super::index::Plan::read(&file(&proof.base, "ROADMAP.md")?)?;
+    let after = super::index::Plan::read(&file(&commit, "ROADMAP.md")?)?;
+    let added = after.candidate(&before)?.ok_or("prefixo do squash")?;
+    require(
+        if link.functional() {
+            added.id == row.id && added.title == row.title && added.latest() == Some(link)
+        } else {
+            added == row
+        },
+        "prefixo do squash",
+    )?;
+    Ok(commit)
+}
+
+fn unchanged(at: &str, link: &Link, proof: &Proof, row: &Row) -> Check<()> {
+    let card = row.card_path();
+    let mut args = vec![
         "diff",
         "--quiet",
-        &commit,
+        at,
         "HEAD",
         "--",
         &link.path,
         &proof.attachment,
-        &row.card_path(),
+    ];
+    if link.functional() && row.link.is_some() {
+        require(
+            scope(&file(at, &card)?) == scope(&file("HEAD", &card)?),
+            "ficha alterada",
+        )?;
+    } else {
+        args.push(&card);
+    }
+    git(&args).map_err(|_| "receipt alterado depois do squash")?;
+    Ok(())
+}
+
+fn reviewed_ptx(at: &str, id: &str, module: &str) -> Check<()> {
+    let scope = match id {
+        "VRM-01" => "kernels/probe/reviewed/memory/manifest.txt",
+        _ => ":(glob)kernels/probe/reviewed/**/manifest.txt",
+    };
+    let manifests = git(&[
+        "grep",
+        "-l",
+        "-E",
+        &format!("^sha256={module}$"),
+        at,
+        "--",
+        scope,
     ])
-    .map_err(|_| "receipt alterado depois do squash")?;
-    let before = super::index::Plan::read(&file(&proof.base, "ROADMAP.md")?)?;
-    let after = super::index::Plan::read(&file(&commit, "ROADMAP.md")?)?;
-    require(after.candidate(&before)? == Some(row), "prefixo do squash")?;
-    Ok(commit)
+    .map_err(|_| "module fora dos manifestos revisados")?;
+    let dir = manifests
+        .lines()
+        .next()
+        .and_then(|line| line.strip_suffix("manifest.txt"))
+        .ok_or("module")?;
+    let output = Command::new("git")
+        .args([
+            "--no-replace-objects",
+            "show",
+            &format!("{dir}hermeneutic_kernels.ptx"),
+        ])
+        .output()
+        .map_err(|_| "module")?;
+    require(
+        output.status.success() && crate::ptx::sha(&output.stdout)? == module,
+        "module PTX",
+    )
 }
 
 pub(super) fn tree(at: &str, proof: &Proof, link: &Link, row: &Row) -> Check<()> {
+    if link.functional() {
+        reviewed_ptx(at, &row.id, &proof.module)?;
+    }
     let card = row.card_path();
     let base = file(&proof.base, &card)?;
     let proposed = file(at, &card)?;
