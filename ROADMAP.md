@@ -6,15 +6,16 @@
 
 ## Estado do desenvolvimento
 
-**8 das 136 fichas estão concluídas. Sete passaram pela conferência funcional e aguardam a RTX. As outras 121 não começaram na fila nativa.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
+**8 das 136 fichas estão concluídas. Sete passaram pela conferência funcional e aguardam a RTX. A VRM-08 está bloqueada. As 120 seguintes aguardam.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
 
 | Situação | Fichas | O que já existe | O que falta |
 | --- | ---: | --- | --- |
 | Concluídas | 8 | [RIG-01 a RIG-08](#rig) têm recibos integrados. O contrato, a compilação Rust, o verificador, a proteção da máquina e o primeiro despacho estão comprovados. | Manter os controles cumulativos nas etapas seguintes. |
 | Conferidas e pendentes de aceite | 7 | [VRM-01](<docs/evaluation/2026-12-28-vrm-01-sim.md>) conferiu custos, [VRM-02](<docs/evaluation/2026-12-30-vrm-02-sim.md>) reutilizou arenas, [VRM-03](<docs/evaluation/2026-12-30-vrm-03-sim.md>) protegeu as posições recicladas, [VRM-04](<docs/evaluation/2026-12-30-vrm-04-sim.md>) preservou os leitores, [VRM-05](<docs/evaluation/2026-12-30-vrm-05-sim.md>) publicou revisões inteiras, [VRM-06](<docs/evaluation/2026-12-30-vrm-06-sim.md>) impediu emissões parciais e [VRM-07](<docs/evaluation/2026-12-30-vrm-07-sim.md>) manteve a última revisão confirmada sob pressão. | Medir e anexar os recibos na RTX, começando por VRM-01. |
-| Ainda não iniciadas | 121 | [VRM-08](<docs/planning/prompts/VRM-08.md>) é a próxima da fila. De DET-01 a LIB-08, 120 fichas aguardam. | Auditar a memória e a sincronização com as quatro ferramentas do Compute Sanitizer. |
+| Bloqueada | 1 | [VRM-08](<docs/evaluation/2026-12-30-vrm-08-status.md>) tem controles de host e uma comparação local no Apple M1. | Obter os quatro laudos do Compute Sanitizer, comprovar os controles negativos e observar os escritores reais da GPU. |
+| Ainda não iniciadas | 120 | De [DET-01](<docs/planning/prompts/DET-01.md>) a LIB-08. | Aguardar a qualificação da antecessora. |
 
-**Próxima ação.** Na `main` atualizada, executar `cargo xtask roadmap next` para confirmar [VRM-08](<docs/planning/prompts/VRM-08.md>). As sete conferências ocupam **7 das 8 vagas** da [qualificação v2](<docs/engineering/functional-qualification.md>). O aceite físico continua pela [medição de VRM-01](<docs/planning/prompts/VRM-01.md#o-que-falta>).
+**Próxima ação.** Preservar a [coleta do M1](<docs/evaluation/2026-12-30-vrm-08-metal.txt>) e seguir a [retomada da VRM-08](<docs/evaluation/2026-12-30-vrm-08-status.md#retomar-na-nvidia>). A [qualificação v2](<docs/engineering/functional-qualification.md>) tem **7 das 8 vagas** ocupadas. A sessão física começa em [VRM-01](<docs/planning/prompts/VRM-01.md#o-que-falta>).
 
 ### Trabalho iniciado fora da fila de aceite
 
@@ -239,7 +240,7 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 | [VRM-05](<docs/planning/prompts/VRM-05.md>) | Publicar uma revisão inteira por vez | VRM-04 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-05-sim.md>) · [#190](https://github.com/frederico-kluser/ai-fantasy/pull/190) |
 | [VRM-06](<docs/planning/prompts/VRM-06.md>) | Recusar estouros de filas e falta de memória | VRM-05 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-06-sim.md>) · [#192](https://github.com/frederico-kluser/ai-fantasy/pull/192) |
 | [VRM-07](<docs/planning/prompts/VRM-07.md>) | Interromper carga com trabalho pendente | VRM-06 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-07-sim.md>) · [#193](https://github.com/frederico-kluser/ai-fantasy/pull/193) |
-| [VRM-08](<docs/planning/prompts/VRM-08.md>) | Auditar memória e sincronização do dispositivo | VRM-07 | Disponível | — |
+| [VRM-08](<docs/planning/prompts/VRM-08.md>) | Auditar memória e sincronização do dispositivo | VRM-07 | Bloqueada | [Inventário e provas parciais](<docs/evaluation/2026-12-30-vrm-08-status.md>) |
 
 ### DET
 

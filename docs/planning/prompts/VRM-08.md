@@ -39,3 +39,19 @@ Exigir os três resultados abaixo e os [controles cumulativos](<../../engineerin
 Arquivar versões, comandos, códigos de saída e relatórios completos. Falta de ferramenta ou de cobertura bloqueia a qualificação.
 
 **Bloqueio.** Qualquer pendência em `VRM-08` impede [DET-01](<DET-01.md>) e todo o restante da fila. Registrar o [recibo](<../../engineering/gpu-qualification.md#recibo-de-aceite>) e repetir os controles afetados na última revisão corrigida.
+
+## O que já foi feito
+
+Em 30/12/2026, a revisão c379061 liberou VRM-08 após sete conferências. Plano anterior à execução dos testes.
+
+1. T1 usa 0, 1, 31, 32, 33, capacidade e excesso de uma linha. Conferir as fronteiras das colunas, a propriedade de cada saída e o balanço dos recursos do host. Em cópias de teste isoladas, os controles de faixa e inicialização devem acionar respectivamente memcheck e initcheck. A entrada íntegra não pode produzir diagnóstico.
+2. T2 identifica dono ausente, repetido, estrangeiro ou concorrente, inclusive na última linha de bloco parcial. O teste isolado na placa deve distinguir conflito de memória compartilhada em racecheck e sincronização inválida em synccheck. Não induzir espera infinita nem executar kernels negativos no motor distribuído.
+3. T3 usa a sequência íntegra de publicação de 64 comandos e os ensaios de memória em blocos de 64, 128 e 256. Verificar guardas e marcas de propriedade, comparar as saídas lógicas e recusar relatório incompleto. Exigir em cada detector a prova do seu próprio controle negativo antes de aceitar qualquer relatório limpo.
+
+Na revisão local `fee909c`, o [inventário e registro das tentativas](<../../evaluation/2026-12-30-vrm-08-status.md>) documenta a falta de Compute Sanitizer e de uma GPU NVIDIA acessível. Passaram 15 ensaios de escritores e sentinelas, 12 de recursos do host, um teste do estado de validação do pipeline e dez do comparador. O M1 confirmou 66 pipelines instrumentados nas três larguras. A execução comum e a instrumentada concordaram com a referência. A desativação intencional da camada gerou a recusa prevista.
+
+## O que falta
+
+**Bloqueada.** Para repetir a parte local, executar `bash kernels/metal/validate.sh "$(mktemp -d)/audit"` na raiz da worktree. Para a sessão física, seguir a [retomada na NVIDIA](<../../evaluation/2026-12-30-vrm-08-status.md#retomar-na-nvidia>). Registrar as tentativas de escrita global na placa e medir a liberação real de recursos.
+
+Comprovar os controles com as quatro ferramentas numa placa compatível, comparar as saídas e conservar os relatórios completos. Um detector ausente ou uma prova de falha incompleta impede conferir VRM-08 e iniciar DET-01.
