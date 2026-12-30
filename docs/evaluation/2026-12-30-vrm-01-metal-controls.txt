@@ -1,0 +1,91 @@
+"""VRM-01. Controles físicos isolados, executados a partir da revisão ensaiada."""
+import hashlib
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+# Nomes, campo modificado, fonte Rust, LLVM e metallib de cada controle.
+VARIANTS = """
+tag aabce4d222e9b9efe45639f07190bc7a1919e4f449776c4f914432f7da4dfd09 c4e44460b974a98697df200c97840f7fbb314ee24dba6438730d1e273debd38c 32ed09fa80d39e7b0fc09d997208db79552bdffe8ed3ebeefc3c2882d5b72d2b
+epoch 02e34fa67bbdd5c7284d770ffd213148071e9345c83bfd94528890d3cce7dff2 a61f2c23e73a9c0bdd37cc46275c161305ecc274afdefba9c8bd80aae2947d8d d9fa73270af802607805765005de422f51c58e305201fc1f1740e93ed981b314
+level 297ca36d43f2c63d6ca79547520004bc6b9e67f7a6a648c4417027278da08a28 6054df2442fdc4440f0d0925474f956f33d610e81688cf0f0444948f477a5cdf 4108b45012b06311094fdedf10367a20d616b563a94de01bc14bc032a1eb69d7
+"""
+ORIGINAL = ("14fbf15ba18f858cb3a760c1b9082307084cc824dd6d8bc16eca7654a7def92f",
+            "3eed79057fbdae97c1b14f81822ea19485f4e9eebf1719601a4b877ed202915c",
+            "3d6568edd68c33e016f0b2f84509ddccb18f428e0b2168c1664f6216f898e50e")
+EDITS = {
+    "tag": ("tag ^ (self.row", "tag & (self.row", 0),
+    "epoch": ("epoch.rotate_left(13)", "epoch.rotate_left(12)", 40),
+    "level": ("level.wrapping_add(u16::from(tag))", "level.wrapping_sub(u16::from(tag))", 304),
+}
+
+
+def change(path, before, after):
+    text = path.read_text()
+    if text.count(before) != 1:
+        raise ValueError(path.name)
+    path.write_text(text.replace(before, after))
+
+
+def copy_probe(root):
+    for path in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml"]:
+        shutil.copy(path, root)
+    for path in [".cargo", "crates", "kernels", "xtask"]:
+        shutil.copytree(path, root / path, ignore=shutil.ignore_patterns("target", "__pycache__"))
+
+
+def prepare(root, row):
+    copy_probe(root)
+    name, source, llvm, library = row.split()
+    old, new, expected = EDITS[name]
+    change(root / "kernels/memory/mod.rs", old, new)
+    # Alterar apenas as três identidades previamente congeladas na cópia.
+    metal = root / "kernels/metal"
+    change(metal / "bridge.py", ORIGINAL[0], source)
+    change(metal / "build.py", ORIGINAL[1], llvm)
+    change(metal / "build.py", ORIGINAL[2], library)
+    subprocess.run(["cargo", "build", "--target-dir", "target", "--quiet", "--frozen",
+                    "-p", "hermeneutic-driver", "--bin", "hc-guard"], cwd=root, check=True)
+    files = list((root / "target/debug/build").rglob("memory.metallib"))
+    if len(files) != 1 or hashlib.sha256(files[0].read_bytes()).hexdigest() != library:
+        raise ValueError("metallib")
+    return name, expected, library
+
+
+def run(root, row):
+    name, offset, library = prepare(root, row)
+    result = subprocess.run(["target/debug/hc-guard", "metal-memory", "33", "64", "--reader"],
+                            cwd=root, capture_output=True, text=True, timeout=15)
+    print(f"control={name} sha256={library} exit={result.returncode}", flush=True)
+    print(result.stderr, end="", flush=True)
+    signal = f"Metal next=Field({offset})"
+    if result.returncode != 1 or result.stdout or result.stderr.splitlines().count(signal) != 1:
+        raise ValueError(name)
+    if "(Verification)" not in result.stderr or "released=1" in result.stderr:
+        raise ValueError(name)
+
+
+for row in VARIANTS.strip().splitlines():
+    with tempfile.TemporaryDirectory() as directory:
+        run(Path(directory), row)
+
+
+# A fábrica nula representa um sistema sem GPU, sem desativar a placa do Mac.
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    copy_probe(root)
+    ffi = root / "crates/driver/src/device/metal/runtime/ffi.rs"
+    change(ffi, "    fn MTLCreateSystemDefaultDevice() -> Id;", "")
+    change(ffi, "let id = unsafe { MTLCreateSystemDefaultDevice() };",
+           "let id = std::ptr::null_mut();")
+    subprocess.run(["cargo", "build", "--target-dir", "target", "--quiet", "--frozen",
+                    "-p", "hermeneutic-driver", "--bin", "hc-guard"], cwd=root, check=True)
+    result = subprocess.run(["target/debug/hc-guard", "metal-memory", "5", "64"],
+                            cwd=root, capture_output=True, text=True, timeout=15)
+    print(f"control=unavailable exit={result.returncode}")
+    print(result.stderr, end="")
+    if result.returncode != 1 or result.stdout or "(Unavailable)" not in result.stderr:
+        raise ValueError("unavailable")
+    if "Metal buffer=" in result.stderr or "Metal phase=" in result.stderr:
+        raise ValueError("unexpected activation")

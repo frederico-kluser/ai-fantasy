@@ -36,14 +36,14 @@ struct Watch {
 
 impl Watch {
     // Serialize the last live RSS sample with the grant that permits exit.
-    fn sample(&self, final_grant: bool) -> Result<(), Error> {
+    fn sample(&self, final_grant: bool) -> Result<Option<runtime::monitor::Reading>, Error> {
         let mut done = self.done.lock().map_err(|_| Error::Dispatch)?;
         if *done {
-            return runtime::pressure();
+            return runtime::pressure().map(|()| None);
         }
-        runtime::monitor::sample(self.pid)?;
+        let reading = runtime::monitor::sample(self.pid)?;
         *done = final_grant;
-        Ok(())
+        Ok(Some(reading))
     }
 }
 
@@ -53,7 +53,7 @@ fn monitor(child: &mut Child, watch: &Watch) -> Result<(), Error> {
     loop {
         let status = child.try_wait().map_err(|_| Error::Dispatch)?;
         if previous.elapsed() > Duration::from_millis(250)
-            || start.elapsed() >= Duration::from_secs(10)
+            || start.elapsed() >= runtime::monitor::TIMEOUT
         {
             return Err(Error::Timeout);
         }
@@ -77,8 +77,19 @@ fn expect(pipe: &mut impl Read, tag: u32, pid: u32) -> Result<(), Error> {
     Ok(())
 }
 
+fn priced_stages(bytes: &[u8]) -> Option<&'static [u32]> {
+    // Grants 90..94 sample each phase before its live buffers are released.
+    match u32::from_le_bytes(*bytes.first_chunk()?) {
+        8 => Some(&[1, 2, 3, 90, 4, 6, 91, 7, 8, 10, 92, 93, 94, 5]),
+        9 => Some(&[1, 2, 3, 90, 4, 6, 91, 7, 8, 9, 10, 92, 11, 93, 94, 5]),
+        _ => None,
+    }
+}
+
 pub(super) fn stages(bytes: &[u8]) -> &'static [u32] {
-    if bytes.starts_with(&6u32.to_le_bytes()) {
+    if let Some(grants) = priced_stages(bytes) {
+        grants
+    } else if bytes.starts_with(&6u32.to_le_bytes()) {
         let words = bytes.as_chunks::<4>().0;
         let case = words
             .get(1)
@@ -104,10 +115,15 @@ fn transmit(
     bytes: &[u8],
     limit: usize,
 ) -> Result<Vec<u8>, Error> {
+    let start = Instant::now();
     tx.write_all(bytes).map_err(|_| Error::Dispatch)?;
+    let measured = priced_stages(bytes).is_some();
     for &stage in stages(bytes) {
         expect(&mut rx, stage, watch.pid)?;
-        watch.sample(stage == 5)?;
+        let reading = watch.sample(stage == 5)?.ok_or(Error::Dispatch)?;
+        if measured {
+            reading.grant(stage, start.elapsed(), std::io::stderr().lock())?;
+        }
         let permit = [stage, std::process::id()].map(u32::to_le_bytes);
         tx.write_all(permit.as_flattened())
             .map_err(|_| Error::Dispatch)?;
@@ -165,6 +181,16 @@ fn capacity(worker: &Path, width: u32) -> Result<(), Error> {
         eprintln!("{report}");
     }
     Ok(())
+}
+
+/// Measure the five memory phases in a supervised local hc-guard process.
+///
+/// # Errors
+/// Rejects invalid geometry or price before spawning, and any missing
+/// authorization, incomplete worker check or unexpected output after launch.
+pub fn measure(worker: &Path, rows: u32, width: u32, reader: bool) -> Result<(), Error> {
+    let job = if reader { 9 } else { 8 };
+    launch(worker, [job, rows, width], &[], 0).map(|_| ())
 }
 
 /// Verify dispatch, memory, publication, capacity and the zero counter vector.

@@ -47,7 +47,7 @@ mod supervisor;
 #[cfg(target_os = "macos")]
 mod worker;
 #[cfg(target_os = "macos")]
-pub use supervisor::{check, counters, history};
+pub use supervisor::{check, counters, history, measure};
 #[cfg(target_os = "macos")]
 pub use worker::serve;
 
@@ -68,6 +68,11 @@ pub fn supports(rule: Rule) -> bool {
 
 #[cfg(any(target_os = "macos", test))]
 fn request([job, rows, block]: [u32; 3]) -> Result<usize, Error> {
+    if matches!(job, 8 | 9) {
+        return crate::device::probe::Probe::new(rows, block, job == 9)
+            .map(|_| 0)
+            .map_err(|_| Error::Input);
+    }
     if !matches!(block, 64 | 128 | 256) || !(1..=counter::LIMIT as u32).contains(&rows) {
         return Err(Error::Input);
     }

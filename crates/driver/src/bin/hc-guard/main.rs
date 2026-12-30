@@ -25,6 +25,8 @@ fn main() -> ExitCode {
     match name.to_str() {
         #[cfg(target_os = "macos")]
         Some("metal" | "--metal-worker") if rest.is_empty() => metal(name == "metal"),
+        #[cfg(target_os = "macos")]
+        Some("metal-memory") => metal_memory(rest),
         Some("simulate") => simulate::run(rest, Policy::Reference),
         #[cfg(target_os = "linux")]
         Some("simulate-local") => simulate::run(rest, Policy::Local),
@@ -106,6 +108,68 @@ fn metal(check: bool) -> ExitCode {
     } else {
         metal::serve()
     };
+    metal_result(result)
+}
+
+#[cfg(target_os = "macos")]
+fn geometry(args: &[OsString]) -> Option<(u32, u32, bool)> {
+    let (rows, width, reader) = match args {
+        [rows, width] => (rows, width, false),
+        [rows, width, option] if option == "--reader" => (rows, width, true),
+        _ => return None,
+    };
+    Some((
+        challenge::number(rows).ok()?,
+        challenge::number(width).ok()?,
+        reader,
+    ))
+}
+
+#[cfg(target_os = "macos")]
+fn metal_memory(args: &[OsString]) -> ExitCode {
+    use hermeneutic_driver::device::metal;
+    let Some((rows, width, reader)) = geometry(args) else {
+        eprintln!("Erro: comando inválido — Solução: use hc-guard metal-memory N BLOCO [--reader]");
+        return ExitCode::from(2);
+    };
+    let result = std::env::current_exe()
+        .map_err(|_| metal::Error::Unavailable)
+        .and_then(|path| metal::measure(&path, rows, width, reader));
+    if result == Err(metal::Error::Input)
+        && let Some(reason) = metal_refusal(rows, reader)
+    {
+        eprintln!("{reason}");
+        return ExitCode::FAILURE;
+    }
+    metal_result(result)
+}
+
+// Explain the fixed ceilings only. Live sensors belong to the supervisor.
+#[cfg(target_os = "macos")]
+fn metal_refusal(rows: u32, reader: bool) -> Option<String> {
+    use hermeneutic_memory::{Budget, Cost, Limits, Reading, Refusal, probe};
+    let ceilings = Budget {
+        limits: Limits::PROBE,
+        context: Cost::default(),
+        reading: Reading {
+            used: Cost::default(),
+            device: u64::MAX,
+            ram: u64::MAX,
+        },
+    };
+    let plan = probe::plan(reader);
+    let price = plan.price(rows.into()).ok()?;
+    let refused = ceilings.admit(&price).err()?;
+    let reasons: Vec<_> = refused.iter().map(Refusal::to_string).collect();
+    let largest = ceilings.largest(&plan)?;
+    Some(format!(
+        "Erro: lote recusado, {} — Solução: o maior perfil admissível tem {largest} linhas",
+        reasons.join(", ")
+    ))
+}
+
+#[cfg(target_os = "macos")]
+fn metal_result(result: Result<(), hermeneutic_driver::device::metal::Error>) -> ExitCode {
     if let Err(error) = result {
         eprintln!(
             "Erro: falha Metal ({error:?}) — Solução: confira a GPU, os limites e a compilação local"
@@ -113,4 +177,55 @@ fn metal(check: bool) -> ExitCode {
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod metal_memory_tests {
+    use super::{geometry, metal_refusal};
+    use std::ffi::OsString;
+
+    #[test]
+    fn given_one_row_too_many_when_refused_then_name_the_phase_ceiling_gap_and_limit() {
+        assert_eq!(
+            metal_refusal(381_301, false).as_deref(),
+            Some(
+                "Erro: lote recusado, a fase step pede 20971520 bytes e o teto Buffers aceita 16777216, \
+             faltam 4194304 — Solução: o maior perfil admissível tem 381300 linhas"
+            )
+        );
+        assert_eq!(
+            metal_refusal(190_650, true).as_deref(),
+            Some(
+                "Erro: lote recusado, a fase step pede 18874368 bytes e o teto Buffers aceita 16777216, \
+             faltam 2097152 — Solução: o maior perfil admissível tem 190649 linhas"
+            )
+        );
+        assert_eq!(metal_refusal(0, false), None);
+        assert_eq!(metal_refusal(381_300, false), None);
+        assert_eq!(metal_refusal(190_649, true), None);
+    }
+
+    #[test]
+    fn given_exact_geometry_when_parsing_then_only_a_trailing_reader_is_optional() {
+        assert_eq!(
+            geometry(&["1026", "64"].map(OsString::from)),
+            Some((1026, 64, false))
+        );
+        assert_eq!(
+            geometry(&["33", "256", "--reader"].map(OsString::from)),
+            Some((33, 256, true))
+        );
+        assert_eq!(geometry(&["33", "64", "--stdin"].map(OsString::from)), None);
+        assert_eq!(
+            geometry(&["1", "64", "--reader", "--reader"].map(OsString::from)),
+            None
+        );
+    }
+
+    #[test]
+    fn given_non_decimal_or_oversized_words_when_parsing_then_refuse_before_submission() {
+        assert_eq!(geometry(&["+1", "64"].map(OsString::from)), None);
+        assert_eq!(geometry(&["1", "64 "].map(OsString::from)), None);
+        assert_eq!(geometry(&["4294967296", "64"].map(OsString::from)), None);
+    }
 }
