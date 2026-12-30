@@ -1,4 +1,5 @@
 //! The parent never loads a Metal library. It can stop only its own worker.
+mod pressure;
 use super::{Error, counter::Frame, memory, request, rules, runtime};
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
@@ -173,9 +174,7 @@ fn capacity(worker: &Path, width: u32) -> Result<(), Error> {
 pub fn check(worker: &Path, block: u32) -> Result<(), Error> {
     launch(worker, [1, 1025, block], &[], 0)?;
     launch(worker, [2, memory::ROWS, block], &[], 0)?;
-    let series = launch(worker, [5, 1, block], &[], runtime::publication::BYTES)?;
-    let report = runtime::publication::verify(block, &series)?;
-    eprintln!("Metal publication width={block}\n{report}");
+    pressure::check(worker, block)?;
     capacity(worker, block)?;
     let words = counters(worker, &[[0; 6]; 1025], block)?;
     let expected = [1713891541, 3781805453, 3159862348, 2600524760];

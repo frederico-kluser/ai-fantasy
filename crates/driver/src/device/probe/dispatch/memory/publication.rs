@@ -2,6 +2,7 @@
 use super::{Output, Slots, Walk, at, collect};
 use crate::device::{
     link::{Fault, Stage},
+    pressure::{Action, Hook},
     probe::{
         Job, Probe,
         memory::{
@@ -18,8 +19,12 @@ pub(crate) trait Publication: Slots {
 }
 
 impl<E: Publication, P: FnMut() -> bool> Walk<'_, E, P> {
-    fn publish_sequence(&mut self) -> Result<Vec<u8>, Fault> {
-        self.grant()?;
+    fn publish_sequence(&mut self, mut hook: Option<Hook<'_>>) -> Result<Vec<u8>, Fault> {
+        if hook.is_some() {
+            authorize(&mut hook, Action::Reserve)?;
+        } else {
+            self.grant()?;
+        }
         self.trace.resident[0] = self.resident()?;
         self.transfer.allocate(FRAME)?;
         self.transfer
@@ -32,7 +37,10 @@ impl<E: Publication, P: FnMut() -> bool> Walk<'_, E, P> {
         let mut reply = vec![0; Job::Memory(self.probe).size()];
         let frames = reply[Trace::BYTES..].as_chunks_mut::<FRAME>().0;
         for (step, frame) in frames.iter_mut().enumerate() {
+            let event = step as u32 + 1;
+            authorize(&mut hook, Action::Grant(event))?;
             self.inspect(step, frame)?;
+            authorize(&mut hook, Action::Ack(event, frame))?;
         }
         self.observe(0)?;
         Ok(reply)
@@ -69,5 +77,28 @@ pub(crate) fn publication(
     if !probe.is_publication() {
         return Err(Fault::at(Stage::Protocol, -1));
     }
-    collect(engine, probe, permit, |walk| walk.publish_sequence())
+    collect(engine, probe, permit, |walk| walk.publish_sequence(None))
+}
+
+fn authorize(hook: &mut Option<Hook<'_>>, action: Action<'_>) -> Result<(), Fault> {
+    if hook.as_mut().is_some_and(|gate| !gate(action)) {
+        return Err(Fault::at(Stage::Permit, -1));
+    }
+    Ok(())
+}
+
+pub(crate) fn pressure(
+    engine: &mut impl Publication,
+    probe: Probe,
+    hook: Hook<'_>,
+) -> Result<Output, Fault> {
+    if !probe.is_publication() {
+        return Err(Fault::at(Stage::Protocol, -1));
+    }
+    collect(
+        engine,
+        probe,
+        || false,
+        |walk| walk.publish_sequence(Some(hook)),
+    )
 }

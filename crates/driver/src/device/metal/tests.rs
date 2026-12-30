@@ -181,3 +181,52 @@ mod history {
         );
     }
 }
+
+#[test]
+fn given_pressure_trials_when_selecting_a_stall_then_only_the_closed_point_is_allowed() {
+    assert_eq!(super::request([7, 47, 128]), Ok(0));
+    assert_eq!(super::request([7, 46, 128]), Err(Error::Input));
+    assert_eq!(super::request([7, 48, 128]), Err(Error::Input));
+    assert_eq!(super::request([7, 47, 127]), Err(Error::Input));
+}
+
+#[cfg(target_os = "macos")]
+mod interruption {
+    use super::super::{Error, runtime::publication, worker};
+
+    fn first() -> [u8; 256] {
+        let mut row = hermeneutic_memory::publication::initial(128);
+        row[2] = 7;
+        row[6] = 1;
+        row[9] = 1;
+        row[18] = 1;
+        row[21] = 1;
+        *row.map(u32::to_le_bytes)
+            .as_flattened()
+            .first_chunk()
+            .unwrap()
+    }
+
+    #[test]
+    fn given_one_verified_frame_when_storing_a_checkpoint_then_use_only_the_active_page() {
+        assert_eq!(publication::checkpoint(128, 0, &first()), Ok((0, 1)));
+        let mut corrupt = first();
+        corrupt[40] = 3;
+        assert_eq!(
+            publication::checkpoint(128, 0, &corrupt),
+            Err(Error::Verification)
+        );
+        assert_eq!(
+            publication::checkpoint(128, 1, &first()),
+            Err(Error::Verification)
+        );
+    }
+
+    #[test]
+    fn given_a_stop_when_decoding_then_require_a_live_parent_and_a_publication_boundary() {
+        assert_eq!(worker::validate(66, [0, 11], 11), Err(Error::Stopped));
+        assert_eq!(worker::validate(66, [0, 12], 11), Err(Error::Dispatch));
+        assert_eq!(worker::validate(66, [0, 1], 1), Err(Error::Dispatch));
+        assert_eq!(worker::validate(5, [0, 11], 11), Err(Error::Dispatch));
+    }
+}

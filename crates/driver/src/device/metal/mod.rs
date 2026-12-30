@@ -13,6 +13,8 @@ mod runtime;
 pub enum Error {
     /// No supported physical GPU or backend on this host.
     Unavailable,
+    /// The parent denied the next publication at a verified boundary.
+    Stopped,
     /// The system is under memory pressure.
     Pressure,
     /// The device budget is insufficient.
@@ -76,6 +78,7 @@ fn request([job, rows, block]: [u32; 3]) -> Result<usize, Error> {
         4 => Ok(rules::batch(rows, block)?.input_bytes()),
         5 if rows == 1 => Ok(0),
         6 if rows <= 10 => Ok(0),
+        7 if rows == 47 => Ok(0),
         _ => Err(Error::Input),
     }
 }

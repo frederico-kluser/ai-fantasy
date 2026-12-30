@@ -9,6 +9,7 @@ use hermeneutic_driver::device::{
     link::Receipt,
     probe::{Invalid, Job, Probe},
 };
+use hermeneutic_memory::pressure::Case;
 use hermeneutic_memory::{Budget, Cost, Limits, Reading, Refusal, probe::plan};
 use std::ffi::OsString;
 use std::io::{self, Write};
@@ -28,7 +29,7 @@ enum Mode {
         reader: bool,
     },
     Arenas,
-    Publication,
+    Publication(Case),
     Capacity {
         items: u32,
         limit: u32,
@@ -44,11 +45,18 @@ struct Request {
 }
 
 impl Request {
+    fn case(self) -> Option<Case> {
+        match self.mode {
+            Mode::Publication(case) => Some(case),
+            _ => None,
+        }
+    }
+
     fn probe(self, rows: u32) -> Result<Probe, Invalid> {
         match self.mode {
             Mode::Buffers { reader } => Probe::new(rows, self.block, reader),
             Mode::Arenas if self.rows == 1 => Probe::arenas(self.block),
-            Mode::Publication if self.rows == 1 => Probe::publication(self.block),
+            Mode::Publication(_) if self.rows == 1 => Probe::publication(self.block),
             Mode::Capacity {
                 items,
                 limit,
@@ -104,7 +112,7 @@ fn parse(args: &[OsString]) -> Result<Request, Invalid> {
         [] => Mode::Buffers { reader: false },
         [flag] if flag == "--reader" => Mode::Buffers { reader: true },
         [flag] if flag == "--arenas" => Mode::Arenas,
-        [flag] if flag == "--publication" => Mode::Publication,
+        [flag] if flag == "--publication" => Mode::Publication(Case::Control),
         [flag, items, limit, injection] if flag == "--capacity" => Mode::Capacity {
             items: number(items)?,
             limit: number(limit)?,
@@ -151,7 +159,7 @@ fn admit(lab: &mut Lab, host: &mut impl Host, request: Request) -> Result<Probe,
                 .map_err(|e| Rejection::Size(e, largest))?;
             (price, largest)
         }
-        Mode::Arenas | Mode::Publication | Mode::Capacity { .. } => {
+        Mode::Arenas | Mode::Publication(_) | Mode::Capacity { .. } => {
             // The fixed trial has no smaller admissible profile on refusal.
             let price = request
                 .probe(1)
@@ -212,6 +220,34 @@ pub(super) fn table(mut out: impl Write, probe: Probe, proof: &Receipt) -> io::R
     )
 }
 
+fn parse_pressure(args: &[OsString]) -> Result<Request, Invalid> {
+    let [width, case] = args else {
+        return Err(Invalid::Command);
+    };
+    let block = number(width)?;
+    let case = Case::try_from(number::<u32>(case)?).map_err(|_| Invalid::Command)?;
+    Probe::publication(block)?;
+    Ok(Request {
+        rows: 1,
+        block,
+        mode: Mode::Publication(case),
+    })
+}
+
+pub(super) fn pressure(args: &[OsString]) -> ExitCode {
+    let explicit = args.last().is_some_and(|arg| arg == "--stdin");
+    let args = &args[..args.len() - usize::from(explicit)];
+    if let [dir, rest @ ..] = args
+        && let Ok(request) = parse_pressure(rest)
+    {
+        return supervise(dir, explicit, request).unwrap_or(ExitCode::FAILURE);
+    }
+    eprintln!(
+        "Erro: ensaio inválido — Solução: use hc-guard pressure DIR BLOCO CASO [--stdin], com CASO de 0 a 3"
+    );
+    ExitCode::from(2)
+}
+
 pub(super) fn run(args: &[OsString]) -> ExitCode {
     let explicit = args.last().is_some_and(|arg| arg == "--stdin");
     let args = &args[..args.len() - usize::from(explicit)];
@@ -231,11 +267,17 @@ fn supervise(dir: &std::ffi::OsStr, explicit: bool, request: Request) -> Option<
     let any = request.probe(1).ok()?;
     let image = inspect::reviewed(dir, Job::Memory(any))?;
     let (id, mut host) = inspect::attach(explicit)?;
-    let mut lab = Lab::steps(Job::Memory(any).permits());
+    let steps = request
+        .case()
+        .map_or_else(|| Job::Memory(any).permits(), |_| any.launches() as usize);
+    let mut lab = Lab::steps(steps);
     match admit(&mut lab, &mut host, request) {
         Ok(probe) => {
             let challenge = Challenge::new(Job::Memory(probe));
-            Some(inspect::module(host, lab, id, (image, challenge)))
+            Some(match request.case() {
+                Some(case) => super::pressure::run(host, lab, id, (image, challenge), case),
+                None => inspect::module(host, lab, id, (image, challenge)),
+            })
         }
         Err(rejection) => {
             lab.report(&mut io::stdout().lock()).ok()?;

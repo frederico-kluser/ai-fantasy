@@ -1,5 +1,6 @@
 //! A single retained Metal root. Only the command changes between events.
 //! The full readback series also crosses the worker boundary for verification.
+use super::super::worker;
 use super::{Error, PENDING, ffi, pressure, submit};
 use hermeneutic_memory::publication as oracle;
 
@@ -45,6 +46,17 @@ fn decode(frame: &[u8; FRAME]) -> [u32; 64] {
     std::array::from_fn(|i| u32::from_le_bytes(words[i]))
 }
 
+pub(in crate::device::metal) fn checkpoint(
+    width: u32,
+    step: usize,
+    frame: &[u8; FRAME],
+) -> Result<(u32, u32), Error> {
+    let words = decode(frame);
+    oracle::verify_step(width, step, &words).map_err(discrepancy)?;
+    let page = words[10];
+    Ok((page, words[24 + 8 * page as usize]))
+}
+
 pub(in crate::device::metal) fn verify(width: u32, bytes: &[u8]) -> Result<String, Error> {
     if bytes.len() != BYTES {
         return Err(Error::Verification);
@@ -81,7 +93,8 @@ impl Session<'_> {
 pub(in crate::device::metal) fn run(
     library: &[u8],
     width: u32,
-) -> Result<(String, Vec<u8>), Error> {
+    hold: bool,
+) -> Result<String, Error> {
     if !matches!(width, 64 | 128 | 256) {
         return Err(Error::Input);
     }
@@ -89,13 +102,13 @@ pub(in crate::device::metal) fn run(
     if *pending {
         return Err(Error::Dispatch);
     }
-    super::super::worker::permit(1)?;
+    worker::permit(1)?;
     pressure()?;
     let _pool = ffi::Pool::open()?;
     let device = ffi::Device::open()?;
     let name = device.name()?;
     let pipeline = device.pipeline(library, c"hc_memory_v1", width)?;
-    super::super::worker::permit(2)?;
+    worker::permit(2)?;
     let initial = oracle::initial(width).map(u32::to_le_bytes);
     let buffer = device.buffer(initial.as_flattened())?;
     let mut session = Session {
@@ -104,9 +117,11 @@ pub(in crate::device::metal) fn run(
         buffer,
         width,
     };
-    let mut bytes = vec![0; BYTES];
-    for (i, out) in bytes.as_chunks_mut::<FRAME>().0.iter_mut().enumerate() {
-        session.step(i, &mut pending, out)?;
+    eprintln!("Metal HCPR device={name} width={width} held={hold}");
+    let mut out = [0; FRAME];
+    for i in 0..oracle::STEPS {
+        session.step(i, &mut pending, &mut out)?;
+        worker::checkpoint(&out, hold && i == 46)?;
     }
-    Ok((name, bytes))
+    Ok(name)
 }

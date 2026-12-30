@@ -244,6 +244,16 @@ impl Ready {
         input: &[u8],
         permit: impl FnMut() -> bool,
     ) -> Result<link::Receipt, link::Fault> {
+        self.supervised(digest, (job, None), input, permit)
+    }
+
+    fn supervised(
+        self,
+        digest: &[u8; 64],
+        (job, hook): (probe::Job, Option<pressure::Hook<'_>>),
+        input: &[u8],
+        permit: impl FnMut() -> bool,
+    ) -> Result<link::Receipt, link::Fault> {
         if job.payload_size() != input.len() || !crate::telemetry::Worker::isolated(self.attempt) {
             return Err(link::Fault::at(link::Stage::Protocol, -1));
         }
@@ -252,10 +262,11 @@ impl Ready {
         if !self.profile.allows(job) || image.digest().as_bytes() != digest {
             return Err(link::Fault::at(link::Stage::Protocol, -1));
         }
-        bindings::load(&self.api, self.device, image, (job, input), permit)
+        bindings::load(&self.api, self.device, image, (job, input, hook), permit)
     }
 }
 
+pub mod pressure;
 pub mod probe;
 
 pub mod metal;

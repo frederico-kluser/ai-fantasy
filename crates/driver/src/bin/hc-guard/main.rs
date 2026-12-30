@@ -6,6 +6,7 @@ mod inspect;
 mod linux;
 mod memory;
 mod policy;
+mod pressure;
 mod simulate;
 #[cfg(test)]
 mod tests;
@@ -30,6 +31,7 @@ fn main() -> ExitCode {
         Some("abi") => challenge::run(rest, challenge::Mode::Abi),
         Some("dispatch") => challenge::run(rest, challenge::Mode::Dispatch),
         Some("memory") => memory::run(rest),
+        Some("pressure") => memory::pressure(rest),
         _ => fixed(&args),
     }
 }
@@ -41,6 +43,7 @@ fn fixed(args: &[OsString]) -> ExitCode {
         .map(|a| a.to_str().unwrap_or_default())
         .collect();
     match names.as_slice() {
+        [pressure::CHILD] => pressure::child(),
         [policy::IDLE_CHILD] => inspect::child(Policy::Reference),
         #[cfg(target_os = "linux")]
         [policy::LOCAL_CHILD] => inspect::child(Policy::Local),
@@ -56,7 +59,7 @@ fn fixed(args: &[OsString]) -> ExitCode {
 
 fn usage() -> ExitCode {
     eprintln!(
-        "Erro: comando inválido — Solução: use hc-guard observe, exercise, inspect, load, abi, dispatch ou memory"
+        "Erro: comando inválido — Solução: use hc-guard observe, exercise, inspect, load, abi, dispatch, memory ou pressure"
     );
     ExitCode::from(2)
 }

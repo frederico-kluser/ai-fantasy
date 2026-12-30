@@ -47,6 +47,14 @@ pub fn initial(block: u32) -> [u32; 64] {
     words
 }
 
+// Publication visible at a verified, one-based event. Reading the same
+// static checkpoints keeps the pressure gate independent of the kernel.
+pub(crate) fn active(event: u32) -> Option<(u32, u32)> {
+    let (control, _, pages, _) = vectors::SNAPSHOTS.get(event.checked_sub(1)? as usize)?;
+    let root = control[2];
+    Some((root, pages.get(root as usize)?[0]))
+}
+
 /// Check every word after a completed command, before issuing the next one.
 /// This does not allocate or execute the publication logic.
 ///

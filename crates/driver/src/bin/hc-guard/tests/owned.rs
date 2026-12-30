@@ -554,3 +554,17 @@ fn given_capacity_when_the_injected_failure_skips_a_permit_then_reject_it() {
     tx.send(Err(fault)).unwrap();
     assert_eq!(host.loaded(), Some(Err(fault)));
 }
+
+#[test]
+fn given_pressure_when_arming_then_only_the_fixed_publication_gets_a_dedicated_child() {
+    use hermeneutic_driver::device::probe::Probe as Memory;
+    let mut host = Linux::new().unwrap();
+    let publication = Job::Memory(Memory::publication(128).unwrap());
+    host.arm_pressure(reviewed(), publication).unwrap();
+    let command = host.command(1).unwrap();
+    assert_eq!(
+        command.get_args().last(),
+        Some(std::ffi::OsStr::new(crate::pressure::CHILD))
+    );
+    assert!(host.arm_pressure(reviewed(), abi()).is_err());
+}

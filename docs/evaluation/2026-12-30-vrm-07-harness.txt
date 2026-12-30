@@ -1,0 +1,210 @@
+--- /dev/null
++++ b/crates/driver/src/bin/hc-pressure.rs
+@@ -0,0 +1,207 @@
++//! Functional pressure trial in the isolated PantheonSim copy only.
++//! The driver owns the live HCPR exchange. Only the worker opens libcuda.
++use hermeneutic_driver::device::{Ready, image::Image, pressure};
++use hermeneutic_memory::pressure::{Case, Report};
++use std::{
++    env, io,
++    os::unix::process::ExitStatusExt,
++    path::Path,
++    process::{Child, Command, ExitCode, Stdio},
++};
++
++fn parse<'a>(args: &[&'a str]) -> Result<(&'a Path, u32, u32, &'a str), String> {
++    let [dir, width, case, tail @ ..] = args else {
++        return Err("uso: hc-pressure DIR BLOCO 0|1|2|3 [controle]".into());
++    };
++    let block = width.parse::<u32>().map_err(|_| "bloco")?;
++    let case = case.parse::<u32>().map_err(|_| "caso")?;
++    if !matches!(block, 64 | 128 | 256) || case > 3 {
++        return Err("geometria ou caso".into());
++    }
++    let flag = match (case, tail) {
++        (_, []) => "",
++        (_, [f @ ("--lost" | "--corrupt" | "--extra" | "--slow")]) => *f,
++        (1..=3, ["--late"]) => "--late",
++        (2, [f @ ("--invented" | "--alive")]) => *f,
++        (3, ["--reopened"]) => "--reopened",
++        _ => return Err("controle incompatível".into()),
++    };
++    Ok((Path::new(*dir), block, case, flag))
++}
++
++fn worker() -> Result<(), String> {
++    let ready = Ready::simulated().map_err(|e| format!("simulador {e:?}"))?;
++    pressure::serve(ready, io::stdin().lock(), io::stdout().lock())
++        .map_err(|e| format!("executor {e:?}"))
++}
++
++fn supervise(digest: &[u8; 64], block: u32, case: Case) -> Result<Report, String> {
++    let exe = env::current_exe().map_err(|e| format!("executável {e}"))?;
++    let mut child = Command::new(exe)
++        .arg("--worker")
++        .stdin(Stdio::piped())
++        .stdout(Stdio::piped())
++        .spawn()
++        .map_err(|e| format!("criação do executor {e}"))?;
++    // The injected cuts are driven by the same supervisor as in the driver.
++    // This isolated run makes no claim about physical pressure sensors.
++    let outcome = pressure::watch(&mut child, digest, block, case, || true);
++    let status = terminated(&mut child)?;
++    let report = outcome.map_err(|e| format!("supervisão {e:?}"))?;
++    let expected = if case == Case::Frozen {
++        status.signal() == Some(9)
++    } else {
++        status.success()
++    };
++    if !expected || report.case != case {
++        return Err(format!("caso ou término inesperado {status}, {report}"));
++    }
++    report.verify().map_err(|e| format!("cronologia {e:?}"))?;
++    Ok(report)
++}
++
++fn terminated(child: &mut Child) -> Result<std::process::ExitStatus, String> {
++    if let Ok(Some(status)) = child.try_wait() {
++        return Ok(status);
++    }
++    // Emergency cleanup can never count as a successful supervision trial.
++    let _ = child.kill();
++    let start = std::time::Instant::now();
++    while matches!(child.try_wait(), Ok(None)) && start.elapsed().as_millis() < 500 {
++        std::thread::sleep(std::time::Duration::from_millis(1));
++    }
++    Err("supervisor retornou sem confirmar o término".into())
++}
++
++fn expected(case: u32, report: Report) -> Result<(), String> {
++    let wanted = match case {
++        0 => (64, 64, 2, 3, false),
++        1 => (46, 46, 1, 2, false),
++        2 => (47, 46, 1, 2, true),
++        3 => (47, 47, 1, 2, false),
++        _ => return Err("caso".into()),
++    };
++    let got = (
++        report.sent,
++        report.confirmed,
++        report.root,
++        report.revision,
++        report.killed,
++    );
++    if got != wanted {
++        return Err(format!("corte divergente {got:?}, esperado {wanted:?}"));
++    }
++    Ok(())
++}
++
++// Mutate only the verified copy after observing termination. Never turn an
++// unrelated launch, transport or monitor failure into a passing control.
++fn control(mut report: Report, flag: &str) -> Result<(), String> {
++    match flag {
++        "" => return Ok(()),
++        "--lost" => report.confirmed -= 1,
++        "--extra" => report.sent += 1,
++        "--slow" => report.max_us = 100_001,
++        "--corrupt" => report.root ^= 1,
++        "--late" => {
++            let stop = report.stop_us.ok_or("sem parada")?;
++            report.exit_us = Some(stop.checked_add(500_001).ok_or("tempo")?);
++        }
++        "--invented" => report.confirmed = 47,
++        "--alive" => report.killed = false,
++        "--reopened" => report.denied = 1,
++        _ => return Err("controle".into()),
++    }
++    println!("controle {flag} {report}");
++    report
++        .verify()
++        .map_err(|e| format!("recusado {flag} {e:?}"))
++}
++
++fn run() -> Result<(), String> {
++    let raw: Vec<_> = env::args().skip(1).collect();
++    let args: Vec<_> = raw.iter().map(String::as_str).collect();
++    if args == ["--worker"] {
++        return worker();
++    }
++    let (dir, block, code, flag) = parse(&args)?;
++    let case = Case::try_from(code).map_err(|_| "caso")?;
++    let image = Image::open_for(dir, "memory").map_err(|e| format!("imagem {e:?}"))?;
++    let digest = image.digest().as_bytes().try_into().map_err(|_| "hash")?;
++    let report = supervise(digest, block, case)?;
++    expected(code, report)?;
++    println!("SIMULADO block={block} module={} {report}", image.digest());
++    control(report, flag)?;
++    println!("verified pressure block={block} case={code}");
++    Ok(())
++}
++
++fn main() -> ExitCode {
++    match run() {
++        Ok(()) => ExitCode::SUCCESS,
++        Err(error) => {
++            eprintln!("Erro: pressão simulada, {error} — Solução: confira a série e o controle");
++            ExitCode::FAILURE
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn given_the_three_cuts_and_a_new_control_when_parsing_then_each_has_an_explicit_case() {
++        assert_eq!(parse(&["p", "64", "1"]), Ok((Path::new("p"), 64, 1, "")));
++        assert_eq!(parse(&["p", "128", "2"]), Ok((Path::new("p"), 128, 2, "")));
++        assert_eq!(parse(&["p", "256", "3"]), Ok((Path::new("p"), 256, 3, "")));
++        assert_eq!(parse(&["p", "64", "0"]), Ok((Path::new("p"), 64, 0, "")));
++    }
++
++    #[test]
++    fn given_malformed_inputs_when_parsing_then_reject_before_starting_a_worker() {
++        assert!(parse(&["p", "96", "2"]).is_err());
++        assert!(parse(&["p", "64", "4"]).is_err());
++        assert!(parse(&["p", "64", "1", "--invented"]).is_err());
++        assert!(parse(&["p", "128", "2", "--unknown"]).is_err());
++        assert!(parse(&["p", "128", "0", "--late"]).is_err());
++        assert!(parse(&["p", "128", "2", "--late", "--lost"]).is_err());
++    }
++
++    #[test]
++    fn given_a_valid_freeze_when_evidence_is_tampered_then_the_parent_refuses_it() {
++        let report = Report {
++            case: Case::Frozen,
++            sent: 47,
++            confirmed: 46,
++            root: 1,
++            revision: 2,
++            denied: 0,
++            grant_us: 50,
++            ack_us: Some(49),
++            max_us: 3,
++            stop_us: Some(55),
++            exit_us: Some(60),
++            killed: true,
++            reason: Some(hermeneutic_memory::pressure::Reason::Frozen),
++            error: None,
++        };
++        assert_eq!(report.verify(), Ok(()));
++        assert_eq!(
++            control(report, "--invented"),
++            Err("recusado --invented Evidence".into())
++        );
++        assert_eq!(
++            control(report, "--alive"),
++            Err("recusado --alive Evidence".into())
++        );
++        assert_eq!(
++            control(report, "--late"),
++            Err("recusado --late Deadline".into())
++        );
++        assert_eq!(
++            control(report, "--slow"),
++            Err("recusado --slow Deadline".into())
++        );
++    }
++}

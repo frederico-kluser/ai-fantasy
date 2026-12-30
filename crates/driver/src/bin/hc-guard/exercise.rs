@@ -212,7 +212,20 @@ impl Lab {
     }
 
     fn poll(&mut self, host: &mut impl Host, order: Order, fault: Injection) -> Event {
-        let Observation { now, sample } = host.observe();
+        self.evaluate(host.observe(), order, fault)
+    }
+
+    pub(super) fn monitor(
+        &mut self,
+        sample: Observation,
+        profile: &hermeneutic_driver::device::Profile,
+    ) -> bool {
+        let event = self.evaluate(sample, Order::Observe, Injection::Actual);
+        event.decision == Decision::Monitor && self.available(profile) >= PEAK.device + 2 * GIB
+    }
+
+    fn evaluate(&mut self, reading: Observation, order: Order, fault: Injection) -> Event {
+        let Observation { now, sample } = reading;
         let applied = sample.ok().and_then(|s| fault.apply(s));
         let event = self.gate.step(now, applied, order);
         self.records.push(Record {

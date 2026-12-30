@@ -88,10 +88,10 @@ pub(in crate::device) fn load(
     driver: &Driver,
     device: i32,
     image: Image,
-    request: (Job, &[u8]),
+    request: (Job, &[u8], Option<crate::device::pressure::Hook<'_>>),
     permit: impl FnMut() -> bool,
 ) -> Result<Receipt, Fault> {
-    let (job, input) = request;
+    let (job, input, hook) = request;
     let table = Library::open(c"/usr/lib/libcuda.so.1")
         .and_then(Cuda::load)
         .map_err(|_| Fault::at(Stage::Load, -1))?;
@@ -107,7 +107,7 @@ pub(in crate::device) fn load(
         job,
     };
     link::qualify(&mut session, image, |s| {
-        execution::run(s, job, input, permit)
+        execution::run(s, job, input, permit, hook)
     })
 }
 

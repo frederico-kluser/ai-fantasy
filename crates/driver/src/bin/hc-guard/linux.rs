@@ -12,7 +12,7 @@ use hermeneutic_driver::device::{
 };
 use hermeneutic_driver::telemetry::{Sampler, Worker};
 use std::io::{Read, Write};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, ChildStdout, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
 use std::{env, thread};
@@ -24,7 +24,13 @@ enum Grant {
     Sent,
 }
 
+struct Handoff {
+    sender: Option<mpsc::SyncSender<ChildStdout>>,
+    pipe: Receiver<ChildStdout>,
+}
+
 pub(super) struct Linux {
+    publication: Option<Handoff>,
     policy: Policy,
     reader: Sampler,
     live: Option<Owned>,
@@ -120,6 +126,7 @@ impl Linux {
         Self {
             policy,
             reader,
+            publication: None,
             live: None,
             next: 0,
             wake: None,
@@ -180,6 +187,7 @@ impl Probe for Linux {
     fn request(&mut self, id: LocalId) -> Result<(), Error> {
         let owned = self.live.as_mut().ok_or(Error::Protocol)?;
         let mut output = owned.child.stdout.take().ok_or(Error::Protocol)?;
+        let handoff = self.publication.as_mut().and_then(|h| h.sender.take());
         let policy = self.policy;
         let armed = self.image;
         let job = self.job;
@@ -193,7 +201,13 @@ impl Probe for Linux {
         thread::Builder::new()
             .name("hc-reply".into())
             .spawn(move || {
-                let _ = sender.send(policy.receive(&mut output));
+                let profile = policy.receive(&mut output);
+                if let Some(handoff) = handoff {
+                    let _ = handoff.send(output);
+                    let _ = sender.send(profile);
+                    return;
+                }
+                let _ = sender.send(profile);
                 let _ = notify.try_send(());
                 if let Some(image) = armed {
                     let _ = reply.send(receive(output, request, image, job));
@@ -354,6 +368,9 @@ impl Host for Linux {
     }
 }
 
+#[path = "linux_pressure.rs"]
+mod pressure;
+
 struct Owned {
     child: Child,
     attempt: u64,
@@ -379,7 +396,11 @@ impl Linux {
             .arg(format!("--property=MemoryMax={limit}"))
             .args(["--property=MemorySwapMax=0", "--"])
             .arg(env::current_exe().map_err(|_| Failure::Spawn)?)
-            .arg(switch)
+            .arg(if self.publication.is_some() {
+                super::pressure::CHILD
+            } else {
+                switch
+            })
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
