@@ -1,4 +1,4 @@
-//! One shared allocation and one retained Metal command at a time.
+//! One kernel at a time. Each post-launch transfer retains its own command.
 //! Only the reviewed Rust-generated libraries embedded by the caller may run.
 
 use super::{
@@ -9,6 +9,7 @@ use std::ffi::CStr;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+mod copies;
 mod ffi;
 pub(super) mod monitor;
 #[cfg(test)]
@@ -119,6 +120,11 @@ fn generations(
     eprintln!(
         "Metal slot={slot} offset={offset} first_generation={first} last_generation={last} retired=1"
     );
+    // SAFETY: both dispatches completed and the lease verified the full body.
+    let pair = memory::samples(unsafe { buffer.contents()? })?;
+    *pending = true;
+    copies::exercise(device, &pair)?;
+    *pending = false;
     Ok(header)
 }
 

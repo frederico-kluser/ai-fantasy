@@ -153,6 +153,11 @@ pub fn arena_plan(ledger_words: u64) -> Plan {
             host("next", &FACT, 2, last),
             once(host("temporary.copy", &BYTE, 2, last), PAGE),
             once(host("ledger", &WORD, 2, last), ledger_words),
+            // Two observation slots and a dedicated confirmation channel.
+            Buffer {
+                place: Place::Pinned,
+                ..once(host("ring", &BYTE, 3, last), GRAIN.host)
+            },
         ],
     }
 }

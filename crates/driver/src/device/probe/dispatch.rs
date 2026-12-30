@@ -3,6 +3,7 @@
 
 mod memory;
 mod schedule;
+mod transfers;
 use super::{Job, Progress, Resource, command::DEADLINE_US};
 use crate::capacity::{GIB, MIB};
 use crate::device::link::{Fault, Stage};
@@ -13,6 +14,7 @@ pub(crate) use memory::{
     measure,
 };
 use schedule::Schedule;
+pub(crate) use transfers::{Pinned, transfers};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Output {

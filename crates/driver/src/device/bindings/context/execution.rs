@@ -7,6 +7,7 @@ use crate::device::probe::{
 };
 mod arenas;
 mod child;
+mod pinned;
 mod slots;
 use crate::device::probe::memory::SLOTS;
 use hermeneutic_schema::batch::Mode;

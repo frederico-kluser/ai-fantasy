@@ -298,3 +298,11 @@ fn given_an_arena_reply_when_reporting_then_the_allocation_counters_precede_the_
     assert_eq!(text.matches("predicted=6291456 ").count(), 5);
     assert!(text.contains("allocations_before="));
 }
+
+#[test]
+fn given_a_ring_when_all_data_slots_are_needed_then_the_supervisor_also_charges_control() {
+    let request = parse(&words(&["1", "64", "--arenas"])).unwrap();
+    let mut lab = Lab::steps(5);
+    admit(&mut lab, &mut Fake::default(), request).unwrap();
+    assert_eq!(lab.peak.pinned, 12_288);
+}

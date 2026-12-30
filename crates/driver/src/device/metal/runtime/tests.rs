@@ -82,3 +82,33 @@ fn given_a_short_memory_frame_when_requested_then_the_command_is_refused_before_
         Ok(())
     );
 }
+
+#[test]
+fn given_a_readback_in_flight_when_reusing_its_slot_or_replacing_its_source_then_blit_is_refused() {
+    use super::copies::{Action::*, Flights};
+    let mut flights = Flights::default();
+    assert_eq!(flights.start(0, Download(1)), Err(Error::Dispatch));
+    flights.start(1, Upload).unwrap();
+    assert_eq!(flights.start(0, Download(1)), Err(Error::Dispatch));
+    flights.finish(1).unwrap();
+    flights.start(0, Download(1)).unwrap();
+    assert_eq!(flights.start(0, Upload), Err(Error::Dispatch));
+    assert_eq!(flights.start(1, Upload), Err(Error::Dispatch));
+    assert_eq!(flights.read(0), Err(Error::Dispatch));
+    flights.start(2, Upload).unwrap();
+    flights.finish(2).unwrap();
+    flights.finish(0).unwrap();
+    assert_eq!(flights.read(0), Ok(()));
+    assert_eq!(flights.finish(0), Err(Error::Dispatch));
+    assert_eq!(flights.start(3, Upload), Err(Error::Dispatch));
+}
+
+#[test]
+fn given_a_memory_diagnostic_when_admitted_then_each_of_seven_blits_needs_a_fresh_grant() {
+    use crate::device::metal::supervisor::stages;
+    assert_eq!(
+        stages(&2u32.to_le_bytes()),
+        &[1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 5]
+    );
+    assert_eq!(stages(&1u32.to_le_bytes()), &[1, 2, 3, 5]);
+}

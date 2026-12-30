@@ -5,7 +5,7 @@ use super::{Output, Slots, Transfer, Walk, at, collect};
 use crate::device::link::{Fault, Stage};
 use crate::device::probe::memory::{
     Trace,
-    arena::{CYCLES, WORDS, snapshot},
+    arena::{CYCLES, RING_WORDS, WORDS, snapshot},
 };
 use crate::device::probe::{Job, Probe};
 use hermeneutic_memory::{
@@ -24,6 +24,11 @@ pub(crate) trait Pages: Slots {
     fn reuse(&self, layout: &Layout, key: &Handle) -> Result<(), i32>;
     fn denied(&self, layout: &Layout, old: &Handle, reason: Error) -> Result<(), i32>;
     fn copy_pages(&mut self, layout: &Layout, next: &mut [u8], page: &mut [u8]) -> Result<(), i32>;
+    fn transfers(
+        &mut self,
+        layout: &Layout,
+        revisions: &[[u8; 16]; 2],
+    ) -> Result<[u64; RING_WORDS], i32>;
     fn allocations(&self) -> u64;
 }
 
@@ -42,7 +47,11 @@ pub(crate) struct Layout {
 
 struct Trial {
     layout: Layout,
-    ledger: [u64; WORDS],
+    ledger: [u64; WORDS - RING_WORDS],
+}
+
+fn prefix(bytes: &[u8]) -> Result<[u8; 16], Fault> {
+    bytes.first_chunk().copied().ok_or_else(invalid)
 }
 
 fn invalid() -> Fault {
@@ -75,7 +84,7 @@ impl Trial {
             transfer,
             temporary,
         };
-        let mut ledger = [0; WORDS];
+        let mut ledger = [0; WORDS - RING_WORDS];
         ledger[..4].copy_from_slice(&snapshot(layout.persistent.usage()));
         ledger[4..8].copy_from_slice(&snapshot(layout.transfer.usage()));
         ledger[16] = scratch.handle().slot() as u64;
@@ -156,7 +165,7 @@ impl Trial {
 }
 
 impl<E: Pages, P: FnMut() -> bool> Walk<'_, E, P> {
-    fn upload_pages(&mut self, layout: &Layout) -> Result<(), Fault> {
+    fn upload_pages(&mut self, layout: &Layout) -> Result<[u8; 16], Fault> {
         let input = self.probe.input();
         self.trace.resident[0] = self.resident()?;
         let root = [0; 4 * memory::WORDS];
@@ -183,7 +192,8 @@ impl<E: Pages, P: FnMut() -> bool> Walk<'_, E, P> {
             .initial(layout, &input)
             .map_err(at(Stage::Upload))?;
         self.fence()?;
-        self.observe(0)
+        self.observe(0)?;
+        prefix(&input)
     }
 
     fn prepare(&mut self, layout: &Layout, scratch: Option<&Slice>) -> Result<(), Fault> {
@@ -200,7 +210,7 @@ impl<E: Pages, P: FnMut() -> bool> Walk<'_, E, P> {
         let job = Job::Memory(self.probe);
         self.grant()?;
         let (mut trial, scratch) = Trial::new()?;
-        self.upload_pages(&trial.layout)?;
+        let published = self.upload_pages(&trial.layout)?;
         self.prepare(&trial.layout, None)?;
         self.transfer.timed(job)?;
         self.observe(1)?;
@@ -211,14 +221,32 @@ impl<E: Pages, P: FnMut() -> bool> Walk<'_, E, P> {
         self.observe(2)?;
         trial.steps(&mut self.transfer, job, first)?;
         self.observe(3)?;
-        let mut reply = vec![0; job.size()];
+        self.download_pages(&trial, published, job.size())
+    }
+
+    fn download_pages(
+        &mut self,
+        trial: &Trial,
+        published: [u8; 16],
+        size: usize,
+    ) -> Result<Vec<u8>, Fault> {
+        let mut reply = vec![0; size];
         let (next, rest) = reply[Trace::BYTES..].split_at_mut(trial.layout.next.bytes() as usize);
         let (page, tail) = rest.split_at_mut(PAGE as usize);
         self.transfer
             .engine
             .copy_pages(&trial.layout, next, page)
             .map_err(at(Stage::Download))?;
-        tail.copy_from_slice(trial.ledger.map(u64::to_le_bytes).as_flattened());
+        self.transfer.pending = true;
+        let ring = self
+            .transfer
+            .engine
+            .transfers(&trial.layout, &[published, prefix(next)?])
+            .map_err(at(Stage::Download))?;
+        self.transfer.pending = false;
+        let (report, arena) = tail.split_at_mut(8 * RING_WORDS);
+        report.copy_from_slice(ring.map(u64::to_le_bytes).as_flattened());
+        arena.copy_from_slice(trial.ledger.map(u64::to_le_bytes).as_flattened());
         self.observe(4)?;
         Ok(reply)
     }

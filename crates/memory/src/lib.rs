@@ -12,6 +12,7 @@ mod layout;
 mod plan;
 pub mod probe;
 mod report;
+pub mod ring;
 
 pub use admission::{Budget, Limit, Limits, Reading, Refusal};
 pub use layout::{Column, Invalid, Layout, Span, layout};

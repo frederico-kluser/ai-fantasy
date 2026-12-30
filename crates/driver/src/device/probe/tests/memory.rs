@@ -276,8 +276,8 @@ fn given_a_full_page_when_verified_then_padding_and_allocation_counts_are_checke
 fn given_an_arena_history_when_a_generation_is_changed_then_the_reply_is_rejected() {
     let arena = Probe::arenas(128).unwrap();
     let mut bytes = reply(arena);
-    let ledger = Trace::BYTES + arena.bytes(NEXT) + (2 << 20);
-    bytes[ledger + 18 * 8] ^= 1;
+    let first_generation = bytes.len() - 6 * 8;
+    bytes[first_generation] ^= 1;
     assert_eq!(arena.verify(&bytes), Err(Difference::Completion));
 }
 
@@ -297,4 +297,76 @@ fn given_the_last_arena_replacement_when_any_of_its_edges_change_then_the_byte_i
 fn given_an_arena_base_near_the_limit_when_forming_columns_then_no_record_is_produced() {
     let probe = Probe::arenas(128).unwrap();
     assert!(probe.record(Operation::Step, |_| u64::MAX - 16).is_err());
+}
+
+// One 24-byte next row and the whole workspace precede the transfer receipt.
+const TRANSFER: usize = Trace::BYTES + 24 + (2 << 20);
+const SAMPLES: usize = TRANSFER + 12 * 8;
+
+#[test]
+fn given_ring_events_when_serialized_then_observations_keep_their_own_revision() {
+    for width in [64, 128, 256] {
+        let arena = Probe::arenas(width).unwrap();
+        let bytes = reply(arena);
+        assert_eq!(bytes.len(), TRANSFER + 40 * 8);
+        assert_eq!(arena.verify(&bytes), Ok(()));
+        assert_eq!(bytes[SAMPLES..SAMPLES + 16], arena.input()[..16]);
+        assert_eq!(
+            bytes[SAMPLES + 16..SAMPLES + 32],
+            bytes[Trace::BYTES..Trace::BYTES + 16]
+        );
+    }
+}
+
+#[test]
+fn given_ring_events_when_any_control_byte_changes_then_the_evidence_is_rejected() {
+    let arena = Probe::arenas(64).unwrap();
+    let mut bytes = reply(arena);
+    for at in TRANSFER..SAMPLES {
+        bytes[at] ^= 1;
+        assert_eq!(arena.verify(&bytes), Err(Difference::Completion));
+        bytes[at] ^= 1;
+    }
+}
+
+#[test]
+fn given_ring_events_when_any_revision_byte_changes_then_the_offset_is_reported() {
+    let arena = Probe::arenas(128).unwrap();
+    let mut bytes = reply(arena);
+    for at in SAMPLES..SAMPLES + 32 {
+        bytes[at] ^= 1;
+        assert_eq!(arena.verify(&bytes), Err(Difference::Field(at)));
+        bytes[at] ^= 1;
+    }
+}
+
+#[test]
+fn given_ring_events_when_samples_follow_completion_order_then_the_swap_is_detected() {
+    let arena = Probe::arenas(256).unwrap();
+    let mut bytes = reply(arena);
+    bytes[SAMPLES..SAMPLES + 32].rotate_left(16);
+    // The two tag words are identical, the epochs differ.
+    assert_eq!(arena.verify(&bytes), Err(Difference::Field(SAMPLES + 8)));
+}
+
+#[test]
+fn given_ring_events_when_the_width_changes_then_a_stale_second_sample_fails() {
+    let arena = Probe::arenas(128).unwrap();
+    let mut bytes = reply(arena);
+    let other = reply(Probe::arenas(64).unwrap());
+    bytes[SAMPLES + 16..SAMPLES + 32].copy_from_slice(&other[SAMPLES + 16..SAMPLES + 32]);
+    assert_eq!(arena.verify(&bytes), Err(Difference::Field(SAMPLES + 30)));
+}
+
+#[test]
+fn given_ring_events_when_reported_then_both_transfer_counts_and_samples_are_visible() {
+    let arena = Probe::arenas(64).unwrap();
+    let report = arena.arena_report(&reply(arena)).unwrap();
+    assert!(report.lines().any(|line| line
+        == concat!(
+            "ring pinned_bytes=12288 htod_bytes=48 dtoh_bytes=64 observed=42,41 ",
+            "slots_held=2 loans_held=3 full_cursor=40 control_acks=1 cancellations=1 ",
+            "cancel_returns=1 late_rejected=1 rev41=79d3d3d3d3d3d3d3b979379e157c4a7f ",
+            "rev42=79d3d3d3d3d3d3d3e92f37efc6b3c24f"
+        )));
 }

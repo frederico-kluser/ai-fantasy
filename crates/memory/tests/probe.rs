@@ -90,3 +90,12 @@ fn given_the_purposes_of_the_sheet_when_the_reader_is_present_then_all_of_them_a
     }
     assert_eq!(plan.phases, PHASES);
 }
+
+#[test]
+fn given_an_arena_transfer_ring_when_priced_then_download_charges_two_slots_and_control() {
+    let plan = hermeneutic_memory::probe::arena_plan(40);
+    let price = plan.price(1).unwrap();
+    let pinned: Vec<_> = price.phases.iter().map(|cost| cost.pinned).collect();
+    assert_eq!(pinned, [0, 0, 0, 0, 3 * 4096]);
+    assert_eq!(price.peak().rss(), 2 * (3 * 4096 + 2 * MIB) + 3 * 4096);
+}
