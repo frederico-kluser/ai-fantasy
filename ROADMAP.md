@@ -2,26 +2,38 @@
 
 **O produto é uma biblioteca Rust nativa que gera um Mundo Base na GPU.** Quem a usa escolhe uma semente, cria uma história, consulta o que aconteceu e continua a simulação a partir de uma revisão salva. O criador do próximo produto escolhe como apresentar esses dados.
 
-**Retomada em 30/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação por plataforma](<docs/engineering/multiplatform-qualification.md>)
+**Desenvolvimento pausado em 30/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação por plataforma](<docs/engineering/multiplatform-qualification.md>)
 
 ## Estado do desenvolvimento
 
-**9 das 136 fichas estão concluídas. Seis passaram pela conferência funcional e aguardam prova física. As outras 121 não começaram na fila nativa.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
+**9 das 136 fichas estão concluídas. Seis passaram pela conferência funcional e aguardam prova física. A VRM-08 está bloqueada. As 120 seguintes aguardam.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
 
 | Situação | Fichas | O que já existe | O que falta |
 | --- | ---: | --- | --- |
 | Concluídas | 9 | [RIG-01 a RIG-08](#rig) têm recibos integrados. [VRM-01](<docs/evaluation/2026-12-30-vrm-01-gpu.md>) mediu o custo de memória em 42 cargas no M1. O contrato, a compilação Rust, o verificador, a proteção da máquina e o primeiro despacho estão comprovados. | Manter os controles cumulativos nas etapas seguintes. |
 | Conferidas e pendentes de aceite | 6 | [VRM-02](<docs/evaluation/2026-12-30-vrm-02-sim.md>) reutilizou arenas, [VRM-03](<docs/evaluation/2026-12-30-vrm-03-sim.md>) protegeu as posições recicladas, [VRM-04](<docs/evaluation/2026-12-30-vrm-04-sim.md>) preservou os leitores, [VRM-05](<docs/evaluation/2026-12-30-vrm-05-sim.md>) publicou revisões inteiras, [VRM-06](<docs/evaluation/2026-12-30-vrm-06-sim.md>) impediu emissões parciais e [VRM-07](<docs/evaluation/2026-12-30-vrm-07-sim.md>) manteve a última revisão confirmada sob pressão. | Medir e anexar os recibos no M1 ou na RTX, começando por VRM-02. |
-| Ainda não iniciadas | 121 | [VRM-08](<docs/planning/prompts/VRM-08.md>) é a próxima da fila. De DET-01 a LIB-08, 120 fichas aguardam. | Verificar limites, inicialização, corridas e sincronização com os detectores do perfil. |
+| Bloqueada | 1 | [VRM-08](<docs/evaluation/2026-12-30-vrm-08-status.md>) mediu 12.351 escritas HCVM e cinco pares de controles em três larguras no Apple M1. | Completar a cobertura dos acessos, as guardas, a autoria das escritas em publicação e filas e o balanço de recursos. |
+| Ainda não iniciadas | 120 | De [DET-01](<docs/planning/prompts/DET-01.md>) a LIB-08. | Aguardar a qualificação da antecessora. |
 
-**Próxima ação.** Na `main` atualizada, executar `cargo xtask roadmap next` para confirmar [VRM-08](<docs/planning/prompts/VRM-08.md>). As seis conferências ocupam **6 das 8 vagas** da [qualificação v2](<docs/engineering/functional-qualification.md>). Para o aceite físico, executar `cargo xtask roadmap qualify` e medir os [10 mil ciclos de VRM-02](<docs/planning/prompts/VRM-02.md>).
+### Suporte a GPUs
+
+A prioridade é concluir a biblioteca com resultados reproduzíveis nas plataformas compatíveis. A [API LocalGpu](<crates/engine/src/local.rs>) seleciona **uma GPU por execução**. O dispositivo precisa passar pela admissão do supervisor. Uma falha encerra a operação. A distribuição simultânea da mesma simulação entre várias GPUs fica fora da cobertura atual.
+
+| Sistema | Caminho de execução | Cobertura atual |
+| --- | --- | --- |
+| macOS no Apple M1 | [Metal](<docs/engineering/native-metal.md>) | Despacho, memória, filas, publicação, supervisão, sorteios e [seis regras de história](<docs/evaluation/2026-12-30-metal-index.md>). As [arenas](<docs/engineering/native-metal-arenas.md>) passaram em três séries de 10 mil passos no M1. |
+| Linux com NVIDIA | [CUDA](<docs/engineering/native-device.md#simulação-na-placa-local>) | O caminho local admite capacidade de computação 8.9. A RTX 4070 Laptop é o perfil de qualificação. Os programas completos de vila, mês e cena ainda dependem de CUDA. |
+
+O [PR #194](https://github.com/frederico-kluser/ai-fantasy/pull/194) permite qualificar uma ficha em qualquer um dos dois perfis. O [PR #195](https://github.com/frederico-kluser/ai-fantasy/pull/195) integrou a primeira prova física de memória no M1. Cada resultado vale para a plataforma medida. Os ensaios locais de arenas e de segurança permanecem separados dos recibos.
+
+**Retomada mediante novo pedido.** Há seis das oito vagas de [conferência funcional](<docs/engineering/functional-qualification.md>) ocupadas. Na `main` atualizada, `cargo xtask roadmap audit` confere a fila e `cargo xtask roadmap qualify` consulta a primeira prova pendente, [VRM-02](<docs/planning/prompts/VRM-02.md>). O desenvolvimento segue bloqueado em [VRM-08](<docs/evaluation/2026-12-30-vrm-08-status.md>) até completar os diagnósticos. DET-01 aguarda.
 
 ### Trabalho iniciado fora da fila de aceite
 
 | Frente | Já feito | Falta e onde retomar |
 | --- | --- | --- |
 | Qualificação no Mac | A decisão do [#174](https://github.com/frederico-kluser/ai-fantasy/pull/174) e o verificador do [#182](https://github.com/frederico-kluser/ai-fantasy/pull/182) separam prova funcional e física. | A [qualificação v3](<docs/engineering/multiplatform-qualification.md>) admite recibos do Metal. Manter separadas as medições da [sessão Linux](<docs/planning/technical-debt.md#quando-pagar-cada-dívida>). |
-| GPU local | No [Apple M1 com Metal](<docs/engineering/native-metal.md>), a GPU executou despacho, geração de índices e dois passos de memória, sete cópias, [interrupção sob pressão](<docs/engineering/native-pressure.md>), [contagem e emissão de filas](<docs/engineering/native-capacity.md>), [64 comandos de publicação](<docs/engineering/native-publication.md>) e [seis regras de história](<docs/evaluation/2026-12-30-metal-index.md>) nos três tamanhos de bloco. No Linux, o [modo CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) escolhe uma placa com capacidade 8.9. | Ampliar os kernels da API comum, medir as arenas e comparar os programas completos em cada perfil. |
+| GPU local | No [Apple M1 com Metal](<docs/engineering/native-metal.md>), a GPU executou despacho, geração de índices e dois passos de memória, sete cópias, [interrupção sob pressão](<docs/engineering/native-pressure.md>), [contagem e emissão de filas](<docs/engineering/native-capacity.md>), [64 comandos de publicação](<docs/engineering/native-publication.md>) e [seis regras de história](<docs/evaluation/2026-12-30-metal-index.md>) nos três tamanhos de bloco. No Linux, o [modo CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) escolhe uma placa com capacidade 8.9. | Comparar os programas completos em cada perfil e concluir os controles formais das arenas. |
 | Vila e dois lares | O piloto anual, o mês e a correção dos empréstimos de abertura do [#176](https://github.com/frederico-kluser/ai-fantasy/pull/176) já têm código. | [Validar cotas](<docs/planning/prompts/POP-04.md#trabalho-anterior>), [repetir o mês](<docs/planning/prompts/POP-08.md#trabalho-anterior>) e [medir a vila](<docs/planning/prompts/VDA-04.md#trabalho-anterior>). |
 | Cenas e campanhas | Gravação e leitura passaram. O rastreio de carga a frio está integrado. | [Localizar a falha de retomada e verificar o futuro](<docs/planning/prompts/SAV-04.md#trabalho-anterior>). |
 | Migração das regras | O [#178](https://github.com/frederico-kluser/ai-fantasy/pull/178) corrigiu casos de agenda, publicação e crédito. | Revalidar [agenda](<docs/planning/prompts/DET-05.md#trabalho-anterior>), [diário](<docs/planning/prompts/SAV-02.md#trabalho-anterior>) e [crédito](<docs/planning/prompts/TRC-05.md#trabalho-anterior>). Completar a [triagem do legado](<docs/planning/technical-debt.md#triagem-do-legado>). |
@@ -239,7 +251,7 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 | [VRM-05](<docs/planning/prompts/VRM-05.md>) | Publicar uma revisão inteira por vez | VRM-04 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-05-sim.md>) · [#190](https://github.com/frederico-kluser/ai-fantasy/pull/190) |
 | [VRM-06](<docs/planning/prompts/VRM-06.md>) | Recusar estouros de filas e falta de memória | VRM-05 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-06-sim.md>) · [#192](https://github.com/frederico-kluser/ai-fantasy/pull/192) |
 | [VRM-07](<docs/planning/prompts/VRM-07.md>) | Interromper carga com trabalho pendente | VRM-06 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-07-sim.md>) · [#193](https://github.com/frederico-kluser/ai-fantasy/pull/193) |
-| [VRM-08](<docs/planning/prompts/VRM-08.md>) | Auditar memória e sincronização do dispositivo | VRM-07 | Disponível | — |
+| [VRM-08](<docs/planning/prompts/VRM-08.md>) | Auditar memória e sincronização do dispositivo | VRM-07 | Bloqueada | [Inventário e provas parciais](<docs/evaluation/2026-12-30-vrm-08-status.md>) |
 
 ### DET
 

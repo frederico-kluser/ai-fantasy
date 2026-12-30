@@ -1,6 +1,7 @@
 //! Darwin 64-bit Objective-C ABI. Handles and selectors stay on this thread.
 
 use super::{Error, budget};
+use std::cell::Cell;
 use std::ffi::{CStr, c_char, c_void};
 use std::ptr::{self, NonNull};
 
@@ -37,6 +38,7 @@ unsafe extern "C" {
     fn objc_msgSend();
     fn objc_autoreleasePoolPush() -> Id;
     fn objc_autoreleasePoolPop(pool: Id);
+    fn objc_retain(value: Id) -> Id;
     fn objc_release(value: Id);
     fn dispatch_data_create(data: *const u8, size: usize, queue: Id, destructor: Id) -> Id;
     fn dispatch_release(value: Id);
@@ -55,7 +57,9 @@ macro_rules! send {
     }};
 }
 
+mod arena;
 mod indirect;
+pub(super) use arena::arena_header;
 
 pub(super) fn pressure() -> Result<(), Error> {
     let mut level = 0u32;
@@ -99,8 +103,8 @@ fn require(object: Id, error: Error) -> Result<Id, Error> {
     NonNull::new(object).map(NonNull::as_ptr).ok_or(error)
 }
 
-// Only +1 returns are placed in Owned. Autoreleased encoder, command and
-// NSString values stay within the outer pool until the dispatch returns.
+// Only +1 returns are placed in Owned. Autoreleased encoders and NSString
+// values are borrowed only within the calling worker's current pool.
 struct Owned(Id);
 
 impl Drop for Owned {
@@ -110,12 +114,52 @@ impl Drop for Owned {
     }
 }
 
-pub(super) struct Device(Owned);
+pub(super) struct Device {
+    handle: Owned,
+    allocations: Cell<u64>,
+}
+pub(super) struct Queue {
+    handle: Owned,
+}
+
+fn record_allocation(count: &Cell<u64>) -> Result<(), Error> {
+    count.set(count.get().checked_add(1).ok_or(Error::Budget)?);
+    Ok(())
+}
+
 pub(super) struct Pipeline {
     state: Owned,
     // Restrict indirect dispatch to the reviewed HCVM entry and geometry.
     memory_width: Option<u32>,
 }
+// MTLPipeline.h declares MTLShaderValidation as NSInteger. The default
+// policy (0) is not evidence of instrumentation on this particular pipeline.
+pub(super) fn validation(state: Option<isize>) -> Result<(), Error> {
+    match state {
+        Some(1) => Ok(()),
+        _ => Err(Error::Pipeline),
+    }
+}
+
+fn audit(state: &Owned, entry: &CStr, block: u32) -> Result<(), Error> {
+    if std::env::var_os("HC_METAL_REQUIRE_VALIDATION").is_none() {
+        return Ok(());
+    }
+    // SAFETY: state owns a live MTLComputePipelineState. Query the
+    // optional selector before calling it. The result is a signed integer.
+    let current = unsafe {
+        let method = sel_registerName(c"shaderValidation".as_ptr());
+        let responds = send!(state.0, c"respondsToSelector:" -> Bool, method => Id);
+        (responds != Bool::default()).then(|| send!(state.0, c"shaderValidation" -> isize))
+    };
+    validation(current).inspect_err(|_| {
+        eprintln!("Erro: validação de shader inativa — Solução: confira o perfil Metal e a instrumentação da fila");
+    })?;
+    let name = entry.to_str().map_err(|_| Error::Pipeline)?;
+    eprintln!("Metal shader_validation=enabled entry={name} width={block}");
+    Ok(())
+}
+
 pub(super) struct Buffer {
     handle: Owned,
     len: usize,
@@ -134,9 +178,17 @@ impl Device {
     pub(super) fn open() -> Result<Self, Error> {
         // SAFETY: system-owned factory. Retain the device until after submission.
         let id = unsafe { MTLCreateSystemDefaultDevice() };
-        let device = Self(Owned(require(id, Error::Unavailable)?));
+        let device = Self {
+            handle: Owned(require(id, Error::Unavailable)?),
+            allocations: Cell::new(0),
+        };
         device.check(0)?;
         Ok(device)
+    }
+
+    /// Calls to either MTLBuffer factory on this device, including failures.
+    pub(super) fn allocations(&self) -> u64 {
+        self.allocations.get()
     }
 
     pub(super) fn name(&self) -> Result<String, Error> {
@@ -156,7 +208,7 @@ impl Device {
     }
 
     fn id(&self) -> Id {
-        self.0.0
+        self.handle.0
     }
 
     pub(super) fn check(&self, bytes: u64) -> Result<(), Error> {
@@ -208,6 +260,7 @@ impl Device {
             if send!(state.0, c"maxTotalThreadsPerThreadgroup" -> usize) < block as usize {
                 return Err(Error::Pipeline);
             }
+            audit(&state, entry, block)?;
             Ok(Pipeline {
                 state,
                 memory_width: (entry == c"hc_memory_v1").then_some(block),
@@ -218,6 +271,7 @@ impl Device {
     pub(super) fn buffer(&self, bytes: &[u8]) -> Result<Buffer, Error> {
         let len = bytes.len();
         self.check(len as u64)?;
+        record_allocation(&self.allocations)?;
         // SAFETY: zero options selects shared storage. Metal copies all
         // initialized host bytes and owns the copy before returning.
         unsafe {
@@ -309,17 +363,7 @@ impl Device {
     }
 
     pub(super) fn command(&self) -> Result<Command, Error> {
-        // SAFETY: queue starts empty. Standard commandBuffer retains all
-        // encoded resources until terminal status, including on host timeout.
-        unsafe {
-            let queue = send!(self.id(), c"newCommandQueue" -> Id);
-            let queue = Owned(require(queue, Error::Dispatch)?);
-            let raw = require(send!(queue.0, c"commandBuffer" -> Id), Error::Dispatch)?;
-            if send!(raw, c"retainedReferences" -> Bool) == Bool::default() {
-                return Err(Error::Dispatch);
-            }
-            Ok(Command { _queue: queue, raw })
-        }
+        Command::on(self.arena_queue()?.handle)
     }
 }
 
@@ -342,14 +386,36 @@ unsafe fn encode(encoder: Id, pipeline: &Pipeline, buffer: &Buffer, rows: u32, b
 }
 
 impl Command {
+    fn on(queue: Owned) -> Result<Self, Error> {
+        // SAFETY: the queue is live. Own the autoreleased command until
+        // drop even across pool boundaries and require retained GPU resources.
+        unsafe {
+            let raw = require(send!(queue.0, c"commandBuffer" -> Id), Error::Dispatch)?;
+            if send!(raw, c"retainedReferences" -> Bool) == Bool::default() {
+                return Err(Error::Dispatch);
+            }
+            Ok(Self {
+                _queue: queue,
+                raw: objc_retain(raw),
+            })
+        }
+    }
+
     pub(super) fn commit(&self) {
         // SAFETY: encoded once with no outstanding CPU borrow or other writer.
         unsafe { send!(self.raw, c"commit" -> ()) }
     }
 
     pub(super) fn status(&self) -> usize {
-        // SAFETY: the command is alive until the surrounding pool is drained.
+        // SAFETY: the command is retained until drop.
         unsafe { send!(self.raw, c"status" -> usize) }
+    }
+}
+
+impl Drop for Command {
+    fn drop(&mut self) {
+        // SAFETY: consume exactly the +1 from Command::on before the queue.
+        unsafe { objc_release(self.raw) }
     }
 }
 

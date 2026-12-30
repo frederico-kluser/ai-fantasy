@@ -74,6 +74,7 @@ pub fn serve() -> Result<(), Error> {
             runtime::pricing::run(MEMORY, rows, width, job == 9)?,
             vec![],
         ),
+        10 => (runtime::arenas::run(MEMORY, width)?, vec![]),
         _ => return Err(Error::Input),
     };
     permit(5)?;

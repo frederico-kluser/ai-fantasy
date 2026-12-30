@@ -108,6 +108,7 @@ impl Device {
         let bytes = size(len, len)?;
         let [used, limit, max] = self.usage()?;
         budget(bytes, max, limit, used)?;
+        super::record_allocation(&self.allocations)?;
         // SAFETY: checked nonempty extent, zero options select shared storage.
         // A new +1 resource is owned even on every subsequent refusal. Fill
         // raw bytes before permitting any Rust slice or command to see them.

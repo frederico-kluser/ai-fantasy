@@ -1,0 +1,23 @@
+    // Diagnostic only. The test worker owns an additional 257*11 slots
+    // following the HCVM root. No test address is returned to the host log.
+    #[inline(always)]
+    fn store<T: Copy>(self, column: usize, value: T) {
+        if self.rows > 257 || column >= 11 {
+            return;
+        }
+        // SAFETY: exactly one physical lane owns each row. Its slot for a
+        // given column is private and naturally aligned. All 24 bytes have
+        // been initialized by the worker and are visible after completion.
+        unsafe {
+            let target = self.column::<T>(column).add(self.row as usize);
+            let position = 112 + (11 * self.row as usize + column) * 24;
+            let slot = self.root.cast_mut().cast::<u8>().add(position);
+            let previous = read_volatile(slot.cast::<u32>());
+            let count = if previous == 0xd3d3d3d3 { 1u32 } else { 2u32 };
+            write_volatile(slot.cast::<u32>(), count);
+            write_volatile(slot.add(4).cast::<u32>(), core::mem::size_of::<T>() as u32);
+            write_volatile(slot.add(8).cast::<u64>(), target as u64);
+            write_volatile(slot.add(16).cast::<u64>(), self.owner);
+            write_volatile(target, value);
+        }
+    }

@@ -1,0 +1,113 @@
+Diagnóstico de integração das arenas no Apple M1. Sem recibo de aceite.
+revision=05ed514fa51fa63e84ef45c410ea3233159a4975
+tree=668bf2af5da291ebb5db6283a36ffa0c448361ac
+guard_sha256=51efeb90e7bd9a6e626a30e1fa337fe424160c8fdf9d24722080ddb8db499621
+macOS 27.2 26B123, Apple M1, 16 GiB, Xcode 27.1 27A9269, metal 32023.921
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo build --frozen -p hermeneutic-driver --bin hc-guard --release
+Admissão antes da primeira execução. UTC, porcentagem e nível de pressão.
+Wed Dec 30 20:20:36 UTC 2026 79 1
+Wed Dec 30 20:20:40 UTC 2026 79 1
+Wed Dec 30 20:20:44 UTC 2026 79 1
+
+target/release/hc-guard metal-arenas 64
+Metal supervisor grant=1 rss=12238848 available=13131862507 elapsed_us=3237
+Metal context=65536 pipeline=262144 baseline=393216 recommended=12884901888 max=9534832640
+Metal supervisor grant=2 rss=21315584 available=13131862507 elapsed_us=29087
+Metal arena grant=2 reserved=2097152 allocated=2097152
+Metal supervisor grant=3 rss=23412736 available=13131862507 elapsed_us=29348
+Metal arena grant=3 reserved=2097152 allocated=2097152
+Metal supervisor grant=4 rss=25509888 available=13131862507 elapsed_us=29595
+Metal arena grant=4 reserved=2097152 allocated=2097152
+Metal supervisor grant=90 rss=27688960 available=13131862507 elapsed_us=30003
+Metal phase=upload price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=6 rss=27967488 available=13131862507 elapsed_us=30275
+Metal supervisor grant=91 rss=28114944 available=13131862507 elapsed_us=32332
+Metal phase=index price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=7 rss=28131328 available=13131862507 elapsed_us=32483
+Metal supervisor grant=8 count=10000 rss=28262400 available=13131862507 first_us=36290 elapsed_us=3005374
+Metal supervisor grant=92 rss=28262400 available=13131862507 elapsed_us=3005374
+Metal phase=step price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=93 rss=28262400 available=13131862507 elapsed_us=3006229
+Metal phase=publish price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=94 rss=28262400 available=13131862507 elapsed_us=3009785
+Metal phase=download price=6291456 live=6291456 delta=6291456 current=6684672
+arena=persistent useful=52 alignment=0 fragmentation=0 free=2097100
+arena=transfer useful=112 alignment=0 fragmentation=0 free=2097040
+arena=waiting useful=2096889 alignment=263 fragmentation=0 free=0
+arena=completed useful=2096881 alignment=256 fragmentation=15 free=0
+slot=3 offset=776 first_generation=18446744073709541615 last_generation=18446744073709551615 refused=10000 retired=1
+cycles=10000 allocations_before=3 allocations_after=3
+Metal arena launches=10002 peak=6684672 samples=20009
+Metal arena released=3 after=393216
+Metal supervisor grant=5 rss=21954560 available=13131862507 elapsed_us=3010603
+Metal device=Apple M1 job=10 rows=1 width=64
+exit=0
+
+target/release/hc-guard metal-arenas 128
+Metal supervisor grant=1 rss=12206080 available=13131862507 elapsed_us=3225
+Metal context=65536 pipeline=262144 baseline=393216 recommended=12884901888 max=9534832640
+Metal supervisor grant=2 rss=21315584 available=13131862507 elapsed_us=28530
+Metal arena grant=2 reserved=2097152 allocated=2097152
+Metal supervisor grant=3 rss=23412736 available=13131862507 elapsed_us=28797
+Metal arena grant=3 reserved=2097152 allocated=2097152
+Metal supervisor grant=4 rss=25526272 available=13131862507 elapsed_us=29130
+Metal arena grant=4 reserved=2097152 allocated=2097152
+Metal supervisor grant=90 rss=27705344 available=13131862507 elapsed_us=29483
+Metal phase=upload price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=6 rss=27967488 available=13131862507 elapsed_us=29772
+Metal supervisor grant=91 rss=28164096 available=13131862507 elapsed_us=31862
+Metal phase=index price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=7 rss=28180480 available=13131862507 elapsed_us=32024
+Metal supervisor grant=8 count=10000 rss=28278784 available=13131862507 first_us=35939 elapsed_us=2846105
+Metal supervisor grant=92 rss=28278784 available=13131862507 elapsed_us=2846105
+Metal phase=step price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=93 rss=28278784 available=13131862507 elapsed_us=2846918
+Metal phase=publish price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=94 rss=28278784 available=13131862507 elapsed_us=2850405
+Metal phase=download price=6291456 live=6291456 delta=6291456 current=6684672
+arena=persistent useful=52 alignment=0 fragmentation=0 free=2097100
+arena=transfer useful=112 alignment=0 fragmentation=0 free=2097040
+arena=waiting useful=2096889 alignment=263 fragmentation=0 free=0
+arena=completed useful=2096881 alignment=256 fragmentation=15 free=0
+slot=3 offset=776 first_generation=18446744073709541615 last_generation=18446744073709551615 refused=10000 retired=1
+cycles=10000 allocations_before=3 allocations_after=3
+Metal arena launches=10002 peak=6684672 samples=20009
+Metal arena released=3 after=393216
+Metal supervisor grant=5 rss=21954560 available=13131862507 elapsed_us=2851301
+Metal device=Apple M1 job=10 rows=1 width=128
+exit=0
+
+target/release/hc-guard metal-arenas 256
+Metal supervisor grant=1 rss=12206080 available=13131862507 elapsed_us=3292
+Metal context=65536 pipeline=262144 baseline=393216 recommended=12884901888 max=9534832640
+Metal supervisor grant=2 rss=21315584 available=13131862507 elapsed_us=27423
+Metal arena grant=2 reserved=2097152 allocated=2097152
+Metal supervisor grant=3 rss=23412736 available=13131862507 elapsed_us=27675
+Metal arena grant=3 reserved=2097152 allocated=2097152
+Metal supervisor grant=4 rss=25509888 available=13131862507 elapsed_us=27911
+Metal arena grant=4 reserved=2097152 allocated=2097152
+Metal supervisor grant=90 rss=27721728 available=13131862507 elapsed_us=28229
+Metal phase=upload price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=6 rss=28000256 available=13131862507 elapsed_us=28474
+Metal supervisor grant=91 rss=28180480 available=13131862507 elapsed_us=30544
+Metal phase=index price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=7 rss=28180480 available=13131862507 elapsed_us=30694
+Metal supervisor grant=8 count=10000 rss=28278784 available=13131862507 first_us=34475 elapsed_us=2971585
+Metal supervisor grant=92 rss=28278784 available=13131862507 elapsed_us=2971585
+Metal phase=step price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=93 rss=28278784 available=13131862507 elapsed_us=2972441
+Metal phase=publish price=6291456 live=6291456 delta=6291456 current=6684672
+Metal supervisor grant=94 rss=28295168 available=13131862507 elapsed_us=2975928
+Metal phase=download price=6291456 live=6291456 delta=6291456 current=6684672
+arena=persistent useful=52 alignment=0 fragmentation=0 free=2097100
+arena=transfer useful=112 alignment=0 fragmentation=0 free=2097040
+arena=waiting useful=2096889 alignment=263 fragmentation=0 free=0
+arena=completed useful=2096881 alignment=256 fragmentation=15 free=0
+slot=3 offset=776 first_generation=18446744073709541615 last_generation=18446744073709551615 refused=10000 retired=1
+cycles=10000 allocations_before=3 allocations_after=3
+Metal arena launches=10002 peak=6684672 samples=20009
+Metal arena released=3 after=393216
+Metal supervisor grant=5 rss=24068096 available=13131862507 elapsed_us=2976709
+Metal device=Apple M1 job=10 rows=1 width=256
+exit=0

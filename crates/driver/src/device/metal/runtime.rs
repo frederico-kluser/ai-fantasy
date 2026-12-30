@@ -9,6 +9,7 @@ use std::ffi::CStr;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
+pub(super) mod arenas;
 pub(super) mod capacity;
 mod copies;
 mod ffi;
