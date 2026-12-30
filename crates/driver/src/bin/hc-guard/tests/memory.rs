@@ -396,3 +396,27 @@ fn given_capacity_when_the_physical_margin_is_one_byte_short_then_refuse_before_
     ));
     assert_eq!(short.starts, 0);
 }
+
+#[test]
+fn given_pressure_when_parsing_then_the_ordinary_publication_is_a_complete_control() {
+    let old = parse(&words(&["1", "64", "--publication"])).unwrap();
+    assert_eq!(old.case(), Some(Case::Control));
+    assert_eq!(parse_pressure(&words(&["64", "0"])), Ok(old));
+    assert_eq!(
+        parse_pressure(&words(&["128", "1"])).unwrap().case(),
+        Some(Case::Vram)
+    );
+    assert_eq!(
+        parse_pressure(&words(&["256", "2"])).unwrap().case(),
+        Some(Case::Frozen)
+    );
+    assert_eq!(
+        parse_pressure(&words(&["64", "3"])).unwrap().case(),
+        Some(Case::Ram)
+    );
+    assert!(parse_pressure(&words(&["64", "4"])).is_err());
+    assert!(parse_pressure(&words(&["32", "0"])).is_err());
+    assert!(parse_pressure(&words(&["64"])).is_err());
+    assert!(parse_pressure(&words(&["64", "0", "--reader"])).is_err());
+    assert_eq!(request(1).case(), None);
+}

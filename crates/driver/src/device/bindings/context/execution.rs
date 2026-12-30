@@ -138,7 +138,8 @@ pub(super) fn run(
     session: &mut Session<'_>,
     job: Job,
     input: &[u8],
-    mut permit: impl FnMut() -> bool,
+    permit: impl FnMut() -> bool,
+    hook: Option<crate::device::pressure::Hook<'_>>,
 ) -> Result<Output, Fault> {
     if job.count() == 0 {
         return Ok(Output::default());
@@ -159,19 +160,34 @@ pub(super) fn run(
         phase: None,
         clock: Instant::now(),
     };
+    if let Some(hook) = hook {
+        let Job::Memory(probe) = job else {
+            return Err(Fault::at(Stage::Protocol, -1));
+        };
+        return dispatch::pressure(&mut kernel, probe, hook);
+    }
+    execute(&mut kernel, job, input, permit)
+}
+
+fn execute(
+    kernel: &mut Kernel<'_, '_>,
+    job: Job,
+    input: &[u8],
+    mut permit: impl FnMut() -> bool,
+) -> Result<Output, Fault> {
     match job {
         Job::Batch(batch) => {
             let frame = batch
                 .frame(input)
                 .map_err(|_| Fault::at(Stage::Protocol, -1))?;
             kernel.prepare_program(&mut permit)?;
-            dispatch::transfer(&mut kernel, job, frame, permit)
+            dispatch::transfer(kernel, job, frame, permit)
         }
-        Job::Memory(p) if p.capacity_job().is_some() => dispatch::capacity(&mut kernel, p, permit),
-        Job::Memory(p) if p.is_publication() => dispatch::publication(&mut kernel, p, permit),
-        Job::Memory(p) if p.is_arena() => dispatch::arenas(&mut kernel, p, permit),
-        Job::Memory(p) => dispatch::measure(&mut kernel, p, permit),
-        _ => dispatch::run(&mut kernel, job, permit),
+        Job::Memory(p) if p.capacity_job().is_some() => dispatch::capacity(kernel, p, permit),
+        Job::Memory(p) if p.is_publication() => dispatch::publication(kernel, p, permit),
+        Job::Memory(p) if p.is_arena() => dispatch::arenas(kernel, p, permit),
+        Job::Memory(p) => dispatch::measure(kernel, p, permit),
+        _ => dispatch::run(kernel, job, permit),
     }
 }
 

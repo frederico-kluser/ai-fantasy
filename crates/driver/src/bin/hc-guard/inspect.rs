@@ -185,9 +185,13 @@ fn handshake(policy: Policy, input: &mut impl Read) -> Result<Option<(u64, Local
     )))
 }
 
-fn work(policy: Policy, input: &mut impl Read, mut output: impl Write) -> Result<(), Error> {
+pub(super) fn prepare(
+    policy: Policy,
+    input: &mut impl Read,
+    output: &mut impl Write,
+) -> Result<Option<Result<device::Ready, Error>>, Error> {
     let Some((attempt, id)) = handshake(policy, input)? else {
-        return Ok(());
+        return Ok(None);
     };
     let prepared = policy.prepare(attempt, id);
     if matches!(prepared, Err(Error::Protocol)) {
@@ -197,7 +201,14 @@ fn work(policy: Policy, input: &mut impl Read, mut output: impl Write) -> Result
         .as_ref()
         .map(device::Ready::profile)
         .map_err(|e| *e);
-    Profile::send(profile, &mut output)?;
+    Profile::send(profile, output)?;
+    Ok(Some(prepared))
+}
+
+fn work(policy: Policy, input: &mut impl Read, mut output: impl Write) -> Result<(), Error> {
+    let Some(prepared) = prepare(policy, input, &mut output)? else {
+        return Ok(());
+    };
     let mut digest = [0; 64];
     match input.read(&mut digest[..1]) {
         Ok(0) => return Ok(()),

@@ -81,9 +81,10 @@ fn comparar(gpu: &LocalGpu) -> Result<(), Error> {
 | [Publicação](<native-publication.md>) | 64 comandos, dois avanços de revisão e três leitores retidos. | Uma linha com três páginas lógicas no mesmo buffer. |
 | História | `Draw`, `Counter`, `Reconstruct`, `Join`, `Reflection` e `Branch`, com sorteios uniformes e ponderados, titulares, censos e contagens condicionais. | Seis das treze operações da família. |
 | [Capacidade](<native-capacity.md>) | Filas de 63, 64 e 65 itens, seis falhas injetadas e repetição após recusa recuperável. | Uma linha de quatro produtores com 64 ou 65 posições. |
+| [Interrupção](<native-pressure.md>) | Queda de margem, retenção de uma confirmação e oscilação de RAM. | O adaptador retém a mensagem após concluir a operação no dispositivo. |
 | Vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
 
-Os sete primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
+Os oito primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
 
 ## Supervisão
 
@@ -93,7 +94,9 @@ Em [VRM-04](<native-arenas.md>), o ensaio de memória separa duas amostras após
 
 Cada [cópia Metal](https://developer.apple.com/documentation/metal/mtlblitcommandencoder/copy%28from%3Asourceoffset%3Ato%3Adestinationoffset%3Asize%3A%29?language=objc) exige autorização própria. O destino recebe um marcador antes da leitura. O processo acompanha o estado de cada comando até a conclusão antes de devolver a posição. A ordem 42, 41 é a ordem de observação escolhida pelo teste. Três empréstimos mantêm ambas as posições ocupadas durante a confirmação. Uma cópia cancelada só devolve a posição após o comando terminar. A confirmação antiga precisa falhar com a posição já reutilizada.
 
-Em [VRM-05](<native-publication.md>), o supervisor concede uma autorização para cada um dos 64 eventos. O filho só escreve o comando depois da confirmação da GPU. O pai compara novamente todos os registros com o roteiro antes de imprimir a série.
+Em [VRM-05](<native-publication.md>), o supervisor concede uma autorização para cada um dos 64 eventos. O filho aguarda a confirmação da GPU e transmite cada registro de 256 bytes ao supervisor. Este compara as 64 palavras com o roteiro antes de autorizar o próximo comando.
+
+Em [VRM-07](<native-pressure.md>), o pai conserva o último par de raiz e revisão confirmado. Uma recusa antes do envio fecha aquela tentativa. O controle íntegro seguinte exige nova admissão. A supervisão de HCPR usa um canal local com esperas de 5 ms e acompanhamento do filho mesmo durante o silêncio do adaptador.
 
 O processo cliente detém uma trava local e acompanha um único filho. A autorização é renovada antes de abrir o dispositivo, reservar o buffer e enviar o comando. Cada troca identifica a fase e o processo. O pai exige a confirmação final e o comprimento exato da resposta. A janela total do processo é de dez segundos. O comando enviado tem limite de 100 ms. Uma falha interrompe a operação e exige uma nova chamada explícita.
 

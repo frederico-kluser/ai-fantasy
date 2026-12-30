@@ -13,7 +13,7 @@ pub(crate) use memory::{
     arenas::{Layout as ArenaLayout, Pages, arenas},
     capacity::{Capacity, capacity},
     measure,
-    publication::{Publication, publication},
+    publication::{Publication, pressure, publication},
 };
 use schedule::Schedule;
 pub(crate) use transfers::{Pinned, transfers};

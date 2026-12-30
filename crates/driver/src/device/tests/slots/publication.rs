@@ -251,3 +251,56 @@ fn given_a_corrupt_commit_when_checked_then_report_its_location_and_stop_at_the_
         assert_eq!(fault.progress.live(), 0);
     });
 }
+
+#[test]
+fn given_pressure_when_event_47_is_denied_then_no_command_follows_verified_46() {
+    use crate::device::pressure::Action;
+    with_slots(false, |k| {
+        let probe = configure(k);
+        let mut confirmed = 0;
+        let mut gate = |action: Action<'_>| match action {
+            Action::Reserve => true,
+            Action::Grant(event) => {
+                assert_eq!(event, confirmed + 1);
+                event != 47
+            }
+            Action::Ack(event, frame) => {
+                assert_eq!(event, confirmed + 1);
+                let words = fixture::reference(128)[confirmed as usize].map(u32::to_le_bytes);
+                assert_eq!(frame, words.as_flattened());
+                confirmed = event;
+                true
+            }
+        };
+        let error = dispatch::pressure(k, probe, &mut gate).unwrap_err();
+        assert_eq!(confirmed, 46);
+        assert_eq!(error.step, Stage::Permit);
+        assert_eq!(error.progress.live(), 0);
+        assert_eq!(error.progress.program.launches, 46);
+        assert_eq!(calls_named("download").len(), 46);
+        assert_eq!(calls_named("upload").len(), 1 + 2 * 46);
+        assert_eq!(calls_named("release"), [(BASE, 0)]);
+    });
+}
+
+#[test]
+fn given_pressure_when_the_first_frame_is_corrupt_then_no_ack_is_sent() {
+    use crate::device::pressure::Action;
+    with_slots(false, |k| {
+        let probe = configure(k);
+        k.calls.download = download;
+        let mut requests = Vec::new();
+        let mut gate = |action: Action<'_>| {
+            requests.push(match action {
+                Action::Reserve => 0,
+                Action::Grant(event) => event,
+                Action::Ack(..) => panic!("unverified acknowledgment"),
+            });
+            true
+        };
+        let error = dispatch::pressure(k, probe, &mut gate).unwrap_err();
+        assert_eq!(error.step, Stage::Protocol);
+        assert_eq!(requests, [0, 1]);
+        assert_eq!(error.progress.live(), 0);
+    });
+}

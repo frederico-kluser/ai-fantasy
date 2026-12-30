@@ -90,11 +90,11 @@ impl Lab {
         self.interrupt(host, last, Failure::Late)
     }
 
-    pub(crate) fn load(
+    pub(crate) fn admitted(
         &mut self,
-        host: &mut impl Loader,
+        host: &mut impl Probe,
         id: LocalId,
-    ) -> Result<(Profile, Receipt), Failure> {
+    ) -> Result<(Event, Profile), Failure> {
         let (last, reply) = self.preflight(host, id)?;
         let profile = match reply {
             Ok(value) => value,
@@ -107,6 +107,15 @@ impl Lab {
         if self.available(&profile) < PEAK.device + 2 * super::GIB {
             return self.interrupt(host, ready, Failure::Device(Error::Memory));
         }
+        Ok((ready, profile))
+    }
+
+    pub(crate) fn load(
+        &mut self,
+        host: &mut impl Loader,
+        id: LocalId,
+    ) -> Result<(Profile, Receipt), Failure> {
+        let (ready, profile) = self.admitted(host, id)?;
         if let Err(error) = host.activate() {
             return self.interrupt(host, ready, Failure::Device(error));
         }

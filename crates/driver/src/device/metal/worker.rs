@@ -64,7 +64,11 @@ pub fn serve() -> Result<(), Error> {
         2 => (step(width)?, vec![]),
         3 => draws(&input, width)?,
         4 => history(&input, rows, width)?,
-        5 => runtime::publication::run(MEMORY, width)?,
+        5 | 7 => match runtime::publication::run(MEMORY, width, job == 7) {
+            Ok(name) => (name, vec![]),
+            Err(Error::Stopped) => return notify(STOPPED),
+            Err(error) => return Err(error),
+        },
         6 => runtime::capacity::run(MEMORY, rows, width)?,
         _ => return Err(Error::Input),
     };
@@ -86,6 +90,9 @@ fn notify(stage: u32) -> Result<(), Error> {
 }
 
 pub(super) fn validate(stage: u32, permit: [u32; 2], parent: u32) -> Result<(), Error> {
+    if (20..84).contains(&stage) && parent > 1 && permit == [0, parent] {
+        return Err(Error::Stopped);
+    }
     if parent <= 1 || permit != [stage, parent] {
         return Err(Error::Dispatch);
     }
@@ -107,4 +114,21 @@ pub(super) fn permit(stage: u32) -> Result<(), Error> {
         return Err(Error::Input);
     }
     Ok(())
+}
+
+pub(super) const STOPPED: u32 = 100;
+pub(super) const HELD: u32 = 101;
+
+// This adapter holds only the IPC acknowledgment. The Metal command has
+// completed and passed its local checks. Never block the GPU or a driver.
+pub(super) fn checkpoint(frame: &[u8], hold: bool) -> Result<(), Error> {
+    if hold {
+        notify(HELD)?;
+        let _ = std::io::stdin().lock().read(&mut [0]);
+        return Err(Error::Dispatch);
+    }
+    let mut out = std::io::stdout().lock();
+    out.write_all(frame)
+        .and_then(|()| out.flush())
+        .map_err(|_| Error::Dispatch)
 }
