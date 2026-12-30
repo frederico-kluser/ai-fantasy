@@ -77,6 +77,7 @@ fn given_portable_rules_without_a_worker_when_evaluating_then_no_host_decisions_
         command(Rule::Counter),
         command(Rule::Join),
         command(Rule::Draw),
+        command(Rule::Branch),
         command(Rule::Reconstruct),
         command(Rule::Reflection),
     ];

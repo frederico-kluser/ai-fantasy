@@ -1,5 +1,5 @@
-//! One shared buffer for the diagnostic Step. The immutable root precedes
-//! the published revision, reverse index, next revision, scratch and guard.
+//! One shared buffer for Index and both diagnostic Steps. Only the header
+//! changes between the completed index and the first Step.
 
 use super::Error;
 use crate::device::probe::{Probe, memory as slot};
@@ -31,30 +31,47 @@ fn shape(width: u32) -> Result<Probe, Error> {
     Ok(probe)
 }
 
-/// The permutation is a fixed input to Step. This probe never launches Index.
+/// No index word is supplied by the host. All 257 must change on the device.
 fn inputs(bytes: &mut [u8], probe: Probe) {
     bytes.fill(CANARY);
     bytes[..FACTS].copy_from_slice(&probe.input());
-    let index = bytes[INDEX..INDEX + COUNT * 4].as_chunks_mut::<4>().0;
-    for (entry, row) in index.iter_mut().zip((0..ROWS).rev()) {
-        *entry = row.to_le_bytes();
+}
+
+fn verify_inputs(body: &[u8], probe: Probe) -> Result<(), Error> {
+    if body.len() != BYTES - ROOT {
+        return Err(Error::Verification);
     }
+    let end = INDEX + COUNT * 4;
+    let index = body[INDEX..end].as_chunks::<4>().0;
+    let intact = index
+        .iter()
+        .zip((0..ROWS).rev())
+        .all(|(word, expected)| u32::from_le_bytes(*word) == expected);
+    if !intact
+        || body[..FACTS] != probe.input()
+        || body[end..NEXT] != [CANARY; NEXT - INDEX - COUNT * 4]
+    {
+        return Err(Error::Verification);
+    }
+    Ok(())
+}
+
+/// Before Step, every byte beyond the resident index must still be untouched.
+fn verify_index(body: &[u8], probe: Probe) -> Result<(), Error> {
+    verify_inputs(body, probe)?;
+    if body[NEXT..].iter().any(|&byte| byte != CANARY) {
+        return Err(Error::Verification);
+    }
+    Ok(())
 }
 
 /// The runtime compares the relocated root before handing over the body.
 /// The scratch column must equal the independently verified new epochs.
 pub(super) fn verify(body: &[u8], width: u32) -> Result<(), Error> {
-    if body.len() != BYTES - ROOT {
-        return Err(Error::Verification);
-    }
     let probe = shape(width)?;
-    let mut expected = [0; NEXT];
-    inputs(&mut expected, probe);
+    verify_inputs(body, probe)?;
     let revision = &body[NEXT..SCRATCH];
-    if body[..NEXT] != expected
-        || body[SCRATCH..END] != revision[EPOCH..EPOCH + COUNT * 8]
-        || body[END..] != [CANARY; 16]
-    {
+    if body[SCRATCH..END] != revision[EPOCH..EPOCH + COUNT * 8] || body[END..] != [CANARY; 16] {
         return Err(Error::Verification);
     }
     probe.verify_next(revision).map_err(|_| Error::Verification)

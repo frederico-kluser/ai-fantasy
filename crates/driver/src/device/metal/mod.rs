@@ -55,7 +55,12 @@ pub use worker::serve;
 pub fn supports(rule: Rule) -> bool {
     matches!(
         rule,
-        Rule::Draw | Rule::Counter | Rule::Reconstruct | Rule::Join | Rule::Reflection
+        Rule::Draw
+            | Rule::Counter
+            | Rule::Branch
+            | Rule::Reconstruct
+            | Rule::Join
+            | Rule::Reflection
     )
 }
 

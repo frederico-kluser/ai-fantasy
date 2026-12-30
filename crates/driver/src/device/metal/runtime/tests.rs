@@ -104,11 +104,11 @@ fn given_a_readback_in_flight_when_reusing_its_slot_or_replacing_its_source_then
 }
 
 #[test]
-fn given_a_memory_diagnostic_when_admitted_then_each_of_seven_blits_needs_a_fresh_grant() {
+fn given_a_memory_diagnostic_when_admitted_then_index_both_steps_and_copies_have_grants() {
     use crate::device::metal::supervisor::stages;
     assert_eq!(
         stages(&2u32.to_le_bytes()),
-        &[1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 5]
+        &[1, 2, 14, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 5]
     );
     assert_eq!(stages(&1u32.to_le_bytes()), &[1, 2, 3, 5]);
 }

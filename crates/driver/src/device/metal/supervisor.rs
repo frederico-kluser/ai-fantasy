@@ -80,8 +80,9 @@ pub(super) fn stages(bytes: &[u8]) -> &'static [u32] {
     if bytes.starts_with(&5u32.to_le_bytes()) {
         &runtime::publication::STAGES
     } else if bytes.starts_with(&2u32.to_le_bytes()) {
+        // Grant 14 prepares the reverse index. Grants 3 and 4 run Step.
         // Grants 6..13 cover ring setup and seven individual copies.
-        &[1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 5]
+        &[1, 2, 14, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 5]
     } else {
         &[1, 2, 3, 5]
     }

@@ -55,6 +55,11 @@ class IntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "AIR"):
             bridge.lower(llvm, "bad", "")
 
+    def test_given_an_i128_operand_when_lowering_then_the_entry_is_rejected(self):
+        llvm = "define void @bad() {\nstart:\n  %sum = add i128 1, 2\n  ret void\n}\n"
+        with self.assertRaisesRegex(ValueError, "AIR"):
+            bridge.lower(llvm, "bad", "")
+
     def test_given_a_changed_metadata_target_when_checked_then_it_is_rejected(self):
         actual = (HERE / "abi.ll.in").read_bytes().replace(b"air64", b"arm64")
         with self.assertRaisesRegex(ValueError, "abi.ll.in"):
@@ -85,15 +90,29 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(library.read_bytes(), b"old")
         self.assertFalse((self.root / "manifest.json").exists())
 
-    def test_given_history_when_staged_then_only_the_five_reviewed_rules_are_reachable(self):
+    def test_given_history_when_staged_then_only_the_six_reviewed_rules_are_reachable(self):
         bridge.stage(self.root)
         source = (self.root / "ops/history/mod.rs").read_text()
         self.assertEqual(re.findall(r"Rule::(\w+) =>", source),
-                         ["Draw", "Counter", "Reconstruct", "Join", "Reflection"])
+                         ["Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection"])
+        self.assertIn("Rule::Branch => identity::fork(c),", source)
         self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
 
     def test_given_a_modified_draw_rule_when_staging_then_the_build_stops(self):
-        source = "kernels/src/history/random.rs"
+        self.reject_modified_rule("random.rs")
+
+    def test_given_a_modified_branch_rule_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("identity.rs")
+
+    def test_given_branch_when_staged_then_the_pair_is_read_in_order_and_short_circuits(self):
+        bridge.stage(self.root)
+        source = (self.root / "ops/history/identity.rs").read_text()
+        self.assertIn("while shared < count && "
+                      "(left.at(shared, 0) == right.at(shared, 0)) && "
+                      "(left.at(shared, 1) == right.at(shared, 1)) {", source)
+
+    def reject_modified_rule(self, name):
+        source = "kernels/src/history/" + name
         original = Path.read_bytes
 
         def modified(path):
@@ -101,14 +120,14 @@ class BuildTests(unittest.TestCase):
             return data + b" " if path == bridge.ROOT / source else data
 
         with patch.object(Path, "read_bytes", modified):
-            with self.assertRaisesRegex(ValueError, "random.rs"):
+            with self.assertRaisesRegex(ValueError, re.escape(name)):
                 bridge.stage(self.root)
 
     def test_given_a_history_panic_when_lowered_then_it_traps_without_completion(self):
         abi = bridge.stage(self.root)
         ir = build.rust(self.root, "history")
         air = bridge.lower(ir, "hc_history_v1", abi)
-        self.assertGreater(air.count("call void @llvm.trap()"), 0)
+        self.assertEqual(air.count("call void @llvm.trap()"), 12)
         self.assertEqual(air.count("  unreachable"), air.count("call void @llvm.trap()"))
         self.assertEqual(air.count("  ret void"), 1)
         self.assertEqual(air.count("store volatile i32 1212350721,"), 1)

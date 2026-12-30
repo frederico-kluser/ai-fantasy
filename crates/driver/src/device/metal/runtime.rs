@@ -109,6 +109,13 @@ fn generations(
     // SAFETY: nothing has been submitted and Rust has sole access.
     let bytes = unsafe { buffer.contents()? };
     let mut lease = memory::prepare(bytes, base, block)?;
+    let index = device.encode(pipeline, buffer, memory::ROWS, block)?;
+    submit(device, index, pending, 14)?;
+    // SAFETY: Index completed. Validate the entire permutation and both
+    // boundaries before allowing Step to consume any address from the root.
+    let bytes = unsafe { buffer.contents()? };
+    lease.indexed(bytes, base, block)?;
+    eprintln!("Metal index rows={} width={block} verified", memory::ROWS);
     let mut header = [0; ROOT];
     header.copy_from_slice(&bytes[..ROOT]);
     let first = device.encode(pipeline, buffer, memory::ROWS, block)?;

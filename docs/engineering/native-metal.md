@@ -55,25 +55,38 @@ fn encadear() -> Result<(), Error> {
 }
 ```
 
-O lote usa o [formato da família de história](<../../kernels/metal/README.md#ligação-com-as-fontes-rust>) em ambos os caminhos. O comando `check_rules --local-history` compara as cinco operações com o [mesmo corpus](<../../eval/native/history.txt>) e confere a ausência de saída nas recusas. Consulte o [registro da verificação](<../evaluation/2026-12-30-metal-history.md>).
+O lote usa o [formato da família de história](<../../kernels/metal/README.md#ligação-com-as-fontes-rust>) em ambos os caminhos. O comando `check_rules --local-history` compara as seis operações com o [mesmo corpus](<../../eval/native/history.txt>) e confere a ausência de saída nas recusas. Consulte os registros das [cinco regras iniciais](<../evaluation/2026-12-30-metal-history.md>) e da [comparação de ramificações](<../evaluation/2026-12-30-metal-index.md>).
+
+A regra `Branch` compara duas sequências de pares, identifica o prefixo comum e conserva os dados do corte solicitado. A primeira linha de [ARQ-04](<../../eval/native/history.txt>) tem um par comum e diverge no segundo. Para repetir essa consulta pelo mesmo cliente, use o identificador de regra tipado e o conteúdo da linha sem o código numérico da operação.
+
+```rust
+use hermeneutic_core::{Call, Error, LocalGpu, Rule};
+
+fn comparar(gpu: &LocalGpu) -> Result<(), Error> {
+    let dados = [1, 1, 1, 0, 10, 11, 1, 12, 13, 2, 1, 2, 3, 4, 2, 1, 2, 5, 6];
+    let resposta = gpu.evaluate(&[Call::new(Rule::Branch, &dados)?], 64)?;
+    assert_eq!(resposta[0].values, [1, 2, 1, 2, 12, 13]);
+    Ok(())
+}
+```
 
 ## Cobertura
 
 | Operação | Prova no M1 | Limite |
 | --- | --- | --- |
 | Despacho | 1.025 linhas, transformações, índices de grupos e bordas conferidos por `Vector`. | Diagnóstico de geometria. |
-| Memória | 257 linhas, índices invertidos, revisão anterior, candidata, temporários e bordas conferidos por `Probe`. | Dois passos em uma reserva contígua com troca de geração na mesma posição. A medição de arenas por dez mil ciclos segue pendente no M1. |
+| Memória | 257 linhas, índices invertidos na GPU, revisão anterior, candidata, temporários e bordas conferidos por `Probe`. | Dois passos em uma reserva contígua com troca de geração na mesma posição. A medição de arenas por dez mil ciclos segue pendente no M1. |
 | Sorteio Philox | Vetor histórico da operação 3 e lotes reordenados de 1.025 linhas. | Bloco completo via `counters` ou `evaluate`. |
 | Transferências | Sete cópias de 16 bytes entre buffers compartilhados, leitores ativos, confirmação e cancelamento. | A medição de RAM fixada em CUDA exige o respectivo perfil. |
 | [Publicação](<native-publication.md>) | 64 comandos, dois avanços de revisão e três leitores retidos. | Uma linha com três páginas lógicas no mesmo buffer. |
-| História | `Draw`, `Counter`, `Reconstruct`, `Join` e `Reflection`, com sorteios uniformes e ponderados, titulares, censos e contagens condicionais. | Cinco das treze operações da família. |
+| História | `Draw`, `Counter`, `Reconstruct`, `Join`, `Reflection` e `Branch`, com sorteios uniformes e ponderados, titulares, censos e contagens condicionais. | Seis das treze operações da família. |
 | Vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
 
 Os seis primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
 
 ## Supervisão
 
-Em [VRM-03](<native-arenas.md#referências-e-gerações-em-vrm-03>), o adaptador reserva cinco posições no mesmo buffer. Na quinta, a conclusão do primeiro comando libera o temporário. Antes de enviar o segundo, o adaptador confirma que a nova geração ocupa o mesmo intervalo e que a anterior perdeu seus direitos. O cabeçalho fica intacto. O adaptador rearma os marcadores para que uma segunda execução omitida seja detectada. Após a última confirmação, verifica a aposentadoria e registra posição, deslocamento e gerações, sem expor endereços.
+Em [VRM-03](<native-arenas.md#referências-e-gerações-em-vrm-03>), o adaptador reserva cinco posições no mesmo buffer. O primeiro comando, `Index`, produz as 257 posições da permutação no próprio dispositivo. A verificação de todas as posições, da revisão publicada e das sentinelas antecede a preparação de `Step`. Na quinta posição da reserva, o primeiro passo libera o temporário ao terminar. Antes de enviar o segundo passo, o adaptador confirma que a nova geração ocupa o mesmo intervalo e que a anterior perdeu seus direitos. O cabeçalho dos dois passos e o índice gerado ficam intactos. O adaptador rearma os marcadores para que uma segunda execução omitida seja detectada. Após a última confirmação, verifica a aposentadoria e registra posição, deslocamento e gerações, sem expor endereços.
 
 Em [VRM-04](<native-arenas.md>), o ensaio de memória separa duas amostras após o segundo passo. Cada uma contém oito marcas e a primeira época da respectiva revisão. O mesmo [anel](<../../crates/memory/src/ring.rs>) usado pelo driver CUDA coordena dois pares de buffers de dados e um de controle. Antes das cópias, o supervisor libera a reserva dos seis buffers de 4.096 bytes. A pré-verificação considera uma página de 16 KiB por buffer. Essa margem de admissão é própria do ensaio no M1.
 
