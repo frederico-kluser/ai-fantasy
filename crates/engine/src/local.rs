@@ -1,7 +1,11 @@
 //! Operations whose input and output contracts are shared across device backends.
 
 use crate::Error;
+use crate::driver::device::metal;
 use std::path::Path;
+
+mod history;
+pub use history::Decision;
 
 /// Compiled backend. Opening a client alone does not attest to GPU availability.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,17 +69,10 @@ impl LocalGpu {
     /// Accepts 1 to 1,025 rows with a physical block width of 64, 128 or 256.
     /// A failed worker, missing GPU or incomplete batch returns no partial data.
     pub fn counters(&self, input: &[[u32; 6]], block: u32) -> Result<Vec<[u32; 4]>, Error> {
-        if !(1..=1025).contains(&input.len()) || !matches!(block, 64 | 128 | 256) {
-            return Err(Error::Shape);
-        }
+        geometry(input.len(), block)?;
         #[cfg(target_os = "macos")]
         {
-            use crate::driver::device::metal;
-            metal::counters(&self.worker, input, block).map_err(|error| match error {
-                metal::Error::Verification => Error::Reply,
-                metal::Error::Input => Error::Shape,
-                _ => Error::Worker,
-            })
+            metal::counters(&self.worker, input, block).map_err(metal_error)
         }
         #[cfg(target_os = "linux")]
         {
@@ -102,4 +99,20 @@ fn decode(output: &crate::Output, index: usize) -> Result<[u32; 4], Error> {
         .collect::<Vec<_>>()
         .try_into()
         .map_err(|_| Error::Reply)
+}
+
+fn geometry(rows: usize, block: u32) -> Result<(), Error> {
+    if !(1..=1025).contains(&rows) || !matches!(block, 64 | 128 | 256) {
+        return Err(Error::Shape);
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "macos")]
+fn metal_error(error: metal::Error) -> Error {
+    match error {
+        metal::Error::Verification => Error::Reply,
+        metal::Error::Input => Error::Shape,
+        _ => Error::Worker,
+    }
 }

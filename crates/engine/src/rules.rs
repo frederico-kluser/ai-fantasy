@@ -1,6 +1,7 @@
 //! Independent simulation commands. One batch can mix different programs
 //! in the same family. No client-supplied device code is accepted.
-use crate::{Error, Gpu, Output, Record, Refusal, Rule};
+use crate::{Error, Gpu, Mode, Output, Record, Refusal, Rule};
+use hermeneutic_schema::batch::FENCE;
 use std::sync::Arc;
 
 /// One rule and its complete immutable input. Signed fields are transported
@@ -72,14 +73,19 @@ impl Output {
     /// and invalid protocol data have no valid outcome.
     #[must_use]
     pub fn outcome(&self, i: usize) -> Option<Outcome<'_>> {
-        if matches!(self.mode, crate::Mode::Village | crate::Mode::Advance) {
+        Outcome::decode(self.mode, self.record(i)?)
+    }
+}
+
+impl<'a> Outcome<'a> {
+    pub(crate) fn decode(mode: Mode, data: Record<'a>) -> Option<Self> {
+        if matches!(mode, Mode::Village | Mode::Advance) || data.0.len() != mode.stride() * 4 {
             return None;
         }
-        let data = self.record(i)?;
-        let rule = Rule::decode(data.word(16))?;
-        let code = data.word(self.mode.status());
-        let count = data.word(self.mode.status() + 1) as usize;
-        if rule.mode() != self.mode || count > self.mode.values() || code != 0 && count != 0 {
+        let rule = Rule::decode(data.word(FENCE))?;
+        let code = data.word(mode.status());
+        let count = data.word(mode.status() + 1) as usize;
+        if rule.mode() != mode || count > mode.values() || code != 0 && count != 0 {
             return None;
         }
         let refusal = if code == 0 {

@@ -112,3 +112,13 @@ fn given_a_memory_diagnostic_when_admitted_then_each_of_seven_blits_needs_a_fres
     );
     assert_eq!(stages(&1u32.to_le_bytes()), &[1, 2, 3, 5]);
 }
+
+#[test]
+fn given_a_history_batch_when_shaped_then_only_complete_guarded_frames_pass() {
+    assert_eq!(shape(c"hc_history_v1", 2048 * 1025, 1025, 64), Ok(()));
+    assert_eq!(shape(c"hc_history_v1", 2047, 1, 256), Err(Error::Input));
+    assert_eq!(
+        shape(c"hc_history_v1", 2048 * 1026, 1026, 128),
+        Err(Error::Input)
+    );
+}

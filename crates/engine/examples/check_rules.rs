@@ -1,6 +1,9 @@
 //! Hardware-only independent semantic vectors. No CPU implementation.
 use hermeneutic_core::{Call, Gpu, Mode, Output, Rule};
 
+#[path = "check_rules/local.rs"]
+mod local;
+
 fn workspace(output: &Output, mode: Mode) {
     if mode.workspace() == mode.stride() - 16 {
         return;
@@ -160,7 +163,13 @@ fn books(rows: &mut Vec<Case>) {
 
 fn main() {
     let mut args = std::env::args_os().skip(1);
-    let g = Gpu::open(args.next().unwrap(), args.next().unwrap()).unwrap();
+    let worker = args.next().unwrap();
+    if worker == "--local-history" {
+        let binary = args.next().expect("hc-guard");
+        assert!(args.next().is_none(), "trailing option");
+        return local::check(&binary);
+    }
+    let g = Gpu::open(worker, args.next().unwrap()).unwrap();
     let selected = args.next().and_then(|x| x.into_string().ok());
     let mut extra = args.peekable();
     let suite = if extra.next_if(|s| s == "boundaries").is_some() {
@@ -283,10 +292,14 @@ enum Suite {
 // Keep transport controls distinct from the historical corpus. Missing
 // fields must never borrow data from a valid row of the same operation.
 fn controls(module: &str, cases: &[Case]) -> Vec<Case> {
+    pairs(cases, |r| r.mode().image() == module)
+}
+
+fn pairs(cases: &[Case], select: impl Fn(Rule) -> bool) -> Vec<Case> {
     Rule::ALL
         .iter()
         .copied()
-        .filter(|r| r.mode().image() == module)
+        .filter(|&r| select(r))
         .flat_map(|rule| {
             let valid = cases
                 .iter()
@@ -375,7 +388,7 @@ mod tests {
         assert_eq!(covered, Rule::ALL);
     }
 
-    fn controlled_rule([empty, valid]: &[Case; 2]) -> Rule {
+    pub(super) fn controlled_rule([empty, valid]: &[Case; 2]) -> Rule {
         assert!(empty.input.is_empty());
         assert_eq!(empty.call.rule(), valid.call.rule());
         assert_eq!(empty.expected, [hermeneutic_core::Refusal::Invalid as u32]);

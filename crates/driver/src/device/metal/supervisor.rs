@@ -1,5 +1,5 @@
 //! The parent never loads a Metal library. It can stop only its own worker.
-use super::{Error, counter::Frame, memory, request, runtime};
+use super::{Error, counter::Frame, memory, request, rules, runtime};
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
@@ -177,4 +177,15 @@ pub fn counters(worker: &Path, input: &[[u32; 6]], block: u32) -> Result<Vec<[u3
         frame.bytes.len(),
     )?;
     frame.read(&result)
+}
+
+/// Submit packed History rows to a trusted local hc-guard and return the
+/// complete guarded frame in the shared device layout.
+///
+/// # Errors
+/// Rejects any unsupported rule, invalid shape, worker failure or damaged row.
+pub fn history(worker: &Path, count: u32, block: u32, input: &[u8]) -> Result<Vec<u8>, Error> {
+    let batch = rules::check(count, block, input)?;
+    let frame = launch(worker, [4, count, block], input, batch.size())?;
+    rules::verify(batch, frame, input)
 }

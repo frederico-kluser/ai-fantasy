@@ -258,5 +258,4 @@ impl Ready {
 
 pub mod probe;
 
-#[cfg(any(test, target_os = "macos"))]
 pub mod metal;

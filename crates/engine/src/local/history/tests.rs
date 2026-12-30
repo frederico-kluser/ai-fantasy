@@ -1,0 +1,133 @@
+//! Synthetic records exercise transport decoding only. The driver checks the
+//! input echo, fences and physical ownership before exposing real frames.
+use super::*;
+use crate::Mode;
+use hermeneutic_schema::batch::FENCE;
+
+fn call(rule: Rule) -> Call {
+    Call::new(rule, &[]).unwrap()
+}
+
+fn row(rule: Rule, status: u32, values: &[u32]) -> Vec<u8> {
+    let mode = Mode::History;
+    let mut words = vec![0_u32; mode.stride()];
+    words[FENCE] = rule as u32;
+    words[mode.status()] = status;
+    words[mode.status() + 1] = values.len() as u32;
+    words[mode.status() + 2..][..values.len()].copy_from_slice(values);
+    words.into_iter().flat_map(u32::to_le_bytes).collect()
+}
+
+#[test]
+fn given_a_mixed_reply_when_decoded_then_values_and_refusals_follow_request_order() {
+    let calls = [call(Rule::Counter), call(Rule::Join), call(Rule::Draw)];
+    let mut bytes = row(Rule::Counter, 0, &[17, 35, 99, u32::MAX]);
+    bytes.extend(row(Rule::Join, 0, &[1, 7, 9]));
+    bytes.extend(row(Rule::Draw, Refusal::Invalid as u32, &[]));
+
+    assert_eq!(
+        decisions(&calls, &bytes).unwrap(),
+        [
+            Decision {
+                rule: Rule::Counter,
+                refusal: None,
+                values: vec![17, 35, 99, u32::MAX]
+            },
+            Decision {
+                rule: Rule::Join,
+                refusal: None,
+                values: vec![1, 7, 9]
+            },
+            Decision {
+                rule: Rule::Draw,
+                refusal: Some(Refusal::Invalid),
+                values: vec![]
+            },
+        ]
+    );
+}
+
+#[test]
+fn given_an_unknown_refusal_in_the_final_row_when_decoding_then_no_partial_reply_is_published() {
+    let mut bytes = row(Rule::Join, 0, &[0]);
+    bytes.extend(row(Rule::Join, 99, &[]));
+    let calls = [call(Rule::Join), call(Rule::Join)];
+
+    assert_eq!(decisions(&calls, &bytes), Err(Error::Reply));
+}
+
+#[test]
+fn given_a_refusal_with_values_when_decoding_then_the_whole_response_is_invalid() {
+    let bytes = row(Rule::Draw, Refusal::Rejected as u32, &[1]);
+    assert_eq!(decisions(&[call(Rule::Draw)], &bytes), Err(Error::Reply));
+}
+
+#[test]
+fn given_a_count_beyond_the_guard_when_decoding_then_the_row_is_refused() {
+    let mut bytes = row(Rule::Counter, 0, &[1, 2, 3, 4]);
+    let at = 4 * (Mode::History.status() + 1);
+    bytes[at..at + 4].fill(0xff);
+    assert_eq!(decisions(&[call(Rule::Counter)], &bytes), Err(Error::Reply));
+}
+
+#[test]
+fn given_a_short_counter_when_decoding_then_even_a_bounded_count_is_refused() {
+    let bytes = row(Rule::Counter, 0, &[1, 2, 3]);
+    assert_eq!(decisions(&[call(Rule::Counter)], &bytes), Err(Error::Reply));
+}
+
+#[test]
+fn given_a_different_rule_with_the_same_width_when_decoding_then_the_echo_must_match() {
+    let bytes = row(Rule::Reflection, 0, &[1, 2, 3, 4]);
+    assert_eq!(decisions(&[call(Rule::Counter)], &bytes), Err(Error::Reply));
+}
+
+#[test]
+fn given_a_truncated_or_extended_frame_when_decoding_then_the_exact_size_is_required() {
+    let mut bytes = row(Rule::Join, 0, &[0]);
+    let calls = [call(Rule::Join)];
+    assert_eq!(
+        decisions(&calls, &bytes[..bytes.len() - 1]),
+        Err(Error::Reply)
+    );
+    bytes.push(0);
+    assert_eq!(decisions(&calls, &bytes), Err(Error::Reply));
+}
+
+#[test]
+fn given_portable_call_layouts_when_decoding_then_each_supported_length_is_preserved() {
+    let calls = [
+        call(Rule::Reconstruct),
+        call(Rule::Reconstruct),
+        call(Rule::Reconstruct),
+        call(Rule::Reflection),
+        call(Rule::Draw),
+    ];
+    let mut bytes = row(Rule::Reconstruct, 0, &[2]);
+    bytes.extend(row(Rule::Reconstruct, 0, &[1, 0]));
+    bytes.extend(row(Rule::Reconstruct, 0, &[0; 11]));
+    bytes.extend(row(Rule::Reflection, 0, &[0; 4]));
+    bytes.extend(row(Rule::Draw, 0, &[7; 11]));
+
+    let rows = decisions(&calls, &bytes).unwrap();
+    assert_eq!(rows[0].values, [2]);
+    assert_eq!(rows[1].values, [1, 0]);
+    assert_eq!(rows[2].values, [0; 11]);
+    assert_eq!(rows[3].values, [0; 4]);
+    assert_eq!(rows[4].values, [7; 11]);
+}
+
+#[test]
+fn given_two_metal_calls_when_packed_then_they_use_the_same_fixed_little_endian_rows_as_cuda() {
+    let calls = [
+        Call::new(Rule::Join, &[0x12345678]).unwrap(),
+        call(Rule::Draw),
+    ];
+    let bytes = crate::runner::history_input(&calls, 64).unwrap();
+    let step = 4 * Mode::History.inputs();
+
+    assert_eq!(bytes.len(), 2 * step);
+    assert_eq!(&bytes[..12], &[10, 0, 0, 0, 1, 0, 0, 0, 120, 86, 52, 18]);
+    assert!(bytes[12..step].iter().all(|&x| x == 0));
+    assert_eq!(&bytes[step..step + 8], &[2, 0, 0, 0, 0, 0, 0, 0]);
+}
