@@ -1,8 +1,15 @@
 //! Bind evidence to Git objects. Never replace the checkout or its index.
 
+mod metal;
+
 use std::{env, fs, path::PathBuf, process::Command};
 
-use super::{Check, Proposal, index::Link, index::Row, receipt::Proof, require, run};
+use super::{
+    Check, Proposal,
+    index::{Link, Row},
+    receipt::{Native, Proof},
+    require, run,
+};
 
 pub(super) fn git(args: &[&str]) -> Check<String> {
     run(
@@ -32,7 +39,19 @@ pub(super) fn checkout() -> Check<()> {
         git(&["status", "--porcelain"])?.is_empty(),
         "checkout com alterações",
     )?;
+    verify_protocols()
+}
+
+fn verify_protocols() -> Check<()> {
     for (name, blob) in [
+        (
+            "docs/architecture/adr/0096-portable-qualification.md",
+            "b696446b9e9565d0f4ecffa638fa39d90fe7e636",
+        ),
+        (
+            "docs/engineering/multiplatform-qualification.md",
+            "0b89b97f1bc20a22cf33959df5f3ffb6fe1c6bb0",
+        ),
         (
             "docs/engineering/gpu-qualification.md",
             "8eec0593ac0eaab404754635509ccd9cd30634c8",
@@ -137,10 +156,11 @@ fn unchanged(at: &str, link: &Link, proof: &Proof, row: &Row) -> Check<()> {
     Ok(())
 }
 
-fn reviewed_ptx(at: &str, id: &str, module: &str) -> Check<()> {
-    let scope = match id {
-        "VRM-01" => "kernels/probe/reviewed/memory/manifest.txt",
-        _ => ":(glob)kernels/probe/reviewed/**/manifest.txt",
+fn reviewed_ptx(at: &str, memory: bool, module: &str) -> Check<()> {
+    let scope = if memory {
+        "kernels/probe/reviewed/memory/manifest.txt"
+    } else {
+        ":(glob)kernels/probe/reviewed/**/manifest.txt"
     };
     let manifests = git(&[
         "grep",
@@ -173,7 +193,7 @@ fn reviewed_ptx(at: &str, id: &str, module: &str) -> Check<()> {
 
 pub(super) fn tree(at: &str, proof: &Proof, link: &Link, row: &Row) -> Check<()> {
     if link.functional() {
-        reviewed_ptx(at, &row.id, &proof.module)?;
+        reviewed_ptx(at, row.id == "VRM-01", &proof.module)?;
     }
     let card = row.card_path();
     let base = file(&proof.base, &card)?;
@@ -194,7 +214,15 @@ pub(super) fn tree(at: &str, proof: &Proof, link: &Link, row: &Row) -> Check<()>
     require(
         scratch.git(&["write-tree"])? == proof.tree,
         "tree diferente da revisão ensaiada",
-    )
+    )?;
+    // The reconstructed tree survives squash even if the source commit
+    // is absent from a later checkout. Never look up artifacts in HEAD.
+    let memory = row.id.starts_with("VRM-");
+    match proof.native {
+        Some(Native::Cuda) => reviewed_ptx(&proof.tree, memory, &proof.module),
+        Some(Native::Metal) => metal::reviewed(&proof.tree, memory, &proof.module),
+        None => Ok(()),
+    }
 }
 
 // A fresh directory prevents symlink substitution of the scratch index.

@@ -4,7 +4,7 @@
 
 ## Como decidir
 
-Desde VRM-01 vale a [qualificação v2](<functional-qualification.md>). O verificador separa o número de concluídas do número de conferidas aguardando a RTX. A confirmação online de uma conferência permite desenvolver a sucessora até o limite de oito. A primeira quitação é sempre a conferida mais antiga. A auditoria e o PR informam o estado da árvore examinada sem liberar trabalho.
+Desde VRM-01 valem a [conferência v2](<functional-qualification.md>) e o [aceite físico v3](<multiplatform-qualification.md>). O verificador separa o número de concluídas do número de conferidas aguardando a GPU física. A confirmação online de uma conferência permite desenvolver a sucessora até o limite de oito. A primeira quitação é sempre a conferida mais antiga. A auditoria e o PR informam o estado da árvore examinada sem liberar trabalho.
 
 Na raiz de um checkout limpo com histórico completo, preparar as [ferramentas Rust](<native-build.md#preparar-as-ferramentas>). O binário de desenvolvimento usa Git. Somente a confirmação online usa a CLI `gh` autenticada para leitura do repositório.
 
@@ -13,6 +13,7 @@ Na raiz de um checkout limpo com histórico completo, preparar as [ferramentas R
 | `cargo xtask roadmap audit` | As fichas, conferências e recibos integrados em HEAD são coerentes com os squashes locais? | Confirmação estrutural offline. A fila permanece fechada. |
 | `cargo xtask roadmap pr "$base" "$head" "$numero" "$branch"` | A árvore proposta corresponde ao evento, à ficha, ao código ensaiado e ao prefixo anterior? | A candidata pode ser revisada. A sucessora permanece fechada. |
 | `cargo xtask roadmap next` | A ponta integrada continua válida, com PRs e check obrigatório confirmados e sem regressão declarada? | Informa somente o primeiro ID liberado ou o encerramento após LIB-08. Continua valendo a autorização de desenvolvimento do projeto. |
+| `cargo xtask roadmap qualify` | Qual a conferida mais antiga apta à coleta física? | Faz as mesmas verificações online e indica apenas a primeira quitação pendente. |
 
 Se o `cargo` do Mac estiver vinculado a outra versão, selecione a distribuição fixada do Rustup apenas no terminal atual com `export PATH="$(dirname "$(rustup which rustc)"):$PATH"`. Confira `rustc -V` na raiz. O verificador usa `/usr/bin/shasum -a 256` no macOS. A suíte completa do driver requer Linux.
 
@@ -29,11 +30,11 @@ Uma saída de falha interrompe a sequência. O código 1 indica impedimento de v
 
 ## Como montar a prova
 
-Para a conferência, use o [registro funcional](<functional-qualification.md#registro-funcional>) e os mesmos vínculos Git do roteiro abaixo, com o sufixo `-sim`. Para a quitação, preserve esses arquivos e acrescente o [recibo da placa](<functional-qualification.md#aceite-físico>) na nova revisão. Os blocos abaixo documentam a versão 1 de RIG. De VRM-01 em diante, o recibo usa `protocol=2`, `profile=rtx-4070-laptop` e repete o perfil na quarta linha do anexo.
+Para a conferência, use o [registro funcional](<functional-qualification.md#registro-funcional>) e os mesmos vínculos Git do roteiro abaixo, com o sufixo `-sim`. Para a quitação, preserve esses arquivos e acrescente o [recibo físico v3](<multiplatform-qualification.md#recibo-físico>) na nova revisão. Os blocos abaixo documentam a versão 1 de RIG. O leitor também mantém o formato físico v2 da RTX.
 
 Na conferência de VRM-01, use o SHA-256 do PTX em `kernels/probe/reviewed/memory/`. O verificador confronta o campo `module` com o manifesto dessa pasta e calcula o resumo dos bytes da mesma árvore. Um módulo de crédito aprovado em outro ensaio não comprova a sonda de memória. Para as demais fichas a conferência exige um módulo revisado e a revisão humana identifica a família pertinente.
 
-1. Antes da implementação, registrar o plano de T1, T2 e T3 e os oráculos. Confirmar o primeiro ID e criar a branch da ficha a partir da versão integrada. Preservar o contrato e o protocolo. As versões 1 e 2 usam objetos Git fixados em [git.rs](<../../xtask/src/roadmap/git.rs>).
+1. Antes da implementação, registrar o plano de T1, T2 e T3 e os oráculos. Confirmar o primeiro ID e criar a branch da ficha a partir da versão integrada. Preservar o contrato e o protocolo. As versões 1 a 3 usam objetos Git fixados em [git.rs](<../../xtask/src/roadmap/git.rs>).
 2. Commitar o código, os testes e a documentação técnica. Manter o índice, a ficha, o recibo e o anexo como na base nesse commit. Registrar `git rev-parse origin/main HEAD 'HEAD^{tree}'` nessa ordem. Esses três valores são `base`, `revision` e `tree`. Repetir as provas afetadas caso o código ou a base mudem.
 3. Em `docs/evaluation/` criar o anexo UTF-8 `AAAA-MM-DD-<id-em-minúsculas>-gpu.txt`. Guardar nele as saídas brutas, a receita, os controles negativos e o vínculo com o artefato. Calcular o identificador com `git hash-object "$anexo"`. Usar o mesmo nome com extensão `.md` para o relatório. Conservar o parecer humano, os limites de medição, as tentativas e os motivos de recusa conforme o [contrato do recibo](<gpu-qualification.md#recibo-de-aceite>).
 4. No relatório, incluir um único bloco `text` com os campos abaixo, em ordem, sem valores vazios. Cada campo à direita do sinal de igualdade representa um valor a preencher. Os dois objetos iniciais de anexo, anteriores à RIG-03, têm leitura específica e imutável em [receipt.rs](<../../xtask/src/roadmap/receipt.rs>).

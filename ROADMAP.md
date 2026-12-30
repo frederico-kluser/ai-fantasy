@@ -2,25 +2,25 @@
 
 **O produto é uma biblioteca Rust nativa que gera um Mundo Base na GPU.** Quem a usa escolhe uma semente, cria uma história, consulta o que aconteceu e continua a simulação a partir de uma revisão salva. O criador do próximo produto escolhe como apresentar esses dados.
 
-**Retomada em 30/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação v2](<docs/engineering/functional-qualification.md>)
+**Retomada em 30/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação por plataforma](<docs/engineering/multiplatform-qualification.md>)
 
 ## Estado do desenvolvimento
 
-**8 das 136 fichas estão concluídas. Sete passaram pela conferência funcional e aguardam a RTX. As outras 121 não começaram na fila nativa.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
+**8 das 136 fichas estão concluídas. Sete passaram pela conferência funcional e aguardam prova física. As outras 121 não começaram na fila nativa.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
 
 | Situação | Fichas | O que já existe | O que falta |
 | --- | ---: | --- | --- |
 | Concluídas | 8 | [RIG-01 a RIG-08](#rig) têm recibos integrados. O contrato, a compilação Rust, o verificador, a proteção da máquina e o primeiro despacho estão comprovados. | Manter os controles cumulativos nas etapas seguintes. |
-| Conferidas e pendentes de aceite | 7 | [VRM-01](<docs/evaluation/2026-12-28-vrm-01-sim.md>) conferiu custos, [VRM-02](<docs/evaluation/2026-12-30-vrm-02-sim.md>) reutilizou arenas, [VRM-03](<docs/evaluation/2026-12-30-vrm-03-sim.md>) protegeu as posições recicladas, [VRM-04](<docs/evaluation/2026-12-30-vrm-04-sim.md>) preservou os leitores, [VRM-05](<docs/evaluation/2026-12-30-vrm-05-sim.md>) publicou revisões inteiras, [VRM-06](<docs/evaluation/2026-12-30-vrm-06-sim.md>) impediu emissões parciais e [VRM-07](<docs/evaluation/2026-12-30-vrm-07-sim.md>) manteve a última revisão confirmada sob pressão. | Medir e anexar os recibos na RTX, começando por VRM-01. |
-| Ainda não iniciadas | 121 | [VRM-08](<docs/planning/prompts/VRM-08.md>) é a próxima da fila. De DET-01 a LIB-08, 120 fichas aguardam. | Auditar a memória e a sincronização com as quatro ferramentas do Compute Sanitizer. |
+| Conferidas e pendentes de aceite | 7 | [VRM-01](<docs/evaluation/2026-12-28-vrm-01-sim.md>) conferiu custos, [VRM-02](<docs/evaluation/2026-12-30-vrm-02-sim.md>) reutilizou arenas, [VRM-03](<docs/evaluation/2026-12-30-vrm-03-sim.md>) protegeu as posições recicladas, [VRM-04](<docs/evaluation/2026-12-30-vrm-04-sim.md>) preservou os leitores, [VRM-05](<docs/evaluation/2026-12-30-vrm-05-sim.md>) publicou revisões inteiras, [VRM-06](<docs/evaluation/2026-12-30-vrm-06-sim.md>) impediu emissões parciais e [VRM-07](<docs/evaluation/2026-12-30-vrm-07-sim.md>) manteve a última revisão confirmada sob pressão. | Medir e anexar os recibos no M1 ou na RTX, começando por VRM-01. |
+| Ainda não iniciadas | 121 | [VRM-08](<docs/planning/prompts/VRM-08.md>) é a próxima da fila. De DET-01 a LIB-08, 120 fichas aguardam. | Verificar limites, inicialização, corridas e sincronização com os detectores do perfil. |
 
-**Próxima ação.** Na `main` atualizada, executar `cargo xtask roadmap next` para confirmar [VRM-08](<docs/planning/prompts/VRM-08.md>). As sete conferências ocupam **7 das 8 vagas** da [qualificação v2](<docs/engineering/functional-qualification.md>). O aceite físico continua pela [medição de VRM-01](<docs/planning/prompts/VRM-01.md#o-que-falta>).
+**Próxima ação.** Na `main` atualizada, executar `cargo xtask roadmap next` para confirmar [VRM-08](<docs/planning/prompts/VRM-08.md>). As sete conferências ocupam **7 das 8 vagas** da [qualificação v2](<docs/engineering/functional-qualification.md>). Para o aceite físico, executar `cargo xtask roadmap qualify` e começar pela [medição de VRM-01](<docs/planning/prompts/VRM-01.md#o-que-falta>).
 
 ### Trabalho iniciado fora da fila de aceite
 
 | Frente | Já feito | Falta e onde retomar |
 | --- | --- | --- |
-| Qualificação no Mac | A decisão do [#174](https://github.com/frederico-kluser/ai-fantasy/pull/174) e o verificador do [#182](https://github.com/frederico-kluser/ai-fantasy/pull/182) separam prova funcional e física. | Conferir a primeira série contra a RTX e renovar os artefatos da [sessão Linux](<docs/planning/technical-debt.md#quando-pagar-cada-dívida>). |
+| Qualificação no Mac | A decisão do [#174](https://github.com/frederico-kluser/ai-fantasy/pull/174) e o verificador do [#182](https://github.com/frederico-kluser/ai-fantasy/pull/182) separam prova funcional e física. | Conferir a primeira série no M1 e manter separadas as medições da [sessão Linux](<docs/planning/technical-debt.md#quando-pagar-cada-dívida>). |
 | GPU local | No [Apple M1 com Metal](<docs/engineering/native-metal.md>), a GPU executou despacho, geração de índices e dois passos de memória, sete cópias, [interrupção sob pressão](<docs/engineering/native-pressure.md>), [contagem e emissão de filas](<docs/engineering/native-capacity.md>), [64 comandos de publicação](<docs/engineering/native-publication.md>) e [seis regras de história](<docs/evaluation/2026-12-30-metal-index.md>) nos três tamanhos de bloco. No Linux, o [modo CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) escolhe uma placa com capacidade 8.9. | Ampliar os kernels da API comum, medir as arenas e comparar os programas completos em cada perfil. |
 | Vila e dois lares | O piloto anual, o mês e a correção dos empréstimos de abertura do [#176](https://github.com/frederico-kluser/ai-fantasy/pull/176) já têm código. | [Validar cotas](<docs/planning/prompts/POP-04.md#trabalho-anterior>), [repetir o mês](<docs/planning/prompts/POP-08.md#trabalho-anterior>) e [medir a vila](<docs/planning/prompts/VDA-04.md#trabalho-anterior>). |
 | Cenas e campanhas | Gravação e leitura passaram. O rastreio de carga a frio está integrado. | [Localizar a falha de retomada e verificar o futuro](<docs/planning/prompts/SAV-04.md#trabalho-anterior>). |
@@ -166,8 +166,8 @@ Os nomes representam operações da biblioteca que ainda será construída. O ex
 **Desenvolvimento e aceite têm contagens separadas.** [D-48](<docs/planning/decisions.md#motor-nativo-em-rust-e-gpu>) permite avançar com até oito provas físicas pendentes após conferência funcional. Uma falha, divergência ou prova funcional incompleta interrompe a fila. O [protocolo v2](<docs/engineering/functional-qualification.md>) conserva os limites e os controles de aceite da [versão 1](<docs/engineering/gpu-qualification.md>).
 
 1. Na `main` limpa, use `cargo xtask roadmap audit` e `cargo xtask roadmap next`. Leia a ficha e o [guia](<docs/planning/prompts/README.md>). Registre testes, entradas, resultados e métricas antes do código.
-2. Mantenha uma branch por tarefa, TDD e os três cenários. Para avançar antes da RTX, vincule o [registro funcional](<docs/engineering/functional-qualification.md#registro-funcional>) e o PR. Mantenha os critérios de aceite abertos. Com oito conferidas, quite a primeira antes de abrir outra vaga.
-3. Execute a sessão física em ordem. Anexe o [recibo](<docs/engineering/functional-qualification.md#aceite-físico>) e marque A1 a A3 só após cumprir todos os controles. Preserve os relatórios anteriores.
+2. Mantenha uma branch por tarefa, TDD e os três cenários. Para avançar antes da prova física, vincule o [registro funcional](<docs/engineering/functional-qualification.md#registro-funcional>) e o PR. Mantenha os critérios de aceite abertos. Com oito conferidas, quite a primeira antes de abrir outra vaga.
+3. Execute a sessão física em ordem no perfil Metal ou CUDA conforme [D-50](<docs/architecture/adr/0096-portable-qualification.md>). Anexe o [recibo](<docs/engineering/multiplatform-qualification.md#recibo-físico>) e marque A1 a A3 só após cumprir todos os controles. Preserve os relatórios anteriores.
 4. Cada transição vale após o squash, os checks verdes e a conferência online da árvore integrada. Regressão reabre a primeira responsável e suspende as seguintes até correção e nova prova. Nenhum marco é anunciado com dívida física aberta.
 
 | Estado | Significado |
@@ -176,7 +176,7 @@ Os nomes representam operações da biblioteca que ainda será construída. O ex
 | Em andamento | A execução começou. O prompt registra o trabalho feito, o que falta e como validar. |
 | Bloqueada | A coluna de evidência aponta o impedimento. |
 | Aguarda | A predecessora ainda precisa de prova ou as oito vagas estão ocupadas. |
-| Conferida | Testes funcionais e controles negativos passaram. Falta a RTX. |
+| Conferida | Testes funcionais e controles negativos passaram. Falta a prova física. |
 | Concluída | Todos os critérios, controles e evidências passaram e a integração está confirmada. |
 
 ### Capacidade e interrupção
@@ -490,7 +490,7 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 
 ### VEL
 
-**16 · Otimizar e medir o custo real na RTX.** Quem usa a máquina para criar mundos precisa de ganho verificável, consumo previsível e margem para continuar usando o computador.
+**16 · Medir o custo real por plataforma e otimizar onde houver ganho.** Quem usa a máquina para criar mundos precisa de ganho verificável, consumo previsível e margem para continuar usando o computador.
 
 **Saída da etapa.** Aprovar tempo ponta a ponta, vazão, latência de observação, memória e estabilidade prolongada na placa de referência.
 
@@ -536,7 +536,7 @@ A [fotografia do roteiro anterior](<ROADMAP-legacy.md>) conserva os 125 IDs, os 
 | DIL-03 em `e4ab18c` e TEC-01 em `30bd331` | Portar os pares de histórias para [COG-08](<docs/planning/prompts/COG-08.md>) e o [caso do inventor](<docs/planning/retomada-2026-12-22-inventor.patch>) para [ORG-06](<docs/planning/prompts/ORG-06.md>). |
 | ECO-07 em `01a3fc9` e correção de RET-00 em `9bd7702` | Reutilizar os requisitos de propriedade em [TRC-06](<docs/planning/prompts/TRC-06.md>) e os casos de extremidades em [LOC-01](<docs/planning/prompts/LOC-01.md>). |
 | OBSERV-03 em `a939150` | Preservar as comparações e lacunas em [VDA-02](<docs/planning/prompts/VDA-02.md>). O painel web fica no acervo. |
-| Medições do Mac mini, pilotos, reservas e avaliações humanas | Manter identificados como históricos. As medições de aceite são novas, na RTX. O Mac mini pode conferir documentos e dados. |
+| Medições do Mac mini, pilotos, reservas e avaliações humanas | Manter identificados como históricos. As medições de aceite são novas e identificam o perfil físico usado. |
 | Tarefas de site, encenação, IA, autoria e integração visual | Retiradas do produto. [API](#api) e [LIB](#lib) oferecem ao futuro cliente atos, projeções e causas em dados estruturados. |
 
 Os identificadores acima são do [inventário da pausa](<ROADMAP-legacy.md#trabalho-salvo>). As [cinco cópias recuperadas](<docs/planning/legacy/README.md>) indicam bases presentes no Git, conteúdo e forma de conferir cada cópia. ECO-07 tinha apenas uma branch preparada. O código do protótipo permanece separado do workspace nativo.

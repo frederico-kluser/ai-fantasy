@@ -50,13 +50,23 @@ const FUNCTIONAL: [&str; 18] = [
 
 type Fields<'a> = BTreeMap<&'a str, &'a str>;
 
+/// Hardware family of an ADR 0096 receipt. Earlier records keep their
+/// original profile and artifact rules.
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub(super) enum Native {
+    Metal,
+    Cuda,
+}
+
 pub(super) struct Proof {
+    pub native: Option<Native>,
     pub base: String,
     pub revision: String,
     pub tree: String,
     pub attachment: String,
     pub blob: String,
     pub module: String,
+    id: String,
     profile: Option<String>,
     counts: Vec<usize>,
     incomplete: Option<String>,
@@ -67,43 +77,44 @@ impl Proof {
         let functional = link.functional();
         let keys: &[&'static str] = if functional { &FUNCTIONAL } else { &KEYS };
         let fields = parse_fields(text, keys)?;
-        identity(id, link, &fields)?;
+        let native = identity(id, link, &fields)?;
         let attachment = link.path.trim_end_matches(".md").to_owned() + ".txt";
         require(fields["attachment"] == attachment, "attachment path")?;
-        let module = fields["module"];
-        let docs = fields["profile"] == "documentation";
-        require(
-            if docs {
-                module == "none"
-            } else {
-                is_hex(module, 64)
-            },
-            "module",
-        )?;
+        check_module(&fields)?;
         let mut tests = vec![
             count("T1", &fields)?,
             count("T2", &fields)?,
             count("T3", &fields)?,
         ];
-        if functional {
+        if functional || native.is_some() {
             tests.push(count("negative", &fields)?);
-        } else {
+        }
+        if !functional {
             check_mappings(&fields)?;
         }
+        let incomplete = tests.iter_mut().find_map(|(_, error)| error.take());
+        if native.is_some()
+            && let Some(summary) = incomplete
+        {
+            return Err(summary);
+        }
         Ok(Self {
+            native,
+            id: id.into(),
             base: fields["base"].into(),
             revision: fields["revision"].into(),
             tree: fields["tree"].into(),
             attachment,
             blob: fields["blob"].into(),
-            module: module.into(),
-            profile: (fields["protocol"] == "2").then(|| fields["profile"].into()),
-            counts: tests.iter().map(|v| v.0).collect(),
-            incomplete: tests.into_iter().find_map(|v| v.1),
+            module: fields["module"].into(),
+            profile: (fields["protocol"] != "1").then(|| fields["profile"].into()),
+            counts: tests.into_iter().map(|v| v.0).collect(),
+            incomplete,
         })
     }
 
     pub fn verify(&self, id: &str, raw: &str) -> Check<()> {
+        require(id == self.id, "id")?;
         let result = self.inspect(id, raw);
         if let Some(summary) = &self.incomplete {
             return Err(format!(
@@ -206,43 +217,78 @@ fn parse_fields<'a>(text: &'a str, keys: &[&'static str]) -> Check<Fields<'a>> {
     let mut lines = data.lines();
     let mut fields = BTreeMap::new();
     fields.insert(marker, lines.next().ok_or(marker)?);
-    for key in &keys[1..] {
-        let (name, value) = lines
-            .next()
-            .and_then(|line| line.split_once('='))
-            .ok_or(*key)?;
-        require(
-            name == *key && !value.trim().is_empty() && !value.contains('='),
-            *key,
-        )?;
-        fields.insert(name, value);
+    for &key in &keys[1..] {
+        // Only physical v3 adds controls between the trials and criteria.
+        if key == "A1" && fields["protocol"] == "3" {
+            take(&mut lines, &mut fields, "negative")?;
+        }
+        take(&mut lines, &mut fields, key)?;
     }
     require(lines.next().is_none(), format!("{marker} campo inesperado"))?;
     Ok(fields)
 }
 
-fn identity(id: &str, link: &Link, fields: &Fields<'_>) -> Check<()> {
-    let legacy = id.starts_with("RIG-");
-    let (marker, decision, profile) = if link.functional() {
-        ("functional", "checked", "PantheonSim/0.2.3")
+fn take<'a>(lines: &mut std::str::Lines<'a>, fields: &mut Fields<'a>, key: &str) -> Check<()> {
+    let (name, value) = lines
+        .next()
+        .and_then(|line| line.split_once('='))
+        .ok_or(key)?;
+    require(
+        name == key && !value.trim().is_empty() && !value.contains('='),
+        key,
+    )?;
+    fields.insert(name, value);
+    Ok(())
+}
+
+fn identity(id: &str, link: &Link, fields: &Fields<'_>) -> Check<Option<Native>> {
+    let (marker, decision) = if link.functional() {
+        ("functional", "checked")
     } else {
-        ("receipt", "pass", "rtx-4070-laptop")
+        ("receipt", "pass")
     };
     for (key, value) in [
         (marker, "1"),
         ("id", id),
-        ("protocol", if legacy { "1" } else { "2" }),
-        ("contract", "0090"),
         ("pr", link.number.as_str()),
         ("decision", decision),
     ] {
         require(fields[key] == value, key)?;
     }
-    require(legacy || fields["profile"] == profile, "profile")?;
     for key in ["base", "revision", "tree", "blob"] {
         require(is_hex(fields[key], 40), key)?;
     }
-    Ok(())
+    protocol(id, link.functional(), fields)
+}
+
+fn protocol(id: &str, functional: bool, fields: &Fields<'_>) -> Check<Option<Native>> {
+    let profile = fields["profile"];
+    match (id.starts_with("RIG-"), functional, fields["protocol"]) {
+        (true, false, "1") => (),
+        (false, true, "2") => require(profile == "PantheonSim/0.2.3", "profile")?,
+        (false, false, "2") => require(profile == "rtx-4070-laptop", "profile")?,
+        (false, false, "3") => {
+            require(fields["contract"] == "0096", "contract")?;
+            return match profile {
+                "metal-apple-m1" => Ok(Some(Native::Metal)),
+                "cuda-rtx-4070-laptop" => Ok(Some(Native::Cuda)),
+                _ => Err("profile".into()),
+            };
+        }
+        _ => return Err("protocol".into()),
+    }
+    require(fields["contract"] == "0090", "contract")?;
+    Ok(None)
+}
+
+fn check_module(fields: &Fields<'_>) -> Check<()> {
+    let module = fields["module"];
+    let valid = if fields["profile"] == "documentation" {
+        module == "none"
+    } else {
+        is_hex(module, 64)
+    };
+    require(valid, "module")
 }
 
 fn count(key: &str, fields: &Fields<'_>) -> Check<(usize, Option<String>)> {
@@ -273,3 +319,6 @@ fn check_mappings(fields: &Fields<'_>) -> Check<()> {
     }
     require(covered.iter().all(|v| *v), "A1–A3 cobertura de T1–T3")
 }
+
+#[cfg(test)]
+mod tests;

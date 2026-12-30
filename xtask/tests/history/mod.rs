@@ -70,6 +70,8 @@ impl History {
             "docs/engineering/gpu-qualification.md",
             "docs/engineering/functional-qualification.md",
             "docs/architecture/adr/0090-native-gpu-engine.md",
+            "docs/architecture/adr/0096-portable-qualification.md",
+            "docs/engineering/multiplatform-qualification.md",
         ] {
             self.write(path, &fs::read_to_string(root.join(path)).unwrap());
         }
