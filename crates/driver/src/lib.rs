@@ -1,11 +1,11 @@
-//! Host boundary for the NVIDIA driver. Reading build metadata never opens a context.
+//! Host adapters for CUDA and Metal. Reading build metadata never opens a context.
 
 use hermeneutic_schema::{ComputeCapability, SM_89};
 
-/// Name of the runtime interface required by the native build.
+/// Runtime interface of the reference CUDA modules.
 pub const INTERFACE: &str = "CUDA Driver API";
 
-/// Compute capability selected at build time. Device discovery must be performed separately.
+/// Compute capability of the reference CUDA modules. Device discovery must be performed separately.
 pub const TARGET: ComputeCapability = SM_89;
 
 pub mod capacity;

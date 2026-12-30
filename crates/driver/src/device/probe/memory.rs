@@ -183,7 +183,7 @@ impl Probe {
 
     /// Reply of a device that did exactly what was asked.
     #[cfg(test)]
-    pub(super) fn answer(self, trace: Trace) -> Vec<u8> {
+    pub(crate) fn answer(self, trace: Trace) -> Vec<u8> {
         let mut reply = vec![0; Trace::BYTES];
         trace.store(&mut reply);
         reply.extend(self.columns(|row| self.stepped(row)));
@@ -264,6 +264,15 @@ impl Probe {
             self.compare(queue, Trace::BYTES + next.len(), published)?;
         }
         Ok(())
+    }
+
+    /// Check only the next revision for adapters with a separate telemetry format.
+    #[cfg(any(test, target_os = "macos"))]
+    pub(crate) fn verify_next(self, bytes: &[u8]) -> Result<(), Difference> {
+        if bytes.len() != self.bytes(NEXT) {
+            return Err(Difference::Size);
+        }
+        self.compare(bytes, 0, |row| self.stepped(row))
     }
 
     fn compare(

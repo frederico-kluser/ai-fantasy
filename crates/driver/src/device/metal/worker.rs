@@ -1,0 +1,98 @@
+//! Private single-command process. Only closed entries and host-checked shapes.
+use super::{Error, counter::Frame, memory, request, runtime};
+use crate::device::probe::Vector;
+use std::io::{Read, Write};
+
+const DISPATCH: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/dispatch.metallib"));
+const MEMORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/memory.metallib"));
+const DRAWS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/draws.metallib"));
+
+fn dispatch(rows: u32, width: u32) -> Result<String, Error> {
+    let vector = Vector::new(rows, width).map_err(|_| Error::Input)?;
+    let mut bytes = vector.input();
+    let gpu = runtime::run(DISPATCH, c"hc_dispatch_v1", &mut bytes, rows, width)?;
+    vector.verify(&bytes).map_err(|_| Error::Verification)?;
+    Ok(gpu)
+}
+
+fn step(width: u32) -> Result<String, Error> {
+    let mut bytes = vec![0; memory::BYTES];
+    let gpu = runtime::run(MEMORY, c"hc_memory_v1", &mut bytes, memory::ROWS, width)?;
+    memory::verify(&bytes[memory::ROOT..], width)?;
+    Ok(gpu)
+}
+
+fn draws(input: &[u8], width: u32) -> Result<(String, Vec<u8>), Error> {
+    let rows: Vec<_> = input
+        .as_chunks::<24>()
+        .0
+        .iter()
+        .map(|bytes| {
+            let words = bytes.as_chunks::<4>().0;
+            std::array::from_fn(|i| u32::from_le_bytes(words[i]))
+        })
+        .collect();
+    let mut bytes = Frame::new(&rows, width)?.bytes;
+    let gpu = runtime::run(DRAWS, c"hc_draws_v1", &mut bytes, rows.len() as u32, width)?;
+    Ok((gpu, bytes))
+}
+
+/// Serve exactly one bounded command from the Metal supervisor.
+///
+/// # Errors
+/// Rejects any protocol error or incomplete GPU work before printing success.
+pub fn serve() -> Result<(), Error> {
+    let mut reader = std::io::stdin().lock();
+    let mut header = [[0; 4]; 3];
+    reader
+        .read_exact(header.as_flattened_mut())
+        .map_err(|_| Error::Input)?;
+    let cmd @ [job, rows, width] = header.map(u32::from_le_bytes);
+    let mut input = vec![0; request(cmd)?];
+    reader.read_exact(&mut input).map_err(|_| Error::Input)?;
+    drop(reader);
+    let (gpu, output) = match job {
+        1 => (dispatch(rows, width)?, vec![]),
+        2 => (step(width)?, vec![]),
+        3 => draws(&input, width)?,
+        _ => return Err(Error::Input),
+    };
+    permit(4)?;
+    eprintln!("Metal device={gpu} job={job} rows={rows} width={width}");
+    std::io::stdout()
+        .lock()
+        .write_all(&output)
+        .map_err(|_| Error::Dispatch)
+}
+
+fn notify(stage: u32) -> Result<(), Error> {
+    let request = [stage, std::process::id()].map(u32::to_le_bytes);
+    let mut pipe = std::io::stdout().lock();
+    pipe.write_all(request.as_flattened())
+        .and_then(|()| pipe.flush())
+        .map_err(|_| Error::Dispatch)
+}
+
+pub(super) fn validate(stage: u32, permit: [u32; 2], parent: u32) -> Result<(), Error> {
+    if parent <= 1 || permit != [stage, parent] {
+        return Err(Error::Dispatch);
+    }
+    Ok(())
+}
+
+pub(super) fn permit(stage: u32) -> Result<(), Error> {
+    notify(stage)?;
+    let mut pair = [[0; 4]; 2];
+    let mut pipe = std::io::stdin().lock();
+    pipe.read_exact(pair.as_flattened_mut())
+        .map_err(|_| Error::Dispatch)?;
+    validate(
+        stage,
+        pair.map(u32::from_le_bytes),
+        runtime::monitor::parent()?,
+    )?;
+    if stage == 4 && pipe.read(&mut [0]).map_err(|_| Error::Input)? != 0 {
+        return Err(Error::Input);
+    }
+    Ok(())
+}

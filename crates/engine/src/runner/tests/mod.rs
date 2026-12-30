@@ -96,7 +96,7 @@ fn given_a_closed_worker_when_submitting_then_the_child_is_reaped() {
         Error::Worker
     );
     assert_eq!(
-        p.submit(&mut Command::new("/usr/bin/cat"), image())
+        p.submit(&mut Command::new("/bin/cat"), image())
             .unwrap_err(),
         Error::Image
     );

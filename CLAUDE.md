@@ -18,9 +18,10 @@
 - **Retomada.** Ler o [guia](docs/planning/prompts/README.md), a ficha e a
   [qualificação v2](docs/engineering/functional-qualification.md). D-48 permite até oito
   fichas conferidas com prova física pendente. Falha ou prova funcional ausente bloqueia
-  a fila. Aceite e entrega exigem a RTX. Respeitar os limites de RAM e VRAM e interromper
-  o trabalho em pressão crítica.
-- **Decisões.** [D-44 a D-48](docs/planning/decisions.md#motor-nativo-em-rust-e-gpu)
+  a fila. O aceite v2 da fila exige a RTX. A execução local usa a GPU compatível da máquina.
+  Ver [Metal no M1](docs/engineering/native-metal.md) e [ADR 0095](docs/architecture/adr/0095-local-gpu.md).
+  Respeitar os limites de RAM e VRAM e interromper o trabalho em pressão crítica.
+- **Decisões.** [D-44 a D-49](docs/planning/decisions.md#motor-nativo-em-rust-e-gpu)
   definem a plataforma e o aceite nativo. As regras de TypeScript, TSDoc, site, IA,
   navegador e comandos npm abaixo descrevem o protótipo enquanto ele permanecer no repositório.
 - **Licença:** código MIT; pesos de modelos não são distribuídos (ADR 0019).

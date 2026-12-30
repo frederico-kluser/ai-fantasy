@@ -167,10 +167,22 @@ fn given_releases_that_fail_when_the_probe_closes_then_all_are_tried_and_the_fir
 }
 
 #[test]
+fn given_a_missing_rss_reading_when_measuring_then_no_allocation_is_attempted() {
+    with_slots(false, |k| {
+        k.rss = || None;
+        let fault = measure(k, probe(false), || true).unwrap_err();
+        assert_eq!((fault.step, fault.code), (Stage::Memory, -1));
+        assert!(calls_named("allocate").is_empty());
+    });
+}
+
+#[test]
 fn given_a_whole_measurement_when_it_ends_then_every_allocation_was_released() {
     for (reader, buffers) in [(false, 5), (true, 6)] {
         with_slots(reader, |k| {
             let output = measure(k, probe(reader), || true).unwrap();
+            let trace = probe(reader).trace(&output.bytes);
+            assert_eq!(trace.resident, [4096; 6]);
 
             let base = |calls: Vec<(u64, usize)>| -> std::collections::BTreeSet<u64> {
                 calls.into_iter().map(|(address, _)| address).collect()

@@ -20,6 +20,8 @@ fn main() -> ExitCode {
         return usage();
     };
     match name.to_str() {
+        #[cfg(target_os = "macos")]
+        Some("metal" | "--metal-worker") if rest.is_empty() => metal(name == "metal"),
         Some("simulate") => simulate::run(rest),
         Some("abi") => challenge::run(rest, challenge::Mode::Abi),
         Some("dispatch") => challenge::run(rest, challenge::Mode::Dispatch),
@@ -75,6 +77,29 @@ fn diagnose(observe: bool) -> ExitCode {
     if let Err(reason) = outcome {
         eprintln!(
             "Erro: supervisão recusada ({reason:?}) — Solução: confira a primeira amostra insegura antes de retomar"
+        );
+        return ExitCode::FAILURE;
+    }
+    ExitCode::SUCCESS
+}
+
+#[cfg(target_os = "macos")]
+fn metal(check: bool) -> ExitCode {
+    use hermeneutic_driver::device::metal;
+    let result = if check {
+        std::env::current_exe()
+            .map_err(|_| metal::Error::Unavailable)
+            .and_then(|path| {
+                [64, 128, 256]
+                    .into_iter()
+                    .try_for_each(|width| metal::check(&path, width))
+            })
+    } else {
+        metal::serve()
+    };
+    if let Err(error) = result {
+        eprintln!(
+            "Erro: falha Metal ({error:?}) — Solução: confira a GPU, os limites e a compilação local"
         );
         return ExitCode::FAILURE;
     }

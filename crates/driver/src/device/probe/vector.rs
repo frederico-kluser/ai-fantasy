@@ -75,7 +75,7 @@ impl Vector {
         frame
     }
 
-    pub(super) fn input(self) -> Vec<u8> {
+    pub(in crate::device) fn input(self) -> Vec<u8> {
         let mut frame = self.expected();
         for i in 0..self.count as usize {
             let start = GUARD + i * STRIDE;
@@ -86,7 +86,7 @@ impl Vector {
         frame
     }
 
-    pub(super) fn verify(self, actual: &[u8]) -> Result<(), Difference> {
+    pub(in crate::device) fn verify(self, actual: &[u8]) -> Result<(), Difference> {
         if actual.len() != self.size() {
             return Err(Difference::Size);
         }

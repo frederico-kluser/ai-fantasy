@@ -46,7 +46,7 @@ pub(super) fn empty() -> Driver {
         bytes,
         current,
         primary,
-        _library: Library::open(c"libc.so.6").unwrap(),
+        _library: Library::system().unwrap(),
     }
 }
 

@@ -144,7 +144,7 @@ fn inert(shutdown: extern "C" fn() -> i32) -> Meter {
             device,
             uuid,
             memory,
-            _library: Library::open(c"libc.so.6").unwrap(),
+            _library: Library::system().unwrap(),
         },
     }
 }

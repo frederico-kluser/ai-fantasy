@@ -2,6 +2,8 @@
 
 [Contrato](<native-contract.md>) · [RIG-02](<../planning/prompts/RIG-02.md>) · [Decisão de plataforma](<../architecture/adr/0090-native-gpu-engine.md>)
 
+Para macOS com Apple Silicon, siga o [perfil de compilação e execução Metal](<native-metal.md>). Os comandos NVPTX abaixo dizem respeito à plataforma CUDA.
+
 ## Plano de testes anterior à construção
 
 1. **T1 · Isolamento.** Em uma pasta limpa, extrair apenas os manifests, travas, perfis e fontes Rust. Remover do ambiente credenciais, caminhos do protótipo, Node, navegador e interpretadores. Permitir os compiladores, o ligador e os componentes previamente instalados. Com a rede de resolução desligada, construir a biblioteca Rust Linux e o arquivo de biblioteca NVPTX em saídas separadas. Exigir a arquitetura declarada 8.9 e a rejeição da compilação do dispositivo para o host. Conferir a integridade de ambas as travas.

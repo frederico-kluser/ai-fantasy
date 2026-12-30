@@ -15,6 +15,16 @@
 - **O que já roda** — A [biblioteca experimental](<docs/engineering/native-migration.md>) simula o piloto anual com 100 a 300 fundadores, o primeiro mês de dois lares e cenas sociais. Permite consultar dados privados, salvar, reabrir e continuar. Esses cenários têm contratos e horizontes próprios.
 - **O que falta** — Integrar as regras na formação de um Mundo Base por décadas, verificar escalabilidade, recuperação e desempenho e entregar uma API estável. As evidências da [conversão do protótipo](<docs/engineering/native-rules.md>) e os recibos do roteiro têm escopos diferentes.
 
+## Usar a GPU local
+
+No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios e o exemplo da API comum. A vila, o mês e as cenas completas ainda dependem da GPU CUDA de referência.
+
+```bash
+cargo build --frozen -p hermeneutic-driver --bin hc-guard
+target/debug/hc-guard metal
+cargo run --frozen --example check_local -- target/debug/hc-guard
+```
+
 ## Construir a biblioteca Rust
 
 Com a [cadeia de compilação preparada](<docs/engineering/native-build.md>), execute na raiz do projeto.
@@ -30,7 +40,7 @@ A auditoria local separa os recibos de aceite das até oito conferências funcio
 
 A [sonda de memória](<docs/engineering/native-supervision.md>) confere a máquina em repouso e testa a interrupção de uma carga ociosa. A [inspeção da GPU](<docs/engineering/native-device.md>) confere a RTX 4070 Laptop e os limites de memória antes de criar contexto. A [receita do módulo](<docs/engineering/native-module.md>) reproduz o PTX, valida a arquitetura e as entradas, carrega a sonda e confere a liberação dos recursos. A [prova de ABI](<docs/engineering/native-abi.md>) executa a primeira leitura e escrita na GPU e verifica campos e sentinelas byte a byte. O [despacho de diagnóstico](<docs/engineering/native-dispatch.md>) ensaia a fila, a confirmação de término, o aborto e a liberação dos recursos. O [custo de um lote](<docs/engineering/native-memory.md>) é calculado em bytes antes da primeira reserva. `cargo xtask memory LINHAS` mostra a conta sem placa.
 
-A função `hermeneutic_core::build_info()` informa a versão e a arquitetura exigida. Consulte a [construção do dispositivo](<docs/engineering/native-build.md#construir-e-verificar-sem-rede>) para gerar a biblioteca da GPU. O pacote de dispositivo não entra na compilação do host.
+A função `hermeneutic_core::build_info()` informa a versão e a arquitetura CUDA de referência. A função `LocalGpu::backend()` informa a plataforma selecionada pela API comum. Consulte a [construção do dispositivo](<docs/engineering/native-build.md#construir-e-verificar-sem-rede>) para gerar a biblioteca da GPU. O pacote de dispositivo não entra na compilação do host.
 
 Para executar uma simulação nativa, use o [guia dos exemplos Rust](<docs/engineering/native-migration.md#usar-a-biblioteca-e-o-observador-local>). A biblioteca requer GPU compatível e opera sem Node, navegador, servidor ou modelos de linguagem. A [comparação do piloto](<docs/evaluation/2026-12-23-port-village.md>) mede de uma a 64 vilas e inclui uma rodada com gravação e continuação. As seções seguintes documentam o protótipo TypeScript preservado como referência.
 

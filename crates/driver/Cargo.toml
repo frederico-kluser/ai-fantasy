@@ -1,6 +1,6 @@
 [package]
 name = "hermeneutic-driver"
-description = "Host adapter for the NVIDIA driver"
+description = "Host adapters for the CUDA and Metal drivers"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ publish.workspace = true
 hermeneutic-memory.workspace = true
 hermeneutic-schema.workspace = true
 
-# One audited module needs the Linux loader and CUDA Driver API (ADR 0090).
+# FFI is limited to audited platform modules (ADRs 0090 and 0095).
 [lints.rust]
 unsafe_code = "deny"
 unsafe_op_in_unsafe_fn = "deny"

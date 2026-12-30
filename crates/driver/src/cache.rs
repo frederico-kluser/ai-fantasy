@@ -15,6 +15,10 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code, reason = "Darwin descriptor and process identity queries")]
+mod darwin;
+
 const LIMIT: u64 = 64 * MIB;
 /// Cache plus headroom for a transient second copy during compilation.
 pub const RESERVE: u64 = 2 * LIMIT;
@@ -26,11 +30,14 @@ fn denied() -> io::Error {
 
 fn local(path: &Path) -> io::Result<Metadata> {
     let meta = path.symlink_metadata()?;
-    if !meta.is_dir()
-        || meta.mode() & 0o022 != 0
-        || meta.uid() != fs::metadata("/proc/self")?.uid()
-        || meta.dev() != fs::metadata(".")?.dev()
-    {
+    if !meta.is_dir() || meta.mode() & 0o022 != 0 {
+        return Err(denied());
+    }
+    #[cfg(target_os = "macos")]
+    let uid = darwin::uid();
+    #[cfg(not(target_os = "macos"))]
+    let uid = fs::metadata("/proc/self")?.uid();
+    if meta.uid() != uid || meta.dev() != fs::metadata(".")?.dev() {
         return Err(denied());
     }
     Ok(meta)
@@ -91,6 +98,7 @@ impl Drop for SessionCache {
     }
 }
 
+#[cfg(any(test, not(target_os = "macos")))]
 fn parent(status: &str) -> Option<u32> {
     status
         .lines()
@@ -102,8 +110,13 @@ fn parent(status: &str) -> Option<u32> {
 }
 
 fn attach(pid: u32, fd: RawFd) -> io::Result<WorkerCache> {
-    let handle = PathBuf::from(format!("/proc/{pid}/fd/{fd}"));
-    let path = fs::read_link(&handle)?;
+    #[cfg(target_os = "macos")]
+    let (path, opened) = darwin::directory(pid, fd)?;
+    #[cfg(not(target_os = "macos"))]
+    let (path, handle) = {
+        let handle = PathBuf::from(format!("/proc/{pid}/fd/{fd}"));
+        (fs::read_link(&handle)?, handle)
+    };
     let name = path
         .file_name()
         .and_then(OsStr::to_str)
@@ -115,7 +128,9 @@ fn attach(pid: u32, fd: RawFd) -> io::Result<WorkerCache> {
         return Err(denied());
     }
     local(path.parent().ok_or_else(denied)?)?;
-    confirm(&path, handle.metadata()?)?;
+    #[cfg(not(target_os = "macos"))]
+    let opened = handle.metadata()?;
+    confirm(&path, opened)?;
     Ok(WorkerCache(path))
 }
 
@@ -133,6 +148,9 @@ impl WorkerCache {
             return Err(denied());
         }
         let fd = raw.parse::<RawFd>().map_err(|_| denied())?;
+        #[cfg(target_os = "macos")]
+        let pid = darwin::parent()?;
+        #[cfg(not(target_os = "macos"))]
         let pid = parent(&fs::read_to_string("/proc/self/status")?).ok_or_else(denied)?;
         attach(pid, fd)
     }

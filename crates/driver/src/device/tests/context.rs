@@ -36,7 +36,7 @@ pub(super) fn inert(driver: &Driver) -> Session<'_> {
             unload: release,
             find,
             attribute,
-            _library: Library::open(c"libc.so.6").unwrap(),
+            _library: Library::system().unwrap(),
         },
         context: ptr::null_mut(),
         module: ptr::null_mut(),

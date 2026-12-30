@@ -1,0 +1,41 @@
+# Compilar as sondas Rust para Metal
+
+## Plano de testes anterior à coleta
+
+1. Compilar `hc_dispatch_v1`, `hc_memory_v1` e `hc_draws_v1` em diretório isolado. Conferir os símbolos, a identidade das fontes e das bibliotecas e a validação do Metal. Repetir em outro diretório e comparar os bytes.
+2. Recusar instruções incompatíveis, entradas alteradas, metadados de outro alvo e uma versão de ferramenta diferente da fixada.
+3. Recusar a substituição de arquivos existentes. Uma compilação incompleta não deve produzir manifesto de sucesso.
+4. Na placa, comparar os vetores e sentinelas do projeto antes de confiar em qualquer resultado. A compilação isolada não mede o funcionamento do dispositivo.
+
+## Ferramentas e reprodução
+
+O perfil testado usa macOS 27.2 em Apple Silicon, Python 3 com a biblioteca padrão, Rustup com Rust 1.100.1 e o compilador Apple Metal 32023.921 do Xcode. Na raiz, confira o perfil e execute em sequência.
+
+```bash
+rustup run 1.100.1 rustc -V
+xcrun metal --version
+python3 -B kernels/metal/test_build.py
+out=$(mktemp -d)
+python3 -B kernels/metal/build.py "$out"
+cat "$out/manifest.json"
+```
+
+A saída deve ser um diretório novo ou vazio. O [programa de construção](<build.py>) cria três bibliotecas e publica o manifesto por último. O [driver Rust](<../../crates/driver/build.rs>) usa esse mesmo programa em uma pasta própria do Cargo. O conteúdo temporário e os binários ficam fora do Git. Se uma ferramenta faltar, instale a distribuição fixada e confira `xcrun --find metal` antes de repetir. Não há execução de regras na CPU.
+
+## Ligação com as fontes Rust
+
+| Biblioteca | Entrada | Fonte e limites |
+| --- | --- | --- |
+| `dispatch.metallib` | `hc_dispatch_v1` | [Vetor de despacho](<../probe/dispatch.rs>), de 1 a 1.025 linhas com quatro palavras por linha e 16 palavras de guarda de cada lado. |
+| `memory.metallib` | `hc_memory_v1` | [Sonda de memória](<../memory/mod.rs>) e [registro de 28 palavras](<../../crates/schema/src/memory.rs>). O adaptador valida o espaço das colunas e usa endereços da GPU dentro da mesma reserva. |
+| `draws.metallib` | `hc_draws_v1` | O [adaptador de lote](<draws.rs>) chama a mesma [função Philox](<../src/draws.rs>) usada por [Counter](<../src/history/random.rs>). A operação cobre o bloco de quatro saídas do contador. A escolha ponderada e as demais operações históricas ficam fora desta entrada. |
+
+O buffer 0 é o registro em memória de dispositivo. O buffer 1 contém a contagem `u32`. A grade tem uma dimensão e grupos inteiros de 64, 128 ou 256 threads. As quatro coordenadas de lançamento vêm do dispositivo. Cada linha de `draws` ocupa 11 palavras `u32`, entre guardas de 16 palavras antes e depois do conjunto. As posições 0 e 1 contêm a chave. De 2 a 5 fica o contador. De 6 a 9 ficam as quatro saídas. A posição 10 recebe `0x80000000 | (índice << 16) | largura`. São aceitas de 1 a 1.025 linhas. O consumidor deve conferir todas as saídas, a marca de conclusão de cada linha e os guardas.
+
+## Fronteira de compilação
+
+A [ponte de compilação](<bridge.py>) prepara cópias isoladas dos fontes revisados. Adapta a assinatura de lançamento e troca os quatro registradores NVPTX por parâmetros do dispositivo. Na sonda, a comparação dos quatro campos do cabeçalho vira quatro comparações de palavras com as mesmas leituras voláteis e na mesma ordem. A comparação de arrays original produz um inteiro de 128 bits que falhou na compilação nativa com `metal-tt`. A montagem e a validação da biblioteca sozinhas não detectaram essa incompatibilidade.
+
+O Rust gera LLVM IR sem código executável do host. A ponte restringe os módulos a uma função por biblioteca. Preserva as operações de domínio e ajusta a sintaxe de ponteiros tipados, os espaços de endereços e as indicações de otimização para AIR 2.9. Os [metadados da interface](<abi.ll.in>) identificam os dois buffers e a geometria. O conjunto de ferramentas da Apple monta o AIR, liga cada biblioteca, confere seu símbolo, valida o formato e traduz a entrada para `applegpu_g13g-apple-macosx27.2` sem executar na placa.
+
+Os resumos SHA-256 das fontes, do LLVM IR e das bibliotecas são controles obrigatórios. O manifesto inclui também o resumo do texto AIR. Uma divergência interrompe a construção. Para mudar o perfil, revisar as fontes, o IR e a interface, reconstruir em dois diretórios independentes e repetir os vetores positivos e negativos no dispositivo. O Metal e o PTX geram artefatos distintos. O resultado de uma placa não comprova o da outra.

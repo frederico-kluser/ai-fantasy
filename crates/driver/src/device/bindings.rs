@@ -195,8 +195,20 @@ pub(super) fn unavailable_library() -> Result<Driver, Error> {
 }
 
 #[cfg(test)]
+impl Library {
+    // The mock callbacks own a real loader handle with no CUDA symbols.
+    fn system() -> Result<Self, Error> {
+        #[cfg(target_os = "macos")]
+        let library = c"/usr/lib/libSystem.B.dylib";
+        #[cfg(not(target_os = "macos"))]
+        let library = c"libc.so.6";
+        Self::open(library)
+    }
+}
+
+#[cfg(test)]
 pub(super) fn incomplete_library() -> Result<Driver, Error> {
-    Driver::load(Library::open(c"libc.so.6")?)
+    Driver::load(Library::system()?)
 }
 
 #[cfg(test)]

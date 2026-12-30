@@ -19,8 +19,8 @@ cd "${0%/*}"
 for request in *.req; do
     test -f "$request" || exit 2
     /usr/bin/cmp -s "$request" - || exit 3
-    /usr/bin/cat "${request%.req}.bin"
-    /usr/bin/rm -- "$request"
+    /bin/cat "${request%.req}.bin"
+    /bin/rm -- "$request"
     exit 0
 done
 exit 4
