@@ -41,13 +41,16 @@ fn given_an_address_crossing_four_gib_when_prepared_then_every_column_is_relocat
 fn given_an_invalid_extent_or_address_when_preparing_then_no_bytes_change() {
     let mut frame = [0x5a; BYTES];
     assert_eq!(
-        prepare(&mut frame[..BYTES - 1], BASE, 64),
-        Err(Error::Input)
+        prepare(&mut frame[..BYTES - 1], BASE, 64).err(),
+        Some(Error::Input)
     );
-    assert_eq!(prepare(&mut frame, BASE, 32), Err(Error::Input));
-    assert_eq!(prepare(&mut frame, 0, 64), Err(Error::Input));
-    assert_eq!(prepare(&mut frame, BASE + 4, 64), Err(Error::Input));
-    assert_eq!(prepare(&mut frame, u64::MAX - 7, 64), Err(Error::Input));
+    assert_eq!(prepare(&mut frame, BASE, 32).err(), Some(Error::Input));
+    assert_eq!(prepare(&mut frame, 0, 64).err(), Some(Error::Input));
+    assert_eq!(prepare(&mut frame, BASE + 4, 64).err(), Some(Error::Input));
+    assert_eq!(
+        prepare(&mut frame, u64::MAX - 7, 64).err(),
+        Some(Error::Input)
+    );
     assert_eq!(frame, [0x5a; BYTES]);
 }
 
@@ -98,4 +101,52 @@ fn given_a_changed_byte_in_any_region_when_verifying_then_the_reply_is_refused()
         112, 2952, 3980, 3984, 4241, 4248, 6304, 6823, 6824, 8879, 8895,
     ];
     assert_eq!(offsets.map(corrupted), [Err(Error::Verification); 11]);
+}
+
+#[test]
+fn given_a_completed_step_when_reusing_the_same_buffer_then_both_generations_are_checked() {
+    let mut frame = [0; BYTES];
+    let mut lease = prepare(&mut frame, BASE, 64).unwrap();
+    let answer = completed(64);
+    frame.copy_from_slice(&answer);
+    lease.reuse(&mut frame, BASE, 64).unwrap();
+    assert_eq!(verify(&frame[112..], 64), Err(Error::Verification));
+    frame.copy_from_slice(&answer);
+    assert_eq!(
+        lease.finish(&frame, BASE, 64),
+        Ok([4, 6824, u64::MAX - 1, u64::MAX])
+    );
+}
+
+#[test]
+fn given_another_backing_when_preparing_b_then_refuse_before_touching_it() {
+    let mut frame = [0; BYTES];
+    let mut lease = prepare(&mut frame, BASE, 64).unwrap();
+    let mut answer = completed(64);
+    assert_eq!(
+        lease.reuse(&mut answer, BASE + 8, 64),
+        Err(Error::Verification)
+    );
+    assert_eq!(answer, completed(64));
+}
+
+#[test]
+fn given_a_damaged_guard_when_reusing_the_page_then_never_reset_the_evidence() {
+    let mut frame = [0; BYTES];
+    let mut lease = prepare(&mut frame, BASE, 64).unwrap();
+    let mut answer = completed(64);
+    answer[BYTES - 1] ^= 1;
+    let prior = answer;
+    assert_eq!(lease.reuse(&mut answer, BASE, 64), Err(Error::Verification));
+    assert_eq!(answer, prior);
+}
+
+#[test]
+fn given_no_second_grant_when_reporting_retirement_then_completion_is_refused() {
+    let mut frame = [0; BYTES];
+    let lease = prepare(&mut frame, BASE, 64).unwrap();
+    assert_eq!(
+        lease.finish(&completed(64), BASE, 64),
+        Err(Error::Verification)
+    );
 }

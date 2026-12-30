@@ -59,7 +59,7 @@ impl Slots for Kernel<'_, '_> {
     fn point(&mut self, operation: Operation) -> Result<(), i32> {
         let record = self
             .probe()?
-            .record(operation, |slot| self.slots[slot].address);
+            .record(operation, |slot| self.slots[slot].address)?;
         super::Engine::upload(self, record.map(u32::to_le_bytes).as_flattened())
     }
 

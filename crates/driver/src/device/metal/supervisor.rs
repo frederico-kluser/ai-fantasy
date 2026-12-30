@@ -84,9 +84,14 @@ fn transmit(
     limit: usize,
 ) -> Result<Vec<u8>, Error> {
     tx.write_all(bytes).map_err(|_| Error::Dispatch)?;
-    for stage in 1..=4 {
+    let stages: &[u32] = if bytes.starts_with(&2u32.to_le_bytes()) {
+        &[1, 2, 3, 4, 5]
+    } else {
+        &[1, 2, 3, 5]
+    };
+    for &stage in stages {
         expect(&mut rx, stage, watch.pid)?;
-        watch.sample(stage == 4)?;
+        watch.sample(stage == 5)?;
         let permit = [stage, std::process::id()].map(u32::to_le_bytes);
         tx.write_all(permit.as_flattened())
             .map_err(|_| Error::Dispatch)?;

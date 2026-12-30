@@ -72,14 +72,22 @@ impl<'a, E: Engine> Transfer<'a, E> {
 
     /// Reserve and fill the primary buffer, then create the private queue.
     fn open(&mut self, data: &[u8]) -> Result<(), Fault> {
+        self.allocate(data.len())?;
+        self.initialize(data)
+    }
+
+    // Arena roots must bind the obtained page before the first upload.
+    fn allocate(&mut self, bytes: usize) -> Result<(), Fault> {
         self.progress.free = self.engine.available().map_err(at(Stage::Memory))?;
         if self.progress.free < 2 * GIB + 16 * MIB {
             return Err(Fault::at(Stage::Memory, -1));
         }
-        self.engine
-            .allocate(data.len())
-            .map_err(at(Stage::Allocate))?;
+        self.engine.allocate(bytes).map_err(at(Stage::Allocate))?;
         self.progress.acquire(Resource::Buffer);
+        Ok(())
+    }
+
+    fn initialize(&mut self, data: &[u8]) -> Result<(), Fault> {
         // Pageable uploads may return before DMA finishes. Establish a
         // context-wide barrier before using the separate nonblocking stream.
         self.pending = true;

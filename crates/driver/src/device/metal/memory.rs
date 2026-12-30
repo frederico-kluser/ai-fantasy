@@ -4,7 +4,9 @@
 use super::Error;
 use crate::device::probe::{Probe, memory as slot};
 use hermeneutic_schema::batch::CANARY;
-use hermeneutic_schema::memory::{Operation, WORDS};
+use hermeneutic_schema::memory::WORDS;
+mod lease;
+pub(super) use lease::prepare;
 
 /// The last row occupies a new group for all three supported widths.
 pub(super) const ROWS: u32 = 257;
@@ -37,27 +39,6 @@ fn inputs(bytes: &mut [u8], probe: Probe) {
     for (entry, row) in index.iter_mut().zip((0..ROWS).rev()) {
         *entry = row.to_le_bytes();
     }
-}
-
-/// Relocate the record only after checking the entire device address range.
-pub(super) fn prepare(frame: &mut [u8], address: u64, width: u32) -> Result<(), Error> {
-    if frame.len() != BYTES || address == 0 || !address.is_multiple_of(8) {
-        return Err(Error::Input);
-    }
-    address.checked_add(BYTES as u64).ok_or(Error::Input)?;
-    let probe = shape(width)?;
-    let base = address + ROOT as u64;
-    let record = probe.record(Operation::Step, |slot| match slot {
-        slot::PUBLISHED => base,
-        slot::INDEX => base + INDEX as u64,
-        slot::NEXT => base + NEXT as u64,
-        slot::SCRATCH => base + SCRATCH as u64,
-        _ => 0,
-    });
-    let (root, body) = frame.split_at_mut(ROOT);
-    root.copy_from_slice(record.map(u32::to_le_bytes).as_flattened());
-    inputs(body, probe);
-    Ok(())
 }
 
 /// The runtime compares the relocated root before handing over the body.

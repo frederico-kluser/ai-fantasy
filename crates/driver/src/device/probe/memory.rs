@@ -156,7 +156,7 @@ impl Probe {
         self,
         operation: Operation,
         address: impl Fn(usize) -> u64,
-    ) -> [u32; wire::WORDS] {
+    ) -> Result<[u32; wire::WORDS], i32> {
         let mut words = [0; wire::WORDS];
         let width = [wire::MAGIC, wire::VERSION, operation as u32];
         words[..3].copy_from_slice(&width);
@@ -168,12 +168,15 @@ impl Probe {
             (wire::QUEUE, QUEUE),
         ] {
             for (i, span) in facts.spans.iter().enumerate() {
-                point(&mut words, column + i, address(slot), span.offset);
+                let range = (span.offset, span.bytes);
+                point(&mut words, column + i, address(slot), facts.bytes, range)?;
             }
         }
-        point(&mut words, wire::INDEX, address(INDEX), 0);
-        point(&mut words, wire::SCRATCH, address(SCRATCH), 0);
-        words
+        for (column, slot) in [(wire::INDEX, INDEX), (wire::SCRATCH, SCRATCH)] {
+            let bytes = self.bytes(slot) as u64;
+            point(&mut words, column, address(slot), bytes, (0, bytes))?;
+        }
+        Ok(words)
     }
 
     /// Contents of the published revision, one dense array for each field.
@@ -352,12 +355,24 @@ fn untouched(bytes: &[u8], gap: std::ops::Range<usize>, base: usize) -> Result<(
     }
 }
 
-fn point(words: &mut [u32; wire::WORDS], column: usize, base: u64, offset: u64) {
+// The caller authorized the entire live extent. Each field stays within it.
+fn point(
+    words: &mut [u32; wire::WORDS],
+    column: usize,
+    base: u64,
+    extent: u64,
+    (offset, bytes): (u64, u64),
+) -> Result<(), i32> {
     if base == 0 {
-        return;
+        return Ok(());
     }
+    if bytes == 0 || offset.checked_add(bytes).ok_or(-1)? > extent {
+        return Err(-1);
+    }
+    base.checked_add(extent).ok_or(-1)?;
+    let address = base.checked_add(offset).ok_or(-1)?;
     let at = wire::HEADER + 2 * column;
-    let address = base + offset;
     words[at] = address as u32;
     words[at + 1] = (address >> 32) as u32;
+    Ok(())
 }
