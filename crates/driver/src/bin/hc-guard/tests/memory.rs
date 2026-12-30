@@ -12,7 +12,7 @@ fn request(rows: u64) -> Request {
     Request {
         rows,
         block: 64,
-        reader: false,
+        mode: Mode::Buffers { reader: false },
     }
 }
 
@@ -146,7 +146,10 @@ fn given_malformed_arguments_when_parsing_then_no_other_geometry_is_run() {
     let parsed = |args: &[&str]| parse(&words(args));
 
     assert_eq!(parsed(&["5", "64"]), Ok(request(5)));
-    assert!(parsed(&["5", "64", "--reader"]).unwrap().reader);
+    assert_eq!(
+        parsed(&["5", "64", "--reader"]).unwrap().mode,
+        Mode::Buffers { reader: true }
+    );
     assert_eq!(parsed(&["0", "64"]), Err(Invalid::Count));
     assert_eq!(parsed(&["5", "32"]), Err(Invalid::Block));
     for wrong in [
@@ -237,4 +240,61 @@ fn given_a_peak_inside_its_price_when_the_rows_differ_then_the_first_field_is_re
     );
     assert!(text.contains("observed=download device=4194304 predicted=4194304"));
     assert!(text.contains("rss=12\n"));
+}
+
+#[test]
+fn given_arena_mode_when_parsing_then_only_one_row_without_a_reader_is_valid() {
+    let parsed = |args: &[&str]| parse(&words(args));
+    assert!(parsed(&["1", "64", "--arenas"]).is_ok());
+    assert!(parsed(&["1", "128", "--arenas"]).is_ok());
+    assert!(parsed(&["1", "256", "--arenas"]).is_ok());
+    assert_eq!(parsed(&["0", "64", "--arenas"]), Err(Invalid::Count));
+    assert_eq!(parsed(&["2", "64", "--arenas"]), Err(Invalid::Count));
+    assert_eq!(parsed(&["1", "63", "--arenas"]), Err(Invalid::Block));
+    assert_eq!(
+        parsed(&["1", "64", "--arenas", "--reader"]),
+        Err(Invalid::Command)
+    );
+}
+
+#[test]
+fn given_three_arenas_when_admitted_then_the_peak_includes_all_pages_and_the_context() {
+    let request = parse(&words(&["1", "128", "--arenas"])).unwrap();
+    let mut lab = Lab::steps(5);
+    let mut host = Fake::with_free_device(2 * GIB + 518 * MIB);
+    let probe = admit(&mut lab, &mut host, request).unwrap();
+
+    assert_eq!(Job::Memory(probe).block(), 128);
+    assert_eq!(lab.peak.device, 518 * MIB);
+    assert_eq!(lab.peak.buffers, 6 * MIB);
+    assert_eq!(host.starts, 0);
+}
+
+#[test]
+fn given_one_byte_too_little_when_admitting_arenas_then_no_worker_starts() {
+    let request = parse(&words(&["1", "64", "--arenas"])).unwrap();
+    let mut host = Fake::with_free_device(2 * GIB + 518 * MIB - 1);
+    let refused = admit(&mut Lab::steps(5), &mut host, request);
+
+    let shortage = Refusal {
+        phase: "upload",
+        limit: Limit::Headroom,
+        needed: 518 * MIB,
+        room: 518 * MIB - 1,
+    };
+    assert_eq!(refused, Err(Rejection::Budget(vec![shortage], 0)));
+    assert_eq!(host.starts, 0);
+}
+
+#[test]
+fn given_an_arena_reply_when_reporting_then_the_allocation_counters_precede_the_verdict() {
+    let request = parse(&words(&["1", "64", "--arenas"])).unwrap();
+    let probe = admit(&mut Lab::steps(5), &mut Fake::default(), request).unwrap();
+    let receipt = proof(probe, [6 * GIB - 6 * MIB; 5]);
+    let mut out = Vec::new();
+    table(&mut out, probe, &receipt).unwrap();
+
+    let text = String::from_utf8(out).unwrap();
+    assert_eq!(text.matches("predicted=6291456 ").count(), 5);
+    assert!(text.contains("allocations_before="));
 }

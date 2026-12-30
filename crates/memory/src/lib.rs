@@ -7,6 +7,7 @@
 //! or changes the requested configuration.
 
 mod admission;
+pub mod arena;
 mod layout;
 mod plan;
 pub mod probe;

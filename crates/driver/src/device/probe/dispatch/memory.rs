@@ -3,6 +3,7 @@
 //! while they are still alive. The supervisor samples the same set before it
 //! answers the next request.
 
+pub(crate) mod arenas;
 use super::{Engine, Output, Transfer, at, checked};
 use crate::device::link::{Fault, Stage};
 use crate::device::probe::memory::{INDEX, NEXT, PUBLISHED, QUEUE, SCRATCH, Trace};
@@ -165,6 +166,18 @@ pub(crate) fn measure(
     probe: Probe,
     permit: impl FnMut() -> bool,
 ) -> Result<Output, Fault> {
+    if probe.is_arena() {
+        return Err(Fault::at(Stage::Protocol, -1));
+    }
+    collect(engine, probe, permit, |walk| walk.run())
+}
+
+fn collect<E: Slots, P: FnMut() -> bool>(
+    engine: &mut E,
+    probe: Probe,
+    permit: P,
+    run: impl FnOnce(&mut Walk<'_, E, P>) -> Result<Vec<u8>, Fault>,
+) -> Result<Output, Fault> {
     engine.parameters().map_err(at(Stage::Parameters))?;
     let mut walk = Walk {
         transfer: Transfer::new(engine),
@@ -172,7 +185,7 @@ pub(crate) fn measure(
         permit,
         trace: Trace::default(),
     };
-    let result = walk.run();
+    let result = run(&mut walk);
     walk.transfer.release();
     let progress = walk.transfer.progress;
     let mut bytes = checked(progress, result)?;

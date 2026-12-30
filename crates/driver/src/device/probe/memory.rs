@@ -3,6 +3,8 @@
 //! Buffers, phases and sizes come from the same plan that the supervisor
 //! prices, so the driver has no second list of reservations to keep in step.
 
+pub(crate) mod arena;
+
 use super::{Difference, Invalid};
 use hermeneutic_memory::probe::{FACT, READINGS, plan};
 use hermeneutic_memory::{Layout, Limits, Price, layout};
@@ -24,6 +26,7 @@ pub struct Probe {
     pub(super) rows: u32,
     pub(super) block: u32,
     pub(super) reader: bool,
+    arena: bool,
 }
 
 /// Free device bytes and resident bytes of the worker, read by the worker.
@@ -77,6 +80,10 @@ impl Probe {
     ///
     /// Reject an unsupported block, no rows or a peak above the probe ceiling.
     pub fn new(rows: u32, block: u32, reader: bool) -> Result<Self, Invalid> {
+        Self::checked(rows, block, reader, false)
+    }
+
+    fn checked(rows: u32, block: u32, reader: bool, arena: bool) -> Result<Self, Invalid> {
         if !matches!(block, 64 | 128 | 256) {
             return Err(Invalid::Block);
         }
@@ -84,6 +91,7 @@ impl Probe {
             rows,
             block,
             reader,
+            arena,
         };
         let peak = probe.price()?.peak().device;
         if rows == 0 || peak > Limits::PROBE.buffers {
@@ -98,15 +106,22 @@ impl Probe {
     ///
     /// Reject more rows than the plan can describe.
     pub fn price(self) -> Result<Price, Invalid> {
-        plan(self.reader)
-            .price(self.rows.into())
-            .map_err(|_| Invalid::Count)
+        let plan = if self.arena {
+            hermeneutic_memory::probe::arena_plan(arena::WORDS as u64)
+        } else {
+            plan(self.reader)
+        };
+        plan.price(self.rows.into()).map_err(|_| Invalid::Count)
     }
 
     /// Launches needed by the request. The reader adds its own copy.
     #[must_use]
     pub fn launches(self) -> u32 {
-        2 + u32::from(self.reader)
+        if self.arena {
+            2 + arena::CYCLES
+        } else {
+            2 + u32::from(self.reader)
+        }
     }
 
     // The constructor already priced these rows. An empty layout would only
@@ -129,7 +144,10 @@ impl Probe {
     }
 
     pub(super) fn size(self) -> usize {
-        Trace::BYTES + self.bytes(NEXT) + self.bytes(QUEUE)
+        Trace::BYTES
+            + self.bytes(NEXT)
+            + self.bytes(QUEUE)
+            + if self.arena { arena::EXTRA } else { 0 }
     }
 
     /// Compose the root record from live addresses. A released buffer has the
@@ -171,6 +189,9 @@ impl Probe {
         reply.extend(self.columns(|row| self.stepped(row)));
         if self.reader {
             reply.extend(self.columns(published));
+        }
+        if self.arena {
+            self.arena_answer(&mut reply);
         }
         reply
     }
@@ -236,6 +257,9 @@ impl Probe {
         }
         let (next, queue) = reply[Trace::BYTES..].split_at(self.bytes(NEXT));
         self.compare(next, Trace::BYTES, |row| self.stepped(row))?;
+        if self.arena {
+            return self.verify_arena(queue, Trace::BYTES + next.len());
+        }
         if self.reader {
             self.compare(queue, Trace::BYTES + next.len(), published)?;
         }

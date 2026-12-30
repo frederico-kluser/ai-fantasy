@@ -5,6 +5,7 @@ use crate::device::probe::{
     Job,
     dispatch::{self, Engine, Event, Output},
 };
+mod arenas;
 mod child;
 mod slots;
 use crate::device::probe::memory::SLOTS;
@@ -109,10 +110,21 @@ struct Kernel<'a, 'b> {
     launcher: &'a dyn Invoke,
     data: Buffer,
     slots: [Buffer; SLOTS],
+    allocations: u64,
     stream: Raw,
     events: [Raw; 2],
     phase: Option<(Mode, u32)>,
     clock: Instant,
+}
+
+fn operations() -> Result<(Operations, Launcher), Fault> {
+    let calls = Library::open(c"/usr/lib/libcuda.so.1")
+        .and_then(Operations::load)
+        .map_err(|_| Fault::at(Stage::Parameters, -1))?;
+    let launcher = Library::open(c"/usr/lib/libcuda.so.1")
+        .and_then(Launcher::load)
+        .map_err(|_| Fault::at(Stage::Parameters, -1))?;
+    Ok((calls, launcher))
 }
 
 pub(super) fn run(
@@ -124,18 +136,14 @@ pub(super) fn run(
     if job.count() == 0 {
         return Ok(Output::default());
     }
-    let calls = Library::open(c"/usr/lib/libcuda.so.1")
-        .and_then(Operations::load)
-        .map_err(|_| Fault::at(Stage::Parameters, -1))?;
-    let launcher = Library::open(c"/usr/lib/libcuda.so.1")
-        .and_then(Launcher::load)
-        .map_err(|_| Fault::at(Stage::Parameters, -1))?;
+    let (calls, launcher) = operations()?;
     let mut kernel = Kernel {
         launcher: &launcher,
         session,
         calls,
         data: Buffer::default(),
         slots: Default::default(),
+        allocations: 0,
         stream: ptr::null_mut(),
         events: [ptr::null_mut(); 2],
         phase: None,
@@ -149,6 +157,9 @@ pub(super) fn run(
         return dispatch::transfer(&mut kernel, job, frame, permit);
     }
     if let Job::Memory(probe) = job {
+        if probe.is_arena() {
+            return dispatch::arenas(&mut kernel, probe, permit);
+        }
         return dispatch::measure(&mut kernel, probe, permit);
     }
     dispatch::run(&mut kernel, job, permit)
@@ -163,7 +174,8 @@ impl Kernel<'_, '_> {
         parameter(index, pos, size)
     }
 
-    fn obtain(&self, len: usize) -> Result<Buffer, i32> {
+    fn obtain(&mut self, len: usize) -> Result<Buffer, i32> {
+        self.allocations = self.allocations.checked_add(1).ok_or(-1)?;
         let mut address = 0;
         // SAFETY: one bounded allocation, current admitted context, initialized
         // CUdeviceptr output. Only this transfer can release the returned handle.
@@ -216,7 +228,13 @@ impl Engine for Kernel<'_, '_> {
         if size == 0 || size != self.session.job.frame() || self.data.address != 0 {
             return Err(-1);
         }
-        self.data = self.obtain(size)?;
+        let physical = match self.session.job {
+            Job::Memory(p) if p.is_arena() => hermeneutic_memory::probe::PAGE as usize,
+            _ => size,
+        };
+        self.data = self.obtain(physical)?;
+        // Only the root prefix can be uploaded or passed to a launch.
+        self.data.len = size;
         Ok(())
     }
 
