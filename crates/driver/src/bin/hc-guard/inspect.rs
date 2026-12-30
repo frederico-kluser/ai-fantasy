@@ -3,6 +3,7 @@
 use super::challenge::Challenge;
 use super::exercise::{Host, Lab};
 use super::linux::Linux;
+use super::policy::Policy;
 use hermeneutic_driver::device::{self, Error, LocalId, Profile};
 use hermeneutic_driver::device::{
     image::Image,
@@ -167,18 +168,28 @@ fn reservation(input: &mut impl Read, output: &mut impl Write) -> bool {
         && &reply == b"Y"
 }
 
-fn work(input: &mut impl Read, mut output: impl Write) -> Result<(), Error> {
+fn handshake(policy: Policy, input: &mut impl Read) -> Result<Option<(u64, LocalId)>, Error> {
     let mut attempt = [0_u8; 8];
     match input.read(&mut attempt[..1]) {
-        Ok(0) => return Ok(()), // No work in an idle exercise. EOF is an orderly stop.
+        // Only an idle exercise can stop before the profile request.
+        Ok(0) if matches!(policy, Policy::Reference) => return Ok(None),
         Ok(1) => (),
         _ => return Err(Error::Protocol),
     }
     input
         .read_exact(&mut attempt[1..])
         .map_err(|_| Error::Protocol)?;
-    let id = LocalId::receive(input)?;
-    let prepared = device::Ready::prepare(u64::from_le_bytes(attempt), id);
+    Ok(Some((
+        u64::from_le_bytes(attempt),
+        LocalId::receive(input)?,
+    )))
+}
+
+fn work(policy: Policy, input: &mut impl Read, mut output: impl Write) -> Result<(), Error> {
+    let Some((attempt, id)) = handshake(policy, input)? else {
+        return Ok(());
+    };
+    let prepared = policy.prepare(attempt, id);
     if matches!(prepared, Err(Error::Protocol)) {
         return Err(Error::Protocol);
     }
@@ -196,8 +207,7 @@ fn work(input: &mut impl Read, mut output: impl Write) -> Result<(), Error> {
     input
         .read_exact(&mut digest[1..])
         .map_err(|_| Error::Protocol)?;
-    let job = hermeneutic_driver::device::probe::Job::receive(&mut *input)
-        .map_err(|_| Error::Protocol)?;
+    let job = policy.read_job(&mut *input)?;
     let mut data = vec![0; job.payload_size()];
     input.read_exact(&mut data).map_err(|_| Error::Protocol)?;
     let result = prepared?.execute(&digest, job, &data, || reservation(input, &mut output));
@@ -221,9 +231,42 @@ pub(super) fn answer(
     Receipt::send(result, &mut output).map_err(|_| Error::Protocol)
 }
 
-pub(super) fn child() -> ExitCode {
-    match work(&mut io::stdin().lock(), io::stdout().lock()) {
+pub(super) fn child(policy: Policy) -> ExitCode {
+    match work(policy, &mut io::stdin().lock(), io::stdout().lock()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(_) => ExitCode::FAILURE,
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn given_a_local_simulation_when_the_private_handshake_stops_then_no_profile_is_emitted() {
+        let mut output = Vec::new();
+        assert_eq!(
+            work(Policy::Local, &mut &[][..], &mut output),
+            Err(Error::Protocol)
+        );
+        assert_eq!(
+            work(Policy::Local, &mut &[1; 23][..], &mut output),
+            Err(Error::Protocol)
+        );
+        assert_eq!(work(Policy::Reference, &mut &[][..], &mut output), Ok(()));
+        assert!(output.is_empty());
+    }
+
+    #[test]
+    fn given_a_local_simulation_when_reading_the_private_identity_then_the_next_frame_is_preserved()
+    {
+        let key = LocalId::parse("GPU-01234567-89ab-cdef-0123-456789abcdef").unwrap();
+        let mut bytes = 7_u64.to_le_bytes().to_vec();
+        key.send(&mut bytes).unwrap();
+        bytes.extend([42; 64]);
+        let mut input = bytes.as_slice();
+
+        assert_eq!(handshake(Policy::Local, &mut input), Ok(Some((7, key))));
+        assert_eq!(input, &[42; 64]);
     }
 }

@@ -458,3 +458,77 @@ fn given_a_program_at_its_limit_when_checking_then_a_present_request_only_schedu
     assert!(h.arrived());
     assert_eq!((h.next, h.sent), (0, 0));
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn given_a_local_simulation_when_spawning_then_only_an_armed_batch_can_use_the_local_worker() {
+    assert_eq!(Policy::Reference.worker(abi(), true), Ok("--idle-child"));
+    assert_eq!(
+        Policy::Reference.worker(program(), true),
+        Ok("--idle-child")
+    );
+    assert_eq!(
+        Policy::Local.worker(program(), true),
+        Ok("--local-batch-child")
+    );
+    assert_eq!(Policy::Local.worker(program(), false), Err(Error::Protocol));
+    assert_eq!(Policy::Local.worker(abi(), true), Err(Error::Protocol));
+    assert_eq!(Policy::Local.worker(Job::Load, true), Err(Error::Protocol));
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn given_a_local_simulation_when_the_worker_receives_a_probe_then_it_refuses_the_job() {
+    let mut bytes = Vec::new();
+    abi().send(&mut bytes).unwrap();
+    assert_eq!(Policy::Local.read_job(&bytes[..]), Err(Error::Protocol));
+    assert_eq!(Policy::Reference.read_job(&bytes[..]), Ok(abi()));
+    let mut batch = Vec::new();
+    program().send(&mut batch).unwrap();
+    assert_eq!(Policy::Local.read_job(&batch[..]), Ok(program()));
+    assert_eq!(Policy::Local.read_job(&batch[..19]), Err(Error::Protocol));
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn given_a_local_simulation_when_the_profile_tag_is_swapped_then_neither_path_can_accept_it() {
+    let words: [u64; 17] = [
+        0, 13000, 1, 1, 8, 9, 8585740288, 1024, 1024, 1024, 64, 2147483647, 65535, 65535, 49152,
+        32, 36,
+    ];
+    let mut bytes = words.map(u64::to_le_bytes).concat();
+    assert!(Policy::Reference.receive(&bytes[..]).is_ok());
+    assert_eq!(Policy::Local.receive(&bytes[..]), Err(Error::Protocol));
+    bytes[0] = 17;
+    assert!(Policy::Local.receive(&bytes[..]).is_ok());
+    assert_eq!(Policy::Reference.receive(&bytes[..]), Err(Error::Protocol));
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn given_a_local_simulation_when_building_the_command_then_only_the_worker_switch_changes() {
+    use std::ffi::OsStr;
+    let mut host = awaiting(program());
+    host.arm(reviewed());
+    let reference = host.command(3).unwrap();
+    host.policy = Policy::Local;
+    let local = host.command(3).unwrap();
+
+    let mut original = reference.get_args().collect::<Vec<_>>();
+    let mut actual = local.get_args().collect::<Vec<_>>();
+    assert_eq!(local.get_program(), "/usr/bin/systemd-run");
+    assert_eq!(original.pop(), Some(OsStr::new("--idle-child")));
+    assert_eq!(actual.pop(), Some(OsStr::new("--local-batch-child")));
+    assert_eq!(actual, original);
+    assert_eq!(
+        actual[4],
+        OsStr::new(&format!("--unit={}", Worker::scope(3)))
+    );
+    assert_eq!(
+        actual[5],
+        OsStr::new(&format!("--property=MemoryMax={}", Worker::CONTEXT_LIMIT))
+    );
+    assert_eq!(actual[6], "--property=MemorySwapMax=0");
+    assert_eq!(actual[8], env::current_exe().unwrap().as_os_str());
+    assert_eq!(actual.len(), 9);
+}

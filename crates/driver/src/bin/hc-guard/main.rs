@@ -5,11 +5,13 @@ mod exercise;
 mod inspect;
 mod linux;
 mod memory;
+mod policy;
 mod simulate;
 #[cfg(test)]
 mod tests;
 
 use exercise::Lab;
+use policy::Policy;
 
 use std::ffi::OsString;
 use std::process::ExitCode;
@@ -22,7 +24,9 @@ fn main() -> ExitCode {
     match name.to_str() {
         #[cfg(target_os = "macos")]
         Some("metal" | "--metal-worker") if rest.is_empty() => metal(name == "metal"),
-        Some("simulate") => simulate::run(rest),
+        Some("simulate") => simulate::run(rest, Policy::Reference),
+        #[cfg(target_os = "linux")]
+        Some("simulate-local") => simulate::run(rest, Policy::Local),
         Some("abi") => challenge::run(rest, challenge::Mode::Abi),
         Some("dispatch") => challenge::run(rest, challenge::Mode::Dispatch),
         Some("memory") => memory::run(rest),
@@ -37,7 +41,9 @@ fn fixed(args: &[OsString]) -> ExitCode {
         .map(|a| a.to_str().unwrap_or_default())
         .collect();
     match names.as_slice() {
-        ["--idle-child"] => inspect::child(),
+        [policy::IDLE_CHILD] => inspect::child(Policy::Reference),
+        #[cfg(target_os = "linux")]
+        [policy::LOCAL_CHILD] => inspect::child(Policy::Local),
         ["inspect"] => inspect::run(false, None),
         ["inspect", "--stdin"] => inspect::run(true, None),
         ["load", _] => inspect::load(&args[1], false),

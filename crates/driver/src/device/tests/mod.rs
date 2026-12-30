@@ -9,7 +9,7 @@ fn cuda(n: u8) -> Adapter {
     Adapter::Nvidia {
         id: id(n),
         device: n.into(),
-        reference: true,
+        eligible: true,
     }
 }
 
@@ -33,7 +33,7 @@ fn given_changed_ordinals_when_the_identity_matches_then_the_new_handle_is_selec
     let changed = Adapter::Nvidia {
         id: id(2),
         device: 9,
-        reference: true,
+        eligible: true,
     };
 
     assert_eq!(
@@ -77,7 +77,7 @@ fn given_a_wrong_model_when_the_selector_matches_then_the_reference_requirement_
     let other = Adapter::Nvidia {
         id: id(8),
         device: 3,
-        reference: false,
+        eligible: false,
     };
 
     assert_eq!(pick(&[other, cuda(9)], Some(id(8))), Err(Error::Model));
@@ -88,7 +88,7 @@ fn given_a_wrong_model_when_alone_then_it_is_never_accepted() {
     let other = Adapter::Nvidia {
         id: id(7),
         device: 1,
-        reference: false,
+        eligible: false,
     };
 
     assert_eq!(pick(&[other], None), Err(Error::Model));
@@ -229,7 +229,7 @@ fn given_a_duplicate_with_a_different_model_when_selecting_then_the_snapshot_is_
     let other = Adapter::Nvidia {
         id: id(5),
         device: 2,
-        reference: false,
+        eligible: false,
     };
     assert_eq!(pick(&[other, cuda(5)], Some(id(5))), Err(Error::Duplicate));
 }

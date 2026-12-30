@@ -30,7 +30,7 @@ fn exemplo() -> Result<(), Error> {
 }
 ```
 
-No macOS, `LocalGpu::open` seleciona Metal e dispensa o diretório PTX. No Linux, o mesmo exemplo usa `Rule::Counter` pelo caminho CUDA, com a seleção física do [perfil de referência](<native-device.md>). O cliente abre sem criar contexto. A admissão da placa ocorre na chamada. O [dispositivo padrão do Metal](https://developer.apple.com/documentation/metal/mtldevice) é consultado no processo de execução.
+No macOS, `LocalGpu::open` seleciona Metal e dispensa o diretório PTX. No Linux, o mesmo exemplo usa `Rule::Counter` pelo caminho CUDA, com a seleção de uma [placa local compatível](<native-device.md#simulação-na-placa-local>). O cliente abre sem criar contexto. A admissão da placa ocorre na chamada. O [dispositivo padrão do Metal](https://developer.apple.com/documentation/metal/mtldevice) é consultado no processo de execução.
 
 ## Cobertura
 

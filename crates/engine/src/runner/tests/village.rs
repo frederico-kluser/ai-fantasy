@@ -4,6 +4,7 @@ fn subject() -> Gpu {
         worker: "/no-such-worker".into(),
         root: ".".into(),
         image: image(),
+        selection: Selection::Reference,
         cache: None,
     }
 }

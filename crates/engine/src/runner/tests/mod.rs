@@ -271,6 +271,7 @@ fn given_a_replayed_plan_when_creating_the_next_payload_then_the_horizon_only_mo
         worker: "/no-such-worker".into(),
         root: ".".into(),
         image: image(),
+        selection: Selection::Reference,
         cache: None,
     };
     let batch = year();
@@ -381,6 +382,7 @@ fn given_a_new_supervisor_when_a_cache_is_requested_then_the_path_is_private_to_
         worker: "not-used".into(),
         root: ".".into(),
         image: image(),
+        selection: Selection::Reference,
         cache: None,
     };
     let cold = gpu.command().unwrap();
@@ -409,6 +411,7 @@ fn given_an_impossible_cache_when_requested_then_the_client_reports_the_error_ex
         worker: ".".into(),
         root: ".".into(),
         image: image(),
+        selection: Selection::Reference,
         cache: None,
     };
     assert_eq!(gpu.with_jit_cache("Cargo.toml").unwrap_err(), Error::Cache);
@@ -419,3 +422,51 @@ mod recordings;
 #[cfg(unix)]
 mod tape;
 mod village;
+
+#[test]
+fn given_a_local_cuda_client_when_submitting_then_only_the_simulation_policy_changes() {
+    let root = Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../kernels/probe/reviewed"
+    ));
+    let local = Gpu::open_local_cuda("hc-guard", root).unwrap();
+    let reference = Gpu::open("hc-guard", root).unwrap();
+    let cmd = local.command().unwrap();
+    assert_eq!(
+        cmd.get_args().collect::<Vec<_>>(),
+        [std::ffi::OsStr::new("simulate-local"), root.as_os_str()]
+    );
+    assert_eq!(
+        cmd.get_program(),
+        reference.command().unwrap().get_program()
+    );
+    assert_eq!(local.image, reference.image);
+    assert_eq!(
+        reference.command().unwrap().get_args().next().unwrap(),
+        "simulate"
+    );
+}
+
+#[test]
+fn given_a_missing_module_when_opening_local_cuda_then_no_executable_is_loaded() {
+    assert_eq!(
+        Gpu::open_local_cuda("missing", "/dev/null").unwrap_err(),
+        Error::Image
+    );
+}
+
+#[test]
+fn given_local_cuda_with_cache_when_submitting_then_the_profile_is_preserved() {
+    let root = Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../kernels/probe/reviewed"
+    ));
+    let cache = std::env::var_os("HC_TEST_CACHE_PARENT").unwrap_or_else(|| ".".into());
+    let gpu = Gpu::open_local_cuda("hc-guard", root)
+        .unwrap()
+        .with_jit_cache(cache)
+        .unwrap();
+    let cmd = gpu.command().unwrap();
+    assert_eq!(cmd.get_args().next().unwrap(), "simulate-local");
+    assert_eq!(cmd.get_args().nth(2).unwrap(), "--session-cache");
+}
