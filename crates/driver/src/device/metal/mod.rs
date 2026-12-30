@@ -47,7 +47,7 @@ mod supervisor;
 #[cfg(target_os = "macos")]
 mod worker;
 #[cfg(target_os = "macos")]
-pub use supervisor::{check, counters, history, measure};
+pub use supervisor::{check, counters, history, measure, measure_arenas};
 #[cfg(target_os = "macos")]
 pub use worker::serve;
 
@@ -81,7 +81,7 @@ fn request([job, rows, block]: [u32; 3]) -> Result<usize, Error> {
         2 if rows == memory::ROWS => Ok(0),
         3 => Ok(rows as usize * 24),
         4 => Ok(rules::batch(rows, block)?.input_bytes()),
-        5 if rows == 1 => Ok(0),
+        5 | 10 if rows == 1 => Ok(0),
         6 if rows <= 10 => Ok(0),
         7 if rows == 47 => Ok(0),
         _ => Err(Error::Input),

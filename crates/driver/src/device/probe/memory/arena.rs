@@ -43,7 +43,7 @@ pub(crate) fn snapshot(usage: Usage) -> [u64; 4] {
     ]
 }
 
-const EXPECTED: [u64; WORDS - RING_WORDS] = [
+pub(crate) const EXPECTED: [u64; WORDS - RING_WORDS] = [
     52,
     0,
     0,
@@ -170,8 +170,14 @@ impl Probe {
                 return Err(Difference::Field(base + start + i));
             }
         }
+        self.verify_temporary(&extra[..PAGE as usize], base)
+    }
+
+    pub(crate) fn verify_temporary(self, page: &[u8], base: usize) -> Result<(), Difference> {
+        if page.len() != PAGE as usize {
+            return Err(Difference::Size);
+        }
         let epoch = self.stepped(0).1.to_le_bytes();
-        let page = &extra[..PAGE as usize];
         for (i, &actual) in page.iter().enumerate() {
             if actual != expected(i, &epoch) {
                 return Err(Difference::Gap(base + i));

@@ -241,7 +241,28 @@ fn given_priced_probes_when_framing_then_each_mode_uses_its_own_ceiling() {
     assert_eq!(request([8, 1026, 64]), Ok(0));
     assert_eq!(request([9, 1026, 64]), Ok(0));
     assert_eq!(request([1, 1026, 64]), Err(Error::Input));
-    assert_eq!(request([10, 1, 64]), Err(Error::Input));
+    assert_eq!(request([11, 1, 64]), Err(Error::Input));
+}
+
+#[test]
+fn given_arena_requests_when_framing_then_require_one_row_and_no_payload() {
+    use super::request;
+    assert_eq!(request([10, 1, 64]), Ok(0));
+    assert_eq!(request([10, 1, 128]), Ok(0));
+    assert_eq!(request([10, 1, 256]), Ok(0));
+    assert_eq!(request([10, 0, 64]), Err(Error::Input));
+    assert_eq!(request([10, 2, 64]), Err(Error::Input));
+    assert_eq!(request([10, 1, 32]), Err(Error::Input));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn given_arenas_when_granting_then_require_every_cycle_between_warmup_and_release() {
+    let stages = super::supervisor::stages(&10u32.to_le_bytes());
+    assert_eq!(stages.len(), 10_012);
+    assert_eq!(&stages[..8], &[1, 2, 3, 4, 90, 6, 91, 7]);
+    assert!(stages[8..10_008].iter().all(|&stage| stage == 8));
+    assert_eq!(&stages[10_008..], &[92, 93, 94, 5]);
 }
 
 #[cfg(target_os = "macos")]

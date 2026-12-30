@@ -1,4 +1,5 @@
 //! The parent never loads a Metal library. It can stop only its own worker.
+mod arenas;
 mod pressure;
 use super::{Error, counter::Frame, memory, request, rules, runtime};
 use std::fs::{File, OpenOptions};
@@ -87,7 +88,9 @@ fn priced_stages(bytes: &[u8]) -> Option<&'static [u32]> {
 }
 
 pub(super) fn stages(bytes: &[u8]) -> &'static [u32] {
-    if let Some(grants) = priced_stages(bytes) {
+    if bytes.starts_with(&10u32.to_le_bytes()) {
+        &arenas::STAGES
+    } else if let Some(grants) = priced_stages(bytes) {
         grants
     } else if bytes.starts_with(&6u32.to_le_bytes()) {
         let words = bytes.as_chunks::<4>().0;
@@ -118,10 +121,15 @@ fn transmit(
     let start = Instant::now();
     tx.write_all(bytes).map_err(|_| Error::Dispatch)?;
     let measured = priced_stages(bytes).is_some();
+    let mut arena = bytes
+        .starts_with(&10u32.to_le_bytes())
+        .then(arenas::Summary::default);
     for &stage in stages(bytes) {
         expect(&mut rx, stage, watch.pid)?;
         let reading = watch.sample(stage == 5)?.ok_or(Error::Dispatch)?;
-        if measured {
+        if let Some(summary) = &mut arena {
+            summary.observe(stage, reading, start.elapsed())?;
+        } else if measured {
             reading.grant(stage, start.elapsed(), std::io::stderr().lock())?;
         }
         let permit = [stage, std::process::id()].map(u32::to_le_bytes);
@@ -191,6 +199,15 @@ fn capacity(worker: &Path, width: u32) -> Result<(), Error> {
 pub fn measure(worker: &Path, rows: u32, width: u32, reader: bool) -> Result<(), Error> {
     let job = if reader { 9 } else { 8 };
     launch(worker, [job, rows, width], &[], 0).map(|_| ())
+}
+
+/// Measure three fixed pages and every warmed step in a trusted local hc-guard.
+///
+/// # Errors
+/// Rejects invalid geometry, a missed authorization, unsafe pressure,
+/// an incomplete run or any unexpected worker payload.
+pub fn measure_arenas(worker: &Path, width: u32) -> Result<(), Error> {
+    launch(worker, [10, 1, width], &[], 0).map(|_| ())
 }
 
 /// Verify dispatch, memory, publication, capacity and the zero counter vector.

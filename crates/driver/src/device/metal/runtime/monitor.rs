@@ -143,6 +143,10 @@ pub(in crate::device::metal) struct Reading {
 }
 
 impl Reading {
+    pub(in crate::device::metal) fn bytes(self) -> (u64, u64) {
+        (self.rss, self.available)
+    }
+
     pub(in crate::device::metal) fn grant(
         self,
         stage: u32,

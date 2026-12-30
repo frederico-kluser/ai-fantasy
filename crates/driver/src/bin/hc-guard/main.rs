@@ -27,6 +27,8 @@ fn main() -> ExitCode {
         Some("metal" | "--metal-worker") if rest.is_empty() => metal(name == "metal"),
         #[cfg(target_os = "macos")]
         Some("metal-memory") => metal_memory(rest),
+        #[cfg(target_os = "macos")]
+        Some("metal-arenas") => metal_arenas(rest),
         Some("simulate") => simulate::run(rest, Policy::Reference),
         #[cfg(target_os = "linux")]
         Some("simulate-local") => simulate::run(rest, Policy::Local),
@@ -126,6 +128,30 @@ fn geometry(args: &[OsString]) -> Option<(u32, u32, bool)> {
 }
 
 #[cfg(target_os = "macos")]
+fn arena_width(args: &[OsString]) -> Option<u32> {
+    let [width] = args else { return None };
+    match challenge::number(width).ok()? {
+        width @ (64 | 128 | 256) => Some(width),
+        _ => None,
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn metal_arenas(args: &[OsString]) -> ExitCode {
+    use hermeneutic_driver::device::metal;
+    let Some(width) = arena_width(args) else {
+        eprintln!(
+            "Erro: comando inválido — Solução: use hc-guard metal-arenas LARGURA (64, 128 ou 256)"
+        );
+        return ExitCode::from(2);
+    };
+    let result = std::env::current_exe()
+        .map_err(|_| metal::Error::Unavailable)
+        .and_then(|path| metal::measure_arenas(&path, width));
+    metal_result(result)
+}
+
+#[cfg(target_os = "macos")]
 fn metal_memory(args: &[OsString]) -> ExitCode {
     use hermeneutic_driver::device::metal;
     let Some((rows, width, reader)) = geometry(args) else {
@@ -177,6 +203,31 @@ fn metal_result(result: Result<(), hermeneutic_driver::device::metal::Error>) ->
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod metal_arena_tests {
+    use super::arena_width;
+    use std::ffi::OsString;
+
+    #[test]
+    fn given_arena_widths_when_parsing_then_allow_only_one_supported_block() {
+        assert_eq!(arena_width(&["64"].map(OsString::from)), Some(64));
+        assert_eq!(arena_width(&["128"].map(OsString::from)), Some(128));
+        assert_eq!(arena_width(&["256"].map(OsString::from)), Some(256));
+        assert_eq!(arena_width(&[]), None);
+        assert_eq!(arena_width(&["64", "--reader"].map(OsString::from)), None);
+        assert_eq!(arena_width(&["1", "64"].map(OsString::from)), None);
+    }
+
+    #[test]
+    fn given_a_foreign_arena_width_when_parsing_then_refuse_before_submission() {
+        assert_eq!(arena_width(&["63"].map(OsString::from)), None);
+        assert_eq!(arena_width(&["512"].map(OsString::from)), None);
+        assert_eq!(arena_width(&["+64"].map(OsString::from)), None);
+        assert_eq!(arena_width(&["64 "].map(OsString::from)), None);
+        assert_eq!(arena_width(&["4294967296"].map(OsString::from)), None);
+    }
 }
 
 #[cfg(all(test, target_os = "macos"))]
