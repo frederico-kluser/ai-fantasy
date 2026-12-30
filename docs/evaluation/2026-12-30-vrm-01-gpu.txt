@@ -1,0 +1,2439 @@
+id=VRM-01
+revision=55f83a7f5768c4eab1921ba0f21202eaa99af59a
+module=3d6568edd68c33e016f0b2f84509ddccb18f428e0b2168c1664f6216f898e50e
+profile=metal-apple-m1
+T1.1=pass memory e price-5, campos 0, 8 e 48, extensão 64 bytes
+T1.2=pass manual-5.log, duas submissões, revisão conferida
+T1.3=pass manual-5-reader.log, três submissões, revisão e cópia conferidas
+T2.1=pass memory, estouro aritmético e dimensões impossíveis
+T2.2=pass memory, admissão com 400 e 6100 MiB, aceita 4052, recusa 4053 e um byte além da margem
+T2.3=pass driver e cli, geometria e contagem antes do executor
+T2.4=pass price-381300 e price-381301, limite sem leitor
+T2.5=pass refused-false-0.log, zero sem autorização
+T2.6=pass refused-false-381301.log, faltam 4194304 bytes antes da reserva
+T2.7=pass price-190649---reader e price-190650---reader, limite com leitor
+T2.8=pass refused-true-0.log, zero com leitor sem autorização
+T2.9=pass refused-true-190650.log, faltam 2097152 bytes antes da reserva
+T3.1=pass ok-false-1-64.log, 5 fases, 2 despachos, step live 172, delta 0, teto 10485760, retorno 393216 bytes
+T3.2=pass ok-false-1-128.log, 5 fases, 2 despachos, step live 172, delta 0, teto 10485760, retorno 393216 bytes
+T3.3=pass ok-false-1-256.log, 5 fases, 2 despachos, step live 172, delta 0, teto 10485760, retorno 393216 bytes
+T3.4=pass ok-false-31-64.log, 5 fases, 2 despachos, step live 1172, delta 0, teto 10485760, retorno 393216 bytes
+T3.5=pass ok-false-31-128.log, 5 fases, 2 despachos, step live 1172, delta 0, teto 10485760, retorno 393216 bytes
+T3.6=pass ok-false-31-256.log, 5 fases, 2 despachos, step live 1172, delta 0, teto 10485760, retorno 393216 bytes
+T3.7=pass ok-false-32-64.log, 5 fases, 2 despachos, step live 1200, delta 0, teto 10485760, retorno 393216 bytes
+T3.8=pass ok-false-32-128.log, 5 fases, 2 despachos, step live 1200, delta 0, teto 10485760, retorno 393216 bytes
+T3.9=pass ok-false-32-256.log, 5 fases, 2 despachos, step live 1200, delta 0, teto 10485760, retorno 393216 bytes
+T3.10=pass ok-false-33-64.log, 5 fases, 2 despachos, step live 1260, delta 0, teto 10485760, retorno 393216 bytes
+T3.11=pass ok-false-33-128.log, 5 fases, 2 despachos, step live 1260, delta 0, teto 10485760, retorno 393216 bytes
+T3.12=pass ok-false-33-256.log, 5 fases, 2 despachos, step live 1260, delta 0, teto 10485760, retorno 393216 bytes
+T3.13=pass ok-false-4096-64.log, 5 fases, 2 despachos, step live 147568, delta 147456, teto 10485760, retorno 393216 bytes
+T3.14=pass ok-false-4096-128.log, 5 fases, 2 despachos, step live 147568, delta 147456, teto 10485760, retorno 393216 bytes
+T3.15=pass ok-false-4096-256.log, 5 fases, 2 despachos, step live 147568, delta 147456, teto 10485760, retorno 393216 bytes
+T3.16=pass ok-false-65536-64.log, 5 fases, 2 despachos, step live 2228336, delta 2228224, teto 10485760, retorno 393216 bytes
+T3.17=pass ok-false-65536-128.log, 5 fases, 2 despachos, step live 2228336, delta 2228224, teto 10485760, retorno 393216 bytes
+T3.18=pass ok-false-65536-256.log, 5 fases, 2 despachos, step live 2228336, delta 2228224, teto 10485760, retorno 393216 bytes
+T3.19=pass ok-false-381300-64.log, 5 fases, 2 despachos, step live 12992624, delta 12992512, teto 16777216, retorno 393216 bytes
+T3.20=pass ok-false-381300-128.log, 5 fases, 2 despachos, step live 12992624, delta 12992512, teto 16777216, retorno 393216 bytes
+T3.21=pass ok-false-381300-256.log, 5 fases, 2 despachos, step live 12992624, delta 12992512, teto 16777216, retorno 393216 bytes
+T3.22=pass ok-true-1-64.log, 5 fases, 3 despachos, step live 196, delta 0, teto 12582912, retorno 393216 bytes
+T3.23=pass ok-true-1-128.log, 5 fases, 3 despachos, step live 196, delta 0, teto 12582912, retorno 393216 bytes
+T3.24=pass ok-true-1-256.log, 5 fases, 3 despachos, step live 196, delta 0, teto 12582912, retorno 393216 bytes
+T3.25=pass ok-true-31-64.log, 5 fases, 3 despachos, step live 1516, delta 0, teto 12582912, retorno 393216 bytes
+T3.26=pass ok-true-31-128.log, 5 fases, 3 despachos, step live 1516, delta 0, teto 12582912, retorno 393216 bytes
+T3.27=pass ok-true-31-256.log, 5 fases, 3 despachos, step live 1516, delta 0, teto 12582912, retorno 393216 bytes
+T3.28=pass ok-true-32-64.log, 5 fases, 3 despachos, step live 1552, delta 0, teto 12582912, retorno 393216 bytes
+T3.29=pass ok-true-32-128.log, 5 fases, 3 despachos, step live 1552, delta 0, teto 12582912, retorno 393216 bytes
+T3.30=pass ok-true-32-256.log, 5 fases, 3 despachos, step live 1552, delta 0, teto 12582912, retorno 393216 bytes
+T3.31=pass ok-true-33-64.log, 5 fases, 3 despachos, step live 1636, delta 0, teto 12582912, retorno 393216 bytes
+T3.32=pass ok-true-33-128.log, 5 fases, 3 despachos, step live 1636, delta 0, teto 12582912, retorno 393216 bytes
+T3.33=pass ok-true-33-256.log, 5 fases, 3 despachos, step live 1636, delta 0, teto 12582912, retorno 393216 bytes
+T3.34=pass ok-true-4096-64.log, 5 fases, 3 despachos, step live 196720, delta 196608, teto 12582912, retorno 393216 bytes
+T3.35=pass ok-true-4096-128.log, 5 fases, 3 despachos, step live 196720, delta 196608, teto 12582912, retorno 393216 bytes
+T3.36=pass ok-true-4096-256.log, 5 fases, 3 despachos, step live 196720, delta 196608, teto 12582912, retorno 393216 bytes
+T3.37=pass ok-true-65536-64.log, 5 fases, 3 despachos, step live 2949232, delta 2949120, teto 12582912, retorno 393216 bytes
+T3.38=pass ok-true-65536-128.log, 5 fases, 3 despachos, step live 2949232, delta 2949120, teto 12582912, retorno 393216 bytes
+T3.39=pass ok-true-65536-256.log, 5 fases, 3 despachos, step live 2949232, delta 2949120, teto 12582912, retorno 393216 bytes
+T3.40=pass ok-true-190649-64.log, 5 fases, 3 despachos, step live 8601712, delta 8601600, teto 12582912, retorno 393216 bytes
+T3.41=pass ok-true-190649-128.log, 5 fases, 3 despachos, step live 8601712, delta 8601600, teto 12582912, retorno 393216 bytes
+T3.42=pass ok-true-190649-256.log, 5 fases, 3 despachos, step live 8601712, delta 8601600, teto 12582912, retorno 393216 bytes
+negative.1=pass controls, tag mudou no byte 0 da saída, erro de verificação
+negative.2=pass controls, epoch mudou no byte 40 da saída, erro de verificação
+negative.3=pass controls, level mudou no byte 304 da saída, erro de verificação
+negative.4=pass bridge, test_given_a_foreign_binary_when_checking_the_library_then_it_is_rejected
+negative.5=pass bridge, test_given_a_modified_source_when_checked_then_it_is_rejected
+negative.6=pass geometry.log, 63 threads recusadas antes de carregar o dispositivo
+negative.7=pass controls, fábrica sem dispositivo, Unavailable antes das reservas
+negative.8=pass driver, permutação ausente ou incorreta, limite de fase, cópia prematura, retenção após liberação
+
+--- bridge ---
+test_given_a_history_panic_when_lowered_then_it_traps_without_completion (__main__.BuildTests.test_given_a_history_panic_when_lowered_then_it_traps_without_completion) ... ok
+test_given_a_modified_branch_rule_when_staging_then_the_build_stops (__main__.BuildTests.test_given_a_modified_branch_rule_when_staging_then_the_build_stops) ... ok
+test_given_a_modified_draw_rule_when_staging_then_the_build_stops (__main__.BuildTests.test_given_a_modified_draw_rule_when_staging_then_the_build_stops) ... ok
+test_given_an_existing_library_when_building_then_it_is_preserved (__main__.BuildTests.test_given_an_existing_library_when_building_then_it_is_preserved) ... ok
+test_given_branch_when_staged_then_the_pair_is_read_in_order_and_short_circuits (__main__.BuildTests.test_given_branch_when_staged_then_the_pair_is_read_in_order_and_short_circuits) ... ok
+test_given_history_when_staged_then_only_the_six_reviewed_rules_are_reachable (__main__.BuildTests.test_given_history_when_staged_then_only_the_six_reviewed_rules_are_reachable) ... ok
+test_given_matching_tools_when_building_then_outputs_are_reproducible (__main__.BuildTests.test_given_matching_tools_when_building_then_outputs_are_reproducible) ... ok
+test_given_the_memory_entry_when_lowered_then_all_three_protocols_remain (__main__.BuildTests.test_given_the_memory_entry_when_lowered_then_all_three_protocols_remain) ... ok
+test_given_a_changed_metadata_target_when_checked_then_it_is_rejected (__main__.IntegrityTests.test_given_a_changed_metadata_target_when_checked_then_it_is_rejected) ... ok
+test_given_a_device_phi_when_lowering_then_both_arms_share_the_address_space (__main__.IntegrityTests.test_given_a_device_phi_when_lowering_then_both_arms_share_the_address_space) ... ok
+test_given_a_foreign_binary_when_checking_the_library_then_it_is_rejected (__main__.IntegrityTests.test_given_a_foreign_binary_when_checking_the_library_then_it_is_rejected) ... ok
+test_given_a_modified_source_when_checked_then_it_is_rejected (__main__.IntegrityTests.test_given_a_modified_source_when_checked_then_it_is_rejected) ... ok
+test_given_an_i128_operand_when_lowering_then_the_entry_is_rejected (__main__.IntegrityTests.test_given_an_i128_operand_when_lowering_then_the_entry_is_rejected) ... ok
+test_given_an_i128_type_when_lowering_then_it_remains_forbidden (__main__.IntegrityTests.test_given_an_i128_type_when_lowering_then_it_remains_forbidden) ... ok
+test_given_an_unknown_panic_when_lowering_history_then_the_build_stops (__main__.IntegrityTests.test_given_an_unknown_panic_when_lowering_history_then_the_build_stops) ... ok
+test_given_other_metal_when_checking_tools_then_compilation_stops (__main__.IntegrityTests.test_given_other_metal_when_checking_tools_then_compilation_stops) ... ok
+test_given_unknown_llvm_when_lowering_then_the_entry_is_rejected (__main__.IntegrityTests.test_given_unknown_llvm_when_lowering_then_the_entry_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 3.180s
+
+OK
+
+--- cli ---
+running 3 tests
+test metal_memory_tests::given_exact_geometry_when_parsing_then_only_a_trailing_reader_is_optional ... ok
+test metal_memory_tests::given_non_decimal_or_oversized_words_when_parsing_then_refuse_before_submission ... ok
+test metal_memory_tests::given_one_row_too_many_when_refused_then_name_the_phase_ceiling_gap_and_limit ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 122 filtered out; finished in 0.00s
+
+--- controls ---
+control=tag sha256=32ed09fa80d39e7b0fc09d997208db79552bdffe8ed3ebeefc3c2882d5b72d2b exit=1
+Metal supervisor grant=1 rss=14024704 available=13131862507 elapsed_us=11515
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23330816 available=13131862507 elapsed_us=47820
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23347200 available=13131862507 elapsed_us=47895
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=90 rss=23396352 available=13131862507 elapsed_us=48017
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384 staging=376
+Metal supervisor grant=4 rss=23396352 available=13131862507 elapsed_us=48063
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23625728 available=13131862507 elapsed_us=48469
+Metal supervisor grant=91 rss=23740416 available=13131862507 elapsed_us=49328
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23740416 available=13131862507 elapsed_us=49366
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23740416 available=13131862507 elapsed_us=49426
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=9 rss=23740416 available=13131862507 elapsed_us=49480
+Metal buffer=queue requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=10 rss=23855104 available=13131862507 elapsed_us=49745
+Metal next=Field(0)
+Erro: falha Metal (Verification) — Solução: confira a GPU, os limites e a compilação local
+Erro: falha Metal (Dispatch) — Solução: confira a GPU, os limites e a compilação local
+control=epoch sha256=d9fa73270af802607805765005de422f51c58e305201fc1f1740e93ed981b314 exit=1
+Metal supervisor grant=1 rss=13975552 available=13131862507 elapsed_us=9793
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23347200 available=13131862507 elapsed_us=65017
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23363584 available=13131862507 elapsed_us=65105
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=90 rss=23412736 available=13131862507 elapsed_us=65239
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384 staging=376
+Metal supervisor grant=4 rss=23412736 available=13131862507 elapsed_us=65280
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23642112 available=13131862507 elapsed_us=65692
+Metal supervisor grant=91 rss=23658496 available=13131862507 elapsed_us=66561
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23691264 available=13131862507 elapsed_us=66617
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23773184 available=13131862507 elapsed_us=66696
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=9 rss=23773184 available=13131862507 elapsed_us=66752
+Metal buffer=queue requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=10 rss=23887872 available=13131862507 elapsed_us=67040
+Metal next=Field(40)
+Erro: falha Metal (Verification) — Solução: confira a GPU, os limites e a compilação local
+Erro: falha Metal (Dispatch) — Solução: confira a GPU, os limites e a compilação local
+control=level sha256=4108b45012b06311094fdedf10367a20d616b563a94de01bc14bc032a1eb69d7 exit=1
+Metal supervisor grant=1 rss=14008320 available=13131862507 elapsed_us=8997
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23248896 available=13131862507 elapsed_us=59954
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23265280 available=13131862507 elapsed_us=60085
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=90 rss=23330816 available=13131862507 elapsed_us=60219
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384 staging=376
+Metal supervisor grant=4 rss=23330816 available=13131862507 elapsed_us=60277
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23543808 available=13131862507 elapsed_us=60790
+Metal supervisor grant=91 rss=23511040 available=13131862507 elapsed_us=61652
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23511040 available=13131862507 elapsed_us=61708
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23543808 available=13131862507 elapsed_us=61770
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=9 rss=23609344 available=13131862507 elapsed_us=61838
+Metal buffer=queue requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=10 rss=23773184 available=13131862507 elapsed_us=62197
+Metal next=Field(304)
+Erro: falha Metal (Verification) — Solução: confira a GPU, os limites e a compilação local
+Erro: falha Metal (Dispatch) — Solução: confira a GPU, os limites e a compilação local
+control=unavailable exit=1
+Metal supervisor grant=1 rss=13975552 available=13131862507 elapsed_us=11801
+Erro: falha Metal (Unavailable) — Solução: confira a GPU, os limites e a compilação local
+Erro: falha Metal (Dispatch) — Solução: confira a GPU, os limites e a compilação local
+
+--- driver ---
+running 105 tests
+test device::metal::memory::lease::tests::given_a_completed_index_when_each_step_starts_then_only_the_read_handle_remains ... ok
+test device::metal::memory::tests::given_a_changed_byte_in_any_region_when_verifying_then_the_reply_is_refused ... ok
+test device::metal::memory::tests::given_a_completed_step_when_reusing_the_same_buffer_then_both_generations_are_checked ... ok
+test device::metal::memory::tests::given_a_damaged_guard_when_reusing_the_page_then_never_reset_the_evidence ... ok
+test device::metal::memory::tests::given_a_new_frame_when_submitting_index_then_the_gpu_is_the_only_permutation_writer ... ok
+test device::metal::memory::tests::given_a_partial_revision_when_checking_columns_then_no_missing_byte_is_read ... ok
+test device::metal::memory::tests::given_an_address_crossing_four_gib_when_prepared_then_every_column_is_relocated ... ok
+test device::metal::memory::tests::given_an_invalid_extent_or_address_when_preparing_then_no_bytes_change ... ok
+test device::metal::memory::tests::given_another_backing_when_preparing_b_then_refuse_before_touching_it ... ok
+test device::metal::memory::tests::given_no_second_grant_when_reporting_retirement_then_completion_is_refused ... ok
+test device::metal::memory::tests::given_the_last_row_of_a_partial_group_when_verifying_then_the_width_must_match ... ok
+test device::metal::memory::tests::given_unwritten_or_truncated_columns_when_verifying_then_the_reply_is_refused ... ok
+test device::metal::memory::tests::index::given_a_complete_step_without_an_index_fence_when_reusing_then_reject_the_skipped_phase ... ok
+test device::metal::memory::tests::index::given_a_damaged_resident_index_when_reusing_then_the_host_does_not_repair_it ... ok
+test device::metal::memory::tests::index::given_a_first_completed_step_when_rearming_then_only_both_outputs_are_cleared ... ok
+test device::metal::memory::tests::index::given_a_mutated_header_index_or_neighbour_when_index_completes_then_step_is_denied ... ok
+test device::metal::memory::tests::index::given_a_shifted_base_or_width_when_opening_step_then_keep_the_device_evidence_intact ... ok
+test device::metal::memory::tests::index::given_a_valid_index_when_opening_step_then_only_the_header_changes ... ok
+test device::metal::memory::tests::index::given_an_already_consumed_index_when_replayed_then_the_lease_cannot_be_reset ... ok
+test device::metal::memory::tests::index::given_no_index_command_when_opening_step_then_the_host_never_supplies_missing_rows ... ok
+test device::metal::runtime::capacity::tests::given_a_recovery_when_the_old_capacity_is_replayed_then_the_last_item_is_mandatory ... ok
+test device::metal::runtime::capacity::tests::given_a_refused_count_when_a_worker_appends_items_then_reject_the_entire_response ... ok
+test device::metal::runtime::capacity::tests::given_one_item_over_the_limit_when_reporting_then_keep_the_actual_demand_and_producer ... ok
+test device::metal::runtime::capacity::tests::given_the_reduced_reading_when_a_worker_reports_device_loss_then_the_fault_is_distinct ... ok
+test device::metal::runtime::ffi::indirect::tests::given_a_buffer_when_pricing_then_the_backing_must_cover_the_whole_request ... ok
+test device::metal::runtime::ffi::indirect::tests::given_a_missing_or_short_buffer_when_the_root_still_points_at_it_then_reject ... ok
+test device::metal::runtime::ffi::indirect::tests::given_a_reader_when_publishing_then_only_the_reader_queue_is_writable ... ok
+test device::metal::runtime::ffi::indirect::tests::given_a_stale_or_forged_column_when_binding_then_refuse_the_header ... ok
+test device::metal::runtime::ffi::indirect::tests::given_an_index_when_encoding_then_only_the_permutation_is_writable ... ok
+test device::metal::runtime::ffi::indirect::tests::given_bad_geometry_when_binding_then_fail_before_dispatch ... ok
+test device::metal::runtime::ffi::indirect::tests::given_misaligned_or_abandoned_storage_when_bound_then_no_gpu_access_is_allowed ... ok
+test device::metal::runtime::ffi::indirect::tests::given_overlapping_ranges_when_the_header_matches_then_still_reject_the_alias ... ok
+test device::metal::runtime::ffi::indirect::tests::given_shared_memory_when_sampling_then_preserve_the_three_counters_in_order ... ok
+test device::metal::runtime::ffi::indirect::tests::given_two_reader_modes_when_stepping_then_only_scratch_is_read_and_written ... ok
+test device::metal::runtime::monitor::tests::given_a_child_waiting_on_a_pipe_when_sampled_then_darwin_reports_both_processes ... ok
+test device::metal::runtime::monitor::tests::given_a_child_when_charged_then_only_the_supervisors_direct_child_counts ... ok
+test device::metal::runtime::monitor::tests::given_a_grant_when_recording_then_report_bytes_and_elapsed_microseconds ... ok
+test device::metal::runtime::monitor::tests::given_a_partial_or_stale_sample_when_read_then_no_rss_is_charged_as_zero ... ok
+test device::metal::runtime::monitor::tests::given_an_exiting_or_stopped_task_when_checked_then_no_permit_is_issued ... ok
+test device::metal::runtime::monitor::tests::given_free_percent_when_projected_then_rounding_and_headroom_are_reserved ... ok
+test device::metal::runtime::monitor::tests::given_ten_seconds_when_authorizing_then_no_grant_is_recorded ... ok
+test device::metal::runtime::monitor::tests::given_two_live_processes_when_charged_then_the_four_gib_limit_is_inclusive ... ok
+test device::metal::runtime::monitor::tests::given_unknown_system_capacity_when_admitting_then_no_permit_is_issued ... ok
+test device::metal::runtime::pricing::tests::given_a_changed_reader_byte_when_checking_retained_revision_then_refuse_it ... ok
+test device::metal::runtime::pricing::tests::given_a_damaged_index_when_preparing_step_then_stop_before_use ... ok
+test device::metal::runtime::pricing::tests::given_a_large_pipeline_when_the_empty_queue_releases_then_enforce_the_context_peak ... ok
+test device::metal::runtime::pricing::tests::given_a_missing_context_reading_when_establishing_a_baseline_then_fail ... ok
+test device::metal::runtime::pricing::tests::given_a_new_queue_when_step_finishes_then_its_whole_extent_is_untouched ... ok
+test device::metal::runtime::pricing::tests::given_a_premature_write_before_read_when_step_finishes_then_reject_it ... ok
+test device::metal::runtime::pricing::tests::given_a_resource_remaining_after_download_when_closing_then_refuse_the_run ... ok
+test device::metal::runtime::pricing::tests::given_a_short_index_when_its_prefix_is_valid_then_refuse_step ... ok
+test device::metal::runtime::pricing::tests::given_a_truncated_reader_when_checking_retained_revision_then_refuse_it ... ok
+test device::metal::runtime::pricing::tests::given_an_empty_command_when_it_adds_queue_storage_then_include_it_in_context ... ok
+test device::metal::runtime::pricing::tests::given_both_occupancy_readings_when_in_budget_then_accept_the_phase ... ok
+test device::metal::runtime::pricing::tests::given_counters_below_baseline_when_checking_a_phase_then_refuse_the_sample ... ok
+test device::metal::runtime::pricing::tests::given_equal_revisions_when_the_reader_completes_then_verify_every_column ... ok
+test device::metal::runtime::pricing::tests::given_excess_device_delta_when_buffers_look_small_then_refuse_the_phase ... ok
+test device::metal::runtime::pricing::tests::given_live_resources_over_price_when_delta_is_lower_then_refuse_the_phase ... ok
+test device::metal::runtime::pricing::tests::given_one_byte_over_staging_when_measuring_then_reject_the_copy ... ok
+test device::metal::runtime::pricing::tests::given_upload_when_the_host_grant_arrives_then_the_staging_copy_is_still_charged ... ok
+test device::metal::runtime::tests::given_a_command_when_polled_then_only_timely_success_permits_a_readback ... ok
+test device::metal::runtime::tests::given_a_count_overflow_when_the_worker_demands_emission_then_no_grant_exists ... ok
+test device::metal::runtime::tests::given_a_forged_full_size_sequence_when_rechecked_then_verification_fails ... ok
+test device::metal::runtime::tests::given_a_history_batch_when_shaped_then_only_complete_guarded_frames_pass ... ok
+test device::metal::runtime::tests::given_a_live_device_when_priced_then_room_and_buffer_limits_must_both_hold ... ok
+test device::metal::runtime::tests::given_a_memory_diagnostic_when_admitted_then_index_both_steps_and_copies_have_grants ... ok
+test device::metal::runtime::tests::given_a_platform_failure_when_replaying_a_trial_then_it_never_counts_as_injected ... ok
+test device::metal::runtime::tests::given_a_publication_request_when_admitted_then_only_one_lane_may_own_the_root ... ok
+test device::metal::runtime::tests::given_a_publication_sequence_when_a_command_is_missing_then_no_partial_reply_is_accepted ... ok
+test device::metal::runtime::tests::given_a_readback_in_flight_when_reusing_its_slot_or_replacing_its_source_then_blit_is_refused ... ok
+test device::metal::runtime::tests::given_a_relocated_root_when_read_back_then_only_the_body_can_leave_the_runtime ... ok
+test device::metal::runtime::tests::given_a_second_command_when_preparing_then_only_the_operation_and_arguments_change ... ok
+test device::metal::runtime::tests::given_a_short_memory_frame_when_requested_then_the_command_is_refused_before_loading ... ok
+test device::metal::runtime::tests::given_a_truncated_frame_when_submission_is_requested_then_nothing_changes ... ok
+test device::metal::runtime::tests::given_an_impossible_physical_reservation_when_allocating_then_the_backend_is_never_called ... ok
+test device::metal::runtime::tests::given_an_injected_allocation_failure_when_acknowledging_then_only_its_own_error_counts ... ok
+test device::metal::runtime::tests::given_an_unavailable_budget_when_admitting_then_even_pipeline_creation_is_refused ... ok
+test device::metal::runtime::tests::given_capacity_diagnostics_when_decoding_then_reject_unlisted_trials ... ok
+test device::metal::runtime::tests::given_guarded_rows_when_shaped_then_only_exactly_sized_frames_can_be_launched ... ok
+test device::metal::runtime::tests::given_invalid_geometry_when_shaped_then_the_device_is_never_opened ... ok
+test device::metal::runtime::tests::given_versioned_publication_when_observing_events_then_every_operation_requires_a_distinct_grant ... ok
+test device::metal::supervisor::pressure::tests::given_a_late_valid_marker_when_stopping_then_allow_the_separate_exit_interval ... ok
+test device::metal::supervisor::pressure::tests::given_a_partial_ack_after_the_marker_when_reaped_then_reject_even_one_extra_byte ... ok
+test device::metal::supervisor::pressure::tests::given_a_real_monitor_failure_when_sigkill_is_observed_then_record_a_failed_attempt ... ok
+test device::metal::tests::given_a_busy_supervisor_when_starting_then_refuse_a_second_worker ... ok
+test device::metal::tests::given_a_dead_or_wrong_parent_when_checking_a_permit_then_abort_before_device_work ... ok
+test device::metal::tests::given_a_history_header_when_framing_then_require_the_exact_input_width ... ok
+test device::metal::tests::given_a_stop_token_when_sampling_a_price_phase_then_reject_it_as_foreign ... ok
+test device::metal::tests::given_an_invalid_price_when_submitting_then_refuse_before_the_worker ... ok
+test device::metal::tests::given_damaged_sentinel_when_reading_then_reject_reply ... ok
+test device::metal::tests::given_foreign_job_when_decoding_then_no_gpu_is_opened ... ok
+test device::metal::tests::given_invalid_geometry_when_packing_then_refuse_before_submission ... ok
+test device::metal::tests::given_modified_counter_when_reading_then_reject_reply ... ok
+test device::metal::tests::given_pressure_trials_when_selecting_a_stall_then_only_the_closed_point_is_allowed ... ok
+test device::metal::tests::given_priced_probes_when_framing_then_each_mode_uses_its_own_ceiling ... ok
+test device::metal::tests::given_priced_probes_when_granting_then_each_phase_is_sampled_before_release ... ok
+test device::metal::tests::given_unfinished_tail_when_reading_then_no_rows_escape ... ok
+test device::metal::tests::given_valid_owners_when_decoding_then_results_retain_request_order ... ok
+test device::metal::tests::history::given_a_malformed_extent_when_admitting_then_reject_before_allocation ... ok
+test device::metal::tests::history::given_an_unavailable_rule_when_submitting_then_do_not_spawn_the_worker ... ok
+test device::metal::tests::history::given_an_unavailable_tail_when_admitting_then_reject_the_whole_batch ... ok
+test device::metal::tests::history::given_mixed_rows_when_receiving_then_both_require_a_completion_and_an_owner ... ok
+test device::metal::tests::history::given_the_rule_catalog_when_selecting_then_only_reviewed_entries_are_offered ... ok
+test device::metal::tests::interruption::given_a_stop_when_decoding_then_require_a_live_parent_and_a_publication_boundary ... ok
+test device::metal::tests::interruption::given_one_verified_frame_when_storing_a_checkpoint_then_use_only_the_active_page ... ok
+test result: ok. 105 passed; 0 failed; 0 ignored; 0 measured; 404 filtered out; finished in 0.02s
+
+--- embedded ---
+3f21834b83f64badd290fc04f79df4e08b350b8aa74ed59804c91c4a0231a278  target/debug/hc-guard
+dispatch.metallib embedded=1 bytes=3588 sha256=0ced53a469a6602dd5d33b009fbb460b055742694069f41c47d4101a3be23c05
+draws.metallib embedded=1 bytes=5041 sha256=62fc22ac3b138538a9abdef4e9ebd671c7d6389ae25316402c8e88a0356616b6
+history.metallib embedded=1 bytes=21139 sha256=354a3561e080441250991501c44b72c58aad8636e5b4c19b12335e831c8a30b6
+memory.metallib embedded=1 bytes=18098 sha256=3d6568edd68c33e016f0b2f84509ddccb18f428e0b2168c1664f6216f898e50e
+
+--- finish ---
+Wed Dec 30 19:59:24 UTC 2026
+
+--- host ---
+Wed Dec 30 19:54:59 UTC 2026
+ProductName:		macOS
+ProductVersion:		27.2
+BuildVersion:		26B123
+arm64
+hw.memsize: 17179869184
+hw.pagesize: 16384
+Apple M1
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Apple metal version 32023.921 (metalfe-32023.921.6)
+Target: air64-apple-darwin27.2.0
+Thread model: posix
+Xcode 27.1
+Build version 27A9269
+Python 3.14.7
+7a5c63d8893f6a470227d31c0e6920f1e4060e1d
+55f83a7f5768c4eab1921ba0f21202eaa99af59a
+c18e4fae8921550044424a12253dd1b52a4bfbb5
+658ab04c90eefff4830145f9bc19d85874852e4b00feddab92131a370cb5fa8e  target/debug/hc-guard
+
+--- manifest ---
+{
+  "kernels": {
+    "dispatch": {
+      "air_input": "bed0cb0b1b371d25c06719d3f78f7d5387913be490f86c003f85ca3a0cfb8db2",
+      "entry": "hc_dispatch_v1",
+      "library": "0ced53a469a6602dd5d33b009fbb460b055742694069f41c47d4101a3be23c05",
+      "llvm": "072bc27951ed099b1625d9573ff2547b13e73039c8861a9d765c90c06ac6340c"
+    },
+    "draws": {
+      "air_input": "5f4bb979375854eb2c8432d70f24a0000cda114c0ea5e9b7b26a7495956ee7cf",
+      "entry": "hc_draws_v1",
+      "library": "62fc22ac3b138538a9abdef4e9ebd671c7d6389ae25316402c8e88a0356616b6",
+      "llvm": "452ebd643948d972fb95ba90f976e4a7ca5effd81b78d8e44cb806c4ddd16cae"
+    },
+    "history": {
+      "air_input": "aebe5955d6ae815bd706fc5ce74d57acdd393fea6c43508c8b8fa11831d2ce9b",
+      "entry": "hc_history_v1",
+      "library": "354a3561e080441250991501c44b72c58aad8636e5b4c19b12335e831c8a30b6",
+      "llvm": "7dd62d4e4702e04f3f4cbd1dcf7dc6ae6ff454a8962f7089117326d793258be8"
+    },
+    "memory": {
+      "air_input": "f7728dd2079d67ccadf087ad84c0c116d3cb21ef92a75c2f08ae9c391e938cad",
+      "entry": "hc_memory_v1",
+      "library": "3d6568edd68c33e016f0b2f84509ddccb18f428e0b2168c1664f6216f898e50e",
+      "llvm": "3eed79057fbdae97c1b14f81822ea19485f4e9eebf1719601a4b877ed202915c"
+    }
+  },
+  "metal": "Apple metal version 32023.921 (metalfe-32023.921.6)",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "sources": {
+    "crates/schema/src/batch.rs": "87b9c1894a0aca78f7ee0b04a78b77ffd81e91f1fbebd657d22fc2999800d0fd",
+    "crates/schema/src/memory.rs": "8cbde83839e4eba0305ae56419c47dadf371b651dd7b068b94357f42eb1c041f",
+    "crates/schema/src/program.rs": "391c20750f00d6379f48ff64b27cfd6f519dc35fb4542aa72a86bb4ad6f494c0",
+    "crates/schema/src/rule.rs": "578d3c56b6446a5addc3df0274021547e04034e5320704a2329f0952a9041abb",
+    "kernels/memory/mod.rs": "14fbf15ba18f858cb3a760c1b9082307084cc824dd6d8bc16eca7654a7def92f",
+    "kernels/metal/abi.ll.in": "56b1dbe6c272f40f123c0be918e72f7bdc4d35fd3781325495c1e6d1e15e2606",
+    "kernels/metal/draws.rs": "559b78f02c1be48a26e5bf0f0b4364343ffd21594c91db73a5852be206e9f4ea",
+    "kernels/metal/history.rs.in": "1f0e057d5c12d7b2cc2923b109bc31e754a1e9c5c4b240b0dd1394267ba000f1",
+    "kernels/probe/dispatch.rs": "c382d158dca6a153cdcb5d7eefa05a3d11dd355dfc8c3a7c8e9a72ad4993654a",
+    "kernels/src/device.rs": "a0cc81b9680fb5407d3270e4e5bbb974ee0a3b154741586d2222076238b2aeb9",
+    "kernels/src/draws.rs": "14ef5c661573aed54641838602654f0a3f53fe637c47b9103828dae8733da2d3",
+    "kernels/src/history/bridge.rs": "d70207b00d58447a2753ab6b1f2d6eb082ea909a5753b93d5608e0e2fdae7780",
+    "kernels/src/history/calendar.rs": "5b272845c6d6c2459654a977d5273a04f7940340eb71c5bf27c2dc21b6753379",
+    "kernels/src/history/identity.rs": "d35ec9aaaa3ac978f128c2a30c334ed52277574d4719bb7df8a4f977ff379c83",
+    "kernels/src/history/mod.rs": "ddc7f2c6f40a64e4cf1b4fa589b7c85223c98ffd24a977134acf80e26db13d5c",
+    "kernels/src/history/random.rs": "d6f4e8eff14e33a28f7fe6d5ea2fd7b1fa6efdd0c9ccdf4b2c3e1298b04eddc7",
+    "kernels/src/history/reconstruct.rs": "e2964383f6470e679fa94eccd5d6a0ddba0eb352dc0c8d50a71033f193106cc0",
+    "kernels/src/history/stages.rs": "ef97b869028769f986df36e4cf263c19bbaf34894bc2f9ae9d26400a00666d93",
+    "kernels/src/rules.rs": "bc08fa649ddcbe6760423d0adbcc00404d74f21864a96a62e1c22751924f71b0"
+  },
+  "target": "applegpu_g13g-apple-macosx27.2"
+}
+
+--- matrix-finish ---
+Wed Dec 30 19:58:56 UTC 2026
+
+--- memory ---
+running 23 tests
+test capacity::reservations::tests::given_a_short_batch_when_reserving_then_charge_only_the_verified_items ... ok
+test capacity::reservations::tests::given_pressure_when_reserving_then_keep_the_output_range_unclaimed ... ok
+test publication::tests::given_a_bad_root_in_a_refused_step_when_verifying_then_the_refusal_cannot_hide_the_change ... ok
+test publication::tests::given_failed_barriers_when_inspecting_then_only_a_validated_commit_moves_the_root ... ok
+test publication::tests::given_maximal_raw_words_when_reporting_then_the_output_stays_inside_the_priced_reservation ... ok
+test publication::tests::given_old_readers_when_all_three_pages_are_occupied_then_only_the_last_return_allows_reuse ... ok
+test publication::tests::given_one_mutation_at_any_step_when_checking_then_the_exact_bad_word_is_identified ... ok
+test publication::tests::given_only_the_first_write_when_reading_then_the_active_page_and_index_are_unchanged ... ok
+test publication::tests::given_the_complete_report_when_reviewing_then_before_and_after_include_the_shared_column ... ok
+test publication::tests::given_the_initial_upload_when_preparing_then_only_the_first_page_is_visible ... ok
+test publication::tests::given_truncation_extra_results_or_unreviewed_width_when_checking_then_the_batch_is_invalid ... ok
+test ring::tests::given_a_cancelled_copy_when_a_delayed_event_arrives_then_only_the_old_generation_is_returned ... ok
+test ring::tests::given_a_failed_copy_when_the_event_is_confirmed_then_no_partial_result_is_readable ... ok
+test ring::tests::given_a_page_and_one_byte_when_pricing_then_each_block_including_control_is_rounded ... ok
+test ring::tests::given_empty_or_overflowing_dimensions_when_pricing_then_allocation_is_refused ... ok
+test ring::tests::given_repeated_events_when_submitting_then_no_in_flight_event_can_alias_another ... ok
+test ring::tests::given_repeated_reuse_when_the_cycle_ends_then_the_metadata_storage_is_unchanged ... ok
+test ring::tests::given_reverse_completion_when_consuming_then_each_loan_names_its_revision_and_gaps_are_visible ... ok
+test ring::tests::given_the_exact_ceiling_when_pricing_then_the_reserved_lane_is_part_of_the_charge ... ok
+test ring::tests::given_the_last_generation_when_a_copy_finishes_then_the_data_slot_retires ... ok
+test ring::tests::given_two_borrowed_blocks_when_data_is_full_then_control_can_still_complete ... ok
+test ring::tests::given_two_identical_rings_when_a_ticket_or_loan_crosses_then_neither_ring_changes ... ok
+test ring::tests::given_two_loans_on_one_revision_when_the_first_returns_then_the_second_keeps_its_block ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 13 tests
+test given_a_context_that_uses_the_margin_when_admitting_then_the_batch_is_refused ... ok
+test given_a_demand_that_saturates_when_admitting_then_it_is_refused_instead_of_wrapping ... ok
+test given_a_measured_context_when_admitting_then_it_is_charged_apart_from_the_buffers ... ok
+test given_a_reading_already_over_a_ceiling_when_admitting_then_no_byte_fits ... ok
+test given_a_search_when_the_request_is_too_large_then_the_request_itself_never_changes ... ok
+test given_a_small_ceiling_when_searching_then_every_smaller_profile_fits_and_no_larger_one ... ok
+test given_dimensions_that_overflow_when_searching_then_the_limit_is_still_found ... ok
+test given_each_smallest_ceiling_when_one_byte_exceeds_it_then_that_ceiling_refuses ... ok
+test given_fixed_buffers_that_do_not_fit_when_searching_then_there_is_no_profile ... ok
+test given_the_protocol_example_when_asking_for_4052_mib_then_it_fits_and_4053_does_not ... ok
+test given_the_protocol_example_when_one_byte_is_added_then_exactly_one_byte_is_missing ... ok
+test given_the_protocol_example_when_searching_then_the_largest_profile_is_4052_pages ... ok
+test given_two_kinds_of_shortage_when_refusing_then_each_ceiling_is_reported_once ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 9 tests
+test given_a_completed_middle_slice_when_reused_then_the_first_fitting_hole_is_used ... ok
+test given_a_fixed_slot_limit_when_bytes_remain_then_the_map_refuses_to_grow ... ok
+test given_a_nearly_full_address_space_when_alignment_overflows_then_no_range_wraps ... ok
+test given_a_pending_slice_when_another_event_finishes_then_the_region_stays_occupied ... ok
+test given_a_warm_temporary_arena_when_reused_ten_thousand_times_then_the_map_stays_bounded ... ok
+test given_interleaved_sizes_when_aligned_then_each_live_range_has_one_owner ... ok
+test given_invalid_requests_when_placed_then_no_metadata_is_consumed ... ok
+test given_the_last_byte_when_another_is_requested_then_the_existing_map_is_untouched ... ok
+test given_two_arenas_of_the_same_class_when_retiring_a_foreign_slice_then_neither_is_changed ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 13 tests
+test given_a_count_refusal_when_quiescent_then_close_without_output ... ok
+test given_a_failed_count_reservation_when_opening_then_report_the_first_refusal_and_unwind ... ok
+test given_a_failed_output_reservation_when_emitting_then_release_without_retrying ... ok
+test given_a_real_binding_error_when_injecting_a_fault_then_never_count_the_control_as_passing ... ok
+test given_all_reviewed_cases_when_corrupting_any_word_then_identify_its_position ... ok
+test given_an_oversized_count_when_reserving_then_never_authorize_truncation ... ok
+test given_an_unsound_binding_or_fault_index_when_opening_then_fail_closed ... ok
+test given_bad_parameters_when_verifying_then_reject_before_inspecting_payload ... ok
+test given_four_producers_when_uploading_then_every_unwritten_word_is_poisoned ... ok
+test given_overflow_when_requesting_emit_then_reject_even_with_an_unchanged_tail ... ok
+test given_pressure_after_count_when_short_one_byte_then_forbid_all_output ... ok
+test given_several_discrepancies_when_reading_a_refusal_then_report_the_first_word ... ok
+test given_the_full_output_when_rearming_then_authorize_only_the_bound_emit_phase ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 12 tests
+test given_a_bad_device_base_when_forming_an_address_then_the_whole_reservation_must_fit ... ok
+test given_a_bound_map_when_offered_a_peer_page_then_valid_handles_cannot_change_backing ... ok
+test given_a_compacted_map_when_a_gap_is_split_then_surviving_slots_retain_their_generation ... ok
+test given_a_null_or_wrapping_base_when_binding_then_the_arena_remains_unbound ... ok
+test given_a_range_at_the_limit_when_resolving_then_overflow_and_empty_or_spilling_access_fail ... ok
+test given_a_retiring_range_when_an_unrelated_event_completes_then_no_new_access_is_granted ... ok
+test given_a_reused_range_when_forwarding_old_keys_then_only_the_new_generation_resolves ... ok
+test given_an_exhausted_slot_when_other_slots_remain_then_ownership_moves_to_a_new_slot ... ok
+test given_an_unbound_map_when_resolving_then_no_read_or_write_can_select_a_page ... ok
+test given_another_arena_at_the_same_base_when_resolving_then_identity_is_checked_first ... ok
+test given_narrowed_permissions_when_converting_then_no_lost_right_is_restored ... ok
+test given_the_last_generation_when_completed_then_the_slot_cannot_wrap_or_be_reactivated ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test given_a_column_that_breaks_its_own_alignment_when_placed_then_it_is_refused ... ok
+test given_a_product_beyond_the_byte_type_when_placed_then_the_overflow_is_refused ... ok
+test given_a_sum_beyond_the_byte_type_when_placed_then_the_overflow_is_refused ... ok
+test given_an_end_that_cannot_be_aligned_when_placed_then_the_overflow_is_refused ... ok
+test given_more_rows_than_a_device_index_when_placed_then_the_last_index_is_the_limit ... ok
+test given_no_rows_when_placed_then_nothing_is_reserved ... ok
+test given_the_same_columns_in_another_order_when_drawn_by_hand_then_the_gaps_move ... ok
+test given_three_misaligned_columns_when_drawn_by_hand_then_offsets_padding_and_tail_match ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 19 tests
+test given_a_case_number_when_selecting_a_trial_then_require_the_closed_domain ... ok
+test given_a_delayed_ack_or_marker_when_one_microsecond_late_then_fail_without_advancing ... ok
+test given_a_device_warning_when_reporting_then_identify_the_injected_reading_and_real_exit ... ok
+test given_a_frozen_case_when_the_ack_is_invented_then_invalidate_the_trial ... ok
+test given_a_frozen_worker_when_reaped_at_the_deadline_then_47_remains_unconfirmed ... ok
+test given_a_late_exit_when_inspecting_the_failure_then_keep_the_real_exit_and_why_it_failed ... ok
+test given_a_lost_monitor_when_stopping_then_never_acknowledge_a_pending_commit ... ok
+test given_a_pending_commit_when_granted_then_only_the_matching_ack_advances_the_root ... ok
+test given_a_real_stop_when_requesting_again_then_keep_the_first_time_without_fake_readings ... ok
+test given_a_wrong_root_or_revision_when_acknowledging_then_keep_the_prior_pair ... ok
+test given_an_altered_report_when_reviewed_then_reject_each_inconsistent_field ... ok
+test given_an_early_duplicate_or_unrequested_stall_when_arriving_then_refuse_the_signal ... ok
+test given_an_inconsistent_clock_when_recording_an_observation_then_never_backdate_the_ack ... ok
+test given_an_unconfirmed_event_when_a_second_is_requested_then_latch_the_failure ... ok
+test given_device_pressure_when_requesting_47_then_retain_revision_two_and_never_emit_again ... ok
+test given_missing_or_late_exit_when_finishing_then_refuse_premature_success ... ok
+test given_oscillating_ram_when_all_four_readings_arrive_then_recovery_requires_a_new_attempt ... ok
+test given_out_of_order_or_duplicate_signals_when_received_then_never_reopen_the_gate ... ok
+test given_ram_recovery_when_reporting_then_show_all_four_readings_and_deny_all_attempts ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 8 tests
+test given_a_granularity_when_priced_then_every_copy_is_rounded_on_its_own ... ok
+test given_a_lifetime_outside_the_phases_when_priced_then_it_is_never_free_of_charge ... ok
+test given_a_price_when_asking_for_the_peak_then_each_kind_of_memory_has_its_own_maximum ... ok
+test given_a_priced_batch_when_the_fields_are_added_then_no_byte_is_unexplained ... ok
+test given_dimensions_beyond_the_type_when_priced_then_every_product_and_sum_is_refused ... ok
+test given_every_purpose_when_priced_then_each_phase_adds_only_what_is_alive ... ok
+test given_fixed_and_variable_rows_when_priced_then_both_are_counted ... ok
+test given_no_units_when_priced_then_only_fixed_rows_cost ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 10 tests
+test given_16_mib_of_buffers_when_searching_then_one_more_row_would_cross_a_driver_page ... ok
+test given_a_publication_length_that_cannot_fit_when_pricing_then_no_small_allocation_is_authorized ... ok
+test given_a_reader_when_priced_then_the_old_revision_and_the_queue_are_charged_until_the_copy_ends ... ok
+test given_an_arena_transfer_ring_when_priced_then_download_charges_two_slots_and_control ... ok
+test given_no_reader_when_priced_then_the_old_revision_ends_with_the_step ... ok
+test given_one_publication_session_when_pricing_then_each_response_and_its_header_are_charged ... ok
+test given_the_positions_when_the_driver_uses_them_then_each_one_names_its_buffer ... ok
+test given_the_purposes_of_the_sheet_when_the_reader_is_present_then_all_of_them_are_priced ... ok
+test given_two_capacity_phases_when_pricing_then_reserve_one_page_and_the_entire_reply ... ok
+test given_two_processes_when_downloading_then_each_reply_is_charged_twice_in_ram ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test given_a_refusal_when_reported_then_the_phase_the_ceiling_and_the_missing_bytes_are_named ... ok
+test given_five_rows_when_reported_then_each_phase_and_the_peak_separate_ram_from_vram ... ok
+test given_five_rows_when_reported_then_every_field_shows_its_place_in_the_buffer ... ok
+test given_no_reader_when_reported_then_a_buffer_without_copies_is_left_out ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test crates/memory/src/ring.rs - ring::Loan (line 89) - compile fail ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+--- metal ---
+Metal device=Apple M1 job=1 rows=1025 width=64
+Metal index rows=257 width=64 verified
+Metal slot=4 offset=6824 first_generation=18446744073709551614 last_generation=18446744073709551615 retired=1
+Metal ring shared_bytes=24576 upload=48 download=64 observed=42,41 loans=3 cursor=40 ack=1 cancelled=1 returns=1 late_rejected=1
+Metal device=Apple M1 job=2 rows=257 width=64
+Metal HCPR device=Apple M1 width=64 held=false
+Metal pressure width=64 case=1 reason=Vram sent=46 confirmed=46 pending=0 root=1 revision=2 denied=1 grant_us=57740 ack_us=58317 max_us=806 stop_us=58437 exit_us=59959 killed=false injected_vram_bytes=2147483647
+Metal HCPR device=Apple M1 width=64 held=true
+Metal pressure width=64 case=2 reason=Frozen sent=47 confirmed=46 pending=1 root=1 revision=2 denied=0 grant_us=56733 ack_us=56607 max_us=827 stop_us=57284 exit_us=64404 killed=true
+Metal HCPR device=Apple M1 width=64 held=false
+Metal pressure width=64 case=3 reason=Ram sent=47 confirmed=47 pending=0 root=1 revision=2 denied=4 grant_us=56861 ack_us=57416 max_us=786 stop_us=57539 exit_us=59063 killed=false injected_ram_bytes=[10737418240,10737418241,10737418239,10737418241]
+Metal HCPR device=Apple M1 width=64 held=false
+Metal device=Apple M1 job=5 rows=1 width=64
+Metal pressure width=64 case=0 reason=- sent=64 confirmed=64 pending=0 root=2 revision=3 denied=0 grant_us=69057 ack_us=69611 max_us=789 stop_us=- exit_us=71154 killed=false
+Metal publication width=64
+Metal device=Apple M1 job=6 case=1 width=64
+Metal capacity width=64 items=63 limit=64 injection=0 requested_bytes=252 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=63
+Metal device=Apple M1 job=6 case=2 width=64
+Metal capacity width=64 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=3 width=64
+Metal capacity width=64 items=65 limit=64 injection=0 requested_bytes=260 available_bytes=256 launches=1 count_status=1 first_excess=3 emitted=0
+Metal device=Apple M1 job=6 case=4 width=64
+Metal capacity width=64 items=65 limit=65 injection=0 requested_bytes=260 available_bytes=260 launches=2 count_status=0 first_excess=- emitted=65
+Metal device=Apple M1 job=6 case=5 width=64
+Metal capacity width=64 items=64 limit=64 injection=1 requested_bytes=512 available_bytes=0 launches=0 count_status=- first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=64
+Metal capacity width=64 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=6 width=64
+Metal capacity width=64 items=64 limit=64 injection=2 requested_bytes=96 available_bytes=0 launches=0 count_status=- first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=64
+Metal capacity width=64 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=7 width=64
+Metal capacity width=64 items=64 limit=64 injection=3 requested_bytes=32 available_bytes=0 launches=0 count_status=- first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=64
+Metal capacity width=64 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=8 width=64
+Metal capacity width=64 items=64 limit=64 injection=4 requested_bytes=256 available_bytes=0 launches=1 count_status=0 first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=64
+Metal capacity width=64 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=9 width=64
+Metal capacity width=64 items=64 limit=64 injection=5 requested_bytes=256 available_bytes=255 launches=1 count_status=0 first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=64
+Metal capacity width=64 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=10 width=64
+Metal capacity width=64 items=64 limit=64 injection=6 requested_bytes=0 available_bytes=0 launches=1 count_status=0 first_excess=- emitted=0
+Metal device=Apple M1 job=3 rows=1025 width=64
+Metal device=Apple M1 job=1 rows=1025 width=128
+Metal index rows=257 width=128 verified
+Metal slot=4 offset=6824 first_generation=18446744073709551614 last_generation=18446744073709551615 retired=1
+Metal ring shared_bytes=24576 upload=48 download=64 observed=42,41 loans=3 cursor=40 ack=1 cancelled=1 returns=1 late_rejected=1
+Metal device=Apple M1 job=2 rows=257 width=128
+Metal HCPR device=Apple M1 width=128 held=false
+Metal pressure width=128 case=1 reason=Vram sent=46 confirmed=46 pending=0 root=1 revision=2 denied=1 grant_us=55588 ack_us=56128 max_us=808 stop_us=56230 exit_us=57755 killed=false injected_vram_bytes=2147483647
+Metal HCPR device=Apple M1 width=128 held=true
+Metal pressure width=128 case=2 reason=Frozen sent=47 confirmed=46 pending=1 root=1 revision=2 denied=0 grant_us=57644 ack_us=57515 max_us=804 stop_us=58222 exit_us=66039 killed=true
+Metal HCPR device=Apple M1 width=128 held=false
+Metal pressure width=128 case=3 reason=Ram sent=47 confirmed=47 pending=0 root=1 revision=2 denied=4 grant_us=56548 ack_us=57130 max_us=828 stop_us=57265 exit_us=58789 killed=false injected_ram_bytes=[10737418240,10737418241,10737418239,10737418241]
+Metal HCPR device=Apple M1 width=128 held=false
+Metal device=Apple M1 job=5 rows=1 width=128
+Metal pressure width=128 case=0 reason=- sent=64 confirmed=64 pending=0 root=2 revision=3 denied=0 grant_us=67692 ack_us=68225 max_us=903 stop_us=- exit_us=69763 killed=false
+Metal publication width=128
+Metal device=Apple M1 job=6 case=1 width=128
+Metal capacity width=128 items=63 limit=64 injection=0 requested_bytes=252 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=63
+Metal device=Apple M1 job=6 case=2 width=128
+Metal capacity width=128 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=3 width=128
+Metal capacity width=128 items=65 limit=64 injection=0 requested_bytes=260 available_bytes=256 launches=1 count_status=1 first_excess=3 emitted=0
+Metal device=Apple M1 job=6 case=4 width=128
+Metal capacity width=128 items=65 limit=65 injection=0 requested_bytes=260 available_bytes=260 launches=2 count_status=0 first_excess=- emitted=65
+Metal device=Apple M1 job=6 case=5 width=128
+Metal capacity width=128 items=64 limit=64 injection=1 requested_bytes=512 available_bytes=0 launches=0 count_status=- first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=128
+Metal capacity width=128 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=6 width=128
+Metal capacity width=128 items=64 limit=64 injection=2 requested_bytes=96 available_bytes=0 launches=0 count_status=- first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=128
+Metal capacity width=128 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=7 width=128
+Metal capacity width=128 items=64 limit=64 injection=3 requested_bytes=32 available_bytes=0 launches=0 count_status=- first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=128
+Metal capacity width=128 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=8 width=128
+Metal capacity width=128 items=64 limit=64 injection=4 requested_bytes=256 available_bytes=0 launches=1 count_status=0 first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=128
+Metal capacity width=128 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=9 width=128
+Metal capacity width=128 items=64 limit=64 injection=5 requested_bytes=256 available_bytes=255 launches=1 count_status=0 first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=128
+Metal capacity width=128 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=10 width=128
+Metal capacity width=128 items=64 limit=64 injection=6 requested_bytes=0 available_bytes=0 launches=1 count_status=0 first_excess=- emitted=0
+Metal device=Apple M1 job=3 rows=1025 width=128
+Metal device=Apple M1 job=1 rows=1025 width=256
+Metal index rows=257 width=256 verified
+Metal slot=4 offset=6824 first_generation=18446744073709551614 last_generation=18446744073709551615 retired=1
+Metal ring shared_bytes=24576 upload=48 download=64 observed=42,41 loans=3 cursor=40 ack=1 cancelled=1 returns=1 late_rejected=1
+Metal device=Apple M1 job=2 rows=257 width=256
+Metal HCPR device=Apple M1 width=256 held=false
+Metal pressure width=256 case=1 reason=Vram sent=46 confirmed=46 pending=0 root=1 revision=2 denied=1 grant_us=57218 ack_us=57777 max_us=847 stop_us=57906 exit_us=59429 killed=false injected_vram_bytes=2147483647
+Metal HCPR device=Apple M1 width=256 held=true
+Metal pressure width=256 case=2 reason=Frozen sent=47 confirmed=46 pending=1 root=1 revision=2 denied=0 grant_us=57578 ack_us=57442 max_us=822 stop_us=58148 exit_us=67464 killed=true
+Metal HCPR device=Apple M1 width=256 held=false
+Metal pressure width=256 case=3 reason=Ram sent=47 confirmed=47 pending=0 root=1 revision=2 denied=4 grant_us=57809 ack_us=58370 max_us=847 stop_us=58490 exit_us=60022 killed=false injected_ram_bytes=[10737418240,10737418241,10737418239,10737418241]
+Metal HCPR device=Apple M1 width=256 held=false
+Metal device=Apple M1 job=5 rows=1 width=256
+Metal pressure width=256 case=0 reason=- sent=64 confirmed=64 pending=0 root=2 revision=3 denied=0 grant_us=70479 ack_us=71040 max_us=843 stop_us=- exit_us=72578 killed=false
+Metal publication width=256
+Metal device=Apple M1 job=6 case=1 width=256
+Metal capacity width=256 items=63 limit=64 injection=0 requested_bytes=252 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=63
+Metal device=Apple M1 job=6 case=2 width=256
+Metal capacity width=256 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=3 width=256
+Metal capacity width=256 items=65 limit=64 injection=0 requested_bytes=260 available_bytes=256 launches=1 count_status=1 first_excess=3 emitted=0
+Metal device=Apple M1 job=6 case=4 width=256
+Metal capacity width=256 items=65 limit=65 injection=0 requested_bytes=260 available_bytes=260 launches=2 count_status=0 first_excess=- emitted=65
+Metal device=Apple M1 job=6 case=5 width=256
+Metal capacity width=256 items=64 limit=64 injection=1 requested_bytes=512 available_bytes=0 launches=0 count_status=- first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=256
+Metal capacity width=256 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=6 width=256
+Metal capacity width=256 items=64 limit=64 injection=2 requested_bytes=96 available_bytes=0 launches=0 count_status=- first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=256
+Metal capacity width=256 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=7 width=256
+Metal capacity width=256 items=64 limit=64 injection=3 requested_bytes=32 available_bytes=0 launches=0 count_status=- first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=256
+Metal capacity width=256 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=8 width=256
+Metal capacity width=256 items=64 limit=64 injection=4 requested_bytes=256 available_bytes=0 launches=1 count_status=0 first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=256
+Metal capacity width=256 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=9 width=256
+Metal capacity width=256 items=64 limit=64 injection=5 requested_bytes=256 available_bytes=255 launches=1 count_status=0 first_excess=- emitted=0
+Metal device=Apple M1 job=6 case=2 width=256
+Metal capacity width=256 items=64 limit=64 injection=0 requested_bytes=256 available_bytes=256 launches=2 count_status=0 first_excess=- emitted=64
+Metal device=Apple M1 job=6 case=10 width=256
+Metal capacity width=256 items=64 limit=64 injection=6 requested_bytes=0 available_bytes=0 launches=1 count_status=0 first_excess=- emitted=0
+Metal device=Apple M1 job=3 rows=1025 width=256
+Metal device=Apple M1 job=3 rows=4 width=64
+Metal device=Apple M1 job=3 rows=1025 width=64
+Metal rows=1025 width=64 verified
+Metal device=Apple M1 job=3 rows=1025 width=128
+Metal rows=1025 width=128 verified
+Metal device=Apple M1 job=3 rows=1025 width=256
+Metal rows=1025 width=256 verified
+Metal device=Apple M1 job=4 rows=22 width=64
+Metal device=Apple M1 job=4 rows=12 width=64
+Metal device=Apple M1 job=4 rows=2 width=64
+Metal device=Apple M1 job=4 rows=1025 width=64
+Metal history width=64 references=22 controls=12 branch_edges=2 mixed=1025 verified
+Metal device=Apple M1 job=4 rows=22 width=128
+Metal device=Apple M1 job=4 rows=12 width=128
+Metal device=Apple M1 job=4 rows=2 width=128
+Metal device=Apple M1 job=4 rows=1025 width=128
+Metal history width=128 references=22 controls=12 branch_edges=2 mixed=1025 verified
+Metal device=Apple M1 job=4 rows=22 width=256
+Metal device=Apple M1 job=4 rows=12 width=256
+Metal device=Apple M1 job=4 rows=2 width=256
+Metal device=Apple M1 job=4 rows=1025 width=256
+Metal history width=256 references=22 controls=12 branch_edges=2 mixed=1025 verified
+
+--- price-190649---reader ---
+buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+field=root.word offset=0 padding=0 bytes=112
+buffer=published purpose=Published place=Device from=upload to=publish copies=1 bytes=2097152 slack=0
+field=published.tag offset=0 padding=0 bytes=190649
+field=published.epoch offset=190656 padding=7 bytes=1525192
+field=published.level offset=1715848 padding=0 bytes=381298
+buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=762596 slack=1334556
+field=index.row offset=0 padding=0 bytes=762596
+buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=2097152 slack=0
+field=next.tag offset=0 padding=0 bytes=190649
+field=next.epoch offset=190656 padding=7 bytes=1525192
+field=next.level offset=1715848 padding=0 bytes=381298
+buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=1525192 slack=571960
+field=scratch.mixed offset=0 padding=0 bytes=1525192
+buffer=queue purpose=Reader place=Device from=step to=download copies=1 bytes=2097152 slack=0
+field=queue.tag offset=0 padding=0 bytes=190649
+field=queue.epoch offset=190656 padding=7 bytes=1525192
+field=queue.level offset=1715848 padding=0 bytes=381298
+buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=2097152 slack=0
+field=staging.tag offset=0 padding=0 bytes=190649
+field=staging.epoch offset=190656 padding=7 bytes=1525192
+field=staging.level offset=1715848 padding=0 bytes=381298
+buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+field=reply.readings.reading offset=0 padding=0 bytes=104
+buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=2097152 slack=0
+field=reply.next.tag offset=0 padding=0 bytes=190649
+field=reply.next.epoch offset=190656 padding=7 bytes=1525192
+field=reply.next.level offset=1715848 padding=0 bytes=381298
+buffer=reply.queue purpose=Transfer place=Pageable from=download to=download copies=2 bytes=2097152 slack=0
+field=reply.queue.tag offset=0 padding=0 bytes=190649
+field=reply.queue.epoch offset=190656 padding=7 bytes=1525192
+field=reply.queue.level offset=1715848 padding=0 bytes=381298
+phase=upload device=4194304 pinned=0 pageable=2097152
+phase=index device=6291456 pinned=0 pageable=0
+phase=step device=12582912 pinned=0 pageable=0
+phase=publish device=8388608 pinned=0 pageable=0
+phase=download device=6291456 pinned=0 pageable=8396800
+peak device=12582912 pinned=0 pageable=8396800
+rows=190649 largest=190649
+exit=0
+
+--- price-190650---reader ---
+Erro: lote recusado, a fase step pede 18874368 bytes e o teto Buffers aceita 16777216, faltam 2097152, o maior perfil tem 190649 linhas — Solução: confira os insumos e repita a verificação
+exit=1
+
+--- price-381300 ---
+buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+field=root.word offset=0 padding=0 bytes=112
+buffer=published purpose=Published place=Device from=upload to=step copies=1 bytes=4194304 slack=0
+field=published.tag offset=0 padding=0 bytes=381300
+field=published.epoch offset=381304 padding=4 bytes=3050400
+field=published.level offset=3431704 padding=0 bytes=762600
+buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=1525200 slack=571952
+field=index.row offset=0 padding=0 bytes=1525200
+buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=4194304 slack=0
+field=next.tag offset=0 padding=0 bytes=381300
+field=next.epoch offset=381304 padding=4 bytes=3050400
+field=next.level offset=3431704 padding=0 bytes=762600
+buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=3050400 slack=1143904
+field=scratch.mixed offset=0 padding=0 bytes=3050400
+buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=4194304 slack=0
+field=staging.tag offset=0 padding=0 bytes=381300
+field=staging.epoch offset=381304 padding=4 bytes=3050400
+field=staging.level offset=3431704 padding=0 bytes=762600
+buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+field=reply.readings.reading offset=0 padding=0 bytes=104
+buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=4194304 slack=0
+field=reply.next.tag offset=0 padding=0 bytes=381300
+field=reply.next.epoch offset=381304 padding=4 bytes=3050400
+field=reply.next.level offset=3431704 padding=0 bytes=762600
+phase=upload device=6291456 pinned=0 pageable=4194304
+phase=index device=8388608 pinned=0 pageable=0
+phase=step device=16777216 pinned=0 pageable=0
+phase=publish device=6291456 pinned=0 pageable=0
+phase=download device=6291456 pinned=0 pageable=8396800
+peak device=16777216 pinned=0 pageable=8396800
+rows=381300 largest=381300
+exit=0
+
+--- price-381301 ---
+Erro: lote recusado, a fase step pede 20971520 bytes e o teto Buffers aceita 16777216, faltam 4194304, o maior perfil tem 381300 linhas — Solução: confira os insumos e repita a verificação
+exit=1
+
+--- price-4096 ---
+buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+field=root.word offset=0 padding=0 bytes=112
+buffer=published purpose=Published place=Device from=upload to=step copies=1 bytes=45056 slack=2052096
+field=published.tag offset=0 padding=0 bytes=4096
+field=published.epoch offset=4096 padding=0 bytes=32768
+field=published.level offset=36864 padding=0 bytes=8192
+buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=16384 slack=2080768
+field=index.row offset=0 padding=0 bytes=16384
+buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=45056 slack=2052096
+field=next.tag offset=0 padding=0 bytes=4096
+field=next.epoch offset=4096 padding=0 bytes=32768
+field=next.level offset=36864 padding=0 bytes=8192
+buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=32768 slack=2064384
+field=scratch.mixed offset=0 padding=0 bytes=32768
+buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=45056 slack=0
+field=staging.tag offset=0 padding=0 bytes=4096
+field=staging.epoch offset=4096 padding=0 bytes=32768
+field=staging.level offset=36864 padding=0 bytes=8192
+buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+field=reply.readings.reading offset=0 padding=0 bytes=104
+buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=45056 slack=0
+field=reply.next.tag offset=0 padding=0 bytes=4096
+field=reply.next.epoch offset=4096 padding=0 bytes=32768
+field=reply.next.level offset=36864 padding=0 bytes=8192
+phase=upload device=4194304 pinned=0 pageable=45056
+phase=index device=6291456 pinned=0 pageable=0
+phase=step device=10485760 pinned=0 pageable=0
+phase=publish device=4194304 pinned=0 pageable=0
+phase=download device=4194304 pinned=0 pageable=98304
+peak device=10485760 pinned=0 pageable=98304
+rows=4096 largest=381300
+exit=0
+
+--- price-4096---reader ---
+buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+field=root.word offset=0 padding=0 bytes=112
+buffer=published purpose=Published place=Device from=upload to=publish copies=1 bytes=45056 slack=2052096
+field=published.tag offset=0 padding=0 bytes=4096
+field=published.epoch offset=4096 padding=0 bytes=32768
+field=published.level offset=36864 padding=0 bytes=8192
+buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=16384 slack=2080768
+field=index.row offset=0 padding=0 bytes=16384
+buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=45056 slack=2052096
+field=next.tag offset=0 padding=0 bytes=4096
+field=next.epoch offset=4096 padding=0 bytes=32768
+field=next.level offset=36864 padding=0 bytes=8192
+buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=32768 slack=2064384
+field=scratch.mixed offset=0 padding=0 bytes=32768
+buffer=queue purpose=Reader place=Device from=step to=download copies=1 bytes=45056 slack=2052096
+field=queue.tag offset=0 padding=0 bytes=4096
+field=queue.epoch offset=4096 padding=0 bytes=32768
+field=queue.level offset=36864 padding=0 bytes=8192
+buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=45056 slack=0
+field=staging.tag offset=0 padding=0 bytes=4096
+field=staging.epoch offset=4096 padding=0 bytes=32768
+field=staging.level offset=36864 padding=0 bytes=8192
+buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+field=reply.readings.reading offset=0 padding=0 bytes=104
+buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=45056 slack=0
+field=reply.next.tag offset=0 padding=0 bytes=4096
+field=reply.next.epoch offset=4096 padding=0 bytes=32768
+field=reply.next.level offset=36864 padding=0 bytes=8192
+buffer=reply.queue purpose=Transfer place=Pageable from=download to=download copies=2 bytes=45056 slack=0
+field=reply.queue.tag offset=0 padding=0 bytes=4096
+field=reply.queue.epoch offset=4096 padding=0 bytes=32768
+field=reply.queue.level offset=36864 padding=0 bytes=8192
+phase=upload device=4194304 pinned=0 pageable=45056
+phase=index device=6291456 pinned=0 pageable=0
+phase=step device=12582912 pinned=0 pageable=0
+phase=publish device=8388608 pinned=0 pageable=0
+phase=download device=6291456 pinned=0 pageable=188416
+peak device=12582912 pinned=0 pageable=188416
+rows=4096 largest=190649
+exit=0
+
+--- price-5 ---
+buffer=root purpose=Transfer place=Device from=upload to=download copies=1 bytes=112 slack=2097040
+field=root.word offset=0 padding=0 bytes=112
+buffer=published purpose=Published place=Device from=upload to=step copies=1 bytes=64 slack=2097088
+field=published.tag offset=0 padding=0 bytes=5
+field=published.epoch offset=8 padding=3 bytes=40
+field=published.level offset=48 padding=0 bytes=10
+buffer=index purpose=Index place=Device from=index to=step copies=1 bytes=20 slack=2097132
+field=index.row offset=0 padding=0 bytes=20
+buffer=next purpose=Next place=Device from=step to=download copies=1 bytes=64 slack=2097088
+field=next.tag offset=0 padding=0 bytes=5
+field=next.epoch offset=8 padding=3 bytes=40
+field=next.level offset=48 padding=0 bytes=10
+buffer=scratch purpose=Scratch place=Device from=step to=step copies=1 bytes=40 slack=2097112
+field=scratch.mixed offset=0 padding=0 bytes=40
+buffer=staging purpose=Transfer place=Pageable from=upload to=upload copies=1 bytes=64 slack=4032
+field=staging.tag offset=0 padding=0 bytes=5
+field=staging.epoch offset=8 padding=3 bytes=40
+field=staging.level offset=48 padding=0 bytes=10
+buffer=reply.readings purpose=Transfer place=Pageable from=download to=download copies=2 bytes=104 slack=3992
+field=reply.readings.reading offset=0 padding=0 bytes=104
+buffer=reply.next purpose=Transfer place=Pageable from=download to=download copies=2 bytes=64 slack=4032
+field=reply.next.tag offset=0 padding=0 bytes=5
+field=reply.next.epoch offset=8 padding=3 bytes=40
+field=reply.next.level offset=48 padding=0 bytes=10
+phase=upload device=4194304 pinned=0 pageable=4096
+phase=index device=6291456 pinned=0 pageable=0
+phase=step device=10485760 pinned=0 pageable=0
+phase=publish device=4194304 pinned=0 pageable=0
+phase=download device=4194304 pinned=0 pageable=16384
+peak device=10485760 pinned=0 pageable=16384
+rows=5 largest=381300
+exit=0
+
+--- start ---
+Wed Dec 30 19:58:42 UTC 2026
+
+--- worker ---
+3f21834b83f64badd290fc04f79df4e08b350b8aa74ed59804c91c4a0231a278  target/debug/hc-guard
+
+--- cases.tsv ---
+case	rows	width	reader	exit	log
+manual-5	5	64	false	0	manual-5.log
+manual-5-reader	5	64	true	0	manual-5-reader.log
+refused-false-0	0	64	false	1	refused-false-0.log
+refused-false-381301	381301	64	false	1	refused-false-381301.log
+refused-true-0	0	64	true	1	refused-true-0.log
+refused-true-190650	190650	64	true	1	refused-true-190650.log
+geometry	33	63	true	1	geometry.log
+ok-false-1-64	1	64	false	0	ok-false-1-64.log
+ok-false-1-128	1	128	false	0	ok-false-1-128.log
+ok-false-1-256	1	256	false	0	ok-false-1-256.log
+ok-false-31-64	31	64	false	0	ok-false-31-64.log
+ok-false-31-128	31	128	false	0	ok-false-31-128.log
+ok-false-31-256	31	256	false	0	ok-false-31-256.log
+ok-false-32-64	32	64	false	0	ok-false-32-64.log
+ok-false-32-128	32	128	false	0	ok-false-32-128.log
+ok-false-32-256	32	256	false	0	ok-false-32-256.log
+ok-false-33-64	33	64	false	0	ok-false-33-64.log
+ok-false-33-128	33	128	false	0	ok-false-33-128.log
+ok-false-33-256	33	256	false	0	ok-false-33-256.log
+ok-false-4096-64	4096	64	false	0	ok-false-4096-64.log
+ok-false-4096-128	4096	128	false	0	ok-false-4096-128.log
+ok-false-4096-256	4096	256	false	0	ok-false-4096-256.log
+ok-false-65536-64	65536	64	false	0	ok-false-65536-64.log
+ok-false-65536-128	65536	128	false	0	ok-false-65536-128.log
+ok-false-65536-256	65536	256	false	0	ok-false-65536-256.log
+ok-false-381300-64	381300	64	false	0	ok-false-381300-64.log
+ok-false-381300-128	381300	128	false	0	ok-false-381300-128.log
+ok-false-381300-256	381300	256	false	0	ok-false-381300-256.log
+ok-true-1-64	1	64	true	0	ok-true-1-64.log
+ok-true-1-128	1	128	true	0	ok-true-1-128.log
+ok-true-1-256	1	256	true	0	ok-true-1-256.log
+ok-true-31-64	31	64	true	0	ok-true-31-64.log
+ok-true-31-128	31	128	true	0	ok-true-31-128.log
+ok-true-31-256	31	256	true	0	ok-true-31-256.log
+ok-true-32-64	32	64	true	0	ok-true-32-64.log
+ok-true-32-128	32	128	true	0	ok-true-32-128.log
+ok-true-32-256	32	256	true	0	ok-true-32-256.log
+ok-true-33-64	33	64	true	0	ok-true-33-64.log
+ok-true-33-128	33	128	true	0	ok-true-33-128.log
+ok-true-33-256	33	256	true	0	ok-true-33-256.log
+ok-true-4096-64	4096	64	true	0	ok-true-4096-64.log
+ok-true-4096-128	4096	128	true	0	ok-true-4096-128.log
+ok-true-4096-256	4096	256	true	0	ok-true-4096-256.log
+ok-true-65536-64	65536	64	true	0	ok-true-65536-64.log
+ok-true-65536-128	65536	128	true	0	ok-true-65536-128.log
+ok-true-65536-256	65536	256	true	0	ok-true-65536-256.log
+ok-true-190649-64	190649	64	true	0	ok-true-190649-64.log
+ok-true-190649-128	190649	128	true	0	ok-true-190649-128.log
+ok-true-190649-256	190649	256	true	0	ok-true-190649-256.log
+
+--- manual-5.log ---
+Metal supervisor grant=1 rss=13893632 available=12960063815 elapsed_us=3115
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23166976 available=12960063815 elapsed_us=26549
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=12960063815 elapsed_us=26646
+Metal buffer=published requested=64 allocated=64 reserved=2097152
+Metal supervisor grant=90 rss=23232512 available=12960063815 elapsed_us=26741
+Metal phase=upload price=4194304 live=176 delta=0 current=393216 host_price=16384 staging=64
+Metal supervisor grant=4 rss=23232512 available=12960063815 elapsed_us=26831
+Metal buffer=index requested=20 allocated=20 reserved=2097152
+Metal supervisor grant=6 rss=23461888 available=12960063815 elapsed_us=27130
+Metal supervisor grant=91 rss=23543808 available=12960063815 elapsed_us=27924
+Metal phase=index price=6291456 live=196 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23560192 available=12960063815 elapsed_us=28040
+Metal buffer=next requested=64 allocated=64 reserved=2097152
+Metal supervisor grant=8 rss=23560192 available=12960063815 elapsed_us=28133
+Metal buffer=scratch requested=40 allocated=40 reserved=2097152
+Metal supervisor grant=10 rss=23674880 available=12960063815 elapsed_us=28395
+Metal supervisor grant=92 rss=23576576 available=12960063815 elapsed_us=28998
+Metal phase=step price=10485760 live=300 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23576576 available=12960063815 elapsed_us=29104
+Metal phase=publish price=4194304 live=176 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23576576 available=12960063815 elapsed_us=29197
+Metal phase=download price=4194304 live=176 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23576576 available=12960063815 elapsed_us=29317
+Metal device=Apple M1 job=8 rows=5 width=64
+
+--- manual-5-reader.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3159
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23134208 available=12960063815 elapsed_us=27177
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23150592 available=12960063815 elapsed_us=27312
+Metal buffer=published requested=64 allocated=64 reserved=2097152
+Metal supervisor grant=90 rss=23199744 available=12960063815 elapsed_us=27409
+Metal phase=upload price=4194304 live=176 delta=0 current=393216 host_price=16384 staging=64
+Metal supervisor grant=4 rss=23199744 available=12960063815 elapsed_us=27505
+Metal buffer=index requested=20 allocated=20 reserved=2097152
+Metal supervisor grant=6 rss=23429120 available=12960063815 elapsed_us=27839
+Metal supervisor grant=91 rss=23429120 available=12960063815 elapsed_us=28602
+Metal phase=index price=6291456 live=196 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23511040 available=12960063815 elapsed_us=28717
+Metal buffer=next requested=64 allocated=64 reserved=2097152
+Metal supervisor grant=8 rss=23527424 available=12960063815 elapsed_us=28809
+Metal buffer=scratch requested=40 allocated=40 reserved=2097152
+Metal supervisor grant=9 rss=23527424 available=12960063815 elapsed_us=28890
+Metal buffer=queue requested=64 allocated=64 reserved=2097152
+Metal supervisor grant=10 rss=23642112 available=12960063815 elapsed_us=29140
+Metal supervisor grant=92 rss=23543808 available=12960063815 elapsed_us=29750
+Metal phase=step price=12582912 live=364 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23642112 available=12960063815 elapsed_us=30013
+Metal supervisor grant=93 rss=23576576 available=12960063815 elapsed_us=30619
+Metal phase=publish price=8388608 live=304 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23576576 available=12960063815 elapsed_us=30781
+Metal phase=download price=6291456 live=240 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23576576 available=12960063815 elapsed_us=30946
+Metal device=Apple M1 job=9 rows=5 width=64
+
+--- refused-false-0.log ---
+Erro: falha Metal (Input) — Solução: confira a GPU, os limites e a compilação local
+
+--- refused-false-381301.log ---
+Erro: lote recusado, a fase step pede 20971520 bytes e o teto Buffers aceita 16777216, faltam 4194304 — Solução: o maior perfil admissível tem 381300 linhas
+
+--- refused-true-0.log ---
+Erro: falha Metal (Input) — Solução: confira a GPU, os limites e a compilação local
+
+--- refused-true-190650.log ---
+Erro: lote recusado, a fase step pede 18874368 bytes e o teto Buffers aceita 16777216, faltam 2097152 — Solução: o maior perfil admissível tem 190649 linhas
+
+--- geometry.log ---
+Erro: falha Metal (Input) — Solução: confira a GPU, os limites e a compilação local
+
+--- ok-false-1-64.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3079
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=12960063815 elapsed_us=26244
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=12960063815 elapsed_us=26361
+Metal buffer=published requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=90 rss=23232512 available=12960063815 elapsed_us=26493
+Metal phase=upload price=4194304 live=136 delta=0 current=393216 host_price=16384 staging=24
+Metal supervisor grant=4 rss=23232512 available=12960063815 elapsed_us=26596
+Metal buffer=index requested=4 allocated=4 reserved=2097152
+Metal supervisor grant=6 rss=23445504 available=12960063815 elapsed_us=26939
+Metal supervisor grant=91 rss=23511040 available=12960063815 elapsed_us=27737
+Metal phase=index price=6291456 live=140 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23560192 available=12960063815 elapsed_us=27839
+Metal buffer=next requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=8 rss=23560192 available=12960063815 elapsed_us=27928
+Metal buffer=scratch requested=8 allocated=8 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=12960063815 elapsed_us=28178
+Metal supervisor grant=92 rss=23560192 available=12960063815 elapsed_us=28768
+Metal phase=step price=10485760 live=172 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23560192 available=12960063815 elapsed_us=28880
+Metal phase=publish price=4194304 live=136 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23560192 available=12960063815 elapsed_us=28973
+Metal phase=download price=4194304 live=136 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23560192 available=12960063815 elapsed_us=29095
+Metal device=Apple M1 job=8 rows=1 width=64
+
+--- ok-false-1-128.log ---
+Metal supervisor grant=1 rss=13893632 available=12960063815 elapsed_us=3060
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23199744 available=12960063815 elapsed_us=26322
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23216128 available=12960063815 elapsed_us=26456
+Metal buffer=published requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=90 rss=23265280 available=12960063815 elapsed_us=26558
+Metal phase=upload price=4194304 live=136 delta=0 current=393216 host_price=16384 staging=24
+Metal supervisor grant=4 rss=23265280 available=12960063815 elapsed_us=26651
+Metal buffer=index requested=4 allocated=4 reserved=2097152
+Metal supervisor grant=6 rss=23478272 available=12960063815 elapsed_us=27002
+Metal supervisor grant=91 rss=23494656 available=12960063815 elapsed_us=27917
+Metal phase=index price=6291456 live=140 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23494656 available=12960063815 elapsed_us=28043
+Metal buffer=next requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=8 rss=23511040 available=12960063815 elapsed_us=28153
+Metal buffer=scratch requested=8 allocated=8 reserved=2097152
+Metal supervisor grant=10 rss=23625728 available=12960063815 elapsed_us=28438
+Metal supervisor grant=92 rss=23543808 available=12960063815 elapsed_us=29020
+Metal phase=step price=10485760 live=172 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23642112 available=12960063815 elapsed_us=29146
+Metal phase=publish price=4194304 live=136 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23642112 available=12960063815 elapsed_us=29248
+Metal phase=download price=4194304 live=136 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23642112 available=12960063815 elapsed_us=29373
+Metal device=Apple M1 job=8 rows=1 width=128
+
+--- ok-false-1-256.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=2911
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=12960063815 elapsed_us=26407
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=12960063815 elapsed_us=26505
+Metal buffer=published requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=90 rss=23216128 available=12960063815 elapsed_us=26600
+Metal phase=upload price=4194304 live=136 delta=0 current=393216 host_price=16384 staging=24
+Metal supervisor grant=4 rss=23216128 available=12960063815 elapsed_us=26689
+Metal buffer=index requested=4 allocated=4 reserved=2097152
+Metal supervisor grant=6 rss=23429120 available=12960063815 elapsed_us=26990
+Metal supervisor grant=91 rss=23494656 available=12960063815 elapsed_us=27781
+Metal phase=index price=6291456 live=140 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23543808 available=12960063815 elapsed_us=27881
+Metal buffer=next requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=8 rss=23543808 available=12960063815 elapsed_us=27965
+Metal buffer=scratch requested=8 allocated=8 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=12960063815 elapsed_us=28205
+Metal supervisor grant=92 rss=23560192 available=12960063815 elapsed_us=28798
+Metal phase=step price=10485760 live=172 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23560192 available=12960063815 elapsed_us=28920
+Metal phase=publish price=4194304 live=136 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23560192 available=12960063815 elapsed_us=29016
+Metal phase=download price=4194304 live=136 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23560192 available=12960063815 elapsed_us=29141
+Metal device=Apple M1 job=8 rows=1 width=256
+
+--- ok-false-31-64.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3108
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23166976 available=12960063815 elapsed_us=27784
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=12960063815 elapsed_us=27892
+Metal buffer=published requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=90 rss=23232512 available=12960063815 elapsed_us=28010
+Metal phase=upload price=4194304 live=456 delta=0 current=393216 host_price=16384 staging=344
+Metal supervisor grant=4 rss=23232512 available=12960063815 elapsed_us=28147
+Metal buffer=index requested=124 allocated=124 reserved=2097152
+Metal supervisor grant=6 rss=23461888 available=12960063815 elapsed_us=28505
+Metal supervisor grant=91 rss=23429120 available=12960063815 elapsed_us=29310
+Metal phase=index price=6291456 live=580 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23527424 available=12960063815 elapsed_us=29415
+Metal buffer=next requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=8 rss=23527424 available=12960063815 elapsed_us=29522
+Metal buffer=scratch requested=248 allocated=248 reserved=2097152
+Metal supervisor grant=10 rss=23642112 available=12960063815 elapsed_us=29828
+Metal supervisor grant=92 rss=23543808 available=12960063815 elapsed_us=30441
+Metal phase=step price=10485760 live=1172 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23543808 available=12960063815 elapsed_us=30594
+Metal phase=publish price=4194304 live=456 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23543808 available=12960063815 elapsed_us=30701
+Metal phase=download price=4194304 live=456 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23543808 available=12960063815 elapsed_us=30834
+Metal device=Apple M1 job=8 rows=31 width=64
+
+--- ok-false-31-128.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3109
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=12960063815 elapsed_us=24480
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=12960063815 elapsed_us=24613
+Metal buffer=published requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=90 rss=23232512 available=12960063815 elapsed_us=24726
+Metal phase=upload price=4194304 live=456 delta=0 current=393216 host_price=16384 staging=344
+Metal supervisor grant=4 rss=23232512 available=12960063815 elapsed_us=24819
+Metal buffer=index requested=124 allocated=124 reserved=2097152
+Metal supervisor grant=6 rss=23445504 available=12960063815 elapsed_us=25161
+Metal supervisor grant=91 rss=23412736 available=12960063815 elapsed_us=25954
+Metal phase=index price=6291456 live=580 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23543808 available=12960063815 elapsed_us=26073
+Metal buffer=next requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=8 rss=23560192 available=12960063815 elapsed_us=26172
+Metal buffer=scratch requested=248 allocated=248 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=12960063815 elapsed_us=26406
+Metal supervisor grant=92 rss=23576576 available=12960063815 elapsed_us=27005
+Metal phase=step price=10485760 live=1172 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23576576 available=12960063815 elapsed_us=27124
+Metal phase=publish price=4194304 live=456 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23576576 available=12960063815 elapsed_us=27241
+Metal phase=download price=4194304 live=456 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23576576 available=12960063815 elapsed_us=27382
+Metal device=Apple M1 job=8 rows=31 width=128
+
+--- ok-false-31-256.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3004
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23166976 available=12960063815 elapsed_us=21745
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=12960063815 elapsed_us=21862
+Metal buffer=published requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=90 rss=23248896 available=12960063815 elapsed_us=21975
+Metal phase=upload price=4194304 live=456 delta=0 current=393216 host_price=16384 staging=344
+Metal supervisor grant=4 rss=23248896 available=12960063815 elapsed_us=22077
+Metal buffer=index requested=124 allocated=124 reserved=2097152
+Metal supervisor grant=6 rss=23478272 available=12960063815 elapsed_us=22395
+Metal supervisor grant=91 rss=23445504 available=12960063815 elapsed_us=23174
+Metal phase=index price=6291456 live=580 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23445504 available=12960063815 elapsed_us=23296
+Metal buffer=next requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=8 rss=23560192 available=12960063815 elapsed_us=23403
+Metal buffer=scratch requested=248 allocated=248 reserved=2097152
+Metal supervisor grant=10 rss=23674880 available=12960063815 elapsed_us=23641
+Metal supervisor grant=92 rss=23592960 available=12960063815 elapsed_us=24244
+Metal phase=step price=10485760 live=1172 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23592960 available=12960063815 elapsed_us=24369
+Metal phase=publish price=4194304 live=456 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23592960 available=12960063815 elapsed_us=24479
+Metal phase=download price=4194304 live=456 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23592960 available=12960063815 elapsed_us=24616
+Metal device=Apple M1 job=8 rows=31 width=256
+
+--- ok-false-32-64.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3033
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23134208 available=12960063815 elapsed_us=25181
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23150592 available=12960063815 elapsed_us=25302
+Metal buffer=published requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=90 rss=23199744 available=12960063815 elapsed_us=25450
+Metal phase=upload price=4194304 live=464 delta=0 current=393216 host_price=16384 staging=352
+Metal supervisor grant=4 rss=23199744 available=12960063815 elapsed_us=25545
+Metal buffer=index requested=128 allocated=128 reserved=2097152
+Metal supervisor grant=6 rss=23429120 available=12960063815 elapsed_us=25875
+Metal supervisor grant=91 rss=23396352 available=12960063815 elapsed_us=26669
+Metal phase=index price=6291456 live=592 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23396352 available=12960063815 elapsed_us=26774
+Metal buffer=next requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=8 rss=23527424 available=12960063815 elapsed_us=26880
+Metal buffer=scratch requested=256 allocated=256 reserved=2097152
+Metal supervisor grant=10 rss=23642112 available=12960063815 elapsed_us=27137
+Metal supervisor grant=92 rss=23543808 available=12960063815 elapsed_us=27776
+Metal phase=step price=10485760 live=1200 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23543808 available=12960063815 elapsed_us=27895
+Metal phase=publish price=4194304 live=464 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23543808 available=12960063815 elapsed_us=27998
+Metal phase=download price=4194304 live=464 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23543808 available=12960063815 elapsed_us=28124
+Metal device=Apple M1 job=8 rows=32 width=64
+
+--- ok-false-32-128.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3020
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=12960063815 elapsed_us=24538
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=12960063815 elapsed_us=24643
+Metal buffer=published requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=90 rss=23232512 available=12960063815 elapsed_us=24743
+Metal phase=upload price=4194304 live=464 delta=0 current=393216 host_price=16384 staging=352
+Metal supervisor grant=4 rss=23232512 available=12960063815 elapsed_us=24834
+Metal buffer=index requested=128 allocated=128 reserved=2097152
+Metal supervisor grant=6 rss=23445504 available=12960063815 elapsed_us=25144
+Metal supervisor grant=91 rss=23543808 available=12960063815 elapsed_us=25969
+Metal phase=index price=6291456 live=592 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23543808 available=12960063815 elapsed_us=26086
+Metal buffer=next requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=8 rss=23560192 available=12960063815 elapsed_us=26183
+Metal buffer=scratch requested=256 allocated=256 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=12960063815 elapsed_us=26464
+Metal supervisor grant=92 rss=23576576 available=12960063815 elapsed_us=27089
+Metal phase=step price=10485760 live=1200 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23576576 available=12960063815 elapsed_us=27215
+Metal phase=publish price=4194304 live=464 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23576576 available=12960063815 elapsed_us=27333
+Metal phase=download price=4194304 live=464 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23576576 available=12960063815 elapsed_us=27461
+Metal device=Apple M1 job=8 rows=32 width=128
+
+--- ok-false-32-256.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3112
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=12960063815 elapsed_us=25222
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=12960063815 elapsed_us=25344
+Metal buffer=published requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=90 rss=23216128 available=12960063815 elapsed_us=25453
+Metal phase=upload price=4194304 live=464 delta=0 current=393216 host_price=16384 staging=352
+Metal supervisor grant=4 rss=23216128 available=12960063815 elapsed_us=25548
+Metal buffer=index requested=128 allocated=128 reserved=2097152
+Metal supervisor grant=6 rss=23445504 available=12960063815 elapsed_us=25898
+Metal supervisor grant=91 rss=23543808 available=12960063815 elapsed_us=26691
+Metal phase=index price=6291456 live=592 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23543808 available=12960063815 elapsed_us=26792
+Metal buffer=next requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=8 rss=23543808 available=12960063815 elapsed_us=26881
+Metal buffer=scratch requested=256 allocated=256 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=12960063815 elapsed_us=27131
+Metal supervisor grant=92 rss=23576576 available=12960063815 elapsed_us=27763
+Metal phase=step price=10485760 live=1200 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23576576 available=12960063815 elapsed_us=27882
+Metal phase=publish price=4194304 live=464 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23576576 available=12960063815 elapsed_us=27983
+Metal phase=download price=4194304 live=464 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23576576 available=12960063815 elapsed_us=28104
+Metal device=Apple M1 job=8 rows=32 width=256
+
+--- ok-false-33-64.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3206
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=12960063815 elapsed_us=25226
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=12960063815 elapsed_us=25325
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=90 rss=23216128 available=12960063815 elapsed_us=25429
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384 staging=376
+Metal supervisor grant=4 rss=23216128 available=12960063815 elapsed_us=25520
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23429120 available=12960063815 elapsed_us=25824
+Metal supervisor grant=91 rss=23543808 available=12960063815 elapsed_us=26619
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23543808 available=12960063815 elapsed_us=26715
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23543808 available=12960063815 elapsed_us=26799
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=12960063815 elapsed_us=27033
+Metal supervisor grant=92 rss=23560192 available=12960063815 elapsed_us=27632
+Metal phase=step price=10485760 live=1260 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23560192 available=12960063815 elapsed_us=27746
+Metal phase=publish price=4194304 live=488 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23560192 available=12960063815 elapsed_us=27850
+Metal phase=download price=4194304 live=488 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23560192 available=12960063815 elapsed_us=27973
+Metal device=Apple M1 job=8 rows=33 width=64
+
+--- ok-false-33-128.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=2982
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23183360 available=12960063815 elapsed_us=24934
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23199744 available=12960063815 elapsed_us=25048
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=90 rss=23248896 available=12960063815 elapsed_us=25166
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384 staging=376
+Metal supervisor grant=4 rss=23248896 available=12960063815 elapsed_us=25272
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23478272 available=12960063815 elapsed_us=25579
+Metal supervisor grant=91 rss=23445504 available=12960063815 elapsed_us=26387
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23543808 available=12960063815 elapsed_us=26514
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23543808 available=12960063815 elapsed_us=26618
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=10 rss=23642112 available=12960063815 elapsed_us=26878
+Metal supervisor grant=92 rss=23560192 available=12960063815 elapsed_us=27502
+Metal phase=step price=10485760 live=1260 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23560192 available=12960063815 elapsed_us=27637
+Metal phase=publish price=4194304 live=488 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23560192 available=12960063815 elapsed_us=27756
+Metal phase=download price=4194304 live=488 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23560192 available=12960063815 elapsed_us=27903
+Metal device=Apple M1 job=8 rows=33 width=128
+
+--- ok-false-33-256.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=2992
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23166976 available=12960063815 elapsed_us=25046
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=12960063815 elapsed_us=25160
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=90 rss=23232512 available=12960063815 elapsed_us=25291
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384 staging=376
+Metal supervisor grant=4 rss=23232512 available=12960063815 elapsed_us=25395
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23461888 available=12960063815 elapsed_us=25761
+Metal supervisor grant=91 rss=23429120 available=12960063815 elapsed_us=26592
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23429120 available=12960063815 elapsed_us=26696
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23461888 available=12960063815 elapsed_us=26789
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=10 rss=23674880 available=12960063815 elapsed_us=27090
+Metal supervisor grant=92 rss=23576576 available=12960063815 elapsed_us=27709
+Metal phase=step price=10485760 live=1260 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=93 rss=23576576 available=12960063815 elapsed_us=27826
+Metal phase=publish price=4194304 live=488 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23576576 available=12960063815 elapsed_us=27931
+Metal phase=download price=4194304 live=488 delta=0 current=393216 host_price=65536 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23576576 available=12960063815 elapsed_us=28054
+Metal device=Apple M1 job=8 rows=33 width=256
+
+--- ok-false-4096-64.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3065
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=12960063815 elapsed_us=26246
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=12960063815 elapsed_us=26347
+Metal buffer=published requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=90 rss=23281664 available=12960063815 elapsed_us=27421
+Metal phase=upload price=4194304 live=49264 delta=49152 current=442368 host_price=49152 staging=45056
+Metal supervisor grant=4 rss=23281664 available=12960063815 elapsed_us=27532
+Metal buffer=index requested=16384 allocated=16384 reserved=2097152
+Metal supervisor grant=6 rss=23494656 available=12960063815 elapsed_us=27889
+Metal supervisor grant=91 rss=23658496 available=12960063815 elapsed_us=29917
+Metal phase=index price=6291456 live=65648 delta=65536 current=458752 host_price=0 staging=0
+Metal supervisor grant=7 rss=23658496 available=12960063815 elapsed_us=30026
+Metal buffer=next requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=8 rss=23707648 available=12960063815 elapsed_us=30124
+Metal buffer=scratch requested=32768 allocated=32768 reserved=2097152
+Metal supervisor grant=10 rss=23838720 available=12960063815 elapsed_us=30390
+Metal supervisor grant=92 rss=23740416 available=12960063815 elapsed_us=33232
+Metal phase=step price=10485760 live=147568 delta=147456 current=540672 host_price=0 staging=0
+Metal supervisor grant=93 rss=23740416 available=12960063815 elapsed_us=34341
+Metal phase=publish price=4194304 live=49264 delta=49152 current=442368 host_price=0 staging=0
+Metal supervisor grant=94 rss=23740416 available=12960063815 elapsed_us=35460
+Metal phase=download price=4194304 live=49264 delta=49152 current=442368 host_price=131072 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23740416 available=12960063815 elapsed_us=35639
+Metal device=Apple M1 job=8 rows=4096 width=64
+
+--- ok-false-4096-128.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3058
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23199744 available=12960063815 elapsed_us=25812
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23232512 available=12960063815 elapsed_us=25917
+Metal buffer=published requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=90 rss=23330816 available=12960063815 elapsed_us=26998
+Metal phase=upload price=4194304 live=49264 delta=49152 current=442368 host_price=49152 staging=45056
+Metal supervisor grant=4 rss=23330816 available=12960063815 elapsed_us=27106
+Metal buffer=index requested=16384 allocated=16384 reserved=2097152
+Metal supervisor grant=6 rss=23576576 available=12960063815 elapsed_us=27464
+Metal supervisor grant=91 rss=23724032 available=12960063815 elapsed_us=29370
+Metal phase=index price=6291456 live=65648 delta=65536 current=458752 host_price=0 staging=0
+Metal supervisor grant=7 rss=23724032 available=12960063815 elapsed_us=29475
+Metal buffer=next requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=8 rss=23773184 available=12960063815 elapsed_us=29589
+Metal buffer=scratch requested=32768 allocated=32768 reserved=2097152
+Metal supervisor grant=10 rss=23904256 available=12960063815 elapsed_us=29856
+Metal supervisor grant=92 rss=23805952 available=12960063815 elapsed_us=32746
+Metal phase=step price=10485760 live=147568 delta=147456 current=540672 host_price=0 staging=0
+Metal supervisor grant=93 rss=23805952 available=12960063815 elapsed_us=33890
+Metal phase=publish price=4194304 live=49264 delta=49152 current=442368 host_price=0 staging=0
+Metal supervisor grant=94 rss=23805952 available=12960063815 elapsed_us=34985
+Metal phase=download price=4194304 live=49264 delta=49152 current=442368 host_price=131072 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23805952 available=12960063815 elapsed_us=35134
+Metal device=Apple M1 job=8 rows=4096 width=128
+
+--- ok-false-4096-256.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3216
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=12960063815 elapsed_us=25199
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=12960063815 elapsed_us=25313
+Metal buffer=published requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=90 rss=23281664 available=12960063815 elapsed_us=26396
+Metal phase=upload price=4194304 live=49264 delta=49152 current=442368 host_price=49152 staging=45056
+Metal supervisor grant=4 rss=23281664 available=12960063815 elapsed_us=26506
+Metal buffer=index requested=16384 allocated=16384 reserved=2097152
+Metal supervisor grant=6 rss=23511040 available=12960063815 elapsed_us=26841
+Metal supervisor grant=91 rss=23674880 available=12960063815 elapsed_us=29021
+Metal phase=index price=6291456 live=65648 delta=65536 current=458752 host_price=0 staging=0
+Metal supervisor grant=7 rss=23674880 available=12960063815 elapsed_us=29143
+Metal buffer=next requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=8 rss=23724032 available=12960063815 elapsed_us=29257
+Metal buffer=scratch requested=32768 allocated=32768 reserved=2097152
+Metal supervisor grant=10 rss=23855104 available=12960063815 elapsed_us=29537
+Metal supervisor grant=92 rss=23756800 available=12960063815 elapsed_us=32520
+Metal phase=step price=10485760 live=147568 delta=147456 current=540672 host_price=0 staging=0
+Metal supervisor grant=93 rss=23756800 available=12960063815 elapsed_us=33695
+Metal phase=publish price=4194304 live=49264 delta=49152 current=442368 host_price=0 staging=0
+Metal supervisor grant=94 rss=23756800 available=12960063815 elapsed_us=34836
+Metal phase=download price=4194304 live=49264 delta=49152 current=442368 host_price=131072 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23756800 available=12960063815 elapsed_us=34995
+Metal device=Apple M1 job=8 rows=4096 width=256
+
+--- ok-false-65536-64.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3106
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23166976 available=12960063815 elapsed_us=25256
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=12960063815 elapsed_us=25371
+Metal buffer=published requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=90 rss=24674304 available=12960063815 elapsed_us=40936
+Metal phase=upload price=4194304 live=721008 delta=720896 current=1114112 host_price=720896 staging=720896
+Metal supervisor grant=4 rss=24674304 available=12960063815 elapsed_us=41071
+Metal buffer=index requested=262144 allocated=262144 reserved=2097152
+Metal supervisor grant=6 rss=25165824 available=12960063815 elapsed_us=41572
+Metal supervisor grant=91 rss=25313280 available=12960063815 elapsed_us=59419
+Metal phase=index price=6291456 live=983152 delta=983040 current=1376256 host_price=0 staging=0
+Metal supervisor grant=7 rss=25313280 available=12960063815 elapsed_us=59551
+Metal buffer=next requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=8 rss=26034176 available=12960063815 elapsed_us=59716
+Metal buffer=scratch requested=524288 allocated=524288 reserved=2097152
+Metal supervisor grant=10 rss=26656768 available=12960063815 elapsed_us=60067
+Metal supervisor grant=92 rss=26574848 available=12960063815 elapsed_us=93721
+Metal phase=step price=10485760 live=2228336 delta=2228224 current=2621440 host_price=0 staging=0
+Metal supervisor grant=93 rss=26574848 available=12960063815 elapsed_us=109826
+Metal phase=publish price=4194304 live=721008 delta=720896 current=1114112 host_price=0 staging=0
+Metal supervisor grant=94 rss=26574848 available=12960063815 elapsed_us=125953
+Metal phase=download price=4194304 live=721008 delta=720896 current=1114112 host_price=1474560 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=26574848 available=12960063815 elapsed_us=126140
+Metal device=Apple M1 job=8 rows=65536 width=64
+
+--- ok-false-65536-128.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3080
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=12960063815 elapsed_us=25905
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=12960063815 elapsed_us=26002
+Metal buffer=published requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=90 rss=24674304 available=12960063815 elapsed_us=41555
+Metal phase=upload price=4194304 live=721008 delta=720896 current=1114112 host_price=720896 staging=720896
+Metal supervisor grant=4 rss=24674304 available=12960063815 elapsed_us=41686
+Metal buffer=index requested=262144 allocated=262144 reserved=2097152
+Metal supervisor grant=6 rss=25165824 available=12960063815 elapsed_us=42182
+Metal supervisor grant=91 rss=25329664 available=12960063815 elapsed_us=60047
+Metal phase=index price=6291456 live=983152 delta=983040 current=1376256 host_price=0 staging=0
+Metal supervisor grant=7 rss=25329664 available=12960063815 elapsed_us=60182
+Metal buffer=next requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=8 rss=26050560 available=12960063815 elapsed_us=60345
+Metal buffer=scratch requested=524288 allocated=524288 reserved=2097152
+Metal supervisor grant=10 rss=26673152 available=12960063815 elapsed_us=60700
+Metal supervisor grant=92 rss=26591232 available=12960063815 elapsed_us=94661
+Metal phase=step price=10485760 live=2228336 delta=2228224 current=2621440 host_price=0 staging=0
+Metal supervisor grant=93 rss=26591232 available=12960063815 elapsed_us=110779
+Metal phase=publish price=4194304 live=721008 delta=720896 current=1114112 host_price=0 staging=0
+Metal supervisor grant=94 rss=26591232 available=12960063815 elapsed_us=127038
+Metal phase=download price=4194304 live=721008 delta=720896 current=1114112 host_price=1474560 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=26591232 available=12960063815 elapsed_us=127243
+Metal device=Apple M1 job=8 rows=65536 width=128
+
+--- ok-false-65536-256.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3000
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23134208 available=12960063815 elapsed_us=25635
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23150592 available=12960063815 elapsed_us=25735
+Metal buffer=published requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=90 rss=24641536 available=12960063815 elapsed_us=41332
+Metal phase=upload price=4194304 live=721008 delta=720896 current=1114112 host_price=720896 staging=720896
+Metal supervisor grant=4 rss=24641536 available=12960063815 elapsed_us=41466
+Metal buffer=index requested=262144 allocated=262144 reserved=2097152
+Metal supervisor grant=6 rss=25133056 available=12960063815 elapsed_us=41972
+Metal supervisor grant=91 rss=25247744 available=12960063815 elapsed_us=60388
+Metal phase=index price=6291456 live=983152 delta=983040 current=1376256 host_price=0 staging=0
+Metal supervisor grant=7 rss=25247744 available=12960063815 elapsed_us=60541
+Metal buffer=next requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=8 rss=25968640 available=12960063815 elapsed_us=60718
+Metal buffer=scratch requested=524288 allocated=524288 reserved=2097152
+Metal supervisor grant=10 rss=26607616 available=12960063815 elapsed_us=61099
+Metal supervisor grant=92 rss=26525696 available=12960063815 elapsed_us=95452
+Metal phase=step price=10485760 live=2228336 delta=2228224 current=2621440 host_price=0 staging=0
+Metal supervisor grant=93 rss=26525696 available=12960063815 elapsed_us=111736
+Metal phase=publish price=4194304 live=721008 delta=720896 current=1114112 host_price=0 staging=0
+Metal supervisor grant=94 rss=26525696 available=12960063815 elapsed_us=128052
+Metal phase=download price=4194304 live=721008 delta=720896 current=1114112 host_price=1474560 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=26525696 available=12960063815 elapsed_us=128253
+Metal device=Apple M1 job=8 rows=65536 width=256
+
+--- ok-false-381300-64.log ---
+Metal supervisor grant=1 rss=13910016 available=12960063815 elapsed_us=3083
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23166976 available=12960063815 elapsed_us=25774
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=12960063815 elapsed_us=25885
+Metal buffer=published requested=4194304 allocated=4194304 reserved=4194304
+Metal supervisor grant=90 rss=31637504 available=12960063815 elapsed_us=115849
+Metal phase=upload price=6291456 live=4194416 delta=4194304 current=4587520 host_price=4194304 staging=4194304
+Metal supervisor grant=4 rss=31637504 available=12960063815 elapsed_us=115992
+Metal buffer=index requested=1525200 allocated=1540096 reserved=2097152
+Metal supervisor grant=6 rss=33374208 available=12960063815 elapsed_us=116618
+Metal supervisor grant=91 rss=33538048 available=12960063815 elapsed_us=214645
+Metal phase=index price=8388608 live=5734512 delta=5734400 current=6127616 host_price=0 staging=0
+Metal supervisor grant=7 rss=33538048 available=12960063815 elapsed_us=214796
+Metal buffer=next requested=4194304 allocated=4194304 reserved=4194304
+Metal supervisor grant=8 rss=37748736 available=12960063815 elapsed_us=215273
+Metal buffer=scratch requested=3050400 allocated=3063808 reserved=4194304
+Metal supervisor grant=10 rss=40910848 available=12960063815 elapsed_us=215816
+Metal supervisor grant=92 rss=40812544 available=12960063815 elapsed_us=406888
+Metal phase=step price=16777216 live=12992624 delta=12992512 current=13385728 host_price=0 staging=0
+Metal supervisor grant=93 rss=40812544 available=12960063815 elapsed_us=499997
+Metal phase=publish price=6291456 live=4194416 delta=4194304 current=4587520 host_price=0 staging=0
+Metal supervisor grant=94 rss=40812544 available=12960063815 elapsed_us=593154
+Metal phase=download price=6291456 live=4194416 delta=4194304 current=4587520 host_price=8421376 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=40812544 available=12960063815 elapsed_us=593357
+Metal device=Apple M1 job=8 rows=381300 width=64
+
+--- ok-false-381300-128.log ---
+Metal supervisor grant=1 rss=13893632 available=12960063815 elapsed_us=2995
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23183360 available=12960063815 elapsed_us=26340
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23199744 available=12960063815 elapsed_us=26438
+Metal buffer=published requested=4194304 allocated=4194304 reserved=4194304
+Metal supervisor grant=90 rss=31653888 available=12960063815 elapsed_us=116527
+Metal phase=upload price=6291456 live=4194416 delta=4194304 current=4587520 host_price=4194304 staging=4194304
+Metal supervisor grant=4 rss=31653888 available=12960063815 elapsed_us=116659
+Metal buffer=index requested=1525200 allocated=1540096 reserved=2097152
+Metal supervisor grant=6 rss=33423360 available=12960063815 elapsed_us=117281
+Metal supervisor grant=91 rss=33538048 available=12960063815 elapsed_us=215010
+Metal phase=index price=8388608 live=5734512 delta=5734400 current=6127616 host_price=0 staging=0
+Metal supervisor grant=7 rss=33538048 available=12960063815 elapsed_us=215147
+Metal buffer=next requested=4194304 allocated=4194304 reserved=4194304
+Metal supervisor grant=8 rss=37732352 available=12960063815 elapsed_us=215579
+Metal buffer=scratch requested=3050400 allocated=3063808 reserved=4194304
+Metal supervisor grant=10 rss=40910848 available=12960063815 elapsed_us=216159
+Metal supervisor grant=92 rss=40828928 available=12960063815 elapsed_us=408823
+Metal phase=step price=16777216 live=12992624 delta=12992512 current=13385728 host_price=0 staging=0
+Metal supervisor grant=93 rss=40828928 available=12960063815 elapsed_us=503064
+Metal phase=publish price=6291456 live=4194416 delta=4194304 current=4587520 host_price=0 staging=0
+Metal supervisor grant=94 rss=40828928 available=12960063815 elapsed_us=597387
+Metal phase=download price=6291456 live=4194416 delta=4194304 current=4587520 host_price=8421376 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=40828928 available=12960063815 elapsed_us=597593
+Metal device=Apple M1 job=8 rows=381300 width=128
+
+--- ok-false-381300-256.log ---
+Metal supervisor grant=1 rss=13893632 available=12960063815 elapsed_us=3083
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23199744 available=12960063815 elapsed_us=26284
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23216128 available=12960063815 elapsed_us=26382
+Metal buffer=published requested=4194304 allocated=4194304 reserved=4194304
+Metal supervisor grant=90 rss=31670272 available=12960063815 elapsed_us=116101
+Metal phase=upload price=6291456 live=4194416 delta=4194304 current=4587520 host_price=4194304 staging=4194304
+Metal supervisor grant=4 rss=31670272 available=12960063815 elapsed_us=116243
+Metal buffer=index requested=1525200 allocated=1540096 reserved=2097152
+Metal supervisor grant=6 rss=33423360 available=12960063815 elapsed_us=116873
+Metal supervisor grant=91 rss=33505280 available=12960063815 elapsed_us=215209
+Metal phase=index price=8388608 live=5734512 delta=5734400 current=6127616 host_price=0 staging=0
+Metal supervisor grant=7 rss=33505280 available=12960063815 elapsed_us=215347
+Metal buffer=next requested=4194304 allocated=4194304 reserved=4194304
+Metal supervisor grant=8 rss=37715968 available=12960063815 elapsed_us=215809
+Metal buffer=scratch requested=3050400 allocated=3063808 reserved=4194304
+Metal supervisor grant=10 rss=40894464 available=12960063815 elapsed_us=216374
+Metal supervisor grant=92 rss=40812544 available=13131862507 elapsed_us=407880
+Metal phase=step price=16777216 live=12992624 delta=12992512 current=13385728 host_price=0 staging=0
+Metal supervisor grant=93 rss=40812544 available=13131862507 elapsed_us=501456
+Metal phase=publish price=6291456 live=4194416 delta=4194304 current=4587520 host_price=0 staging=0
+Metal supervisor grant=94 rss=40812544 available=13131862507 elapsed_us=594859
+Metal phase=download price=6291456 live=4194416 delta=4194304 current=4587520 host_price=8421376 staging=0
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=40812544 available=13131862507 elapsed_us=595082
+Metal device=Apple M1 job=8 rows=381300 width=256
+
+--- ok-true-1-64.log ---
+Metal supervisor grant=1 rss=13910016 available=13131862507 elapsed_us=3123
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23166976 available=13131862507 elapsed_us=26819
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=13131862507 elapsed_us=26919
+Metal buffer=published requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=90 rss=23232512 available=13131862507 elapsed_us=27013
+Metal phase=upload price=4194304 live=136 delta=0 current=393216 host_price=16384 staging=24
+Metal supervisor grant=4 rss=23232512 available=13131862507 elapsed_us=27103
+Metal buffer=index requested=4 allocated=4 reserved=2097152
+Metal supervisor grant=6 rss=23461888 available=13131862507 elapsed_us=27420
+Metal supervisor grant=91 rss=23478272 available=13131862507 elapsed_us=28248
+Metal phase=index price=6291456 live=140 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23560192 available=13131862507 elapsed_us=28371
+Metal buffer=next requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=8 rss=23576576 available=13131862507 elapsed_us=28465
+Metal buffer=scratch requested=8 allocated=8 reserved=2097152
+Metal supervisor grant=9 rss=23576576 available=13131862507 elapsed_us=28548
+Metal buffer=queue requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=10 rss=23674880 available=13131862507 elapsed_us=28827
+Metal supervisor grant=92 rss=23576576 available=13131862507 elapsed_us=29446
+Metal phase=step price=12582912 live=196 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23674880 available=13131862507 elapsed_us=29709
+Metal supervisor grant=93 rss=23609344 available=13131862507 elapsed_us=30312
+Metal phase=publish price=8388608 live=184 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23609344 available=13131862507 elapsed_us=30417
+Metal phase=download price=6291456 live=160 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23609344 available=13131862507 elapsed_us=30540
+Metal device=Apple M1 job=9 rows=1 width=64
+
+--- ok-true-1-128.log ---
+Metal supervisor grant=1 rss=13893632 available=13131862507 elapsed_us=3187
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=13131862507 elapsed_us=26036
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=13131862507 elapsed_us=26134
+Metal buffer=published requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=90 rss=23216128 available=13131862507 elapsed_us=26231
+Metal phase=upload price=4194304 live=136 delta=0 current=393216 host_price=16384 staging=24
+Metal supervisor grant=4 rss=23216128 available=13131862507 elapsed_us=26321
+Metal buffer=index requested=4 allocated=4 reserved=2097152
+Metal supervisor grant=6 rss=23445504 available=13131862507 elapsed_us=26638
+Metal supervisor grant=91 rss=23494656 available=13131862507 elapsed_us=27460
+Metal phase=index price=6291456 live=140 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23543808 available=13131862507 elapsed_us=27575
+Metal buffer=next requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=8 rss=23543808 available=13131862507 elapsed_us=27693
+Metal buffer=scratch requested=8 allocated=8 reserved=2097152
+Metal supervisor grant=9 rss=23543808 available=13131862507 elapsed_us=27809
+Metal buffer=queue requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=13131862507 elapsed_us=28101
+Metal supervisor grant=92 rss=23560192 available=13131862507 elapsed_us=28755
+Metal phase=step price=12582912 live=196 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23658496 available=13131862507 elapsed_us=29047
+Metal supervisor grant=93 rss=23592960 available=13131862507 elapsed_us=29650
+Metal phase=publish price=8388608 live=184 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23592960 available=13131862507 elapsed_us=29761
+Metal phase=download price=6291456 live=160 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23592960 available=13131862507 elapsed_us=29887
+Metal device=Apple M1 job=9 rows=1 width=128
+
+--- ok-true-1-256.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3103
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23183360 available=13303661199 elapsed_us=26078
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23199744 available=13303661199 elapsed_us=26177
+Metal buffer=published requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=90 rss=23248896 available=13303661199 elapsed_us=26274
+Metal phase=upload price=4194304 live=136 delta=0 current=393216 host_price=16384 staging=24
+Metal supervisor grant=4 rss=23248896 available=13303661199 elapsed_us=26363
+Metal buffer=index requested=4 allocated=4 reserved=2097152
+Metal supervisor grant=6 rss=23478272 available=13303661199 elapsed_us=26681
+Metal supervisor grant=91 rss=23543808 available=13303661199 elapsed_us=27529
+Metal phase=index price=6291456 live=140 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23543808 available=13303661199 elapsed_us=27626
+Metal buffer=next requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=8 rss=23560192 available=13303661199 elapsed_us=27715
+Metal buffer=scratch requested=8 allocated=8 reserved=2097152
+Metal supervisor grant=9 rss=23560192 available=13303661199 elapsed_us=27800
+Metal buffer=queue requested=24 allocated=24 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=13303661199 elapsed_us=28072
+Metal supervisor grant=92 rss=23576576 available=13303661199 elapsed_us=28662
+Metal phase=step price=12582912 live=196 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23674880 available=13303661199 elapsed_us=28887
+Metal supervisor grant=93 rss=23592960 available=13303661199 elapsed_us=29462
+Metal phase=publish price=8388608 live=184 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23592960 available=13303661199 elapsed_us=29588
+Metal phase=download price=6291456 live=160 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23592960 available=13303661199 elapsed_us=29715
+Metal device=Apple M1 job=9 rows=1 width=256
+
+--- ok-true-31-64.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3065
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23183360 available=13303661199 elapsed_us=26156
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23199744 available=13303661199 elapsed_us=26257
+Metal buffer=published requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=90 rss=23248896 available=13303661199 elapsed_us=26363
+Metal phase=upload price=4194304 live=456 delta=0 current=393216 host_price=16384 staging=344
+Metal supervisor grant=4 rss=23248896 available=13303661199 elapsed_us=26454
+Metal buffer=index requested=124 allocated=124 reserved=2097152
+Metal supervisor grant=6 rss=23478272 available=13303661199 elapsed_us=26779
+Metal supervisor grant=91 rss=23494656 available=13303661199 elapsed_us=27622
+Metal phase=index price=6291456 live=580 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23543808 available=13303661199 elapsed_us=27719
+Metal buffer=next requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=8 rss=23543808 available=13303661199 elapsed_us=27804
+Metal buffer=scratch requested=248 allocated=248 reserved=2097152
+Metal supervisor grant=9 rss=23543808 available=13303661199 elapsed_us=27897
+Metal buffer=queue requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=13303661199 elapsed_us=28147
+Metal supervisor grant=92 rss=23576576 available=13303661199 elapsed_us=28784
+Metal phase=step price=12582912 live=1516 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23674880 available=13303661199 elapsed_us=29068
+Metal supervisor grant=93 rss=23592960 available=13303661199 elapsed_us=29689
+Metal phase=publish price=8388608 live=1144 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23592960 available=13303661199 elapsed_us=29842
+Metal phase=download price=6291456 live=800 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23592960 available=13303661199 elapsed_us=29974
+Metal device=Apple M1 job=9 rows=31 width=64
+
+--- ok-true-31-128.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3020
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23183360 available=13303661199 elapsed_us=26012
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23216128 available=13303661199 elapsed_us=26114
+Metal buffer=published requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=90 rss=23265280 available=13303661199 elapsed_us=26218
+Metal phase=upload price=4194304 live=456 delta=0 current=393216 host_price=16384 staging=344
+Metal supervisor grant=4 rss=23265280 available=13303661199 elapsed_us=26308
+Metal buffer=index requested=124 allocated=124 reserved=2097152
+Metal supervisor grant=6 rss=23478272 available=13303661199 elapsed_us=26624
+Metal supervisor grant=91 rss=23511040 available=13303661199 elapsed_us=27430
+Metal phase=index price=6291456 live=580 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23560192 available=13303661199 elapsed_us=27526
+Metal buffer=next requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=8 rss=23560192 available=13303661199 elapsed_us=27610
+Metal buffer=scratch requested=248 allocated=248 reserved=2097152
+Metal supervisor grant=9 rss=23560192 available=13303661199 elapsed_us=27693
+Metal buffer=queue requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=13303661199 elapsed_us=27953
+Metal supervisor grant=92 rss=23560192 available=13303661199 elapsed_us=28573
+Metal phase=step price=12582912 live=1516 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23658496 available=13303661199 elapsed_us=28889
+Metal supervisor grant=93 rss=23576576 available=13303661199 elapsed_us=29521
+Metal phase=publish price=8388608 live=1144 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23576576 available=13303661199 elapsed_us=29637
+Metal phase=download price=6291456 live=800 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23576576 available=13303661199 elapsed_us=29772
+Metal device=Apple M1 job=9 rows=31 width=128
+
+--- ok-true-31-256.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3120
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23183360 available=13303661199 elapsed_us=26024
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23216128 available=13303661199 elapsed_us=26157
+Metal buffer=published requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=90 rss=23265280 available=13303661199 elapsed_us=26265
+Metal phase=upload price=4194304 live=456 delta=0 current=393216 host_price=16384 staging=344
+Metal supervisor grant=4 rss=23265280 available=13303661199 elapsed_us=26361
+Metal buffer=index requested=124 allocated=124 reserved=2097152
+Metal supervisor grant=6 rss=23478272 available=13303661199 elapsed_us=26716
+Metal supervisor grant=91 rss=23494656 available=13303661199 elapsed_us=27540
+Metal phase=index price=6291456 live=580 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23543808 available=13303661199 elapsed_us=27649
+Metal buffer=next requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=8 rss=23560192 available=13303661199 elapsed_us=27742
+Metal buffer=scratch requested=248 allocated=248 reserved=2097152
+Metal supervisor grant=9 rss=23560192 available=13303661199 elapsed_us=27826
+Metal buffer=queue requested=344 allocated=344 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=13303661199 elapsed_us=28076
+Metal supervisor grant=92 rss=23576576 available=13303661199 elapsed_us=28701
+Metal phase=step price=12582912 live=1516 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23674880 available=13303661199 elapsed_us=28964
+Metal supervisor grant=93 rss=23592960 available=13303661199 elapsed_us=29577
+Metal phase=publish price=8388608 live=1144 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23592960 available=13303661199 elapsed_us=29693
+Metal phase=download price=6291456 live=800 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23592960 available=13303661199 elapsed_us=29816
+Metal device=Apple M1 job=9 rows=31 width=256
+
+--- ok-true-32-64.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3138
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=13303661199 elapsed_us=26109
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=13303661199 elapsed_us=26207
+Metal buffer=published requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=90 rss=23216128 available=13303661199 elapsed_us=26309
+Metal phase=upload price=4194304 live=464 delta=0 current=393216 host_price=16384 staging=352
+Metal supervisor grant=4 rss=23216128 available=13303661199 elapsed_us=26400
+Metal buffer=index requested=128 allocated=128 reserved=2097152
+Metal supervisor grant=6 rss=23445504 available=13303661199 elapsed_us=26720
+Metal supervisor grant=91 rss=23527424 available=13303661199 elapsed_us=27536
+Metal phase=index price=6291456 live=592 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23625728 available=13303661199 elapsed_us=27636
+Metal buffer=next requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=8 rss=23642112 available=13303661199 elapsed_us=27741
+Metal buffer=scratch requested=256 allocated=256 reserved=2097152
+Metal supervisor grant=9 rss=23642112 available=13303661199 elapsed_us=27832
+Metal buffer=queue requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=10 rss=23740416 available=13303661199 elapsed_us=28100
+Metal supervisor grant=92 rss=23642112 available=13303661199 elapsed_us=28718
+Metal phase=step price=12582912 live=1552 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23740416 available=13303661199 elapsed_us=28964
+Metal supervisor grant=93 rss=23658496 available=13303661199 elapsed_us=29621
+Metal phase=publish price=8388608 live=1168 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23658496 available=13303661199 elapsed_us=29752
+Metal phase=download price=6291456 live=816 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23658496 available=13303661199 elapsed_us=29879
+Metal device=Apple M1 job=9 rows=32 width=64
+
+--- ok-true-32-128.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3239
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23166976 available=13303661199 elapsed_us=26169
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23199744 available=13303661199 elapsed_us=26271
+Metal buffer=published requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=90 rss=23248896 available=13303661199 elapsed_us=26379
+Metal phase=upload price=4194304 live=464 delta=0 current=393216 host_price=16384 staging=352
+Metal supervisor grant=4 rss=23248896 available=13303661199 elapsed_us=26470
+Metal buffer=index requested=128 allocated=128 reserved=2097152
+Metal supervisor grant=6 rss=23478272 available=13303661199 elapsed_us=26804
+Metal supervisor grant=91 rss=23576576 available=13303661199 elapsed_us=27644
+Metal phase=index price=6291456 live=592 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23576576 available=13303661199 elapsed_us=27772
+Metal buffer=next requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=8 rss=23576576 available=13303661199 elapsed_us=27876
+Metal buffer=scratch requested=256 allocated=256 reserved=2097152
+Metal supervisor grant=9 rss=23576576 available=13303661199 elapsed_us=27973
+Metal buffer=queue requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=10 rss=23674880 available=13303661199 elapsed_us=28273
+Metal supervisor grant=92 rss=23592960 available=13303661199 elapsed_us=28928
+Metal phase=step price=12582912 live=1552 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23691264 available=13303661199 elapsed_us=29204
+Metal supervisor grant=93 rss=23609344 available=13303661199 elapsed_us=29809
+Metal phase=publish price=8388608 live=1168 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23609344 available=13303661199 elapsed_us=29946
+Metal phase=download price=6291456 live=816 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23609344 available=13303661199 elapsed_us=30076
+Metal device=Apple M1 job=9 rows=32 width=128
+
+--- ok-true-32-256.log ---
+Metal supervisor grant=1 rss=13893632 available=13303661199 elapsed_us=3073
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=13303661199 elapsed_us=27309
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=13303661199 elapsed_us=27415
+Metal buffer=published requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=90 rss=23216128 available=13303661199 elapsed_us=27518
+Metal phase=upload price=4194304 live=464 delta=0 current=393216 host_price=16384 staging=352
+Metal supervisor grant=4 rss=23216128 available=13303661199 elapsed_us=27608
+Metal buffer=index requested=128 allocated=128 reserved=2097152
+Metal supervisor grant=6 rss=23445504 available=13303661199 elapsed_us=27925
+Metal supervisor grant=91 rss=23592960 available=13303661199 elapsed_us=28770
+Metal phase=index price=6291456 live=592 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23592960 available=13303661199 elapsed_us=28879
+Metal buffer=next requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=8 rss=23592960 available=13303661199 elapsed_us=28970
+Metal buffer=scratch requested=256 allocated=256 reserved=2097152
+Metal supervisor grant=9 rss=23592960 available=13303661199 elapsed_us=29054
+Metal buffer=queue requested=352 allocated=352 reserved=2097152
+Metal supervisor grant=10 rss=23707648 available=13303661199 elapsed_us=29331
+Metal supervisor grant=92 rss=23625728 available=13303661199 elapsed_us=30016
+Metal phase=step price=12582912 live=1552 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23724032 available=13303661199 elapsed_us=30310
+Metal supervisor grant=93 rss=23642112 available=13303661199 elapsed_us=30938
+Metal phase=publish price=8388608 live=1168 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23642112 available=13303661199 elapsed_us=31066
+Metal phase=download price=6291456 live=816 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23642112 available=13303661199 elapsed_us=31199
+Metal device=Apple M1 job=9 rows=32 width=256
+
+--- ok-true-33-64.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3087
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=13303661199 elapsed_us=22619
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=13303661199 elapsed_us=22722
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=90 rss=23216128 available=13303661199 elapsed_us=22825
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384 staging=376
+Metal supervisor grant=4 rss=23216128 available=13303661199 elapsed_us=22916
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23445504 available=13303661199 elapsed_us=23261
+Metal supervisor grant=91 rss=23412736 available=13303661199 elapsed_us=24107
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23511040 available=13303661199 elapsed_us=24234
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23527424 available=13303661199 elapsed_us=24333
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=9 rss=23527424 available=13303661199 elapsed_us=24420
+Metal buffer=queue requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=10 rss=23625728 available=13303661199 elapsed_us=24713
+Metal supervisor grant=92 rss=23543808 available=13303661199 elapsed_us=25356
+Metal phase=step price=12582912 live=1636 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23642112 available=13303661199 elapsed_us=25636
+Metal supervisor grant=93 rss=23592960 available=13303661199 elapsed_us=26263
+Metal phase=publish price=8388608 live=1240 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23592960 available=13303661199 elapsed_us=26387
+Metal phase=download price=6291456 live=864 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23592960 available=13303661199 elapsed_us=26518
+Metal device=Apple M1 job=9 rows=33 width=64
+
+--- ok-true-33-128.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=2988
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=13303661199 elapsed_us=25572
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=13303661199 elapsed_us=25671
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=90 rss=23232512 available=13303661199 elapsed_us=25777
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384 staging=376
+Metal supervisor grant=4 rss=23232512 available=13303661199 elapsed_us=25868
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23445504 available=13303661199 elapsed_us=26181
+Metal supervisor grant=91 rss=23560192 available=13303661199 elapsed_us=27017
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23560192 available=13303661199 elapsed_us=27113
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23560192 available=13303661199 elapsed_us=27196
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=9 rss=23560192 available=13303661199 elapsed_us=27276
+Metal buffer=queue requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=10 rss=23658496 available=13303661199 elapsed_us=27540
+Metal supervisor grant=92 rss=23560192 available=13303661199 elapsed_us=28164
+Metal phase=step price=12582912 live=1636 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23658496 available=13303661199 elapsed_us=28395
+Metal supervisor grant=93 rss=23576576 available=13303661199 elapsed_us=28997
+Metal phase=publish price=8388608 live=1240 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23576576 available=13303661199 elapsed_us=29134
+Metal phase=download price=6291456 live=864 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23576576 available=13303661199 elapsed_us=29267
+Metal device=Apple M1 job=9 rows=33 width=128
+
+--- ok-true-33-256.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3125
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23183360 available=13303661199 elapsed_us=26960
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23216128 available=13303661199 elapsed_us=27079
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=90 rss=23265280 available=13303661199 elapsed_us=27188
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384 staging=376
+Metal supervisor grant=4 rss=23265280 available=13303661199 elapsed_us=27280
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23494656 available=13303661199 elapsed_us=27661
+Metal supervisor grant=91 rss=23494656 available=13303661199 elapsed_us=28501
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=7 rss=23592960 available=13303661199 elapsed_us=28603
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23592960 available=13303661199 elapsed_us=28710
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=9 rss=23592960 available=13303661199 elapsed_us=28795
+Metal buffer=queue requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=10 rss=23691264 available=13303661199 elapsed_us=29065
+Metal supervisor grant=92 rss=23592960 available=13303661199 elapsed_us=29693
+Metal phase=step price=12582912 live=1636 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=11 rss=23691264 available=13303661199 elapsed_us=29964
+Metal supervisor grant=93 rss=23625728 available=13303661199 elapsed_us=30596
+Metal phase=publish price=8388608 live=1240 delta=0 current=393216 host_price=0 staging=0
+Metal supervisor grant=94 rss=23625728 available=13303661199 elapsed_us=30725
+Metal phase=download price=6291456 live=864 delta=0 current=393216 host_price=98304 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23625728 available=13303661199 elapsed_us=30853
+Metal device=Apple M1 job=9 rows=33 width=256
+
+--- ok-true-4096-64.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3160
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23166976 available=13303661199 elapsed_us=25834
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=13303661199 elapsed_us=25933
+Metal buffer=published requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=90 rss=23281664 available=13303661199 elapsed_us=27011
+Metal phase=upload price=4194304 live=49264 delta=49152 current=442368 host_price=49152 staging=45056
+Metal supervisor grant=4 rss=23281664 available=13303661199 elapsed_us=27103
+Metal buffer=index requested=16384 allocated=16384 reserved=2097152
+Metal supervisor grant=6 rss=23494656 available=13303661199 elapsed_us=27438
+Metal supervisor grant=91 rss=23674880 available=13303661199 elapsed_us=29515
+Metal phase=index price=6291456 live=65648 delta=65536 current=458752 host_price=0 staging=0
+Metal supervisor grant=7 rss=23674880 available=13303661199 elapsed_us=29619
+Metal buffer=next requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=8 rss=23740416 available=13303661199 elapsed_us=29717
+Metal buffer=scratch requested=32768 allocated=32768 reserved=2097152
+Metal supervisor grant=9 rss=23773184 available=13303661199 elapsed_us=29808
+Metal buffer=queue requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=10 rss=23920640 available=13303661199 elapsed_us=30084
+Metal supervisor grant=92 rss=23822336 available=13303661199 elapsed_us=33241
+Metal phase=step price=12582912 live=196720 delta=196608 current=589824 host_price=0 staging=0
+Metal supervisor grant=11 rss=23920640 available=13303661199 elapsed_us=33537
+Metal supervisor grant=93 rss=23789568 available=13303661199 elapsed_us=37367
+Metal phase=publish price=8388608 live=147568 delta=147456 current=540672 host_price=0 staging=0
+Metal supervisor grant=94 rss=23789568 available=13303661199 elapsed_us=39399
+Metal phase=download price=6291456 live=98416 delta=98304 current=491520 host_price=229376 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23789568 available=13303661199 elapsed_us=39541
+Metal device=Apple M1 job=9 rows=4096 width=64
+
+--- ok-true-4096-128.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3092
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23183360 available=13303661199 elapsed_us=24491
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23199744 available=13303661199 elapsed_us=24590
+Metal buffer=published requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=90 rss=23314432 available=13303661199 elapsed_us=25683
+Metal phase=upload price=4194304 live=49264 delta=49152 current=442368 host_price=49152 staging=45056
+Metal supervisor grant=4 rss=23314432 available=13303661199 elapsed_us=25819
+Metal buffer=index requested=16384 allocated=16384 reserved=2097152
+Metal supervisor grant=6 rss=23560192 available=13303661199 elapsed_us=26240
+Metal supervisor grant=91 rss=23707648 available=13303661199 elapsed_us=28318
+Metal phase=index price=6291456 live=65648 delta=65536 current=458752 host_price=0 staging=0
+Metal supervisor grant=7 rss=23707648 available=13303661199 elapsed_us=28425
+Metal buffer=next requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=8 rss=23756800 available=13303661199 elapsed_us=28525
+Metal buffer=scratch requested=32768 allocated=32768 reserved=2097152
+Metal supervisor grant=9 rss=23789568 available=13303661199 elapsed_us=28616
+Metal buffer=queue requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=10 rss=23937024 available=13303661199 elapsed_us=28932
+Metal supervisor grant=92 rss=23838720 available=13303661199 elapsed_us=31907
+Metal phase=step price=12582912 live=196720 delta=196608 current=589824 host_price=0 staging=0
+Metal supervisor grant=11 rss=23937024 available=13303661199 elapsed_us=32210
+Metal supervisor grant=93 rss=23805952 available=13303661199 elapsed_us=35869
+Metal phase=publish price=8388608 live=147568 delta=147456 current=540672 host_price=0 staging=0
+Metal supervisor grant=94 rss=23805952 available=13303661199 elapsed_us=37896
+Metal phase=download price=6291456 live=98416 delta=98304 current=491520 host_price=229376 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23805952 available=13303661199 elapsed_us=38034
+Metal device=Apple M1 job=9 rows=4096 width=128
+
+--- ok-true-4096-256.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3058
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23134208 available=13303661199 elapsed_us=27298
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23150592 available=13303661199 elapsed_us=27396
+Metal buffer=published requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=90 rss=23248896 available=13303661199 elapsed_us=28461
+Metal phase=upload price=4194304 live=49264 delta=49152 current=442368 host_price=49152 staging=45056
+Metal supervisor grant=4 rss=23248896 available=13303661199 elapsed_us=28553
+Metal buffer=index requested=16384 allocated=16384 reserved=2097152
+Metal supervisor grant=6 rss=23494656 available=13303661199 elapsed_us=28895
+Metal supervisor grant=91 rss=23609344 available=13303661199 elapsed_us=30934
+Metal phase=index price=6291456 live=65648 delta=65536 current=458752 host_price=0 staging=0
+Metal supervisor grant=7 rss=23609344 available=13303661199 elapsed_us=31038
+Metal buffer=next requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=8 rss=23658496 available=13303661199 elapsed_us=31135
+Metal buffer=scratch requested=32768 allocated=32768 reserved=2097152
+Metal supervisor grant=9 rss=23707648 available=13303661199 elapsed_us=31226
+Metal buffer=queue requested=45056 allocated=49152 reserved=2097152
+Metal supervisor grant=10 rss=23855104 available=13303661199 elapsed_us=31515
+Metal supervisor grant=92 rss=23773184 available=13303661199 elapsed_us=34652
+Metal phase=step price=12582912 live=196720 delta=196608 current=589824 host_price=0 staging=0
+Metal supervisor grant=11 rss=23871488 available=13303661199 elapsed_us=34944
+Metal supervisor grant=93 rss=23740416 available=13303661199 elapsed_us=38828
+Metal phase=publish price=8388608 live=147568 delta=147456 current=540672 host_price=0 staging=0
+Metal supervisor grant=94 rss=23740416 available=13303661199 elapsed_us=40878
+Metal phase=download price=6291456 live=98416 delta=98304 current=491520 host_price=229376 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=23740416 available=13303661199 elapsed_us=41013
+Metal device=Apple M1 job=9 rows=4096 width=256
+
+--- ok-true-65536-64.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3133
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=13303661199 elapsed_us=25708
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=13303661199 elapsed_us=25817
+Metal buffer=published requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=90 rss=24674304 available=13303661199 elapsed_us=41323
+Metal phase=upload price=4194304 live=721008 delta=720896 current=1114112 host_price=720896 staging=720896
+Metal supervisor grant=4 rss=24674304 available=13303661199 elapsed_us=41442
+Metal buffer=index requested=262144 allocated=262144 reserved=2097152
+Metal supervisor grant=6 rss=25133056 available=13303661199 elapsed_us=41930
+Metal supervisor grant=91 rss=25247744 available=13303661199 elapsed_us=59692
+Metal phase=index price=6291456 live=983152 delta=983040 current=1376256 host_price=0 staging=0
+Metal supervisor grant=7 rss=25247744 available=13303661199 elapsed_us=59816
+Metal buffer=next requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=8 rss=25968640 available=13303661199 elapsed_us=59969
+Metal buffer=scratch requested=524288 allocated=524288 reserved=2097152
+Metal supervisor grant=9 rss=26492928 available=13303661199 elapsed_us=60100
+Metal buffer=queue requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=10 rss=27312128 available=13303661199 elapsed_us=60465
+Metal supervisor grant=92 rss=27230208 available=13303661199 elapsed_us=96152
+Metal phase=step price=12582912 live=2949232 delta=2949120 current=3342336 host_price=0 staging=0
+Metal supervisor grant=11 rss=27328512 available=13303661199 elapsed_us=96517
+Metal supervisor grant=93 rss=26460160 available=13303661199 elapsed_us=143441
+Metal phase=publish price=8388608 live=2162800 delta=2162688 current=2555904 host_price=0 staging=0
+Metal supervisor grant=94 rss=26460160 available=13303661199 elapsed_us=174576
+Metal phase=download price=6291456 live=1441904 delta=1441792 current=1835008 host_price=2916352 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=26460160 available=13303661199 elapsed_us=174761
+Metal device=Apple M1 job=9 rows=65536 width=64
+
+--- ok-true-65536-128.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3058
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=13303661199 elapsed_us=25524
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=13303661199 elapsed_us=25622
+Metal buffer=published requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=90 rss=24674304 available=13303661199 elapsed_us=41174
+Metal phase=upload price=4194304 live=721008 delta=720896 current=1114112 host_price=720896 staging=720896
+Metal supervisor grant=4 rss=24674304 available=13303661199 elapsed_us=41309
+Metal buffer=index requested=262144 allocated=262144 reserved=2097152
+Metal supervisor grant=6 rss=25149440 available=13303661199 elapsed_us=41837
+Metal supervisor grant=91 rss=25296896 available=13303661199 elapsed_us=59701
+Metal phase=index price=6291456 live=983152 delta=983040 current=1376256 host_price=0 staging=0
+Metal supervisor grant=7 rss=25296896 available=13303661199 elapsed_us=59838
+Metal buffer=next requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=8 rss=26017792 available=13303661199 elapsed_us=59993
+Metal buffer=scratch requested=524288 allocated=524288 reserved=2097152
+Metal supervisor grant=9 rss=26542080 available=13303661199 elapsed_us=60119
+Metal buffer=queue requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=10 rss=27361280 available=13303661199 elapsed_us=60501
+Metal supervisor grant=92 rss=27279360 available=13303661199 elapsed_us=96175
+Metal phase=step price=12582912 live=2949232 delta=2949120 current=3342336 host_price=0 staging=0
+Metal supervisor grant=11 rss=27377664 available=13303661199 elapsed_us=96551
+Metal supervisor grant=93 rss=26509312 available=13303661199 elapsed_us=143464
+Metal phase=publish price=8388608 live=2162800 delta=2162688 current=2555904 host_price=0 staging=0
+Metal supervisor grant=94 rss=26509312 available=13303661199 elapsed_us=174415
+Metal phase=download price=6291456 live=1441904 delta=1441792 current=1835008 host_price=2916352 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=26509312 available=13303661199 elapsed_us=174595
+Metal device=Apple M1 job=9 rows=65536 width=128
+
+--- ok-true-65536-256.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=2881
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23166976 available=13303661199 elapsed_us=25716
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=13303661199 elapsed_us=25816
+Metal buffer=published requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=90 rss=24674304 available=13303661199 elapsed_us=41333
+Metal phase=upload price=4194304 live=721008 delta=720896 current=1114112 host_price=720896 staging=720896
+Metal supervisor grant=4 rss=24674304 available=13303661199 elapsed_us=41449
+Metal buffer=index requested=262144 allocated=262144 reserved=2097152
+Metal supervisor grant=6 rss=25133056 available=13303661199 elapsed_us=41917
+Metal supervisor grant=91 rss=25280512 available=13131862507 elapsed_us=60271
+Metal phase=index price=6291456 live=983152 delta=983040 current=1376256 host_price=0 staging=0
+Metal supervisor grant=7 rss=25280512 available=13303661199 elapsed_us=60396
+Metal buffer=next requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=8 rss=26017792 available=13303661199 elapsed_us=60567
+Metal buffer=scratch requested=524288 allocated=524288 reserved=2097152
+Metal supervisor grant=9 rss=26542080 available=13303661199 elapsed_us=60702
+Metal buffer=queue requested=720896 allocated=720896 reserved=2097152
+Metal supervisor grant=10 rss=27361280 available=13303661199 elapsed_us=61078
+Metal supervisor grant=92 rss=27295744 available=13131862507 elapsed_us=97214
+Metal phase=step price=12582912 live=2949232 delta=2949120 current=3342336 host_price=0 staging=0
+Metal supervisor grant=11 rss=27394048 available=13303661199 elapsed_us=97616
+Metal supervisor grant=93 rss=26525696 available=13131862507 elapsed_us=144823
+Metal phase=publish price=8388608 live=2162800 delta=2162688 current=2555904 host_price=0 staging=0
+Metal supervisor grant=94 rss=26525696 available=13303661199 elapsed_us=175823
+Metal phase=download price=6291456 live=1441904 delta=1441792 current=1835008 host_price=2916352 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=26525696 available=13303661199 elapsed_us=176027
+Metal device=Apple M1 job=9 rows=65536 width=256
+
+--- ok-true-190649-64.log ---
+Metal supervisor grant=1 rss=13893632 available=13303661199 elapsed_us=3088
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23183360 available=13303661199 elapsed_us=25675
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23216128 available=13303661199 elapsed_us=25777
+Metal buffer=published requested=2097152 allocated=2097152 reserved=2097152
+Metal supervisor grant=90 rss=27459584 available=13303661199 elapsed_us=70608
+Metal phase=upload price=4194304 live=2097264 delta=2097152 current=2490368 host_price=2097152 staging=2097152
+Metal supervisor grant=4 rss=27459584 available=13303661199 elapsed_us=70731
+Metal buffer=index requested=762596 allocated=770048 reserved=2097152
+Metal supervisor grant=6 rss=28459008 available=13303661199 elapsed_us=71282
+Metal supervisor grant=91 rss=28540928 available=13303661199 elapsed_us=120965
+Metal phase=index price=6291456 live=2867312 delta=2867200 current=3260416 host_price=0 staging=0
+Metal supervisor grant=7 rss=28540928 available=13303661199 elapsed_us=121103
+Metal buffer=next requested=2097152 allocated=2097152 reserved=2097152
+Metal supervisor grant=8 rss=30638080 available=13303661199 elapsed_us=121383
+Metal buffer=scratch requested=1525192 allocated=1540096 reserved=2097152
+Metal supervisor grant=9 rss=32178176 available=13303661199 elapsed_us=121584
+Metal buffer=queue requested=2097152 allocated=2097152 reserved=2097152
+Metal supervisor grant=10 rss=34390016 available=13303661199 elapsed_us=122093
+Metal supervisor grant=92 rss=34308096 available=13303661199 elapsed_us=224425
+Metal phase=step price=12582912 live=8601712 delta=8601600 current=8994816 host_price=0 staging=0
+Metal supervisor grant=11 rss=34406400 available=13303661199 elapsed_us=224809
+Metal supervisor grant=93 rss=32014336 available=13303661199 elapsed_us=360044
+Metal phase=publish price=8388608 live=6291568 delta=6291456 current=6684672 host_price=0 staging=0
+Metal supervisor grant=94 rss=32014336 available=13303661199 elapsed_us=450752
+Metal phase=download price=6291456 live=4194416 delta=4194304 current=4587520 host_price=8421376 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=32014336 available=13303661199 elapsed_us=450953
+Metal device=Apple M1 job=9 rows=190649 width=64
+
+--- ok-true-190649-128.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3229
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=13303661199 elapsed_us=26145
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23166976 available=13303661199 elapsed_us=26300
+Metal buffer=published requested=2097152 allocated=2097152 reserved=2097152
+Metal supervisor grant=90 rss=27410432 available=13303661199 elapsed_us=71243
+Metal phase=upload price=4194304 live=2097264 delta=2097152 current=2490368 host_price=2097152 staging=2097152
+Metal supervisor grant=4 rss=27410432 available=13303661199 elapsed_us=71359
+Metal buffer=index requested=762596 allocated=770048 reserved=2097152
+Metal supervisor grant=6 rss=28393472 available=13303661199 elapsed_us=71901
+Metal supervisor grant=91 rss=28557312 available=13303661199 elapsed_us=121505
+Metal phase=index price=6291456 live=2867312 delta=2867200 current=3260416 host_price=0 staging=0
+Metal supervisor grant=7 rss=28557312 available=13303661199 elapsed_us=121640
+Metal buffer=next requested=2097152 allocated=2097152 reserved=2097152
+Metal supervisor grant=8 rss=30654464 available=13303661199 elapsed_us=121898
+Metal buffer=scratch requested=1525192 allocated=1540096 reserved=2097152
+Metal supervisor grant=9 rss=32210944 available=13303661199 elapsed_us=122095
+Metal buffer=queue requested=2097152 allocated=2097152 reserved=2097152
+Metal supervisor grant=10 rss=34406400 available=13303661199 elapsed_us=122580
+Metal supervisor grant=92 rss=34308096 available=13303661199 elapsed_us=224120
+Metal phase=step price=12582912 live=8601712 delta=8601600 current=8994816 host_price=0 staging=0
+Metal supervisor grant=11 rss=34406400 available=13303661199 elapsed_us=224499
+Metal supervisor grant=93 rss=32014336 available=13303661199 elapsed_us=358534
+Metal phase=publish price=8388608 live=6291568 delta=6291456 current=6684672 host_price=0 staging=0
+Metal supervisor grant=94 rss=32014336 available=13303661199 elapsed_us=449669
+Metal phase=download price=6291456 live=4194416 delta=4194304 current=4587520 host_price=8421376 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=32014336 available=13303661199 elapsed_us=449872
+Metal device=Apple M1 job=9 rows=190649 width=128
+
+--- ok-true-190649-256.log ---
+Metal supervisor grant=1 rss=13910016 available=13303661199 elapsed_us=3064
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23150592 available=13303661199 elapsed_us=26529
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23183360 available=13303661199 elapsed_us=26648
+Metal buffer=published requested=2097152 allocated=2097152 reserved=2097152
+Metal supervisor grant=90 rss=27426816 available=13303661199 elapsed_us=72758
+Metal phase=upload price=4194304 live=2097264 delta=2097152 current=2490368 host_price=2097152 staging=2097152
+Metal supervisor grant=4 rss=27426816 available=13303661199 elapsed_us=72900
+Metal buffer=index requested=762596 allocated=770048 reserved=2097152
+Metal supervisor grant=6 rss=28393472 available=13303661199 elapsed_us=73501
+Metal supervisor grant=91 rss=28573696 available=13131862507 elapsed_us=123494
+Metal phase=index price=6291456 live=2867312 delta=2867200 current=3260416 host_price=0 staging=0
+Metal supervisor grant=7 rss=28573696 available=13303661199 elapsed_us=123645
+Metal buffer=next requested=2097152 allocated=2097152 reserved=2097152
+Metal supervisor grant=8 rss=30670848 available=13303661199 elapsed_us=123915
+Metal buffer=scratch requested=1525192 allocated=1540096 reserved=2097152
+Metal supervisor grant=9 rss=32210944 available=13303661199 elapsed_us=124117
+Metal buffer=queue requested=2097152 allocated=2097152 reserved=2097152
+Metal supervisor grant=10 rss=34406400 available=13303661199 elapsed_us=124586
+Metal supervisor grant=92 rss=34308096 available=13131862507 elapsed_us=226553
+Metal phase=step price=12582912 live=8601712 delta=8601600 current=8994816 host_price=0 staging=0
+Metal supervisor grant=11 rss=34406400 available=13303661199 elapsed_us=226928
+Metal supervisor grant=93 rss=32014336 available=13131862507 elapsed_us=359454
+Metal phase=publish price=8388608 live=6291568 delta=6291456 current=6684672 host_price=0 staging=0
+Metal supervisor grant=94 rss=32014336 available=13303661199 elapsed_us=446659
+Metal phase=download price=6291456 live=4194416 delta=4194304 current=4587520 host_price=8421376 staging=0
+Metal released=1 launches=3 after=393216
+Metal supervisor grant=5 rss=32014336 available=13303661199 elapsed_us=446828
+Metal device=Apple M1 job=9 rows=190649 width=256
+
+--- Desenvolvimento anterior à revisão ensaiada, pricing-first ---
+Metal supervisor grant=1 rss=13959168 available=13131862507
+Metal context=65536 baseline=262144 recommended=12884901888 max=9534832640
+Metal supervisor grant=2 rss=23035904 available=13131862507
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23035904 available=13131862507
+Metal buffer=published requested=64 allocated=64 reserved=2097152
+Metal phase=upload price=4194304 live=176 delta=0 current=262144 host_price=16384
+Metal supervisor grant=4 rss=23085056 available=13131862507
+Metal buffer=index requested=20 allocated=20 reserved=2097152
+Metal supervisor grant=6 rss=23543808 available=13131862507
+Metal phase=index price=6291456 live=196 delta=131072 current=393216 host_price=0
+Metal supervisor grant=7 rss=23560192 available=13131862507
+Metal buffer=next requested=64 allocated=64 reserved=2097152
+Metal supervisor grant=8 rss=23560192 available=13131862507
+Metal buffer=scratch requested=40 allocated=40 reserved=2097152
+Metal supervisor grant=10 rss=23707648 available=13131862507
+Metal phase=step price=10485760 live=300 delta=131072 current=393216 host_price=0
+Metal phase=publish price=4194304 live=176 delta=131072 current=393216 host_price=0
+Metal phase=download price=4194304 live=176 delta=131072 current=393216 host_price=65536
+Erro: falha Metal (Budget) — Solução: confira a GPU, os limites e a compilação local
+Erro: falha Metal (Dispatch) — Solução: confira a GPU, os limites e a compilação local
+
+--- Desenvolvimento anterior à revisão ensaiada, pricing-idle ---
+Metal supervisor grant=1 rss=13975552 available=13131862507
+Metal context=65536 baseline=262144 recommended=12884901888 max=9534832640
+Metal supervisor grant=2 rss=22953984 available=13131862507
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=22953984 available=13131862507
+Metal buffer=published requested=64 allocated=64 reserved=2097152
+Metal phase=upload price=4194304 live=176 delta=0 current=262144 host_price=16384
+Metal supervisor grant=4 rss=23003136 available=13131862507
+Metal buffer=index requested=20 allocated=20 reserved=2097152
+Metal supervisor grant=6 rss=23494656 available=13131862507
+Metal phase=index price=6291456 live=196 delta=131072 current=393216 host_price=0
+Metal supervisor grant=7 rss=23511040 available=13131862507
+Metal buffer=next requested=64 allocated=64 reserved=2097152
+Metal supervisor grant=8 rss=23543808 available=13131862507
+Metal buffer=scratch requested=40 allocated=40 reserved=2097152
+Metal supervisor grant=10 rss=23805952 available=13131862507
+Metal phase=step price=10485760 live=300 delta=131072 current=393216 host_price=0
+Metal phase=publish price=4194304 live=176 delta=131072 current=393216 host_price=0
+Metal phase=download price=4194304 live=176 delta=131072 current=393216 host_price=65536
+trial elapsed_ms=0 after=393216
+trial elapsed_ms=20 after=393216
+trial elapsed_ms=40 after=393216
+trial elapsed_ms=60 after=393216
+trial elapsed_ms=80 after=393216
+trial elapsed_ms=100 after=393216
+trial elapsed_ms=120 after=393216
+trial elapsed_ms=140 after=393216
+trial elapsed_ms=160 after=393216
+trial elapsed_ms=180 after=393216
+trial elapsed_ms=200 after=393216
+Erro: falha Metal (Budget) — Solução: confira a GPU, os limites e a compilação local
+Erro: falha Metal (Dispatch) — Solução: confira a GPU, os limites e a compilação local
+
+--- Desenvolvimento anterior à revisão ensaiada, pricing-command ---
+Metal supervisor grant=1 rss=13942784 available=13131862507
+trial pipeline=[262144, 12884901888, 9534832640]
+trial command=[393216, 12884901888, 9534832640]
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640
+Metal supervisor grant=2 rss=23330816 available=13131862507
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23330816 available=13131862507
+Metal buffer=published requested=64 allocated=64 reserved=2097152
+Metal phase=upload price=4194304 live=176 delta=0 current=393216 host_price=16384
+Metal supervisor grant=4 rss=23379968 available=13131862507
+Metal buffer=index requested=20 allocated=20 reserved=2097152
+Metal supervisor grant=6 rss=23576576 available=13131862507
+Metal phase=index price=6291456 live=196 delta=0 current=393216 host_price=0
+Metal supervisor grant=7 rss=23609344 available=13131862507
+Metal buffer=next requested=64 allocated=64 reserved=2097152
+Metal supervisor grant=8 rss=23609344 available=13131862507
+Metal buffer=scratch requested=40 allocated=40 reserved=2097152
+Metal supervisor grant=10 rss=23707648 available=13131862507
+Metal phase=step price=10485760 live=300 delta=0 current=393216 host_price=0
+Metal phase=publish price=4194304 live=176 delta=0 current=393216 host_price=0
+Metal phase=download price=4194304 live=176 delta=0 current=393216 host_price=65536
+Metal released=1 launches=2 after=393216
+Metal supervisor grant=5 rss=23609344 available=13131862507
+Metal device=Apple M1 job=8 rows=5 width=64
+
+--- Desenvolvimento anterior à revisão ensaiada, q1-pilot-mutants ---
+control=tag sha256=32ed09fa80d39e7b0fc09d997208db79552bdffe8ed3ebeefc3c2882d5b72d2b exit=1
+Metal supervisor grant=1 rss=14008320 available=13131862507
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23511040 available=13131862507
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23543808 available=13131862507
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384
+Metal supervisor grant=4 rss=23576576 available=13131862507
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23773184 available=13131862507
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0
+Metal supervisor grant=7 rss=23773184 available=13131862507
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23773184 available=13131862507
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=9 rss=23805952 available=13131862507
+Metal buffer=queue requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=10 rss=24002560 available=13131862507
+Metal next=Field(0)
+Erro: falha Metal (Verification) — Solução: confira a GPU, os limites e a compilação local
+Erro: falha Metal (Pressure) — Solução: confira a GPU, os limites e a compilação local
+control=epoch sha256=d9fa73270af802607805765005de422f51c58e305201fc1f1740e93ed981b314 exit=1
+Metal supervisor grant=1 rss=14123008 available=13131862507
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23494656 available=13131862507
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23527424 available=13131862507
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384
+Metal supervisor grant=4 rss=23560192 available=13131862507
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23805952 available=13131862507
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0
+Metal supervisor grant=7 rss=23822336 available=13131862507
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23838720 available=13131862507
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=9 rss=23838720 available=13131862507
+Metal buffer=queue requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=10 rss=24084480 available=13131862507
+Metal next=Field(40)
+Erro: falha Metal (Verification) — Solução: confira a GPU, os limites e a compilação local
+Erro: falha Metal (Dispatch) — Solução: confira a GPU, os limites e a compilação local
+control=level sha256=4108b45012b06311094fdedf10367a20d616b563a94de01bc14bc032a1eb69d7 exit=1
+Metal supervisor grant=1 rss=14090240 available=13131862507
+Metal context=65536 baseline=393216 recommended=12884901888 max=9534832640 pipeline=262144 queue=393216
+Metal supervisor grant=2 rss=23396352 available=13131862507
+Metal buffer=root requested=112 allocated=112 reserved=2097152
+Metal supervisor grant=3 rss=23412736 available=13131862507
+Metal buffer=published requested=376 allocated=376 reserved=2097152
+Metal phase=upload price=4194304 live=488 delta=0 current=393216 host_price=16384
+Metal supervisor grant=4 rss=23445504 available=13131862507
+Metal buffer=index requested=132 allocated=132 reserved=2097152
+Metal supervisor grant=6 rss=23691264 available=13131862507
+Metal phase=index price=6291456 live=620 delta=0 current=393216 host_price=0
+Metal supervisor grant=7 rss=23674880 available=13131862507
+Metal buffer=next requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=8 rss=23674880 available=13131862507
+Metal buffer=scratch requested=264 allocated=264 reserved=2097152
+Metal supervisor grant=9 rss=23707648 available=13131862507
+Metal buffer=queue requested=376 allocated=376 reserved=2097152
+Metal supervisor grant=10 rss=23871488 available=13131862507
+Metal next=Field(304)
+Erro: falha Metal (Verification) — Solução: confira a GPU, os limites e a compilação local
+Erro: falha Metal (Dispatch) — Solução: confira a GPU, os limites e a compilação local
