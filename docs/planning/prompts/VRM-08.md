@@ -50,8 +50,10 @@ Em 30/12/2026, a revisão c379061 liberou VRM-08 após sete conferências. Plano
 
 Na revisão local `fee909c`, o [inventário e registro das tentativas](<../../evaluation/2026-12-30-vrm-08-status.md>) documenta a falta de Compute Sanitizer e de uma GPU NVIDIA acessível. Passaram 15 ensaios de escritores e sentinelas, 12 de recursos do host, um teste do estado de validação do pipeline e dez do comparador. O M1 confirmou 66 pipelines instrumentados nas três larguras. A execução comum e a instrumentada concordaram com a referência. A desativação intencional da camada gerou a recusa prevista.
 
+Na revisão `5605d49`, a [coleta no M1](<../../evaluation/2026-12-30-vrm-08-status.md>) verificou cinco pares de controles no último grupo parcial em blocos de 64, 128 e 256. O rastreador conferiu 12.351 escritas HCVM. As três injeções de duplicação foram detectadas em todas as linhas do índice.
+
 ## O que falta
 
-**Bloqueada.** Para repetir a parte local, executar `bash kernels/metal/validate.sh "$(mktemp -d)/audit"` na raiz da worktree. Para a sessão física, seguir a [retomada na NVIDIA](<../../evaluation/2026-12-30-vrm-08-status.md#retomar-na-nvidia>). Registrar as tentativas de escrita global na placa e medir a liberação real de recursos.
+**Bloqueada.** A [qualificação por plataforma](<../../engineering/multiplatform-qualification.md>) permite completar a prova no M1. Repetir os [diagnósticos](<../../../kernels/metal/diagnostics/README.md>), cobrir os acessos das cargas reais e as guardas, registrar os proprietários em publicação e emissão de filas e verificar a liberação de recursos. A opção CUDA tem [receita própria](<../../evaluation/2026-12-30-vrm-08-status.md#retomar-na-nvidia>).
 
-Comprovar os controles com as quatro ferramentas numa placa compatível, comparar as saídas e conservar os relatórios completos. Um detector ausente ou uma prova de falha incompleta impede conferir VRM-08 e iniciar DET-01.
+Quitar as seis fichas anteriores na ordem. Só uma prova completa permite concluir VRM-08 e iniciar DET-01.

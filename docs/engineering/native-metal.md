@@ -118,4 +118,4 @@ A variável local exige a confirmação de cada pipeline. No [adaptador Objectiv
 
 Para reexaminar os registros, use `cargo xtask memory --metal-audit PASTA/plain.log PASTA/instrumented.log` na raiz. O [comparador](<../../xtask/src/memory/metal.rs>) exige os 66 marcadores em ordem, compara as duas séries com o [registro anterior](<../evaluation/2026-12-30-vrm-07-sim.txt>) e verifica cada prazo antes de desconsiderar diferenças no relógio. Uma linha adicional de diagnóstico invalida a comparação. O ensaio cobre as entradas de despacho, memória e sorteio de `hc-guard metal`. Os exemplos da família de história continuam no comando `check.sh`.
 
-Os [resultados locais e os controles que faltam](<../evaluation/2026-12-30-vrm-08-status.md>) mantêm a qualificação NVIDIA em aberto.
+Para repetir os cinco diagnósticos e conferir a propriedade das escritas de HCVM, use as [sondas isoladas](<../../kernels/metal/diagnostics/README.md>). Os [resultados locais e os controles que faltam](<../evaluation/2026-12-30-vrm-08-status.md>) identificam o alcance da medição no M1.

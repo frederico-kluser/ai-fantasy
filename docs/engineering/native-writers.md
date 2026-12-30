@@ -2,7 +2,7 @@
 
 [VRM-08](<../planning/prompts/VRM-08.md>) · [Sonda de memória](<native-memory.md>) · [Arenas](<native-arenas.md>) · [Segurança de memória](<gpu-qualification.md#segurança-de-memória-em-execução>)
 
-**A qualificação permanece bloqueada.** O [diagnóstico de teste](<../../crates/memory/tests/writers/map.rs>) confere no host um mapa de escritas fornecido pelo ensaio. Os registros são sintéticos. Ainda faltam as observações das escritas reais do dispositivo e os relatórios das quatro ferramentas do Compute Sanitizer.
+O [diagnóstico de host](<../../crates/memory/tests/writers/map.rs>) usa registros sintéticos para conferir o mapa de escritas. As [sondas isoladas do M1](<../../kernels/metal/diagnostics/README.md>) também medem tentativas de escrita na GPU. Os [resultados parciais](<../evaluation/2026-12-30-vrm-08-status.md>) identificam os casos pendentes.
 
 ## Mapa por faixa lógica
 
@@ -39,6 +39,6 @@ Execute `cargo test --frozen -p hermeneutic-memory --test writers`. Os [testes](
 
 ## Limites da prova
 
-O detector acusa conflitos que aparecem nas marcas entregues. Duas escritas reais no mesmo endereço podem deixar um único valor final correto. Para descartar esse caso na placa, é preciso capturar as tentativas de escrita global e conferir seus proprietários, as bordas das colunas e as saídas por geometria. Os tempos e a ordem observados nas threads do host não descrevem a execução das threads da GPU.
+Em HCVM, uma segunda gravação igual à primeira deixaria o mesmo resultado final. Por isso o rastreador do M1 instrumenta cada tentativa em `Lane::store`. Para cada linha, confere os endereços, as larguras, os proprietários e a contagem em onze posições. A instrumentação preserva o cabeçalho de 112 bytes e ocupa mais 67.848 bytes. O controle de duplicação exige o sinal em todas as 257 posições de índice e confere os demais bytes. Essa observação cobre as chamadas instrumentadas na cópia de teste.
 
-A prova física requer rodadas separadas de `memcheck` para acessos inválidos e vazamentos, `initcheck` para leituras globais sem inicialização, `racecheck` para conflitos em memória compartilhada e `synccheck` para sincronização inválida. O alcance de `racecheck` deixa a atribuição das escritas globais a cargo do mapa de proprietários. Para cada ferramenta, conservar o controle negativo isolado, a execução íntegra, a versão, o comando, o código de saída e o relatório completo. A ausência de qualquer detector ou de seu controle mantém a ficha bloqueada.
+O [protocolo v3](<multiplatform-qualification.md>) exige uma prova por categoria. No Metal, combinar validação de shaders e instrumentação das operações. No CUDA, usar separadamente `memcheck`, `initcheck`, `racecheck` e `synccheck`. Nas duas plataformas é preciso completar o mapa de propriedade global, as guardas e o balanço de recursos. Cada detector precisa do respectivo controle negativo, execução íntegra, versão, comando, código de saída e relatório completo.
