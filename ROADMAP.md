@@ -6,15 +6,15 @@
 
 ## Estado do desenvolvimento
 
-**8 das 136 fichas estão concluídas. Uma começou e ainda precisa de aceite. As outras 127 não começaram na fila nativa.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
+**8 das 136 fichas estão concluídas. Duas passaram pela conferência funcional e aguardam a RTX. As outras 126 não começaram na fila nativa.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
 
 | Situação | Fichas | O que já existe | O que falta |
 | --- | ---: | --- | --- |
 | Concluídas | 8 | [RIG-01 a RIG-08](#rig) têm recibos integrados. O contrato, a compilação Rust, o verificador, a proteção da máquina e o primeiro despacho estão comprovados. | Manter os controles cumulativos nas etapas seguintes. |
-| Iniciada, conferida e pendente de aceite | 1 | [VRM-01](<docs/planning/prompts/VRM-01.md#o-que-já-foi-feito>) tem cálculo, sonda e [conferência do #173](<docs/evaluation/2026-12-28-vrm-01-sim.md>). Os 42 casos funcionais de T3 e os seis controles negativos passaram. | [Medir na RTX](<docs/planning/prompts/VRM-01.md#o-que-falta>) e anexar o recibo físico para concluir. |
-| Ainda não iniciadas | 127 | [VRM-02](<docs/planning/prompts/VRM-02.md>) está disponível. De VRM-03 a LIB-08, 126 fichas aguardam. | Começar pelas arenas de VRM-02 após a confirmação online. |
+| Conferidas e pendentes de aceite | 2 | [VRM-01](<docs/evaluation/2026-12-28-vrm-01-sim.md>) conferiu os custos dos buffers. [VRM-02](<docs/evaluation/2026-12-30-vrm-02-sim.md>) reutilizou as arenas por 10 mil ciclos em cada uma das três geometrias. | Medir e anexar os recibos na RTX, começando por VRM-01. |
+| Ainda não iniciadas | 126 | [VRM-03](<docs/planning/prompts/VRM-03.md>) é a próxima da fila. De VRM-04 a LIB-08, 125 fichas aguardam. | Impedir o acesso a posições recicladas após a confirmação online. |
 
-**Próxima ação.** Na `main` atualizada, executar `cargo xtask roadmap next` e retomar a fila por [VRM-02](<docs/planning/prompts/VRM-02.md>). A sonda de VRM-01 fornece o custo dos buffers. VRM-01 ocupa **1 das 8 vagas** para fichas conferidas que aguardam a RTX. Cada recibo físico continua obrigatório para o aceite. Veja o [protocolo v2](<docs/engineering/functional-qualification.md>).
+**Próxima ação.** Na `main` atualizada, executar `cargo xtask roadmap next` para confirmar [VRM-03](<docs/planning/prompts/VRM-03.md>). As duas conferências ocupam **2 das 8 vagas** da [qualificação v2](<docs/engineering/functional-qualification.md>). O aceite físico continua pela [medição de VRM-01](<docs/planning/prompts/VRM-01.md#o-que-falta>).
 
 ### Trabalho iniciado fora da fila de aceite
 
@@ -232,8 +232,8 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 | Ficha | Entrega | Requer | Estado | Evidência |
 | --- | --- | --- | --- | --- |
 | [VRM-01](<docs/planning/prompts/VRM-01.md>) | Calcular o custo completo de um lote | RIG-08 | Conferida | [Simulação](<docs/evaluation/2026-12-28-vrm-01-sim.md>) · [#173](https://github.com/frederico-kluser/ai-fantasy/pull/173) |
-| [VRM-02](<docs/planning/prompts/VRM-02.md>) | Reutilizar arenas sem alocação no passo | VRM-01 | Disponível | — |
-| [VRM-03](<docs/planning/prompts/VRM-03.md>) | Impedir acesso a posições recicladas | VRM-02 | Aguarda | — |
+| [VRM-02](<docs/planning/prompts/VRM-02.md>) | Reutilizar arenas sem alocação no passo | VRM-01 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-02-sim.md>) · [#183](https://github.com/frederico-kluser/ai-fantasy/pull/183) |
+| [VRM-03](<docs/planning/prompts/VRM-03.md>) | Impedir acesso a posições recicladas | VRM-02 | Disponível | — |
 | [VRM-04](<docs/planning/prompts/VRM-04.md>) | Conter transferências e leitores lentos | VRM-03 | Aguarda | — |
 | [VRM-05](<docs/planning/prompts/VRM-05.md>) | Publicar uma revisão inteira por vez | VRM-04 | Aguarda | — |
 | [VRM-06](<docs/planning/prompts/VRM-06.md>) | Recusar estouros de filas e falta de memória | VRM-05 | Aguarda | — |
