@@ -262,6 +262,39 @@ impl Device {
         rows: u32,
         block: u32,
     ) -> Result<Command, Error> {
+        let command = self.command()?;
+        // SAFETY: the pipeline and buffer outlive encoding. The retained
+        // command owns their GPU resources through completion.
+        unsafe {
+            let encoder = require(
+                send!(command.raw, c"computeCommandEncoder" -> Id),
+                Error::Dispatch,
+            )?;
+            encode(encoder, pipeline, buffer, rows, block);
+        }
+        Ok(command)
+    }
+
+    pub(super) fn copy(&self, from: &Buffer, to: &Buffer) -> Result<Command, Error> {
+        if from.len < 16 || to.len < 16 || from.handle.0 == to.handle.0 {
+            return Err(Error::Input);
+        }
+        let command = self.command()?;
+        // SAFETY: distinct live Metal buffers, aligned offsets zero and a
+        // checked extent. Both are retained by this command until completion.
+        unsafe {
+            let encoder = require(
+                send!(command.raw, c"blitCommandEncoder" -> Id),
+                Error::Dispatch,
+            )?;
+            send!(encoder, c"copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:" -> (),
+                from.handle.0 => Id, 0 => usize, to.handle.0 => Id, 0 => usize, 16 => usize);
+            send!(encoder, c"endEncoding" -> ());
+        }
+        Ok(command)
+    }
+
+    fn command(&self) -> Result<Command, Error> {
         // SAFETY: queue starts empty. Standard commandBuffer retains all
         // encoded resources until terminal status, including on host timeout.
         unsafe {
@@ -271,8 +304,6 @@ impl Device {
             if send!(raw, c"retainedReferences" -> Bool) == Bool::default() {
                 return Err(Error::Dispatch);
             }
-            let encoder = require(send!(raw, c"computeCommandEncoder" -> Id), Error::Dispatch)?;
-            encode(encoder, pipeline, buffer, rows, block);
             Ok(Command { _queue: queue, raw })
         }
     }
@@ -305,5 +336,22 @@ impl Command {
     pub(super) fn status(&self) -> usize {
         // SAFETY: the command is alive until the surrounding pool is drained.
         unsafe { send!(self.raw, c"status" -> usize) }
+    }
+}
+
+impl Buffer {
+    /// # Safety
+    /// The caller must observe terminal success on the owning command and
+    /// prevent any other command from writing this buffer until return.
+    pub(super) unsafe fn sample(&self) -> Result<[u8; 16], Error> {
+        if self.len < 16 {
+            return Err(Error::Input);
+        }
+        // SAFETY: shared storage, initialized, checked extent, no concurrent write.
+        unsafe {
+            let data = send!(self.handle.0, c"contents" -> Id);
+            let base = require(data, Error::Allocation)?;
+            Ok(ptr::read_unaligned(base.cast()))
+        }
     }
 }

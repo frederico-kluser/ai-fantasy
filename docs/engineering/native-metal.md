@@ -39,13 +39,18 @@ No macOS, `LocalGpu::open` seleciona Metal e dispensa o diretório PTX. No Linux
 | Despacho | 1.025 linhas, transformações, índices de grupos e bordas conferidos por `Vector`. | Diagnóstico de geometria. |
 | Memória | 257 linhas, índices invertidos, revisão anterior, candidata, temporários e bordas conferidos por `Probe`. | Dois passos em uma reserva contígua com troca de geração na mesma posição. A medição de arenas por dez mil ciclos segue pendente no M1. |
 | Sorteio Philox | Vetor histórico da operação 3 e lotes reordenados de 1.025 linhas. | Bloco de contador completo. Sorteios ponderados e respectivas recusas permanecem fora deste adaptador. |
+| Transferências | Sete cópias de 16 bytes entre buffers compartilhados, leitores ativos, confirmação e cancelamento. | A medição de RAM fixada em CUDA exige o respectivo perfil. |
 | História, vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
 
-Os três primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
+Os quatro primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
 
 ## Supervisão
 
 Em [VRM-03](<native-arenas.md#referências-e-gerações-em-vrm-03>), o adaptador reserva cinco posições no mesmo buffer. Na quinta, a conclusão do primeiro comando libera o temporário. Antes de enviar o segundo, o adaptador confirma que a nova geração ocupa o mesmo intervalo e que a anterior perdeu seus direitos. O cabeçalho fica intacto. O adaptador rearma os marcadores para que uma segunda execução omitida seja detectada. Após a última confirmação, verifica a aposentadoria e registra posição, deslocamento e gerações, sem expor endereços.
+
+Em [VRM-04](<native-arenas.md>), o ensaio de memória separa duas amostras após o segundo passo. Cada uma contém oito marcas e a primeira época da respectiva revisão. O mesmo [anel](<../../crates/memory/src/ring.rs>) usado pelo driver CUDA coordena dois pares de buffers de dados e um de controle. Antes das cópias, o supervisor libera a reserva dos seis buffers de 4.096 bytes. A pré-verificação considera uma página de 16 KiB por buffer. Essa margem de admissão é própria do ensaio no M1.
+
+Cada [cópia Metal](https://developer.apple.com/documentation/metal/mtlblitcommandencoder/copy%28from%3Asourceoffset%3Ato%3Adestinationoffset%3Asize%3A%29?language=objc) exige autorização própria. O destino recebe um marcador antes da leitura. O processo acompanha o estado de cada comando até a conclusão antes de devolver a posição. A ordem 42, 41 é a ordem de observação escolhida pelo teste. Três empréstimos mantêm ambas as posições ocupadas durante a confirmação. Uma cópia cancelada só devolve a posição após o comando terminar. A confirmação antiga precisa falhar com a posição já reutilizada.
 
 O processo cliente detém uma trava local e acompanha um único filho. A autorização é renovada antes de abrir o dispositivo, reservar o buffer e enviar o comando. Cada troca identifica a fase e o processo. O pai exige a confirmação final e o comprimento exato da resposta. A janela total do processo é de dez segundos. O comando enviado tem limite de 100 ms. Uma falha interrompe a operação e exige uma nova chamada explícita.
 

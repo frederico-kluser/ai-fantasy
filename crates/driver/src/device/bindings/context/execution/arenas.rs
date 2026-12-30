@@ -239,6 +239,21 @@ impl Pages for Kernel<'_, '_> {
         }
     }
 
+    fn transfers(
+        &mut self,
+        layout: &ArenaLayout,
+        revisions: &[[u8; 16]; 2],
+    ) -> Result<[u64; 16], i32> {
+        self.root(layout, Read)?;
+        self.root(layout, Write)?;
+        super::pinned::run(
+            &layout.transfer,
+            layout.root.handle(),
+            self.data.address,
+            revisions,
+        )
+    }
+
     fn allocations(&self) -> u64 {
         self.allocations
     }

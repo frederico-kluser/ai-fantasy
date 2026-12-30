@@ -76,6 +76,15 @@ fn expect(pipe: &mut impl Read, tag: u32, pid: u32) -> Result<(), Error> {
     Ok(())
 }
 
+pub(super) fn stages(bytes: &[u8]) -> &'static [u32] {
+    if bytes.starts_with(&2u32.to_le_bytes()) {
+        // Grants 6..13 cover ring setup and seven individual copies.
+        &[1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 5]
+    } else {
+        &[1, 2, 3, 5]
+    }
+}
+
 fn transmit(
     mut tx: impl Write,
     mut rx: impl Read,
@@ -84,12 +93,7 @@ fn transmit(
     limit: usize,
 ) -> Result<Vec<u8>, Error> {
     tx.write_all(bytes).map_err(|_| Error::Dispatch)?;
-    let stages: &[u32] = if bytes.starts_with(&2u32.to_le_bytes()) {
-        &[1, 2, 3, 4, 5]
-    } else {
-        &[1, 2, 3, 5]
-    };
-    for &stage in stages {
+    for &stage in stages(bytes) {
         expect(&mut rx, stage, watch.pid)?;
         watch.sample(stage == 5)?;
         let permit = [stage, std::process::id()].map(u32::to_le_bytes);

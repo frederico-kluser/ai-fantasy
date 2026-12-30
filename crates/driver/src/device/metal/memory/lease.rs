@@ -24,6 +24,13 @@ fn column(map: &mut Arena<5>, base: u64, size: usize, op: Access) -> Result<u64,
         .map_err(|_| Error::Input)
 }
 
+fn check_scratch(map: &Arena<5>, handle: &Handle, base: u64, at: u64) -> Result<(), Error> {
+    if map.address(handle, Access::Read, (0, SIZE), base) != Ok(at) {
+        return Err(Error::Input);
+    }
+    Ok(())
+}
+
 fn header(map: &mut Arena<5>, base: u64, probe: Probe) -> Result<([u8; ROOT], Slice), Error> {
     if column(map, base, ROOT, Access::Read)? != base {
         return Err(Error::Input);
@@ -35,6 +42,7 @@ fn header(map: &mut Arena<5>, base: u64, probe: Probe) -> Result<([u8; ROOT], Sl
     let at = map
         .address(&work.handle(), Access::Write, (0, SIZE), base)
         .map_err(|_| Error::Input)?;
+    check_scratch(map, &work.handle(), base, at)?;
     let record = probe
         .record(Operation::Step, |slot| match slot {
             slot::PUBLISHED => published,
@@ -113,6 +121,7 @@ impl Lease {
         let work = claim(&mut self.arena, SIZE)?;
         let key = work.handle();
         let at = self.arena.address(&key, Access::Write, (0, SIZE), base);
+        check_scratch(&self.arena, &key, base, at.map_err(|_| Error::Input)?)?;
         if key.slot() != self.old.slot()
             || key.generation() != u64::MAX
             || at

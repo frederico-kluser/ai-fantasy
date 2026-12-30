@@ -6,22 +6,22 @@
 
 ## Estado do desenvolvimento
 
-**8 das 136 fichas estão concluídas. Três passaram pela conferência funcional e aguardam a RTX. As outras 125 não começaram na fila nativa.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
+**8 das 136 fichas estão concluídas. Quatro passaram pela conferência funcional e aguardam a RTX. As outras 124 não começaram na fila nativa.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
 
 | Situação | Fichas | O que já existe | O que falta |
 | --- | ---: | --- | --- |
 | Concluídas | 8 | [RIG-01 a RIG-08](#rig) têm recibos integrados. O contrato, a compilação Rust, o verificador, a proteção da máquina e o primeiro despacho estão comprovados. | Manter os controles cumulativos nas etapas seguintes. |
-| Conferidas e pendentes de aceite | 3 | [VRM-01](<docs/evaluation/2026-12-28-vrm-01-sim.md>) conferiu custos, [VRM-02](<docs/evaluation/2026-12-30-vrm-02-sim.md>) reutilizou arenas e [VRM-03](<docs/evaluation/2026-12-30-vrm-03-sim.md>) protegeu as posições recicladas. | Medir e anexar os recibos na RTX, começando por VRM-01. |
-| Ainda não iniciadas | 125 | [VRM-04](<docs/planning/prompts/VRM-04.md>) é a próxima da fila. De VRM-05 a LIB-08, 124 fichas aguardam. | Conter transferências e leitores lentos após a confirmação online. |
+| Conferidas e pendentes de aceite | 4 | [VRM-01](<docs/evaluation/2026-12-28-vrm-01-sim.md>) conferiu custos, [VRM-02](<docs/evaluation/2026-12-30-vrm-02-sim.md>) reutilizou arenas, [VRM-03](<docs/evaluation/2026-12-30-vrm-03-sim.md>) protegeu as posições recicladas e [VRM-04](<docs/evaluation/2026-12-30-vrm-04-sim.md>) preservou os leitores durante as transferências. | Medir e anexar os recibos na RTX, começando por VRM-01. |
+| Ainda não iniciadas | 124 | [VRM-05](<docs/planning/prompts/VRM-05.md>) é a próxima da fila. De VRM-06 a LIB-08, 123 fichas aguardam. | Publicar uma revisão inteira por vez após a confirmação online. |
 
-**Próxima ação.** Na `main` atualizada, executar `cargo xtask roadmap next` para confirmar [VRM-04](<docs/planning/prompts/VRM-04.md>). As três conferências ocupam **3 das 8 vagas** da [qualificação v2](<docs/engineering/functional-qualification.md>). O aceite físico continua pela [medição de VRM-01](<docs/planning/prompts/VRM-01.md#o-que-falta>).
+**Próxima ação.** Na `main` atualizada, executar `cargo xtask roadmap next` para confirmar [VRM-05](<docs/planning/prompts/VRM-05.md>). As quatro conferências ocupam **4 das 8 vagas** da [qualificação v2](<docs/engineering/functional-qualification.md>). O aceite físico continua pela [medição de VRM-01](<docs/planning/prompts/VRM-01.md#o-que-falta>).
 
 ### Trabalho iniciado fora da fila de aceite
 
 | Frente | Já feito | Falta e onde retomar |
 | --- | --- | --- |
 | Qualificação no Mac | A decisão do [#174](https://github.com/frederico-kluser/ai-fantasy/pull/174) e o verificador do [#182](https://github.com/frederico-kluser/ai-fantasy/pull/182) separam prova funcional e física. | Conferir a primeira série contra a RTX e renovar os artefatos da [sessão Linux](<docs/planning/technical-debt.md#quando-pagar-cada-dívida>). |
-| GPU local | No [Apple M1 com Metal](<docs/engineering/native-metal.md>), a GPU executou despacho, dois passos de memória com a mesma posição e o contador Philox nos três tamanhos de bloco. No Linux, o [modo CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) escolhe uma placa com capacidade 8.9. | Ampliar os kernels da API comum, medir as arenas e comparar os programas completos em cada perfil. |
+| GPU local | No [Apple M1 com Metal](<docs/engineering/native-metal.md>), a GPU executou despacho, dois passos de memória com a mesma posição, sete cópias e o contador Philox nos três tamanhos de bloco. No Linux, o [modo CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) escolhe uma placa com capacidade 8.9. | Ampliar os kernels da API comum, medir as arenas e comparar os programas completos em cada perfil. |
 | Vila e dois lares | O piloto anual, o mês e a correção dos empréstimos de abertura do [#176](https://github.com/frederico-kluser/ai-fantasy/pull/176) já têm código. | [Validar cotas](<docs/planning/prompts/POP-04.md#trabalho-anterior>), [repetir o mês](<docs/planning/prompts/POP-08.md#trabalho-anterior>) e [medir a vila](<docs/planning/prompts/VDA-04.md#trabalho-anterior>). |
 | Cenas e campanhas | Gravação e leitura passaram. O rastreio de carga a frio está integrado. | [Localizar a falha de retomada e verificar o futuro](<docs/planning/prompts/SAV-04.md#trabalho-anterior>). |
 | Migração das regras | O [#178](https://github.com/frederico-kluser/ai-fantasy/pull/178) corrigiu casos de agenda, publicação e crédito. | Revalidar [agenda](<docs/planning/prompts/DET-05.md#trabalho-anterior>), [diário](<docs/planning/prompts/SAV-02.md#trabalho-anterior>) e [crédito](<docs/planning/prompts/TRC-05.md#trabalho-anterior>). Completar a [triagem do legado](<docs/planning/technical-debt.md#triagem-do-legado>). |
@@ -235,8 +235,8 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 | [VRM-01](<docs/planning/prompts/VRM-01.md>) | Calcular o custo completo de um lote | RIG-08 | Conferida | [Simulação](<docs/evaluation/2026-12-28-vrm-01-sim.md>) · [#173](https://github.com/frederico-kluser/ai-fantasy/pull/173) |
 | [VRM-02](<docs/planning/prompts/VRM-02.md>) | Reutilizar arenas sem alocação no passo | VRM-01 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-02-sim.md>) · [#183](https://github.com/frederico-kluser/ai-fantasy/pull/183) |
 | [VRM-03](<docs/planning/prompts/VRM-03.md>) | Impedir acesso a posições recicladas | VRM-02 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-03-sim.md>) · [#185](https://github.com/frederico-kluser/ai-fantasy/pull/185) |
-| [VRM-04](<docs/planning/prompts/VRM-04.md>) | Conter transferências e leitores lentos | VRM-03 | Disponível | — |
-| [VRM-05](<docs/planning/prompts/VRM-05.md>) | Publicar uma revisão inteira por vez | VRM-04 | Aguarda | — |
+| [VRM-04](<docs/planning/prompts/VRM-04.md>) | Conter transferências e leitores lentos | VRM-03 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-04-sim.md>) · [#187](https://github.com/frederico-kluser/ai-fantasy/pull/187) |
+| [VRM-05](<docs/planning/prompts/VRM-05.md>) | Publicar uma revisão inteira por vez | VRM-04 | Disponível | — |
 | [VRM-06](<docs/planning/prompts/VRM-06.md>) | Recusar estouros de filas e falta de memória | VRM-05 | Aguarda | — |
 | [VRM-07](<docs/planning/prompts/VRM-07.md>) | Interromper carga com trabalho pendente | VRM-06 | Aguarda | — |
 | [VRM-08](<docs/planning/prompts/VRM-08.md>) | Auditar memória e sincronização do dispositivo | VRM-07 | Aguarda | — |

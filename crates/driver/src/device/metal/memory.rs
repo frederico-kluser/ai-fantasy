@@ -60,5 +60,20 @@ pub(super) fn verify(body: &[u8], width: u32) -> Result<(), Error> {
     probe.verify_next(revision).map_err(|_| Error::Verification)
 }
 
+/// Two fixed-size samples, each containing the first eight tags and the
+/// first complete epoch. No addresses or relocated root words can escape.
+#[cfg(target_os = "macos")]
+pub(super) fn samples(frame: &[u8]) -> Result<[[u8; 16]; 2], Error> {
+    if frame.len() != BYTES {
+        return Err(Error::Input);
+    }
+    Ok([ROOT, ROOT + NEXT].map(|start| {
+        let mut bytes = [0; 16];
+        bytes[..8].copy_from_slice(&frame[start..start + 8]);
+        bytes[8..].copy_from_slice(&frame[start + EPOCH..start + EPOCH + 8]);
+        bytes
+    }))
+}
+
 #[cfg(test)]
 mod tests;
