@@ -17,19 +17,59 @@ duplicate c01e3e152fc193d0c50677a7a6bd245f3938ed99bc1ac827b52839d696478052 78347
 
 BANNER = (r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3} "
           r"hc-guard\[[0-9]+:[0-9]+\] Metal GPU Validation Enabled")
-COUNTERS = (r"Metal (?:supervisor|context=[0-9]+|buffer=[a-z]+|phase=[a-z]+)"
-            r"(?: [a-z_]+=[0-9]+)+")
+FIELDS = {
+    "supervisor": "grant rss available elapsed_us",
+    "context": "context baseline recommended max pipeline queue",
+    "buffer": "buffer requested allocated reserved",
+    "phase": "phase price live delta current host_price staging",
+}
+
+
+def counters(text):
+    lines = []
+    values = {key: [] for key in FIELDS}
+    for line in text.splitlines():
+        kind = line.split(" ", 2)[1].split("=")[0] if line.startswith("Metal ") else ""
+        if kind not in FIELDS:
+            lines.append(line)
+            continue
+        keys = FIELDS[kind].split()
+        fields = [key + ("=([a-z]+)" if key in ("phase", "buffer") else "=([0-9]+)") for key in keys]
+        prefix = "Metal supervisor " if kind == "supervisor" else "Metal "
+        match = re.fullmatch(prefix + " ".join(fields), line)
+        if not match:
+            return [], None
+        values[kind].append(match.groups())
+    return lines, values
+
+
+def measured(data, reader, fault):
+    phases = ["upload", "index", "step", "publish", "download"]
+    buffers = ["root", "published", "index", "next", "scratch"] + ["queue"] * reader
+    grants = [1, 2, 3, 90, 4, 6, 91, 7, 8] + [9] * reader + [10, 92] + [11] * reader + [93, 94, 5]
+    if fault:
+        phases, buffers, grants = phases[:1], buffers[:3], grants[:6]
+    if data is None or len(data["context"]) != 1:
+        return None
+    if [item[0] for item in data["phase"]] != phases:
+        return None
+    if [item[0] for item in data["buffer"]] != buffers:
+        return None
+    if [item[0] for item in data["supervisor"]] != list(map(str, grants)):
+        return None
+    return data["context"][0][1]
 
 
 def valid(rows, width, reader, text):
-    lines = [line for line in text.splitlines() if not re.fullmatch(COUNTERS, line)]
-    if not lines or not re.fullmatch(BANNER, lines[0]):
+    lines, data = counters(text)
+    baseline = measured(data, reader, False)
+    if baseline is None or not lines or not re.fullmatch(BANNER, lines[0]):
         return False
     checks = [f"Metal shader_validation=enabled entry=hc_memory_v1 width={width}"]
     for op, count in enumerate([1, 4, 3][:2 + reader], 1):
         checks.append(f"Metal stores op={op} rows={rows} width={width} marks={rows * count}")
     checks.append(f"Metal device=Apple M1 job={8 + reader} rows={rows} width={width}")
-    released = f"Metal released=1 launches={2 + reader} after=[0-9]+"
+    released = f"Metal released=1 launches={2 + reader} after={baseline}"
     return (lines[1:-2] == checks[:-1] and lines[-1] == checks[-1]
             and re.fullmatch(released, lines[-2]) is not None)
 
@@ -80,9 +120,12 @@ def bind(root):
             return Err(Error::Verification);
         }""", """{
         let (rows, width, op) = (self.rows, self.width, op as u32);
-        let marks = stores::inspect(self.mapped(slot::ROOT)?, &header, rows, width, op)
+        let frame = self.mapped(slot::ROOT)?;
+        let marks = stores::inspect(frame, &header, rows, width, op)
             .map_err(|()| {
-                eprintln!("Metal stores rejected op={op} rows={rows} width={width}");
+                if stores::duplicate_index(frame, &header, rows, width, op) {
+                    eprintln!("Metal stores rejected op={op} rows={rows} width={width} duplicate=257");
+                }
                 Error::Verification
             })?;
         eprintln!("Metal stores op={op} rows={rows} width={width} marks={marks}");
@@ -133,9 +176,11 @@ def positive(guard, out):
 
 
 def duplicate(width, text):
-    lines = [line for line in text.splitlines() if not re.fullmatch(COUNTERS, line)]
+    lines, data = counters(text)
+    if measured(data, True, True) is None:
+        return False
     expected = [f"Metal shader_validation=enabled entry=hc_memory_v1 width={width}",
-                f"Metal stores rejected op=1 rows=257 width={width}",
+                f"Metal stores rejected op=1 rows=257 width={width} duplicate=257",
                 REJECTION, REJECTION.replace("Verification", "Dispatch")]
     return len(lines) == 5 and re.fullmatch(BANNER, lines[0]) is not None and lines[1:] == expected
 

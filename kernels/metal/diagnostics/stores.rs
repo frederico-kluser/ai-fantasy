@@ -100,6 +100,29 @@ pub(super) fn inspect(
     Ok(count)
 }
 
+// A generic rejection is insufficient. Normalize only the exact repeated
+// index counters in a private copy, then check every other byte as usual.
+pub(super) fn duplicate_index(
+    frame: &[u8],
+    header: &[u8; 112],
+    rows: u32,
+    width: u32,
+    op: u32,
+) -> bool {
+    if rows != 257 || op != 1 || frame.len() != 112 + ROWS * ROW_BYTES {
+        return false;
+    }
+    let mut copy = frame.to_vec();
+    for row in copy[112..].as_chunks_mut::<ROW_BYTES>().0 {
+        let counter = &mut row[9 * 24..9 * 24 + 4];
+        if counter != 2u32.to_le_bytes() {
+            return false;
+        }
+        counter.copy_from_slice(&1u32.to_le_bytes());
+    }
+    inspect(&copy, header, rows, width, op) == Ok(ROWS)
+}
+
 // VRM-08 independent host check. Test all operations and widths, metadata,
 // counts, address and owner words, stale slots, alignment, alias and overflow.
 #[cfg(test)]
@@ -163,6 +186,22 @@ mod tests {
         fn check(&self) -> Result<usize, ()> {
             inspect(&self.frame, &self.header, self.rows, self.width, self.op)
         }
+    }
+
+    #[test]
+    fn given_index_repetition_when_metadata_also_changes_then_reject_the_diagnosis() {
+        let mut sample = Sample::new(257, 128, 1);
+        let check = |s: &Sample| super::duplicate_index(&s.frame, &s.header, 257, 128, 1);
+        assert!(!check(&sample));
+        for row in 0..257 {
+            sample.frame[112 + row * 264 + 9 * 24] = 2;
+        }
+        assert!(check(&sample));
+        sample.frame[112 + 9 * 24 + 8] ^= 1;
+        assert!(!check(&sample));
+        sample.frame[112 + 9 * 24 + 8] ^= 1;
+        sample.frame[112 + 256 * 264 + 9 * 24] = 1;
+        assert!(!check(&sample));
     }
 
     #[test]

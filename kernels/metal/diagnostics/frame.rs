@@ -29,7 +29,7 @@ fn check_edges(words: &[[u8; 4]], case: u32) -> Result<(), ()> {
     edges.all(|word| *word == [FILL; 4]).then_some(()).ok_or(())
 }
 
-/// Return the observed first signal only after checking the complete reply.
+/// Return the signal from the last row only after checking the complete reply.
 pub(super) fn inspect(bytes: &[u8], case: u32) -> Result<u32, ()> {
     if bytes.len() != WORDS * 4 {
         return Err(());
@@ -38,7 +38,7 @@ pub(super) fn inspect(bytes: &[u8], case: u32) -> Result<u32, ()> {
     check_edges(words, case)?;
     let rows = words[GUARD..WORDS - GUARD].as_chunks::<4>().0;
     for (row, entry) in rows.iter().enumerate() {
-        let signal = if row == 0 && case % 2 == 1 {
+        let signal = if row == ROWS - 1 && case % 2 == 1 {
             1 << (case / 2)
         } else {
             0
@@ -47,7 +47,7 @@ pub(super) fn inspect(bytes: &[u8], case: u32) -> Result<u32, ()> {
             return Err(());
         }
     }
-    Ok(u32::from_le_bytes(rows[0][2]))
+    Ok(u32::from_le_bytes(rows[ROWS - 1][2]))
 }
 
 // VRM-08 only. The independent vectors exercise the request, ten exact
@@ -56,7 +56,7 @@ pub(super) fn inspect(bytes: &[u8], case: u32) -> Result<u32, ()> {
 mod tests {
     use super::{inspect, request};
 
-    // Expected (counter, row-zero signal) for each control and its fault.
+    // Expected (counter, row-256 signal) for each control and its fault.
     const VECTORS: [(u32, u32); 10] = [
         (0, 0),
         (0, 1),
@@ -75,7 +75,7 @@ mod tests {
         bytes[..4].copy_from_slice(&case.to_le_bytes());
         bytes[4..8].copy_from_slice(&count.to_le_bytes());
         for row in 0u32..257 {
-            let value = if row == 0 { code } else { 0 };
+            let value = if row == 256 { code } else { 0 };
             bytes.extend(
                 [row, case, value, 0xc01a_f00d]
                     .into_iter()
@@ -95,11 +95,23 @@ mod tests {
     }
 
     #[test]
-    fn given_each_control_and_fault_when_all_words_agree_then_report_the_first_signal() {
+    fn given_each_control_and_fault_when_all_words_agree_then_report_the_last_row_signal() {
         for (case, (count, code)) in VECTORS.into_iter().enumerate() {
             let case = case as u32;
             assert_eq!(inspect(&reply(case, count, code), case), Ok(code));
             assert_eq!(inspect(&request(case).unwrap(), case), Err(()));
+        }
+    }
+
+    #[test]
+    fn given_a_fault_on_row_zero_when_the_tail_is_clean_then_reject_the_wrong_group() {
+        for case in [1, 3, 5, 7, 9] {
+            let (count, code) = VECTORS[case];
+            let mut bytes = reply(case as u32, count, code);
+            // Move the complete signal from the 257th record to the first.
+            bytes.copy_within(4168..4172, 72);
+            bytes[4168..4172].fill(0);
+            assert_eq!(inspect(&bytes, case as u32), Err(()));
         }
     }
 
@@ -130,7 +142,7 @@ mod tests {
     }
 
     #[test]
-    fn given_one_modified_byte_anywhere_when_inspecting_then_withhold_the_first_signal() {
+    fn given_one_modified_byte_anywhere_when_inspecting_then_withhold_the_last_row_signal() {
         let mut bytes = reply(9, 2, 16);
         for at in 0..bytes.len() {
             bytes[at] ^= 1;

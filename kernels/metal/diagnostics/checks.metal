@@ -1,7 +1,7 @@
 // Isolated test entry. Never link it into the production dispatch library.
 // Test plan: 257 rows at 64, 128 and 256 threads, with one live tail lane.
 // Selector       0 1 2 3 4 5 6 7 8  9
-// Row zero code  0 1 0 2 0 4 0 8 0 16
+// Row 256 code   0 1 0 2 0 4 0 8 0 16
 // Device claims  0 0 0 0 0 0 0 0 1  2
 // Verify all 1060 words. Only frame[0:2] and the 257 four-word records
 // differ from the initial canaries. Other rows always have code zero.
@@ -37,7 +37,7 @@ static inline void attempt(threadgroup Shadow &shadow, device uint *frame,
         atomic_fetch_add_explicit(&shadow.count, 1u, memory_order_relaxed);
     }
     if ((selector == 8 || selector == 9) && writer) {
-        // Both requests target row zero. Count them before any payload write.
+        // Both requests target row 256. Count them before any payload write.
         atomic_fetch_add_explicit(global_claims(frame), 1u, memory_order_relaxed);
     }
 }
@@ -51,7 +51,7 @@ static inline uint checked_read(device uint *frame, uint row, uint count) {
 static inline uint inspect(threadgroup Shadow &shadow, device uint *frame,
                            uint selector, uint width, uint count) {
     if (selector < 2)
-        return checked_read(frame, selector == 1 ? count : 0u, count);
+        return checked_read(frame, selector == 1 ? count : count - 1u, count);
     uint claims = atomic_load_explicit(&shadow.count, memory_order_relaxed);
     if (selector < 4) {
         if (claims == 0)
@@ -81,13 +81,15 @@ kernel void hc_dispatch_v1(device uint *frame [[buffer(0)]],
         atomic_store_explicit(&shadow.count, 0u, memory_order_relaxed);
     }
     threadgroup_barrier(mem_flags::mem_threadgroup);
-    if (row < width)
+    // The tail group starts at 256 for every allowed width. Its inactive
+    // lanes participate in the probes and barriers, never in row output.
+    if (row - lane == count - 1u)
         attempt(shadow, frame, selector, lane);
     threadgroup_barrier(mem_flags::mem_threadgroup | mem_flags::mem_device);
 
     if (row >= count)
         return;
-    uint code = row == 0 ? inspect(shadow, frame, selector, width, count) : 0u;
+    uint code = row == count - 1u ? inspect(shadow, frame, selector, width, count) : 0u;
     // The diagnostic record itself always has exactly one writer.
     uint offset = 16 + 4 * row;
     frame[offset] = row;

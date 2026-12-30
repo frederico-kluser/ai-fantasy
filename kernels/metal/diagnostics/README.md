@@ -6,11 +6,13 @@ Estes arquivos pertencem exclusivamente ao laboratório de [VRM-08](<../../../do
 
 - Exercitar 257 linhas para incluir um grupo final com uma única linha ativa em blocos de 64, 128 e 256. Conferir todos os registros, as duas bordas, a confirmação do dispositivo, a instrumentação do pipeline e a saída do processo.
 - Testar separadamente limites de coluna, estado de inicialização, concorrência no grupo, participação em barreira e disputa de propriedade global. Executar primeiro o caso íntegro e depois a cópia com uma tentativa inválida. A função de teste registra a violação antes que o acesso ilegal ocorra. Em todas as variantes as barreiras físicas têm participação uniforme.
-- Exigir zero no caso íntegro e recusa do supervisor com o bit previsto na primeira linha no negativo. O coletor precisa rejeitar códigos genéricos, negação sem o detector esperado, outra geometria, log duplicado ou incompleto e saída inesperada.
+- Exigir zero no caso íntegro e recusa do supervisor com o bit previsto na linha 256, a única ativa do último grupo no negativo. O coletor precisa rejeitar códigos genéricos, negação sem o detector esperado, outra geometria, log duplicado ou incompleto e saída inesperada.
 
 ## Plano de rastreamento HCVM
 
 Em uma segunda cópia isolada, observar todas as chamadas de escrita de cada linha de `Index`, `Step` e `Read`. Guardar a contagem de tentativas, largura, endereço e dono apenas na memória do executor. Publicar somente totais e resultados da verificação. Conferir cada operação antes de reutilizar o registro. Rejeitar posição omitida, escrita em coluna indevida, duplicação e regiões sobrepostas. Introduzir duas escritas consecutivas iguais no índice negativo para confirmar que a contagem detecta uma duplicação que o valor final ocultaria.
+
+Recusar um sinal na linha zero em vez da última. Exigir a contagem de duas tentativas nas 257 linhas do índice, com todos os outros campos intactos. Rejeitar recusa genérica, contagem parcial ou endereço adulterado.
 
 Cobrir 1, 31, 32, 33 e 257 linhas com leitor nas três geometrias. Testar também a ausência da fila com 257 linhas. Manter separado o preço da instrumentação. A prova de consumo da biblioteca distribuída permanece a da versão íntegra.
 
