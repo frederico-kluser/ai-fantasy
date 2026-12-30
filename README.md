@@ -11,13 +11,13 @@
 
 **O próximo produto é uma biblioteca Rust nativa.** A GPU gera o Mundo Base e executa as regras de cada simulação. A biblioteca permite inspecionar o passado, acompanhar mudanças e continuar uma campanha salva. A aplicação final fica a cargo de quem usar o motor.
 
-- [Plano e exemplo dos dois lares](<ROADMAP.md>) · [Dívidas técnicas](<docs/planning/technical-debt.md>) · [Decisão de plataforma](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Conferência no Mac e aceite na RTX](<docs/engineering/functional-qualification.md>).
+- [Plano e exemplo dos dois lares](<ROADMAP.md>) · [Dívidas técnicas](<docs/planning/technical-debt.md>) · [Decisão de plataforma](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>).
 - **O que já roda** — A [biblioteca experimental](<docs/engineering/native-migration.md>) simula o piloto anual com 100 a 300 fundadores, o primeiro mês de dois lares e cenas sociais. Permite consultar dados privados, salvar, reabrir e continuar. Esses cenários têm contratos e horizontes próprios.
 - **O que falta** — Integrar as regras na formação de um Mundo Base por décadas, verificar escalabilidade, recuperação e desempenho e entregar uma API estável. As evidências da [conversão do protótipo](<docs/engineering/native-rules.md>) e os recibos do roteiro têm escopos diferentes.
 
 ## Usar a GPU local
 
-No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios. Confira as seis regras históricas da API comum com os vetores de referência. No Linux, o [perfil CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) permite rodar a vila, o mês e as cenas em uma GPU NVIDIA compatível com o alvo 8.9. O aceite de referência continua vinculado à RTX 4070 Laptop.
+No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios. Confira as seis regras históricas da API comum com os vetores de referência. No Linux, o [perfil CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) permite rodar a vila, o mês e as cenas em uma GPU NVIDIA compatível com o alvo 8.9. A ficha pode receber aceite no M1 ou na RTX 4070 Laptop após cumprir os controles do perfil escolhido.
 
 ```bash
 bash kernels/metal/check.sh
@@ -34,7 +34,7 @@ cargo xtask graph
 cargo xtask roadmap audit
 ```
 
-A auditoria local separa os recibos de aceite das até oito conferências funcionais que aguardam a RTX. Para confirmar a primeira ficha liberada, consulte o [procedimento de integração](<docs/engineering/native-evidence.md>) e use `cargo xtask roadmap next` na versão integrada.
+A auditoria local separa os recibos de aceite das até oito conferências funcionais que aguardam prova física. Para identificar a primeira pendência, use `cargo xtask roadmap qualify`. Para confirmar a primeira ficha liberada, consulte o [procedimento de integração](<docs/engineering/native-evidence.md>) e use `cargo xtask roadmap next` na versão integrada.
 
 A [sonda de memória](<docs/engineering/native-supervision.md>) confere a máquina em repouso e testa a interrupção de uma carga ociosa. A [inspeção da GPU](<docs/engineering/native-device.md>) confere a RTX 4070 Laptop e os limites de memória antes de criar contexto. A [receita do módulo](<docs/engineering/native-module.md>) reproduz o PTX, valida a arquitetura e as entradas, carrega a sonda e confere a liberação dos recursos. A [prova de ABI](<docs/engineering/native-abi.md>) executa a primeira leitura e escrita na GPU e verifica campos e sentinelas byte a byte. O [despacho de diagnóstico](<docs/engineering/native-dispatch.md>) ensaia a fila, a confirmação de término, o aborto e a liberação dos recursos. O [custo de um lote](<docs/engineering/native-memory.md>) é calculado em bytes antes da primeira reserva. `cargo xtask memory LINHAS` mostra a conta sem placa.
 

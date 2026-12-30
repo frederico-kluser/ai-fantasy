@@ -2,7 +2,7 @@
 
 A fila vigente é a do [Hermeneutic Core em Rust e GPU](<../../../ROADMAP.md#dag>). Cada tarefa ativa tem uma ficha individual nesta pasta. Os demais arquivos preservam as especificações e as evidências das rodadas anteriores.
 
-**Desde VRM-01**, a [qualificação v2](<../../engineering/functional-qualification.md>) separa o desenvolvimento do aceite. Nas fichas, a exigência de predecessora integrada e comprovada e a cláusula de bloqueio integral regem o aceite. Para desenvolver, a exceção de [D-48](<../decisions.md#motor-nativo-em-rust-e-gpu>) permite até oito conferidas aguardando apenas a prova física.
+**Desde VRM-01**, a [qualificação v2](<../../engineering/functional-qualification.md>) separa o desenvolvimento do [aceite físico v3](<../../engineering/multiplatform-qualification.md>). Nas fichas, a exigência de predecessora integrada e comprovada e a cláusula de bloqueio integral regem o aceite. Para desenvolver, a exceção de [D-48](<../decisions.md#motor-nativo-em-rust-e-gpu>) permite até oito conferidas aguardando apenas a prova física.
 
 ## 1. Como iniciar um agente
 
@@ -10,7 +10,7 @@ Para uma tarefa de desenvolvimento autorizada, substituir o ID pelo primeiro lib
 
 ```text
 Execute somente <ID> do ROADMAP nativo. Leia o contrato do projeto, o ADR 0090,
-a ficha docs/planning/prompts/<ID>.md e os protocolos de qualificação v1 e v2.
+a ficha docs/planning/prompts/<ID>.md e os protocolos de qualificação v1, v2 e v3.
 Verifique o prefixo, registre os testes e separe conferência funcional de aceite.
 Em falha, pare a fila, preserve a última revisão válida e corrija a causa.
 ```
@@ -18,7 +18,7 @@ Em falha, pare a fila, preserve a última revisão válida e corrija a causa.
 ## 2. Antes de começar
 
 1. Ler [AGENTS.md](<../../../AGENTS.md>), [produto](<../../product.md>), [ADR 0090](<../../architecture/adr/0090-native-gpu-engine.md>), [protocolo de aceite](<../../engineering/gpu-qualification.md>) e o [contrato de execução](<../../../ROADMAP.md#contrato-de-execução>).
-2. Na raiz limpa, atualizar a referência de `origin/main` e seguir a [verificação nativa](<../../engineering/native-evidence.md>). Confirmar a tarefa com `cargo xtask roadmap next`. Conferir a evidência de cada tarefa anterior, inclusive regressões reabertas. Confirmar que o ID está na fila nativa. [RIG-01](<RIG-01.md>) é a entrada. O antigo PR de CUL-01 não libera nem impede tarefas nativas.
+2. Na raiz limpa, atualizar a referência de `origin/main` e seguir a [verificação nativa](<../../engineering/native-evidence.md>). Confirmar a tarefa com `cargo xtask roadmap next` para desenvolvimento ou `cargo xtask roadmap qualify` para quitação. Conferir a evidência de cada tarefa anterior, inclusive regressões reabertas. Confirmar que o ID está na fila nativa. [RIG-01](<RIG-01.md>) é a entrada. O antigo PR de CUL-01 não libera nem impede tarefas nativas.
 3. Reutilizar a worktree correta se já existir. Criar as demais em `../ai-fantasy.worktrees/` com o ID em minúsculas. A `main` fica no repositório original. Conferir as mudanças locais antes de sincronizar por merge.
 
    ```bash
@@ -37,7 +37,7 @@ Em falha, pare a fila, preserve a última revisão válida e corrija a causa.
 
 ## 3. Durante a tarefa
 
-Quando começar uma ficha, atualize a linha do roadmap e inclua no prompt as seções **O que já foi feito** e **O que falta**. Cite revisão ou PR, testes executados, resultado, pendências e o primeiro passo reproduzível. Ao conferir, deixe explícito o que ainda depende da RTX. Ao concluir, vincule o recibo. Preserve o contrato dos testes, os critérios e os recibos já integrados. No registro de evidência, use a ficha da base conforme o [procedimento da fila](<../../engineering/native-evidence.md#como-montar-a-prova>).
+Quando começar uma ficha, atualize a linha do roadmap e inclua no prompt as seções **O que já foi feito** e **O que falta**. Cite revisão ou PR, testes executados, resultado, pendências e o primeiro passo reproduzível. Ao conferir, deixe explícito o que ainda depende da GPU física. Ao concluir, vincule o recibo. Preserve o contrato dos testes, os critérios e os recibos já integrados. No registro de evidência, use a ficha da base conforme o [procedimento da fila](<../../engineering/native-evidence.md#como-montar-a-prova>).
 
 Uma ficha em espera pode ter **Trabalho anterior** com vetores ou um piloto a reaproveitar. Esse registro não inicia a ficha. Consulte o [resumo de desenvolvimento](<../../../ROADMAP.md#estado-do-desenvolvimento>) para localizar a frente em andamento.
 

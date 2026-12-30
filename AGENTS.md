@@ -18,10 +18,11 @@
 - **Retomada.** Ler o [guia](docs/planning/prompts/README.md), a ficha e a
   [qualificação v2](docs/engineering/functional-qualification.md). D-48 permite até oito
   fichas conferidas com prova física pendente. Falha ou prova funcional ausente bloqueia
-  a fila. O aceite v2 da fila exige a RTX. A execução local usa a GPU compatível da máquina.
+  a fila. O [aceite v3](docs/engineering/multiplatform-qualification.md) admite Metal no M1
+  ou CUDA na RTX 4070 Laptop, com provas e limites próprios de cada plataforma.
   Ver [Metal no M1](docs/engineering/native-metal.md) e [ADR 0095](docs/architecture/adr/0095-local-gpu.md).
   Respeitar os limites de RAM e VRAM e interromper o trabalho em pressão crítica.
-- **Decisões.** [D-44 a D-49](docs/planning/decisions.md#motor-nativo-em-rust-e-gpu)
+- **Decisões.** [D-44 a D-50](docs/planning/decisions.md#motor-nativo-em-rust-e-gpu)
   definem a plataforma e o aceite nativo. As regras de TypeScript, TSDoc, site, IA,
   navegador e comandos npm abaixo descrevem o protótipo enquanto ele permanecer no repositório.
 - **Licença:** código MIT; pesos de modelos não são distribuídos (ADR 0019).
@@ -132,7 +133,8 @@ No [workspace nativo](docs/engineering/native-build.md), use `cargo build --froz
 `cargo test --workspace --frozen` e `cargo xtask graph`. A compilação do dispositivo
 usa o alvo e a nightly da documentação. Confira a [fila e os recibos](docs/engineering/native-evidence.md)
 com `cargo xtask roadmap audit`. Só `cargo xtask roadmap next` na revisão integrada
-e com GitHub disponível confirma a primeira tarefa liberada.
+e com GitHub disponível confirma a primeira tarefa liberada para desenvolvimento.
+Para quitar a conferida mais antiga, use `cargo xtask roadmap qualify` nas mesmas condições.
 Os comandos existentes abaixo verificam o protótipo e a documentação.
 
 Node 24 (`.node-version`; com fnm: `fnm use 24`). Lista completa no [README](README.md#como-rodar).
