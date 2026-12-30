@@ -4,9 +4,9 @@
 
 ## Execução local
 
-O perfil ensaiado usa macOS 27.2, Apple M1 com 16 GiB de memória unificada, Rust 1.100.1 via Rustup, Python 3 e o compilador Metal 32023.921 do Xcode. No macOS, o Cargo compila e verifica as três bibliotecas ao construir o driver. A execução usa os bytes incorporados ao binário local. Use um supervisor da mesma revisão, em diretório de confiança.
+O perfil ensaiado usa macOS 27.2, Apple M1 com 16 GiB de memória unificada, Rust 1.100.1 via Rustup, Python 3 e o compilador Metal 32023.921 do Xcode. No macOS, o Cargo compila e verifica as quatro bibliotecas ao construir o driver. A execução usa os bytes incorporados ao binário local. Use um supervisor da mesma revisão, em diretório de confiança.
 
-Na raiz do repositório, execute os comandos abaixo em sequência.
+Na raiz do repositório, `bash kernels/metal/check.sh` seleciona o compilador fixado no projeto, compila o supervisor e executa os diagnósticos no Mac. A seleção vale só durante o comando. Para incluir a prova de reprodutibilidade da compilação, execute a sequência completa abaixo.
 
 ```bash
 export PATH="$(dirname "$(rustup which rustc)"):$PATH"
@@ -15,6 +15,7 @@ python3 -B kernels/metal/test_build.py
 cargo build --frozen -p hermeneutic-driver --bin hc-guard
 target/debug/hc-guard metal
 cargo run --frozen --example check_local -- target/debug/hc-guard
+cargo run --frozen --example check_rules -- --local-history target/debug/hc-guard
 ```
 
 A segunda variável permite que o Rustup localize a biblioteca LLVM durante a remoção dos símbolos de depuração em builds de distribuição. O diagnóstico identifica a GPU em cada operação. O exemplo exercita a [biblioteca](<../../crates/engine/src/local.rs>) com chaves distintas. A entrada de cada linha contém duas palavras de chave, baixa primeiro, seguidas por quatro palavras de contador. O resultado traz quatro palavras por linha. Todas são `u32`. A sessão inteira falha se um marcador de conclusão faltar, se a geometria divergir ou se uma palavra de entrada ou borda mudar.
@@ -32,17 +33,42 @@ fn exemplo() -> Result<(), Error> {
 
 No macOS, `LocalGpu::open` seleciona Metal e dispensa o diretório PTX. No Linux, o mesmo exemplo usa `Rule::Counter` pelo caminho CUDA, com a seleção de uma [placa local compatível](<native-device.md#simulação-na-placa-local>). O cliente abre sem criar contexto. A admissão da placa ocorre na chamada. O [dispositivo padrão do Metal](https://developer.apple.com/documentation/metal/mtldevice) é consultado no processo de execução.
 
+## Avaliar regras históricas
+
+A chamada `LocalGpu::evaluate` recebe de 1 a 1.025 comandos. Use blocos de 64, 128 ou 256 threads. Cada resposta contém a regra, uma recusa opcional e as palavras de resultado. A biblioteca mantém a ordem das entradas. Uma chamada incompleta pode receber uma recusa da GPU e deixar as demais linhas válidas. Se o lote contiver uma regra fora do conjunto comum, a biblioteca recusa o lote inteiro antes de abrir o dispositivo.
+
+O exemplo usa a [cadeia de titularidade](<native-rules.md>) de três intervalos contíguos. O valor 1 confirma a ligação e os dois seguintes identificam as pontas. No segundo pedido, o elo central foi interrompido.
+
+```rust
+use hermeneutic_core::{Call, Error, LocalGpu, Rule};
+
+fn encadear() -> Result<(), Error> {
+    let gpu = LocalGpu::open("target/debug/hc-guard", "kernels/probe/reviewed")?;
+    let pedidos = [
+        Call::new(Rule::Join, &[4, 1, 1, 3, 3, 2])?,
+        Call::new(Rule::Join, &[4, 1, 3, 3, 3, 2])?,
+    ];
+    let resultados = gpu.evaluate(&pedidos, 128)?;
+    assert_eq!(resultados[0].values, [1, 4, 2]);
+    assert_eq!(resultados[1].values, [0]);
+    Ok(())
+}
+```
+
+O lote usa o [formato da família de história](<../../kernels/metal/README.md#ligação-com-as-fontes-rust>) em ambos os caminhos. O comando `check_rules --local-history` compara as cinco operações com o [mesmo corpus](<../../eval/native/history.txt>) e confere a ausência de saída nas recusas. Consulte o [registro da verificação](<../evaluation/2026-12-30-metal-history.md>).
+
 ## Cobertura
 
 | Operação | Prova no M1 | Limite |
 | --- | --- | --- |
 | Despacho | 1.025 linhas, transformações, índices de grupos e bordas conferidos por `Vector`. | Diagnóstico de geometria. |
 | Memória | 257 linhas, índices invertidos, revisão anterior, candidata, temporários e bordas conferidos por `Probe`. | Dois passos em uma reserva contígua com troca de geração na mesma posição. A medição de arenas por dez mil ciclos segue pendente no M1. |
-| Sorteio Philox | Vetor histórico da operação 3 e lotes reordenados de 1.025 linhas. | Bloco de contador completo. Sorteios ponderados e respectivas recusas permanecem fora deste adaptador. |
+| Sorteio Philox | Vetor histórico da operação 3 e lotes reordenados de 1.025 linhas. | Bloco completo via `counters` ou `evaluate`. |
 | Transferências | Sete cópias de 16 bytes entre buffers compartilhados, leitores ativos, confirmação e cancelamento. | A medição de RAM fixada em CUDA exige o respectivo perfil. |
-| História, vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
+| História | `Draw`, `Counter`, `Reconstruct`, `Join` e `Reflection`, com sorteios uniformes e ponderados, titulares, censos e contagens condicionais. | Cinco das treze operações da família. |
+| Vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
 
-Os quatro primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
+Os cinco primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
 
 ## Supervisão
 

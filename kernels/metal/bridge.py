@@ -1,12 +1,14 @@
 """Narrow adapter from pinned Rust LLVM IR to the typed pointers of AIR 2.9.
 
-Only the three reviewed single-function modules are admitted. Recheck their
+Only the reviewed single-function modules are admitted. Recheck their
 IR and device vectors before updating a fingerprint or adding another entry.
 """
 
 import hashlib
 import re
 from pathlib import Path
+
+import history_bridge
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {
@@ -16,6 +18,18 @@ SOURCES = {
     "kernels/src/draws.rs": "14ef5c661573aed54641838602654f0a3f53fe637c47b9103828dae8733da2d3",
     "kernels/metal/draws.rs": "559b78f02c1be48a26e5bf0f0b4364343ffd21594c91db73a5852be206e9f4ea",
     "kernels/metal/abi.ll.in": "56b1dbe6c272f40f123c0be918e72f7bdc4d35fd3781325495c1e6d1e15e2606",
+    "kernels/metal/history.rs.in": "b9f8d265d72f5edf088f8932c96f7844f780b9fe0227f32f6aba05eef98b5c0b",
+    "kernels/src/device.rs": "a0cc81b9680fb5407d3270e4e5bbb974ee0a3b154741586d2222076238b2aeb9",
+    "kernels/src/rules.rs": "bc08fa649ddcbe6760423d0adbcc00404d74f21864a96a62e1c22751924f71b0",
+    "kernels/src/history/mod.rs": "ddc7f2c6f40a64e4cf1b4fa589b7c85223c98ffd24a977134acf80e26db13d5c",
+    "kernels/src/history/bridge.rs": "d70207b00d58447a2753ab6b1f2d6eb082ea909a5753b93d5608e0e2fdae7780",
+    "kernels/src/history/random.rs": "d6f4e8eff14e33a28f7fe6d5ea2fd7b1fa6efdd0c9ccdf4b2c3e1298b04eddc7",
+    "kernels/src/history/reconstruct.rs": "e2964383f6470e679fa94eccd5d6a0ddba0eb352dc0c8d50a71033f193106cc0",
+    "kernels/src/history/calendar.rs": "5b272845c6d6c2459654a977d5273a04f7940340eb71c5bf27c2dc21b6753379",
+    "kernels/src/history/stages.rs": "ef97b869028769f986df36e4cf263c19bbaf34894bc2f9ae9d26400a00666d93",
+    "crates/schema/src/batch.rs": "87b9c1894a0aca78f7ee0b04a78b77ffd81e91f1fbebd657d22fc2999800d0fd",
+    "crates/schema/src/program.rs": "391c20750f00d6379f48ff64b27cfd6f519dc35fb4542aa72a86bb4ad6f494c0",
+    "crates/schema/src/rule.rs": "578d3c56b6446a5addc3df0274021547e04034e5320704a2329f0952a9041abb",
 }
 
 # Target-specific names and metadata never enter device data.
@@ -81,14 +95,17 @@ def stage(path):
     (path / "shared.rs").write_text(texts["kernels/src/draws.rs"])
     draws = once(texts["kernels/metal/draws.rs"], r"\.\./src/draws\.rs", "shared.rs")
     (path / "draws.rs").write_text(draws)
+    history_bridge.stage(path, texts, once, PARAMS)
     return texts["kernels/metal/abi.ll.in"]
 
 
 def stride(match):
     # A Rust GEP over [N x i8] advances N bytes for each array element.
     out, size, base, index = match.groups()
-    return (f"  {out}.scaled = mul i64 {index}, {size}\n"
-            f"  {out} = getelementptr inbounds i8, {DEVICE} {base}, i64 {out}.scaled")
+    # LLVM numeric IDs cannot carry a suffix, so name those temporaries.
+    scaled = "%scaled." + out[1:] if out[1:].isdigit() else out + ".scaled"
+    return (f"  {scaled} = mul i64 {index}, {size}\n"
+            f"  {out} = getelementptr inbounds i8, {DEVICE} {base}, i64 {scaled}")
 
 
 def cast(match):
@@ -114,6 +131,8 @@ def device_pointers(body):
 def lower(llvm, entry, metadata):
     if llvm.count("define ") != 1 or f"define void @{entry}(" not in llvm:
         raise ValueError("símbolo Rust inesperado")
+    if entry == "hc_history_v1":
+        llvm = history_bridge.traps(llvm)
     body = llvm.split("\nstart:\n", 1)[1].split("\n}", 1)[0]
     # AIR uses older LLVM syntax. Drop only optimizer hints and branch weights.
     body = re.sub(r", !(?:noalias|prof) !\d+", "", body)

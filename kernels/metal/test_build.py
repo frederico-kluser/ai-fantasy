@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -27,6 +28,12 @@ def digest(path):
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_given_an_unknown_panic_when_lowering_history_then_the_build_stops(self):
+        llvm = ("define void @hc_history_v1() {\nstart:\n"
+                "  tail call void @panic_invented()\n  unreachable\n}\n")
+        with self.assertRaises(ValueError):
+            bridge.lower(llvm, "hc_history_v1", "")
+
     def test_given_a_modified_source_when_checked_then_it_is_rejected(self):
         actual = (HERE / "draws.rs").read_bytes() + b" "
         expected = bridge.SOURCES["kernels/metal/draws.rs"]
@@ -68,6 +75,36 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(library.read_bytes(), b"old")
         self.assertFalse((self.root / "manifest.json").exists())
 
+    def test_given_history_when_staged_then_only_the_five_reviewed_rules_are_reachable(self):
+        bridge.stage(self.root)
+        source = (self.root / "ops/history/mod.rs").read_text()
+        self.assertEqual(re.findall(r"Rule::(\w+) =>", source),
+                         ["Draw", "Counter", "Reconstruct", "Join", "Reflection"])
+        self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
+
+    def test_given_a_modified_draw_rule_when_staging_then_the_build_stops(self):
+        source = "kernels/src/history/random.rs"
+        original = Path.read_bytes
+
+        def modified(path):
+            data = original(path)
+            return data + b" " if path == bridge.ROOT / source else data
+
+        with patch.object(Path, "read_bytes", modified):
+            with self.assertRaisesRegex(ValueError, "random.rs"):
+                bridge.stage(self.root)
+
+    def test_given_a_history_panic_when_lowered_then_it_traps_without_completion(self):
+        abi = bridge.stage(self.root)
+        ir = build.rust(self.root, "history")
+        air = bridge.lower(ir, "hc_history_v1", abi)
+        self.assertGreater(air.count("call void @llvm.trap()"), 0)
+        self.assertEqual(air.count("  unreachable"), air.count("call void @llvm.trap()"))
+        self.assertEqual(air.count("  ret void"), 1)
+        self.assertEqual(air.count("store volatile i32 1212350721,"), 1)
+        self.assertNotIn("@rust_eh_personality", air)
+        self.assertNotIn("@_R", air)
+
     def test_given_matching_tools_when_building_then_outputs_are_reproducible(self):
         first = self.root / "a"
         second = self.root / "b"
@@ -77,10 +114,11 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
+        self.check_library(record, first, second, "history")
 
     def check_library(self, record, first, second, name):
         metadata = record["kernels"][name]

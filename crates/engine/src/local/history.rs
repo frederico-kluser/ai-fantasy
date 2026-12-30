@@ -1,0 +1,96 @@
+//! Shared rule results from the two native transports.
+use super::{LocalGpu, geometry, metal};
+use crate::{Call, Error, Outcome, Refusal, Rule};
+
+#[cfg(test)]
+mod tests;
+
+/// One device decision in input order. A refusal publishes no values.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Decision {
+    /// Operation requested by the caller.
+    pub rule: Rule,
+    /// Typed rejection of this individual call, if any.
+    pub refusal: Option<Refusal>,
+    /// Device output words in wire order, excluding framing and padding.
+    pub values: Vec<u32>,
+}
+
+impl Decision {
+    fn checked(call: &Call, outcome: Option<Outcome<'_>>) -> Result<Self, Error> {
+        let result = outcome.ok_or(Error::Reply)?;
+        if result.rule != call.rule() {
+            return Err(Error::Reply);
+        }
+        let values = result.values().collect::<Vec<_>>();
+        if result.refusal.is_none() && !valid_layout(result.rule, &values) {
+            return Err(Error::Reply);
+        }
+        Ok(Self {
+            rule: result.rule,
+            refusal: result.refusal,
+            values,
+        })
+    }
+}
+
+// Check only the published wire shape. The device alone evaluates the rule.
+fn valid_layout(rule: Rule, values: &[u32]) -> bool {
+    match rule {
+        Rule::Counter | Rule::Reflection => values.len() == 4,
+        Rule::Draw => values.len() == 11,
+        Rule::Join => matches!(values, [0] | [1, _, _]),
+        Rule::Reconstruct => matches!(
+            (values.first(), values.len()),
+            (Some(0), 11) | (Some(1), 2) | (Some(2), 1)
+        ),
+        _ => false,
+    }
+}
+
+impl LocalGpu {
+    /// Evaluate independent Counter, Join, Draw, Reconstruct and Reflection calls
+    /// in one supervised GPU batch, preserving input order and typed refusals.
+    ///
+    /// # Errors
+    /// Accepts 1 to 1,025 calls and blocks of 64, 128 or 256 threads. Unsupported
+    /// rules fail before submission. A transport or reply error discards the batch.
+    pub fn evaluate(&self, calls: &[Call], block: u32) -> Result<Vec<Decision>, Error> {
+        geometry(calls.len(), block)?;
+        if calls.iter().any(|call| !metal::supports(call.rule())) {
+            return Err(Error::Shape);
+        }
+        #[cfg(target_os = "linux")]
+        {
+            let output = self.gpu.evaluate(calls, block)?;
+            calls
+                .iter()
+                .enumerate()
+                .map(|(i, call)| Decision::checked(call, output.outcome(i)))
+                .collect()
+        }
+        #[cfg(target_os = "macos")]
+        {
+            let input = crate::runner::history_input(calls, block)?;
+            let frame = metal::history(&self.worker, calls.len() as u32, block, &input)
+                .map_err(super::metal_error)?;
+            decisions(calls, &frame)
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        Err(Error::Worker)
+    }
+}
+
+#[cfg(any(test, target_os = "macos"))]
+fn decisions(calls: &[Call], frame: &[u8]) -> Result<Vec<Decision>, Error> {
+    let mode = crate::Mode::History;
+    let stride = mode.stride() * 4;
+    if frame.len() != calls.len() * stride {
+        return Err(Error::Reply);
+    }
+    calls
+        .iter()
+        .zip(frame.chunks_exact(stride))
+        .map(|(call, row)| Decision::checked(call, Outcome::decode(mode, crate::Record(row))))
+        .collect()
+}

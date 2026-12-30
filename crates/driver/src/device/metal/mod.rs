@@ -1,5 +1,8 @@
 //! Bounded Metal workloads compiled from the same Rust kernels.
 
+use hermeneutic_schema::rule::Rule;
+
+#[cfg(any(target_os = "macos", test))]
 mod memory;
 #[cfg(target_os = "macos")]
 #[allow(unsafe_code, reason = "Audited Metal and Darwin Objective-C ABI")]
@@ -30,7 +33,10 @@ pub enum Error {
     Input,
 }
 
+#[cfg(any(target_os = "macos", test))]
 mod counter;
+#[cfg(any(target_os = "macos", test))]
+mod rules;
 #[cfg(test)]
 mod tests;
 
@@ -39,10 +45,21 @@ mod supervisor;
 #[cfg(target_os = "macos")]
 mod worker;
 #[cfg(target_os = "macos")]
-pub use supervisor::{check, counters};
+pub use supervisor::{check, counters, history};
 #[cfg(target_os = "macos")]
 pub use worker::serve;
 
+/// Whether this rule is included in the reviewed Metal History kernel.
+/// This reports protocol support, independently of local device availability.
+#[must_use]
+pub fn supports(rule: Rule) -> bool {
+    matches!(
+        rule,
+        Rule::Draw | Rule::Counter | Rule::Reconstruct | Rule::Join | Rule::Reflection
+    )
+}
+
+#[cfg(any(target_os = "macos", test))]
 fn request([job, rows, block]: [u32; 3]) -> Result<usize, Error> {
     if !matches!(block, 64 | 128 | 256) || !(1..=counter::LIMIT as u32).contains(&rows) {
         return Err(Error::Input);
@@ -51,6 +68,7 @@ fn request([job, rows, block]: [u32; 3]) -> Result<usize, Error> {
         1 => Ok(0),
         2 if rows == memory::ROWS => Ok(0),
         3 => Ok(rows as usize * 24),
+        4 => Ok(rules::batch(rows, block)?.input_bytes()),
         _ => Err(Error::Input),
     }
 }

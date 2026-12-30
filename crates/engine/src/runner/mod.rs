@@ -173,6 +173,11 @@ impl Gpu {
     }
 }
 
+#[cfg(any(test, target_os = "macos"))]
+pub(crate) fn history_input(calls: &[crate::Call], block: u32) -> Result<Vec<u8>, Error> {
+    Ok(Request::calls(Mode::History, calls, block)?.data)
+}
+
 struct Request {
     job: Job,
     mode: Mode,

@@ -1,11 +1,12 @@
 //! Private single-command process. Only closed entries and host-checked shapes.
-use super::{Error, counter::Frame, memory, request, runtime};
+use super::{Error, counter::Frame, memory, request, rules, runtime};
 use crate::device::probe::Vector;
 use std::io::{Read, Write};
 
 const DISPATCH: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/dispatch.metallib"));
 const MEMORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/memory.metallib"));
 const DRAWS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/draws.metallib"));
+const HISTORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/history.metallib"));
 
 fn dispatch(rows: u32, width: u32) -> Result<String, Error> {
     let vector = Vector::new(rows, width).map_err(|_| Error::Input)?;
@@ -37,6 +38,13 @@ fn draws(input: &[u8], width: u32) -> Result<(String, Vec<u8>), Error> {
     Ok((gpu, bytes))
 }
 
+fn history(input: &[u8], rows: u32, width: u32) -> Result<(String, Vec<u8>), Error> {
+    let batch = rules::check(rows, width, input)?;
+    let mut frame = batch.frame(input).map_err(|_| Error::Input)?;
+    let gpu = runtime::run(HISTORY, batch.mode().entry(), &mut frame, rows, width)?;
+    Ok((gpu, rules::verify(batch, frame, input)?))
+}
+
 /// Serve exactly one bounded command from the Metal supervisor.
 ///
 /// # Errors
@@ -55,6 +63,7 @@ pub fn serve() -> Result<(), Error> {
         1 => (dispatch(rows, width)?, vec![]),
         2 => (step(width)?, vec![]),
         3 => draws(&input, width)?,
+        4 => history(&input, rows, width)?,
         _ => return Err(Error::Input),
     };
     permit(5)?;

@@ -4,7 +4,7 @@
 
 ## Simulação na placa local
 
-A [API comum](<native-metal.md>) seleciona Metal no macOS e CUDA no Linux. Em Linux, a biblioteca usa a placa NVIDIA compatível disponível para calcular os blocos de contador. Para executar os demais programas em CUDA local, abra a mesma biblioteca com `Gpu::open_local_cuda`. Os modos de história, vila e cena continuam com os mesmos kernels, limites, dados de entrada e validação dos resultados.
+A [API comum](<native-metal.md>) seleciona Metal no macOS e CUDA no Linux. Em Linux, a biblioteca usa a placa NVIDIA compatível disponível para calcular os blocos de contador e executar as cinco regras de história da API comum. Para executar os demais programas em CUDA local, abra a mesma biblioteca com `Gpu::open_local_cuda`. Os modos de história, vila e cena continuam com os mesmos kernels, limites, dados de entrada e validação dos resultados.
 
 A versão atual tem um conjunto de módulos revisado para capacidade de computação 8.9. O supervisor precisa encontrar um único adaptador elegível. Recusa inventário incompleto, identidade duplicada, nenhuma placa compatível ou ambiguidade. O processo isolado reconfirma a identidade, a arquitetura, a ausência de contexto, a memória e a geometria antes do trabalho. O nome comercial da placa local pode variar. Essa seleção mantém o [monitor de pressão](<native-supervision.md>) e requer as mesmas ferramentas de Linux. Falha de admissão encerra o pedido.
 

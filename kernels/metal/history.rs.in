@@ -1,0 +1,21 @@
+//! Isolated no_std crate for the five reviewed scalar History rules.
+//! The bridge stages the shared schema, Row, Call and rule modules in ops/.
+#![no_std]
+#![allow(dead_code)]
+
+extern crate self as hermeneutic_schema;
+
+#[path = "ops/batch.rs"]
+mod batch;
+#[path = "ops/device.rs"]
+mod device;
+#[path = "ops/draws.rs"]
+mod draws;
+#[path = "ops/history/mod.rs"]
+mod history;
+#[path = "ops/program.rs"]
+mod program;
+#[path = "ops/rule.rs"]
+mod rule;
+#[path = "ops/rules.rs"]
+mod rules;

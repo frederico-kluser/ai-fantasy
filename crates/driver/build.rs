@@ -12,10 +12,15 @@ fn main() {
         "probe/dispatch.rs",
         "memory/mod.rs",
         "src/draws.rs",
+        "src/device.rs",
+        "src/rules.rs",
+        "src/history",
     ] {
         println!("cargo:rerun-if-changed={root}/{file}");
     }
-    println!("cargo:rerun-if-changed=../schema/src/memory.rs");
+    for file in ["memory.rs", "batch.rs", "rule.rs", "program.rs"] {
+        println!("cargo:rerun-if-changed=../schema/src/{file}");
+    }
     let output = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     let dest = fresh_dir(output);
     let status = Command::new("python3")

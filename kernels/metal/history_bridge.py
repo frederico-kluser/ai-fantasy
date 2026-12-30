@@ -1,0 +1,76 @@
+"""Prepare the scalar History entry using the original Rust record protocol.
+
+Only the reviewed match arms are reachable. All arithmetic, refusals and
+publication remain in Rust. No host runtime is linked into a Metal library.
+"""
+
+import re
+
+RULES = ("Draw", "Counter", "Reconstruct", "Join", "Reflection")
+MODULES = ("bridge", "random", "reconstruct")
+
+
+def inline(text):
+    # Flatten internal helpers before AIR lowering. The exported kernel keeps
+    # its calling convention. A surviving helper is rejected by bridge.lower.
+    text = text.replace("#[inline(never)]", "").replace("#[inline(always)]", "")
+    function = r"^([ \t]*)((?:pub(?:\(\w+\))? )?(?:const )?fn \w+)"
+    return re.sub(function, r"\1#[inline(always)]\n\1\2", text, flags=re.M)
+
+
+def select(source):
+    # Keep original arms and the original Fault::Unknown fallback.
+    source = re.sub(r"^mod (\w+);$", lambda m: m[0] if m[1] in MODULES else "",
+                    source, flags=re.M)
+    source = source.replace("use crate::rules::calendar;", "")
+    arm = r"^ +Rule::(\w+) => .*,$"
+    source = re.sub(arm, lambda m: m[0] if m[1] in RULES else "", source, flags=re.M)
+    if tuple(re.findall(arm, source, flags=re.M)) != RULES:
+        raise ValueError("regras históricas incompatíveis")
+    return source
+
+
+def device(source, once, params):
+    # Propagate Metal's four physical coordinates through bind to coordinates.
+    source = once(source, r"use core::arch::nvptx::[^;]+;", "")
+    registers = r"let \(group, grid, width, lane\) = unsafe \{.*?\n    \};"
+    source = once(source, registers, "let (group, grid, width, lane) = geometry;")
+    signature = r"(fn (?:coordinates|bind)\([^)]*?mode: Mode)\)"
+    source, count = re.subn(signature, r"\1, geometry:(u32,u32,u32,u32))", source)
+    if count != 2:
+        raise ValueError("geometria histórica incompatível")
+    source = once(source, r"coordinates\(count, mode\)", "coordinates(count, mode, geometry)")
+    kernel = r'extern "ptx-kernel" fn \$name\(base: \*mut u32, count: u32\)'
+    source = once(source, kernel, 'extern "C" fn $name(base:*mut u32,count:u32,' + params + ')')
+    return once(source, r"bind\(base, count, Mode::\$mode\)",
+                "bind(base, count, Mode::$mode, (group, grid, width, lane))")
+
+
+def stage(path, texts, once, params):
+    (path / "history.rs").write_text(texts["kernels/metal/history.rs.in"])
+    ops = path / "ops"
+    (ops / "history").mkdir(parents=True)
+    for name in ("batch.rs", "rule.rs", "program.rs"):
+        (ops / name).write_text(inline(texts["crates/schema/src/" + name]))
+    for name in (*MODULES, "calendar", "stages"):
+        file = "history/" + name + ".rs"
+        (ops / file).write_text(inline(texts["kernels/src/" + file]))
+    # This entry always passes history::apply. A plain fn type lets rustc
+    # inline that same callee without an indirect FnOnce trampoline.
+    rules = texts["kernels/src/rules.rs"].replace("impl FnOnce(Rule, &mut Call)", "fn(Rule, &mut Call)")
+    (ops / "rules.rs").write_text(inline(rules))
+    (ops / "draws.rs").write_text(inline(texts["kernels/src/draws.rs"]))
+    (ops / "history/mod.rs").write_text(inline(select(texts["kernels/src/history/mod.rs"])))
+    (ops / "device.rs").write_text(inline(device(texts["kernels/src/device.rs"], once, params)))
+
+
+def traps(llvm):
+    # Only terminal Rust assertion and arithmetic panic calls from the pinned
+    # compiler are replaced. A trap cannot publish a successful row.
+    name = r"_RNvNt(?:Nt)?CsaHfKWZq67oM_4core9panicking"
+    reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub)_overflow)"
+    call = r"^  tail call void @" + name + reason + r"\(ptr [^\n]*\) #\d+, !noalias !\d+\n  unreachable$"
+    llvm, count = re.subn(call, "  call void @llvm.trap()\n  unreachable", llvm, flags=re.M)
+    if count != 7:
+        raise ValueError("blocos de falha históricos incompatíveis")
+    return llvm + "\ndeclare void @llvm.trap() cold noreturn nounwind\n"

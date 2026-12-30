@@ -88,3 +88,95 @@ fn given_a_dead_or_wrong_parent_when_checking_a_permit_then_abort_before_device_
     );
     assert_eq!(super::worker::validate(2, [2, 11], 11), Ok(()));
 }
+
+#[test]
+fn given_a_history_header_when_framing_then_require_the_exact_input_width() {
+    assert_eq!(super::request([4, 1025, 256]), Ok(1025 * 1024));
+    assert_eq!(super::request([4, 1, 64]), Ok(1024));
+    assert_eq!(super::request([4, 0, 128]), Err(Error::Input));
+    assert_eq!(super::request([4, 1026, 64]), Err(Error::Input));
+    assert_eq!(super::request([4, 1, 32]), Err(Error::Input));
+    assert_eq!(super::request([5, 1, 64]), Err(Error::Input));
+}
+
+mod history {
+    use super::super::{Error, rules, supports};
+    use hermeneutic_schema::{batch::DONE, rule::Rule};
+
+    fn input(tag: u32, length: u32) -> Vec<u8> {
+        let mut bytes = vec![0; 2048];
+        bytes[..4].copy_from_slice(&(Rule::Counter as u32).to_le_bytes());
+        bytes[4..8].copy_from_slice(&6u32.to_le_bytes());
+        bytes[1024..1028].copy_from_slice(&tag.to_le_bytes());
+        bytes[1028..1032].copy_from_slice(&length.to_le_bytes());
+        bytes
+    }
+
+    #[test]
+    fn given_the_rule_catalog_when_selecting_then_only_reviewed_entries_are_offered() {
+        let offered: Vec<_> = Rule::ALL.iter().copied().filter(|&r| supports(r)).collect();
+        assert_eq!(
+            offered,
+            [
+                Rule::Draw,
+                Rule::Counter,
+                Rule::Reconstruct,
+                Rule::Join,
+                Rule::Reflection
+            ]
+        );
+    }
+
+    #[test]
+    fn given_an_unavailable_tail_when_admitting_then_reject_the_whole_batch() {
+        assert_eq!(
+            rules::check(2, 128, &input(Rule::Calendar as u32, 0)),
+            Err(Error::Input)
+        );
+        assert_eq!(
+            rules::check(2, 128, &input(Rule::Project as u32, 0)),
+            Err(Error::Input)
+        );
+        assert_eq!(rules::check(2, 128, &input(u32::MAX, 0)), Err(Error::Input));
+    }
+
+    #[test]
+    fn given_a_malformed_extent_when_admitting_then_reject_before_allocation() {
+        let bytes = input(Rule::Join as u32, 255);
+        assert_eq!(rules::check(2, 256, &bytes), Err(Error::Input));
+        let full = input(Rule::Join as u32, 254);
+        assert_eq!(rules::check(2, 256, &full[..2047]), Err(Error::Input));
+        assert_eq!(rules::check(1, 256, &full), Err(Error::Input));
+        assert_eq!(rules::check(2, 256, &full).unwrap().size(), 4096);
+    }
+
+    #[test]
+    fn given_mixed_rows_when_receiving_then_both_require_a_completion_and_an_owner() {
+        let bytes = input(Rule::Draw as u32, 0);
+        let batch = rules::check(2, 64, &bytes).unwrap();
+        let mut frame = batch.frame(&bytes).unwrap();
+        frame[1088..1096].copy_from_slice([DONE, 64].map(u32::to_le_bytes).as_flattened());
+        assert_eq!(
+            rules::verify(batch, frame.clone(), &bytes),
+            Err(Error::Verification)
+        );
+        frame[3136..3144].copy_from_slice([DONE, 64].map(u32::to_le_bytes).as_flattened());
+        assert_eq!(
+            rules::verify(batch, frame.clone(), &bytes),
+            Err(Error::Verification)
+        );
+        frame[3140..3144].copy_from_slice(&0x10040u32.to_le_bytes());
+        assert_eq!(rules::verify(batch, frame.clone(), &bytes), Ok(frame));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn given_an_unavailable_rule_when_submitting_then_do_not_spawn_the_worker() {
+        let path = std::path::Path::new("absent");
+        let bytes = input(Rule::Calendar as u32, 0);
+        assert_eq!(
+            super::super::history(path, 2, 128, &bytes),
+            Err(Error::Input)
+        );
+    }
+}
