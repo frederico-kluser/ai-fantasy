@@ -1,5 +1,5 @@
-//! Memory probe. HCVM uses indirect columns. HCPR holds a complete publication
-//! trial in the root allocation with a single writer and a fence per command.
+//! Memory probe. HCVM uses indirect columns. HCPR (publication) and HCQ6
+//! (queue) keep a single writer and a fence per command in the root allocation.
 
 use core::arch::nvptx::{_block_dim_x, _block_idx_x, _grid_dim_x, _thread_idx_x};
 use core::ptr::{read_volatile, with_exposed_provenance_mut, write_volatile};
@@ -11,13 +11,14 @@ use hermeneutic_schema::memory::{
 ///
 /// # Safety
 ///
-/// The driver exclusively owns an initialized, u32-aligned root, immutable
-/// during submission except for the HCPR state. For HCVM the record has
-/// 28 words and every operation's columns are live and aligned for `count`
-/// elements. For HCPR the record has 64 words and `count` is one. The driver
-/// freezes the format and geometry, and waits for completion before reading
-/// or submitting a new command. Only words 2 and 5..8 can change between
-/// commands. A failed launch invalidates the session.
+/// The driver exclusively owns an initialized, u32-aligned root. For HCVM
+/// the 28 words are immutable and the operation's columns are live and
+/// aligned for `count` elements. For HCPR and HCQ6 the root is writable,
+/// `count` is one and the format requires 64 or 128 words respectively.
+/// Wait for completion before reading or submitting a new command. The
+/// driver may then change only word 2 and, for HCPR, words 5..8. For HCQ6
+/// retain the counts and capacity, and reserve the full output before EMIT.
+/// A failed launch invalidates the session.
 // SAFETY: unique versioned name. The loader checks both parameters.
 #[unsafe(no_mangle)]
 pub unsafe extern "ptx-kernel" fn hc_memory_v1(root: *const u32, count: u32) {
@@ -30,10 +31,7 @@ pub unsafe extern "ptx-kernel" fn hc_memory_v1(root: *const u32, count: u32) {
         row,
         owner,
     };
-    if count == 1 && lane.word(0) == u32::from_le_bytes(*b"HCPR") {
-        if lane.word(1) == 1 && lane.word(3) == 1 && lane.word(4) == (owner >> 48) as u32 {
-            Publication(root.cast_mut()).run();
-        }
+    if count == 1 && lane.single() {
         return;
     }
     if !lane.accepts() {
@@ -77,6 +75,23 @@ struct Lane {
 }
 
 impl Lane {
+    fn single(self) -> bool {
+        const HCPR: u32 = u32::from_le_bytes(*b"HCPR");
+        const HCQ6: u32 = u32::from_le_bytes(*b"HCQ6");
+        let kind = self.word(0);
+        if !matches!(kind, HCPR | HCQ6) {
+            return false;
+        }
+        if self.word(1) == 1 && self.word(3) == 1 && self.word(4) == (self.owner >> 48) as u32 {
+            if kind == HCPR {
+                Publication(self.root.cast_mut()).run();
+            } else {
+                Queue(self.root.cast_mut()).run();
+            }
+        }
+        true
+    }
+
     fn accepts(self) -> bool {
         let width = (self.owner >> 48) as u32;
         [self.word(0), self.word(1), self.word(3), self.word(4)]
@@ -407,5 +422,135 @@ impl Publication {
         self.put(57, self.read(17));
         self.put(58, page as u32);
         0
+    }
+}
+
+// HCQ6 holds four lengths in 8..12. COUNT publishes the result in 12..16
+// and the four exclusive starts in 24..28. Only EMIT can write 32..97.
+#[derive(Clone, Copy)]
+struct Queue(*mut u32);
+
+#[derive(Clone, Copy)]
+struct Ends {
+    a: u32,
+    b: u32,
+    c: u32,
+    total: u32,
+}
+
+impl Ends {
+    fn first_excess(self, capacity: u32) -> u32 {
+        if self.a > capacity {
+            0
+        } else if self.b > capacity {
+            1
+        } else if self.c > capacity {
+            2
+        } else if self.total > capacity {
+            3
+        } else {
+            u32::MAX
+        }
+    }
+
+    fn item(self, position: u32) -> u32 {
+        if position < self.a {
+            position
+        } else if position < self.b {
+            (1 << 16) | (position - self.a)
+        } else if position < self.c {
+            (2 << 16) | (position - self.b)
+        } else {
+            (3 << 16) | (position - self.c)
+        }
+    }
+}
+
+impl Queue {
+    #[inline(always)]
+    fn read(self, word: usize) -> u32 {
+        // SAFETY: all reads use constant fields or ranges within the
+        // driver's initialized 128-word HCQ6 record.
+        unsafe { read_volatile(self.0.add(word)) }
+    }
+
+    #[inline(always)]
+    fn put(self, word: usize, value: u32) {
+        // SAFETY: one writer. Destinations are fixed metadata or indices
+        // bounded by the checked total and the maximum capacity of 65.
+        unsafe { write_volatile(self.0.add(word), value) }
+    }
+
+    #[inline(always)]
+    fn run(self) {
+        let capacity = self.read(5);
+        if !matches!(capacity, 64 | 65) || self.read(6) != 4 || self.read(7) != 0 {
+            return;
+        }
+        let Some(ends) = self.scan() else {
+            return;
+        };
+        let excess = ends.first_excess(capacity);
+        match self.read(2) {
+            1 if self.clear(12..16) && self.clear(24..28) => self.count(ends, excess),
+            2 if excess == u32::MAX && self.matches(ends) => self.emit(ends),
+            _ => (),
+        }
+    }
+
+    // Compute the complete scan before publishing any prefix. Overflow of
+    // the wire format leaves the uninitialized result markers untouched.
+    #[inline(always)]
+    fn scan(self) -> Option<Ends> {
+        let a = self.read(8);
+        let b = a.checked_add(self.read(9))?;
+        let c = b.checked_add(self.read(10))?;
+        let total = c.checked_add(self.read(11))?;
+        Some(Ends { a, b, c, total })
+    }
+
+    #[inline(always)]
+    fn clear(self, range: core::ops::Range<usize>) -> bool {
+        for i in range {
+            if self.read(i) != 0xd3d3_d3d3 {
+                return false;
+            }
+        }
+        true
+    }
+
+    #[inline(always)]
+    fn count(self, ends: Ends, excess: u32) {
+        self.put(24, 0);
+        self.put(25, ends.a);
+        self.put(26, ends.b);
+        self.put(27, ends.c);
+        self.put(13, ends.total);
+        self.put(14, excess);
+        self.put(15, 0);
+        self.put(12, u32::from(excess != u32::MAX));
+    }
+
+    #[inline(always)]
+    fn matches(self, ends: Ends) -> bool {
+        self.read(12) == 0
+            && self.read(13) == ends.total
+            && self.read(14) == u32::MAX
+            && self.read(15) == 0
+            && self.read(24) == 0
+            && self.read(25) == ends.a
+            && self.read(26) == ends.b
+            && self.read(27) == ends.c
+    }
+
+    #[inline(always)]
+    fn emit(self, ends: Ends) {
+        if !self.clear(16..24) || !self.clear(28..128) {
+            return;
+        }
+        for i in 0..ends.total {
+            self.put(32 + i as usize, ends.item(i));
+        }
+        self.put(15, ends.total);
     }
 }

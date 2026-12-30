@@ -267,6 +267,12 @@ impl Loader for Linux {
         };
         match channel.try_recv() {
             Ok(Ok(_)) if self.sent != self.job.permits() => invalid,
+            Ok(Err(f))
+                if f.step == Stage::InjectedCapacity
+                    && self.sent != 1 + f.progress.program.launches as usize =>
+            {
+                invalid
+            }
             Ok(result) => self.answered(result),
             Err(TryRecvError::Empty) => None,
             Err(TryRecvError::Disconnected) => invalid,

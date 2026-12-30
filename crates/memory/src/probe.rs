@@ -186,3 +186,22 @@ pub fn publication_plan(steps: u64) -> Plan {
         ],
     }
 }
+
+/// A single HCQ6 page remains live through COUNT and EMIT. Each of the two
+/// reply copies includes the readings and both complete 512-byte readbacks,
+/// even when a refusal can return early after COUNT.
+#[must_use]
+pub fn capacity_plan() -> Plan {
+    const FRAME: [Column; 1] = [Column::of::<[u32; 128]>("frame")];
+    const WORD: [Column; 1] = [Column::of::<u32>("word")];
+    let all = during(0, 1);
+    Plan {
+        phases: &["count", "emit"],
+        grain: GRAIN,
+        buffers: vec![
+            once(device("capacity", Purpose::Scratch, &FRAME, all), 1),
+            once(host("staging", &FRAME, 1, all), 1),
+            once(host("reply", &WORD, 2, all), 2 * READINGS + 2 * 128),
+        ],
+    }
+}

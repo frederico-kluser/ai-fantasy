@@ -65,10 +65,12 @@ pub fn serve() -> Result<(), Error> {
         3 => draws(&input, width)?,
         4 => history(&input, rows, width)?,
         5 => runtime::publication::run(MEMORY, width)?,
+        6 => runtime::capacity::run(MEMORY, rows, width)?,
         _ => return Err(Error::Input),
     };
     permit(5)?;
-    eprintln!("Metal device={gpu} job={job} rows={rows} width={width}");
+    let dimension = if job == 6 { "case" } else { "rows" };
+    eprintln!("Metal device={gpu} job={job} {dimension}={rows} width={width}");
     std::io::stdout()
         .lock()
         .write_all(&output)

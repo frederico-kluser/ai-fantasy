@@ -13,7 +13,7 @@ import history_bridge
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {
     "kernels/probe/dispatch.rs": "c382d158dca6a153cdcb5d7eefa05a3d11dd355dfc8c3a7c8e9a72ad4993654a",
-    "kernels/memory/mod.rs": "a73328aa613ccb413ad3be3a4efc9d837a6e7add665864319a1bd0a2115fa86f",
+    "kernels/memory/mod.rs": "14fbf15ba18f858cb3a760c1b9082307084cc824dd6d8bc16eca7654a7def92f",
     "crates/schema/src/memory.rs": "8cbde83839e4eba0305ae56419c47dadf371b651dd7b068b94357f42eb1c041f",
     "kernels/src/draws.rs": "14ef5c661573aed54641838602654f0a3f53fe637c47b9103828dae8733da2d3",
     "kernels/metal/draws.rs": "559b78f02c1be48a26e5bf0f0b4364343ffd21594c91db73a5852be206e9f4ea",

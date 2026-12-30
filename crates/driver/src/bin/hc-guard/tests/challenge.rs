@@ -223,3 +223,31 @@ fn given_a_sequence_when_counted_then_the_receipt_shows_every_launch_and_never_i
     let counts = [Progress::default(), single, sequence].map(|p| launches(&p));
     assert_eq!(counts, [0, 1, 3]);
 }
+
+#[test]
+fn given_capacity_when_the_output_budget_shrinks_then_report_the_first_unavailable_byte() {
+    use hermeneutic_driver::device::probe::Probe;
+    let trial = Challenge::new(Job::Memory(Probe::capacity(64, 64, 64, 5).unwrap()));
+    let fault = Fault {
+        step: Stage::InjectedCapacity,
+        code: -605,
+        cleanup: [0; 3],
+        progress: Progress {
+            program: ProgramTime {
+                launches: 1,
+                ..ProgramTime::default()
+            },
+            ..frame().progress
+        },
+    };
+    let mut bytes = vec![];
+    trial.abort(&mut bytes, image(), fault).unwrap();
+    let message = String::from_utf8(bytes).unwrap();
+    assert!(message.contains(
+        "capacity_control=pressure requested_bytes=256 available_bytes=255 launches=1 emitted=0"
+    ));
+    assert!(
+        message.contains("abort stage=InjectedCapacity code=-605 cleanup=[0, 0, 0] published=0")
+    );
+    assert!(!message.contains("load=ok"));
+}

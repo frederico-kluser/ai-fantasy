@@ -4,6 +4,7 @@
 //! answers the next request.
 
 pub(crate) mod arenas;
+pub(crate) mod capacity;
 pub(crate) mod publication;
 use super::{Engine, Output, Transfer, at, checked};
 use crate::device::link::{Fault, Stage};
@@ -167,7 +168,7 @@ pub(crate) fn measure(
     probe: Probe,
     permit: impl FnMut() -> bool,
 ) -> Result<Output, Fault> {
-    if probe.is_arena() || probe.is_publication() {
+    if probe.is_arena() || probe.is_publication() || probe.capacity_job().is_some() {
         return Err(Fault::at(Stage::Protocol, -1));
     }
     collect(engine, probe, permit, |walk| walk.run())

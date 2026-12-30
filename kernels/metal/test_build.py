@@ -134,6 +134,16 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn("@rust_eh_personality", air)
         self.assertNotIn("@_R", air)
 
+    def test_given_the_memory_entry_when_lowered_then_all_three_protocols_remain(self):
+        abi = bridge.stage(self.root)
+        ir = build.rust(self.root, "memory")
+        air = bridge.lower(ir, "hc_memory_v1", abi)
+        self.assertIn(str(int.from_bytes(b"HCVM", "little")), air)
+        self.assertIn(str(int.from_bytes(b"HCPR", "little")), air)
+        self.assertIn(str(int.from_bytes(b"HCQ6", "little")), air)
+        self.assertEqual(air.count("define void @hc_memory_v1("), 1)
+        self.assertNotIn("@rust_eh_personality", air)
+
     def test_given_matching_tools_when_building_then_outputs_are_reproducible(self):
         first = self.root / "a"
         second = self.root / "b"

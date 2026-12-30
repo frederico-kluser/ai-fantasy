@@ -209,6 +209,9 @@ impl Challenge {
             return writeln!(out, "abort stage=Protocol code={} live=unknown", fault.code);
         }
         self.status(&mut out, image, fault.progress)?;
+        if fault.step == Stage::InjectedCapacity {
+            capacity_control(&mut out, fault)?;
+        }
         writeln!(
             out,
             "abort stage={:?} code={} cleanup={:?} published=0",
@@ -228,6 +231,23 @@ impl Challenge {
         }
         Ok(())
     }
+}
+
+fn capacity_control(out: &mut impl Write, fault: Fault) -> io::Result<()> {
+    let detail = match fault.code {
+        -601 => "page requested_bytes=2097152 available_bytes=0",
+        -602 => "header requested_bytes=96 available_bytes=0",
+        -603 => "prefix requested_bytes=32 available_bytes=0",
+        -604 => "output requested_bytes=256 available_bytes=0",
+        -605 => "pressure requested_bytes=256 available_bytes=255",
+        -606 => "device_lost",
+        _ => return Err(io::ErrorKind::InvalidData.into()),
+    };
+    writeln!(
+        out,
+        "capacity_control={detail} launches={} emitted=0",
+        fault.progress.program.launches
+    )
 }
 
 /// A sequence counts its launches. The other jobs submit at most one.

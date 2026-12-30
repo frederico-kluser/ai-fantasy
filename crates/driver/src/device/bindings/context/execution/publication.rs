@@ -31,8 +31,11 @@ impl Root {
 }
 
 impl Kernel<'_, '_> {
-    pub(super) fn check_data(&self, bytes: usize, access: Access) -> Result<(), i32> {
+    pub(super) fn check_data(&mut self, bytes: usize, access: Access) -> Result<(), i32> {
         self.data.check(bytes)?;
+        if matches!(self.session.job, Job::Memory(p) if p.capacity_job().is_some()) {
+            return self.check_queue(bytes, access);
+        }
         if matches!(self.session.job, Job::Memory(p) if p.is_publication()) {
             let root = self.publication.as_ref().ok_or(-1)?;
             let base = self.data.address;

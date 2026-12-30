@@ -121,3 +121,16 @@ fn given_a_publication_length_that_cannot_fit_when_pricing_then_no_small_allocat
     let plan = hermeneutic_memory::probe::publication_plan(u64::MAX);
     assert!(plan.price(1).is_err());
 }
+
+#[test]
+fn given_two_capacity_phases_when_pricing_then_reserve_one_page_and_the_entire_reply() {
+    let price = hermeneutic_memory::probe::capacity_plan().price(1).unwrap();
+    assert_eq!(price.names, ["count", "emit"]);
+    assert_eq!(price.phases[0], price.phases[1]);
+    assert_eq!(price.peak().device, 2 * MIB);
+    assert_eq!(price.peak().rss(), 12_288);
+    assert_eq!(price.peak().pinned, 0);
+    assert_eq!(price.lines[0].layout.bytes, 512);
+    assert_eq!(price.lines[2].buffer.copies, 2);
+    assert_eq!(price.lines[2].layout.bytes, 1_128);
+}

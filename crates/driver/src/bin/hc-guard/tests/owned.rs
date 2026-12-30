@@ -532,3 +532,25 @@ fn given_a_local_simulation_when_building_the_command_then_only_the_worker_switc
     assert_eq!(actual[8], env::current_exe().unwrap().as_os_str());
     assert_eq!(actual.len(), 9);
 }
+
+#[test]
+fn given_capacity_when_the_injected_failure_skips_a_permit_then_reject_it() {
+    use hermeneutic_driver::device::probe::{Probe as Memory, ProgramTime};
+    let mut host = host_with_worker();
+    host.job = Job::Memory(Memory::capacity(128, 64, 64, 5).unwrap());
+    let mut fault = protocol();
+    fault.step = Stage::InjectedCapacity;
+    fault.code = -605;
+    fault.progress.program = ProgramTime {
+        launches: 1,
+        ..Default::default()
+    };
+    let (tx, rx) = mpsc::sync_channel(1);
+    host.result = Some(rx);
+    host.sent = 1;
+    tx.send(Err(fault)).unwrap();
+    assert_eq!(host.loaded(), Some(Err(protocol())));
+    host.sent = 2;
+    tx.send(Err(fault)).unwrap();
+    assert_eq!(host.loaded(), Some(Err(fault)));
+}

@@ -3,7 +3,7 @@ use super::{EXPECTED, Fault, MIN_FREE, NOT_FOUND, Receipt, Stage};
 use crate::device::probe::{Job, Progress};
 use std::io::{Read, Write};
 
-const STAGES: [Stage; 32] = [
+const STAGES: [Stage; 33] = [
     Stage::Protocol,
     Stage::Create,
     Stage::Memory,
@@ -36,6 +36,7 @@ const STAGES: [Stage; 32] = [
     Stage::Finish,
     Stage::InjectedWait,
     Stage::CloseStream,
+    Stage::InjectedCapacity,
 ];
 
 fn encode(i: i32) -> u64 {
@@ -89,18 +90,26 @@ fn progress(w: &Frame) -> Result<super::Progress, Fault> {
 }
 
 fn failure(w: &Frame) -> Result<Fault, Fault> {
-    if w[6..10] != [0; 4] || w[20] != 0 {
+    if w[9] != 0 || w[20] != 0 {
         return Err(Fault::protocol());
     }
     let step = STAGES
         .iter()
         .find(|s| **s as u64 == w[1])
         .ok_or_else(Fault::protocol)?;
+    let mut progress = progress(w)?;
+    if *step == Stage::InjectedCapacity {
+        progress.program.launches = u32::try_from(w[6]).map_err(|_| Fault::protocol())?;
+        progress.program.gpu_ns = w[7];
+        progress.program.wall_us = w[8];
+    } else if w[6..9] != [0; 3] {
+        return Err(Fault::protocol());
+    }
     Ok(Fault {
         step: *step,
         code: decode(w[2])?,
         cleanup: [decode(w[3])?, decode(w[4])?, decode(w[5])?],
-        progress: progress(w)?,
+        progress,
     })
 }
 
@@ -118,7 +127,11 @@ fn success(w: &Frame, job: Job) -> Result<Progress, Fault> {
     if !p.program.matches(p, job.sequence()) {
         return Err(Fault::protocol());
     }
-    if job.inject_sync() || w[20] != job.size() as u64 || !p.valid(job.count() != 0) {
+    if job.inject_sync()
+        || job.capacity_injection() != 0
+        || w[20] != job.size() as u64
+        || !p.valid(job.count() != 0)
+    {
         return Err(Fault::protocol());
     }
     Ok(p)
@@ -135,7 +148,30 @@ fn failed_for(w: &Frame, job: Job) -> Result<Fault, Fault> {
     {
         return Err(Fault::protocol());
     }
+    if f.step == Stage::InjectedCapacity && !capacity_abort(f, job.capacity_injection()) {
+        return Err(Fault::protocol());
+    }
     Ok(f)
+}
+
+// Only an explicitly requested control may claim the injected status.
+// Earlier failures own at most the page. Later failures completed COUNT.
+fn capacity_abort(f: Fault, injection: u32) -> bool {
+    let p = f.progress;
+    if injection == 0 || f.code != -600 - injection as i32 || f.cleanup != [0; 3] {
+        return false;
+    }
+    if injection >= 4 {
+        return p.valid(true) && p.program.launches == 1 && p.program.matches(p, true);
+    }
+    let mask = if injection == 1 { 3 } else { 7 };
+    p.free >= MIN_FREE
+        && p == Progress {
+            created: mask,
+            closed: mask,
+            free: p.free,
+            ..Progress::default()
+        }
 }
 
 impl Receipt {
@@ -168,6 +204,14 @@ impl Receipt {
                 frame[1] = f.step as u64;
                 frame[2] = encode(f.code);
                 frame[3..6].copy_from_slice(&f.cleanup.map(encode));
+                if f.step == Stage::InjectedCapacity {
+                    let summary = f.progress.program;
+                    frame[6..9].copy_from_slice(&[
+                        summary.launches.into(),
+                        summary.gpu_ns,
+                        summary.wall_us,
+                    ]);
+                }
                 store(f.progress, &mut frame);
                 Vec::new()
             }
