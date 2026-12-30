@@ -77,7 +77,15 @@ fn expect(pipe: &mut impl Read, tag: u32, pid: u32) -> Result<(), Error> {
 }
 
 pub(super) fn stages(bytes: &[u8]) -> &'static [u32] {
-    if bytes.starts_with(&5u32.to_le_bytes()) {
+    if bytes.starts_with(&6u32.to_le_bytes()) {
+        let words = bytes.as_chunks::<4>().0;
+        let case = words
+            .get(1)
+            .copied()
+            .map(u32::from_le_bytes)
+            .unwrap_or_default();
+        runtime::capacity::grants(case)
+    } else if bytes.starts_with(&5u32.to_le_bytes()) {
         &runtime::publication::STAGES
     } else if bytes.starts_with(&2u32.to_le_bytes()) {
         // Grant 14 prepares the reverse index. Grants 3 and 4 run Step.
@@ -148,7 +156,17 @@ fn launch(worker: &Path, cmd: [u32; 3], data: &[u8], limit: usize) -> Result<Vec
     exchange(&mut child, &bytes, limit)
 }
 
-/// Verify dispatch, memory, publication and the all-zero counter vector.
+fn capacity(worker: &Path, width: u32) -> Result<(), Error> {
+    for case in runtime::capacity::CASES {
+        let trial = runtime::capacity::Trial::new(case, width)?;
+        let bytes = launch(worker, [6, case, width], &[], trial.size())?;
+        let report = trial.verify(&bytes)?;
+        eprintln!("{report}");
+    }
+    Ok(())
+}
+
+/// Verify dispatch, memory, publication, capacity and the zero counter vector.
 ///
 /// # Errors
 /// Rejects any failure, corrupt word or missing completion marker.
@@ -158,6 +176,7 @@ pub fn check(worker: &Path, block: u32) -> Result<(), Error> {
     let series = launch(worker, [5, 1, block], &[], runtime::publication::BYTES)?;
     let report = runtime::publication::verify(block, &series)?;
     eprintln!("Metal publication width={block}\n{report}");
+    capacity(worker, block)?;
     let words = counters(worker, &[[0; 6]; 1025], block)?;
     let expected = [1713891541, 3781805453, 3159862348, 2600524760];
     if words.iter().any(|row| *row != expected) {

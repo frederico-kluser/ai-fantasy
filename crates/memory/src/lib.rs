@@ -8,6 +8,7 @@
 
 mod admission;
 pub mod arena;
+pub mod capacity;
 mod layout;
 mod plan;
 pub mod probe;

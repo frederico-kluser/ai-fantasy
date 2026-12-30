@@ -356,3 +356,43 @@ fn given_publication_when_one_byte_short_then_refuse_before_loading_the_module()
     );
     assert_eq!(host.starts, 0);
 }
+
+#[test]
+fn given_capacity_when_parsing_then_require_a_single_row_and_a_complete_fixed_case() {
+    let parse_case = |args: &[&str]| parse(&words(args));
+    assert!(parse_case(&["1", "64", "--capacity", "63", "64", "0"]).is_ok());
+    assert!(parse_case(&["1", "128", "--capacity", "64", "64", "6"]).is_ok());
+    assert!(parse_case(&["1", "256", "--capacity", "65", "64", "0"]).is_ok());
+    assert!(parse_case(&["1", "64", "--capacity", "65", "65", "0"]).is_ok());
+    assert!(parse_case(&["1", "64", "--capacity", "65", "64", "1"]).is_err());
+    assert!(parse_case(&["1", "64", "--capacity", "64", "64", "7"]).is_err());
+    assert!(parse_case(&["1", "64", "--capacity", "66", "64", "0"]).is_err());
+    assert!(parse_case(&["2", "64", "--capacity", "64", "64", "0"]).is_err());
+    assert!(parse_case(&["1", "64", "--capacity", "64", "64"]).is_err());
+    assert!(parse_case(&["1", "64", "--capacity", "64", "64", "0", "--reader"]).is_err());
+}
+
+#[test]
+fn given_capacity_when_priced_then_admit_one_page_only_with_its_physical_margin() {
+    let request = parse(&words(&["1", "128", "--capacity", "65", "64", "0"])).unwrap();
+    let mut lab = Lab::steps(2);
+    let mut host = Fake::with_free_device(2 * GIB + 514 * MIB);
+    let probe = admit(&mut lab, &mut host, request).unwrap();
+    assert_eq!(Job::Memory(probe).permits(), 2);
+    assert_eq!(lab.peak.device, 514 * MIB);
+    assert_eq!(lab.peak.buffers, 2 * MIB);
+    assert_eq!(lab.peak.rss, 512 * MIB + 12_288);
+    assert_eq!(host.starts, 0);
+}
+
+#[test]
+fn given_capacity_when_the_physical_margin_is_one_byte_short_then_refuse_before_launch() {
+    let request = parse(&words(&["1", "128", "--capacity", "65", "64", "0"])).unwrap();
+    let mut lab = Lab::steps(2);
+    let mut short = Fake::with_free_device(2 * GIB + 514 * MIB - 1);
+    assert!(matches!(
+        admit(&mut lab, &mut short, request),
+        Err(Rejection::Budget(_, 0))
+    ));
+    assert_eq!(short.starts, 0);
+}

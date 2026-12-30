@@ -6,6 +6,7 @@ use crate::device::probe::{
     dispatch::{self, Engine, Event, Output},
 };
 mod arenas;
+mod capacity;
 mod child;
 mod pinned;
 mod publication;
@@ -114,6 +115,7 @@ struct Kernel<'a, 'b> {
     rss: fn() -> Option<u64>,
     data: Buffer,
     publication: Option<publication::Root>,
+    capacity: Option<capacity::Queue>,
     slots: [Buffer; SLOTS],
     allocations: u64,
     stream: Raw,
@@ -149,6 +151,7 @@ pub(super) fn run(
         calls,
         data: Buffer::default(),
         publication: None,
+        capacity: None,
         slots: Default::default(),
         allocations: 0,
         stream: ptr::null_mut(),
@@ -164,6 +167,7 @@ pub(super) fn run(
             kernel.prepare_program(&mut permit)?;
             dispatch::transfer(&mut kernel, job, frame, permit)
         }
+        Job::Memory(p) if p.capacity_job().is_some() => dispatch::capacity(&mut kernel, p, permit),
         Job::Memory(p) if p.is_publication() => dispatch::publication(&mut kernel, p, permit),
         Job::Memory(p) if p.is_arena() => dispatch::arenas(&mut kernel, p, permit),
         Job::Memory(p) => dispatch::measure(&mut kernel, p, permit),
@@ -234,8 +238,11 @@ impl Engine for Kernel<'_, '_> {
         if size == 0 || size != self.session.job.frame() || self.data.address != 0 {
             return Err(-1);
         }
+        if self.session.job.capacity_injection() == 1 {
+            return Err(-601);
+        }
         let physical = match self.session.job {
-            Job::Memory(p) if p.is_arena() || p.is_publication() => {
+            Job::Memory(p) if p.is_arena() || p.is_publication() || p.capacity_job().is_some() => {
                 hermeneutic_memory::probe::PAGE as usize
             }
             _ => size,
@@ -381,8 +388,12 @@ impl Engine for Kernel<'_, '_> {
         let slots = self.retire_all();
         // A later allocation could reuse the same numeric address.
         self.publication = None;
+        let claims = self.finish_capacity();
         let old = std::mem::take(&mut self.data);
         let primary = self.free(old);
-        if slots == 0 { primary } else { slots }
+        [slots, claims, primary]
+            .into_iter()
+            .find(|&code| code != 0)
+            .unwrap_or(0)
     }
 }

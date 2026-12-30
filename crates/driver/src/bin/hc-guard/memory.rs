@@ -24,9 +24,16 @@ const CONTEXT: Cost = Cost {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Mode {
-    Buffers { reader: bool },
+    Buffers {
+        reader: bool,
+    },
     Arenas,
     Publication,
+    Capacity {
+        items: u32,
+        limit: u32,
+        injection: u32,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,7 +49,12 @@ impl Request {
             Mode::Buffers { reader } => Probe::new(rows, self.block, reader),
             Mode::Arenas if self.rows == 1 => Probe::arenas(self.block),
             Mode::Publication if self.rows == 1 => Probe::publication(self.block),
-            Mode::Arenas | Mode::Publication => Err(Invalid::Count),
+            Mode::Capacity {
+                items,
+                limit,
+                injection,
+            } if self.rows == 1 => Probe::capacity(self.block, items, limit, injection),
+            _ => Err(Invalid::Count),
         }
     }
 }
@@ -93,6 +105,11 @@ fn parse(args: &[OsString]) -> Result<Request, Invalid> {
         [flag] if flag == "--reader" => Mode::Buffers { reader: true },
         [flag] if flag == "--arenas" => Mode::Arenas,
         [flag] if flag == "--publication" => Mode::Publication,
+        [flag, items, limit, injection] if flag == "--capacity" => Mode::Capacity {
+            items: number(items)?,
+            limit: number(limit)?,
+            injection: number(injection)?,
+        },
         _ => return Err(Invalid::Command),
     };
     let request = Request {
@@ -134,7 +151,7 @@ fn admit(lab: &mut Lab, host: &mut impl Host, request: Request) -> Result<Probe,
                 .map_err(|e| Rejection::Size(e, largest))?;
             (price, largest)
         }
-        Mode::Arenas | Mode::Publication => {
+        Mode::Arenas | Mode::Publication | Mode::Capacity { .. } => {
             // The fixed trial has no smaller admissible profile on refusal.
             let price = request
                 .probe(1)
@@ -175,6 +192,9 @@ pub(super) fn table(mut out: impl Write, probe: Probe, proof: &Receipt) -> io::R
         )?;
     }
     if let Some(report) = probe.arena_report(&proof.bytes) {
+        writeln!(out, "{report}")?;
+    }
+    if let Some(report) = probe.capacity_report(&proof.bytes) {
         writeln!(out, "{report}")?;
     }
     if let Some(report) = probe.publication_report(&proof.bytes) {
@@ -231,7 +251,7 @@ fn refuse(rejection: &Rejection) -> ExitCode {
 
 fn usage() -> ExitCode {
     eprintln!(
-        "Erro: sonda inválida — Solução: use hc-guard memory DIR LINHAS BLOCO [--reader] [--stdin] ou hc-guard memory DIR 1 BLOCO (--arenas|--publication) [--stdin]"
+        "Erro: sonda inválida — Solução: use hc-guard memory DIR LINHAS BLOCO [--reader] [--stdin] ou hc-guard memory DIR 1 BLOCO (--arenas|--publication|--capacity N LIMITE INJEÇÃO) [--stdin]"
     );
     ExitCode::from(2)
 }

@@ -177,3 +177,69 @@ fn given_a_forged_full_size_sequence_when_rechecked_then_verification_fails() {
         Err(Error::Verification)
     );
 }
+
+#[test]
+fn given_capacity_diagnostics_when_decoding_then_reject_unlisted_trials() {
+    use crate::device::metal::request;
+    assert_eq!(request([6, 1, 64]), Ok(0));
+    assert_eq!(request([6, 10, 256]), Ok(0));
+    assert_eq!(request([6, 0, 64]), Err(Error::Input));
+    assert_eq!(request([6, 11, 64]), Err(Error::Input));
+    assert_eq!(request([6, 1, 65]), Err(Error::Input));
+}
+
+#[test]
+fn given_a_count_overflow_when_the_worker_demands_emission_then_no_grant_exists() {
+    use crate::device::metal::supervisor::stages;
+    let sequence = |case| stages([6u32, case, 64].map(u32::to_le_bytes).as_flattened());
+    assert_eq!(sequence(1), [1, 2, 15, 16, 5]);
+    assert_eq!(sequence(3), [1, 2, 15, 5]);
+    assert_eq!(sequence(4), [1, 2, 15, 16, 5]);
+    assert_eq!(sequence(5), [1, 2, 5]);
+    assert_eq!(sequence(7), [1, 2, 5]);
+    assert_eq!(sequence(8), [1, 2, 15, 5]);
+    assert_eq!(sequence(9), [1, 2, 15, 5]);
+    assert_eq!(sequence(10), [1, 2, 15, 5]);
+}
+
+#[test]
+fn given_an_injected_allocation_failure_when_acknowledging_then_only_its_own_error_counts() {
+    let trial = capacity::Trial::new(5, 128).unwrap();
+    let valid = [1u32, 512, 0].map(u32::to_le_bytes);
+    assert!(trial.verify(valid.as_flattened()).is_ok());
+    assert!(trial.verify(&[0; 12]).is_err());
+    assert!(trial.verify(&[0; 524]).is_err());
+    assert!(
+        capacity::Trial::new(6, 128)
+            .unwrap()
+            .verify(valid.as_flattened())
+            .is_err()
+    );
+}
+
+#[test]
+fn given_an_impossible_physical_reservation_when_allocating_then_the_backend_is_never_called() {
+    let trial = capacity::Trial::new(5, 64).unwrap();
+    let called = std::cell::Cell::new(false);
+    let allocation = trial.allocate(|| {
+        called.set(true);
+        Ok(())
+    });
+    assert_eq!(allocation, Ok(None));
+    assert!(!called.get());
+}
+
+#[test]
+fn given_a_platform_failure_when_replaying_a_trial_then_it_never_counts_as_injected() {
+    let trial = capacity::Trial::new(8, 128).unwrap();
+    assert_eq!(
+        trial.allocate::<()>(|| Err(Error::Pressure)),
+        Err(Error::Pressure)
+    );
+    assert_eq!(trial.available(64), Some(256));
+    assert_eq!(
+        capacity::Trial::new(9, 128).unwrap().available(64),
+        Some(255)
+    );
+    assert_eq!(capacity::Trial::new(10, 128).unwrap().available(64), None);
+}

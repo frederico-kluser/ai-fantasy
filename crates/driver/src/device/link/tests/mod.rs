@@ -508,3 +508,64 @@ fn given_an_oversized_launch_counter_when_decoding_then_it_cannot_wrap() {
         Err(Fault::protocol())
     )
 }
+
+#[test]
+fn given_capacity_when_an_injection_crosses_the_pipe_then_preserve_the_launch_and_match_the_job() {
+    use crate::device::probe::{Probe, ProgramTime};
+    let mut f = Fault::at(Stage::InjectedCapacity, -605);
+    f.progress = Progress {
+        program: ProgramTime {
+            launches: 1,
+            gpu_ns: 10,
+            wall_us: 20,
+        },
+        gpu_ns: 10,
+        wall_us: 20,
+        created: 63,
+        closed: 63,
+        free: 6 * GIB,
+        submitted: true,
+        confirmed: true,
+        ..Progress::default()
+    };
+    let mut frame = Vec::new();
+    Receipt::send(Err(f), &mut frame).unwrap();
+    let job = |injection| Job::Memory(Probe::capacity(64, 64, 64, injection).unwrap());
+    assert_eq!(Receipt::receive(job(5), frame.as_slice()), Err(f));
+    assert_eq!(
+        Receipt::receive(job(6), frame.as_slice()),
+        Err(Fault::protocol())
+    );
+    assert_eq!(
+        Receipt::receive(job(0), frame.as_slice()),
+        Err(Fault::protocol())
+    );
+    frame[6 * 8] = 2;
+    assert_eq!(
+        Receipt::receive(job(5), frame.as_slice()),
+        Err(Fault::protocol())
+    );
+}
+
+#[test]
+fn given_capacity_when_the_first_reservations_fail_then_require_the_exact_closed_resources() {
+    use crate::device::probe::Probe;
+    for (n, mask) in [(1, 3), (2, 7), (3, 7)] {
+        let job = Job::Memory(Probe::capacity(256, 64, 64, n).unwrap());
+        let mut fault = Fault::at(Stage::InjectedCapacity, -600 - n as i32);
+        fault.progress = Progress {
+            free: 5 * GIB,
+            created: mask,
+            closed: mask,
+            ..Progress::default()
+        };
+        let mut bytes = vec![];
+        Receipt::send(Err(fault), &mut bytes).unwrap();
+        assert_eq!(Receipt::receive(job, bytes.as_slice()), Err(fault));
+        bytes[22 * 8] = 0;
+        assert_eq!(
+            Receipt::receive(job, bytes.as_slice()),
+            Err(Fault::protocol())
+        );
+    }
+}

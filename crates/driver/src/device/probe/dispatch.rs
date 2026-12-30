@@ -11,6 +11,7 @@ use hermeneutic_schema::batch::Mode;
 pub(crate) use memory::{
     Slots,
     arenas::{Layout as ArenaLayout, Pages, arenas},
+    capacity::{Capacity, capacity},
     measure,
     publication::{Publication, publication},
 };

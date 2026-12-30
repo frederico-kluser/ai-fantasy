@@ -150,6 +150,7 @@ fn with_kernel<T>(verify: impl FnOnce(&mut Kernel<'_, '_>, &Spy) -> T) -> T {
         calls: calls(),
         data: Buffer::default(),
         publication: None,
+        capacity: None,
         slots: Default::default(),
         allocations: 0,
         stream: ptr::null_mut(),

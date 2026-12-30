@@ -77,6 +77,8 @@ pub enum Stage {
     InjectedWait,
     /// Stream destruction failed.
     CloseStream,
+    /// Controlled reservation, pressure or loss during the capacity trial.
+    InjectedCapacity,
 }
 
 /// First failing stage plus the three independent release results.

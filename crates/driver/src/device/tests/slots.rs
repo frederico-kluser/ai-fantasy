@@ -431,4 +431,5 @@ fn given_an_invalid_transfer_page_when_opening_an_arena_then_no_root_upload_occu
     });
 }
 
+mod capacity;
 mod publication;

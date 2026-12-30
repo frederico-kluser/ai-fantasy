@@ -80,9 +80,10 @@ fn comparar(gpu: &LocalGpu) -> Result<(), Error> {
 | Transferências | Sete cópias de 16 bytes entre buffers compartilhados, leitores ativos, confirmação e cancelamento. | A medição de RAM fixada em CUDA exige o respectivo perfil. |
 | [Publicação](<native-publication.md>) | 64 comandos, dois avanços de revisão e três leitores retidos. | Uma linha com três páginas lógicas no mesmo buffer. |
 | História | `Draw`, `Counter`, `Reconstruct`, `Join`, `Reflection` e `Branch`, com sorteios uniformes e ponderados, titulares, censos e contagens condicionais. | Seis das treze operações da família. |
+| [Capacidade](<native-capacity.md>) | Filas de 63, 64 e 65 itens, seis falhas injetadas e repetição após recusa recuperável. | Uma linha de quatro produtores com 64 ou 65 posições. |
 | Vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
 
-Os seis primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
+Os sete primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
 
 ## Supervisão
 

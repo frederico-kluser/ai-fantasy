@@ -386,3 +386,23 @@ fn given_publication_when_decoding_then_only_the_fixed_script_is_admitted() {
     assert!(Job::decode([1, 6, 1, 32, 0]).is_err());
     assert!(Job::decode([1, 6, 1, 128, 1]).is_err());
 }
+
+#[test]
+fn given_capacity_when_decoding_then_only_the_reviewed_sizes_and_controls_are_valid() {
+    let job = Job::decode([1, 7, 1, 128, 0x4040]).unwrap();
+    assert_eq!((job.count(), job.grid(), job.block()), (1, 1, 128));
+    assert_eq!((job.frame(), job.size(), job.permits()), (512, 1128, 2));
+    assert_eq!([job.step(0), job.step(1)], ["count", "emit"]);
+    assert_eq!((job.entry(), job.image()), (c"hc_memory_v1", "memory"));
+    let mut packet = Vec::new();
+    job.send(&mut packet).unwrap();
+    assert_eq!(Job::receive(packet.as_slice()), Ok(job));
+    assert_eq!(Job::decode([1, 7, 1, 64, 0x4041]).unwrap().size(), 616);
+    assert!(Job::decode([1, 7, 1, 256, 0x4141]).is_ok());
+    assert!(Job::decode([1, 7, 2, 128, 0x4040]).is_err());
+    assert!(Job::decode([1, 7, 1, 32, 0x4040]).is_err());
+    assert!(Job::decode([1, 7, 1, 128, 0x4140]).is_err());
+    assert!(Job::decode([1, 7, 1, 128, 0x01403f]).is_err());
+    assert!(Job::decode([1, 7, 1, 128, 0x074040]).is_err());
+    assert!(Job::decode([1, 7, 1, 128, 0x01004040]).is_err());
+}

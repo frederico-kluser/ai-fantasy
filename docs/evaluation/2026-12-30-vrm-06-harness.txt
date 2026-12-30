@@ -1,0 +1,131 @@
+--- /dev/null
++++ b/crates/driver/src/bin/hc-capacity.rs
+@@ -0,0 +1,128 @@
++//! Isolated driver experiment for HCQ6. Requires the VRM-02 trial patch.
++use hermeneutic_driver::device::{
++    Ready,
++    image::Image,
++    link::{Fault, Receipt, Stage},
++    probe::{Job, Probe},
++};
++use std::{path::Path, process::ExitCode};
++
++fn injected(fault: Fault, n: u32, permits: u32) -> Result<(), String> {
++    let p = fault.progress;
++    let launches = u32::from(n > 3);
++    println!(
++        "injection={n} stage={:?} code={} permits={permits} launches={} live={} cleanup={:?} release={:?}",
++        fault.step,
++        fault.code,
++        p.program.launches,
++        p.live(),
++        fault.cleanup,
++        p.release
++    );
++    if n == 0
++        || fault.step != Stage::InjectedCapacity
++        || fault.code != -600 - n as i32
++        || p.live() != 0
++        || p.program.launches != launches
++        || permits != launches + 1
++        || fault.cleanup != [0; 3]
++        || p.release != [0; 5]
++    {
++        return Err(format!("falha inesperada {fault:?}"));
++    }
++    println!("recusa confirmada sem emissão");
++    Ok(())
++}
++
++fn mutate(bytes: &mut Vec<u8>, extra: &[String]) -> Result<(), String> {
++    match extra {
++        [] => Ok(()),
++        [flag] if flag == "--truncate" => {
++            bytes.pop().ok_or("sem resposta")?;
++            Ok(())
++        }
++        [flag, op, word] if flag == "--word" => {
++            let op: usize = op.parse().map_err(|_| "op")?;
++            let word: usize = word.parse().map_err(|_| "word")?;
++            if !(1..=2).contains(&op) || word >= 128 {
++                return Err("posição".into());
++            }
++            let at = 104 + (op - 1) * 512 + 4 * word;
++            *bytes.get_mut(at).ok_or("fora da resposta")? ^= 1;
++            println!("op={op} word={word} offset={at}");
++            Ok(())
++        }
++        _ => Err("controle".into()),
++    }
++}
++
++fn run() -> Result<(), String> {
++    let args: Vec<_> = std::env::args().skip(1).collect();
++    let [dir, b, n, c, f, extra @ ..] = args.as_slice() else {
++        return Err(
++            "hc-capacity DIR BLOCO ITENS LIMITE FALHA [--truncate | --word OP PALAVRA]".into(),
++        );
++    };
++    let num = |s: &String| s.parse::<u32>().map_err(|_| "inteiro");
++    let (width, items, limit, fail) = (num(b)?, num(n)?, num(c)?, num(f)?);
++    let probe = Probe::capacity(width, items, limit, fail).map_err(|e| format!("entrada {e:?}"))?;
++    let job = Job::Memory(probe);
++    let image =
++        Image::open_for(Path::new(dir), job.image()).map_err(|e| format!("imagem {e:?}"))?;
++    let digest = image.digest().as_bytes().try_into().map_err(|_| "hash")?;
++    let ready = Ready::simulated().map_err(|e| format!("placa {e:?}"))?;
++    let mut permits = 0;
++    let result = ready.execute(digest, job, &[], || {
++        permits += 1;
++        true
++    });
++    let mut wire = Vec::new();
++    Receipt::send(result, &mut wire).map_err(|e| format!("envio {e:?}"))?;
++    let mut proof = match Receipt::receive(job, wire.as_slice()) {
++        Err(fault) => return injected(fault, fail, permits),
++        Ok(value) if fail == 0 => value,
++        Ok(_) => return Err("injeção não detectada".into()),
++    };
++    let trace = probe.trace(&proof.bytes);
++    let price = probe.price().map_err(|e| format!("preço {e:?}"))?.peak();
++    let launches = proof.progress.program.launches;
++    let live = proof.progress.live();
++    println!(
++        "SIMULADO block={width} items={items} limit={limit} permits={permits} launches={launches} live={live} device={} observed={},{} rss_predicted={} bytes={}",
++        price.device,
++        trace.cost(0),
++        trace.cost(1),
++        price.rss(),
++        proof.bytes.len()
++    );
++    if permits != 2
++        || launches != 1 + u32::from(items <= limit)
++        || live != 0
++        || trace.before != trace.after
++        || price.device != 2 << 20
++        || trace.cost(0) != price.device
++        || trace.cost(1) != price.device
++        || proof.bytes.len() != 104 + launches as usize * 512
++    {
++        return Err("recursos, confirmações ou tamanho".into());
++    }
++    mutate(&mut proof.bytes, extra)?;
++    job.verify(&proof.bytes, &proof.progress)
++        .map_err(|e| format!("recusado {e:?}"))?;
++    println!(
++        "{}",
++        probe.capacity_report(&proof.bytes).ok_or("relatório")?
++    );
++    println!("verified HCQ6 block={width} items={items} limit={limit}");
++    Ok(())
++}
++
++fn main() -> ExitCode {
++    match run() {
++        Ok(()) => ExitCode::SUCCESS,
++        Err(reason) => {
++            eprintln!("Erro: simulação, {reason} — Solução: confira a entrada e o controle");
++            ExitCode::FAILURE
++        }
++    }
++}

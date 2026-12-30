@@ -4,6 +4,7 @@
 //! prices, so the driver has no second list of reservations to keep in step.
 
 pub(crate) mod arena;
+pub(crate) mod capacity;
 pub(crate) mod publication;
 
 use super::{Difference, Invalid, Progress};
@@ -26,6 +27,7 @@ enum Scenario {
     Buffers { reader: bool },
     Arenas,
     Publication,
+    Capacity(capacity::Request),
 }
 
 /// A validated request. It never carries an address or a size.
@@ -115,6 +117,7 @@ impl Probe {
         let plan = match self.scenario {
             Scenario::Buffers { reader } => plan(reader),
             Scenario::Arenas => hermeneutic_memory::probe::arena_plan(arena::WORDS as u64),
+            Scenario::Capacity(_) => hermeneutic_memory::probe::capacity_plan(),
             Scenario::Publication => {
                 hermeneutic_memory::probe::publication_plan(publication::STEPS as u64)
             }
@@ -128,6 +131,7 @@ impl Probe {
         match self.scenario {
             Scenario::Buffers { reader } => 2 + u32::from(reader),
             Scenario::Arenas => 2 + arena::CYCLES,
+            Scenario::Capacity(c) => 1 + u32::from(c.items <= c.limit),
             Scenario::Publication => publication::STEPS as u32,
         }
     }
@@ -136,6 +140,7 @@ impl Probe {
         match self.scenario {
             Scenario::Buffers { .. } => &PHASES,
             Scenario::Arenas => &["transfer", "persistent", "temporary", "index", "step"],
+            Scenario::Capacity(_) => &["count", "emit"],
             Scenario::Publication => &["publication"],
         }
     }
@@ -152,6 +157,9 @@ impl Probe {
 
     /// Exact extent of one buffer. Zero means that the request does not use it.
     pub(crate) fn bytes(self, slot: usize) -> usize {
+        if self.capacity_job().is_some() {
+            return if slot == ROOT { capacity::FRAME } else { 0 };
+        }
         if self.is_publication() {
             return if slot == ROOT { publication::FRAME } else { 0 };
         }
@@ -167,8 +175,8 @@ impl Probe {
     }
 
     pub(super) fn size(self) -> usize {
-        if self.is_publication() {
-            return Trace::BYTES + publication::STEPS * publication::FRAME;
+        if self.is_publication() || self.capacity_job().is_some() {
+            return Trace::BYTES + self.launches() as usize * self.bytes(ROOT);
         }
         Trace::BYTES
             + self.bytes(NEXT)
@@ -264,7 +272,9 @@ impl Probe {
             return Err(Difference::Completion);
         }
         self.verify(reply)?;
-        if self.is_publication() && self.trace(reply).before != progress.free {
+        if (self.is_publication() || self.capacity_job().is_some())
+            && self.trace(reply).before != progress.free
+        {
             return Err(Difference::Baseline);
         }
         Ok(())
@@ -291,6 +301,13 @@ impl Probe {
         if self.is_publication() {
             return self.verify_publication(trace, &reply[Trace::BYTES..]);
         }
+        if let Some(request) = self.capacity_job() {
+            return request.verify(self.block, trace, &reply[Trace::BYTES..]);
+        }
+        self.verify_columns(reply)
+    }
+
+    fn verify_columns(self, reply: &[u8]) -> Result<(), Difference> {
         let (next, queue) = reply[Trace::BYTES..].split_at(self.bytes(NEXT));
         self.compare(next, Trace::BYTES, |row| self.stepped(row))?;
         if self.is_arena() {

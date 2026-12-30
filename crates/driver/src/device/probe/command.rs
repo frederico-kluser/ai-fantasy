@@ -83,7 +83,10 @@ impl Job {
             Self::Batch(b) => [1, 3, b.count, b.block, b.mode as u32],
             Self::Memory(p) if p.is_arena() => [1, 5, 1, p.block, 0],
             Self::Memory(p) if p.is_publication() => [1, 6, 1, p.block, 0],
-            Self::Memory(p) => [1, 4, p.rows, p.block, p.reader().into()],
+            Self::Memory(p) => match p.capacity_job() {
+                Some(request) => [1, 7, 1, p.block, request.tag()],
+                None => [1, 4, p.rows, p.block, p.reader().into()],
+            },
         };
         pipe.write_all(words.map(u32::to_le_bytes).as_flattened())
             .map_err(|_| Invalid::Command)
@@ -106,6 +109,9 @@ impl Job {
             [1, 0, 0, 0, 0] => Ok(Self::Load),
             [1, 3, n, b, tag] => {
                 Batch::new(Mode::from_tag(tag).ok_or(Invalid::Command)?, n, b).map(Self::Batch)
+            }
+            [1, 7, 1, b, tag] => {
+                Probe::capacity(b, tag & 255, (tag >> 8) & 255, tag >> 16).map(Self::Memory)
             }
             [1, 6, 1, b, 0] => Probe::publication(b).map(Self::Memory),
             [1, 5, 1, b, 0] => Probe::arenas(b).map(Self::Memory),
@@ -195,6 +201,13 @@ impl Job {
     #[must_use]
     pub fn inject_sync(self) -> bool {
         matches!(self,Self::Dispatch(v) if v.fault)
+    }
+
+    pub(crate) fn capacity_injection(self) -> u32 {
+        match self {
+            Self::Memory(p) => p.capacity_job().map_or(0, |c| c.injection),
+            _ => 0,
+        }
     }
 
     pub(crate) fn input(self) -> Vec<u8> {
