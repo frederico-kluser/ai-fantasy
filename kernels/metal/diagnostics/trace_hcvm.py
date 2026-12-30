@@ -48,7 +48,7 @@ def measured(data, reader, fault):
     buffers = ["root", "published", "index", "next", "scratch"] + ["queue"] * reader
     grants = [1, 2, 3, 90, 4, 6, 91, 7, 8] + [9] * reader + [10, 92] + [11] * reader + [93, 94, 5]
     if fault:
-        phases, buffers, grants = phases[:1], buffers[:3], grants[:6]
+        phases, buffers, grants = phases[:1], buffers[:3], grants[:6] + [5]
     if data is None or len(data["context"]) != 1:
         return None
     if [item[0] for item in data["phase"]] != phases:
@@ -82,6 +82,11 @@ def kernel(root, name, source, llvm, library):
     after = text.index("    fn fact(", before)
     change(module, text[before:after], (metal / "diagnostics/store.rs.in").read_text())
     if name == "duplicate":
+        # The isolated worker stops at the rejected index. Finish the RSS
+        # handshake while it is still alive, even though the job must fail.
+        change(root / "crates/driver/src/device/metal/supervisor.rs",
+               "9 => Some(&[1, 2, 3, 90, 4, 6, 91, 7, 8, 9, 10, 92, 11, 93, 94, 5]),",
+               "9 => Some(&[1, 2, 3, 90, 4, 6, 5]),")
         change(module, "=> lane.store(INDEX, count - 1 - row),",
                "=> { lane.store(INDEX, count - 1 - row); lane.store(INDEX, count - 1 - row); },")
     change(metal / "bridge.py", ORIGINAL[0], source)
@@ -123,7 +128,7 @@ def bind(root):
         let frame = self.mapped(slot::ROOT)?;
         let marks = stores::inspect(frame, &header, rows, width, op)
             .map_err(|()| {
-                if stores::duplicate_index(frame, &header, rows, width, op) {
+                if stores::duplicate_index(frame, &header, rows, width, op) && permit(5).is_ok() {
                     eprintln!("Metal stores rejected op={op} rows={rows} width={width} duplicate=257");
                 }
                 Error::Verification

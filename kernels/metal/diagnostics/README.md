@@ -12,7 +12,7 @@ Estes arquivos pertencem exclusivamente ao laboratório de [VRM-08](<../../../do
 
 Em uma segunda cópia isolada, observar todas as chamadas de escrita de cada linha de `Index`, `Step` e `Read`. Guardar a contagem de tentativas, largura, endereço e dono apenas na memória do executor. Publicar somente totais e resultados da verificação. Conferir cada operação antes de reutilizar o registro. Rejeitar posição omitida, escrita em coluna indevida, duplicação e regiões sobrepostas. Introduzir duas escritas consecutivas iguais no índice negativo para confirmar que a contagem detecta uma duplicação que o valor final ocultaria.
 
-Recusar um sinal na linha zero em vez da última. Exigir a contagem de duas tentativas nas 257 linhas do índice, com todos os outros campos intactos. Rejeitar recusa genérica, contagem parcial ou endereço adulterado.
+Recusar um sinal na linha zero em vez da última. Exigir a contagem de duas tentativas nas 257 linhas do índice, com todos os outros campos intactos. Exigir a autorização final do supervisor antes da saída intencional da cópia negativa. Rejeitar recusa genérica, contagem parcial ou endereço adulterado.
 
 Cobrir 1, 31, 32, 33 e 257 linhas com leitor nas três geometrias. Testar também a ausência da fila com 257 linhas. Manter separado o preço da instrumentação. A prova de consumo da biblioteca distribuída permanece a da versão íntegra.
 
