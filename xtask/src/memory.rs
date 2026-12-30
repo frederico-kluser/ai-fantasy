@@ -1,6 +1,7 @@
-//! Price of the memory probe, without a device. Only the fixed ceilings apply,
-//! because this tool has no sensor. The supervisor repeats the admission with
-//! a live reading.
+//! Price memory probes offline or compare two completed Metal diagnostics.
+//! Only the physical supervisor can admit work using live sensor readings.
+
+mod metal;
 
 use hermeneutic_memory::{Budget, Cost, Limits, Reading, Refusal, probe};
 
@@ -19,9 +20,10 @@ const CEILINGS: Budget = Budget {
     },
 };
 
-/// Report the bytes of each field and phase, or every exceeded ceiling.
+/// Price a probe or compare plain and instrumented Apple M1 diagnostics.
 pub fn command(args: &[&str]) -> Option<Result<String, String>> {
     let (rows, reader) = match args {
+        ["--metal-audit", plain, checked] => return Some(metal::audit(plain, checked)),
         [rows] => (rows, false),
         [rows, "--reader"] => (rows, true),
         _ => return None,

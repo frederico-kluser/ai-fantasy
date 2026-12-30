@@ -34,7 +34,7 @@ fn main() -> ExitCode {
         }
         None => {
             eprintln!(
-                "Erro: comando inválido — Solução: execute cargo xtask graph, memory LINHAS [--reader], ptx DESTINO, roadmap audit, roadmap next ou roadmap pr BASE HEAD PR BRANCH"
+                "Erro: comando inválido — Solução: execute cargo xtask graph, memory LINHAS [--reader], memory --metal-audit NORMAL INSTRUMENTADO, ptx DESTINO, roadmap audit, roadmap next ou roadmap pr BASE HEAD PR BRANCH"
             );
             ExitCode::from(2)
         }

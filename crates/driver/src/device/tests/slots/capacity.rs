@@ -4,7 +4,7 @@ use crate::device::probe::Difference;
 use hermeneutic_memory::{capacity::initial, probe::PAGE};
 use std::cell::Cell;
 
-mod fixture {
+pub(super) mod fixture {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../memory/src/capacity/vectors.rs"

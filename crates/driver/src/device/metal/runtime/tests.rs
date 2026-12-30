@@ -243,3 +243,12 @@ fn given_a_platform_failure_when_replaying_a_trial_then_it_never_counts_as_injec
     );
     assert_eq!(capacity::Trial::new(10, 128).unwrap().available(64), None);
 }
+
+#[test]
+fn given_a_requested_shader_audit_when_the_pipeline_is_uninstrumented_then_reject_the_run() {
+    assert_eq!(ffi::validation(None), Err(Error::Pipeline));
+    assert_eq!(ffi::validation(Some(0)), Err(Error::Pipeline));
+    assert_eq!(ffi::validation(Some(2)), Err(Error::Pipeline));
+    assert_eq!(ffi::validation(Some(-1)), Err(Error::Pipeline));
+    assert_eq!(ffi::validation(Some(1)), Ok(()));
+}

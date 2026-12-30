@@ -166,7 +166,7 @@ fn given_no_work_when_a_launch_is_reported_then_reject() {
 }
 
 mod execution;
-mod heap;
+pub(in crate::device) mod heap;
 
 #[test]
 fn given_a_correct_lane_but_different_block_width_when_compared_then_geometry_is_detected() {
