@@ -1,4 +1,4 @@
-//! Isolated no_std crate for the five reviewed scalar History rules.
+//! Isolated no_std crate for the reviewed scalar History rules.
 //! The bridge stages the shared schema, Row, Call and rule modules in ops/.
 #![no_std]
 #![allow(dead_code)]

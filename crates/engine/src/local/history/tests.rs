@@ -131,3 +131,28 @@ fn given_two_metal_calls_when_packed_then_they_use_the_same_fixed_little_endian_
     assert!(bytes[12..step].iter().all(|&x| x == 0));
     assert_eq!(&bytes[step..step + 8], &[2, 0, 0, 0, 0, 0, 0, 0]);
 }
+
+#[test]
+fn given_branch_rows_when_decoding_then_six_words_and_a_conflict_are_distinct() {
+    let calls = [call(Rule::Branch), call(Rule::Branch), call(Rule::Branch)];
+    let mut frame = row(Rule::Branch, 0, &[1, 2, 1, 2, 12, 13]);
+    frame.extend(row(Rule::Branch, 0, &[2, u32::MAX, 3, 4, 10, 11]));
+    frame.extend(row(Rule::Branch, Refusal::Conflict as u32, &[]));
+
+    let rows = decisions(&calls, &frame).unwrap();
+    assert_eq!(rows[0].values, [1, 2, 1, 2, 12, 13]);
+    assert_eq!(rows[1].values, [2, u32::MAX, 3, 4, 10, 11]);
+    assert_eq!(rows[2].refusal, Some(Refusal::Conflict));
+    assert!(rows[2].values.is_empty());
+}
+
+#[test]
+fn given_a_short_or_long_branch_when_decoding_then_the_whole_batch_is_refused() {
+    let calls = [call(Rule::Counter), call(Rule::Branch)];
+    let mut frame = row(Rule::Counter, 0, &[0; 4]);
+    frame.extend(row(Rule::Branch, 0, &[0; 5]));
+    assert_eq!(decisions(&calls, &frame), Err(Error::Reply));
+    let mut frame = row(Rule::Counter, 0, &[0; 4]);
+    frame.extend(row(Rule::Branch, 0, &[0; 7]));
+    assert_eq!(decisions(&calls, &frame), Err(Error::Reply));
+}

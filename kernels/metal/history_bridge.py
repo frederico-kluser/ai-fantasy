@@ -6,8 +6,8 @@ publication remain in Rust. No host runtime is linked into a Metal library.
 
 import re
 
-RULES = ("Draw", "Counter", "Reconstruct", "Join", "Reflection")
-MODULES = ("bridge", "random", "reconstruct")
+RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection")
+MODULES = ("bridge", "identity", "random", "reconstruct")
 
 
 def inline(text):
@@ -28,6 +28,15 @@ def select(source):
     if tuple(re.findall(arm, source, flags=re.M)) != RULES:
         raise ValueError("regras históricas incompatíveis")
     return source
+
+
+def pair(match):
+    # Rust retains a try_fold helper and five stack slots for (0..2).all.
+    # Instantiate its original predicate in order with short-circuit AND.
+    def at(index):
+        return re.sub(r"\bj\b", str(index), match[1])
+
+    return f"({at(0)}) && ({at(1)})"
 
 
 def device(source, once, params):
@@ -54,7 +63,11 @@ def stage(path, texts, once, params):
         (ops / name).write_text(inline(texts["crates/schema/src/" + name]))
     for name in (*MODULES, "calendar", "stages"):
         file = "history/" + name + ".rs"
-        (ops / file).write_text(inline(texts["kernels/src/" + file]))
+        source = texts["kernels/src/" + file]
+        if name == "identity":
+            pattern = r"\(0\.\.2\)\.all\(\|j\| (left\.at\(shared, j\) == right\.at\(shared, j\))\)"
+            source = once(source, pattern, pair)
+        (ops / file).write_text(inline(source))
     # This entry always passes history::apply. A plain fn type lets rustc
     # inline that same callee without an indirect FnOnce trampoline.
     rules = texts["kernels/src/rules.rs"].replace("impl FnOnce(Rule, &mut Call)", "fn(Rule, &mut Call)")
@@ -71,6 +84,6 @@ def traps(llvm):
     reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub)_overflow)"
     call = r"^  tail call void @" + name + reason + r"\(ptr [^\n]*\) #\d+, !noalias !\d+\n  unreachable$"
     llvm, count = re.subn(call, "  call void @llvm.trap()\n  unreachable", llvm, flags=re.M)
-    if count != 7:
+    if count != 12:
         raise ValueError("blocos de falha históricos incompatíveis")
     return llvm + "\ndeclare void @llvm.trap() cold noreturn nounwind\n"

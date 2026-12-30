@@ -4,12 +4,28 @@ use super::{BYTES, Error, ROWS, prepare, verify};
 use crate::device::probe::{Difference, Probe, memory::Trace};
 use hermeneutic_schema::batch::CANARY;
 
-const BASE: u64 = 0x1_ffff_ff00;
+pub(super) const BASE: u64 = 0x1_ffff_ff00;
+
+mod index;
+
+fn write_index(frame: &mut [u8; BYTES]) {
+    let words = frame[2952..3980].as_chunks_mut::<4>().0;
+    for (entry, row) in words.iter_mut().zip((0..257u32).rev()) {
+        *entry = row.to_le_bytes();
+    }
+}
+
+pub(super) fn indexed(width: u32) -> (super::lease::Lease, [u8; BYTES]) {
+    let mut frame = [0; BYTES];
+    let mut lease = prepare(&mut frame, BASE, width).unwrap();
+    write_index(&mut frame);
+    lease.indexed(&mut frame, BASE, width).unwrap();
+    (lease, frame)
+}
 
 #[test]
 fn given_an_address_crossing_four_gib_when_prepared_then_every_column_is_relocated() {
-    let mut frame = [0; BYTES];
-    prepare(&mut frame, BASE, 64).unwrap();
+    let (_, frame) = indexed(64);
 
     let words = frame[..24].as_chunks::<4>().0;
     let header: Vec<_> = words.iter().copied().map(u32::from_le_bytes).collect();
@@ -54,9 +70,8 @@ fn given_an_invalid_extent_or_address_when_preparing_then_no_bytes_change() {
     assert_eq!(frame, [0x5a; BYTES]);
 }
 
-fn completed(width: u32) -> [u8; BYTES] {
-    let mut frame = [0; BYTES];
-    prepare(&mut frame, BASE, width).unwrap();
+pub(super) fn completed(width: u32) -> [u8; BYTES] {
+    let (_, mut frame) = indexed(width);
     let probe = Probe::new(ROWS, width, false).unwrap();
     let result = probe.answer(Trace::default());
     frame[3984..6824].copy_from_slice(&result[Trace::BYTES..]);
@@ -105,8 +120,7 @@ fn given_a_changed_byte_in_any_region_when_verifying_then_the_reply_is_refused()
 
 #[test]
 fn given_a_completed_step_when_reusing_the_same_buffer_then_both_generations_are_checked() {
-    let mut frame = [0; BYTES];
-    let mut lease = prepare(&mut frame, BASE, 64).unwrap();
+    let (mut lease, mut frame) = indexed(64);
     let answer = completed(64);
     frame.copy_from_slice(&answer);
     lease.reuse(&mut frame, BASE, 64).unwrap();
@@ -120,8 +134,7 @@ fn given_a_completed_step_when_reusing_the_same_buffer_then_both_generations_are
 
 #[test]
 fn given_another_backing_when_preparing_b_then_refuse_before_touching_it() {
-    let mut frame = [0; BYTES];
-    let mut lease = prepare(&mut frame, BASE, 64).unwrap();
+    let (mut lease, _) = indexed(64);
     let mut answer = completed(64);
     assert_eq!(
         lease.reuse(&mut answer, BASE + 8, 64),
@@ -132,8 +145,7 @@ fn given_another_backing_when_preparing_b_then_refuse_before_touching_it() {
 
 #[test]
 fn given_a_damaged_guard_when_reusing_the_page_then_never_reset_the_evidence() {
-    let mut frame = [0; BYTES];
-    let mut lease = prepare(&mut frame, BASE, 64).unwrap();
+    let (mut lease, _) = indexed(64);
     let mut answer = completed(64);
     answer[BYTES - 1] ^= 1;
     let prior = answer;
@@ -143,10 +155,23 @@ fn given_a_damaged_guard_when_reusing_the_page_then_never_reset_the_evidence() {
 
 #[test]
 fn given_no_second_grant_when_reporting_retirement_then_completion_is_refused() {
-    let mut frame = [0; BYTES];
-    let lease = prepare(&mut frame, BASE, 64).unwrap();
+    let (lease, _) = indexed(64);
     assert_eq!(
         lease.finish(&completed(64), BASE, 64),
         Err(Error::Verification)
     );
+}
+
+#[test]
+fn given_a_new_frame_when_submitting_index_then_the_gpu_is_the_only_permutation_writer() {
+    let mut frame = [0; BYTES];
+    prepare(&mut frame, BASE, 64).unwrap();
+    let words = frame[..24].as_chunks::<4>().0;
+    let header: Vec<_> = words.iter().copied().map(u32::from_le_bytes).collect();
+
+    assert_eq!(header, [u32::from_le_bytes(*b"HCVM"), 1, 1, 257, 64, 0]);
+    assert_eq!(frame[24..96], [0; 72]);
+    assert_eq!(frame[96..104], (BASE + 2952).to_le_bytes());
+    assert_eq!(frame[104..112], [0; 8]);
+    assert_eq!(frame[2952..], [CANARY; BYTES - 2952]);
 }

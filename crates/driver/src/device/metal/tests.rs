@@ -120,6 +120,7 @@ mod history {
             [
                 Rule::Draw,
                 Rule::Counter,
+                Rule::Branch,
                 Rule::Reconstruct,
                 Rule::Join,
                 Rule::Reflection
