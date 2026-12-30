@@ -27,7 +27,7 @@ A saída deve ser um diretório novo ou vazio. O [programa de construção](<bui
 | Biblioteca | Entrada | Fonte e limites |
 | --- | --- | --- |
 | `dispatch.metallib` | `hc_dispatch_v1` | [Vetor de despacho](<../probe/dispatch.rs>), de 1 a 1.025 linhas com quatro palavras por linha e 16 palavras de guarda de cada lado. |
-| `memory.metallib` | `hc_memory_v1` | [Sonda de memória](<../memory/mod.rs>) e [registro de 28 palavras](<../../crates/schema/src/memory.rs>). O adaptador valida o espaço das colunas e usa endereços da GPU dentro da mesma reserva. |
+| `memory.metallib` | `hc_memory_v1` | [Sonda de memória](<../memory/mod.rs>) e [registro de 28 palavras](<../../crates/schema/src/memory.rs>). Em HCVM o adaptador confere os endereços das colunas na mesma reserva. Em [HCPR](<../../docs/engineering/native-publication.md>) há uma linha e 64 palavras residentes. |
 | `draws.metallib` | `hc_draws_v1` | O [adaptador de lote](<draws.rs>) chama a mesma [função Philox](<../src/draws.rs>) usada por [Counter](<../src/history/random.rs>). A operação cobre o bloco de quatro saídas do contador. A escolha ponderada e as demais operações históricas ficam fora desta entrada. |
 | `history.metallib` | `hc_history_v1` | A [família de história](<../src/history/mod.rs>) oferece `Draw`, `Counter`, `Reconstruct`, `Join` e `Reflection` no formato original de [lote](<../../crates/schema/src/batch.rs>). |
 

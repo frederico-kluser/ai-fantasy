@@ -4,6 +4,7 @@
 //! answers the next request.
 
 pub(crate) mod arenas;
+pub(crate) mod publication;
 use super::{Engine, Output, Transfer, at, checked};
 use crate::device::link::{Fault, Stage};
 use crate::device::probe::memory::{INDEX, NEXT, PUBLISHED, QUEUE, SCRATCH, Trace};
@@ -74,7 +75,7 @@ impl<E: Slots, P: FnMut() -> bool> Walk<'_, E, P> {
     fn step(&mut self) -> Result<(), Fault> {
         self.grant()?;
         self.reserve(&[NEXT, SCRATCH])?;
-        if self.probe.reader {
+        if self.probe.reader() {
             self.reserve(&[QUEUE])?;
         }
         self.launch(Operation::Step)?;
@@ -85,7 +86,7 @@ impl<E: Slots, P: FnMut() -> bool> Walk<'_, E, P> {
     fn publish(&mut self) -> Result<(), Fault> {
         self.grant()?;
         self.retire(&[INDEX, SCRATCH])?;
-        if self.probe.reader {
+        if self.probe.reader() {
             self.launch(Operation::Read)?;
         } else {
             self.retire(&[PUBLISHED])?;
@@ -95,7 +96,7 @@ impl<E: Slots, P: FnMut() -> bool> Walk<'_, E, P> {
 
     fn download(&mut self) -> Result<Vec<u8>, Fault> {
         self.grant()?;
-        if self.probe.reader {
+        if self.probe.reader() {
             self.retire(&[PUBLISHED])?;
         }
         let mut reply = vec![0; Job::Memory(self.probe).size()];
@@ -103,7 +104,7 @@ impl<E: Slots, P: FnMut() -> bool> Walk<'_, E, P> {
         let (next, rest) = rows.split_at_mut(self.probe.bytes(NEXT));
         let engine = &mut self.transfer.engine;
         engine.read(NEXT, next).map_err(at(Stage::Download))?;
-        if self.probe.reader {
+        if self.probe.reader() {
             engine.read(QUEUE, rest).map_err(at(Stage::Download))?;
         }
         self.observe(4)?;
@@ -166,7 +167,7 @@ pub(crate) fn measure(
     probe: Probe,
     permit: impl FnMut() -> bool,
 ) -> Result<Output, Fault> {
-    if probe.is_arena() {
+    if probe.is_arena() || probe.is_publication() {
         return Err(Fault::at(Stage::Protocol, -1));
     }
     collect(engine, probe, permit, |walk| walk.run())

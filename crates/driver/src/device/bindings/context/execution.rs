@@ -8,8 +8,10 @@ use crate::device::probe::{
 mod arenas;
 mod child;
 mod pinned;
+mod publication;
 mod slots;
 use crate::device::probe::memory::SLOTS;
+use hermeneutic_memory::arena::Access;
 use hermeneutic_schema::batch::Mode;
 use std::{ptr, time::Instant};
 
@@ -111,6 +113,7 @@ struct Kernel<'a, 'b> {
     launcher: &'a dyn Invoke,
     rss: fn() -> Option<u64>,
     data: Buffer,
+    publication: Option<publication::Root>,
     slots: [Buffer; SLOTS],
     allocations: u64,
     stream: Raw,
@@ -145,6 +148,7 @@ pub(super) fn run(
         session,
         calls,
         data: Buffer::default(),
+        publication: None,
         slots: Default::default(),
         allocations: 0,
         stream: ptr::null_mut(),
@@ -152,20 +156,19 @@ pub(super) fn run(
         phase: None,
         clock: Instant::now(),
     };
-    if let Job::Batch(batch) = job {
-        let frame = batch
-            .frame(input)
-            .map_err(|_| Fault::at(Stage::Protocol, -1))?;
-        kernel.prepare_program(&mut permit)?;
-        return dispatch::transfer(&mut kernel, job, frame, permit);
-    }
-    if let Job::Memory(probe) = job {
-        if probe.is_arena() {
-            return dispatch::arenas(&mut kernel, probe, permit);
+    match job {
+        Job::Batch(batch) => {
+            let frame = batch
+                .frame(input)
+                .map_err(|_| Fault::at(Stage::Protocol, -1))?;
+            kernel.prepare_program(&mut permit)?;
+            dispatch::transfer(&mut kernel, job, frame, permit)
         }
-        return dispatch::measure(&mut kernel, probe, permit);
+        Job::Memory(p) if p.is_publication() => dispatch::publication(&mut kernel, p, permit),
+        Job::Memory(p) if p.is_arena() => dispatch::arenas(&mut kernel, p, permit),
+        Job::Memory(p) => dispatch::measure(&mut kernel, p, permit),
+        _ => dispatch::run(&mut kernel, job, permit),
     }
-    dispatch::run(&mut kernel, job, permit)
 }
 
 impl Kernel<'_, '_> {
@@ -232,7 +235,9 @@ impl Engine for Kernel<'_, '_> {
             return Err(-1);
         }
         let physical = match self.session.job {
-            Job::Memory(p) if p.is_arena() => hermeneutic_memory::probe::PAGE as usize,
+            Job::Memory(p) if p.is_arena() || p.is_publication() => {
+                hermeneutic_memory::probe::PAGE as usize
+            }
             _ => size,
         };
         self.data = self.obtain(physical)?;
@@ -242,7 +247,7 @@ impl Engine for Kernel<'_, '_> {
     }
 
     fn upload(&mut self, data: &[u8]) -> Result<(), i32> {
-        self.data.check(data.len())?;
+        self.check_data(data.len(), Access::Write)?;
         // SAFETY: entire initialized slice and distinct live device allocation
         // of the same length. No host borrow escapes. DMA is fenced next.
         ok(unsafe { (self.calls.upload)(self.data.address, data.as_ptr().cast(), data.len()) })
@@ -293,7 +298,7 @@ impl Engine for Kernel<'_, '_> {
     }
 
     fn submit(&mut self, job: Job) -> Result<(), i32> {
-        self.data.check(job.frame())?;
+        self.check_data(job.frame(), Access::Read)?;
         populated(self.stream)?;
         let (function, mut count) = self.arguments(job)?;
         let mut ptr_value = self.data.address;
@@ -339,7 +344,7 @@ impl Engine for Kernel<'_, '_> {
     }
 
     fn download(&mut self, bytes: &mut [u8]) -> Result<(), i32> {
-        self.data.check(bytes.len())?;
+        self.check_data(bytes.len(), Access::Read)?;
         // SAFETY: submission completed, device allocation still live, output
         // exclusively borrowed and exactly sized for this synchronous copy.
         ok(unsafe {
@@ -374,6 +379,8 @@ impl Engine for Kernel<'_, '_> {
 
     fn release(&mut self) -> i32 {
         let slots = self.retire_all();
+        // A later allocation could reuse the same numeric address.
+        self.publication = None;
         let old = std::mem::take(&mut self.data);
         let primary = self.free(old);
         if slots == 0 { primary } else { slots }

@@ -65,10 +65,11 @@ O lote usa o [formato da família de história](<../../kernels/metal/README.md#l
 | Memória | 257 linhas, índices invertidos, revisão anterior, candidata, temporários e bordas conferidos por `Probe`. | Dois passos em uma reserva contígua com troca de geração na mesma posição. A medição de arenas por dez mil ciclos segue pendente no M1. |
 | Sorteio Philox | Vetor histórico da operação 3 e lotes reordenados de 1.025 linhas. | Bloco completo via `counters` ou `evaluate`. |
 | Transferências | Sete cópias de 16 bytes entre buffers compartilhados, leitores ativos, confirmação e cancelamento. | A medição de RAM fixada em CUDA exige o respectivo perfil. |
+| [Publicação](<native-publication.md>) | 64 comandos, dois avanços de revisão e três leitores retidos. | Uma linha com três páginas lógicas no mesmo buffer. |
 | História | `Draw`, `Counter`, `Reconstruct`, `Join` e `Reflection`, com sorteios uniformes e ponderados, titulares, censos e contagens condicionais. | Cinco das treze operações da família. |
 | Vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
 
-Os cinco primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
+Os seis primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
 
 ## Supervisão
 
@@ -77,6 +78,8 @@ Em [VRM-03](<native-arenas.md#referências-e-gerações-em-vrm-03>), o adaptador
 Em [VRM-04](<native-arenas.md>), o ensaio de memória separa duas amostras após o segundo passo. Cada uma contém oito marcas e a primeira época da respectiva revisão. O mesmo [anel](<../../crates/memory/src/ring.rs>) usado pelo driver CUDA coordena dois pares de buffers de dados e um de controle. Antes das cópias, o supervisor libera a reserva dos seis buffers de 4.096 bytes. A pré-verificação considera uma página de 16 KiB por buffer. Essa margem de admissão é própria do ensaio no M1.
 
 Cada [cópia Metal](https://developer.apple.com/documentation/metal/mtlblitcommandencoder/copy%28from%3Asourceoffset%3Ato%3Adestinationoffset%3Asize%3A%29?language=objc) exige autorização própria. O destino recebe um marcador antes da leitura. O processo acompanha o estado de cada comando até a conclusão antes de devolver a posição. A ordem 42, 41 é a ordem de observação escolhida pelo teste. Três empréstimos mantêm ambas as posições ocupadas durante a confirmação. Uma cópia cancelada só devolve a posição após o comando terminar. A confirmação antiga precisa falhar com a posição já reutilizada.
+
+Em [VRM-05](<native-publication.md>), o supervisor concede uma autorização para cada um dos 64 eventos. O filho só escreve o comando depois da confirmação da GPU. O pai compara novamente todos os registros com o roteiro antes de imprimir a série.
 
 O processo cliente detém uma trava local e acompanha um único filho. A autorização é renovada antes de abrir o dispositivo, reservar o buffer e enviar o comando. Cada troca identifica a fase e o processo. O pai exige a confirmação final e o comprimento exato da resposta. A janela total do processo é de dez segundos. O comando enviado tem limite de 100 ms. Uma falha interrompe a operação e exige uma nova chamada explícita.
 

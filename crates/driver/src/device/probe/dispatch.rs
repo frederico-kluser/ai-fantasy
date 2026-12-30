@@ -12,6 +12,7 @@ pub(crate) use memory::{
     Slots,
     arenas::{Layout as ArenaLayout, Pages, arenas},
     measure,
+    publication::{Publication, publication},
 };
 use schedule::Schedule;
 pub(crate) use transfers::{Pinned, transfers};

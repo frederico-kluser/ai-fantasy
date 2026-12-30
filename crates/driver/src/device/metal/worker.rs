@@ -64,6 +64,7 @@ pub fn serve() -> Result<(), Error> {
         2 => (step(width)?, vec![]),
         3 => draws(&input, width)?,
         4 => history(&input, rows, width)?,
+        5 => runtime::publication::run(MEMORY, width)?,
         _ => return Err(Error::Input),
     };
     permit(5)?;

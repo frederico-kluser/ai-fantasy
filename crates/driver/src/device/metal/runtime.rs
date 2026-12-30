@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 mod copies;
 mod ffi;
 pub(super) mod monitor;
+pub(super) mod publication;
 #[cfg(test)]
 mod tests;
 

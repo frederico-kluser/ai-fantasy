@@ -161,3 +161,28 @@ pub fn arena_plan(ledger_words: u64) -> Plan {
         ],
     }
 }
+
+/// One 256-byte publication frame remains on the device for the entire trial.
+/// The worker and supervisor each hold a reply including the trace. Decoding
+/// additionally needs one contiguous set of frames without the trace, and
+/// formatting reserves room for the longest possible line per observation.
+#[must_use]
+pub fn publication_plan(steps: u64) -> Plan {
+    const FRAME: [Column; 1] = [Column::of::<[u32; 64]>("frame")];
+    const LINE: [Column; 1] = [Column::of::<[u8; crate::publication::REPORT_LINE]>("line")];
+    const WORD: [Column; 1] = [Column::of::<u32>("word")];
+    let all = during(0, 0);
+    // An unrepresentable extent must exceed the row index bound at pricing.
+    let words = steps.saturating_mul(64).saturating_add(2 * READINGS);
+    Plan {
+        phases: &["publication"],
+        grain: GRAIN,
+        buffers: vec![
+            once(device("publication", Purpose::Published, &FRAME, all), 1),
+            once(host("staging", &FRAME, 1, all), 1),
+            once(host("reply", &WORD, 2, all), words),
+            once(host("decoded", &FRAME, 1, all), steps),
+            once(host("report", &LINE, 1, all), steps),
+        ],
+    }
+}

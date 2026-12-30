@@ -370,3 +370,19 @@ fn given_ring_events_when_reported_then_both_transfer_counts_and_samples_are_vis
             "rev42=79d3d3d3d3d3d3d3e92f37efc6b3c24f"
         )));
 }
+
+#[test]
+fn given_publication_when_decoding_then_only_the_fixed_script_is_admitted() {
+    let job = Job::decode([1, 6, 1, 128, 0]).unwrap();
+    assert_eq!((job.count(), job.block(), job.grid()), (1, 128, 1));
+    assert_eq!(job.entry(), c"hc_memory_v1");
+    assert_eq!(job.image(), "memory");
+    assert_eq!((job.permits(), job.step(0)), (1, "publication"));
+    assert_eq!((job.frame(), job.payload_size()), (256, 0));
+    let mut bytes = Vec::new();
+    job.send(&mut bytes).unwrap();
+    assert_eq!(Job::receive(&*bytes), Ok(job));
+    assert!(Job::decode([1, 6, 2, 128, 0]).is_err());
+    assert!(Job::decode([1, 6, 1, 32, 0]).is_err());
+    assert!(Job::decode([1, 6, 1, 128, 1]).is_err());
+}

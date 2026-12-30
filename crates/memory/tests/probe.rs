@@ -99,3 +99,25 @@ fn given_an_arena_transfer_ring_when_priced_then_download_charges_two_slots_and_
     assert_eq!(pinned, [0, 0, 0, 0, 3 * 4096]);
     assert_eq!(price.peak().rss(), 2 * (3 * 4096 + 2 * MIB) + 3 * 4096);
 }
+
+#[test]
+fn given_one_publication_session_when_pricing_then_each_response_and_its_header_are_charged() {
+    let plan = hermeneutic_memory::probe::publication_plan(64);
+    let price = plan.price(1).unwrap();
+    assert_eq!(price.names, ["publication"]);
+    assert_eq!(price.peak().device, 2 * MIB);
+    assert_eq!(price.peak().rss(), 110_592);
+    assert_eq!(price.peak().pinned, 0);
+    assert_eq!(price.lines[0].layout.bytes, 256);
+    assert_eq!(price.lines[2].buffer.copies, 2);
+    assert_eq!(price.lines[2].layout.bytes, 16_488);
+    assert_eq!(price.lines[3].layout.bytes, 16_384);
+    assert_eq!(price.lines[4].layout.bytes, 49_152);
+}
+
+#[test]
+fn given_a_publication_length_that_cannot_fit_when_pricing_then_no_small_allocation_is_authorized()
+{
+    let plan = hermeneutic_memory::probe::publication_plan(u64::MAX);
+    assert!(plan.price(1).is_err());
+}

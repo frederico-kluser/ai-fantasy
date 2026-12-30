@@ -13,7 +13,7 @@ import history_bridge
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {
     "kernels/probe/dispatch.rs": "c382d158dca6a153cdcb5d7eefa05a3d11dd355dfc8c3a7c8e9a72ad4993654a",
-    "kernels/memory/mod.rs": "8cac19cef31203ea488d286b2add1ee101e53790b3c368a4ab2af2d11050acbc",
+    "kernels/memory/mod.rs": "a73328aa613ccb413ad3be3a4efc9d837a6e7add665864319a1bd0a2115fa86f",
     "crates/schema/src/memory.rs": "8cbde83839e4eba0305ae56419c47dadf371b651dd7b068b94357f42eb1c041f",
     "kernels/src/draws.rs": "14ef5c661573aed54641838602654f0a3f53fe637c47b9103828dae8733da2d3",
     "kernels/metal/draws.rs": "559b78f02c1be48a26e5bf0f0b4364343ffd21594c91db73a5852be206e9f4ea",
@@ -122,6 +122,8 @@ def cast(match):
 def device_pointers(body):
     body = body.replace("%frame", "%base").replace("%root", "%base")
     body = body.replace("to ptr", "to " + DEVICE).replace("i8, ptr", "i8, " + DEVICE)
+    # The publication kernel merges addresses within the same device frame.
+    body = body.replace(" = phi ptr [", " = phi " + DEVICE + " [")
     gep = r"  (%[\w.]+) = getelementptr inbounds \[([248]) x i8\], ptr (%[\w.]+), i64 ([^\n]+)"
     body = re.sub(gep, stride, body)
     access = r"  (.*?(?:load|store) volatile )(i[0-9]+)(.*?, )ptr (%[\w.]+),"
@@ -140,7 +142,8 @@ def lower(llvm, entry, metadata):
     body = body.replace("inbounds nuw", "inbounds")
     body = re.sub(r"trunc (?:nuw |nsw )+", "trunc ", body)
     body = device_pointers(body)
-    if re.search(r"\b(?:ptr|i128|alloca|invoke|asm)\b|@(?!llvm\.)", body):
+    # A register suffix such as %_0.i.i128 is not an i128 type.
+    if re.search(r"\b(?:ptr|(?<!\.)i128|alloca|invoke|asm)\b|@(?!llvm\.)", body):
         raise ValueError("instrução fora do subconjunto de AIR")
     declarations = [line.split(" #")[0] for line in llvm.splitlines()
                     if line.startswith("declare ") and "@llvm." in line]

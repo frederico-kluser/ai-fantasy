@@ -69,6 +69,7 @@ fn request([job, rows, block]: [u32; 3]) -> Result<usize, Error> {
         2 if rows == memory::ROWS => Ok(0),
         3 => Ok(rows as usize * 24),
         4 => Ok(rules::batch(rows, block)?.input_bytes()),
+        5 if rows == 1 => Ok(0),
         _ => Err(Error::Input),
     }
 }
