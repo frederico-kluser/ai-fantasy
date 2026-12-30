@@ -13,6 +13,7 @@ pub(super) mod capacity;
 mod copies;
 mod ffi;
 pub(super) mod monitor;
+pub(super) mod pricing;
 pub(super) mod publication;
 #[cfg(test)]
 mod tests;

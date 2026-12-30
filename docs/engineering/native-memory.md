@@ -78,6 +78,8 @@ A ferramenta aplica somente os tetos fixos, porque não tem sensores. Cada linha
 
 ## Reproduzir na placa
 
+No Apple M1 use a [coleta de memória unificada](<native-metal-memory.md>). A sequência abaixo corresponde a CUDA em Linux.
+
 Na revisão exata, preparar o [ambiente nativo](<native-build.md>), a [inspeção](<native-device.md>) e as duas construções da [receita de carga](<native-module.md#receita>). Conservar `proof` e `guard` da receita no mesmo shell. Usar o monitor externo e uma única carga por vez. Em máquinas com mais de uma placa elegível, usar a [seleção privada](<native-device.md#seleção-local-e-privacidade>) com `--stdin` ao fim de cada comando.
 
 ```bash
