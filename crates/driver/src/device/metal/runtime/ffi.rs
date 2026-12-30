@@ -116,6 +116,34 @@ pub(super) struct Pipeline {
     // Restrict indirect dispatch to the reviewed HCVM entry and geometry.
     memory_width: Option<u32>,
 }
+// MTLPipeline.h declares MTLShaderValidation as NSInteger. The default
+// policy (0) is not evidence of instrumentation on this particular pipeline.
+pub(super) fn validation(state: Option<isize>) -> Result<(), Error> {
+    match state {
+        Some(1) => Ok(()),
+        _ => Err(Error::Pipeline),
+    }
+}
+
+fn audit(state: &Owned, entry: &CStr, block: u32) -> Result<(), Error> {
+    if std::env::var_os("HC_METAL_REQUIRE_VALIDATION").is_none() {
+        return Ok(());
+    }
+    // SAFETY: state owns a live MTLComputePipelineState. Query the
+    // optional selector before calling it. The result is a signed integer.
+    let current = unsafe {
+        let method = sel_registerName(c"shaderValidation".as_ptr());
+        let responds = send!(state.0, c"respondsToSelector:" -> Bool, method => Id);
+        (responds != Bool::default()).then(|| send!(state.0, c"shaderValidation" -> isize))
+    };
+    validation(current).inspect_err(|_| {
+        eprintln!("Erro: validação de shader inativa — Solução: confira o perfil Metal e a instrumentação da fila");
+    })?;
+    let name = entry.to_str().map_err(|_| Error::Pipeline)?;
+    eprintln!("Metal shader_validation=enabled entry={name} width={block}");
+    Ok(())
+}
+
 pub(super) struct Buffer {
     handle: Owned,
     len: usize,
@@ -208,6 +236,7 @@ impl Device {
             if send!(state.0, c"maxTotalThreadsPerThreadgroup" -> usize) < block as usize {
                 return Err(Error::Pipeline);
             }
+            audit(&state, entry, block)?;
             Ok(Pipeline {
                 state,
                 memory_width: (entry == c"hc_memory_v1").then_some(block),

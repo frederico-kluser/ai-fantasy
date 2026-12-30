@@ -1,0 +1,18 @@
+
+#[path = "frame.rs"]
+mod diagnostic;
+
+fn run_diagnostic(rows: u32, width: u32) -> Result<(String, Vec<u8>), Error> {
+    const TRIAL: &[u8] = include_bytes!("checks.metallib");
+    let case = std::env::var("HC_CONTROL_CASE")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .ok_or(Error::Input)?;
+    if rows != 257 {
+        return Err(Error::Input);
+    }
+    let mut bytes = diagnostic::request(case).map_err(|()| Error::Input)?;
+    let gpu = runtime::run(TRIAL, c"hc_dispatch_v1", &mut bytes, rows, width)?;
+    let code = diagnostic::inspect(&bytes, case).map_err(|()| Error::Verification)?;
+    Ok((gpu, code.to_le_bytes().to_vec()))
+}

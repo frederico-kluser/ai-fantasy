@@ -17,6 +17,8 @@ pub use progress::{ProgramTime, Progress};
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+pub(in crate::device) use tests::heap;
 
 use hermeneutic_schema::probe::LAYOUT;
 

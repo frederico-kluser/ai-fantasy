@@ -7,7 +7,7 @@ use hermeneutic_memory::{
     publication::{COMMANDS, STEPS, initial},
 };
 
-mod fixture {
+pub(super) mod fixture {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../memory/src/publication/vectors.rs"
