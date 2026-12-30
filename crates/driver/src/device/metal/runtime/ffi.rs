@@ -55,6 +55,8 @@ macro_rules! send {
     }};
 }
 
+mod indirect;
+
 pub(super) fn pressure() -> Result<(), Error> {
     let mut level = 0u32;
     let mut size = size_of_val(&level);
@@ -109,8 +111,11 @@ impl Drop for Owned {
 }
 
 pub(super) struct Device(Owned);
-pub(super) struct Pipeline(Owned);
-
+pub(super) struct Pipeline {
+    state: Owned,
+    // Restrict indirect dispatch to the reviewed HCVM entry and geometry.
+    memory_width: Option<u32>,
+}
 // MTLPipeline.h declares MTLShaderValidation as NSInteger. The default
 // policy (0) is not evidence of instrumentation on this particular pipeline.
 pub(super) fn validation(state: Option<isize>) -> Result<(), Error> {
@@ -184,12 +189,17 @@ impl Device {
 
     pub(super) fn check(&self, bytes: u64) -> Result<(), Error> {
         pressure()?;
+        let [used, limit, max] = self.counters();
+        budget(bytes, max, limit, used)
+    }
+
+    fn counters(&self) -> [u64; 3] {
         // SAFETY: scalar MTLDevice properties on the same live device.
         unsafe {
             let max = send!(self.id(), c"maxBufferLength" -> usize);
             let limit = send!(self.id(), c"recommendedMaxWorkingSetSize" -> u64);
             let used = send!(self.id(), c"currentAllocatedSize" -> usize);
-            budget(bytes, max as u64, limit, used as u64)
+            [used as u64, limit, max as u64]
         }
     }
 
@@ -226,8 +236,11 @@ impl Device {
             if send!(state.0, c"maxTotalThreadsPerThreadgroup" -> usize) < block as usize {
                 return Err(Error::Pipeline);
             }
-            audit(&state, entry, block)?;
-            Ok(Pipeline(state))
+            audit(&state, entry, block)?
+            Ok(Pipeline {
+                state,
+                memory_width: (entry == c"hc_memory_v1").then_some(block),
+            })
         }
     }
 
@@ -269,7 +282,7 @@ impl Buffer {
     /// # Safety
     /// Caller holds the only CPU access and no command is in flight.
     pub(super) unsafe fn contents(&mut self) -> Result<&mut [u8], Error> {
-        // SAFETY: private shared storage initialized in full by buffer(),
+        // SAFETY: private shared storage initialized in full by buffer() or reserve(),
         // checked length, exclusively borrowed until the returned slice dies.
         unsafe {
             let data = send!(self.handle.0, c"contents" -> Id);
@@ -324,7 +337,7 @@ impl Device {
         Ok(command)
     }
 
-    fn command(&self) -> Result<Command, Error> {
+    pub(super) fn command(&self) -> Result<Command, Error> {
         // SAFETY: queue starts empty. Standard commandBuffer retains all
         // encoded resources until terminal status, including on host timeout.
         unsafe {
@@ -346,7 +359,7 @@ unsafe fn encode(encoder: Id, pipeline: &Pipeline, buffer: &Buffer, rows: u32, b
     // index zero and copy the 32-bit row count into index one. The reviewed
     // library bounds every access by count. One writer per result.
     unsafe {
-        send!(encoder, c"setComputePipelineState:" -> (), pipeline.0.0 => Id);
+        send!(encoder, c"setComputePipelineState:" -> (), pipeline.state.0 => Id);
         send!(encoder, c"setBuffer:offset:atIndex:" -> (),
             buffer.handle.0 => Id, 0 => usize, 0 => usize);
         send!(encoder, c"setBytes:length:atIndex:" -> (),

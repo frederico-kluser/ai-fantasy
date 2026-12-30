@@ -75,7 +75,7 @@ fn comparar(gpu: &LocalGpu) -> Result<(), Error> {
 | Operação | Prova no M1 | Limite |
 | --- | --- | --- |
 | Despacho | 1.025 linhas, transformações, índices de grupos e bordas conferidos por `Vector`. | Diagnóstico de geometria. |
-| Memória | 257 linhas, índices invertidos na GPU, revisão anterior, candidata, temporários e bordas conferidos por `Probe`. | Dois passos em uma reserva contígua com troca de geração na mesma posição. A medição de arenas por dez mil ciclos segue pendente no M1. |
+| Memória | [Sonda de cinco fases](<native-metal-memory.md>) com e sem leitor. No diagnóstico de 257 linhas, índices invertidos na GPU, revisão anterior, candidata, temporários e bordas conferidos por `Probe`. | Dois passos em uma reserva contígua com troca de geração na mesma posição. A medição de arenas por dez mil ciclos segue pendente no M1. |
 | Sorteio Philox | Vetor histórico da operação 3 e lotes reordenados de 1.025 linhas. | Bloco completo via `counters` ou `evaluate`. |
 | Transferências | Sete cópias de 16 bytes entre buffers compartilhados, leitores ativos, confirmação e cancelamento. | A medição de RAM fixada em CUDA exige o respectivo perfil. |
 | [Publicação](<native-publication.md>) | 64 comandos, dois avanços de revisão e três leitores retidos. | Uma linha com três páginas lógicas no mesmo buffer. |

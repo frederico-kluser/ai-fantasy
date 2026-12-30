@@ -328,6 +328,15 @@ impl Probe {
         self.compare(bytes, 0, |row| self.stepped(row))
     }
 
+    /// Verify a mapped source or reader queue without duplicating its contents.
+    #[cfg(target_os = "macos")]
+    pub(crate) fn verify_published(self, bytes: &[u8]) -> Result<(), Difference> {
+        if bytes.len() != self.bytes(PUBLISHED) {
+            return Err(Difference::Size);
+        }
+        self.compare(bytes, 0, published)
+    }
+
     fn compare(
         self,
         bytes: &[u8],

@@ -230,3 +230,50 @@ mod interruption {
         assert_eq!(worker::validate(5, [0, 11], 11), Err(Error::Dispatch));
     }
 }
+
+#[test]
+fn given_priced_probes_when_framing_then_each_mode_uses_its_own_ceiling() {
+    use super::request;
+    assert_eq!(request([8, 381_300, 256]), Ok(0));
+    assert_eq!(request([8, 381_301, 256]), Err(Error::Input));
+    assert_eq!(request([9, 190_649, 128]), Ok(0));
+    assert_eq!(request([9, 190_650, 128]), Err(Error::Input));
+    assert_eq!(request([8, 1026, 64]), Ok(0));
+    assert_eq!(request([9, 1026, 64]), Ok(0));
+    assert_eq!(request([1, 1026, 64]), Err(Error::Input));
+    assert_eq!(request([10, 1, 64]), Err(Error::Input));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn given_priced_probes_when_granting_then_each_phase_is_sampled_before_release() {
+    use super::supervisor::stages;
+    assert_eq!(
+        stages(&8u32.to_le_bytes()),
+        &[1, 2, 3, 90, 4, 6, 91, 7, 8, 10, 92, 93, 94, 5]
+    );
+    assert_eq!(
+        stages(&9u32.to_le_bytes()),
+        &[1, 2, 3, 90, 4, 6, 91, 7, 8, 9, 10, 92, 11, 93, 94, 5]
+    );
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn given_an_invalid_price_when_submitting_then_refuse_before_the_worker() {
+    use super::measure;
+    let path = std::path::Path::new("absent");
+    assert_eq!(measure(path, 0, 64, false), Err(Error::Input));
+    assert_eq!(measure(path, 381_301, 64, false), Err(Error::Input));
+    assert_eq!(measure(path, 190_650, 128, true), Err(Error::Input));
+    assert_eq!(measure(path, 1, 63, true), Err(Error::Input));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn given_a_stop_token_when_sampling_a_price_phase_then_reject_it_as_foreign() {
+    use super::worker::validate;
+    assert_eq!(validate(90, [0, 11], 11), Err(Error::Dispatch));
+    assert_eq!(validate(94, [0, 11], 11), Err(Error::Dispatch));
+    assert_eq!(validate(90, [90, 11], 11), Ok(()));
+}

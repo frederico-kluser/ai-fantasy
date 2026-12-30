@@ -70,6 +70,10 @@ pub fn serve() -> Result<(), Error> {
             Err(error) => return Err(error),
         },
         6 => runtime::capacity::run(MEMORY, rows, width)?,
+        8 | 9 => (
+            runtime::pricing::run(MEMORY, rows, width, job == 9)?,
+            vec![],
+        ),
         _ => return Err(Error::Input),
     };
     permit(5)?;

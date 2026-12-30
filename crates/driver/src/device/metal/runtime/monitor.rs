@@ -1,10 +1,13 @@
 //! macOS resident memory and group admission for the Metal supervisor.
 use super::Error;
 use std::ffi::{CStr, c_char, c_void};
+use std::io::Write;
 use std::ptr;
+use std::time::Duration;
 
+pub(in crate::device::metal) const TIMEOUT: Duration = Duration::from_secs(10);
 const GIB: u64 = 1 << 30;
-// A conservative admission margin for the bounded, single-buffer probe.
+// A conservative admission margin for bounded probes.
 const RESERVE: u64 = GIB / 4;
 
 // Darwin sys/proc_info.h, struct proc_taskallinfo (64-bit). Read the BSD
@@ -99,7 +102,7 @@ fn read<const N: usize>(key: &CStr) -> Result<[u8; N], Error> {
 
 // Darwin reports the system-wide free percentage shown by memory_pressure
 // -Q. This is an estimate. Discard a percentage point before projecting.
-fn available(total: u64, percentage: u32) -> Result<(), Error> {
+fn available(total: u64, percentage: u32) -> Result<u64, Error> {
     if !(1..=100).contains(&percentage) {
         return Err(Error::Pressure);
     }
@@ -110,18 +113,19 @@ fn available(total: u64, percentage: u32) -> Result<(), Error> {
     if free <= 10 * GIB + RESERVE {
         return Err(Error::Pressure);
     }
-    Ok(())
+    Ok(free - RESERVE)
 }
 
-fn combined(owner: u32, rss: u64, worker: &Task) -> Result<(), Error> {
+fn combined(owner: u32, rss: u64, worker: &Task) -> Result<u64, Error> {
     if worker.ppid != owner {
         return Err(Error::Pressure);
     }
     // Shared pages may be counted in both processes. Keep that upper bound.
-    if rss.checked_add(worker.resident).ok_or(Error::Budget)? > 4 * GIB {
+    let total = rss.checked_add(worker.resident).ok_or(Error::Budget)?;
+    if total > 4 * GIB {
         return Err(Error::Budget);
     }
-    Ok(())
+    Ok(total)
 }
 
 pub(in crate::device::metal) fn parent() -> Result<u32, Error> {
@@ -133,13 +137,39 @@ pub(in crate::device::metal) fn parent() -> Result<u32, Error> {
     Ok(pid as u32)
 }
 
-pub(in crate::device::metal) fn sample(child: u32) -> Result<(), Error> {
+pub(in crate::device::metal) struct Reading {
+    rss: u64,
+    available: u64,
+}
+
+impl Reading {
+    pub(in crate::device::metal) fn grant(
+        self,
+        stage: u32,
+        elapsed: Duration,
+        mut log: impl Write,
+    ) -> Result<(), Error> {
+        if elapsed >= TIMEOUT {
+            return Err(Error::Timeout);
+        }
+        let elapsed_us = elapsed.as_micros();
+        writeln!(
+            log,
+            "Metal supervisor grant={stage} rss={} available={} elapsed_us={elapsed_us}",
+            self.rss, self.available
+        )
+        .map_err(|_| Error::Dispatch)
+    }
+}
+
+pub(in crate::device::metal) fn sample(child: u32) -> Result<Reading, Error> {
     super::pressure()?;
     let total = u64::from_ne_bytes(read(c"hw.memsize")?);
     let level = u32::from_ne_bytes(read(c"kern.memorystatus_level")?);
-    available(total, level)?;
+    let available = available(total, level)?;
     let owner = task(std::process::id())?;
-    combined(owner.pid, owner.resident, &task(child)?)
+    let rss = combined(owner.pid, owner.resident, &task(child)?)?;
+    Ok(Reading { rss, available })
 }
 
 #[cfg(test)]
@@ -155,6 +185,36 @@ mod tests {
             resident: 4096,
             ..Task::default()
         }
+    }
+
+    #[test]
+    fn given_a_grant_when_recording_then_report_bytes_and_elapsed_microseconds() {
+        let sample = Reading {
+            available: available(16 * GIB, 76).unwrap(),
+            rss: combined(123, 4096, &child()).unwrap(),
+        };
+        let mut log = Vec::new();
+        sample
+            .grant(10, Duration::from_micros(9_999_999), &mut log)
+            .unwrap();
+        assert_eq!(
+            log,
+            b"Metal supervisor grant=10 rss=8192 available=12616466432 elapsed_us=9999999\n"
+        );
+    }
+
+    #[test]
+    fn given_ten_seconds_when_authorizing_then_no_grant_is_recorded() {
+        let sample = Reading {
+            available: 11 * GIB,
+            rss: 8192,
+        };
+        let mut log = Vec::new();
+        assert_eq!(
+            sample.grant(94, Duration::from_secs(10), &mut log),
+            Err(Error::Timeout)
+        );
+        assert!(log.is_empty());
     }
 
     #[test]
@@ -201,20 +261,20 @@ mod tests {
 
     #[test]
     fn given_a_child_when_charged_then_only_the_supervisors_direct_child_counts() {
-        assert_eq!(combined(123, 4096, &child()), Ok(()));
+        assert_eq!(combined(123, 4096, &child()), Ok(8192));
         assert_eq!(combined(124, 4096, &child()), Err(Error::Pressure));
     }
 
     #[test]
     fn given_two_live_processes_when_charged_then_the_four_gib_limit_is_inclusive() {
-        assert_eq!(combined(123, 4 * GIB - 4096, &child()), Ok(()));
+        assert_eq!(combined(123, 4 * GIB - 4096, &child()), Ok(4 * GIB));
         assert_eq!(combined(123, 4 * GIB - 4095, &child()), Err(Error::Budget));
         assert_eq!(combined(123, u64::MAX, &child()), Err(Error::Budget));
     }
 
     #[test]
     fn given_free_percent_when_projected_then_rounding_and_headroom_are_reserved() {
-        assert_eq!(available(16 * GIB, 66), Ok(()));
+        assert_eq!(available(16 * GIB, 66), Ok(16 * GIB * 65 / 100 - RESERVE));
         assert_eq!(available(16 * GIB, 65), Err(Error::Pressure));
         assert_eq!(
             available(2 * (10 * GIB + RESERVE), 51),

@@ -44,11 +44,13 @@ Converter capacidades em bytes com produtos e somas verificados. Somar colunas, 
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] A previsão cobre todas as alocações próprias em cada fase e distingue RAM de VRAM.
-- [ ] Um byte além do menor teto aplicável produz recusa anterior à primeira reserva.
-- [ ] O exemplo com 400 MiB do processo e 6.100 MiB livres aceita até 4.052 MiB adicionais e recusa 4.053 MiB.
+- [x] A previsão cobre todas as alocações próprias em cada fase e distingue RAM de VRAM.
+- [x] Um byte além do menor teto aplicável produz recusa anterior à primeira reserva.
+- [x] O exemplo com 400 MiB do processo e 6.100 MiB livres aceita até 4.052 MiB adicionais e recusa 4.053 MiB.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-30-vrm-01-gpu.md>) · [PR 195](https://github.com/frederico-kluser/ai-fantasy/pull/195)
 
 Para a [conferência v2](<../../engineering/functional-qualification.md#registro-funcional>), registrar o cálculo de T1, as recusas de T2 e os casos funcionais das fases de T3 no PTX revisado, inclusive os controles negativos. Manter os picos físicos de T3 e a supervisão pendentes. A regra de bloqueio abaixo se aplica ao aceite.
 
