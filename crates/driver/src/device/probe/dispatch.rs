@@ -7,7 +7,11 @@ use super::{Job, Progress, Resource, command::DEADLINE_US};
 use crate::capacity::{GIB, MIB};
 use crate::device::link::{Fault, Stage};
 use hermeneutic_schema::batch::Mode;
-pub(crate) use memory::{Slots, measure};
+pub(crate) use memory::{
+    Slots,
+    arenas::{Layout as ArenaLayout, Pages, arenas},
+    measure,
+};
 use schedule::Schedule;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

@@ -51,12 +51,17 @@ impl Job {
     }
 
     /// Name the work that follows one authorization. Modules keep the catalog
-    /// order and the last authorization covers the buffers. The memory probe
-    /// asks again at each of its phases.
+    /// order and the last authorization covers the buffers. The arena probe
+    /// requests a fresh reading before each page and each launch series.
     #[must_use]
     pub fn step(self, index: usize) -> &'static str {
-        if let Self::Memory(_) = self {
-            return memory::PHASES.get(index).copied().unwrap_or("memory");
+        if let Self::Memory(probe) = self {
+            let steps = if probe.is_arena() {
+                ["transfer", "persistent", "temporary", "index", "step"]
+            } else {
+                memory::PHASES
+            };
+            return steps.get(index).copied().unwrap_or("memory");
         }
         self.modules().get(index).map_or("memory", |m| m.image())
     }
@@ -81,6 +86,7 @@ impl Job {
             Self::Abi(p) => [1, 1, p.count, p.block, p.pattern as u32],
             Self::Dispatch(v) => [1, 2, v.count, v.block, v.fault.into()],
             Self::Batch(b) => [1, 3, b.count, b.block, b.mode as u32],
+            Self::Memory(p) if p.is_arena() => [1, 5, 1, p.block, 0],
             Self::Memory(p) => [1, 4, p.rows, p.block, p.reader.into()],
         };
         pipe.write_all(words.map(u32::to_le_bytes).as_flattened())
@@ -105,6 +111,7 @@ impl Job {
             [1, 3, n, b, tag] => {
                 Batch::new(Mode::from_tag(tag).ok_or(Invalid::Command)?, n, b).map(Self::Batch)
             }
+            [1, 5, 1, b, 0] => Probe::arenas(b).map(Self::Memory),
             [1, 4, n, b, flag @ (0 | 1)] => Probe::new(n, b, flag == 1).map(Self::Memory),
             [1, 2, n, b, 0] => Vector::new(n, b).map(Self::Dispatch),
             [1, 2, n, b, 1] => Vector::new(n, b)?.with_sync_fault().map(Self::Dispatch),

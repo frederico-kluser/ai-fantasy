@@ -190,3 +190,122 @@ fn given_another_job_when_a_slot_is_requested_then_it_is_refused() {
         assert!(k.point(Operation::Index).is_err());
     });
 }
+
+#[test]
+fn given_a_warm_arena_when_reused_then_only_three_bases_are_allocated_and_freed() {
+    with_slots(false, |k| {
+        let probe = Probe::arenas(64).unwrap();
+        k.session.job = Job::Memory(probe);
+        k.calls.fill = marked;
+        let output = dispatch::arenas(k, probe, || true).unwrap();
+        assert_eq!(output.progress.program.launches, 10_002);
+        let allocated = calls_named("allocate");
+        assert_eq!(allocated.len(), 3);
+        assert!(allocated.iter().all(|(_, len)| *len == 2 << 20));
+        let mut bases = calls_named("release");
+        bases.sort();
+        assert_eq!(
+            bases,
+            allocated
+                .iter()
+                .map(|(base, _)| (*base, 0))
+                .collect::<Vec<_>>()
+        );
+    });
+}
+
+extern "C" fn marked(address: u64, value: u8, bytes: usize) -> i32 {
+    note("marker", address, bytes) + i32::from(![CANARY, 0x11, 0x22, 0x33, 0x44].contains(&value))
+}
+
+unsafe extern "C" fn fail_third(address: *mut u64, bytes: usize) -> i32 {
+    if calls_named("allocate").len() == 2 {
+        return 41;
+    }
+    // SAFETY: forward the same exclusive output pointer to the test allocator.
+    unsafe { allocate(address, bytes) }
+}
+
+extern "C" fn fail_after_warmup(_: Raw) -> i32 {
+    note("wait", 0, 0);
+    if calls_named("wait").len() == 3 {
+        42
+    } else {
+        0
+    }
+}
+
+extern "C" fn drained() -> i32 {
+    note("drain", 0, 0)
+}
+
+#[test]
+fn given_a_failed_arena_reservation_when_aborted_then_only_obtained_pages_are_released() {
+    with_slots(false, |k| {
+        let probe = Probe::arenas(64).unwrap();
+        k.session.job = Job::Memory(probe);
+        k.calls.allocate = fail_third;
+        let fault = dispatch::arenas(k, probe, || true).unwrap_err();
+        assert_eq!((fault.step, fault.code), (Stage::Allocate, 41));
+        assert_eq!(fault.progress.live(), 0);
+        assert_eq!(calls_named("release").len(), 2);
+    });
+}
+
+#[test]
+fn given_a_failed_arena_event_when_aborted_then_drain_precedes_release_and_reuse_stops() {
+    with_slots(false, |k| {
+        let probe = Probe::arenas(64).unwrap();
+        k.session.job = Job::Memory(probe);
+        k.calls.fill = marked;
+        k.calls.wait = fail_after_warmup;
+        k.calls.drain = drained;
+        let fault = dispatch::arenas(k, probe, || true).unwrap_err();
+        assert_eq!((fault.step, fault.code), (Stage::Wait, 42));
+        assert_eq!(fault.progress.program.launches, 2);
+        assert_eq!(fault.progress.live(), 0);
+        assert_eq!(calls_named("wait").len(), 3);
+        assert!(calls_named("download").is_empty());
+        let tail =
+            CALLS.with_borrow(|log| log.iter().rev().take(5).map(|v| v.0).collect::<Vec<_>>());
+        assert_eq!(tail, ["release", "release", "release", "drain", "wait"]);
+    });
+}
+
+fn denied_page(permits: usize) -> usize {
+    with_slots(false, |k| {
+        let probe = Probe::arenas(64).unwrap();
+        k.session.job = Job::Memory(probe);
+        k.calls.fill = marked;
+        let mut grants = 0..permits;
+        let fault = dispatch::arenas(k, probe, || grants.next().is_some()).unwrap_err();
+        assert_eq!(fault.step, Stage::Permit);
+        assert_eq!(fault.progress.live(), 0);
+        calls_named("allocate").len()
+    })
+}
+
+#[test]
+fn given_a_denied_arena_permit_when_reserving_then_no_later_page_is_obtained() {
+    assert_eq!([0, 1, 2].map(denied_page), [0, 1, 2]);
+}
+
+#[test]
+fn given_an_arena_column_when_outside_its_page_or_misaligned_then_no_pointer_is_issued() {
+    use hermeneutic_memory::{
+        arena::{Arena, Class},
+        probe::PAGE,
+    };
+    let mut arena = Arena::<3>::new(Class::Temporary, PAGE + 8);
+    let leading = arena.reserve(1, 1).unwrap();
+    let unaligned = arena.reserve(8, 1).unwrap();
+    let beyond = arena.reserve(PAGE - 1, 1).unwrap();
+    let page = Buffer {
+        address: 256,
+        len: PAGE as usize,
+    };
+
+    assert!(page.column(&leading, 8, 8).is_err());
+    assert!(page.column(&unaligned, 8, 8).is_err());
+    assert!(page.view(&beyond).is_err());
+}

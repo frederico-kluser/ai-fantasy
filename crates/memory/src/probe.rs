@@ -127,3 +127,32 @@ pub fn plan(reader: bool) -> Plan {
 
 /// Words of the root record shared with the kernel.
 pub const ROOT_WORDS: u64 = 28;
+
+/// Size in bytes of each admission unit in the arena trial.
+pub const PAGE: u64 = GRAIN.device;
+
+/// Fixed one-row diagnostic. The transfer root, two revisions with their
+/// lookup index, and phase workspace occupy one whole page each. The reply
+/// includes a full readback of the temporary page and the occupancy ledger.
+#[must_use]
+pub fn arena_plan(ledger_words: u64) -> Plan {
+    const BYTE: [Column; 1] = [Column::of::<u8>("byte")];
+    const WORD: [Column; 1] = [Column::of::<u64>("word")];
+    let all = during(UPLOAD, DOWNLOAD);
+    let last = during(DOWNLOAD, DOWNLOAD);
+    let page = |name, purpose| once(device(name, purpose, &BYTE, all), PAGE);
+    Plan {
+        phases: &["upload", "index", "warm", "step", "download"],
+        grain: GRAIN,
+        buffers: vec![
+            page("transfer", Purpose::Transfer),
+            page("persistent", Purpose::Published),
+            page("temporary", Purpose::Scratch),
+            host("staging", &FACT, 1, during(UPLOAD, UPLOAD)),
+            once(host("readings", &WORD, 2, last), READINGS),
+            host("next", &FACT, 2, last),
+            once(host("temporary.copy", &BYTE, 2, last), PAGE),
+            once(host("ledger", &WORD, 2, last), ledger_words),
+        ],
+    }
+}

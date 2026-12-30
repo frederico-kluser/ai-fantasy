@@ -231,3 +231,41 @@ fn given_a_missing_launch_when_the_bytes_look_right_then_the_job_is_rejected() {
     assert_eq!(job.verify(&bytes, &complete), Ok(()));
     assert_eq!(job.verify(&bytes, &short), Err(Difference::Completion));
 }
+
+#[test]
+fn given_an_arena_request_when_priced_then_all_three_pages_survive_every_phase() {
+    let arena = Probe::arenas(64).unwrap();
+    let job = Job::Memory(arena);
+    let mut wire = Vec::new();
+    job.send(&mut wire).unwrap();
+    assert_eq!(Job::receive(&wire[..]), Ok(job));
+    assert_eq!(
+        arena
+            .price()
+            .unwrap()
+            .phases
+            .iter()
+            .map(|p| p.device)
+            .collect::<Vec<_>>(),
+        [6 << 20; 5]
+    );
+    assert_eq!(arena.launches(), 10_002);
+    assert_eq!(Probe::arenas(32), Err(Invalid::Block));
+    assert_eq!(Job::decode([1, 5, 2, 64, 0]), Err(Invalid::Command));
+}
+
+#[test]
+fn given_a_full_page_when_verified_then_padding_and_allocation_counts_are_checked() {
+    let arena = Probe::arenas(128).unwrap();
+    let mut bytes = reply(arena);
+    assert_eq!(arena.verify(&bytes), Ok(()));
+    let last = bytes.len() - 1;
+    bytes[last] ^= 1;
+    assert!(arena.verify(&bytes).is_err());
+    bytes[last] ^= 1;
+    bytes[128 + 1] ^= 1;
+    assert_eq!(arena.verify(&bytes), Err(Difference::Gap(129)));
+    bytes[128 + 1] ^= 1;
+    bytes[last - 8] ^= 1;
+    assert_eq!(arena.verify(&bytes), Err(Difference::Completion));
+}
