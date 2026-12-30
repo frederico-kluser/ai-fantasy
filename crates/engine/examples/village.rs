@@ -85,11 +85,25 @@ fn observe(v: Village<'_>, kind: &str, i: u32) -> Result<()> {
     }
     Ok(())
 }
-fn client(args: &[&str]) -> Result<()> {
+type Arguments<'a> = (&'a str, &'a str, bool, &'a [&'a str]);
+
+fn arguments<'a>(args: &'a [&'a str]) -> Result<Arguments<'a>> {
     let [guard, root, cmd @ ..] = args else {
         return Err("faltam o supervisor e o módulo".into());
     };
-    let g = check(Gpu::open(guard, root))?;
+    match cmd.strip_prefix(&["--local-cuda"]) {
+        Some(local) => Ok((guard, root, true, local)),
+        None => Ok((guard, root, false, cmd)),
+    }
+}
+
+fn client(args: &[&str]) -> Result<()> {
+    let (guard, root, local, cmd) = arguments(args)?;
+    let g = check(if local {
+        Gpu::open_local_cuda(guard, root)
+    } else {
+        Gpu::open(guard, root)
+    })?;
     match cmd {
         ["new", params @ .., dest] => save(&create(&g, params)?, dest),
         ["next", path, day, dest] => {
@@ -113,5 +127,26 @@ fn main() -> ExitCode {
             );
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn given_local_cuda_when_parsing_the_client_then_keep_the_complete_operation() {
+        let words = ["worker", "root", "--local-cuda", "read", "village.hc"];
+        assert_eq!(arguments(&words), Ok(("worker", "root", true, &words[3..])));
+    }
+
+    #[test]
+    fn given_no_option_when_parsing_the_client_then_preserve_the_reference_profile() {
+        let words = ["worker", "root", "new", "300"];
+        assert_eq!(
+            arguments(&words),
+            Ok(("worker", "root", false, &words[2..]))
+        );
+        assert!(arguments(&["worker"]).is_err());
     }
 }

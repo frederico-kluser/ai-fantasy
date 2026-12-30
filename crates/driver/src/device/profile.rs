@@ -1,6 +1,6 @@
 //! Read launch limits and require the same identity in both inventory orders.
 
-use super::{Adapter, Error, LocalId, pick};
+use super::{Adapter, Error, LocalId, identity, pick, probe};
 use crate::{TARGET, capacity::MIB};
 use hermeneutic_schema::ComputeCapability;
 use std::fmt;
@@ -9,6 +9,7 @@ pub(super) trait Api {
     fn version(&self) -> Result<u32, Error>;
     fn count(&self) -> Result<usize, Error>;
     fn adapter(&self, n: usize) -> Result<Adapter, Error>;
+    fn compute(&self, device: i32) -> Result<ComputeCapability, Error>;
     fn stats(&self, device: i32) -> Result<Stats, Error>;
     fn idle(&self, device: i32) -> Result<(), Error>;
 }
@@ -57,10 +58,44 @@ impl Stats {
     }
 }
 
-/// Anonymous capabilities of one validated RTX 4070 Laptop.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Policy {
+    Reference,
+    Local,
+}
+
+impl Policy {
+    fn adapter(self, api: &impl Api, index: usize) -> Result<Adapter, Error> {
+        let mut adapter = api.adapter(index)?;
+        if let (
+            Self::Local,
+            Adapter::Nvidia {
+                eligible, device, ..
+            },
+        ) = (self, &mut adapter)
+        {
+            *eligible = api.compute(*device)? == TARGET;
+        }
+        Ok(adapter)
+    }
+
+    fn resolve(self, list: &[Adapter], selected: LocalId) -> Result<identity::Chosen, Error> {
+        let choice = match self {
+            Self::Reference => pick(list, Some(selected))?,
+            Self::Local => identity::pick_local(list)?,
+        };
+        if choice.id != selected {
+            return Err(Error::UnknownSelector);
+        }
+        Ok(choice)
+    }
+}
+
+/// Anonymous capabilities of one validated adapter, tagged by selection policy.
 /// Contains neither a selector, an ordinal, a bus address nor a device handle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Profile {
+    policy: Policy,
     version: u32,
     nvidia: usize,
     intel: usize,
@@ -68,6 +103,10 @@ pub struct Profile {
 }
 
 impl Profile {
+    pub(super) fn allows(self, job: probe::Job) -> bool {
+        self.policy == Policy::Reference || matches!(job, probe::Job::Batch(_))
+    }
+
     /// Conservative remaining bytes before context creation. The CUDA
     /// addressable total may be smaller than NVML's framebuffer total.
     /// Charge all observed usage against both, even if some is reserved.
@@ -79,11 +118,15 @@ impl Profile {
 
 impl fmt::Display for Profile {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let model = match self.policy {
+            Policy::Reference => "RTX4070Laptop",
+            Policy::Local => "local-nvidia acceptance=false",
+        };
         let architecture = self.stats.compute;
         let l = self.stats.limits;
         write!(
             f,
-            "model=RTX4070Laptop cc={}.{} api={} nvidia={} intel={} total_bytes={} ",
+            "model={model} cc={}.{} api={} nvidia={} intel={} total_bytes={} ",
             architecture.major,
             architecture.minor,
             self.version,
@@ -108,6 +151,23 @@ pub(super) fn prepare(
     selected: LocalId,
     intel: usize,
 ) -> Result<(Profile, i32), Error> {
+    prepare_for(api, selected, intel, Policy::Reference)
+}
+
+pub(super) fn prepare_local(
+    api: &impl Api,
+    selected: LocalId,
+    intel: usize,
+) -> Result<(Profile, i32), Error> {
+    prepare_for(api, selected, intel, Policy::Local)
+}
+
+fn prepare_for(
+    api: &impl Api,
+    selected: LocalId,
+    intel: usize,
+    policy: Policy,
+) -> Result<(Profile, i32), Error> {
     let version = api.version()?;
     let nvidia = api.count()?;
     let mut list = Vec::new();
@@ -120,11 +180,11 @@ pub(super) fn prepare(
         .map_err(|_| Error::Inventory)?;
     list.resize(intel, Adapter::Integrated);
     for i in 0..nvidia {
-        list.push(api.adapter(i)?);
+        list.push(policy.adapter(api, i)?);
     }
-    let choice = pick(&list, Some(selected))?;
+    let choice = policy.resolve(&list, selected)?;
     list.reverse();
-    if pick(&list, Some(selected))? != choice {
+    if policy.resolve(&list, selected)? != choice {
         return Err(Error::Inventory);
     }
     api.idle(choice.device)?;
@@ -133,6 +193,7 @@ pub(super) fn prepare(
     api.idle(choice.device)?;
     Ok((
         Profile {
+            policy,
             version,
             nvidia,
             intel,

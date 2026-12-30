@@ -1,7 +1,7 @@
 //! A private, fixed-size response from the matching worker binary.
 //! Never forward untrusted stdout, struct padding or local IDs to reports.
 
-use super::{ComputeCapability, Error, Limits, Profile, Stats};
+use super::{ComputeCapability, Error, Limits, Policy, Profile, Stats};
 use std::io::{Read, Write};
 
 type Words = [u64; 17];
@@ -38,6 +38,16 @@ fn narrow<T: TryFrom<u64>>(value: u64) -> Result<T, Error> {
     T::try_from(value).map_err(|_| Error::Protocol)
 }
 
+impl Policy {
+    // Keep success 0 and all error codes in the original positions.
+    fn success(self) -> u64 {
+        match self {
+            Self::Reference => 0,
+            Self::Local => 17,
+        }
+    }
+}
+
 impl Profile {
     fn words(self) -> Words {
         let l = self.stats.limits;
@@ -45,7 +55,7 @@ impl Profile {
         let [bx, by, bz] = l.block.map(u64::from);
         let [gx, gy, gz] = l.grid.map(u64::from);
         [
-            0,
+            self.policy.success(),
             self.version.into(),
             self.nvidia as u64,
             self.intel as u64,
@@ -84,20 +94,33 @@ impl Profile {
     /// # Errors
     ///
     /// Reject truncated frames, unknown tags and impossible measurements.
-    pub fn receive(mut pipe: impl Read) -> Result<Self, Error> {
+    pub fn receive(pipe: impl Read) -> Result<Self, Error> {
+        Self::receive_for(pipe, Policy::Reference)
+    }
+
+    /// Read an opt-in simulation profile, rejecting a reference response.
+    ///
+    /// # Errors
+    ///
+    /// Reject a different policy, truncation or invalid measurements.
+    pub fn receive_local(pipe: impl Read) -> Result<Self, Error> {
+        Self::receive_for(pipe, Policy::Local)
+    }
+
+    fn receive_for(mut pipe: impl Read, policy: Policy) -> Result<Self, Error> {
         let mut data = [[0_u8; 8]; 17];
         pipe.read_exact(data.as_flattened_mut())
             .map_err(|_| Error::Protocol)?;
         let words = data.map(u64::from_le_bytes);
         match words[0] {
-            0 => Self::decode(words),
+            tag if tag == policy.success() => Self::decode(words, policy),
             n @ 1..=15 => Err(ERRORS[n as usize - 1]),
             16 => Err(Error::Driver(narrow::<u32>(words[1])? as i32)),
             _ => Err(Error::Protocol),
         }
     }
 
-    fn decode(w: Words) -> Result<Self, Error> {
+    fn decode(w: Words, policy: Policy) -> Result<Self, Error> {
         let version = narrow(w[1])?;
         let nvidia = narrow::<usize>(w[2])?;
         let intel = narrow::<usize>(w[3])?;
@@ -123,6 +146,7 @@ impl Profile {
         };
         stats.check()?;
         Ok(Self {
+            policy,
             version,
             nvidia,
             intel,

@@ -2,6 +2,7 @@
 
 use super::exercise::{Failure, Host, Observation, Timing};
 use super::inspect::{Loader, Probe};
+use super::policy::Policy;
 use hermeneutic_driver::cache::{WorkerCache, configure};
 use hermeneutic_driver::device::probe::Job;
 use hermeneutic_driver::device::{Error, LocalId, Profile};
@@ -24,6 +25,7 @@ enum Grant {
 }
 
 pub(super) struct Linux {
+    policy: Policy,
     reader: Sampler,
     live: Option<Owned>,
     next: u64,
@@ -88,11 +90,15 @@ impl Linux {
     }
 
     pub fn new() -> std::io::Result<Self> {
-        Ok(Self::with(Sampler::start()?))
+        Ok(Self::with(Sampler::start()?, Policy::Reference))
     }
 
     pub fn for_device(id: LocalId) -> std::io::Result<Self> {
-        Ok(Self::with(Sampler::start_for(id)?))
+        Self::for_policy(id, Policy::Reference)
+    }
+
+    pub(super) fn for_policy(id: LocalId, policy: Policy) -> std::io::Result<Self> {
+        Ok(Self::with(Sampler::start_for(id)?, policy))
     }
 
     pub fn arm(&mut self, image: Image) {
@@ -110,8 +116,9 @@ impl Linux {
         self.reader.close().map_err(Failure::Sensor)
     }
 
-    fn with(reader: Sampler) -> Self {
+    fn with(reader: Sampler, policy: Policy) -> Self {
         Self {
+            policy,
             reader,
             live: None,
             next: 0,
@@ -173,6 +180,7 @@ impl Probe for Linux {
     fn request(&mut self, id: LocalId) -> Result<(), Error> {
         let owned = self.live.as_mut().ok_or(Error::Protocol)?;
         let mut output = owned.child.stdout.take().ok_or(Error::Protocol)?;
+        let policy = self.policy;
         let armed = self.image;
         let job = self.job;
         let (notify, wake) = mpsc::sync_channel(1);
@@ -185,7 +193,7 @@ impl Probe for Linux {
         thread::Builder::new()
             .name("hc-reply".into())
             .spawn(move || {
-                let _ = sender.send(Profile::receive(&mut output));
+                let _ = sender.send(policy.receive(&mut output));
                 let _ = notify.try_send(());
                 if let Some(image) = armed {
                     let _ = reply.send(receive(output, request, image, job));
@@ -311,10 +319,12 @@ impl Host for Linux {
         if self.live.is_some() {
             return Err(Failure::Spawn);
         }
-        self.live = Some(
-            Owned::start(attempt, self.image.is_some(), self.cache.as_ref())
-                .map_err(|_| Failure::Spawn)?,
-        );
+        let child = self.command(attempt)?.spawn().map_err(|_| Failure::Spawn)?;
+        self.live = Some(Owned {
+            child,
+            attempt,
+            reaped: false,
+        });
         Ok(())
     }
 
@@ -344,33 +354,34 @@ struct Owned {
     reaped: bool,
 }
 
-impl Owned {
-    fn start(attempt: u64, context: bool, cache: Option<&WorkerCache>) -> std::io::Result<Self> {
+impl Linux {
+    fn command(&self, attempt: u64) -> Result<Command, Failure> {
+        let context = self.image.is_some();
+        let switch = self
+            .policy
+            .worker(self.job, context)
+            .map_err(|_| Failure::Spawn)?;
         let limit = if context {
             Worker::CONTEXT_LIMIT
         } else {
             Worker::LIMIT
         };
         let mut cmd = Command::new("/usr/bin/systemd-run");
-        configure(&mut cmd, cache);
-        let child = cmd
-            .args(["--user", "--quiet", "--scope", "--expand-environment=no"])
+        configure(&mut cmd, self.cache.as_ref());
+        cmd.args(["--user", "--quiet", "--scope", "--expand-environment=no"])
             .arg(format!("--unit={}", Worker::scope(attempt)))
             .arg(format!("--property=MemoryMax={limit}"))
             .args(["--property=MemorySwapMax=0", "--"])
-            .arg(env::current_exe()?)
-            .arg("--idle-child")
+            .arg(env::current_exe().map_err(|_| Failure::Spawn)?)
+            .arg(switch)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .spawn()?;
-        Ok(Self {
-            child,
-            attempt,
-            reaped: false,
-        })
+            .stderr(Stdio::null());
+        Ok(cmd)
     }
+}
 
+impl Owned {
     fn signal(&mut self, critical: bool) -> Result<(), Failure> {
         if critical {
             return self.child.kill().map_err(|_| Failure::Stop);

@@ -14,7 +14,7 @@ use crate::capacity::{Available, Footprint, MIB, Pressure, Sample};
 use std::process::{self, Child};
 use std::time::Duration;
 
-pub use reader::{Sampler, select};
+pub use reader::{Sampler, select, select_local};
 
 /// Source of an unusable observation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

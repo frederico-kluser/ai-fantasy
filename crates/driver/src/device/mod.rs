@@ -1,4 +1,4 @@
-//! Reference-adapter selection, context-free reports and isolated load checks.
+//! Reference and local adapter selection, context-free reports and isolated load checks.
 
 #[allow(
     unsafe_code,
@@ -74,18 +74,44 @@ fn status(code: i32) -> Result<(), Error> {
 ///
 /// Rejects ambiguity, malformed input or a missing or incompatible card.
 pub(crate) fn from_inventory(text: &str, requested: Option<LocalId>) -> Result<LocalId, Error> {
+    let candidates = inventory(text, |model| Ok(model == MODEL))?;
+    Ok(pick(&candidates, requested)?.id)
+}
+
+/// Select the sole compatible NVIDIA card without an external selector.
+pub(crate) fn from_local_inventory(text: &str) -> Result<LocalId, Error> {
+    let candidates = inventory(text, compatible)?;
+    Ok(identity::pick_local(&candidates)?.id)
+}
+
+fn compatible(text: &str) -> Result<bool, Error> {
+    let (major, minor) = text.split_once('.').ok_or(Error::Inventory)?;
+    let component = |s: &str| {
+        if (s.len() > 1 && s.starts_with('0')) || !s.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(Error::Inventory);
+        }
+        s.parse::<u16>().map_err(|_| Error::Inventory)
+    };
+    let cc = hermeneutic_schema::ComputeCapability {
+        major: component(major)?,
+        minor: component(minor)?,
+    };
+    Ok(cc == crate::TARGET)
+}
+
+fn inventory(text: &str, eligible: fn(&str) -> Result<bool, Error>) -> Result<Vec<Adapter>, Error> {
     let mut candidates = Vec::new();
     for (n, line) in text.lines().enumerate() {
-        let (token, model) = line.split_once(',').ok_or(Error::Inventory)?;
+        let (token, field) = line.split_once(',').ok_or(Error::Inventory)?;
         let id = LocalId::parse(token.trim())?;
         let device = n.try_into().map_err(|_| Error::Inventory)?;
         candidates.push(Adapter::Nvidia {
             id,
-            reference: model.trim() == MODEL,
+            eligible: eligible(field.trim())?,
             device,
         });
     }
-    Ok(pick(&candidates, requested)?.id)
+    Ok(candidates)
 }
 
 // Count Intel graphics separately. CUDA does not enumerate the integrated GPU.
@@ -142,11 +168,29 @@ impl Ready {
     ///
     /// Reject a foreign scope or a failed device preflight.
     pub fn prepare(attempt: u64, selected: LocalId) -> Result<Self, Error> {
+        Self::prepare_with(attempt, selected, profile::prepare)
+    }
+
+    /// Qualify the sole compatible local NVIDIA card for simulation batches.
+    /// The resulting profile cannot authorize reference qualification.
+    ///
+    /// # Errors
+    ///
+    /// Reject a foreign scope, changed identity, ambiguity or failed preflight.
+    pub fn prepare_local(attempt: u64, selected: LocalId) -> Result<Self, Error> {
+        Self::prepare_with(attempt, selected, profile::prepare_local)
+    }
+
+    fn prepare_with(
+        attempt: u64,
+        selected: LocalId,
+        prepare: impl FnOnce(&bindings::Driver, LocalId, usize) -> Result<(Profile, i32), Error>,
+    ) -> Result<Self, Error> {
         if !crate::telemetry::Worker::isolated(attempt) {
             return Err(Error::Protocol);
         }
         let api = bindings::Driver::open()?;
-        let (profile, device) = profile::prepare(&api, selected, intel_count()?)?;
+        let (profile, device) = prepare(&api, selected, intel_count()?)?;
         Ok(Self {
             api,
             device,
@@ -205,7 +249,7 @@ impl Ready {
         }
         let image = image::Image::embedded_for(job.image())
             .map_err(|_| link::Fault::at(link::Stage::Load, -1))?;
-        if image.digest().as_bytes() != digest {
+        if !self.profile.allows(job) || image.digest().as_bytes() != digest {
             return Err(link::Fault::at(link::Stage::Protocol, -1));
         }
         bindings::load(&self.api, self.device, image, (job, input), permit)

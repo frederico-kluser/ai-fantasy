@@ -76,7 +76,7 @@ pub(super) enum Adapter {
     Nvidia {
         id: LocalId,
         device: i32,
-        reference: bool,
+        eligible: bool,
     },
 }
 
@@ -102,6 +102,18 @@ fn unique(list: &[Adapter]) -> Result<(), Error> {
 }
 
 pub(super) fn pick(list: &[Adapter], requested: Option<LocalId>) -> Result<Chosen, Error> {
+    choose(list, requested, Error::Model)
+}
+
+pub(super) fn pick_local(list: &[Adapter]) -> Result<Chosen, Error> {
+    choose(list, None, Error::Capability)
+}
+
+fn choose(
+    list: &[Adapter],
+    requested: Option<LocalId>,
+    incompatible: Error,
+) -> Result<Chosen, Error> {
     unique(list)?;
     let mut selected = None;
     let mut missing = Error::NoDevice;
@@ -109,7 +121,7 @@ pub(super) fn pick(list: &[Adapter], requested: Option<LocalId>) -> Result<Chose
         let Adapter::Nvidia {
             id,
             device,
-            reference,
+            eligible,
         } = card
         else {
             continue;
@@ -118,11 +130,11 @@ pub(super) fn pick(list: &[Adapter], requested: Option<LocalId>) -> Result<Chose
             missing = Error::UnknownSelector;
             continue;
         }
-        if !reference {
+        if !eligible {
             if requested.is_some() {
-                return Err(Error::Model);
+                return Err(incompatible);
             }
-            missing = Error::Model;
+            missing = incompatible;
             continue;
         }
         let choice = Chosen { id, device };

@@ -2,6 +2,14 @@
 
 [RIG-05](<../planning/prompts/RIG-05.md>) · [Monitor e medições](<native-supervision.md>) · [Limites bloqueantes](<gpu-qualification.md#orçamento-verificável>) · [ADR 0090](<../architecture/adr/0090-native-gpu-engine.md>)
 
+## Simulação na placa local
+
+A [API comum](<native-metal.md>) seleciona Metal no macOS e CUDA no Linux. Em Linux, a biblioteca usa a placa NVIDIA compatível disponível para calcular os blocos de contador. Para executar os demais programas em CUDA local, abra a mesma biblioteca com `Gpu::open_local_cuda`. Os modos de história, vila e cena continuam com os mesmos kernels, limites, dados de entrada e validação dos resultados.
+
+A versão atual tem um conjunto de módulos revisado para capacidade de computação 8.9. O supervisor precisa encontrar um único adaptador elegível. Recusa inventário incompleto, identidade duplicada, nenhuma placa compatível ou ambiguidade. O processo isolado reconfirma a identidade, a arquitetura, a ausência de contexto, a memória e a geometria antes do trabalho. O nome comercial da placa local pode variar. Essa seleção mantém o [monitor de pressão](<native-supervision.md>) e requer as mesmas ferramentas de Linux. Falha de admissão encerra o pedido.
+
+A execução local usa o comando privado `simulate-local`, aceita apenas lotes da biblioteca e identifica o perfil como `model=local-nvidia acceptance=false`. O protocolo de resposta distingue explicitamente os dois perfis. Uma resposta local nunca satisfaz a inspeção da RTX. Para reproduzir recibos e medir o perfil de referência, use `Gpu::open` e os comandos originais de inspeção, carga e diagnóstico. A qualificação de outros alvos de compilação exige novos ensaios.
+
 ## O que uma inspeção comprova
 
 O comando `hc-guard inspect` confere a identidade da RTX 4070 Laptop em dois inventários, a arquitetura 8.9, a capacidade de memória e os limites por lançamento. O resultado é uma fotografia da tentativa. Cada abertura futura precisa repetir a seleção e a admissão imediatamente antes de criar contexto e reservar memória. Inspeção não carrega PTX, executa kernel, abre mundo ou autoriza uma alocação posterior.

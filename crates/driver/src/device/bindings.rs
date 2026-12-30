@@ -153,17 +153,21 @@ impl Api for Driver {
         Ok(Adapter::Nvidia {
             id: LocalId::new(uuid.bytes)?,
             device,
-            reference: text.to_bytes() == MODEL.as_bytes(),
+            eligible: text.to_bytes() == MODEL.as_bytes(),
+        })
+    }
+
+    fn compute(&self, device: i32) -> Result<ComputeCapability, Error> {
+        let component =
+            |key| u16::try_from(self.attribute(device, key)?).map_err(|_| Error::Inventory);
+        Ok(ComputeCapability {
+            major: component(75)?,
+            minor: component(76)?,
         })
     }
 
     fn stats(&self, device: i32) -> Result<Stats, Error> {
-        let component =
-            |key| u16::try_from(self.attribute(device, key)?).map_err(|_| Error::Inventory);
-        let compute = ComputeCapability {
-            major: component(75)?,
-            minor: component(76)?,
-        };
+        let compute = self.compute(device)?;
         let mut bytes = 0;
         // SAFETY: the _v2 entry writes exactly one size_t (usize on Linux).
         status(unsafe { (self.bytes)(&mut bytes, device) })?;

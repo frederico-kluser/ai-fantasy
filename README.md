@@ -17,7 +17,7 @@
 
 ## Usar a GPU local
 
-No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios e o exemplo da API comum. A vila, o mês e as cenas completas ainda dependem da GPU CUDA de referência.
+No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios e o exemplo da API comum. No Linux, o [perfil CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) permite rodar a vila, o mês e as cenas em uma GPU NVIDIA compatível com o alvo 8.9. O aceite de referência continua vinculado à RTX 4070 Laptop.
 
 ```bash
 cargo build --frozen -p hermeneutic-driver --bin hc-guard

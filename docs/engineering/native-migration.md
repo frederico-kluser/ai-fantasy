@@ -64,6 +64,16 @@ JS
 
 ## Usar a biblioteca e o observador local
 
+A receita abaixo preserva o perfil de referência. Para rodar em outra [NVIDIA local de capacidade 8.9](<native-device.md#simulação-na-placa-local>), insira `--local-cuda` após o caminho dos módulos em todas as chamadas do exemplo. Em Rust, use `Gpu::open_local_cuda(guard, modules)` para essa seleção.
+
+```bash
+cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
+cargo build --frozen --release -p hermeneutic-core --example village
+bin="${CARGO_TARGET_DIR:-target}/release"
+save=$(mktemp -d)
+"$bin/examples/village" "$bin/hc-guard" kernels/probe/reviewed --local-cuda new 300 crisis 773300 7703 120 "$save/before.hc"
+```
+
 A biblioteca `hermeneutic-core` é o produto. O [exemplo village](<../../crates/engine/examples/village.rs>) é um consumidor de terminal. Cria uma vila, consulta o estado e grava novas revisões. Não exige servidor, chaves ou navegador. Os comandos a seguir pressupõem Linux x86-64, as [ferramentas fixadas](<native-build.md>), o [ambiente qualificado](<native-device.md>) e as reservas de memória do [supervisor](<native-supervision.md>). Execute um programa por vez, com mais de 10 GiB livres depois da reserva de trabalho.
 
 ```bash

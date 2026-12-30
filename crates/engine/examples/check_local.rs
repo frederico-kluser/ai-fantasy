@@ -9,14 +9,17 @@ fn check(gpu: &LocalGpu) -> Result<(), Error> {
         [305419896, 2596069104, 1107296768, 775, 42, 1000],
     ];
     let baseline = gpu.counters(&rows, 64)?;
+    // Four full blocks compared word-for-word on Apple M1 and the reviewed
+    // CUDA history module. Rows 2 and 3 also anchor the historical draws.
     assert_eq!(
-        baseline[0],
-        [1713891541, 3781805453, 3159862348, 2600524760]
+        baseline,
+        [
+            [1713891541, 3781805453, 3159862348, 2600524760],
+            [1083123565, 1103641358, 2718681030, 1834242557],
+            [122614068, 1655750540, 4245358804, 3807920067],
+            [213318415, 26552856, 648077387, 1934440523],
+        ]
     );
-    assert_ne!(baseline[0], baseline[1]);
-    // The historical draw vectors record their exact addresses and first words.
-    assert_eq!(baseline[2][0], 122614068);
-    assert_eq!(baseline[3][0], 213318415);
     let input: Vec<_> = rows.into_iter().rev().cycle().take(1025).collect();
     let expected: Vec<_> = baseline.into_iter().rev().cycle().take(1025).collect();
     for width in [64, 128, 256] {

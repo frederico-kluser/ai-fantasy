@@ -41,6 +41,9 @@ impl Api for Driver {
     fn adapter(&self, n: usize) -> Result<Adapter, Error> {
         self.list.get(n).copied().ok_or(Error::Inventory)
     }
+    fn compute(&self, _device: i32) -> Result<hermeneutic_schema::ComputeCapability, Error> {
+        Ok(self.result.compute)
+    }
     fn stats(&self, _device: i32) -> Result<Stats, Error> {
         Ok(self.result)
     }
@@ -254,3 +257,5 @@ fn given_a_nonstandard_warp_when_verifying_then_limits_reject_it() {
 
     assert_eq!(verify(&driver, id(1), 0), Err(Error::Limits));
 }
+
+mod local;

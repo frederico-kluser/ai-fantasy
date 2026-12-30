@@ -1,5 +1,5 @@
 //! Binary IPC for one supervised batch. Keep the trace separate from the result.
-use super::{exercise::Lab, inspect, linux::Linux};
+use super::{exercise::Lab, linux::Linux, policy::Policy};
 use hermeneutic_driver::cache::WorkerCache;
 use hermeneutic_driver::device::{
     image::Image,
@@ -25,9 +25,17 @@ fn request(mut pipe: impl Read) -> Result<(Job, Vec<u8>), &'static str> {
     Ok((job, bytes))
 }
 
-fn execute(image: Image, job: Job, bytes: &[u8], cache: Option<WorkerCache>) -> Result<(), String> {
-    let id = inspect::resolve(false).map_err(|e| format!("GPU indisponível ({e:?})"))?;
-    let mut host = Linux::for_device(id).map_err(|_| "supervisor indisponível")?;
+fn execute(
+    policy: Policy,
+    image: Image,
+    job: Job,
+    bytes: &[u8],
+    cache: Option<WorkerCache>,
+) -> Result<(), String> {
+    let id = policy
+        .select()
+        .map_err(|e| format!("GPU indisponível ({e:?})"))?;
+    let mut host = Linux::for_policy(id, policy).map_err(|_| "supervisor indisponível")?;
     let mut lab = if job.program() {
         Lab::program()
     } else {
@@ -89,14 +97,14 @@ fn options(args: &[OsString]) -> Result<(&OsStr, Option<WorkerCache>), &'static 
     }
 }
 
-pub(super) fn run(args: &[OsString]) -> ExitCode {
+pub(super) fn run(args: &[OsString], policy: Policy) -> ExitCode {
     let result = options(args)
         .map_err(String::from)
         .and_then(|(dir, cache)| {
             let (job, data) = request(io::stdin().lock())?;
             let image = Image::open_for(std::path::Path::new(dir), job.image())
                 .map_err(|e| format!("imagem inválida ({e:?})"))?;
-            execute(image, job, &data, cache)
+            execute(policy, image, job, &data, cache)
         });
     match result {
         Ok(()) => ExitCode::SUCCESS,

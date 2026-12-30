@@ -38,12 +38,19 @@ pub enum Error {
     Cache,
 }
 
+#[derive(Debug, Clone, Copy)]
+enum Selection {
+    Reference,
+    Local,
+}
+
 /// A trusted local supervisor binary and an independently checked module.
 #[derive(Debug)]
 pub struct Gpu {
     worker: PathBuf,
     root: PathBuf,
     image: Image,
+    selection: Selection,
     cache: Option<crate::driver::cache::SessionCache>,
 }
 
@@ -60,9 +67,26 @@ impl Gpu {
             worker: worker.as_ref().to_path_buf(),
             root,
             image,
+            selection: Selection::Reference,
             cache: None,
         })
     }
+    /// Use a local NVIDIA adapter compatible with the reviewed CUDA target
+    /// even when the commercial model differs from the reference machine.
+    /// All simulation modes use this policy. The worker admits a unique device,
+    /// retains all resource limits and reports a non-qualifying profile.
+    ///
+    /// # Errors
+    /// Returns [Error::Image] on any mismatch with the reviewed PTX and recipe.
+    pub fn open_local_cuda(
+        worker: impl AsRef<Path>,
+        root: impl AsRef<Path>,
+    ) -> Result<Self, Error> {
+        let mut client = Self::open(worker, root)?;
+        client.selection = Selection::Local;
+        Ok(client)
+    }
+
     /// Opt in to a new private CUDA compilation cache during this client's life.
     /// Supply a trusted scratch directory owned by this account on the working
     /// volume. Do not modify it concurrently. Each call still uses a separate
@@ -80,7 +104,11 @@ impl Gpu {
 
     fn command(&self) -> Result<Command, Error> {
         let mut cmd = Command::new(&self.worker);
-        cmd.arg("simulate").arg(&self.root);
+        let operation = match self.selection {
+            Selection::Reference => "simulate",
+            Selection::Local => "simulate-local",
+        };
+        cmd.arg(operation).arg(&self.root);
         if let Some(cache) = &self.cache {
             let fd = cache.descriptor().map_err(|_| Error::Cache)?;
             cmd.arg("--session-cache").arg(fd.to_string());

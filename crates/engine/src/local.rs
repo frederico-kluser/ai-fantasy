@@ -38,7 +38,7 @@ impl LocalGpu {
         #[cfg(target_os = "linux")]
         {
             Ok(Self {
-                gpu: crate::Gpu::open(worker, cuda_root)?,
+                gpu: crate::Gpu::open_local_cuda(worker, cuda_root)?,
             })
         }
         #[cfg(not(any(target_os = "linux", target_os = "macos")))]

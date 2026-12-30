@@ -137,6 +137,17 @@ pub fn select(requested: Option<LocalId>) -> Result<LocalId, Error> {
     device::from_inventory(&text, requested)
 }
 
+/// Resolve the sole NVIDIA GPU matching the reviewed compute target.
+/// The driver must confirm the same identity and limits inside the worker.
+///
+/// # Errors
+///
+/// Reject malformed inventories, incompatible cards and ambiguous selections.
+pub fn select_local() -> Result<LocalId, Error> {
+    let text = query(NVIDIA, &["--query-gpu=uuid,compute_cap", FORMAT])?;
+    device::from_local_inventory(&text)
+}
+
 fn memory(selected: Option<LocalId>, meter: &Meter) -> Option<(u64, u64)> {
     if let Some(id) = selected {
         return meter
