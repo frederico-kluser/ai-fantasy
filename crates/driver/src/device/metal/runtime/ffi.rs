@@ -236,7 +236,7 @@ impl Device {
             if send!(state.0, c"maxTotalThreadsPerThreadgroup" -> usize) < block as usize {
                 return Err(Error::Pipeline);
             }
-            audit(&state, entry, block)?
+            audit(&state, entry, block)?;
             Ok(Pipeline {
                 state,
                 memory_width: (entry == c"hc_memory_v1").then_some(block),
