@@ -43,7 +43,7 @@ struct Proposal<'a> {
     branch: &'a str,
 }
 
-/// Check committed Git objects. Only `next` authorizes a new task, after live checks.
+/// Check committed Git objects. Only live checks authorize development or settlement.
 /// Returns `None` for invalid command syntax.
 ///
 /// # Errors
@@ -51,8 +51,9 @@ struct Proposal<'a> {
 /// Invalid evidence or any unavailable input blocks progress.
 pub fn check(args: &[&str]) -> Option<Check<String>> {
     match args {
-        ["audit"] => Some(inspect(None, false)),
-        ["next"] => Some(inspect(None, true)),
+        ["audit"] => Some(inspect(None, None)),
+        ["next"] => Some(inspect(None, Some(Action::Develop))),
+        ["qualify"] => Some(inspect(None, Some(Action::Qualify))),
         ["pr", base, head, number, branch] if is_hex(base, 40) && is_hex(head, 40) => {
             Some(inspect(
                 Some(Proposal {
@@ -61,29 +62,55 @@ pub fn check(args: &[&str]) -> Option<Check<String>> {
                     number,
                     branch,
                 }),
-                false,
+                None,
             ))
         }
         _ => None,
     }
 }
 
-fn inspect(pr: Option<Proposal<'_>>, online: bool) -> Check<String> {
+enum Action {
+    Develop,
+    Qualify,
+}
+
+fn inspect(pr: Option<Proposal<'_>>, action: Option<Action>) -> Check<String> {
     git::checkout()?;
     let plan = Plan::read(&git::file("HEAD", "ROADMAP.md")?)?;
     let branches = cards(&plan)?;
-    let reference = pr.as_ref().map_or("HEAD", |p| p.base);
     let candidate = pr
         .as_ref()
         .map(|p| compare(&plan, p))
         .transpose()?
         .flatten();
     check_files(&plan)?;
+    verify_prefix(&plan, &branches, pr.as_ref(), candidate, action.is_some())?;
+    let prefix = plan.progress();
+    if let Some(action) = action {
+        let (label, current) = match action {
+            Action::Develop => ("autorizado", plan.first()?),
+            Action::Qualify => ("aceite físico autorizado", plan.qualification()?),
+        };
+        live::ready(&plan).map_err(|s| format!("{current} {s}"))?;
+        return Ok(format!("{prefix} · {label} {current}\n"));
+    }
+    let state = candidate
+        .map(|r| format!("candidata {}", r.id))
+        .unwrap_or_else(|| "auditoria".into());
+    Ok(format!("{state} {prefix} · sem autorização\n"))
+}
+
+fn verify_prefix(
+    plan: &Plan,
+    branches: &[String],
+    pr: Option<&Proposal<'_>>,
+    candidate: Option<&Row>,
+    online: bool,
+) -> Check<()> {
+    let reference = pr.map_or("HEAD", |p| p.base);
     for (i, row) in plan.rows.iter().take(plan.frontier()).enumerate() {
         for link in row.evidence() {
-            let event = pr
-                .as_ref()
-                .filter(|_| candidate.and_then(Row::latest) == Some(link));
+            let event = pr.filter(|_| candidate.and_then(Row::latest) == Some(link));
             let context = Review {
                 event,
                 reference,
@@ -92,16 +119,7 @@ fn inspect(pr: Option<Proposal<'_>>, online: bool) -> Check<String> {
             prove(row, link, &branches[i], &context).map_err(|s| format!("{} {s}", row.id))?;
         }
     }
-    let prefix = plan.progress();
-    if online {
-        let current = plan.first()?;
-        live::ready(&plan).map_err(|s| format!("{current} {s}"))?;
-        return Ok(format!("{prefix} · autorizado {current}\n"));
-    }
-    let state = candidate
-        .map(|r| format!("candidata {}", r.id))
-        .unwrap_or_else(|| "auditoria".into());
-    Ok(format!("{state} {prefix} · sem autorização\n"))
+    Ok(())
 }
 
 fn cards(plan: &Plan) -> Check<Vec<String>> {

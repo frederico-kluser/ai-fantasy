@@ -127,3 +127,25 @@ fn given_the_final_row_when_only_simulated_then_release_is_impossible() {
     );
     assert!(Plan::parse(&row, &["LIB-08".into()]).is_err());
 }
+
+#[test]
+fn given_pending_checks_when_qualifying_then_only_the_oldest_is_named() {
+    let plan = queue(7, 1).unwrap();
+    assert_eq!(plan.qualification().unwrap(), "VRM-02");
+    assert_eq!(plan.first().unwrap(), "VRM-08");
+}
+
+#[test]
+fn given_eight_checks_when_qualifying_then_the_oldest_can_still_be_measured() {
+    let plan = queue(8, 0).unwrap();
+    assert_eq!(plan.qualification().unwrap(), "VRM-01");
+    assert_eq!(
+        plan.first().unwrap_err(),
+        "limite de 8 conferidas, falta aceite físico para VRM-01"
+    );
+}
+
+#[test]
+fn given_no_debt_when_qualifying_then_no_new_card_is_authorized() {
+    assert!(queue(3, 3).unwrap().qualification().is_err());
+}

@@ -105,7 +105,7 @@ fn parse_state(id: &str, state: &str, evidence: &str) -> Check<(Option<Link>, Op
             Ok((Some(Link::parse(id, gpu, false)?), sim))
         }
         "Conferida" => {
-            require(!physical_only(id), "exige recibo da RTX")?;
+            require(!physical_only(id), "exige recibo físico")?;
             Ok((None, Some(Link::parse(id, evidence, true)?)))
         }
         "Disponível" | "Em andamento" | "Aguarda" if evidence == "—" => Ok((None, None)),
@@ -181,15 +181,20 @@ impl Plan {
         format!("{completed}/{total} concluídas · {pending}/{LIMIT} conferidas")
     }
 
+    pub fn qualification(&self) -> Check<&str> {
+        require(self.pending > 0, "nenhuma conferência pendente")?;
+        Ok(&self.rows[self.completed].id)
+    }
+
     pub fn first(&self) -> Check<&str> {
         if self.pending == LIMIT {
             return Err(format!(
-                "limite de {LIMIT} conferidas, falta RTX para {}",
+                "limite de {LIMIT} conferidas, falta aceite físico para {}",
                 self.rows[self.completed].id
             ));
         }
         let Some(task) = self.rows.get(self.frontier()) else {
-            require(self.pending == 0, "pendência na RTX")?;
+            require(self.pending == 0, "pendência de aceite físico")?;
             return Ok("encerramento");
         };
         require(

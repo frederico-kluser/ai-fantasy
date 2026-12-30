@@ -1,5 +1,7 @@
 //! Start with eight synthetic v1 squashes, then submit VRM-01 twice.
 
+mod native;
+
 use super::History;
 use std::fs;
 

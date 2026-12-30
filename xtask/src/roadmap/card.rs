@@ -100,7 +100,7 @@ fn criteria(text: &str, row: &Row) -> Check<()> {
         )?;
         require(
             row.state != "Conferida" || check.is_none(),
-            format!("A{} sem RTX", i + 1),
+            format!("A{} sem recibo físico", i + 1),
         )?;
     }
     Ok(())

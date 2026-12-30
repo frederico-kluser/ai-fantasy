@@ -84,7 +84,7 @@ fn comparar(gpu: &LocalGpu) -> Result<(), Error> {
 | [Interrupção](<native-pressure.md>) | Queda de margem, retenção de uma confirmação e oscilação de RAM. | O adaptador retém a mensagem após concluir a operação no dispositivo. |
 | Vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
 
-Os oito primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
+Os oito primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. A [conferência no simulador](<functional-qualification.md>) e o [aceite físico v3](<multiplatform-qualification.md>) têm registros próprios.
 
 ## Supervisão
 
