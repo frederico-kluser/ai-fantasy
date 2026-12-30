@@ -104,6 +104,8 @@ Amostras a cada 20 ms com validade de 250 ms acompanham a pressão do sistema e 
 
 A memória compartilhada entra uma vez na conta da reserva. O tamanho do buffer precisa caber no limite do dispositivo e em 16 MiB. As alocações do Metal devem caber em 5 GiB e deixar 2 GiB de margem dentro do conjunto de trabalho recomendado pelo dispositivo. Esse limite não mede VRAM dedicada. A perda de um sensor ou prazo descarta a resposta. Não há recuperação de uma vila pelo caminho Metal nesta versão.
 
+A [verificação das arenas](<native-metal-arenas.md>) mede três páginas fixas durante dez mil passos supervisionados por largura de bloco.
+
 ## Conferir a instrumentação da GPU
 
 A verificação no Apple M1 compara uma execução comum com outra instrumentada pela [validação de shaders da Apple](https://developer.apple.com/documentation/xcode/validating-your-apps-metal-shader-usage). Use um destino novo. A pasta guarda as três saídas, os códigos dos processos, a identificação do binário e a comparação. O script recusa um destino ocupado.
