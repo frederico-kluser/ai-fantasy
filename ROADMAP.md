@@ -6,13 +6,14 @@
 
 ## Estado do desenvolvimento
 
-**9 das 136 fichas estão concluídas. Seis passaram pela conferência funcional e aguardam prova física. As outras 121 não começaram na fila nativa.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
+**9 das 136 fichas estão concluídas. Seis passaram pela conferência funcional e aguardam prova física. A VRM-08 está bloqueada. As 120 seguintes aguardam.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
 
 | Situação | Fichas | O que já existe | O que falta |
 | --- | ---: | --- | --- |
 | Concluídas | 9 | [RIG-01 a RIG-08](#rig) têm recibos integrados. [VRM-01](<docs/evaluation/2026-12-30-vrm-01-gpu.md>) mediu o custo de memória em 42 cargas no M1. O contrato, a compilação Rust, o verificador, a proteção da máquina e o primeiro despacho estão comprovados. | Manter os controles cumulativos nas etapas seguintes. |
 | Conferidas e pendentes de aceite | 6 | [VRM-02](<docs/evaluation/2026-12-30-vrm-02-sim.md>) reutilizou arenas, [VRM-03](<docs/evaluation/2026-12-30-vrm-03-sim.md>) protegeu as posições recicladas, [VRM-04](<docs/evaluation/2026-12-30-vrm-04-sim.md>) preservou os leitores, [VRM-05](<docs/evaluation/2026-12-30-vrm-05-sim.md>) publicou revisões inteiras, [VRM-06](<docs/evaluation/2026-12-30-vrm-06-sim.md>) impediu emissões parciais e [VRM-07](<docs/evaluation/2026-12-30-vrm-07-sim.md>) manteve a última revisão confirmada sob pressão. | Medir e anexar os recibos no M1 ou na RTX, começando por VRM-02. |
-| Ainda não iniciadas | 121 | [VRM-08](<docs/planning/prompts/VRM-08.md>) é a próxima da fila. De DET-01 a LIB-08, 120 fichas aguardam. | Verificar limites, inicialização, corridas e sincronização com os detectores do perfil. |
+| Bloqueada | 1 | [VRM-08](<docs/evaluation/2026-12-30-vrm-08-status.md>) mediu 12.351 escritas HCVM e cinco pares de controles em três larguras no Apple M1. | Completar a cobertura dos acessos, as guardas, a autoria das escritas em publicação e filas e o balanço de recursos. |
+| Ainda não iniciadas | 120 | De [DET-01](<docs/planning/prompts/DET-01.md>) a LIB-08. | Aguardar a qualificação da antecessora. |
 
 **Próxima ação.** Na `main` atualizada, executar `cargo xtask roadmap next` para confirmar [VRM-08](<docs/planning/prompts/VRM-08.md>). As seis conferências ocupam **6 das 8 vagas** da [qualificação v2](<docs/engineering/functional-qualification.md>). Para o aceite físico, executar `cargo xtask roadmap qualify` e medir os [10 mil ciclos de VRM-02](<docs/planning/prompts/VRM-02.md>).
 
@@ -239,7 +240,7 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 | [VRM-05](<docs/planning/prompts/VRM-05.md>) | Publicar uma revisão inteira por vez | VRM-04 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-05-sim.md>) · [#190](https://github.com/frederico-kluser/ai-fantasy/pull/190) |
 | [VRM-06](<docs/planning/prompts/VRM-06.md>) | Recusar estouros de filas e falta de memória | VRM-05 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-06-sim.md>) · [#192](https://github.com/frederico-kluser/ai-fantasy/pull/192) |
 | [VRM-07](<docs/planning/prompts/VRM-07.md>) | Interromper carga com trabalho pendente | VRM-06 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-07-sim.md>) · [#193](https://github.com/frederico-kluser/ai-fantasy/pull/193) |
-| [VRM-08](<docs/planning/prompts/VRM-08.md>) | Auditar memória e sincronização do dispositivo | VRM-07 | Disponível | — |
+| [VRM-08](<docs/planning/prompts/VRM-08.md>) | Auditar memória e sincronização do dispositivo | VRM-07 | Bloqueada | [Inventário e provas parciais](<docs/evaluation/2026-12-30-vrm-08-status.md>) |
 
 ### DET
 

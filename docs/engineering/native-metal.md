@@ -103,3 +103,19 @@ O processo cliente detém uma trava local e acompanha um único filho. A autoriz
 Amostras a cada 20 ms com validade de 250 ms acompanham a pressão do sistema e o RSS combinado. A pressão deve continuar normal. O orçamento de RAM exige estimativa conservadora superior a 10 GiB livres após descontar um ponto percentual por arredondamento e reservar mais 256 MiB e RSS de até 4 GiB. O indicador percentual de macOS e o `MemAvailable` do Linux medem grandezas distintas. O ensaio registra qual deles usa.
 
 A memória compartilhada entra uma vez na conta da reserva. O tamanho do buffer precisa caber no limite do dispositivo e em 16 MiB. As alocações do Metal devem caber em 5 GiB e deixar 2 GiB de margem dentro do conjunto de trabalho recomendado pelo dispositivo. Esse limite não mede VRAM dedicada. A perda de um sensor ou prazo descarta a resposta. Não há recuperação de uma vila pelo caminho Metal nesta versão.
+
+## Conferir a instrumentação da GPU
+
+A verificação no Apple M1 compara uma execução comum com outra instrumentada pela [validação de shaders da Apple](https://developer.apple.com/documentation/xcode/validating-your-apps-metal-shader-usage). Use um destino novo. A pasta guarda as três saídas, os códigos dos processos, a identificação do binário e a comparação. O script recusa um destino ocupado.
+
+```bash
+bash kernels/metal/validate.sh "$(mktemp -d)/audit"
+```
+
+O [script](<../../kernels/metal/validate.sh>) pede uma nova admissão para cada comando. No primeiro controle, mantém `HC_METAL_REQUIRE_VALIDATION` presente e desliga `MTL_SHADER_VALIDATION`. O processo precisa acusar ausência de instrumentação antes do primeiro despacho. A segunda execução usa a configuração comum. A terceira pede ao Metal para instrumentar os shaders e relatar falhas no erro padrão.
+
+A variável local exige a confirmação de cada pipeline. No [adaptador Objective-C](<../../crates/driver/src/device/metal/runtime/ffi.rs>), o seletor fixo `respondsToSelector:` verifica se o objeto aceita `shaderValidation`. A consulta de leitura usa o mesmo objeto retido durante a criação. O resultado `NSInteger` é lido como `isize`. Só o valor 1, habilitado no SDK deste perfil, permite prosseguir. A ausência da propriedade e o estado padrão são recusados. O caminho normal dispensa a consulta adicional.
+
+Para reexaminar os registros, use `cargo xtask memory --metal-audit PASTA/plain.log PASTA/instrumented.log` na raiz. O [comparador](<../../xtask/src/memory/metal.rs>) exige os 66 marcadores em ordem, compara as duas séries com o [registro anterior](<../evaluation/2026-12-30-vrm-07-sim.txt>) e verifica cada prazo antes de desconsiderar diferenças no relógio. Uma linha adicional de diagnóstico invalida a comparação. O ensaio cobre as entradas de despacho, memória e sorteio de `hc-guard metal`. Os exemplos da família de história continuam no comando `check.sh`.
+
+Para repetir os cinco diagnósticos e conferir a propriedade das escritas de HCVM, use as [sondas isoladas](<../../kernels/metal/diagnostics/README.md>). Os [resultados locais e os controles que faltam](<../evaluation/2026-12-30-vrm-08-status.md>) identificam o alcance da medição no M1.
