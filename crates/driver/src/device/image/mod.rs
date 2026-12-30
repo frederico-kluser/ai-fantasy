@@ -211,7 +211,7 @@ impl Image {
     fn check_digest(self, bytes: &[u8]) -> Result<(), Issue> {
         // Only the host-side diagnostic spawns this system utility. No path
         // is reopened after validation and no child runs inside the GPU worker.
-        let mut child = Command::new("/usr/bin/sha256sum")
+        let mut child = digest_command()
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -229,14 +229,27 @@ impl Image {
     }
 }
 
+fn digest_command() -> Command {
+    #[cfg(target_os = "macos")]
+    {
+        let mut command = Command::new("/usr/bin/shasum");
+        command.args(["-a", "256"]);
+        command
+    }
+    #[cfg(not(target_os = "macos"))]
+    Command::new("/usr/bin/sha256sum")
+}
+
 fn read(path: &Path, limit: usize) -> Result<Vec<u8>, Issue> {
-    // Linux x86-64. Avoid blocking on FIFOs even if the path changes
-    // between opening and checking the descriptor.
-    const O_NONBLOCK: i32 = 0o4000;
-    const O_NOFOLLOW: i32 = 0o400000;
+    // O_NONBLOCK | O_NOFOLLOW from the host's fcntl.h. Reject a final
+    // symlink at open and never wait for a FIFO before checking the descriptor.
+    #[cfg(target_os = "macos")]
+    const FLAGS: i32 = 0x0004 | 0x0100;
+    #[cfg(not(target_os = "macos"))]
+    const FLAGS: i32 = 0o4000 | 0o400000;
     let file = OpenOptions::new()
         .read(true)
-        .custom_flags(O_NONBLOCK | O_NOFOLLOW)
+        .custom_flags(FLAGS)
         .open(path)
         .map_err(|_| Issue::File)?;
     if !file.metadata().map_err(|_| Issue::File)?.is_file() {

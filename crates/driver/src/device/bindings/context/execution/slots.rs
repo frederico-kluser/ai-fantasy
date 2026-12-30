@@ -76,6 +76,6 @@ impl Slots for Kernel<'_, '_> {
     }
 
     fn resident(&mut self) -> Result<u64, i32> {
-        crate::telemetry::resident().ok_or(-1)
+        (self.rss)().ok_or(-1)
     }
 }

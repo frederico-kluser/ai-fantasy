@@ -21,7 +21,7 @@ pub mod village;
 pub use hermeneutic_schema::rule::{Refusal, Rule};
 pub use rules::{Call, Outcome};
 
-/// Requirements compiled into the library. These fields do not attest to hardware availability.
+/// Reference CUDA build requirements. See [LocalGpu::backend] for platform selection. These fields do not attest to hardware availability.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BuildInfo {
     /// Version of the engine crate.
@@ -32,7 +32,7 @@ pub struct BuildInfo {
     pub compute: ComputeCapability,
 }
 
-/// Return the build requirements without initializing the driver or allocating resources.
+/// Return the CUDA build requirements without initializing a driver or allocating resources.
 #[must_use]
 pub fn build_info() -> BuildInfo {
     BuildInfo {
@@ -41,3 +41,6 @@ pub fn build_info() -> BuildInfo {
         compute: driver::TARGET,
     }
 }
+
+mod local;
+pub use local::{Backend, LocalGpu};

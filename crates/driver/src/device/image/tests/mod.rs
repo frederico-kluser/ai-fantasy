@@ -185,3 +185,25 @@ fn given_an_unsupported_parameter_when_an_image_claims_ptx_78_then_admission_fai
     let ptx = [PTX, b"\n.param .b128 expanded_argument;\n"].concat();
     assert_eq!(verify(&ptx, MANIFEST), Err(Issue::Version));
 }
+
+#[test]
+fn given_a_link_to_a_real_file_when_reading_then_the_target_is_never_opened() {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+    let link = std::env::temp_dir().join(format!("hc-image-link-{}", std::process::id()));
+    std::os::unix::fs::symlink(&source, &link).unwrap();
+    let result = read(&link, 1);
+    std::fs::remove_file(link).unwrap();
+
+    assert_eq!(result, Err(Issue::File));
+}
+
+#[test]
+fn given_a_fifo_without_a_writer_when_opening_then_admission_refuses_without_waiting() {
+    let pipe = std::env::temp_dir().join(format!("hc-image-pipe-{}", std::process::id()));
+    let created = Command::new("mkfifo").arg(&pipe).status().unwrap();
+    assert!(created.success());
+    let result = read(&pipe, MAX);
+    std::fs::remove_file(pipe).unwrap();
+
+    assert_eq!(result, Err(Issue::File));
+}

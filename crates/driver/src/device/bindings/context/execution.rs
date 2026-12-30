@@ -108,6 +108,7 @@ struct Kernel<'a, 'b> {
     session: &'a mut Session<'b>,
     calls: Operations,
     launcher: &'a dyn Invoke,
+    rss: fn() -> Option<u64>,
     data: Buffer,
     slots: [Buffer; SLOTS],
     allocations: u64,
@@ -139,6 +140,7 @@ pub(super) fn run(
     let (calls, launcher) = operations()?;
     let mut kernel = Kernel {
         launcher: &launcher,
+        rss: crate::telemetry::resident,
         session,
         calls,
         data: Buffer::default(),

@@ -1,0 +1,171 @@
+//! The parent never loads a Metal library. It can stop only its own worker.
+use super::{Error, counter::Frame, memory, request, runtime};
+use std::fs::{File, OpenOptions};
+use std::io::{Read, Write};
+use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+use std::path::Path;
+use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+pub(super) fn gate() -> Result<File, Error> {
+    let path = std::env::temp_dir().join("hc-metal-v1.lock");
+    // O_NONBLOCK | O_NOFOLLOW. Never truncate, unlink or follow an existing lock.
+    let gate = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .mode(0o600)
+        .custom_flags(0x0104)
+        .open(path)
+        .map_err(|_| Error::Budget)?;
+    let info = gate.metadata().map_err(|_| Error::Budget)?;
+    if !info.is_file() || info.nlink() != 1 || info.mode() & 0o077 != 0 {
+        return Err(Error::Budget);
+    }
+    gate.try_lock().map_err(|_| Error::Budget)?;
+    Ok(gate)
+}
+
+struct Watch {
+    pid: u32,
+    done: Mutex<bool>,
+}
+
+impl Watch {
+    // Serialize the last live RSS sample with the grant that permits exit.
+    fn sample(&self, final_grant: bool) -> Result<(), Error> {
+        let mut done = self.done.lock().map_err(|_| Error::Dispatch)?;
+        if *done {
+            return runtime::pressure();
+        }
+        runtime::monitor::sample(self.pid)?;
+        *done = final_grant;
+        Ok(())
+    }
+}
+
+fn monitor(child: &mut Child, watch: &Watch) -> Result<(), Error> {
+    let start = Instant::now();
+    let mut previous = start;
+    loop {
+        let status = child.try_wait().map_err(|_| Error::Dispatch)?;
+        if previous.elapsed() > Duration::from_millis(250)
+            || start.elapsed() >= Duration::from_secs(10)
+        {
+            return Err(Error::Timeout);
+        }
+        previous = Instant::now();
+        if let Some(status) = status {
+            runtime::pressure()?;
+            return status.success().then_some(()).ok_or(Error::Dispatch);
+        }
+        watch.sample(false)?;
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+fn expect(pipe: &mut impl Read, tag: u32, pid: u32) -> Result<(), Error> {
+    let mut pair = [[0; 4]; 2];
+    pipe.read_exact(pair.as_flattened_mut())
+        .map_err(|_| Error::Verification)?;
+    if pair.map(u32::from_le_bytes) != [tag, pid] {
+        return Err(Error::Verification);
+    }
+    Ok(())
+}
+
+fn transmit(
+    mut tx: impl Write,
+    mut rx: impl Read,
+    watch: &Watch,
+    bytes: &[u8],
+    limit: usize,
+) -> Result<Vec<u8>, Error> {
+    tx.write_all(bytes).map_err(|_| Error::Dispatch)?;
+    for stage in 1..=4 {
+        expect(&mut rx, stage, watch.pid)?;
+        watch.sample(stage == 4)?;
+        let permit = [stage, std::process::id()].map(u32::to_le_bytes);
+        tx.write_all(permit.as_flattened())
+            .map_err(|_| Error::Dispatch)?;
+    }
+    drop(tx);
+    let mut output = vec![0; limit];
+    rx.read_exact(&mut output)
+        .map_err(|_| Error::Verification)?;
+    if rx.read(&mut [0]).map_err(|_| Error::Dispatch)? != 0 {
+        return Err(Error::Verification);
+    }
+    Ok(output)
+}
+
+fn exchange(child: &mut Child, bytes: &[u8], limit: usize) -> Result<Vec<u8>, Error> {
+    let tx = child.stdin.take().ok_or(Error::Dispatch)?;
+    let rx = child.stdout.take().ok_or(Error::Dispatch)?;
+    let watch = Watch {
+        pid: child.id(),
+        done: Mutex::new(false),
+    };
+    std::thread::scope(|scope| {
+        let io = scope.spawn(|| transmit(tx, rx, &watch, bytes, limit));
+        if let Err(error) = monitor(child, &watch) {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(error);
+        }
+        io.join().map_err(|_| Error::Dispatch)?
+    })
+}
+
+fn launch(worker: &Path, cmd: [u32; 3], data: &[u8], limit: usize) -> Result<Vec<u8>, Error> {
+    if request(cmd)? != data.len() {
+        return Err(Error::Input);
+    }
+    let _gate = gate()?;
+    runtime::pressure()?;
+    let mut bytes = cmd.map(u32::to_le_bytes).as_flattened().to_vec();
+    bytes.extend_from_slice(data);
+    let mut child = Command::new(worker)
+        .arg("--metal-worker")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .map_err(|_| Error::Unavailable)?;
+    exchange(&mut child, &bytes, limit)
+}
+
+/// Run both diagnostic probes and the historical all-zero counter vector.
+///
+/// # Errors
+/// Rejects any failure, corrupt word or missing completion marker.
+pub fn check(worker: &Path, block: u32) -> Result<(), Error> {
+    launch(worker, [1, 1025, block], &[], 0)?;
+    launch(worker, [2, memory::ROWS, block], &[], 0)?;
+    let words = counters(worker, &[[0; 6]; 1025], block)?;
+    let expected = [1713891541, 3781805453, 3159862348, 2600524760];
+    if words.iter().any(|row| *row != expected) {
+        return Err(Error::Verification);
+    }
+    Ok(())
+}
+
+/// Submit key and counter words to a trusted local hc-guard binary.
+///
+/// # Errors
+/// Requires valid geometry and a complete reply with untouched guard and input bytes.
+pub fn counters(worker: &Path, input: &[[u32; 6]], block: u32) -> Result<Vec<[u32; 4]>, Error> {
+    let frame = Frame::new(input, block)?;
+    let mut data = Vec::with_capacity(input.len() * 24);
+    for word in input.as_flattened() {
+        data.extend_from_slice(&word.to_le_bytes());
+    }
+    let result = launch(
+        worker,
+        [3, input.len() as u32, block],
+        &data,
+        frame.bytes.len(),
+    )?;
+    frame.read(&result)
+}

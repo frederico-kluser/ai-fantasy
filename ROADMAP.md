@@ -2,7 +2,7 @@
 
 **O produto é uma biblioteca Rust nativa que gera um Mundo Base na GPU.** Quem a usa escolhe uma semente, cria uma história, consulta o que aconteceu e continua a simulação a partir de uma revisão salva. O criador do próximo produto escolhe como apresentar esses dados.
 
-**Retomada em 28/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação v2](<docs/engineering/functional-qualification.md>)
+**Retomada em 30/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação v2](<docs/engineering/functional-qualification.md>)
 
 ## Estado do desenvolvimento
 
@@ -21,6 +21,7 @@
 | Frente | Já feito | Falta e onde retomar |
 | --- | --- | --- |
 | Qualificação no Mac | A decisão do [#174](https://github.com/frederico-kluser/ai-fantasy/pull/174) e o verificador do [#182](https://github.com/frederico-kluser/ai-fantasy/pull/182) separam prova funcional e física. | Conferir a primeira série contra a RTX e renovar os artefatos da [sessão Linux](<docs/planning/technical-debt.md#quando-pagar-cada-dívida>). |
+| GPU local | No [Apple M1 com Metal](<docs/engineering/native-metal.md>), a GPU executou despacho, um passo de memória e o contador Philox nos três tamanhos de bloco. | Ampliar os kernels da API comum, medir as arenas e comparar os programas completos em cada perfil. |
 | Vila e dois lares | O piloto anual, o mês e a correção dos empréstimos de abertura do [#176](https://github.com/frederico-kluser/ai-fantasy/pull/176) já têm código. | [Validar cotas](<docs/planning/prompts/POP-04.md#trabalho-anterior>), [repetir o mês](<docs/planning/prompts/POP-08.md#trabalho-anterior>) e [medir a vila](<docs/planning/prompts/VDA-04.md#trabalho-anterior>). |
 | Cenas e campanhas | Gravação e leitura passaram. O rastreio de carga a frio está integrado. | [Localizar a falha de retomada e verificar o futuro](<docs/planning/prompts/SAV-04.md#trabalho-anterior>). |
 | Migração das regras | O [#178](https://github.com/frederico-kluser/ai-fantasy/pull/178) corrigiu casos de agenda, publicação e crédito. | Revalidar [agenda](<docs/planning/prompts/DET-05.md#trabalho-anterior>), [diário](<docs/planning/prompts/SAV-02.md#trabalho-anterior>) e [crédito](<docs/planning/prompts/TRC-05.md#trabalho-anterior>). Completar a [triagem do legado](<docs/planning/technical-debt.md#triagem-do-legado>). |
@@ -141,7 +142,7 @@ Os nomes representam operações da biblioteca que ainda será construída. O ex
 
 ## Decisões
 
-1. **Todo o código de produto em Rust.** Biblioteca, ferramentas nativas e kernels escritos em Rust. A primeira rota técnica é Rust para PTX em `sm_89`, com a API de driver da NVIDIA. O primeiro ensaio físico decide se a cadeia reproduzível satisfaz o contrato. [ADR 0090](<docs/architecture/adr/0090-native-gpu-engine.md>).
+1. **Todo o código de produto em Rust.** Biblioteca, ferramentas nativas e kernels escritos em Rust. A primeira rota técnica é Rust para PTX em `sm_89`, com a API de driver da NVIDIA. O [ADR 0095](<docs/architecture/adr/0095-local-gpu.md>) acrescenta a GPU local e a via Rust para Metal no Apple M1. [ADR 0090](<docs/architecture/adr/0090-native-gpu-engine.md>).
 2. **100% da simulação na GPU.** Geração, seleção de eventos, sorteios, resolução de conflitos, escrita de estado, validação das transições, balanços, reconstrução e projeção de dados executam no dispositivo. A CPU valida o formato de entrada, gerencia recursos, submete trabalho, move bytes, supervisiona e faz I/O. Uma GPU indisponível impede criar ou avançar. Não há simulação alternativa na CPU.
 3. **Resultado reproduzível.** Tempo lógico inteiro, sorteio por endereço, ordem total explícita e uma revisão publicada por vez. A ocupação da GPU, o relógio da máquina e o ritmo do observador não podem decidir o futuro. A exigência de 100% se refere à localização das regras. Utilização da placa, ganho e latência são medidos separadamente.
 4. **Memória como condição de progresso.** Contar antes de reservar, separar revisão publicada e candidata, limitar páginas residentes e cópias em voo. Sem memória suficiente, preservar o último estado íntegro e explicar o limite. Parar é preferível a ocultar um morador, uma dívida ou uma escolha.

@@ -130,7 +130,7 @@ fn calls() -> Operations {
         wait: valid,
         elapsed,
         drain,
-        _library: Library::open(c"libc.so.6").unwrap(),
+        _library: Library::system().unwrap(),
     }
 }
 
@@ -146,6 +146,7 @@ fn with_kernel<T>(verify: impl FnOnce(&mut Kernel<'_, '_>, &Spy) -> T) -> T {
         phase: None,
         session: &mut session,
         launcher: &spy,
+        rss: || Some(4096),
         calls: calls(),
         data: Buffer::default(),
         slots: Default::default(),

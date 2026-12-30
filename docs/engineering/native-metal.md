@@ -1,0 +1,52 @@
+# Usar a GPU local no Apple M1
+
+[Decisão de plataforma](<../architecture/adr/0095-local-gpu.md>) · [Compilador e ABI](<../../kernels/metal/README.md>) · [Código do exemplo](<../../crates/engine/examples/check_local.rs>)
+
+## Execução local
+
+O perfil ensaiado usa macOS 27.2, Apple M1 com 16 GiB de memória unificada, Rust 1.100.1 via Rustup, Python 3 e o compilador Metal 32023.921 do Xcode. No macOS, o Cargo compila e verifica as três bibliotecas ao construir o driver. A execução usa os bytes incorporados ao binário local. Use um supervisor da mesma revisão, em diretório de confiança.
+
+Na raiz do repositório, execute os comandos abaixo em sequência.
+
+```bash
+export PATH="$(dirname "$(rustup which rustc)"):$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$(rustc --print sysroot)/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
+python3 -B kernels/metal/test_build.py
+cargo build --frozen -p hermeneutic-driver --bin hc-guard
+target/debug/hc-guard metal
+cargo run --frozen --example check_local -- target/debug/hc-guard
+```
+
+A segunda variável permite que o Rustup localize a biblioteca LLVM durante a remoção dos símbolos de depuração em builds de distribuição. O diagnóstico identifica a GPU em cada operação. O exemplo exercita a [biblioteca](<../../crates/engine/src/local.rs>) com chaves distintas. A entrada de cada linha contém duas palavras de chave, baixa primeiro, seguidas por quatro palavras de contador. O resultado traz quatro palavras por linha. Todas são `u32`. A sessão inteira falha se um marcador de conclusão faltar, se a geometria divergir ou se uma palavra de entrada ou borda mudar.
+
+```rust
+use hermeneutic_core::{Error, LocalGpu};
+
+fn exemplo() -> Result<(), Error> {
+    let gpu = LocalGpu::open("target/debug/hc-guard", "kernels/probe/reviewed")?;
+    let rows = gpu.counters(&[[0; 6]], 64)?;
+    assert_eq!(rows[0], [1713891541, 3781805453, 3159862348, 2600524760]);
+    Ok(())
+}
+```
+
+No macOS, `LocalGpu::open` seleciona Metal e dispensa o diretório PTX. No Linux, o mesmo exemplo usa `Rule::Counter` pelo caminho CUDA, com a seleção física do [perfil de referência](<native-device.md>). O cliente abre sem criar contexto. A admissão da placa ocorre na chamada. O [dispositivo padrão do Metal](https://developer.apple.com/documentation/metal/mtldevice) é consultado no processo de execução.
+
+## Cobertura
+
+| Operação | Prova no M1 | Limite |
+| --- | --- | --- |
+| Despacho | 1.025 linhas, transformações, índices de grupos e bordas conferidos por `Vector`. | Diagnóstico de geometria. |
+| Memória | 257 linhas, índices invertidos, revisão anterior, candidata, temporários e bordas conferidos por `Probe`. | Um passo em uma reserva contígua. A medição de arenas por dez mil ciclos segue pendente no M1. |
+| Sorteio Philox | Vetor histórico da operação 3 e lotes reordenados de 1.025 linhas. | Bloco de contador completo. Sorteios ponderados e respectivas recusas permanecem fora deste adaptador. |
+| História, vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
+
+Os três primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
+
+## Supervisão
+
+O processo cliente detém uma trava local e acompanha um único filho. A autorização é renovada antes de abrir o dispositivo, reservar o buffer e enviar o comando. Cada troca identifica a fase e o processo. O pai exige a confirmação final e o comprimento exato da resposta. A janela total do processo é de dez segundos. O comando enviado tem limite de 100 ms. Uma falha interrompe a operação e exige uma nova chamada explícita.
+
+Amostras a cada 20 ms com validade de 250 ms acompanham a pressão do sistema e o RSS combinado. A pressão deve continuar normal. O orçamento de RAM exige estimativa conservadora superior a 10 GiB livres após descontar um ponto percentual por arredondamento e reservar mais 256 MiB e RSS de até 4 GiB. O indicador percentual de macOS e o `MemAvailable` do Linux medem grandezas distintas. O ensaio registra qual deles usa.
+
+A memória compartilhada entra uma vez na conta da reserva. O tamanho do buffer precisa caber no limite do dispositivo e em 16 MiB. As alocações do Metal devem caber em 5 GiB e deixar 2 GiB de margem dentro do conjunto de trabalho recomendado pelo dispositivo. Esse limite não mede VRAM dedicada. A perda de um sensor ou prazo descarta a resposta. Não há recuperação de uma vila pelo caminho Metal nesta versão.
