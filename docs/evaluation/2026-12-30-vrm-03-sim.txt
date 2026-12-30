@@ -1,0 +1,483 @@
+id=VRM-03
+revision=edabbc131431bc49fc722cb9c4b07e868b5560c3
+module=6a03edcdcb521c104161490f5db914e0deec0900a640058050807658b150a0c4
+profile=PantheonSim/0.2.3
+T1.1=pass host, given_a_reused_range e given_a_reused_arena_column, A e B no mesmo endereço, chave velha recusada
+T1.2=pass PTX block 64, posição 3 em 776, chave anterior recusada antes e depois do passo, página e bordas íntegras
+T1.3=pass PTX block 128, posição 3 em 776, chave anterior recusada antes e depois do passo, página e bordas íntegras
+T1.4=pass PTX block 256, posição 3 em 776, chave anterior recusada antes e depois do passo, página e bordas íntegras
+T1.5=pass Metal block 64, posição 4 em 6824, dois passos confirmados com rearme e leitura integral
+T1.6=pass Metal block 128, posição 4 em 6824, dois passos confirmados com rearme e leitura integral
+T1.7=pass Metal block 256, posição 4 em 6824, dois passos confirmados com rearme e leitura integral
+T2.1=pass host, given_a_bound_map e given_a_valid_arena_key, base alheia rejeitada com chave viva
+T2.2=pass PTX block 64, outra arena, outra página, soma e leitura por conversão recusadas em cada reutilização
+T2.3=pass PTX block 128, outra arena, outra página, soma e leitura por conversão recusadas em cada reutilização
+T2.4=pass PTX block 256, outra arena, outra página, soma e leitura por conversão recusadas em cada reutilização
+T2.5=pass Metal block 64, soma inválida e leitura sem permissão recusadas antes de B
+T2.6=pass Metal block 128, soma inválida e leitura sem permissão recusadas antes de B
+T2.7=pass Metal block 256, soma inválida e leitura sem permissão recusadas antes de B
+T3.1=pass host, given_the_last_generation e given_an_exhausted_slot, posição aposentada, outra posição disponível
+T3.2=pass PTX block 64, 10000 substituições até 18446744073709551615 e aposentadoria, três alocações
+T3.3=pass PTX block 128, 10000 substituições até 18446744073709551615 e aposentadoria, três alocações
+T3.4=pass PTX block 256, 10000 substituições até 18446744073709551615 e aposentadoria, três alocações
+T3.5=pass Metal block 64, duas gerações até 18446744073709551615 e aposentadoria
+T3.6=pass Metal block 128, duas gerações até 18446744073709551615 e aposentadoria
+T3.7=pass Metal block 256, duas gerações até 18446744073709551615 e aposentadoria
+negative.1=pass host, given_a_retiring_range, evento alheio mantém bloqueio
+negative.2=pass host, given_narrowed_permissions, conversão não restaura direitos
+negative.3=pass host, given_a_range_at_the_limit, soma e produto inválidos recusados
+negative.4=pass host, given_an_unbound_map, nenhuma página escolhida por leitura ou escrita
+negative.5=pass host, given_a_null_or_wrapping_base, vinculação recusada
+negative.6=pass host, given_an_invalid_transfer_page, nenhum envio com base incorreta
+negative.7=pass host, given_an_arena_history, geração adulterada recusada
+negative.8=pass host, given_a_failed_arena_event, falha de sincronização exige drenagem
+negative.9=pass control 63, Block
+negative.10=pass control 64 --gap, Gap(129)
+negative.11=pass control 64 --counter, Completion
+negative.12=pass control 64 --left, Gap(903)
+negative.13=pass control 64 --right, Gap(912)
+negative.14=pass control 64 --generation, Completion
+negative.15=pass control 64 --retired, Completion
+
+Host Linux x86-64 no Mac. Caminhos locais abreviados.
+cargo test --frozen -p hermeneutic-memory
+cargo test --frozen -p hermeneutic-driver --lib arena
+cargo test --frozen -p hermeneutic-driver memory
+Cópia experimental com os patches de VRM-02 e os controles de VRM-03.
+CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo build --frozen -p hermeneutic-driver --bin hc-sim
+edabbc131431bc49fc722cb9c4b07e868b5560c3
+Wed Dec 30 16:54:54 UTC 2026
+rustc 1.100.1 (20ddd0171 2026-11-25)
+git version 2.43.0
+   Compiling hermeneutic-memory v0.0.0 (./source/crates/memory)
+    Finished `test` profile [unoptimized] target(s) in 24.35s
+     Running unittests src/lib.rs (target/debug/build/hermeneutic-memory/ebf918502461fa72/out/hermeneutic_memory-ebf918502461fa72)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (target/debug/build/hermeneutic-memory/383fabb2afcfcd84/out/admission-383fabb2afcfcd84)
+
+running 13 tests
+test given_a_context_that_uses_the_margin_when_admitting_then_the_batch_is_refused ... ok
+test given_a_demand_that_saturates_when_admitting_then_it_is_refused_instead_of_wrapping ... ok
+test given_a_measured_context_when_admitting_then_it_is_charged_apart_from_the_buffers ... ok
+test given_a_reading_already_over_a_ceiling_when_admitting_then_no_byte_fits ... ok
+test given_a_search_when_the_request_is_too_large_then_the_request_itself_never_changes ... ok
+test given_a_small_ceiling_when_searching_then_every_smaller_profile_fits_and_no_larger_one ... ok
+test given_dimensions_that_overflow_when_searching_then_the_limit_is_still_found ... ok
+test given_each_smallest_ceiling_when_one_byte_exceeds_it_then_that_ceiling_refuses ... ok
+test given_fixed_buffers_that_do_not_fit_when_searching_then_there_is_no_profile ... ok
+test given_the_protocol_example_when_asking_for_4052_mib_then_it_fits_and_4053_does_not ... ok
+test given_the_protocol_example_when_one_byte_is_added_then_exactly_one_byte_is_missing ... ok
+test given_the_protocol_example_when_searching_then_the_largest_profile_is_4052_pages ... ok
+test given_two_kinds_of_shortage_when_refusing_then_each_ceiling_is_reported_once ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/arena.rs (target/debug/build/hermeneutic-memory/1c668dbc08340722/out/arena-1c668dbc08340722)
+
+running 9 tests
+test given_a_completed_middle_slice_when_reused_then_the_first_fitting_hole_is_used ... ok
+test given_a_fixed_slot_limit_when_bytes_remain_then_the_map_refuses_to_grow ... ok
+test given_a_nearly_full_address_space_when_alignment_overflows_then_no_range_wraps ... ok
+test given_a_pending_slice_when_another_event_finishes_then_the_region_stays_occupied ... ok
+test given_a_warm_temporary_arena_when_reused_ten_thousand_times_then_the_map_stays_bounded ... ok
+test given_interleaved_sizes_when_aligned_then_each_live_range_has_one_owner ... ok
+test given_invalid_requests_when_placed_then_no_metadata_is_consumed ... ok
+test given_the_last_byte_when_another_is_requested_then_the_existing_map_is_untouched ... ok
+test given_two_arenas_of_the_same_class_when_retiring_a_foreign_slice_then_neither_is_changed ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/handles.rs (target/debug/build/hermeneutic-memory/5599c0997ce789b3/out/handles-5599c0997ce789b3)
+
+running 12 tests
+test given_a_bad_device_base_when_forming_an_address_then_the_whole_reservation_must_fit ... ok
+test given_a_bound_map_when_offered_a_peer_page_then_valid_handles_cannot_change_backing ... ok
+test given_a_compacted_map_when_a_gap_is_split_then_surviving_slots_retain_their_generation ... ok
+test given_a_null_or_wrapping_base_when_binding_then_the_arena_remains_unbound ... ok
+test given_a_range_at_the_limit_when_resolving_then_overflow_and_empty_or_spilling_access_fail ... ok
+test given_a_retiring_range_when_an_unrelated_event_completes_then_no_new_access_is_granted ... ok
+test given_a_reused_range_when_forwarding_old_keys_then_only_the_new_generation_resolves ... ok
+test given_an_exhausted_slot_when_other_slots_remain_then_ownership_moves_to_a_new_slot ... ok
+test given_an_unbound_map_when_resolving_then_no_read_or_write_can_select_a_page ... ok
+test given_another_arena_at_the_same_base_when_resolving_then_identity_is_checked_first ... ok
+test given_narrowed_permissions_when_converting_then_no_lost_right_is_restored ... ok
+test given_the_last_generation_when_completed_then_the_slot_cannot_wrap_or_be_reactivated ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/layout.rs (target/debug/build/hermeneutic-memory/5c4b4e0e43da11b1/out/layout-5c4b4e0e43da11b1)
+
+running 8 tests
+test given_a_column_that_breaks_its_own_alignment_when_placed_then_it_is_refused ... ok
+test given_a_product_beyond_the_byte_type_when_placed_then_the_overflow_is_refused ... ok
+test given_a_sum_beyond_the_byte_type_when_placed_then_the_overflow_is_refused ... ok
+test given_an_end_that_cannot_be_aligned_when_placed_then_the_overflow_is_refused ... ok
+test given_more_rows_than_a_device_index_when_placed_then_the_last_index_is_the_limit ... ok
+test given_no_rows_when_placed_then_nothing_is_reserved ... ok
+test given_the_same_columns_in_another_order_when_drawn_by_hand_then_the_gaps_move ... ok
+test given_three_misaligned_columns_when_drawn_by_hand_then_offsets_padding_and_tail_match ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/price.rs (target/debug/build/hermeneutic-memory/ba42f483eb0a9df8/out/price-ba42f483eb0a9df8)
+
+running 8 tests
+test given_a_granularity_when_priced_then_every_copy_is_rounded_on_its_own ... ok
+test given_a_lifetime_outside_the_phases_when_priced_then_it_is_never_free_of_charge ... ok
+test given_a_price_when_asking_for_the_peak_then_each_kind_of_memory_has_its_own_maximum ... ok
+test given_a_priced_batch_when_the_fields_are_added_then_no_byte_is_unexplained ... ok
+test given_dimensions_beyond_the_type_when_priced_then_every_product_and_sum_is_refused ... ok
+test given_every_purpose_when_priced_then_each_phase_adds_only_what_is_alive ... ok
+test given_fixed_and_variable_rows_when_priced_then_both_are_counted ... ok
+test given_no_units_when_priced_then_only_fixed_rows_cost ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/probe.rs (target/debug/build/hermeneutic-memory/0d6e881ac8e2f2bb/out/probe-0d6e881ac8e2f2bb)
+
+running 6 tests
+test given_16_mib_of_buffers_when_searching_then_one_more_row_would_cross_a_driver_page ... ok
+test given_a_reader_when_priced_then_the_old_revision_and_the_queue_are_charged_until_the_copy_ends ... ok
+test given_no_reader_when_priced_then_the_old_revision_ends_with_the_step ... ok
+test given_the_positions_when_the_driver_uses_them_then_each_one_names_its_buffer ... ok
+test given_the_purposes_of_the_sheet_when_the_reader_is_present_then_all_of_them_are_priced ... ok
+test given_two_processes_when_downloading_then_each_reply_is_charged_twice_in_ram ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/report.rs (target/debug/build/hermeneutic-memory/c1e1c9c77e1d87ad/out/report-c1e1c9c77e1d87ad)
+
+running 4 tests
+test given_a_refusal_when_reported_then_the_phase_the_ceiling_and_the_missing_bytes_are_named ... ok
+test given_five_rows_when_reported_then_each_phase_and_the_peak_separate_ram_from_vram ... ok
+test given_five_rows_when_reported_then_every_field_shows_its_place_in_the_buffer ... ok
+test given_no_reader_when_reported_then_a_buffer_without_copies_is_left_out ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests hermeneutic_memory
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling hermeneutic-driver v0.0.0 (./source/crates/driver)
+   Compiling hermeneutic-schema v0.0.0 (./source/crates/schema)
+    Finished `test` profile [unoptimized] target(s) in 17.12s
+     Running unittests src/lib.rs (target/debug/build/hermeneutic-driver/6ad1830d001c697d/out/hermeneutic_driver-6ad1830d001c697d)
+
+running 13 tests
+test device::bindings::context::execution::tests::slots::given_a_denied_arena_permit_when_reserving_then_no_later_page_is_obtained ... ok
+test device::bindings::context::execution::tests::slots::given_a_failed_arena_event_when_aborted_then_drain_precedes_release_and_reuse_stops ... ok
+test device::bindings::context::execution::tests::slots::given_a_failed_arena_reservation_when_aborted_then_only_obtained_pages_are_released ... ok
+test device::bindings::context::execution::tests::slots::given_a_reused_arena_column_when_the_key_is_stale_or_narrowed_then_no_pointer_is_issued ... ok
+test device::bindings::context::execution::tests::slots::given_a_valid_arena_key_when_the_backing_page_is_swapped_then_all_views_are_rejected ... ok
+test device::bindings::context::execution::tests::slots::given_a_warm_arena_when_reused_then_only_three_bases_are_allocated_and_freed ... ok
+test device::bindings::context::execution::tests::slots::given_an_arena_column_when_outside_its_page_or_misaligned_then_no_pointer_is_issued ... ok
+test device::bindings::context::execution::tests::slots::given_an_invalid_transfer_page_when_opening_an_arena_then_no_root_upload_occurs ... ok
+test device::bindings::context::execution::tests::slots::given_arena_reuse_when_the_last_slot_expires_then_the_ledger_proves_every_refusal ... ok
+test device::probe::tests::memory::given_an_arena_base_near_the_limit_when_forming_columns_then_no_record_is_produced ... ok
+test device::probe::tests::memory::given_an_arena_history_when_a_generation_is_changed_then_the_reply_is_rejected ... ok
+test device::probe::tests::memory::given_an_arena_request_when_priced_then_all_three_pages_survive_every_phase ... ok
+test device::probe::tests::memory::given_the_last_arena_replacement_when_any_of_its_edges_change_then_the_byte_is_named ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 338 filtered out; finished in 0.52s
+
+   Compiling hermeneutic-driver v0.0.0 (./source/crates/driver)
+    Finished `test` profile [unoptimized] target(s) in 22.90s
+     Running unittests src/lib.rs (target/debug/build/hermeneutic-driver/6ad1830d001c697d/out/hermeneutic_driver-6ad1830d001c697d)
+
+running 38 tests
+test device::bindings::context::execution::tests::given_no_bound_memory_when_the_wrapper_is_called_then_no_argument_is_forwarded ... ok
+test device::bindings::context::tests::given_a_missing_context_when_reading_then_the_wrapper_never_calls_memory ... ok
+test device::bindings::context::tests::given_an_unwritten_memory_total_when_reading_then_no_free_bytes_are_invented ... ok
+test device::bindings::nvml::tests::given_a_zero_memory_counter_when_measuring_then_the_meter_rejects_it ... ok
+test device::bindings::nvml::tests::given_an_incompatible_memory_reply_when_reading_then_the_sampler_fails_closed ... ok
+test device::link::tests::given_low_free_memory_after_context_creation_when_checking_then_no_module_is_loaded ... ok
+test device::metal::memory::tests::given_a_changed_byte_in_any_region_when_verifying_then_the_reply_is_refused ... ok
+test device::metal::memory::tests::given_a_completed_step_when_reusing_the_same_buffer_then_both_generations_are_checked ... ok
+test device::metal::memory::tests::given_a_damaged_guard_when_reusing_the_page_then_never_reset_the_evidence ... ok
+test device::metal::memory::tests::given_a_partial_revision_when_checking_columns_then_no_missing_byte_is_read ... ok
+test device::metal::memory::tests::given_an_address_crossing_four_gib_when_prepared_then_every_column_is_relocated ... ok
+test device::metal::memory::tests::given_an_invalid_extent_or_address_when_preparing_then_no_bytes_change ... ok
+test device::metal::memory::tests::given_another_backing_when_preparing_b_then_refuse_before_touching_it ... ok
+test device::metal::memory::tests::given_no_second_grant_when_reporting_retirement_then_completion_is_refused ... ok
+test device::metal::memory::tests::given_the_last_row_of_a_partial_group_when_verifying_then_the_width_must_match ... ok
+test device::metal::memory::tests::given_unwritten_or_truncated_columns_when_verifying_then_the_reply_is_refused ... ok
+test device::probe::tests::execution::given_low_memory_after_authorization_when_preparing_then_the_device_allocation_is_refused ... ok
+test device::probe::tests::execution::given_no_live_rows_when_executing_then_no_driver_call_requires_memory ... ok
+test device::probe::tests::memory::given_a_baseline_that_moved_up_when_verified_then_the_peak_is_inconclusive ... ok
+test device::probe::tests::memory::given_a_full_page_when_verified_then_padding_and_allocation_counts_are_checked ... ok
+test device::probe::tests::memory::given_a_missing_launch_when_the_bytes_look_right_then_the_job_is_rejected ... ok
+test device::probe::tests::memory::given_a_probe_when_scheduled_then_every_phase_asks_for_a_fresh_reading ... ok
+test device::probe::tests::memory::given_a_probe_when_sent_to_the_worker_then_the_same_request_is_rebuilt ... ok
+test device::probe::tests::memory::given_an_arena_base_near_the_limit_when_forming_columns_then_no_record_is_produced ... ok
+test device::probe::tests::memory::given_an_arena_history_when_a_generation_is_changed_then_the_reply_is_rejected ... ok
+test device::probe::tests::memory::given_an_arena_request_when_priced_then_all_three_pages_survive_every_phase ... ok
+test device::probe::tests::memory::given_an_exact_reply_when_verified_then_both_revisions_and_the_readings_pass ... ok
+test device::probe::tests::memory::given_another_geometry_when_compared_then_the_physical_owner_is_noticed ... ok
+test device::probe::tests::memory::given_any_changed_byte_when_verified_then_no_reply_passes ... ok
+test device::probe::tests::memory::given_live_buffers_when_the_record_is_written_then_addresses_follow_the_priced_layout ... ok
+test device::probe::tests::memory::given_no_rows_or_an_unknown_block_when_planned_then_nothing_is_priced ... ok
+test device::probe::tests::memory::given_one_byte_over_the_price_when_verified_then_the_phase_is_named ... ok
+test device::probe::tests::memory::given_the_ceiling_of_the_probe_when_one_row_is_added_then_the_job_cannot_exist ... ok
+test device::probe::tests::memory::given_the_last_arena_replacement_when_any_of_its_edges_change_then_the_byte_is_named ... ok
+test device::probe::tests::memory::given_the_plan_when_the_driver_reserves_then_both_name_the_same_extents ... ok
+test device::probe::tests::memory::given_untouched_buffers_when_compared_then_no_expected_field_equals_the_fill ... ok
+test device::tests::given_out_of_memory_when_querying_the_driver_then_it_cannot_be_reported_as_absence ... ok
+test device::tests::profile::given_less_driver_memory_when_accounting_then_charges_come_out_of_the_smaller_total ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 313 filtered out; finished in 0.90s
+
+     Running unittests src/bin/hc-guard/main.rs (target/debug/build/hermeneutic-driver/b8d4ad0ef3ea9098/out/hc_guard-b8d4ad0ef3ea9098)
+
+running 15 tests
+test memory::tests::given_a_group_already_running_when_its_reading_is_charged_then_each_byte_counts_once ... ok
+test memory::tests::given_a_lost_sensor_when_admitting_then_nothing_is_priced_from_a_guess ... ok
+test memory::tests::given_a_peak_above_its_price_when_reporting_then_the_readings_come_before_the_refusal ... ok
+test memory::tests::given_a_peak_inside_its_price_when_the_rows_differ_then_the_first_field_is_reported ... ok
+test memory::tests::given_a_refusal_when_printed_then_the_cause_and_the_largest_profile_are_readable ... ok
+test memory::tests::given_an_adapter_without_headroom_when_admitting_then_not_even_the_context_starts ... ok
+test memory::tests::given_an_arena_reply_when_reporting_then_the_allocation_counters_precede_the_verdict ... ok
+test memory::tests::given_arena_mode_when_parsing_then_only_one_row_without_a_reader_is_valid ... ok
+test memory::tests::given_dimensions_beyond_the_type_when_admitting_then_the_largest_profile_is_still_shown ... ok
+test memory::tests::given_malformed_arguments_when_parsing_then_no_other_geometry_is_run ... ok
+test memory::tests::given_one_byte_too_little_when_admitting_arenas_then_no_worker_starts ... ok
+test memory::tests::given_one_row_over_the_ceiling_when_admitting_then_no_worker_starts_and_the_shortage_is_named ... ok
+test memory::tests::given_the_largest_profile_when_admitting_then_the_context_and_the_buffers_are_charged ... ok
+test memory::tests::given_the_last_byte_of_headroom_when_it_is_missing_then_the_same_request_is_refused ... ok
+test memory::tests::given_three_arenas_when_admitted_then_the_peak_includes_all_pages_and_the_context ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 96 filtered out; finished in 0.16s
+
+     Running tests/capacity.rs (target/debug/build/hermeneutic-driver/3f522c13c6137454/out/capacity-3f522c13c6137454)
+
+running 1 test
+test given_excessive_pinned_memory_when_starting_then_no_allocation_is_allowed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.02s
+
+     Running tests/guard.rs (target/debug/build/hermeneutic-driver/97d7188c85478b03/out/guard-97d7188c85478b03)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+   Compiling hermeneutic-driver v0.0.0 (./trial/crates/driver)
+   Compiling hermeneutic-memory v0.0.0 (./trial/crates/memory)
+   Compiling hermeneutic-schema v0.0.0 (./trial/crates/schema)
+warning: field `attempt` is never read
+   --> crates/driver/src/device/mod.rs:135:5
+    |
+131 | pub struct Ready {
+    |            ----- field in this struct
+...
+135 |     attempt: u64,
+    |     ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hermeneutic-driver` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized] target(s) in 16.77s
+7e217d7396f036549b661b0923254a37e50be70488dc13f4db2891aa32a3cff0  ./target/debug/hc-sim
+6a03edcdcb521c104161490f5db914e0deec0900a640058050807658b150a0c4  kernels/probe/reviewed/memory/hermeneutic_kernels.ptx
+Wed Dec 30 16:56:21 UTC 2026
+
+PantheonSim isolado sem rede com os artefatos somente para leitura.
+VGPU_GPU=nvidia/rtx4080 VGPU_VRAM_MB=8188 VGPU_SASS=0
+hc-sim arenas trial/kernels/probe/reviewed BLOCO [opção de controle]
+Wed Dec 30 16:56:27 UTC 2026
+x86_64
+4896b70fb177787fb90e5d921c82b11aed7c39474a26f033070d8b77df1346a3  /work/sim/dl/pantheonsim-0.2.3-linux-x86_64-ubuntu24.04-cudanone-5720ea1f13a9c40df947.tar.gz
+16cf3423158c4bcb3795975902399d72c306bffc60916fffbdea0f997c67e42d  /usr/lib/libcuda.so.1
+7e217d7396f036549b661b0923254a37e50be70488dc13f4db2891aa32a3cff0  ./target/debug/hc-sim
+6a03edcdcb521c104161490f5db914e0deec0900a640058050807658b150a0c4  ./trial/kernels/probe/reviewed/memory/hermeneutic_kernels.ptx
+block 64
+[vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+[vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+  hc_abi_v1
+  hc_dispatch_v1
+  hc_memory_v1
+SIMULADO rows=1 block=64 reader=false permits=5 launches=10002 live=0 wall_ms=614 context_free=8585740288 module_free=8585740160
+  before=8585740160 after=8585740160
+  upload: previsto=6291456 exato=6291456 observado=6291456 rss=19398656
+  index: previsto=6291456 exato=6291456 observado=6291456 rss=20914176
+  warm: previsto=6291456 exato=6291456 observado=6291456 rss=21004288
+  step: previsto=6291456 exato=6291456 observado=6291456 rss=21221376
+  download: previsto=6291456 exato=6291456 observado=6291456 rss=23613440
+arena=persistent useful=52 alignment=0 fragmentation=0 free=2097100
+arena=transfer useful=112 alignment=0 fragmentation=0 free=2097040
+arena=waiting useful=2096889 alignment=263 fragmentation=0 free=0
+arena=completed useful=2096881 alignment=256 fragmentation=15 free=0
+slot=3 offset=776 first_generation=18446744073709541615 last_generation=18446744073709551615 refused=10000 retired=1
+cycles=10000 allocations_before=3 allocations_after=3
+  verificado
+block 128
+[vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+[vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+  hc_abi_v1
+  hc_dispatch_v1
+  hc_memory_v1
+SIMULADO rows=1 block=128 reader=false permits=5 launches=10002 live=0 wall_ms=625 context_free=8585740288 module_free=8585740160
+  before=8585740160 after=8585740160
+  upload: previsto=6291456 exato=6291456 observado=6291456 rss=19394560
+  index: previsto=6291456 exato=6291456 observado=6291456 rss=20930560
+  warm: previsto=6291456 exato=6291456 observado=6291456 rss=21020672
+  step: previsto=6291456 exato=6291456 observado=6291456 rss=21237760
+  download: previsto=6291456 exato=6291456 observado=6291456 rss=23629824
+arena=persistent useful=52 alignment=0 fragmentation=0 free=2097100
+arena=transfer useful=112 alignment=0 fragmentation=0 free=2097040
+arena=waiting useful=2096889 alignment=263 fragmentation=0 free=0
+arena=completed useful=2096881 alignment=256 fragmentation=15 free=0
+slot=3 offset=776 first_generation=18446744073709541615 last_generation=18446744073709551615 refused=10000 retired=1
+cycles=10000 allocations_before=3 allocations_after=3
+  verificado
+block 256
+[vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+[vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+  hc_abi_v1
+  hc_dispatch_v1
+  hc_memory_v1
+SIMULADO rows=1 block=256 reader=false permits=5 launches=10002 live=0 wall_ms=753 context_free=8585740288 module_free=8585740160
+  before=8585740160 after=8585740160
+  upload: previsto=6291456 exato=6291456 observado=6291456 rss=19394560
+  index: previsto=6291456 exato=6291456 observado=6291456 rss=20979712
+  warm: previsto=6291456 exato=6291456 observado=6291456 rss=21069824
+  step: previsto=6291456 exato=6291456 observado=6291456 rss=21286912
+  download: previsto=6291456 exato=6291456 observado=6291456 rss=23674880
+arena=persistent useful=52 alignment=0 fragmentation=0 free=2097100
+arena=transfer useful=112 alignment=0 fragmentation=0 free=2097040
+arena=waiting useful=2096889 alignment=263 fragmentation=0 free=0
+arena=completed useful=2096881 alignment=256 fragmentation=15 free=0
+slot=3 offset=776 first_generation=18446744073709541615 last_generation=18446744073709551615 refused=10000 retired=1
+cycles=10000 allocations_before=3 allocations_after=3
+  verificado
+control 63
+Erro: ensaio simulado, lote Block — Solução: confira o simulador
+exit=1
+control 64 --gap
+[vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+[vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+  hc_abi_v1
+  hc_dispatch_v1
+  hc_memory_v1
+SIMULADO rows=1 block=64 reader=false permits=5 launches=10002 live=0 wall_ms=538 context_free=8585740288 module_free=8585740160
+  before=8585740160 after=8585740160
+  upload: previsto=6291456 exato=6291456 observado=6291456 rss=19398656
+  index: previsto=6291456 exato=6291456 observado=6291456 rss=20914176
+  warm: previsto=6291456 exato=6291456 observado=6291456 rss=21004288
+  step: previsto=6291456 exato=6291456 observado=6291456 rss=21217280
+  download: previsto=6291456 exato=6291456 observado=6291456 rss=23609344
+  controle --gap
+Erro: ensaio simulado, recusado Gap(129) block=64 — Solução: confira o simulador
+exit=1
+control 64 --counter
+[vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+[vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+  hc_abi_v1
+  hc_dispatch_v1
+  hc_memory_v1
+SIMULADO rows=1 block=64 reader=false permits=5 launches=10002 live=0 wall_ms=535 context_free=8585740288 module_free=8585740160
+  before=8585740160 after=8585740160
+  upload: previsto=6291456 exato=6291456 observado=6291456 rss=19394560
+  index: previsto=6291456 exato=6291456 observado=6291456 rss=20910080
+  warm: previsto=6291456 exato=6291456 observado=6291456 rss=21000192
+  step: previsto=6291456 exato=6291456 observado=6291456 rss=21213184
+  download: previsto=6291456 exato=6291456 observado=6291456 rss=23605248
+  controle --counter
+Erro: ensaio simulado, recusado Completion block=64 — Solução: confira o simulador
+exit=1
+control 64 --left
+[vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+[vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+  hc_abi_v1
+  hc_dispatch_v1
+  hc_memory_v1
+SIMULADO rows=1 block=64 reader=false permits=5 launches=10002 live=0 wall_ms=535 context_free=8585740288 module_free=8585740160
+  before=8585740160 after=8585740160
+  upload: previsto=6291456 exato=6291456 observado=6291456 rss=19402752
+  index: previsto=6291456 exato=6291456 observado=6291456 rss=20918272
+  warm: previsto=6291456 exato=6291456 observado=6291456 rss=21008384
+  step: previsto=6291456 exato=6291456 observado=6291456 rss=21221376
+  download: previsto=6291456 exato=6291456 observado=6291456 rss=23613440
+  controle --left
+Erro: ensaio simulado, recusado Gap(903) block=64 — Solução: confira o simulador
+exit=1
+control 64 --right
+[vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+[vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+  hc_abi_v1
+  hc_dispatch_v1
+  hc_memory_v1
+SIMULADO rows=1 block=64 reader=false permits=5 launches=10002 live=0 wall_ms=504 context_free=8585740288 module_free=8585740160
+  before=8585740160 after=8585740160
+  upload: previsto=6291456 exato=6291456 observado=6291456 rss=19382272
+  index: previsto=6291456 exato=6291456 observado=6291456 rss=20897792
+  warm: previsto=6291456 exato=6291456 observado=6291456 rss=20987904
+  step: previsto=6291456 exato=6291456 observado=6291456 rss=21008384
+  download: previsto=6291456 exato=6291456 observado=6291456 rss=23400448
+  controle --right
+Erro: ensaio simulado, recusado Gap(912) block=64 — Solução: confira o simulador
+exit=1
+control 64 --generation
+[vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+[vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+  hc_abi_v1
+  hc_dispatch_v1
+  hc_memory_v1
+SIMULADO rows=1 block=64 reader=false permits=5 launches=10002 live=0 wall_ms=569 context_free=8585740288 module_free=8585740160
+  before=8585740160 after=8585740160
+  upload: previsto=6291456 exato=6291456 observado=6291456 rss=19386368
+  index: previsto=6291456 exato=6291456 observado=6291456 rss=20901888
+  warm: previsto=6291456 exato=6291456 observado=6291456 rss=20992000
+  step: previsto=6291456 exato=6291456 observado=6291456 rss=21209088
+  download: previsto=6291456 exato=6291456 observado=6291456 rss=23601152
+  controle --generation
+Erro: ensaio simulado, recusado Completion block=64 — Solução: confira o simulador
+exit=1
+control 64 --retired
+[vgpu] virtual GPU platform initialized: 1 x nvidia/rtx4080 (NVIDIA GeForce RTX 4080)
+[vgpu] cuModuleGetFunction: VirtualGPU error [not-found]: no kernel named 'hc_not_exported' in module. Kernels present:
+  hc_abi_v1
+  hc_dispatch_v1
+  hc_memory_v1
+SIMULADO rows=1 block=64 reader=false permits=5 launches=10002 live=0 wall_ms=558 context_free=8585740288 module_free=8585740160
+  before=8585740160 after=8585740160
+  upload: previsto=6291456 exato=6291456 observado=6291456 rss=19394560
+  index: previsto=6291456 exato=6291456 observado=6291456 rss=20910080
+  warm: previsto=6291456 exato=6291456 observado=6291456 rss=21000192
+  step: previsto=6291456 exato=6291456 observado=6291456 rss=21213184
+  download: previsto=6291456 exato=6291456 observado=6291456 rss=23605248
+  controle --retired
+Erro: ensaio simulado, recusado Completion block=64 — Solução: confira o simulador
+exit=1
+Wed Dec 30 16:57:17 UTC 2026
+
+Prova complementar de Metal no Apple M1, macOS 27.2, 16 GiB.
+Dispositivo físico local. As entradas e os hashes das bibliotecas Metal estão na avaliação de 30/12.
+target/release/hc-guard sha256=93f82c6ee61a7adcc19eb52be9c6af68729fd8eaadb8b1d9e175bef387bc6116
+target/release/hc-guard metal
+target/release/examples/check_local target/release/hc-guard
+Metal device=Apple M1 job=1 rows=1025 width=64
+Metal slot=4 offset=6824 first_generation=18446744073709551614 last_generation=18446744073709551615 retired=1
+Metal device=Apple M1 job=2 rows=257 width=64
+Metal device=Apple M1 job=3 rows=1025 width=64
+Metal device=Apple M1 job=1 rows=1025 width=128
+Metal slot=4 offset=6824 first_generation=18446744073709551614 last_generation=18446744073709551615 retired=1
+Metal device=Apple M1 job=2 rows=257 width=128
+Metal device=Apple M1 job=3 rows=1025 width=128
+Metal device=Apple M1 job=1 rows=1025 width=256
+Metal slot=4 offset=6824 first_generation=18446744073709551614 last_generation=18446744073709551615 retired=1
+Metal device=Apple M1 job=2 rows=257 width=256
+Metal device=Apple M1 job=3 rows=1025 width=256
+Metal device=Apple M1 job=3 rows=4 width=64
+Metal device=Apple M1 job=3 rows=1025 width=64
+Metal rows=1025 width=64 verified
+Metal device=Apple M1 job=3 rows=1025 width=128
+Metal rows=1025 width=128 verified
+Metal device=Apple M1 job=3 rows=1025 width=256
+Metal rows=1025 width=256 verified

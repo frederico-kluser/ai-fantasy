@@ -53,13 +53,15 @@ fn given_a_probe_when_scheduled_then_every_phase_asks_for_a_fresh_reading() {
 
 #[test]
 fn given_live_buffers_when_the_record_is_written_then_addresses_follow_the_priced_layout() {
-    let words = probe(5, false).record(Operation::Step, |slot| match slot {
-        PUBLISHED => 0x1_0000_0000,
-        NEXT => 0x2_0000_0000,
-        INDEX => 0x3_0000_0000,
-        SCRATCH => 0x4_0000_0000,
-        _ => 0,
-    });
+    let words = probe(5, false)
+        .record(Operation::Step, |slot| match slot {
+            PUBLISHED => 0x1_0000_0000,
+            NEXT => 0x2_0000_0000,
+            INDEX => 0x3_0000_0000,
+            SCRATCH => 0x4_0000_0000,
+            _ => 0,
+        })
+        .unwrap();
     let address = |column: usize| {
         let at = wire::HEADER + 2 * column;
         u64::from(words[at]) | (u64::from(words[at + 1]) << 32)
@@ -268,4 +270,31 @@ fn given_a_full_page_when_verified_then_padding_and_allocation_counts_are_checke
     bytes[128 + 1] ^= 1;
     bytes[last - 8] ^= 1;
     assert_eq!(arena.verify(&bytes), Err(Difference::Completion));
+}
+
+#[test]
+fn given_an_arena_history_when_a_generation_is_changed_then_the_reply_is_rejected() {
+    let arena = Probe::arenas(128).unwrap();
+    let mut bytes = reply(arena);
+    let ledger = Trace::BYTES + arena.bytes(NEXT) + (2 << 20);
+    bytes[ledger + 18 * 8] ^= 1;
+    assert_eq!(arena.verify(&bytes), Err(Difference::Completion));
+}
+
+#[test]
+fn given_the_last_arena_replacement_when_any_of_its_edges_change_then_the_byte_is_named() {
+    let arena = Probe::arenas(256).unwrap();
+    let mut bytes = reply(arena);
+    let scratch = Trace::BYTES + arena.bytes(NEXT) + 776;
+    for i in scratch - 1..=scratch + 8 {
+        bytes[i] ^= 1;
+        assert_eq!(arena.verify(&bytes), Err(Difference::Gap(i)));
+        bytes[i] ^= 1;
+    }
+}
+
+#[test]
+fn given_an_arena_base_near_the_limit_when_forming_columns_then_no_record_is_produced() {
+    let probe = Probe::arenas(128).unwrap();
+    assert!(probe.record(Operation::Step, |_| u64::MAX - 16).is_err());
 }

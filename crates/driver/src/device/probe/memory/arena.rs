@@ -5,11 +5,12 @@ use hermeneutic_memory::{arena::Usage, probe::PAGE};
 use std::fmt::Write;
 
 pub(crate) const CYCLES: u32 = 10_000;
-pub(crate) const WORDS: usize = 18;
+pub(crate) const WORDS: usize = 24;
 pub(crate) const EXTRA: usize = PAGE as usize + 8 * WORDS;
 
 // Snapshots for persistent, transfer, temporary awaiting completion and
-// temporary after completion. The last two words count allocation calls.
+// temporary after completion. Next are slot, offset, first/last generations,
+// rejected replacements and a terminal retirement. Two allocation counts end it.
 pub(crate) fn snapshot(usage: Usage) -> [u64; 4] {
     [
         usage.useful,
@@ -36,6 +37,12 @@ const EXPECTED: [u64; WORDS] = [
     256,
     15,
     0,
+    3,
+    776,
+    u64::MAX - CYCLES as u64,
+    u64::MAX,
+    CYCLES as u64,
+    1,
     3,
     3,
 ];
@@ -70,7 +77,7 @@ impl Probe {
         let words = ledger(reply);
         let mut text = String::new();
         let names = ["persistent", "transfer", "waiting", "completed"];
-        for (name, row) in names.iter().zip(words.as_chunks::<4>().0) {
+        for (name, row) in names.iter().zip(words[..16].as_chunks::<4>().0) {
             let (used, align, holes, free) = (row[0], row[1], row[2], row[3]);
             writeln!(
                 text,
@@ -78,10 +85,16 @@ impl Probe {
             )
             .ok()?;
         }
+        writeln!(
+            text,
+            "slot={} offset={} first_generation={} last_generation={} refused={} retired={}",
+            words[16], words[17], words[18], words[19], words[20], words[21]
+        )
+        .ok()?;
         write!(
             text,
             "cycles={CYCLES} allocations_before={} allocations_after={}",
-            words[16], words[17]
+            words[22], words[23]
         )
         .ok()?;
         Some(text)

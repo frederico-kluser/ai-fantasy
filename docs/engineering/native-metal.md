@@ -37,13 +37,15 @@ No macOS, `LocalGpu::open` seleciona Metal e dispensa o diretório PTX. No Linux
 | Operação | Prova no M1 | Limite |
 | --- | --- | --- |
 | Despacho | 1.025 linhas, transformações, índices de grupos e bordas conferidos por `Vector`. | Diagnóstico de geometria. |
-| Memória | 257 linhas, índices invertidos, revisão anterior, candidata, temporários e bordas conferidos por `Probe`. | Um passo em uma reserva contígua. A medição de arenas por dez mil ciclos segue pendente no M1. |
+| Memória | 257 linhas, índices invertidos, revisão anterior, candidata, temporários e bordas conferidos por `Probe`. | Dois passos em uma reserva contígua com troca de geração na mesma posição. A medição de arenas por dez mil ciclos segue pendente no M1. |
 | Sorteio Philox | Vetor histórico da operação 3 e lotes reordenados de 1.025 linhas. | Bloco de contador completo. Sorteios ponderados e respectivas recusas permanecem fora deste adaptador. |
 | História, vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
 
 Os três primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. As provas de PTX no simulador e o aceite da fila [v2](<functional-qualification.md>) têm registros próprios.
 
 ## Supervisão
+
+Em [VRM-03](<native-arenas.md#referências-e-gerações-em-vrm-03>), o adaptador reserva cinco posições no mesmo buffer. Na quinta, a conclusão do primeiro comando libera o temporário. Antes de enviar o segundo, o adaptador confirma que a nova geração ocupa o mesmo intervalo e que a anterior perdeu seus direitos. O cabeçalho fica intacto. O adaptador rearma os marcadores para que uma segunda execução omitida seja detectada. Após a última confirmação, verifica a aposentadoria e registra posição, deslocamento e gerações, sem expor endereços.
 
 O processo cliente detém uma trava local e acompanha um único filho. A autorização é renovada antes de abrir o dispositivo, reservar o buffer e enviar o comando. Cada troca identifica a fase e o processo. O pai exige a confirmação final e o comprimento exato da resposta. A janela total do processo é de dez segundos. O comando enviado tem limite de 100 ms. Uma falha interrompe a operação e exige uma nova chamada explícita.
 

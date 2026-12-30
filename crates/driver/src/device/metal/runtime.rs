@@ -1,4 +1,4 @@
-//! One shared allocation and one retained Metal command buffer per request.
+//! One shared allocation and one retained Metal command at a time.
 //! Only the reviewed Rust-generated libraries embedded by the caller may run.
 
 use super::{
@@ -78,17 +78,48 @@ pub(super) fn pressure() -> Result<(), Error> {
     ffi::pressure()
 }
 
-fn root(buffer: &mut ffi::Buffer, entry: &CStr, block: u32) -> Result<Option<[u8; ROOT]>, Error> {
-    if entry != c"hc_memory_v1" {
-        return Ok(None);
-    }
-    let address = buffer.address()?;
-    // SAFETY: the GPU has no queued command and the frame is fully initialized.
+fn submit(
+    device: &ffi::Device,
+    command: ffi::Command,
+    pending: &mut bool,
+    stage: u32,
+) -> Result<(), Error> {
+    super::worker::permit(stage)?;
+    device.check(0)?;
+    // A timeout or failed sensor leaves admission closed for this process.
+    *pending = true;
+    let start = Instant::now();
+    command.commit();
+    wait(&command, start)?;
+    *pending = false;
+    Ok(())
+}
+
+fn generations(
+    device: &ffi::Device,
+    pipeline: &ffi::Pipeline,
+    buffer: &mut ffi::Buffer,
+    block: u32,
+    pending: &mut bool,
+) -> Result<[u8; ROOT], Error> {
+    let base = buffer.address()?;
+    // SAFETY: nothing has been submitted and Rust has sole access.
     let bytes = unsafe { buffer.contents()? };
-    memory::prepare(bytes, address, block)?;
+    let mut lease = memory::prepare(bytes, base, block)?;
     let mut header = [0; ROOT];
     header.copy_from_slice(&bytes[..ROOT]);
-    Ok(Some(header))
+    let first = device.encode(pipeline, buffer, memory::ROWS, block)?;
+    submit(device, first, pending, 3)?;
+    // SAFETY: command A completed before the scratch address is reused.
+    lease.reuse(unsafe { buffer.contents()? }, base, block)?;
+    let second = device.encode(pipeline, buffer, memory::ROWS, block)?;
+    submit(device, second, pending, 4)?;
+    // SAFETY: command B completed. Check both generations before readback.
+    let [slot, offset, first, last] = lease.finish(unsafe { buffer.contents()? }, base, block)?;
+    eprintln!(
+        "Metal slot={slot} offset={offset} first_generation={first} last_generation={last} retired=1"
+    );
+    Ok(header)
 }
 
 pub(super) fn run(
@@ -111,18 +142,20 @@ pub(super) fn run(
     let pipeline = device.pipeline(library, entry, block)?;
     super::worker::permit(2)?;
     let mut buffer = device.buffer(frame)?;
-    let header = root(&mut buffer, entry, block)?;
+    let header = if entry == c"hc_memory_v1" {
+        Some(generations(
+            &device,
+            &pipeline,
+            &mut buffer,
+            block,
+            &mut pending,
+        )?)
+    } else {
+        let command = device.encode(&pipeline, &buffer, rows, block)?;
+        submit(&device, command, &mut pending, 3)?;
+        None
+    };
     let root = header.as_slice().as_flattened();
-    let command = device.encode(&pipeline, &buffer, rows, block)?;
-    super::worker::permit(3)?;
-    device.check(0)?;
-    // A timeout or failed sensor leaves admission closed for this process.
-    // Metal keeps the committed command's strong resource references.
-    *pending = true;
-    let start = Instant::now();
-    command.commit();
-    wait(&command, start)?;
-    *pending = false;
     // SAFETY: command status confirms completion and no other owner exists.
     readback(frame, unsafe { buffer.contents()? }, root)?;
     Ok(name)

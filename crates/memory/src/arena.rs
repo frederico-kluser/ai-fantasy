@@ -2,9 +2,16 @@
 //!
 //! The driver owns the aligned base and reports completion of the final
 //! operation using each range. An arena owns the allocation map, including
-//! waiting ranges. It never constructs a device address or grows its storage.
+//! waiting ranges. Before resolving any address, the driver must bind the
+//! actual allocation once with [`Arena::bind`]. Every access checks the
+//! base, live handle and interval. Slot identity survives map compaction.
 
-use std::sync::Arc;
+mod access;
+pub use access::{Access, Handle};
+use std::{
+    num::NonZeroU64,
+    sync::{Arc, OnceLock},
+};
 
 /// Independent kinds of backing storage.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,12 +29,28 @@ pub enum Class {
 pub enum Error {
     /// A slice must contain at least one byte.
     Empty,
-    /// Alignment must be a nonzero power of two.
+    /// Invalid requested alignment or misaligned device access.
     Alignment,
     /// No gap can accommodate the aligned range.
     Full,
-    /// A range would fit, but every metadata slot is occupied.
+    /// A range would fit, but every metadata slot is occupied or retired.
     Slots,
+    /// The handle or the supplied device base belongs to a different arena.
+    Foreign,
+    /// The driver has yet to bind the device allocation.
+    Unbound,
+    /// A binding already exists for this arena.
+    Bound,
+    /// This slot no longer has the requested generation or extent.
+    Stale,
+    /// No new access is allowed while the last operation completes.
+    Waiting,
+    /// The caller no longer holds the requested right.
+    Permission,
+    /// Null backing base or a range outside its payload.
+    Bounds,
+    /// The byte count, displacement or backing extent exceeds 64 bits.
+    Overflow,
 }
 
 /// Exclusive claim on a range. Only the originating arena can retire it.
@@ -35,12 +58,17 @@ pub enum Error {
 #[derive(Debug)]
 #[must_use]
 pub struct Slice {
-    owner: Arc<()>,
+    handle: Handle,
     offset: u64,
-    bytes: u64,
 }
 
 impl Slice {
+    /// Retain a reference for checked access. Only the claim can retire it.
+    #[must_use]
+    pub fn handle(&self) -> Handle {
+        self.handle.clone()
+    }
+
     /// First byte relative to the aligned base of the reservation.
     #[must_use]
     pub fn offset(&self) -> u64 {
@@ -50,7 +78,7 @@ impl Slice {
     /// Requested payload in bytes, excluding alignment.
     #[must_use]
     pub fn bytes(&self) -> u64 {
-        self.bytes
+        self.handle.bytes()
     }
 }
 
@@ -93,10 +121,31 @@ pub struct Usage {
     pub free: u64,
 }
 
+// The high-water generation belongs to the slot, even across compaction.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Slot {
+    Available(u64),
+    Live(u64),
+    Retired,
+}
+
+impl Slot {
+    fn release(self) -> Self {
+        let Self::Live(current) = self else {
+            return Self::Retired;
+        };
+        current
+            .checked_add(1)
+            .map_or(Self::Retired, Self::Available)
+    }
+}
+
 // Each occupied block owns [start, end), including its own leading padding.
 // The occupied prefix of the block array stays sorted by start.
 #[derive(Clone, Copy, Default)]
 struct Block {
+    slot: usize,
+    align: u64,
     start: u64,
     offset: u64,
     end: u64,
@@ -108,6 +157,8 @@ impl Block {
         let offset = start.checked_next_multiple_of(align)?;
         let end = offset.checked_add(bytes)?;
         (end <= limit).then_some(Self {
+            slot: 0,
+            align,
             start,
             offset,
             end,
@@ -144,8 +195,10 @@ impl Block {
 /// and inspecting slices use fixed storage and never allocate.
 pub struct Arena<const N: usize> {
     owner: Arc<()>,
+    base: OnceLock<u64>,
     class: Class,
     capacity: u64,
+    slots: [Slot; N],
     blocks: [Block; N],
     count: usize,
 }
@@ -154,10 +207,20 @@ impl<const N: usize> Arena<N> {
     /// Describe an admitted reservation of `capacity` bytes.
     #[must_use]
     pub fn new(class: Class, capacity: u64) -> Self {
+        Self::with_generation(class, capacity, NonZeroU64::MIN)
+    }
+
+    /// Build a fresh arena with the given initial generation for every slot.
+    /// A high initial generation lets qualification exercise exhaustion.
+    /// Rebuilding always creates a distinct identity, even at the same base.
+    #[must_use]
+    pub fn with_generation(class: Class, capacity: u64, initial: NonZeroU64) -> Self {
         Self {
             owner: Arc::new(()),
+            base: OnceLock::new(),
             class,
             capacity,
+            slots: [Slot::Available(initial.get()); N],
             blocks: [Block::default(); N],
             count: 0,
         }
@@ -186,7 +249,18 @@ impl<const N: usize> Arena<N> {
         Some((self.count, Block::fit(start, self.capacity, bytes, align)?))
     }
 
-    /// Claim the first fitting range in ascending address order. The driver
+    fn available(&self) -> Result<(usize, u64), Error> {
+        self.slots
+            .iter()
+            .enumerate()
+            .find_map(|(number, slot)| match slot {
+                Slot::Available(generation) => Some((number, *generation)),
+                _ => None,
+            })
+            .ok_or(Error::Slots)
+    }
+
+    /// Claim the first fitting range and lowest available slot. The driver
     /// must ensure that the backing base also satisfies `align`.
     ///
     /// # Errors
@@ -200,45 +274,44 @@ impl<const N: usize> Arena<N> {
         if !align.is_power_of_two() {
             return Err(Error::Alignment);
         }
-        let (index, block) = self.first_fit(bytes, align).ok_or(Error::Full)?;
-        if self.count == N {
-            return Err(Error::Slots);
-        }
+        let (index, mut block) = self.first_fit(bytes, align).ok_or(Error::Full)?;
+        let (slot, generation) = self.available()?;
+        self.slots[slot] = Slot::Live(generation);
+        block.slot = slot;
         self.blocks.copy_within(index..self.count, index + 1);
         self.blocks[index] = block;
         self.count += 1;
         Ok(Slice {
-            owner: Arc::clone(&self.owner),
+            handle: Handle::new(&self.owner, slot, generation, bytes),
             offset: block.offset,
-            bytes,
         })
     }
 
     /// Consume the exclusive claim and wait for its last use to finish.
-    /// Each event identifies a completion in this arena's own queue.
+    /// New accesses fail immediately. Each event identifies a completion
+    /// in this arena's own queue.
     ///
     /// # Errors
     ///
     /// A slice belonging to another arena is returned intact.
     pub fn retire(&mut self, slice: Slice, event: u64) -> Result<(), Slice> {
-        if !Arc::ptr_eq(&self.owner, &slice.owner) {
-            return Err(slice);
-        }
-        let entries = &mut self.blocks[..self.count];
-        let Some(block) = entries.iter_mut().find(|b| b.offset == slice.offset) else {
+        let Ok(index) = self.live_index(&slice.handle) else {
             return Err(slice);
         };
-        block.event = Some(event);
+        self.blocks[index].event = Some(event);
         Ok(())
     }
 
     /// Release only ranges waiting for `event`. Call after successful
     /// confirmation of the event and its stream. Failure keeps them reserved.
+    /// A completed slot at generation `u64::MAX` is retired permanently.
     pub fn complete(&mut self, event: u64) {
         let mut kept = 0;
         for i in 0..self.count {
             let block = self.blocks[i];
-            if block.event != Some(event) {
+            if block.event == Some(event) {
+                self.slots[block.slot] = self.slots[block.slot].release();
+            } else {
                 self.blocks[kept] = block;
                 kept += 1;
             }

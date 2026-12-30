@@ -1,0 +1,31 @@
+--- a/crates/driver/src/bin/hc-sim.rs
++++ b/crates/driver/src/bin/hc-sim.rs
+@@ -33,11 +33,11 @@
+     let (dir, block, flag) = match args {
+         [mode, dir, block] if mode == "arenas" => (dir, block, ""),
+         [mode, dir, block, flag]
+-            if mode == "arenas" && matches!(flag.as_str(), "--gap" | "--counter") =>
++            if mode == "arenas" && matches!(flag.as_str(), "--gap" | "--counter" | "--left" | "--right" | "--generation" | "--retired") =>
+         {
+             (dir, block, flag.as_str())
+         }
+-        _ => return Err("uso: hc-sim arenas <módulos> <bloco> [--gap|--counter]".into()),
++        _ => return Err("uso: hc-sim arenas <módulos> <bloco> [--gap|--counter|--left|--right|--generation|--retired]".into()),
+     };
+     let block = block.parse().map_err(|_| "bloco")?;
+     Ok((dir, block, flag))
+@@ -84,9 +84,14 @@
+ }
+
+ fn corrupt(bytes: &mut [u8], flag: &str) -> Result<(), String> {
++    let end = bytes.len();
+     let target = match flag {
+         "--gap" => bytes.get_mut(129),
+         "--counter" => bytes.last_mut(),
++        "--left" => bytes.get_mut(128 + 775),
++        "--right" => bytes.get_mut(128 + 784),
++        "--generation" => bytes.get_mut(end - 5 * 8),
++        "--retired" => bytes.get_mut(end - 3 * 8),
+         _ => return Ok(()),
+     };
+     *target.ok_or("resposta truncada")? ^= 1;

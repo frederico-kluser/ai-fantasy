@@ -57,7 +57,7 @@ pub fn serve() -> Result<(), Error> {
         3 => draws(&input, width)?,
         _ => return Err(Error::Input),
     };
-    permit(4)?;
+    permit(5)?;
     eprintln!("Metal device={gpu} job={job} rows={rows} width={width}");
     std::io::stdout()
         .lock()
@@ -91,7 +91,7 @@ pub(super) fn permit(stage: u32) -> Result<(), Error> {
         pair.map(u32::from_le_bytes),
         runtime::monitor::parent()?,
     )?;
-    if stage == 4 && pipe.read(&mut [0]).map_err(|_| Error::Input)? != 0 {
+    if stage == 5 && pipe.read(&mut [0]).map_err(|_| Error::Input)? != 0 {
         return Err(Error::Input);
     }
     Ok(())

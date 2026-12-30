@@ -305,19 +305,128 @@ fn given_a_denied_arena_permit_when_reserving_then_no_later_page_is_obtained() {
 #[test]
 fn given_an_arena_column_when_outside_its_page_or_misaligned_then_no_pointer_is_issued() {
     use hermeneutic_memory::{
-        arena::{Arena, Class},
+        arena::{Access::Write, Arena, Class},
         probe::PAGE,
     };
-    let mut arena = Arena::<3>::new(Class::Temporary, PAGE + 8);
+    let mut arena = Arena::<2>::new(Class::Temporary, PAGE);
     let leading = arena.reserve(1, 1).unwrap();
     let unaligned = arena.reserve(8, 1).unwrap();
-    let beyond = arena.reserve(PAGE - 1, 1).unwrap();
+    let mut oversized = Arena::<1>::new(Class::Temporary, PAGE + 8);
+    let beyond = oversized.reserve(PAGE + 1, 1).unwrap();
     let page = Buffer {
         address: 256,
         len: PAGE as usize,
     };
 
-    assert!(page.column(&leading, 8, 8).is_err());
-    assert!(page.column(&unaligned, 8, 8).is_err());
-    assert!(page.view(&beyond).is_err());
+    arena.bind(page.address).unwrap();
+    oversized.bind(page.address).unwrap();
+    assert!(
+        page.column(&arena, &leading.handle(), Write, (8, 8))
+            .is_err()
+    );
+    assert!(
+        page.column(&arena, &unaligned.handle(), Write, (8, 8))
+            .is_err()
+    );
+    assert!(page.view(&oversized, &beyond.handle(), Write).is_err());
+}
+
+#[test]
+fn given_arena_reuse_when_the_last_slot_expires_then_the_ledger_proves_every_refusal() {
+    with_slots(false, |k| {
+        let probe = Probe::arenas(64).unwrap();
+        k.session.job = Job::Memory(probe);
+        k.calls.fill = marked;
+        let output = dispatch::arenas(k, probe, || true).unwrap();
+        let report = probe.arena_report(&output.bytes).unwrap();
+
+        assert!(report.contains("slot=3 offset=776 first_generation=18446744073709541615 last_generation=18446744073709551615 refused=10000 retired=1"));
+        assert!(report.ends_with("cycles=10000 allocations_before=3 allocations_after=3"));
+        assert_eq!(calls_named("upload").len(), 4);
+    });
+}
+
+#[test]
+fn given_a_reused_arena_column_when_the_key_is_stale_or_narrowed_then_no_pointer_is_issued() {
+    use hermeneutic_memory::{
+        arena::{
+            Access::{Read, Write},
+            Arena, Class,
+        },
+        probe::PAGE,
+    };
+    let page = Buffer {
+        address: 256,
+        len: PAGE as usize,
+    };
+    let mut arena = Arena::<1>::new(Class::Temporary, PAGE);
+    arena.bind(page.address).unwrap();
+    let first = arena.reserve(8, 8).unwrap();
+    let old = first.handle();
+    let address = page.column(&arena, &old, Write, (8, 8)).unwrap();
+    arena.retire(first, 7).unwrap();
+    assert!(page.column(&arena, &old, Read, (8, 8)).is_err());
+    arena.complete(7);
+    let second = arena.reserve(8, 8).unwrap();
+    let current = second.handle();
+
+    assert_eq!(page.column(&arena, &current, Write, (8, 8)), Ok(address));
+    assert!(page.column(&arena, &old, Write, (8, 8)).is_err());
+    assert!(page.column(&arena, &old.read_only(), Read, (8, 8)).is_err());
+    assert!(
+        page.column(&arena, &current.write_only(), Read, (8, 8))
+            .is_err()
+    );
+}
+
+#[test]
+fn given_a_valid_arena_key_when_the_backing_page_is_swapped_then_all_views_are_rejected() {
+    use hermeneutic_memory::{
+        arena::{
+            Access::{Read, Write},
+            Arena, Class,
+        },
+        probe::PAGE,
+    };
+    let actual = Buffer {
+        address: PAGE,
+        len: PAGE as usize,
+    };
+    let swapped = Buffer {
+        address: 2 * PAGE,
+        len: PAGE as usize,
+    };
+    let mut map = Arena::<1>::new(Class::Temporary, PAGE);
+    let owner = map.reserve(8, 8).unwrap();
+    let key = owner.handle();
+    assert!(actual.view(&map, &key, Write).is_err());
+    map.bind(actual.address).unwrap();
+
+    assert_eq!(actual.view(&map, &key, Read), Ok(PAGE));
+    assert!(swapped.view(&map, &key, Write).is_err());
+    assert!(swapped.column(&map, &key, Read, (8, 8)).is_err());
+    map.retire(owner, 1).unwrap();
+    map.complete(1);
+    assert_eq!(actual.page_base(&map), Ok(PAGE));
+    assert!(swapped.page_base(&map).is_err());
+}
+
+unsafe extern "C" fn misaligned_page(address: *mut u64, bytes: usize) -> i32 {
+    // SAFETY: unique output pointer supplied by the test allocator.
+    unsafe { address.write(8) };
+    note("allocate", 8, bytes)
+}
+
+#[test]
+fn given_an_invalid_transfer_page_when_opening_an_arena_then_no_root_upload_occurs() {
+    with_slots(false, |k| {
+        let probe = Probe::arenas(64).unwrap();
+        k.session.job = Job::Memory(probe);
+        k.calls.allocate = misaligned_page;
+        let fault = dispatch::arenas(k, probe, || true).unwrap_err();
+
+        assert_eq!(fault.step, Stage::Allocate);
+        assert!(calls_named("upload").is_empty());
+        assert_eq!(calls_named("release"), [(8, 0)]);
+    });
 }
