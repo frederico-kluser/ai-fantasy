@@ -306,3 +306,53 @@ fn given_a_ring_when_all_data_slots_are_needed_then_the_supervisor_also_charges_
     admit(&mut lab, &mut Fake::default(), request).unwrap();
     assert_eq!(lab.peak.pinned, 12_288);
 }
+
+#[test]
+fn given_publication_mode_when_parsing_then_require_exactly_one_row_and_one_mode() {
+    let parsed = |args: &[&str]| parse(&words(args));
+    assert!(parsed(&["1", "64", "--publication"]).is_ok());
+    assert!(parsed(&["1", "128", "--publication"]).is_ok());
+    assert!(parsed(&["1", "256", "--publication"]).is_ok());
+    assert_eq!(parsed(&["0", "64", "--publication"]), Err(Invalid::Count));
+    assert_eq!(parsed(&["2", "64", "--publication"]), Err(Invalid::Count));
+    assert_eq!(parsed(&["1", "32", "--publication"]), Err(Invalid::Block));
+    assert_eq!(
+        parsed(&["1", "64", "--reader", "--publication"]),
+        Err(Invalid::Command)
+    );
+    assert_eq!(
+        parsed(&["1", "64", "--publication", "--arenas"]),
+        Err(Invalid::Command)
+    );
+}
+
+#[test]
+fn given_publication_when_admitted_then_the_exact_page_and_reply_costs_are_reserved() {
+    let request = parse(&words(&["1", "128", "--publication"])).unwrap();
+    let mut lab = Lab::steps(1);
+    let mut host = Fake::with_free_device(2 * GIB + 514 * MIB);
+    let probe = admit(&mut lab, &mut host, request).unwrap();
+    assert_eq!(Job::Memory(probe).permits(), 1);
+    assert_eq!(lab.peak.device, 514 * MIB);
+    assert_eq!(lab.peak.buffers, 2 * MIB);
+    assert_eq!(lab.peak.rss, 512 * MIB + 110_592);
+    assert_eq!(lab.peak.pinned, 0);
+    assert_eq!(host.starts, 0);
+}
+
+#[test]
+fn given_publication_when_one_byte_short_then_refuse_before_loading_the_module() {
+    let request = parse(&words(&["1", "256", "--publication"])).unwrap();
+    let mut host = Fake::with_free_device(2 * GIB + 514 * MIB - 1);
+    let shortage = Refusal {
+        phase: "publication",
+        limit: Limit::Headroom,
+        needed: 514 * MIB,
+        room: 514 * MIB - 1,
+    };
+    assert_eq!(
+        admit(&mut Lab::steps(1), &mut host, request),
+        Err(Rejection::Budget(vec![shortage], 0))
+    );
+    assert_eq!(host.starts, 0);
+}

@@ -7,7 +7,7 @@ use super::inspect;
 use hermeneutic_driver::capacity::{Footprint, MIB, Sample};
 use hermeneutic_driver::device::{
     link::Receipt,
-    probe::{Invalid, Job, Probe, memory::PHASES},
+    probe::{Invalid, Job, Probe},
 };
 use hermeneutic_memory::{Budget, Cost, Limits, Reading, Refusal, probe::plan};
 use std::ffi::OsString;
@@ -26,6 +26,7 @@ const CONTEXT: Cost = Cost {
 enum Mode {
     Buffers { reader: bool },
     Arenas,
+    Publication,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,7 +41,8 @@ impl Request {
         match self.mode {
             Mode::Buffers { reader } => Probe::new(rows, self.block, reader),
             Mode::Arenas if self.rows == 1 => Probe::arenas(self.block),
-            Mode::Arenas => Err(Invalid::Count),
+            Mode::Publication if self.rows == 1 => Probe::publication(self.block),
+            Mode::Arenas | Mode::Publication => Err(Invalid::Count),
         }
     }
 }
@@ -90,6 +92,7 @@ fn parse(args: &[OsString]) -> Result<Request, Invalid> {
         [] => Mode::Buffers { reader: false },
         [flag] if flag == "--reader" => Mode::Buffers { reader: true },
         [flag] if flag == "--arenas" => Mode::Arenas,
+        [flag] if flag == "--publication" => Mode::Publication,
         _ => return Err(Invalid::Command),
     };
     let request = Request {
@@ -131,7 +134,7 @@ fn admit(lab: &mut Lab, host: &mut impl Host, request: Request) -> Result<Probe,
                 .map_err(|e| Rejection::Size(e, largest))?;
             (price, largest)
         }
-        Mode::Arenas => {
+        Mode::Arenas | Mode::Publication => {
             // The fixed trial has no smaller admissible profile on refusal.
             let price = request
                 .probe(1)
@@ -174,6 +177,9 @@ pub(super) fn table(mut out: impl Write, probe: Probe, proof: &Receipt) -> io::R
     if let Some(report) = probe.arena_report(&proof.bytes) {
         writeln!(out, "{report}")?;
     }
+    if let Some(report) = probe.publication_report(&proof.bytes) {
+        writeln!(out, "{report}")?;
+    }
     writeln!(
         out,
         "baseline free={} released={} rss={} context_free={} module_free={} allowance={}",
@@ -205,7 +211,7 @@ fn supervise(dir: &std::ffi::OsStr, explicit: bool, request: Request) -> Option<
     let any = request.probe(1).ok()?;
     let image = inspect::reviewed(dir, Job::Memory(any))?;
     let (id, mut host) = inspect::attach(explicit)?;
-    let mut lab = Lab::steps(PHASES.len());
+    let mut lab = Lab::steps(Job::Memory(any).permits());
     match admit(&mut lab, &mut host, request) {
         Ok(probe) => {
             let challenge = Challenge::new(Job::Memory(probe));
@@ -225,7 +231,7 @@ fn refuse(rejection: &Rejection) -> ExitCode {
 
 fn usage() -> ExitCode {
     eprintln!(
-        "Erro: sonda inválida — Solução: use hc-guard memory DIR LINHAS BLOCO [--reader] [--stdin] ou hc-guard memory DIR 1 BLOCO --arenas [--stdin]"
+        "Erro: sonda inválida — Solução: use hc-guard memory DIR LINHAS BLOCO [--reader] [--stdin] ou hc-guard memory DIR 1 BLOCO (--arenas|--publication) [--stdin]"
     );
     ExitCode::from(2)
 }

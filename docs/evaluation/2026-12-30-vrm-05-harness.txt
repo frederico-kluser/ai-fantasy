@@ -1,0 +1,96 @@
+--- /dev/null
++++ b/crates/driver/src/bin/hc-publication.rs
+@@ -0,0 +1,93 @@
++//! Experimental HCPR harness. Requires the isolated VRM-02 simulator patch.
++//! The supervisor and physical measurements stay outside this experiment.
++use hermeneutic_driver::device::{
++    Ready,
++    image::Image,
++    probe::{Job, Probe},
++};
++use hermeneutic_memory::publication::STEPS;
++use std::{path::Path, process::ExitCode};
++
++fn control(bytes: &mut Vec<u8>, args: &[String]) -> Result<(), String> {
++    match args {
++        [] => Ok(()),
++        [flag] if flag == "--truncate" => {
++            bytes.pop().ok_or("resposta vazia")?;
++            println!("controle truncate");
++            Ok(())
++        }
++        [flag, s, w] if flag == "--word" => {
++            let step: usize = s.parse().map_err(|_| "passo")?;
++            let word: usize = w.parse().map_err(|_| "palavra")?;
++            if !(1..=STEPS).contains(&step) || word >= 64 {
++                return Err("controle fora dos limites".into());
++            }
++            let offset = 104 + (step - 1) * 256 + word * 4;
++            *bytes.get_mut(offset).ok_or("resposta truncada")? ^= 1;
++            println!("controle passo={step} palavra={word} offset={offset}");
++            Ok(())
++        }
++        _ => Err("opção desconhecida".into()),
++    }
++}
++
++fn run() -> Result<(), String> {
++    let args: Vec<_> = std::env::args().skip(1).collect();
++    let [dir, width, extra @ ..] = args.as_slice() else {
++        return Err("uso: hc-publication DIR BLOCO [--truncate | --word PASSO PALAVRA]".into());
++    };
++    let width: u32 = width.parse().map_err(|_| "largura")?;
++    let probe = Probe::publication(width).map_err(|e| format!("geometria {e:?}"))?;
++    let job = Job::Memory(probe);
++    let image =
++        Image::open_for(Path::new(dir), job.image()).map_err(|e| format!("imagem {e:?}"))?;
++    let digest = image.digest().as_bytes().try_into().map_err(|_| "hash")?;
++    let ready = Ready::simulated().map_err(|e| format!("dispositivo {e:?}"))?;
++    let mut permits = 0;
++    let mut proof = ready
++        .execute(digest, job, &[], || {
++            permits += 1;
++            true
++        })
++        .map_err(|e| format!("comando {e:?}"))?;
++    let launches = proof.progress.program.launches;
++    let live = proof.progress.live();
++    let trace = probe.trace(&proof.bytes);
++    let price = probe.price().map_err(|e| format!("plano {e:?}"))?;
++    let peak = price.peak();
++    println!(
++        "SIMULADO block={width} permits={permits} launches={launches} live={live} bytes={} device={} observed={} rss_predicted={}",
++        proof.bytes.len(),
++        peak.device,
++        trace.cost(0),
++        peak.rss()
++    );
++    if permits != 1 || launches as usize != STEPS || live != 0 || trace.before != trace.after {
++        return Err("autorizações, lançamentos, recursos ou linha de base".into());
++    }
++    if trace.cost(0) != 2 << 20
++        || trace.cost(0) != peak.device
++        || proof.bytes.len() != 104 + STEPS * 256
++    {
++        return Err("dimensões ou conjunto vivo".into());
++    }
++    control(&mut proof.bytes, extra)?;
++    job.verify(&proof.bytes, &proof.progress)
++        .map_err(|e| format!("recusado {e:?}"))?;
++    println!(
++        "{}",
++        probe.publication_report(&proof.bytes).ok_or("relatório")?
++    );
++    println!("verificado block={width}");
++    Ok(())
++}
++
++fn main() -> ExitCode {
++    match run() {
++        Ok(()) => ExitCode::SUCCESS,
++        Err(e) => {
++            eprintln!("Erro: simulação, {e} — Solução: confira a série e o controle");
++            ExitCode::FAILURE
++        }
++    }
++}

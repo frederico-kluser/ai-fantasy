@@ -96,7 +96,7 @@ fn given_a_history_header_when_framing_then_require_the_exact_input_width() {
     assert_eq!(super::request([4, 0, 128]), Err(Error::Input));
     assert_eq!(super::request([4, 1026, 64]), Err(Error::Input));
     assert_eq!(super::request([4, 1, 32]), Err(Error::Input));
-    assert_eq!(super::request([5, 1, 64]), Err(Error::Input));
+    assert_eq!(super::request([6, 1, 64]), Err(Error::Input));
 }
 
 mod history {

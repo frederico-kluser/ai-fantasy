@@ -4,8 +4,9 @@
 //! prices, so the driver has no second list of reservations to keep in step.
 
 pub(crate) mod arena;
+pub(crate) mod publication;
 
-use super::{Difference, Invalid};
+use super::{Difference, Invalid, Progress};
 use hermeneutic_memory::probe::{FACT, READINGS, plan};
 use hermeneutic_memory::{Layout, Limits, Price, layout};
 use hermeneutic_schema::batch::CANARY;
@@ -20,13 +21,19 @@ pub(crate) const SLOTS: usize = QUEUE + 1;
 /// Tag, epoch and level of one row.
 type Fact = (u8, u64, u16);
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Scenario {
+    Buffers { reader: bool },
+    Arenas,
+    Publication,
+}
+
 /// A validated request. It never carries an address or a size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Probe {
     pub(super) rows: u32,
     pub(super) block: u32,
-    pub(super) reader: bool,
-    arena: bool,
+    scenario: Scenario,
 }
 
 /// Free device bytes and resident bytes of the worker, read by the worker.
@@ -80,18 +87,17 @@ impl Probe {
     ///
     /// Reject an unsupported block, no rows or a peak above the probe ceiling.
     pub fn new(rows: u32, block: u32, reader: bool) -> Result<Self, Invalid> {
-        Self::checked(rows, block, reader, false)
+        Self::checked(rows, block, Scenario::Buffers { reader })
     }
 
-    fn checked(rows: u32, block: u32, reader: bool, arena: bool) -> Result<Self, Invalid> {
+    fn checked(rows: u32, block: u32, scenario: Scenario) -> Result<Self, Invalid> {
         if !matches!(block, 64 | 128 | 256) {
             return Err(Invalid::Block);
         }
         let probe = Self {
             rows,
             block,
-            reader,
-            arena,
+            scenario,
         };
         let peak = probe.price()?.peak().device;
         if rows == 0 || peak > Limits::PROBE.buffers {
@@ -106,10 +112,12 @@ impl Probe {
     ///
     /// Reject more rows than the plan can describe.
     pub fn price(self) -> Result<Price, Invalid> {
-        let plan = if self.arena {
-            hermeneutic_memory::probe::arena_plan(arena::WORDS as u64)
-        } else {
-            plan(self.reader)
+        let plan = match self.scenario {
+            Scenario::Buffers { reader } => plan(reader),
+            Scenario::Arenas => hermeneutic_memory::probe::arena_plan(arena::WORDS as u64),
+            Scenario::Publication => {
+                hermeneutic_memory::probe::publication_plan(publication::STEPS as u64)
+            }
         };
         plan.price(self.rows.into()).map_err(|_| Invalid::Count)
     }
@@ -117,11 +125,23 @@ impl Probe {
     /// Launches needed by the request. The reader adds its own copy.
     #[must_use]
     pub fn launches(self) -> u32 {
-        if self.arena {
-            2 + arena::CYCLES
-        } else {
-            2 + u32::from(self.reader)
+        match self.scenario {
+            Scenario::Buffers { reader } => 2 + u32::from(reader),
+            Scenario::Arenas => 2 + arena::CYCLES,
+            Scenario::Publication => publication::STEPS as u32,
         }
+    }
+
+    pub(super) fn steps(self) -> &'static [&'static str] {
+        match self.scenario {
+            Scenario::Buffers { .. } => &PHASES,
+            Scenario::Arenas => &["transfer", "persistent", "temporary", "index", "step"],
+            Scenario::Publication => &["publication"],
+        }
+    }
+
+    pub(super) fn reader(self) -> bool {
+        matches!(self.scenario, Scenario::Buffers { reader: true })
     }
 
     // The constructor already priced these rows. An empty layout would only
@@ -132,22 +152,28 @@ impl Probe {
 
     /// Exact extent of one buffer. Zero means that the request does not use it.
     pub(crate) fn bytes(self, slot: usize) -> usize {
+        if self.is_publication() {
+            return if slot == ROOT { publication::FRAME } else { 0 };
+        }
         let rows = self.rows as usize;
         match slot {
             ROOT => 4 * wire::WORDS,
             INDEX => 4 * rows,
             SCRATCH => 8 * rows,
-            QUEUE if !self.reader => 0,
+            QUEUE if !self.reader() => 0,
             PUBLISHED | NEXT | QUEUE => self.facts().bytes as usize,
             _ => 0,
         }
     }
 
     pub(super) fn size(self) -> usize {
+        if self.is_publication() {
+            return Trace::BYTES + publication::STEPS * publication::FRAME;
+        }
         Trace::BYTES
             + self.bytes(NEXT)
             + self.bytes(QUEUE)
-            + if self.arena { arena::EXTRA } else { 0 }
+            + if self.is_arena() { arena::EXTRA } else { 0 }
     }
 
     /// Compose the root record from live addresses. A released buffer has the
@@ -190,10 +216,10 @@ impl Probe {
         let mut reply = vec![0; Trace::BYTES];
         trace.store(&mut reply);
         reply.extend(self.columns(|row| self.stepped(row)));
-        if self.reader {
+        if self.reader() {
             reply.extend(self.columns(published));
         }
-        if self.arena {
+        if self.is_arena() {
             self.arena_answer(&mut reply);
         }
         reply
@@ -233,11 +259,15 @@ impl Probe {
     /// Compare the readings with the price and then every returned byte.
     ///
     /// Also require every planned launch. A shorter sequence proves nothing.
-    pub(super) fn confirm(self, launches: u32, reply: &[u8]) -> Result<(), Difference> {
-        if launches != self.launches() {
+    pub(super) fn confirm(self, progress: &Progress, reply: &[u8]) -> Result<(), Difference> {
+        if progress.program.launches != self.launches() {
             return Err(Difference::Completion);
         }
-        self.verify(reply)
+        self.verify(reply)?;
+        if self.is_publication() && self.trace(reply).before != progress.free {
+            return Err(Difference::Baseline);
+        }
+        Ok(())
     }
 
     /// # Errors
@@ -258,12 +288,15 @@ impl Probe {
         if trace.after > trace.before {
             return Err(Difference::Baseline);
         }
+        if self.is_publication() {
+            return self.verify_publication(trace, &reply[Trace::BYTES..]);
+        }
         let (next, queue) = reply[Trace::BYTES..].split_at(self.bytes(NEXT));
         self.compare(next, Trace::BYTES, |row| self.stepped(row))?;
-        if self.arena {
+        if self.is_arena() {
             return self.verify_arena(queue, Trace::BYTES + next.len());
         }
-        if self.reader {
+        if self.reader() {
             self.compare(queue, Trace::BYTES + next.len(), published)?;
         }
         Ok(())

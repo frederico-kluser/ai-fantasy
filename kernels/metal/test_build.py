@@ -28,6 +28,16 @@ def digest(path):
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_given_an_i128_type_when_lowering_then_it_remains_forbidden(self):
+        llvm = "define void @bad() {\nstart:\n  %v.i128 = add i128 1, 2\n}\n"
+        with self.assertRaisesRegex(ValueError, "AIR"):
+            bridge.lower(llvm, "bad", "")
+
+    def test_given_a_device_phi_when_lowering_then_both_arms_share_the_address_space(self):
+        instruction = "  %v.i128 = phi ptr [ %a, %first ], [ %b, %second ]"
+        self.assertEqual(bridge.device_pointers(instruction),
+                         f"  %v.i128 = phi {bridge.DEVICE} [ %a, %first ], [ %b, %second ]")
+
     def test_given_an_unknown_panic_when_lowering_history_then_the_build_stops(self):
         llvm = ("define void @hc_history_v1() {\nstart:\n"
                 "  tail call void @panic_invented()\n  unreachable\n}\n")

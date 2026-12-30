@@ -4,7 +4,7 @@
 
 ## Plano de testes anterior à coleta
 
-Usar uma linha da sonda `hc_memory_v1` com blocos de 64, 128 e 256 threads. Reservar uma página de 2 MiB para cada classe, persistente, temporária e de transferência. Comparar as cinco fases com 6 MiB de buffers próprios, sob os [limites da máquina](<gpu-qualification.md#máquina-e-limites-de-memória>). Não mudar o PTX revisado de VRM-01.
+Usar uma linha da sonda `hc_memory_v1` com blocos de 64, 128 e 256 threads. Reservar uma página de 2 MiB para cada classe, persistente, temporária e de transferência. Comparar as cinco fases com 6 MiB de buffers próprios, sob os [limites da máquina](<gpu-qualification.md#máquina-e-limites-de-memória>). Em VRM-02 a VRM-04, manter o PTX revisado de VRM-01. A [publicação de VRM-05](<native-publication.md>) acrescenta um formato ao mesmo kernel e repete os controles com o novo módulo.
 
 1. **T1.** Na página temporária, intercalar 1, 255 e 257 bytes com alinhamentos de 1, 8 e 256. Esperar intervalos semiabertos [0, 1), [8, 263) e [512, 769). Usar marcadores distintos e preservar 0xd3 no alinhamento. O kernel escreve oito bytes em [776, 784). Comparar a página inteira após a execução com o desenho independente, inclusive o valor da coluna intermediária e a revisão produzida.
 2. **T2.** Ocupar de 784 até o fim da página e negar mais um byte. A região de trabalho fica retida até o fim do evento. Exigir mapa inalterado na recusa e conservação dos marcadores. Em cada classe a soma de bytes úteis, alinhamento, fragmentação e livres deve ser 2.097.152.

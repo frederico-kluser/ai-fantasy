@@ -115,19 +115,19 @@ impl Probe {
     ///
     /// Reject block sizes outside the reviewed memory kernel's profile.
     pub fn arenas(block: u32) -> Result<Self, Invalid> {
-        Self::checked(1, block, false, true)
+        Self::checked(1, block, super::Scenario::Arenas)
     }
 
     /// Whether the three fixed arena pages stay resident across all phases.
     #[must_use]
     pub fn is_arena(self) -> bool {
-        self.arena
+        self.scenario == super::Scenario::Arenas
     }
 
     /// Format raw observations, even before validation. No device addresses.
     #[must_use]
     pub fn arena_report(self, reply: &[u8]) -> Option<String> {
-        if !self.arena || reply.len() != self.size() {
+        if !self.is_arena() || reply.len() != self.size() {
             return None;
         }
         let receipt = ledger(reply);

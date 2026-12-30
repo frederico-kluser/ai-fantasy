@@ -77,7 +77,9 @@ fn expect(pipe: &mut impl Read, tag: u32, pid: u32) -> Result<(), Error> {
 }
 
 pub(super) fn stages(bytes: &[u8]) -> &'static [u32] {
-    if bytes.starts_with(&2u32.to_le_bytes()) {
+    if bytes.starts_with(&5u32.to_le_bytes()) {
+        &runtime::publication::STAGES
+    } else if bytes.starts_with(&2u32.to_le_bytes()) {
         // Grants 6..13 cover ring setup and seven individual copies.
         &[1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 5]
     } else {
@@ -145,13 +147,16 @@ fn launch(worker: &Path, cmd: [u32; 3], data: &[u8], limit: usize) -> Result<Vec
     exchange(&mut child, &bytes, limit)
 }
 
-/// Run both diagnostic probes and the historical all-zero counter vector.
+/// Verify dispatch, memory, publication and the all-zero counter vector.
 ///
 /// # Errors
 /// Rejects any failure, corrupt word or missing completion marker.
 pub fn check(worker: &Path, block: u32) -> Result<(), Error> {
     launch(worker, [1, 1025, block], &[], 0)?;
     launch(worker, [2, memory::ROWS, block], &[], 0)?;
+    let series = launch(worker, [5, 1, block], &[], runtime::publication::BYTES)?;
+    let report = runtime::publication::verify(block, &series)?;
+    eprintln!("Metal publication width={block}\n{report}");
     let words = counters(worker, &[[0; 6]; 1025], block)?;
     let expected = [1713891541, 3781805453, 3159862348, 2600524760];
     if words.iter().any(|row| *row != expected) {

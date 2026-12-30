@@ -11,6 +11,7 @@ pub mod arena;
 mod layout;
 mod plan;
 pub mod probe;
+pub mod publication;
 mod report;
 pub mod ring;
 

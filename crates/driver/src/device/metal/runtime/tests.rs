@@ -122,3 +122,58 @@ fn given_a_history_batch_when_shaped_then_only_complete_guarded_frames_pass() {
         Err(Error::Input)
     );
 }
+
+#[test]
+fn given_a_publication_request_when_admitted_then_only_one_lane_may_own_the_root() {
+    use crate::device::metal::request;
+    assert_eq!(request([5, 1, 64]), Ok(0));
+    assert_eq!(request([5, 2, 64]), Err(Error::Input));
+    assert_eq!(request([5, 1, 63]), Err(Error::Input));
+}
+
+#[test]
+fn given_a_second_command_when_preparing_then_only_the_operation_and_arguments_change() {
+    let mut frame = [0x81; 256];
+    publication::prepare(&mut frame, [3, 7, 9, 13]).unwrap();
+    assert_eq!(frame[..8], [0x81; 8]);
+    assert_eq!(frame[8..12], 3u32.to_le_bytes());
+    assert_eq!(frame[12..20], [0x81; 8]);
+    assert_eq!(
+        frame[20..32],
+        *[7u32, 9, 13].map(u32::to_le_bytes).as_flattened()
+    );
+    assert_eq!(frame[32..], [0x81; 224]);
+}
+
+#[test]
+fn given_a_truncated_frame_when_submission_is_requested_then_nothing_changes() {
+    let mut frame = [0x5d; 255];
+    assert_eq!(publication::prepare(&mut frame, [1; 4]), Err(Error::Input));
+    assert_eq!(frame, [0x5d; 255]);
+}
+
+#[test]
+fn given_a_publication_sequence_when_a_command_is_missing_then_no_partial_reply_is_accepted() {
+    assert_eq!(
+        publication::verify(128, &[0; 256]),
+        Err(Error::Verification)
+    );
+}
+
+#[test]
+fn given_versioned_publication_when_observing_events_then_every_operation_requires_a_distinct_grant()
+ {
+    use crate::device::metal::supervisor::stages;
+    let tags = stages(&5u32.to_le_bytes());
+    assert_eq!(&tags[..2], &[1, 2]);
+    assert_eq!(tags[2..66], (20..84).collect::<Vec<_>>());
+    assert_eq!(&tags[66..], &[5]);
+}
+
+#[test]
+fn given_a_forged_full_size_sequence_when_rechecked_then_verification_fails() {
+    assert_eq!(
+        publication::verify(128, &[0; publication::BYTES]),
+        Err(Error::Verification)
+    );
+}

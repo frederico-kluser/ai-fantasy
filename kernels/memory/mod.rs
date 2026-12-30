@@ -1,6 +1,5 @@
-//! Memory probe. Columns are reached only through the addresses of one root
-//! record. One thread per row and one writer per address. No barriers, atomics,
-//! reductions or I/O. An invalid record or geometry leaves every output as it was.
+//! Memory probe. HCVM uses indirect columns. HCPR holds a complete publication
+//! trial in the root allocation with a single writer and a fence per command.
 
 use core::arch::nvptx::{_block_dim_x, _block_idx_x, _grid_dim_x, _thread_idx_x};
 use core::ptr::{read_volatile, with_exposed_provenance_mut, write_volatile};
@@ -12,9 +11,13 @@ use hermeneutic_schema::memory::{
 ///
 /// # Safety
 ///
-/// `root` is the aligned base of an initialized, immutable record in device
-/// memory. The columns used by its operation are live, aligned allocations of
-/// `count` elements, exclusive to this launch until completion.
+/// The driver exclusively owns an initialized, u32-aligned root, immutable
+/// during submission except for the HCPR state. For HCVM the record has
+/// 28 words and every operation's columns are live and aligned for `count`
+/// elements. For HCPR the record has 64 words and `count` is one. The driver
+/// freezes the format and geometry, and waits for completion before reading
+/// or submitting a new command. Only words 2 and 5..8 can change between
+/// commands. A failed launch invalidates the session.
 // SAFETY: unique versioned name. The loader checks both parameters.
 #[unsafe(no_mangle)]
 pub unsafe extern "ptx-kernel" fn hc_memory_v1(root: *const u32, count: u32) {
@@ -27,6 +30,12 @@ pub unsafe extern "ptx-kernel" fn hc_memory_v1(root: *const u32, count: u32) {
         row,
         owner,
     };
+    if count == 1 && lane.word(0) == u32::from_le_bytes(*b"HCPR") {
+        if lane.word(1) == 1 && lane.word(3) == 1 && lane.word(4) == (owner >> 48) as u32 {
+            Publication(root.cast_mut()).run();
+        }
+        return;
+    }
     if !lane.accepts() {
         return;
     }
@@ -128,5 +137,275 @@ impl Lane {
             level.wrapping_add(u16::from(tag)),
         );
         self.record(NEXT, next);
+    }
+}
+
+// HCPR words 0..8 are the command. 8..16 contain status, serial, the two
+// page selectors, dirty mask, validation, kernel error and candidate token.
+// 16..18 are shared immutable data. 18..24 pair reader revisions and tokens.
+// Each of the three pages at 24..48 has revision, count, two A, two B and
+// two index words. READ alone writes 48..59. 59..64 are never writable.
+const NONE: usize = 3;
+const ACTIVE: usize = 10;
+const PRIVATE: usize = 11;
+const DIRTY: usize = 12;
+const VALID: usize = 13;
+const FAILED: usize = 14;
+const TOKEN: usize = 15;
+
+#[derive(Clone, Copy)]
+struct Publication(*mut u32);
+
+#[derive(Clone, Copy)]
+struct Command {
+    op: u32,
+    a: u32,
+    b: u32,
+    token: u32,
+}
+
+impl Publication {
+    #[inline(always)]
+    fn read(self, word: usize) -> u32 {
+        // SAFETY: the HCPR launch owns 64 initialized words. Every variable
+        // offset is derived from a checked slot or a bounded page loop.
+        unsafe { read_volatile(self.0.add(word)) }
+    }
+
+    #[inline(always)]
+    fn put(self, word: usize, value: u32) {
+        // SAFETY: the sole active lane owns mutable state. All destinations
+        // are in 8..59, apart from the shared column which is read-only.
+        unsafe { write_volatile(self.0.add(word), value) }
+    }
+
+    #[inline(always)]
+    fn run(self) {
+        let Some(serial) = self.read(9).checked_add(1) else {
+            self.put(8, 12);
+            return;
+        };
+        let cmd = Command {
+            op: self.read(2),
+            a: self.read(5),
+            b: self.read(6),
+            token: self.read(7),
+        };
+        let active = self.read(ACTIVE) as usize;
+        let private = self.read(PRIVATE) as usize;
+        self.put(9, serial);
+        let status = if self.valid_state(active, private) {
+            self.execute(cmd, active, private)
+        } else {
+            13
+        };
+        self.put(8, status);
+    }
+
+    // A selector must be in range before computing a page address. No
+    // private page may also be owned by a reader or by the published root.
+    #[inline(always)]
+    fn valid_state(self, active: usize, private: usize) -> bool {
+        if active >= NONE || private > NONE || active == private {
+            return false;
+        }
+        let revision = self.read(24 + active * 8);
+        if revision == 0 {
+            return false;
+        }
+        if private == NONE {
+            return self.read(TOKEN) == 0;
+        }
+        let candidate = self.read(24 + private * 8);
+        self.read(TOKEN) != 0 && revision.checked_add(1) == Some(candidate) && !self.held(candidate)
+    }
+
+    #[inline(always)]
+    fn execute(self, cmd: Command, active: usize, private: usize) -> u32 {
+        match cmd.op {
+            1 if private == NONE => self.begin(cmd, active),
+            1..=6 if private == NONE || cmd.op == 1 => 1,
+            2..=6 if cmd.token != self.read(TOKEN) => 10,
+            2..=6 => self.update(cmd, private),
+            7..=9 => self.reader(cmd, active),
+            _ => 11,
+        }
+    }
+
+    #[inline(always)]
+    fn held(self, revision: u32) -> bool {
+        revision != 0
+            && (self.read(18) == revision || self.read(19) == revision || self.read(20) == revision)
+    }
+
+    #[inline(always)]
+    fn begin(self, cmd: Command, active: usize) -> u32 {
+        let Some(next) = self.read(24 + active * 8).checked_add(1) else {
+            return 12;
+        };
+        for page in 0..NONE {
+            let at = 24 + page * 8;
+            if page == active || self.held(self.read(at)) {
+                continue;
+            }
+            self.put(at, next);
+            self.put(at + 1, cmd.a);
+            for i in 2..6 {
+                self.put(at + i, 0);
+            }
+            self.put(at + 6, cmd.b);
+            self.put(at + 7, cmd.token);
+            self.reset();
+            self.put(PRIVATE, page as u32);
+            self.put(TOKEN, self.read(9));
+            return 0;
+        }
+        2
+    }
+
+    #[inline(always)]
+    fn reset(self) {
+        self.put(PRIVATE, NONE as u32);
+        self.put(DIRTY, 0);
+        self.put(VALID, 0);
+        self.put(FAILED, 0);
+        self.put(TOKEN, 0);
+    }
+
+    #[inline(always)]
+    fn reject(self, at: usize, reason: u32) -> u32 {
+        for i in 0..8 {
+            self.put(at + i, 0);
+        }
+        self.reset();
+        reason
+    }
+
+    #[inline(always)]
+    fn update(self, cmd: Command, page: usize) -> u32 {
+        let at = 24 + page * 8;
+        if cmd.op == 6 {
+            return self.commit(cmd, page);
+        }
+        if self.read(VALID) != 0 {
+            return self.reject(at, 8);
+        }
+        match cmd.op {
+            2 | 3 => {
+                let column = if cmd.op == 2 { 2 } else { 4 };
+                self.put(at + column, cmd.a);
+                self.put(at + column + 1, cmd.b);
+                self.put(DIRTY, self.read(DIRTY) | (column / 2) as u32);
+            }
+            4 if cmd.a == 0 && cmd.b == 0 => self.put(FAILED, 1),
+            5 if cmd.a == 0 && cmd.b == 0 => {
+                let reason = self.check(at);
+                if reason != 0 {
+                    return self.reject(at, reason);
+                }
+                self.put(VALID, 1);
+            }
+            _ => return 11,
+        }
+        0
+    }
+
+    #[inline(always)]
+    fn check(self, at: usize) -> u32 {
+        if self.read(DIRTY) != 3 {
+            return 3;
+        }
+        if self.read(at + 1) != 2 {
+            return 4;
+        }
+        for i in 2..6 {
+            if self.read(at + i) > 65535 {
+                return 5;
+            }
+        }
+        let pair = (self.read(at + 6), self.read(at + 7));
+        if !matches!(pair, (0, 1) | (1, 0)) {
+            return 6;
+        }
+        if self.read(FAILED) != 0 {
+            return 7;
+        }
+        0
+    }
+
+    // Validation is a separate launch. The driver fence precedes this
+    // command and its sole write to ACTIVE. An error never publishes.
+    #[inline(always)]
+    fn commit(self, cmd: Command, page: usize) -> u32 {
+        let at = 24 + page * 8;
+        if cmd.b != 0 || cmd.a > 1 {
+            return 11;
+        }
+        if self.read(VALID) != 1 {
+            return self.reject(at, 8);
+        }
+        let reason = self.check(at);
+        if reason != 0 {
+            return self.reject(at, reason);
+        }
+        if cmd.a != 0 {
+            return self.reject(at, 9);
+        }
+        self.reset();
+        self.put(ACTIVE, page as u32);
+        0
+    }
+
+    #[inline(always)]
+    fn reader(self, cmd: Command, active: usize) -> u32 {
+        if cmd.token != 0 {
+            return 11;
+        }
+        let slot = cmd.a as usize;
+        if cmd.op == 9 && slot == NONE && cmd.b == 0 {
+            return self.observe(active);
+        }
+        if slot >= NONE {
+            return 10;
+        }
+        if cmd.op == 7 {
+            return self.hold(slot, cmd.b, active);
+        }
+        if cmd.b == 0 || self.read(21 + slot) != cmd.b {
+            return 10;
+        }
+        if cmd.op == 8 {
+            self.put(18 + slot, 0);
+            self.put(21 + slot, 0);
+            return 0;
+        }
+        let revision = self.read(18 + slot);
+        for page in 0..NONE {
+            if revision != 0 && self.read(24 + 8 * page) == revision {
+                return self.observe(page);
+            }
+        }
+        10
+    }
+
+    #[inline(always)]
+    fn hold(self, slot: usize, revision: u32, active: usize) -> u32 {
+        if self.read(21 + slot) != 0 || self.read(24 + active * 8) != revision {
+            return 10;
+        }
+        self.put(18 + slot, revision);
+        self.put(21 + slot, self.read(9));
+        0
+    }
+
+    #[inline(always)]
+    fn observe(self, page: usize) -> u32 {
+        for i in 0..8 {
+            self.put(48 + i, self.read(24 + 8 * page + i));
+        }
+        self.put(56, self.read(16));
+        self.put(57, self.read(17));
+        self.put(58, page as u32);
+        0
     }
 }

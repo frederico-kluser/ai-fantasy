@@ -20,7 +20,7 @@ impl Kernel<'_, '_> {
         status
     }
 
-    fn probe(&self) -> Result<Probe, i32> {
+    pub(super) fn probe(&self) -> Result<Probe, i32> {
         match self.session.job {
             Job::Memory(probe) => Ok(probe),
             _ => Err(-1),

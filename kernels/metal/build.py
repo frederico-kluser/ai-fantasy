@@ -15,14 +15,14 @@ METAL_VERSION = "Apple metal version 32023.921 (metalfe-32023.921.6)"
 TARGET = "applegpu_g13g-apple-macosx27.2"
 FINGERPRINTS = {
     "dispatch": "072bc27951ed099b1625d9573ff2547b13e73039c8861a9d765c90c06ac6340c",
-    "memory": "cc7cc732d4d93801762f5bf744bbf05958ecb7434350e744db085d32d8c48fd5",
+    "memory": "6b2e33be47bb70a2cc6881c01b303c890d1cc4caff1aa74e46f4b0f2bb7d4a8b",
     "draws": "452ebd643948d972fb95ba90f976e4a7ca5effd81b78d8e44cb806c4ddd16cae",
     "history": "59576976e5bf7470476f361183d1c5a2f6cb027613a9c8b8fcc797a1a4f6faa9",
 }
 
 LIBRARIES = {
     "dispatch": "0ced53a469a6602dd5d33b009fbb460b055742694069f41c47d4101a3be23c05",
-    "memory": "0f45edff84efb782e41b5756931d26840a39de712a2184e6b5175ecb11ebbae0",
+    "memory": "e3478cada7b8b7bf900aa0670ac15da411d0d57f1376978ffb11f35f20b3c9ca",
     "draws": "62fc22ac3b138538a9abdef4e9ebd671c7d6389ae25316402c8e88a0356616b6",
     "history": "e364caa8709e2df2cc923125b62c3d9612da1a1071ee0cd1728bd1d929c3eca4",
 }
