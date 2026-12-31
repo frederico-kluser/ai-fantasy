@@ -18,6 +18,7 @@ pub mod production;
 pub mod resident;
 mod rules;
 pub mod scene;
+pub mod trade;
 pub use scene::month;
 pub mod village;
 pub mod world_map;

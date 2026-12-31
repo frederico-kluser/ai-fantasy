@@ -124,7 +124,7 @@ fn receipt(m: &Perception) -> [u32; 8] {
 }
 
 impl Intent {
-    fn tag(self) -> u32 {
+    pub(crate) fn tag(self) -> u32 {
         match self {
             Self::Wait => 0,
             Self::WalkHome => 1,

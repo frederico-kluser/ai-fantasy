@@ -87,6 +87,8 @@ declare_rules! {
     Record = 22 => Archive;
     /// Legacy FNV-1a on canonical UTF-8 bytes, including chunked continuation.
     Digest = 23 => Archive;
+    /// Sell a granted portion, settle a food debt or consume a purchased portion.
+    Trade = 24 => History;
     /// Close a second of shocks, contractual transfers and competing atomic intentions.
     Settle = 30 => Settlement;
     /// Apply double-entry postings, reservations, loans and payments to a dated book.

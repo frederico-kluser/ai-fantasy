@@ -13,6 +13,7 @@ mod random;
 mod reconstruct;
 mod resident;
 mod timeline;
+mod trade;
 use crate::rules::{Call, Check, Rule};
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     match code {
@@ -34,6 +35,7 @@ pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
         Rule::Resident => resident::advance(c),
         Rule::Planning => planning::decide(c),
         Rule::Production => production::settle(c),
+        Rule::Trade => trade::settle(c),
         _ => Err(crate::rules::Fault::Unknown),
     }
 }

@@ -11,6 +11,7 @@ const GEOGRAPHY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/geograph
 const RESIDENT: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/resident.metallib"));
 const PLANNING: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/planning.metallib"));
 const PRODUCTION: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/production.metallib"));
+const TRADE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/trade.metallib"));
 const VILLAGE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/village.metallib"));
 const ADVANCE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/advance.metallib"));
 
@@ -52,6 +53,7 @@ fn history(input: &[u8], rows: u32, width: u32) -> Result<(String, Vec<u8>), Err
         rules::Library::Resident => RESIDENT,
         rules::Library::Planning => PLANNING,
         rules::Library::Production => PRODUCTION,
+        rules::Library::Trade => TRADE,
     };
     let mut frame = batch.frame(input).map_err(|_| Error::Input)?;
     let gpu = runtime::run(library, batch.mode().entry(), &mut frame, rows, width)?;

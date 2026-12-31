@@ -70,6 +70,7 @@
 21 Publish Archive
 22 Record Archive
 23 Digest Archive
+24 Trade History
 30 Settle Settlement
 31 Ledger Settlement
 32 Credit Credit
