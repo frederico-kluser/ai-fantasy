@@ -38,6 +38,14 @@ bash scripts/collect_clock_cuda.sh "$REV" "$D"
 
 Conferir `tools`, `inspect.out`, `inspect.err`, `elapsed`, `ids`, os códigos de saída, os registros do supervisor em `plain.err` e as decisões em `plain.out`. O grupo de cada despacho deve passar por Idle, Admit, Monitor e Retreat(Requested), com autorização antes da reserva, confirmação, liberação e `live=0`. O limite do lançamento é 100 ms. O total do consumidor inclui transporte, inspeções, carga e encerramento. A VRAM cobrada é a leitura conservadora global do amostrador. Não atribuir toda a variação ao kernel.
 
+### Cobertura do supervisor
+
+O consumidor chama o supervisor. A [política de referência](<../../crates/driver/src/bin/hc-guard/policy.rs>) identifica o processo filho e o [lançador Linux](<../../crates/driver/src/bin/hc-guard/linux.rs>) usa `systemd-run --user --scope` para abrir outra instância de `hc-guard`. O filho executa a operação de GPU, comunica por canais binários e tem a saída de erro descartada pelo supervisor. O arquivo `plain.err` registra a supervisão.
+
+Para comprovar cobertura, acompanhar os processos descendentes desde o consumidor e guardar relatórios independentes. Em cada relatório identificar a entrada real, o lançamento e o módulo. Não iniciar o filho isoladamente nem substituir o supervisor. Se a instrumentação não alcançar o lançamento, se o protocolo falhar ou se o orçamento for ultrapassado, preservar a tentativa e manter a qualificação pendente.
+
+O coletor normal não injeta erros. Para o aceite ainda são necessários os [controles de execução](<gpu-qualification.md#segurança-de-memória-em-execução>) de acesso, inicialização, concorrência e sincronização e a comprovação da propriedade das escritas. Cada detector precisa demonstrar que reconhece sua falha isolada. O retorno bem-sucedido do exemplo íntegro é insuficiente para estabelecer essa cobertura.
+
 ## M1 em macOS
 
 Usar o [ambiente Metal](<native-metal.md#execução-local>) inclusive o PATH e a biblioteca LLVM antes dos testes comuns. Reaproveitar os coletores revisados do [anexo de RIT-01](<../evaluation/poc/RIT-01.txt>). A referência local `origin/main` deve identificar a base da coleta. Preservar a primeira linha de `ids` com essa base. Conferir a identidade do anexo antes de extrair os quatro programas locais. Nunca executar código recebido junto com resultados.
