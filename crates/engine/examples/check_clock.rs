@@ -83,6 +83,7 @@ fn ordering(gpu: &LocalGpu, block: u32) -> Result<Tick, ClockError> {
     );
     assert!(first.clock.events.is_empty() && first.active.is_empty());
     contest_draws(gpu, block, &first)?;
+    snapshot(block, "contest", &first);
     println!(
         "T1 width={block} order={order:?} cursor=9 next={:?}",
         first.next
@@ -147,6 +148,8 @@ fn pause(gpu: &LocalGpu, block: u32) -> Result<(), ClockError> {
     assert_eq!(arrival.resolved[0].event, trip);
     assert!(arrival.resolved[0].granted);
     assert_eq!(arrival.resolved[0].draw, paused.next[0]);
+    snapshot(block, "pause", &paused);
+    snapshot(block, "arrival", &arrival);
     println!(
         "T2 width={block} pause=15 active={:?} arrival=20 draw={}",
         paused.active, paused.next[0]
@@ -191,6 +194,9 @@ fn resume(gpu: &LocalGpu, block: u32) -> Result<Tick, ClockError> {
     assert_eq!(resumed.resolved.len(), 1);
     assert_eq!(resumed.resolved[0].event.id, 1);
     assert_eq!(resumed.resolved[0].draw, cut.next[0]);
+    snapshot(block, "direct", &direct);
+    snapshot(block, "cut", &cut);
+    snapshot(block, "resumed", &resumed);
     assert_eq!(direct.resolved, [cut.resolved, resumed.resolved].concat());
     assert_eq!(
         direct.clock,
@@ -234,6 +240,7 @@ fn capacity(gpu: &LocalGpu, block: u32) -> Result<(), ClockError> {
     let ids: Vec<_> = tick.resolved.iter().map(|r| r.event.id).collect();
     assert_eq!(ids, (1..=16).collect::<Vec<_>>());
     assert_eq!(tick.clock.cursor, 16);
+    snapshot(block, "capacity", &tick);
     input.events.push(event(17, 1, 1));
     assert_eq!(
         gpu.advance_clock(&input, 20, block),
@@ -288,10 +295,40 @@ fn check(gpu: &LocalGpu) -> Result<(), ClockError> {
     Ok(())
 }
 
-fn main() {
-    let worker = std::env::args_os().nth(1).expect("hc-guard");
+// Compare only between builds of this example at the same revision.
+fn snapshot(width: u32, name: &str, tick: &Tick) {
+    println!("cut width={width} name={name} {tick:?}");
+}
+
+fn client(
+    worker: impl AsRef<std::path::Path>,
+    profile: &[std::ffi::OsString],
+) -> Result<LocalGpu, Error> {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../kernels/probe/reviewed");
-    let result = LocalGpu::open(worker, root)
+    match profile {
+        [] => LocalGpu::open(worker, root),
+        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        [name] if name == "cuda-rtx-4070-laptop" => {
+            hermeneutic_core::Gpu::open(worker, root).map(LocalGpu::from)
+        }
+        #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+        [name] if name == "metal-apple-m1" => LocalGpu::open(worker, root),
+        _ => Err(Error::Worker),
+    }
+}
+
+fn main() {
+    let mut args = std::env::args_os().skip(1);
+    let Some(worker) = args.next() else {
+        eprintln!("Erro: supervisor ausente — Solução: informe o caminho de hc-guard");
+        std::process::exit(2);
+    };
+    let opened = client(worker, &args.collect::<Vec<_>>());
+    if matches!(opened, Err(Error::Worker)) {
+        eprintln!("Erro: perfil incompatível — Solução: confira o sistema e a placa do ensaio");
+        std::process::exit(1);
+    }
+    let result = opened
         .map_err(ClockError::Transport)
         .and_then(|gpu| check(&gpu));
     if let Err(error) = result {
@@ -299,5 +336,76 @@ fn main() {
             "Erro: relógio local recusado ({error:?}) — Solução: confira o supervisor e a GPU"
         );
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn given_both_profiles_when_opening_then_the_order_cannot_select_a_device() {
+        let metal = std::ffi::OsString::from("metal-apple-m1");
+        let cuda = std::ffi::OsString::from("cuda-rtx-4070-laptop");
+        let mut profiles = [metal, cuda];
+        assert_eq!(client("missing", &profiles).unwrap_err(), Error::Worker);
+        profiles.reverse();
+        assert_eq!(client("missing", &profiles).unwrap_err(), Error::Worker);
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn given_no_profile_when_opening_then_use_the_local_backend() {
+        let local = client("missing", &[]).unwrap();
+        let expected = if cfg!(target_os = "macos") {
+            hermeneutic_core::Backend::Metal
+        } else {
+            hermeneutic_core::Backend::Cuda
+        };
+        assert_eq!(local.backend(), expected);
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn given_an_unreachable_supervisor_when_ordering_then_no_clock_is_published() {
+        let worker = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml/hc-guard");
+        let local = client(worker, &[]).unwrap();
+        let result = ordering(&local, 64);
+        assert!(matches!(result, Err(ClockError::Transport(_))));
+    }
+
+    #[test]
+    fn given_wrong_platform_when_requesting_a_profile_then_no_client_is_returned() {
+        let other = if cfg!(target_os = "macos") {
+            "cuda-rtx-4070-laptop"
+        } else {
+            "metal-apple-m1"
+        };
+        assert_eq!(
+            client("missing", &[other.into()]).unwrap_err(),
+            Error::Worker
+        );
+    }
+
+    #[test]
+    fn given_unknown_profile_when_opening_then_no_local_fallback_is_used() {
+        assert_eq!(
+            client("missing", &["unknown".into()]).unwrap_err(),
+            Error::Worker
+        );
+    }
+
+    #[cfg(any(
+        all(target_os = "macos", target_arch = "aarch64"),
+        all(target_os = "linux", target_arch = "x86_64")
+    ))]
+    #[test]
+    fn given_the_native_profile_when_opening_then_the_transport_matches() {
+        #[cfg(target_os = "macos")]
+        let (profile, backend) = ("metal-apple-m1", hermeneutic_core::Backend::Metal);
+        #[cfg(target_os = "linux")]
+        let (profile, backend) = ("cuda-rtx-4070-laptop", hermeneutic_core::Backend::Cuda);
+        let gpu = client("missing", &[profile.into()]).unwrap();
+        assert_eq!(gpu.backend(), backend);
     }
 }

@@ -69,3 +69,5 @@ cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
 cargo build --frozen --release -p hermeneutic-core --example check_clock
 target/release/examples/check_clock target/release/hc-guard
 ```
+
+Para comparar os mesmos vetores com a RTX, siga a [coleta por perfil](<native-clock-profiles.md>).
