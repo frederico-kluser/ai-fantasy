@@ -32,7 +32,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 
 | ID | Entrega | Requer | Estado | Evidência |
 | --- | --- | --- | --- | --- |
-| MAP-01 | Validar o contrato de mapa importado e cenário | — | Em curso | — |
+| MAP-01 | Validar o contrato de mapa importado e cenário | — | Concluída | [Prova](<docs/evaluation/poc/MAP-01.md>) |
 | FAL-01 | Expor atos de diálogo e percepções individuais para encenação | — | Pendente | — |
 | JOG-01 | Definir pedidos, ações pendentes e resultados do jogo | — | Pendente | — |
 | RIT-01 | Avançar o relógio por eventos com ordem estável e pausa | VRM-08 | Pendente | — |
