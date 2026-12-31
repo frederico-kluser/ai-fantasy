@@ -2,6 +2,11 @@
 //! Days are indexed from zero. Request zero completed days for a new world.
 use crate::{Error, Gpu, Mode, Output, Record};
 mod archive;
+mod batch;
+#[cfg(any(test, target_os = "macos"))]
+pub(crate) use archive::advancing;
+pub(crate) use archive::replay;
+pub use batch::VillageBatch;
 mod day;
 mod people;
 pub use day::{Choice, Day, Purchase};
@@ -81,12 +86,15 @@ impl Gpu {
     /// # Errors
     /// Invalid quotas or an incomplete launch produce no village, even for valid rows.
     pub fn villages(&self, plans: &[Plan], block: u32) -> Result<Output, Error> {
-        if plans.len() > Mode::Village.limit() as usize {
-            return Err(Error::Shape);
-        }
-        let inputs = plans.iter().map(|p| p.words()).collect::<Vec<_>>();
-        self.run(Mode::Village, &inputs, block)
+        self.run(Mode::Village, &inputs(plans)?, block)
     }
+}
+
+pub(crate) fn inputs(plans: &[Plan]) -> Result<Vec<[u32; 24]>, Error> {
+    if plans.len() > Mode::Village.limit() as usize {
+        return Err(Error::Shape);
+    }
+    Ok(plans.iter().map(|p| p.words()).collect())
 }
 
 impl Output {
@@ -96,18 +104,21 @@ impl Output {
         if !matches!(self.mode, Mode::Village | Mode::Advance) {
             return None;
         }
-        let r = self.record(index)?;
-        let r = Record(&r.0[r.0.len() - Mode::Village.stride() * 4..]);
-        if r.word(42) != 0
-            || r.word(43) != 1
-            || r.word(44) > 365
-            || r.word(16) > 300
-            || r.word(46) > 300
-        {
-            return None;
-        }
-        Some(Village(r))
+        village(self.record(index)?)
     }
+}
+
+fn village(r: Record<'_>) -> Option<Village<'_>> {
+    let r = Record(&r.0[r.0.len() - Mode::Village.stride() * 4..]);
+    if r.word(42) != 0
+        || r.word(43) != 1
+        || r.word(44) > 365
+        || r.word(16) > 300
+        || r.word(46) > 300
+    {
+        return None;
+    }
+    Some(Village(r))
 }
 
 /// A confirmed village and its journal. All counts originate on the GPU.

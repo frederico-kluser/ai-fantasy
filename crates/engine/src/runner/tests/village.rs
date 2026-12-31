@@ -113,3 +113,92 @@ fn given_a_partial_write_when_publishing_then_no_bytes_become_visible_or_remain_
     assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
     fs::remove_dir(root).unwrap();
 }
+
+fn local() -> crate::LocalGpu {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../kernels/probe/reviewed");
+    crate::LocalGpu::open("/no-such-worker", root).unwrap()
+}
+
+#[test]
+fn given_local_villages_when_the_worker_is_absent_then_no_archive_is_trusted() {
+    let gpu = local();
+    let bytes = encoded_founding();
+    assert_eq!(
+        gpu.reopen(bytes.as_slice(), 128).unwrap_err(),
+        Error::Worker
+    );
+}
+
+#[test]
+fn given_local_villages_when_the_batch_is_oversized_then_no_plan_is_submitted() {
+    let out = year();
+    let plan = out.village(0).unwrap().plan();
+    assert_eq!(local().villages(&[plan; 65], 64).unwrap_err(), Error::Shape);
+}
+
+#[test]
+fn given_local_villages_when_the_last_archive_is_short_then_the_batch_fails_before_replay() {
+    let bytes = encoded_founding();
+    let mut inputs = [bytes.as_slice(), &bytes[..16]];
+    assert_eq!(
+        local().reopen_villages(&mut inputs, 128).unwrap_err(),
+        Error::Archive
+    );
+}
+
+#[test]
+fn given_local_villages_when_the_last_target_rewinds_then_no_world_advances() {
+    let out = year();
+    let v = out.village(0).unwrap();
+    assert_eq!(
+        local().advance(&[(v, 365), (v, 0)], 128).unwrap_err(),
+        Error::Shape
+    );
+}
+
+#[test]
+fn given_a_local_village_frame_when_a_row_is_incomplete_then_no_rows_are_published() {
+    let bytes = year().into_bytes();
+    let mut mixed = bytes.clone();
+    mixed.extend_from_slice(&bytes);
+    mixed[bytes.len() + 43 * 4] = 0;
+    assert_eq!(
+        crate::village::VillageBatch::checked(Mode::Village, 2, mixed).unwrap_err(),
+        Error::Reply
+    );
+    assert_eq!(
+        crate::village::VillageBatch::checked(Mode::Village, 2, bytes).unwrap_err(),
+        Error::Reply
+    );
+}
+
+#[test]
+fn given_a_local_advance_when_reading_then_only_the_new_revision_is_visible() {
+    let mut bytes = vec![0; 4 * Mode::Village.stride()];
+    bytes.extend_from_slice(&year().into_bytes());
+    let batch = crate::village::VillageBatch::checked(Mode::Advance, 1, bytes).unwrap();
+    assert_eq!(batch.count(), 1);
+    assert_eq!(batch.village(0).unwrap().living(), 98);
+    assert!(batch.village(usize::MAX).is_none());
+}
+
+#[test]
+fn given_a_local_advance_when_packing_then_the_complete_prior_precedes_the_new_plan() {
+    let out = year();
+    let prior = out.village(0).unwrap();
+    let rows = crate::village::advancing(&[(prior, 181)]).unwrap();
+    let input = super::advance_input(&rows, 128).unwrap();
+    let n = Mode::Village.stride() * 4;
+    assert_eq!(input.len(), n + 96);
+    assert_eq!(&input[..n], out.record(0).unwrap().0);
+    assert_eq!(&input[n..n + 16], &input[64..80]);
+    assert_eq!(&input[n + 16..n + 20], &181_u32.to_le_bytes());
+    assert_eq!(&input[n + 20..], &input[84..160]);
+}
+
+#[test]
+fn given_a_private_batch_when_logging_then_only_the_village_count_is_visible() {
+    let batch =
+        crate::village::VillageBatch::checked(Mode::Village, 1, year().into_bytes()).unwrap();
+    assert!(format!("{batch:?}") == "VillageBatch { count: 1 }");
+}

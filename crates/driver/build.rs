@@ -15,6 +15,7 @@ fn main() {
         "src/device.rs",
         "src/rules.rs",
         "src/history",
+        "src/village",
     ] {
         println!("cargo:rerun-if-changed={root}/{file}");
     }

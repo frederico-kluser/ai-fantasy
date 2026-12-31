@@ -1,0 +1,745 @@
+Apple M1, piloto anual HCV1. Horários UTC. Caminho privado do Xcode omitido.
+Primeiro ensaio antes da distinção de recusa e corrupção.
+Thu Dec 31 13:41:20 UTC 2026
+ProductName:		macOS
+ProductVersion:		27.2
+BuildVersion:		26B123
+hw.memsize: 17179869184
+kern.memorystatus_vm_pressure_level: 1
+The system has 17179869184 (1048576 pages with a page size of 16384).
+System-wide memory free percentage: 68%
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Apple metal version 32023.921 (metalfe-32023.921.6)
+Target: air64-apple-darwin27.2.0
+Thread model: posix
+db2931190d04a6eb73b0d70d1d4326e526edac4044d244706e77a0d839585ed6  target/release/hc-guard
+74f3587a45749bd721cf50c488c05d6421b6391a6cbca16704fea53f2cd1ae36  target/release/examples/village
+37b4ee909c8449a796e7bdf53b4b7e7a2962d2ca67f2657709b169819282aa7d  target/release/examples/check_quotas
+1e32624874f985082b785d777827ed71fc8e123a89a561983bb263ef8453650e  target/release/examples/check_local_village
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=0 vivos=300 fundadores=300 lares=75 turnos=0 trabalho=0 encontros=0 refeições=0 eventos=0 próximo=149 backend=metal
+Metal device=Apple M1 job=12 rows=1 width=256
+Metal device=Apple M1 job=13 rows=1 width=256
+dia=120 vivos=300 fundadores=300 lares=75 turnos=36000 trabalho=9600 encontros=52 refeições=40 eventos=37068 próximo=249 backend=metal
+Metal device=Apple M1 job=12 rows=1 width=256
+Household { members: 4, balance: [85, 120, 180], debt: 4, owner: 3, initial_cash: 82 }
+Metal device=Apple M1 job=12 rows=1 width=256
+Resident { home: 72, name: 9, age_days: 17155, workplace: None, child: Some(225), parents: [None, None], occupation: 1, experience: [0, 30, 90, 0, 0], last: None, dead: false }
+Metal device=Apple M1 job=12 rows=1 width=256
+Metal device=Apple M1 job=13 rows=1 width=256
+dia=121 vivos=298 fundadores=300 lares=75 turnos=36298 trabalho=9750 encontros=76 refeições=46 eventos=37472 próximo=160 backend=metal
+Metal device=Apple M1 job=12 rows=1 width=256
+indicadores=[249, 298, 60, 1770, 3612, 11, 24, 6, 6, 23, 5, 5, 2, 2, 404, 150] fases=[30840, 30841, 30842, 30843, 30844, 30845, 30846] rotação=[3936758649, 0, 249]
+Choice { actor: 2, contact: Some(7), kind: 2, initiated: true, met: Some(7) }
+Choice { actor: 3, contact: Some(8), kind: 2, initiated: true, met: Some(8) }
+Choice { actor: 4, contact: Some(259), kind: 2, initiated: true, met: Some(259) }
+Choice { actor: 5, contact: Some(294), kind: 2, initiated: true, met: Some(294) }
+Choice { actor: 6, contact: Some(256), kind: 2, initiated: true, met: Some(256) }
+Choice { actor: 7, contact: Some(12), kind: 2, initiated: false, met: Some(2) }
+Choice { actor: 8, contact: Some(296), kind: 2, initiated: false, met: Some(3) }
+Choice { actor: 9, contact: Some(278), kind: 2, initiated: true, met: Some(278) }
+Choice { actor: 10, contact: Some(289), kind: 2, initiated: true, met: Some(289) }
+Choice { actor: 11, contact: Some(285), kind: 2, initiated: true, met: Some(285) }
+Choice { actor: 12, contact: Some(289), kind: 2, initiated: false, met: None }
+Choice { actor: 251, contact: Some(5), kind: 2, initiated: false, met: Some(279) }
+Choice { actor: 252, contact: Some(3), kind: 2, initiated: false, met: None }
+Choice { actor: 253, contact: Some(291), kind: 2, initiated: true, met: Some(291) }
+Choice { actor: 254, contact: Some(273), kind: 2, initiated: true, met: Some(273) }
+Choice { actor: 255, contact: Some(291), kind: 2, initiated: false, met: Some(288) }
+Choice { actor: 256, contact: Some(282), kind: 2, initiated: false, met: Some(6) }
+Choice { actor: 257, contact: Some(290), kind: 2, initiated: true, met: Some(290) }
+Choice { actor: 258, contact: Some(268), kind: 2, initiated: true, met: Some(268) }
+Choice { actor: 259, contact: Some(257), kind: 2, initiated: false, met: Some(4) }
+Choice { actor: 260, contact: Some(289), kind: 2, initiated: false, met: None }
+Choice { actor: 261, contact: Some(273), kind: 2, initiated: false, met: None }
+Choice { actor: 262, contact: Some(293), kind: 2, initiated: true, met: Some(293) }
+Choice { actor: 263, contact: Some(281), kind: 2, initiated: true, met: Some(281) }
+Choice { actor: 264, contact: Some(256), kind: 2, initiated: false, met: Some(275) }
+Choice { actor: 265, contact: Some(259), kind: 2, initiated: false, met: None }
+Choice { actor: 266, contact: Some(284), kind: 2, initiated: true, met: Some(284) }
+Choice { actor: 267, contact: Some(295), kind: 2, initiated: true, met: Some(295) }
+Choice { actor: 268, contact: Some(277), kind: 2, initiated: false, met: Some(258) }
+Choice { actor: 269, contact: Some(253), kind: 2, initiated: false, met: None }
+Choice { actor: 270, contact: Some(276), kind: 2, initiated: true, met: Some(276) }
+Choice { actor: 271, contact: Some(6), kind: 2, initiated: false, met: Some(283) }
+Choice { actor: 272, contact: Some(5), kind: 2, initiated: false, met: None }
+Choice { actor: 273, contact: Some(281), kind: 2, initiated: false, met: Some(254) }
+Choice { actor: 274, contact: Some(256), kind: 2, initiated: false, met: Some(277) }
+Choice { actor: 275, contact: Some(264), kind: 2, initiated: true, met: Some(264) }
+Choice { actor: 276, contact: Some(277), kind: 2, initiated: false, met: Some(270) }
+Choice { actor: 277, contact: Some(274), kind: 2, initiated: true, met: Some(274) }
+Choice { actor: 278, contact: Some(262), kind: 2, initiated: false, met: Some(9) }
+Choice { actor: 279, contact: Some(251), kind: 2, initiated: true, met: Some(251) }
+Choice { actor: 280, contact: Some(290), kind: 2, initiated: false, met: Some(299) }
+Choice { actor: 281, contact: Some(260), kind: 2, initiated: false, met: Some(263) }
+Choice { actor: 282, contact: Some(10), kind: 2, initiated: false, met: None }
+Choice { actor: 283, contact: Some(271), kind: 2, initiated: true, met: Some(271) }
+Choice { actor: 284, contact: Some(295), kind: 2, initiated: false, met: Some(266) }
+Choice { actor: 285, contact: Some(296), kind: 2, initiated: false, met: Some(11) }
+Choice { actor: 286, contact: Some(273), kind: 2, initiated: false, met: None }
+Choice { actor: 287, contact: Some(270), kind: 2, initiated: false, met: Some(298) }
+Choice { actor: 288, contact: Some(255), kind: 2, initiated: true, met: Some(255) }
+Choice { actor: 289, contact: Some(294), kind: 2, initiated: false, met: Some(10) }
+Choice { actor: 290, contact: Some(7), kind: 2, initiated: false, met: Some(257) }
+Choice { actor: 291, contact: Some(288), kind: 2, initiated: false, met: Some(253) }
+Choice { actor: 292, contact: Some(3), kind: 2, initiated: false, met: None }
+Choice { actor: 293, contact: Some(262), kind: 2, initiated: false, met: Some(262) }
+Choice { actor: 294, contact: Some(7), kind: 2, initiated: false, met: Some(5) }
+Choice { actor: 295, contact: Some(277), kind: 2, initiated: false, met: Some(267) }
+Choice { actor: 296, contact: Some(9), kind: 2, initiated: false, met: None }
+Choice { actor: 297, contact: Some(257), kind: 2, initiated: false, met: None }
+Choice { actor: 298, contact: Some(287), kind: 2, initiated: true, met: Some(287) }
+Choice { actor: 299, contact: Some(280), kind: 2, initiated: true, met: Some(280) }
+Purchase { event: 212000, household: 40, vendor: 41, buyer: 43, cost: 2, score: 5 }
+Purchase { event: 212010, household: 41, vendor: 42, buyer: 44, cost: 2, score: 5 }
+Purchase { event: 212020, household: 42, vendor: 43, buyer: 45, cost: 2, score: 5 }
+Purchase { event: 212030, household: 43, vendor: 44, buyer: 46, cost: 2, score: 5 }
+Purchase { event: 212040, household: 44, vendor: 45, buyer: 47, cost: 2, score: 5 }
+Purchase { event: 212050, household: 45, vendor: 46, buyer: 48, cost: 2, score: 5 }
+Metal device=Apple M1 job=12 rows=1 width=256
+Household { members: 4, balance: [81, 120, 180], debt: 0, owner: 3, initial_cash: 82 }
+Metal device=Apple M1 job=12 rows=1 width=256
+Resident { home: 72, name: 9, age_days: 17155, workplace: None, child: Some(225), parents: [None, None], occupation: 1, experience: [0, 30, 90, 0, 0], last: None, dead: true }
+Metal device=Apple M1 job=12 rows=1 width=256
+Metal device=Apple M1 job=13 rows=1 width=256
+dia=365 vivos=298 fundadores=300 lares=75 turnos=109010 trabalho=29400 encontros=185 refeições=127 eventos=112362 próximo=124 backend=metal
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=365 vivos=298 fundadores=300 lares=75 turnos=109010 trabalho=29400 encontros=185 refeições=127 eventos=112362 próximo=124 backend=metal
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=365 vivos=300 fundadores=300 lares=75 turnos=109500 trabalho=29400 encontros=156 refeições=121 eventos=112749 próximo=124 backend=metal
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=365 vivos=300 fundadores=300 lares=75 turnos=109500 trabalho=29400 encontros=0 refeições=0 eventos=112056 próximo=124 backend=metal
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=365 vivos=300 fundadores=300 lares=75 turnos=109500 trabalho=29400 encontros=418 refeições=181 eventos=113775 próximo=124 backend=metal
+ef4534cda5fa9347c8a4b494315c6c523facec92489431f20db395244fbfc5d5  after.hc
+1131b4849147ef4dd8b68c22ed7ff0dcc6fb3fda15b9c09e2f63a069205336fe  before.hc
+85db07e8772750ae124bd2631c9586481da6dcbfb6c44f228bafda1a65fbb553  birth.hc
+2d953018e70402eed6c44240a5085868551f3f98cf76ae0eaa3d2b7136879c6b  direct.hc
+2d953018e70402eed6c44240a5085868551f3f98cf76ae0eaa3d2b7136879c6b  end.hc
+2ec8a91cd8702822fb7dcb433ef73f792c1bfea36c7a6d84e96a65657a42a19d  fair.hc
+8e85fabb04f2484c6ad54a9c094fd8e3b8297ad7e19f1d6626e3c81896b37087  quiet.hc
+b36b367aa0837e1602b2d2bcdf6eef3f43d229f88db5bcb0dfb84c7a5333c650  routine.hc
+Thu Dec 31 13:41:22 UTC 2026
+Thu Dec 31 13:41:24 UTC 2026
+The system has 17179869184 (1048576 pages with a page size of 16384).
+System-wide memory free percentage: 69%
+Metal device=Apple M1 job=12 rows=5 width=128
+Vila em Metal, semente [773300, 7703]. 300 fundadores em 75 lares. O morador 0 vive no lar 72.
+Dia   0 · 300 vivos · lar 0 com 86 moedas e dívida de 4 · 0 turnos, 0 de trabalho, 0 encontros, 0 refeições e 0 operações acumuladas.
+Dia 120 · 300 vivos · lar 0 com 85 moedas e dívida de 4 · 36000 turnos, 9600 de trabalho, 52 encontros, 40 refeições e 37068 operações acumuladas.
+Dia 121 · 298 vivos · lar 0 com 81 moedas e dívida de 0 · 36298 turnos, 9750 de trabalho, 76 encontros, 46 refeições e 37472 operações acumuladas.
+Dia 181 · 298 vivos · lar 0 com 81 moedas e dívida de 0 · 54178 turnos, 14550 de trabalho, 102 encontros, 66 refeições e 55882 operações acumuladas.
+Dia 365 · 298 vivos · lar 0 com 81 moedas e dívida de 0 · 109010 turnos, 29400 de trabalho, 185 encontros, 127 refeições e 112362 operações acumuladas.
+Crise programada no dia 121. Houve 2 mortes e 2 pedidos de despejo negados. Foram pagos 5 de 5 empréstimos.
+Com 60 presentes, o morador 2 procurou o morador 7 e os dois se encontraram. Ocorreram 24 encontros.
+O morador 43 comprou uma refeição do lar 41 por 2 moedas do lar 40.
+Próxima rotação 124. SHA-256 da projeção anual 66b24a4f15ff1d8e0dba3608c3e63d71f6edc1138ac2a57aac38ae042c075858.
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=13 rows=1 width=256
+Reabrir, observar e continuar por 184 dias preservou os 262016 bytes do ano direto.
+Metal device=Apple M1 job=12 rows=16 width=64
+Metal device=Apple M1 job=12 rows=16 width=64
+Metal device=Apple M1 job=13 rows=16 width=64
+Bloco de 64 threads. 16 receitas nos dias 181 e 365, 16 continuações idênticas.
+Metal device=Apple M1 job=12 rows=16 width=128
+Metal device=Apple M1 job=12 rows=16 width=128
+Metal device=Apple M1 job=13 rows=16 width=128
+Bloco de 128 threads. 16 receitas nos dias 181 e 365, 16 continuações idênticas.
+Metal device=Apple M1 job=12 rows=16 width=256
+Metal device=Apple M1 job=12 rows=16 width=256
+Metal device=Apple M1 job=13 rows=16 width=256
+Bloco de 256 threads. 16 receitas nos dias 181 e 365, 16 continuações idênticas.
+Metal device=Apple M1 job=12 rows=2 width=64
+Trocar a semente mudou o primeiro sorteio de 1228471049 para 3174748338.
+Metal device=Apple M1 job=12 rows=1 width=128
+Metal device=Apple M1 job=12 rows=2 width=64
+O motor recusou o arquivo adulterado, a ausência de supervisor e o lote com uma receita inválida.
+Thu Dec 31 13:41:27 UTC 2026
+Metal device=Apple M1 job=12 rows=64 width=64
+Metal device=Apple M1 job=12 rows=32 width=64
+Metal device=Apple M1 job=13 rows=32 width=64
+Metal device=Apple M1 job=12 rows=14 width=64
+Metal device=Apple M1 job=13 rows=14 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=12 rows=1 width=64
+64 villages, 46 continuations and 12 refusals verified
+Thu Dec 31 13:41:31 UTC 2026
+Primeira tentativa com a resposta de recusa separada. Fundação salva, avanço interrompido.
+Thu Dec 31 13:47:21 UTC 2026
+ProductName:		macOS
+ProductVersion:		27.2
+BuildVersion:		26B123
+hw.memsize: 17179869184
+kern.memorystatus_vm_pressure_level: 1
+The system has 17179869184 (1048576 pages with a page size of 16384).
+System-wide memory free percentage: 66%
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Apple metal version 32023.921 (metalfe-32023.921.6)
+Target: air64-apple-darwin27.2.0
+Thread model: posix
+0e0bec65a3a76e986f9d548a58e4727069c71fcfef7389aaf89ec91926cf3b82  target/release/hc-guard
+0e4b99a772c82901938c2d23701e9c23a343e63c6c8744be980e585d5c1f2eb7  target/release/examples/village
+38de7e672c4dc2368487e3d0af234a4b09b0ea6e36ce763fa0d51710791abc52  target/release/examples/check_quotas
+56827fa3f3284126440ce6c955ad38fa41a3626a68a4c55fea89c76141625150  target/release/examples/check_local_village
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=0 vivos=300 fundadores=300 lares=75 turnos=0 trabalho=0 encontros=0 refeições=0 eventos=0 próximo=149 backend=metal
+Metal device=Apple M1 job=12 rows=1 width=256
+Erro: falha Metal (Dispatch) — Solução: confira a GPU, os limites e a compilação local
+Erro: a simulação foi recusada (Worker) — Solução: confira as entradas e os caminhos em docs/engineering/native-migration.md
+Coleta final com HC_METAL_VILLAGE_TRACE=1. Manifesto da construção de distribuição.
+{
+  "kernels": {
+    "advance": {
+      "air_input": "15883c6935703b978694b61fb959c39e7e557364704b1403f52cc3ff843c16ea",
+      "entry": "hc_advance_v1",
+      "library": "eb280ff86a9495c93afb7979947bac5ffd2e446d2009305eab60e2f1e7ed9bbf",
+      "llvm": "a187c0e49a839d51c121a871202208206eff30c5ae98475ac1412569f1e66924"
+    },
+    "dispatch": {
+      "air_input": "bed0cb0b1b371d25c06719d3f78f7d5387913be490f86c003f85ca3a0cfb8db2",
+      "entry": "hc_dispatch_v1",
+      "library": "0ced53a469a6602dd5d33b009fbb460b055742694069f41c47d4101a3be23c05",
+      "llvm": "072bc27951ed099b1625d9573ff2547b13e73039c8861a9d765c90c06ac6340c"
+    },
+    "draws": {
+      "air_input": "5f4bb979375854eb2c8432d70f24a0000cda114c0ea5e9b7b26a7495956ee7cf",
+      "entry": "hc_draws_v1",
+      "library": "62fc22ac3b138538a9abdef4e9ebd671c7d6389ae25316402c8e88a0356616b6",
+      "llvm": "452ebd643948d972fb95ba90f976e4a7ca5effd81b78d8e44cb806c4ddd16cae"
+    },
+    "history": {
+      "air_input": "aebe5955d6ae815bd706fc5ce74d57acdd393fea6c43508c8b8fa11831d2ce9b",
+      "entry": "hc_history_v1",
+      "library": "354a3561e080441250991501c44b72c58aad8636e5b4c19b12335e831c8a30b6",
+      "llvm": "7dd62d4e4702e04f3f4cbd1dcf7dc6ae6ff454a8962f7089117326d793258be8"
+    },
+    "memory": {
+      "air_input": "f7728dd2079d67ccadf087ad84c0c116d3cb21ef92a75c2f08ae9c391e938cad",
+      "entry": "hc_memory_v1",
+      "library": "3d6568edd68c33e016f0b2f84509ddccb18f428e0b2168c1664f6216f898e50e",
+      "llvm": "3eed79057fbdae97c1b14f81822ea19485f4e9eebf1719601a4b877ed202915c"
+    },
+    "village": {
+      "air_input": "73b71ad9dc97cc253e852b833a6b3bee7e087044c8a4f5044761d87424a04df3",
+      "entry": "hc_village_v1",
+      "library": "9b2ea42e27c01f49c550b6e749c2bdc56af3db613d09c867dcd7725af3967d46",
+      "llvm": "ccf04f7e8452e0ae2a4a06f2c1544828481b6380e515103dd942843cd0c8ba5b"
+    }
+  },
+  "metal": "Apple metal version 32023.921 (metalfe-32023.921.6)",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "sources": {
+    "crates/schema/src/batch.rs": "87b9c1894a0aca78f7ee0b04a78b77ffd81e91f1fbebd657d22fc2999800d0fd",
+    "crates/schema/src/memory.rs": "8cbde83839e4eba0305ae56419c47dadf371b651dd7b068b94357f42eb1c041f",
+    "crates/schema/src/program.rs": "391c20750f00d6379f48ff64b27cfd6f519dc35fb4542aa72a86bb4ad6f494c0",
+    "crates/schema/src/rule.rs": "578d3c56b6446a5addc3df0274021547e04034e5320704a2329f0952a9041abb",
+    "kernels/memory/mod.rs": "14fbf15ba18f858cb3a760c1b9082307084cc824dd6d8bc16eca7654a7def92f",
+    "kernels/metal/abi.ll.in": "56b1dbe6c272f40f123c0be918e72f7bdc4d35fd3781325495c1e6d1e15e2606",
+    "kernels/metal/draws.rs": "559b78f02c1be48a26e5bf0f0b4364343ffd21594c91db73a5852be206e9f4ea",
+    "kernels/metal/history.rs.in": "1f0e057d5c12d7b2cc2923b109bc31e754a1e9c5c4b240b0dd1394267ba000f1",
+    "kernels/metal/village.rs.in": "a421091094b69acea58bfd834d86b349caac5c22dabf3354806ca2f292f2c091",
+    "kernels/probe/dispatch.rs": "c382d158dca6a153cdcb5d7eefa05a3d11dd355dfc8c3a7c8e9a72ad4993654a",
+    "kernels/src/device.rs": "a0cc81b9680fb5407d3270e4e5bbb974ee0a3b154741586d2222076238b2aeb9",
+    "kernels/src/draws.rs": "14ef5c661573aed54641838602654f0a3f53fe637c47b9103828dae8733da2d3",
+    "kernels/src/history/bridge.rs": "d70207b00d58447a2753ab6b1f2d6eb082ea909a5753b93d5608e0e2fdae7780",
+    "kernels/src/history/calendar.rs": "5b272845c6d6c2459654a977d5273a04f7940340eb71c5bf27c2dc21b6753379",
+    "kernels/src/history/identity.rs": "d35ec9aaaa3ac978f128c2a30c334ed52277574d4719bb7df8a4f977ff379c83",
+    "kernels/src/history/mod.rs": "ddc7f2c6f40a64e4cf1b4fa589b7c85223c98ffd24a977134acf80e26db13d5c",
+    "kernels/src/history/random.rs": "d6f4e8eff14e33a28f7fe6d5ea2fd7b1fa6efdd0c9ccdf4b2c3e1298b04eddc7",
+    "kernels/src/history/reconstruct.rs": "e2964383f6470e679fa94eccd5d6a0ddba0eb352dc0c8d50a71033f193106cc0",
+    "kernels/src/history/stages.rs": "ef97b869028769f986df36e4cf263c19bbaf34894bc2f9ae9d26400a00666d93",
+    "kernels/src/rules.rs": "bc08fa649ddcbe6760423d0adbcc00404d74f21864a96a62e1c22751924f71b0",
+    "kernels/src/village/calendar.rs": "4a6e94a027e19407af33e3b8c31b1e89ece5007f4027829dd4a1bbc5ad477099",
+    "kernels/src/village/contacts.rs": "9e8b8f474ae0b3c56c953b1134ab29af1aa276a438b12fece0b36cb1b78d2125",
+    "kernels/src/village/foundation.rs": "2e24f18bb7f2a4d35de86c8cd2f5c63a4bf141c76ba283496cd1312c3415d2ef",
+    "kernels/src/village/ledger.rs": "4cc9a6142f6611d27314631b601f219e517aaa0177a3d8736b4f94a5deb843f5",
+    "kernels/src/village/memory.rs": "086ca64c76e013e305c9096a9fe573b24d7063d56e9d26bb50c5511db1b11158",
+    "kernels/src/village/mod.rs": "27d1df3055ee5e93b2d4453b6345642fb9a1c89f006edcf3d7a8a057c7ce2492",
+    "kernels/src/village/resume.rs": "3e7a58ed24d447f59836540483cf6f7f8a633a46c17f62c014c71602e4d27c64"
+  },
+  "target": "applegpu_g13g-apple-macosx27.2"
+}
+Thu Dec 31 13:50:30 UTC 2026
+ProductName:		macOS
+ProductVersion:		27.2
+BuildVersion:		26B123
+hw.memsize: 17179869184
+kern.memorystatus_vm_pressure_level: 1
+The system has 17179869184 (1048576 pages with a page size of 16384).
+System-wide memory free percentage: 67%
+rustc 1.100.1 (20ddd0171 2026-11-25)
+Apple metal version 32023.921 (metalfe-32023.921.6)
+Target: air64-apple-darwin27.2.0
+Thread model: posix
+e8d638e1053233d0308a378bab51d4deeea4140673deba509e95e2143abba39f  target/release/hc-guard
+87733daa30e50e0b1c37e716227ea6ce36220f32d59c033371d012822e55460e  target/release/examples/village
+bf2aa8747a715115735b6565bbfa76cba417ab260a7f51d900a860c0301f02f7  target/release/examples/check_quotas
+e88b18f4cacf938b6de93b9864a065b1e9d2b2964c8c58df2c1df96d1c52f358  target/release/examples/check_local_village
+Metal supervisor grant=1 rss=11960320 available=11070278205 elapsed_us=321867
+Metal supervisor grant=2 rss=20922368 available=11070278205 elapsed_us=351525
+Metal supervisor grant=3 rss=21889024 available=11070278205 elapsed_us=352179
+Metal supervisor grant=95 rss=21790720 available=11070278205 elapsed_us=353458
+Metal supervisor grant=5 rss=22069248 available=11070278205 elapsed_us=353599
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=0 vivos=300 fundadores=300 lares=75 turnos=0 trabalho=0 encontros=0 refeições=0 eventos=0 próximo=149 backend=metal
+Metal supervisor grant=1 rss=12238848 available=11070278205 elapsed_us=3270
+Metal supervisor grant=2 rss=21200896 available=11070278205 elapsed_us=29745
+Metal supervisor grant=3 rss=22167552 available=11070278205 elapsed_us=30368
+Metal supervisor grant=95 rss=22085632 available=11070278205 elapsed_us=31697
+Metal supervisor grant=5 rss=22347776 available=11070278205 elapsed_us=31827
+Metal device=Apple M1 job=12 rows=1 width=256
+Metal supervisor grant=1 rss=13615104 available=11070278205 elapsed_us=3055
+Metal supervisor grant=2 rss=22724608 available=11070278205 elapsed_us=316760
+Metal supervisor grant=3 rss=23887872 available=11070278205 elapsed_us=317398
+Metal supervisor grant=95 rss=23461888 available=11070278205 elapsed_us=319510
+Metal supervisor grant=5 rss=23986176 available=11070278205 elapsed_us=319679
+Metal device=Apple M1 job=13 rows=1 width=256
+dia=120 vivos=300 fundadores=300 lares=75 turnos=36000 trabalho=9600 encontros=52 refeições=40 eventos=37068 próximo=249 backend=metal
+Metal supervisor grant=1 rss=12238848 available=11070278205 elapsed_us=3659
+Metal supervisor grant=2 rss=21200896 available=11070278205 elapsed_us=26930
+Metal supervisor grant=3 rss=22167552 available=11070278205 elapsed_us=27540
+Metal supervisor grant=95 rss=22036480 available=11070278205 elapsed_us=29607
+Metal supervisor grant=5 rss=22298624 available=11070278205 elapsed_us=29735
+Metal device=Apple M1 job=12 rows=1 width=256
+Household { members: 4, balance: [85, 120, 180], debt: 4, owner: 3, initial_cash: 82 }
+Metal supervisor grant=1 rss=12238848 available=11070278205 elapsed_us=3306
+Metal supervisor grant=2 rss=21200896 available=11070278205 elapsed_us=25347
+Metal supervisor grant=3 rss=22167552 available=11070278205 elapsed_us=25984
+Metal supervisor grant=95 rss=22020096 available=11070278205 elapsed_us=28010
+Metal supervisor grant=5 rss=22282240 available=11070278205 elapsed_us=28146
+Metal device=Apple M1 job=12 rows=1 width=256
+Resident { home: 72, name: 9, age_days: 17155, workplace: None, child: Some(225), parents: [None, None], occupation: 1, experience: [0, 30, 90, 0, 0], last: None, dead: false }
+Metal supervisor grant=1 rss=12238848 available=11070278205 elapsed_us=3217
+Metal supervisor grant=2 rss=21200896 available=11070278205 elapsed_us=25017
+Metal supervisor grant=3 rss=22167552 available=11070278205 elapsed_us=25630
+Metal supervisor grant=95 rss=22036480 available=11070278205 elapsed_us=27570
+Metal supervisor grant=5 rss=22298624 available=11070278205 elapsed_us=27700
+Metal device=Apple M1 job=12 rows=1 width=256
+Metal supervisor grant=1 rss=13615104 available=11070278205 elapsed_us=3509
+Metal supervisor grant=2 rss=22642688 available=11070278205 elapsed_us=24854
+Metal supervisor grant=3 rss=23871488 available=11070278205 elapsed_us=25493
+Metal supervisor grant=95 rss=23478272 available=11070278205 elapsed_us=26898
+Metal supervisor grant=5 rss=24002560 available=11070278205 elapsed_us=27063
+Metal device=Apple M1 job=13 rows=1 width=256
+dia=121 vivos=298 fundadores=300 lares=75 turnos=36298 trabalho=9750 encontros=76 refeições=46 eventos=37472 próximo=160 backend=metal
+Metal supervisor grant=1 rss=12238848 available=11070278205 elapsed_us=3228
+Metal supervisor grant=2 rss=21200896 available=11070278205 elapsed_us=25180
+Metal supervisor grant=3 rss=22167552 available=11070278205 elapsed_us=25787
+Metal supervisor grant=95 rss=22052864 available=11070278205 elapsed_us=27839
+Metal supervisor grant=5 rss=22315008 available=11070278205 elapsed_us=27961
+Metal device=Apple M1 job=12 rows=1 width=256
+indicadores=[249, 298, 60, 1770, 3612, 11, 24, 6, 6, 23, 5, 5, 2, 2, 404, 150] fases=[30840, 30841, 30842, 30843, 30844, 30845, 30846] rotação=[3936758649, 0, 249]
+Choice { actor: 2, contact: Some(7), kind: 2, initiated: true, met: Some(7) }
+Choice { actor: 3, contact: Some(8), kind: 2, initiated: true, met: Some(8) }
+Choice { actor: 4, contact: Some(259), kind: 2, initiated: true, met: Some(259) }
+Choice { actor: 5, contact: Some(294), kind: 2, initiated: true, met: Some(294) }
+Choice { actor: 6, contact: Some(256), kind: 2, initiated: true, met: Some(256) }
+Choice { actor: 7, contact: Some(12), kind: 2, initiated: false, met: Some(2) }
+Choice { actor: 8, contact: Some(296), kind: 2, initiated: false, met: Some(3) }
+Choice { actor: 9, contact: Some(278), kind: 2, initiated: true, met: Some(278) }
+Choice { actor: 10, contact: Some(289), kind: 2, initiated: true, met: Some(289) }
+Choice { actor: 11, contact: Some(285), kind: 2, initiated: true, met: Some(285) }
+Choice { actor: 12, contact: Some(289), kind: 2, initiated: false, met: None }
+Choice { actor: 251, contact: Some(5), kind: 2, initiated: false, met: Some(279) }
+Choice { actor: 252, contact: Some(3), kind: 2, initiated: false, met: None }
+Choice { actor: 253, contact: Some(291), kind: 2, initiated: true, met: Some(291) }
+Choice { actor: 254, contact: Some(273), kind: 2, initiated: true, met: Some(273) }
+Choice { actor: 255, contact: Some(291), kind: 2, initiated: false, met: Some(288) }
+Choice { actor: 256, contact: Some(282), kind: 2, initiated: false, met: Some(6) }
+Choice { actor: 257, contact: Some(290), kind: 2, initiated: true, met: Some(290) }
+Choice { actor: 258, contact: Some(268), kind: 2, initiated: true, met: Some(268) }
+Choice { actor: 259, contact: Some(257), kind: 2, initiated: false, met: Some(4) }
+Choice { actor: 260, contact: Some(289), kind: 2, initiated: false, met: None }
+Choice { actor: 261, contact: Some(273), kind: 2, initiated: false, met: None }
+Choice { actor: 262, contact: Some(293), kind: 2, initiated: true, met: Some(293) }
+Choice { actor: 263, contact: Some(281), kind: 2, initiated: true, met: Some(281) }
+Choice { actor: 264, contact: Some(256), kind: 2, initiated: false, met: Some(275) }
+Choice { actor: 265, contact: Some(259), kind: 2, initiated: false, met: None }
+Choice { actor: 266, contact: Some(284), kind: 2, initiated: true, met: Some(284) }
+Choice { actor: 267, contact: Some(295), kind: 2, initiated: true, met: Some(295) }
+Choice { actor: 268, contact: Some(277), kind: 2, initiated: false, met: Some(258) }
+Choice { actor: 269, contact: Some(253), kind: 2, initiated: false, met: None }
+Choice { actor: 270, contact: Some(276), kind: 2, initiated: true, met: Some(276) }
+Choice { actor: 271, contact: Some(6), kind: 2, initiated: false, met: Some(283) }
+Choice { actor: 272, contact: Some(5), kind: 2, initiated: false, met: None }
+Choice { actor: 273, contact: Some(281), kind: 2, initiated: false, met: Some(254) }
+Choice { actor: 274, contact: Some(256), kind: 2, initiated: false, met: Some(277) }
+Choice { actor: 275, contact: Some(264), kind: 2, initiated: true, met: Some(264) }
+Choice { actor: 276, contact: Some(277), kind: 2, initiated: false, met: Some(270) }
+Choice { actor: 277, contact: Some(274), kind: 2, initiated: true, met: Some(274) }
+Choice { actor: 278, contact: Some(262), kind: 2, initiated: false, met: Some(9) }
+Choice { actor: 279, contact: Some(251), kind: 2, initiated: true, met: Some(251) }
+Choice { actor: 280, contact: Some(290), kind: 2, initiated: false, met: Some(299) }
+Choice { actor: 281, contact: Some(260), kind: 2, initiated: false, met: Some(263) }
+Choice { actor: 282, contact: Some(10), kind: 2, initiated: false, met: None }
+Choice { actor: 283, contact: Some(271), kind: 2, initiated: true, met: Some(271) }
+Choice { actor: 284, contact: Some(295), kind: 2, initiated: false, met: Some(266) }
+Choice { actor: 285, contact: Some(296), kind: 2, initiated: false, met: Some(11) }
+Choice { actor: 286, contact: Some(273), kind: 2, initiated: false, met: None }
+Choice { actor: 287, contact: Some(270), kind: 2, initiated: false, met: Some(298) }
+Choice { actor: 288, contact: Some(255), kind: 2, initiated: true, met: Some(255) }
+Choice { actor: 289, contact: Some(294), kind: 2, initiated: false, met: Some(10) }
+Choice { actor: 290, contact: Some(7), kind: 2, initiated: false, met: Some(257) }
+Choice { actor: 291, contact: Some(288), kind: 2, initiated: false, met: Some(253) }
+Choice { actor: 292, contact: Some(3), kind: 2, initiated: false, met: None }
+Choice { actor: 293, contact: Some(262), kind: 2, initiated: false, met: Some(262) }
+Choice { actor: 294, contact: Some(7), kind: 2, initiated: false, met: Some(5) }
+Choice { actor: 295, contact: Some(277), kind: 2, initiated: false, met: Some(267) }
+Choice { actor: 296, contact: Some(9), kind: 2, initiated: false, met: None }
+Choice { actor: 297, contact: Some(257), kind: 2, initiated: false, met: None }
+Choice { actor: 298, contact: Some(287), kind: 2, initiated: true, met: Some(287) }
+Choice { actor: 299, contact: Some(280), kind: 2, initiated: true, met: Some(280) }
+Purchase { event: 212000, household: 40, vendor: 41, buyer: 43, cost: 2, score: 5 }
+Purchase { event: 212010, household: 41, vendor: 42, buyer: 44, cost: 2, score: 5 }
+Purchase { event: 212020, household: 42, vendor: 43, buyer: 45, cost: 2, score: 5 }
+Purchase { event: 212030, household: 43, vendor: 44, buyer: 46, cost: 2, score: 5 }
+Purchase { event: 212040, household: 44, vendor: 45, buyer: 47, cost: 2, score: 5 }
+Purchase { event: 212050, household: 45, vendor: 46, buyer: 48, cost: 2, score: 5 }
+Metal supervisor grant=1 rss=12238848 available=11070278205 elapsed_us=3041
+Metal supervisor grant=2 rss=21200896 available=11070278205 elapsed_us=24824
+Metal supervisor grant=3 rss=22167552 available=11070278205 elapsed_us=25404
+Metal supervisor grant=95 rss=22069248 available=11070278205 elapsed_us=27433
+Metal supervisor grant=5 rss=22331392 available=11070278205 elapsed_us=27542
+Metal device=Apple M1 job=12 rows=1 width=256
+Household { members: 4, balance: [81, 120, 180], debt: 0, owner: 3, initial_cash: 82 }
+Metal supervisor grant=1 rss=12238848 available=11070278205 elapsed_us=2992
+Metal supervisor grant=2 rss=21200896 available=11070278205 elapsed_us=24456
+Metal supervisor grant=3 rss=22167552 available=11070278205 elapsed_us=25129
+Metal supervisor grant=95 rss=22036480 available=11070278205 elapsed_us=27201
+Metal supervisor grant=5 rss=22298624 available=11070278205 elapsed_us=27339
+Metal device=Apple M1 job=12 rows=1 width=256
+Resident { home: 72, name: 9, age_days: 17155, workplace: None, child: Some(225), parents: [None, None], occupation: 1, experience: [0, 30, 90, 0, 0], last: None, dead: true }
+Metal supervisor grant=1 rss=12238848 available=11070278205 elapsed_us=3352
+Metal supervisor grant=2 rss=21200896 available=11070278205 elapsed_us=25737
+Metal supervisor grant=3 rss=22167552 available=11070278205 elapsed_us=26351
+Metal supervisor grant=95 rss=22036480 available=11070278205 elapsed_us=28489
+Metal supervisor grant=5 rss=22298624 available=11070278205 elapsed_us=28611
+Metal device=Apple M1 job=12 rows=1 width=256
+Metal supervisor grant=1 rss=13615104 available=11070278205 elapsed_us=3840
+Metal supervisor grant=2 rss=22642688 available=11070278205 elapsed_us=27304
+Metal supervisor grant=3 rss=23855104 available=11070278205 elapsed_us=28083
+Metal supervisor grant=95 rss=23461888 available=11070278205 elapsed_us=31219
+Metal supervisor grant=5 rss=23986176 available=11070278205 elapsed_us=31414
+Metal device=Apple M1 job=13 rows=1 width=256
+dia=365 vivos=298 fundadores=300 lares=75 turnos=109010 trabalho=29400 encontros=185 refeições=127 eventos=112362 próximo=124 backend=metal
+Metal supervisor grant=1 rss=11960320 available=11070278205 elapsed_us=3247
+Metal supervisor grant=2 rss=20922368 available=11070278205 elapsed_us=26570
+Metal supervisor grant=3 rss=21889024 available=11070278205 elapsed_us=27499
+Metal supervisor grant=95 rss=21774336 available=11070278205 elapsed_us=31224
+Metal supervisor grant=5 rss=22052864 available=11070278205 elapsed_us=31400
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=365 vivos=298 fundadores=300 lares=75 turnos=109010 trabalho=29400 encontros=185 refeições=127 eventos=112362 próximo=124 backend=metal
+Metal supervisor grant=1 rss=11960320 available=11070278205 elapsed_us=3147
+Metal supervisor grant=2 rss=20922368 available=11070278205 elapsed_us=24050
+Metal supervisor grant=3 rss=21889024 available=11070278205 elapsed_us=24593
+Metal supervisor grant=95 rss=21774336 available=11070278205 elapsed_us=27862
+Metal supervisor grant=5 rss=22052864 available=11070278205 elapsed_us=27971
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=365 vivos=300 fundadores=300 lares=75 turnos=109500 trabalho=29400 encontros=156 refeições=121 eventos=112749 próximo=124 backend=metal
+Metal supervisor grant=1 rss=11960320 available=11070278205 elapsed_us=3673
+Metal supervisor grant=2 rss=20922368 available=11070278205 elapsed_us=29245
+Metal supervisor grant=3 rss=21889024 available=11070278205 elapsed_us=29979
+Metal supervisor grant=95 rss=21790720 available=11070278205 elapsed_us=33453
+Metal supervisor grant=5 rss=22069248 available=11070278205 elapsed_us=33662
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=365 vivos=300 fundadores=300 lares=75 turnos=109500 trabalho=29400 encontros=0 refeições=0 eventos=112056 próximo=124 backend=metal
+Metal supervisor grant=1 rss=11960320 available=11070278205 elapsed_us=3699
+Metal supervisor grant=2 rss=20922368 available=11070278205 elapsed_us=27912
+Metal supervisor grant=3 rss=21889024 available=11070278205 elapsed_us=28589
+Metal supervisor grant=95 rss=21774336 available=11070278205 elapsed_us=32949
+Metal supervisor grant=5 rss=22052864 available=11070278205 elapsed_us=33291
+Metal device=Apple M1 job=12 rows=1 width=256
+dia=365 vivos=300 fundadores=300 lares=75 turnos=109500 trabalho=29400 encontros=418 refeições=181 eventos=113775 próximo=124 backend=metal
+ef4534cda5fa9347c8a4b494315c6c523facec92489431f20db395244fbfc5d5  after.hc
+1131b4849147ef4dd8b68c22ed7ff0dcc6fb3fda15b9c09e2f63a069205336fe  before.hc
+85db07e8772750ae124bd2631c9586481da6dcbfb6c44f228bafda1a65fbb553  birth.hc
+2d953018e70402eed6c44240a5085868551f3f98cf76ae0eaa3d2b7136879c6b  direct.hc
+2d953018e70402eed6c44240a5085868551f3f98cf76ae0eaa3d2b7136879c6b  end.hc
+2ec8a91cd8702822fb7dcb433ef73f792c1bfea36c7a6d84e96a65657a42a19d  fair.hc
+8e85fabb04f2484c6ad54a9c094fd8e3b8297ad7e19f1d6626e3c81896b37087  quiet.hc
+b36b367aa0837e1602b2d2bcdf6eef3f43d229f88db5bcb0dfb84c7a5333c650  routine.hc
+Thu Dec 31 13:50:32 UTC 2026
+Thu Dec 31 13:50:32 UTC 2026
+The system has 17179869184 (1048576 pages with a page size of 16384).
+System-wide memory free percentage: 67%
+Metal supervisor grant=1 rss=12075008 available=11070278205 elapsed_us=3480
+Metal supervisor grant=2 rss=21053440 available=11070278205 elapsed_us=27675
+Metal supervisor grant=3 rss=23986176 available=11070278205 elapsed_us=28496
+Metal supervisor grant=95 rss=22806528 available=11070278205 elapsed_us=32738
+Metal supervisor grant=5 rss=24133632 available=11070278205 elapsed_us=33057
+Metal device=Apple M1 job=12 rows=5 width=128
+Vila em Metal, semente [773300, 7703]. 300 fundadores em 75 lares. O morador 0 vive no lar 72.
+Dia   0 · 300 vivos · lar 0 com 86 moedas e dívida de 4 · 0 turnos, 0 de trabalho, 0 encontros, 0 refeições e 0 operações acumuladas.
+Dia 120 · 300 vivos · lar 0 com 85 moedas e dívida de 4 · 36000 turnos, 9600 de trabalho, 52 encontros, 40 refeições e 37068 operações acumuladas.
+Dia 121 · 298 vivos · lar 0 com 81 moedas e dívida de 0 · 36298 turnos, 9750 de trabalho, 76 encontros, 46 refeições e 37472 operações acumuladas.
+Dia 181 · 298 vivos · lar 0 com 81 moedas e dívida de 0 · 54178 turnos, 14550 de trabalho, 102 encontros, 66 refeições e 55882 operações acumuladas.
+Dia 365 · 298 vivos · lar 0 com 81 moedas e dívida de 0 · 109010 turnos, 29400 de trabalho, 185 encontros, 127 refeições e 112362 operações acumuladas.
+Crise programada no dia 121. Mortes 2, despejos negados 2, empréstimos pagos 5 de 5.
+Com 60 presentes houve 24 encontros. O morador 2 procurou o morador 7 e os dois se encontraram.
+O morador 43 comprou uma refeição do lar 41 por 2 moedas do lar 40.
+Próxima rotação 124. SHA-256 da projeção anual 66b24a4f15ff1d8e0dba3608c3e63d71f6edc1138ac2a57aac38ae042c075858.
+Metal supervisor grant=1 rss=14417920 available=11070278205 elapsed_us=3767
+Metal supervisor grant=2 rss=23379968 available=11070278205 elapsed_us=32690
+Metal supervisor grant=3 rss=24363008 available=11070278205 elapsed_us=33438
+Metal supervisor grant=95 rss=24231936 available=11070278205 elapsed_us=37032
+Metal supervisor grant=5 rss=24248320 available=11070278205 elapsed_us=37219
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal supervisor grant=1 rss=15106048 available=11070278205 elapsed_us=4007
+Metal supervisor grant=2 rss=24133632 available=11070278205 elapsed_us=27106
+Metal supervisor grant=3 rss=25346048 available=11070278205 elapsed_us=27870
+Metal supervisor grant=95 rss=24952832 available=11070278205 elapsed_us=30712
+Metal supervisor grant=5 rss=25395200 available=11070278205 elapsed_us=30980
+Metal device=Apple M1 job=13 rows=1 width=256
+Reabrir, observar e continuar por 184 dias preservou os 262016 bytes do ano direto.
+Metal supervisor grant=1 rss=15515648 available=11070278205 elapsed_us=4134
+Metal supervisor grant=2 rss=24477696 available=11070278205 elapsed_us=29077
+Metal supervisor grant=3 rss=32817152 available=11070278205 elapsed_us=30467
+Metal supervisor grant=95 rss=28803072 available=11070278205 elapsed_us=34753
+Metal supervisor grant=5 rss=33013760 available=11070278205 elapsed_us=35792
+Metal device=Apple M1 job=12 rows=16 width=64
+Metal supervisor grant=1 rss=19726336 available=11070278205 elapsed_us=3721
+Metal supervisor grant=2 rss=28688384 available=11070278205 elapsed_us=28050
+Metal supervisor grant=3 rss=37027840 available=11070278205 elapsed_us=29364
+Metal supervisor grant=95 rss=32997376 available=11070278205 elapsed_us=35840
+Metal supervisor grant=5 rss=37208064 available=11070278205 elapsed_us=36895
+Metal device=Apple M1 job=12 rows=16 width=64
+Metal supervisor grant=1 rss=40796160 available=11070278205 elapsed_us=5047
+Metal supervisor grant=2 rss=49840128 available=11070278205 elapsed_us=29489
+Metal supervisor grant=3 rss=62357504 available=11070278205 elapsed_us=31059
+Metal supervisor grant=95 rss=54165504 available=11070278205 elapsed_us=35897
+Metal supervisor grant=5 rss=62570496 available=11070278205 elapsed_us=38007
+Metal device=Apple M1 job=13 rows=16 width=64
+Bloco de 64 threads. 16 receitas nos dias 181 e 365, 16 continuações idênticas.
+Metal supervisor grant=1 rss=41189376 available=11070278205 elapsed_us=3480
+Metal supervisor grant=2 rss=50151424 available=11070278205 elapsed_us=26299
+Metal supervisor grant=3 rss=58490880 available=11070278205 elapsed_us=27455
+Metal supervisor grant=95 rss=54444032 available=11070278205 elapsed_us=30844
+Metal supervisor grant=5 rss=54444032 available=11070278205 elapsed_us=31601
+Metal device=Apple M1 job=12 rows=16 width=128
+Metal supervisor grant=1 rss=41205760 available=11070278205 elapsed_us=3348
+Metal supervisor grant=2 rss=50167808 available=11070278205 elapsed_us=24580
+Metal supervisor grant=3 rss=58507264 available=11070278205 elapsed_us=25712
+Metal supervisor grant=95 rss=54493184 available=11070278205 elapsed_us=30865
+Metal supervisor grant=5 rss=54493184 available=11070278205 elapsed_us=31627
+Metal device=Apple M1 job=12 rows=16 width=128
+Metal supervisor grant=1 rss=49610752 available=11070278205 elapsed_us=4850
+Metal supervisor grant=2 rss=58654720 available=11070278205 elapsed_us=26271
+Metal supervisor grant=3 rss=71172096 available=11070278205 elapsed_us=27692
+Metal supervisor grant=95 rss=62930944 available=11070278205 elapsed_us=31733
+Metal supervisor grant=5 rss=62930944 available=11070278205 elapsed_us=33823
+Metal device=Apple M1 job=13 rows=16 width=128
+Bloco de 128 threads. 16 receitas nos dias 181 e 365, 16 continuações idênticas.
+Metal supervisor grant=1 rss=41287680 available=11070278205 elapsed_us=3528
+Metal supervisor grant=2 rss=50249728 available=11070278205 elapsed_us=27896
+Metal supervisor grant=3 rss=58589184 available=11070278205 elapsed_us=29041
+Metal supervisor grant=95 rss=54542336 available=11070278205 elapsed_us=32430
+Metal supervisor grant=5 rss=54542336 available=11070278205 elapsed_us=33378
+Metal device=Apple M1 job=12 rows=16 width=256
+Metal supervisor grant=1 rss=41287680 available=11070278205 elapsed_us=3377
+Metal supervisor grant=2 rss=50249728 available=11070278205 elapsed_us=24580
+Metal supervisor grant=3 rss=58589184 available=11070278205 elapsed_us=25741
+Metal supervisor grant=95 rss=54509568 available=11070278205 elapsed_us=30437
+Metal supervisor grant=5 rss=54509568 available=11070278205 elapsed_us=31235
+Metal device=Apple M1 job=12 rows=16 width=256
+Metal supervisor grant=1 rss=49692672 available=11070278205 elapsed_us=4734
+Metal supervisor grant=2 rss=58736640 available=11070278205 elapsed_us=29134
+Metal supervisor grant=3 rss=71254016 available=11070278205 elapsed_us=30566
+Metal supervisor grant=95 rss=62996480 available=11070278205 elapsed_us=34540
+Metal supervisor grant=5 rss=62996480 available=11070278205 elapsed_us=36663
+Metal device=Apple M1 job=13 rows=16 width=256
+Bloco de 256 threads. 16 receitas nos dias 181 e 365, 16 continuações idênticas.
+Metal supervisor grant=1 rss=40812544 available=11070278205 elapsed_us=3423
+Metal supervisor grant=2 rss=49774592 available=11070278205 elapsed_us=24968
+Metal supervisor grant=3 rss=51232768 available=11070278205 elapsed_us=25599
+Metal supervisor grant=95 rss=50839552 available=11070278205 elapsed_us=30768
+Metal supervisor grant=5 rss=50839552 available=11070278205 elapsed_us=30913
+Metal device=Apple M1 job=12 rows=2 width=64
+Trocar a semente mudou o primeiro sorteio de 1228471049 para 3174748338.
+Metal supervisor grant=1 rss=40812544 available=11070278205 elapsed_us=3413
+Metal supervisor grant=2 rss=49774592 available=11070278205 elapsed_us=27536
+Metal supervisor grant=3 rss=50741248 available=11070278205 elapsed_us=28091
+Metal supervisor grant=95 rss=50577408 available=11070278205 elapsed_us=32131
+Metal supervisor grant=5 rss=50577408 available=11070278205 elapsed_us=32237
+Metal device=Apple M1 job=12 rows=1 width=128
+Metal village mode=Village parent=Unavailable
+Metal supervisor grant=1 rss=40894464 available=11070278205 elapsed_us=3531
+Metal supervisor grant=2 rss=49856512 available=11070278205 elapsed_us=30488
+Metal supervisor grant=3 rss=51314688 available=11070278205 elapsed_us=31162
+Metal supervisor grant=95 rss=50937856 available=11070278205 elapsed_us=32483
+Metal supervisor grant=5 rss=50937856 available=11070278205 elapsed_us=32539
+Metal device=Apple M1 job=12 rows=2 width=64
+Metal village mode=Village parent=Input
+O motor recusou o arquivo adulterado, a ausência de supervisor e o lote com uma receita inválida.
+Thu Dec 31 13:50:34 UTC 2026
+Metal supervisor grant=1 rss=14188544 available=11070278205 elapsed_us=9688
+Metal supervisor grant=2 rss=23232512 available=11070278205 elapsed_us=44361
+Metal supervisor grant=3 rss=55148544 available=11070278205 elapsed_us=47240
+Metal supervisor grant=95 rss=38518784 available=11070278205 elapsed_us=54553
+Metal supervisor grant=5 rss=55312384 available=11070278205 elapsed_us=58028
+Metal device=Apple M1 job=12 rows=64 width=64
+Metal supervisor grant=1 rss=31752192 available=11070278205 elapsed_us=3380
+Metal supervisor grant=2 rss=40714240 available=11070278205 elapsed_us=28427
+Metal supervisor grant=3 rss=56918016 available=11070278205 elapsed_us=30239
+Metal supervisor grant=95 rss=48676864 available=11070278205 elapsed_us=33747
+Metal supervisor grant=5 rss=57081856 available=11070278205 elapsed_us=35656
+Metal device=Apple M1 job=12 rows=32 width=64
+Metal supervisor grant=1 rss=73793536 available=11070278205 elapsed_us=6340
+Metal supervisor grant=2 rss=82837504 available=11070278205 elapsed_us=31690
+Metal supervisor grant=3 rss=107429888 available=11070278205 elapsed_us=34033
+Metal supervisor grant=95 rss=90800128 available=11070278205 elapsed_us=38109
+Metal supervisor grant=5 rss=107593728 available=11070278205 elapsed_us=42495
+Metal device=Apple M1 job=13 rows=32 width=64
+Metal supervisor grant=1 rss=73203712 available=11070278205 elapsed_us=3545
+Metal supervisor grant=2 rss=82165760 available=11070278205 elapsed_us=26399
+Metal supervisor grant=3 rss=89522176 available=11070278205 elapsed_us=27457
+Metal supervisor grant=95 rss=85999616 available=11070278205 elapsed_us=31366
+Metal supervisor grant=5 rss=89686016 available=11070278205 elapsed_us=32250
+Metal device=Apple M1 job=12 rows=14 width=64
+Metal supervisor grant=1 rss=91652096 available=11070278205 elapsed_us=4828
+Metal supervisor grant=2 rss=100696064 available=11070278205 elapsed_us=27853
+Metal supervisor grant=3 rss=111722496 available=11070278205 elapsed_us=29247
+Metal supervisor grant=95 rss=104529920 available=11070278205 elapsed_us=35244
+Metal supervisor grant=5 rss=104529920 available=11070278205 elapsed_us=37402
+Metal device=Apple M1 job=13 rows=14 width=64
+Metal supervisor grant=1 rss=83853312 available=11070278205 elapsed_us=3774
+Metal supervisor grant=2 rss=92815360 available=11070278205 elapsed_us=27016
+Metal supervisor grant=3 rss=93782016 available=11070278205 elapsed_us=27633
+Metal supervisor grant=95 rss=93716480 available=11070278205 elapsed_us=28495
+Metal supervisor grant=5 rss=93716480 available=11070278205 elapsed_us=28536
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83853312 available=11070278205 elapsed_us=3620
+Metal supervisor grant=2 rss=92815360 available=11070278205 elapsed_us=26805
+Metal supervisor grant=3 rss=93782016 available=11070278205 elapsed_us=27395
+Metal supervisor grant=95 rss=93569024 available=11070278205 elapsed_us=28144
+Metal supervisor grant=5 rss=93618176 available=11070278205 elapsed_us=28192
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83853312 available=11070278205 elapsed_us=3440
+Metal supervisor grant=2 rss=92815360 available=11070278205 elapsed_us=26844
+Metal supervisor grant=3 rss=93782016 available=11070278205 elapsed_us=27418
+Metal supervisor grant=95 rss=93650944 available=11070278205 elapsed_us=28284
+Metal supervisor grant=5 rss=93650944 available=11070278205 elapsed_us=28332
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83853312 available=11070278205 elapsed_us=3363
+Metal supervisor grant=2 rss=92815360 available=11070278205 elapsed_us=23959
+Metal supervisor grant=3 rss=93782016 available=11070278205 elapsed_us=24502
+Metal supervisor grant=95 rss=93667328 available=11070278205 elapsed_us=25380
+Metal supervisor grant=5 rss=93667328 available=11070278205 elapsed_us=25425
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83853312 available=11070278205 elapsed_us=3419
+Metal supervisor grant=2 rss=92815360 available=11070278205 elapsed_us=26460
+Metal supervisor grant=3 rss=93782016 available=11070278205 elapsed_us=27049
+Metal supervisor grant=95 rss=93650944 available=11070278205 elapsed_us=27889
+Metal supervisor grant=5 rss=93650944 available=11070278205 elapsed_us=27926
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83853312 available=11070278205 elapsed_us=3586
+Metal supervisor grant=2 rss=92815360 available=11070278205 elapsed_us=27413
+Metal supervisor grant=3 rss=93782016 available=11070278205 elapsed_us=27986
+Metal supervisor grant=95 rss=93601792 available=11070278205 elapsed_us=28714
+Metal supervisor grant=5 rss=93601792 available=11070278205 elapsed_us=28761
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83853312 available=11070278205 elapsed_us=3595
+Metal supervisor grant=2 rss=92815360 available=11070278205 elapsed_us=24278
+Metal supervisor grant=3 rss=93782016 available=11070278205 elapsed_us=24865
+Metal supervisor grant=95 rss=93536256 available=11070278205 elapsed_us=25622
+Metal supervisor grant=5 rss=93569024 available=11070278205 elapsed_us=25669
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83869696 available=11070278205 elapsed_us=3793
+Metal supervisor grant=2 rss=92831744 available=11070278205 elapsed_us=26979
+Metal supervisor grant=3 rss=93798400 available=11070278205 elapsed_us=27611
+Metal supervisor grant=95 rss=93700096 available=11070278205 elapsed_us=28546
+Metal supervisor grant=5 rss=93716480 available=11070278205 elapsed_us=28596
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83886080 available=11070278205 elapsed_us=3673
+Metal supervisor grant=2 rss=92848128 available=11070278205 elapsed_us=29133
+Metal supervisor grant=3 rss=93814784 available=11070278205 elapsed_us=29681
+Metal supervisor grant=95 rss=93601792 available=11070278205 elapsed_us=30406
+Metal supervisor grant=5 rss=93601792 available=11070278205 elapsed_us=30447
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83886080 available=11070278205 elapsed_us=3417
+Metal supervisor grant=2 rss=92848128 available=11070278205 elapsed_us=25420
+Metal supervisor grant=3 rss=93814784 available=11070278205 elapsed_us=25971
+Metal supervisor grant=95 rss=93585408 available=11070278205 elapsed_us=26814
+Metal supervisor grant=5 rss=93585408 available=11070278205 elapsed_us=26854
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83902464 available=11070278205 elapsed_us=3468
+Metal supervisor grant=2 rss=92864512 available=11070278205 elapsed_us=28353
+Metal supervisor grant=3 rss=93831168 available=11070278205 elapsed_us=28916
+Metal supervisor grant=95 rss=93618176 available=11070278205 elapsed_us=29657
+Metal supervisor grant=5 rss=93650944 available=11070278205 elapsed_us=29707
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+Metal supervisor grant=1 rss=83902464 available=11070278205 elapsed_us=3533
+Metal supervisor grant=2 rss=92864512 available=11070278205 elapsed_us=24249
+Metal supervisor grant=3 rss=93831168 available=11070278205 elapsed_us=24809
+Metal supervisor grant=95 rss=93716480 available=11070278205 elapsed_us=25712
+Metal supervisor grant=5 rss=93716480 available=11070278205 elapsed_us=25755
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal village mode=Village parent=Input
+64 villages, 46 continuations and 12 refusals verified
+Thu Dec 31 13:50:36 UTC 2026
+Reabertura da fundação da tentativa interrompida. Comparação com before.hc por cmp, código 0.
+Metal supervisor grant=1 rss=12238848 available=11070278205 elapsed_us=3032
+Metal supervisor grant=2 rss=21200896 available=11070278205 elapsed_us=24448
+Metal supervisor grant=3 rss=22167552 available=11070278205 elapsed_us=25021
+Metal supervisor grant=95 rss=22052864 available=11070278205 elapsed_us=26340
+Metal supervisor grant=5 rss=22315008 available=11070278205 elapsed_us=26470
+Metal device=Apple M1 job=12 rows=1 width=256
+Metal supervisor grant=1 rss=13615104 available=11070278205 elapsed_us=3489
+Metal supervisor grant=2 rss=22642688 available=11070278205 elapsed_us=26971
+Metal supervisor grant=3 rss=23855104 available=11070278205 elapsed_us=27651
+Metal supervisor grant=95 rss=23478272 available=11070278205 elapsed_us=29823
+Metal supervisor grant=5 rss=24002560 available=11070278205 elapsed_us=30034
+Metal device=Apple M1 job=13 rows=1 width=256
+dia=120 vivos=300 fundadores=300 lares=75 turnos=36000 trabalho=9600 encontros=52 refeições=40 eventos=37068 próximo=249 backend=metal
+Atalho check.sh --village. Caminhos locais de compilação e da saída omitidos.
+Metal device=Apple M1 job=12 rows=5 width=128
+Vila em Metal, semente [773300, 7703]. 300 fundadores em 75 lares. O morador 0 vive no lar 72.
+Dia   0 · 300 vivos · lar 0 com 86 moedas e dívida de 4 · 0 turnos, 0 de trabalho, 0 encontros, 0 refeições e 0 operações acumuladas.
+Dia 120 · 300 vivos · lar 0 com 85 moedas e dívida de 4 · 36000 turnos, 9600 de trabalho, 52 encontros, 40 refeições e 37068 operações acumuladas.
+Dia 121 · 298 vivos · lar 0 com 81 moedas e dívida de 0 · 36298 turnos, 9750 de trabalho, 76 encontros, 46 refeições e 37472 operações acumuladas.
+Dia 181 · 298 vivos · lar 0 com 81 moedas e dívida de 0 · 54178 turnos, 14550 de trabalho, 102 encontros, 66 refeições e 55882 operações acumuladas.
+Dia 365 · 298 vivos · lar 0 com 81 moedas e dívida de 0 · 109010 turnos, 29400 de trabalho, 185 encontros, 127 refeições e 112362 operações acumuladas.
+Crise programada no dia 121. Mortes 2, despejos negados 2, empréstimos pagos 5 de 5.
+Com 60 presentes houve 24 encontros. O morador 2 procurou o morador 7 e os dois se encontraram.
+O morador 43 comprou uma refeição do lar 41 por 2 moedas do lar 40.
+Próxima rotação 124. SHA-256 da projeção anual 66b24a4f15ff1d8e0dba3608c3e63d71f6edc1138ac2a57aac38ae042c075858.
+Metal device=Apple M1 job=12 rows=1 width=64
+Metal device=Apple M1 job=13 rows=1 width=256
+Reabrir, observar e continuar por 184 dias preservou os 262016 bytes do ano direto.
+Metal device=Apple M1 job=12 rows=16 width=64
+Metal device=Apple M1 job=12 rows=16 width=64
+Metal device=Apple M1 job=13 rows=16 width=64
+Bloco de 64 threads. 16 receitas nos dias 181 e 365, 16 continuações idênticas.
+Metal device=Apple M1 job=12 rows=16 width=128
+Metal device=Apple M1 job=12 rows=16 width=128
+Metal device=Apple M1 job=13 rows=16 width=128
+Bloco de 128 threads. 16 receitas nos dias 181 e 365, 16 continuações idênticas.
+Metal device=Apple M1 job=12 rows=16 width=256
+Metal device=Apple M1 job=12 rows=16 width=256
+Metal device=Apple M1 job=13 rows=16 width=256
+Bloco de 256 threads. 16 receitas nos dias 181 e 365, 16 continuações idênticas.
+Metal device=Apple M1 job=12 rows=2 width=64
+Trocar a semente mudou o primeiro sorteio de 1228471049 para 3174748338.
+Metal device=Apple M1 job=12 rows=1 width=128
+Metal device=Apple M1 job=12 rows=2 width=64
+O motor recusou o arquivo adulterado, a ausência de supervisor e o lote com uma receita inválida.

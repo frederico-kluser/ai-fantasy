@@ -18,3 +18,7 @@ workspace = true
 [[example]]
 name = "check_rules"
 test = true
+
+[[example]]
+name = "check_local_village"
+test = true

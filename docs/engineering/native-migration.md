@@ -2,6 +2,8 @@
 
 **Histórico de 23/12/2026.** Os [resultados da rodada](<../evaluation/2026-12-23-port-verification.md>) registram uma falha de prazo na retomada a frio da cena. Os [débitos técnicos](<../planning/technical-debt.md>) indicam as provas pendentes por consumidor. Os ensaios anteriores abaixo preservam o histórico da comparação.
 
+No Apple M1, use o [piloto em Metal](<native-metal-village.md>) para criar, abrir e continuar uma vila. A receita abaixo para os executores CUDA continua disponível no Linux.
+
 ## Contrato e plano de testes
 
 O pedido de 22/12/2026 após RIG-08 antecipa a migração das regras que o protótipo já executava. Base integrada `8dbe8f5`. A [matriz histórica](<../planning/native-matrix.md>) identifica a procedência. O [contrato nativo](<native-contract.md>) continua separando a execução das regras no dispositivo da supervisão no host. A conversão é uma entrega específica e mantém a fila do [roteiro](<../../ROADMAP.md#dag>) no mesmo ponto. A próxima ficha exige suas provas próprias.

@@ -23,6 +23,28 @@ mod tests;
 const MIB: u64 = 1 << 20;
 static PENDING: Mutex<bool> = Mutex::new(false);
 
+enum Grid {
+    Scalar,
+    Cooperative,
+}
+
+impl Grid {
+    fn new(entry: &CStr) -> Self {
+        if super::village::entry(entry).is_some() {
+            Self::Cooperative
+        } else {
+            Self::Scalar
+        }
+    }
+
+    fn groups(&self, rows: u32, block: u32) -> u32 {
+        match self {
+            Self::Cooperative => rows,
+            Self::Scalar => rows.div_ceil(block),
+        }
+    }
+}
+
 fn shape(entry: &CStr, size: usize, rows: u32, block: u32) -> Result<(), Error> {
     if rows == 0 || !matches!(block, 64 | 128 | 256) || size > (16 << 20) {
         return Err(Error::Input);
@@ -32,7 +54,12 @@ fn shape(entry: &CStr, size: usize, rows: u32, block: u32) -> Result<(), Error> 
         b"hc_draws_v1" if rows <= 1025 => 32 + 11 * u64::from(rows),
         b"hc_history_v1" => super::rules::batch(rows, block)?.size() as u64 / 4,
         b"hc_memory_v1" if rows == memory::ROWS => memory::BYTES as u64 / 4,
-        _ => return Err(Error::Input),
+        _ => {
+            let mode = super::village::entry(entry).ok_or(Error::Input)?;
+            let batch =
+                crate::device::probe::Batch::new(mode, rows, block).map_err(|_| Error::Input)?;
+            batch.size() as u64 / 4
+        }
     };
     if 4 * words != size as u64 {
         return Err(Error::Input);

@@ -75,25 +75,12 @@ impl Gpu {
     /// [Error::Diverged] for any replay mismatch. Device and transport
     /// errors fail the entire operation. Readers may have been consumed.
     pub fn reopen_villages(&self, readers: &mut [impl Read], block: u32) -> Result<Output, Error> {
-        let count = u32::try_from(readers.len()).map_err(|_| Error::Shape)?;
-        crate::driver::device::probe::Batch::new(Mode::Village, count, block)
-            .map_err(|_| Error::Shape)?;
-        let archives = readers
-            .iter_mut()
-            .map(read)
-            .collect::<Result<Vec<_>, _>>()?;
-        let plans = archives
-            .iter()
-            .map(|bytes| {
-                let input = Record(&bytes[8..HEADER]);
-                Plan(std::array::from_fn(|i| input.word(i)))
-            })
-            .collect::<Vec<_>>();
-        let output = self.villages(&plans, block)?;
-        for (index, bytes) in archives.iter().enumerate() {
-            confirm(bytes, output.village(index).ok_or(Error::Reply)?)?;
-        }
-        Ok(output)
+        replay(
+            readers,
+            block,
+            |plans, width| self.villages(plans, width),
+            Output::village,
+        )
     }
 
     /// Continue up to 32 verified worlds at once. Each target is an absolute
@@ -103,18 +90,51 @@ impl Gpu {
     /// Rejects a rewind, zero progress, invalid geometry, a target beyond day
     /// 365, or any failure to validate the full batch.
     pub fn advance(&self, plans: &[(Village<'_>, u32)], block: u32) -> Result<Output, Error> {
-        if plans.len() > Mode::Advance.limit() as usize {
+        self.continue_checked(&advancing(plans)?, block)
+    }
+}
+
+pub(crate) fn replay<B>(
+    readers: &mut [impl Read],
+    block: u32,
+    simulate: impl FnOnce(&[Plan], u32) -> Result<B, Error>,
+    view: impl Fn(&B, usize) -> Option<Village<'_>>,
+) -> Result<B, Error> {
+    let count = u32::try_from(readers.len()).map_err(|_| Error::Shape)?;
+    crate::driver::device::probe::Batch::new(Mode::Village, count, block)
+        .map_err(|_| Error::Shape)?;
+    let archives = readers
+        .iter_mut()
+        .map(read)
+        .collect::<Result<Vec<_>, _>>()?;
+    let plans = archives
+        .iter()
+        .map(|bytes| {
+            let input = Record(&bytes[8..HEADER]);
+            Plan(std::array::from_fn(|i| input.word(i)))
+        })
+        .collect::<Vec<_>>();
+    let output = simulate(&plans, block)?;
+    for (index, bytes) in archives.iter().enumerate() {
+        confirm(bytes, view(&output, index).ok_or(Error::Reply)?)?;
+    }
+    Ok(output)
+}
+
+pub(crate) fn advancing<'a>(
+    plans: &[(Village<'a>, u32)],
+) -> Result<Vec<(Record<'a>, [u32; 24])>, Error> {
+    if plans.len() > Mode::Advance.limit() as usize {
+        return Err(Error::Shape);
+    }
+    let mut rows = Vec::with_capacity(plans.len());
+    for &(prior, day) in plans {
+        if day <= prior.days() || day > 365 {
             return Err(Error::Shape);
         }
-        let mut rows = Vec::with_capacity(plans.len());
-        for &(prior, day) in plans {
-            if day <= prior.days() || day > 365 {
-                return Err(Error::Shape);
-            }
-            let mut next = prior.plan().words();
-            next[4] = day;
-            rows.push((prior.0, next))
-        }
-        self.continue_checked(&rows, block)
+        let mut next = prior.plan().words();
+        next[4] = day;
+        rows.push((prior.0, next))
     }
+    Ok(rows)
 }

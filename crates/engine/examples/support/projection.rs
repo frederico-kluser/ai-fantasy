@@ -103,8 +103,19 @@ pub(super) fn state(v: Village<'_>) -> Vec<u32> {
     words
 }
 
+fn digest_command() -> Command {
+    #[cfg(target_os = "macos")]
+    {
+        let mut cmd = Command::new("/usr/bin/shasum");
+        cmd.args(["-a", "256"]);
+        cmd
+    }
+    #[cfg(not(target_os = "macos"))]
+    Command::new("/usr/bin/sha256sum")
+}
+
 pub(super) fn digest(words: &[u32]) -> String {
-    let mut proc = Command::new("/usr/bin/sha256sum")
+    let mut proc = digest_command()
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
