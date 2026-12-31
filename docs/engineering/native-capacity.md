@@ -76,3 +76,27 @@ done
 Com injeção zero, acrescentar `--truncate` para cortar um byte ou `--word OP PALAVRA` para inverter um bit na passagem 1 ou 2. Exigir código de saída 1 e indicação de tamanho ou do deslocamento `104 + (OP - 1) * 512 + 4 * PALAVRA`. Repetir os controles anteriores de arenas e publicação.
 
 Na RTX, executar a [receita física](<native-memory.md#reproduzir-na-placa>) na ordem de aceite. Usar a revisão sem adaptações e o comando `"$guard" memory "$proof/a" 1 "$block" --capacity "$items" "$limit" "$fault"`. Verificar a rejeição de cada injeção pelo próprio supervisor e a recuperação em nova sessão. Os códigos de diagnóstico de injeção vão de −601 a −606. Conferir os recursos, as margens, os prazos e o encerramento do contexto com os controles cumulativos. Registrar a primeira diferença e parar antes da próxima ficha.
+
+## Matriz de quitação de VRM-06 no M1
+
+Executar primeiro os testes de host e repetir a [matriz de publicação](<native-publication.md#matriz-de-quitação-de-vrm-05-no-m1>) com as transferências, os controles e a validação de shaders. Para a capacidade, conservar as 15 sessões independentes de cada largura e comparar cada resposta com a [conferência de VRM-06](<../evaluation/2026-12-30-vrm-06-sim.md>).
+
+| Teste | Tentativas por largura, a partir de 1 | Critério |
+| --- | --- | --- |
+| T1 | 1 a 4 | Emitir 63 e 64 integralmente, recusar 65 sobre 64 com excesso no produtor 3 e emitir 65 sobre 65. |
+| T2 | 5 a 12 e 15 | Injetar falhas nas quatro reservas e repetir o pedido após cada recusa. Encerrar com a perda simulada do dispositivo. Não confundir uma falha real com a injeção. |
+| T3 | 13 e 14 | Recusar a emissão depois da contagem com 255 bytes disponíveis e repetir com a reserva restaurada. |
+
+Cada teste inclui um caso de host. O total previsto é 13, 28 e 7 casos, respectivamente. Repetir os controles 1 a 60 da publicação, os oito negativos de capacidade do host, o truncamento, as vinte inversões individuais da conferência e a fábrica nula. As mutações usam uma cópia física intacta, com evento e palavra identificados pelo verificador do supervisor. Confirmar que a recusa de um lote não disponibiliza uma emissão parcial.
+
+### Medição por tentativa
+
+Antes de instrumentar, testar a recusa de custo insuficiente, leituras inválidas, saldo residual e quantidade de buffers incorreta. Conferir a seleção de medições e a ordem dos bytes no supervisor. Medir primeiro o custo do contexto e cobrar uma página de até 16 KiB por buffer compartilhado de 512 bytes. A recusa da primeira reserva mantém a contagem em zero. Nas demais sessões medir um buffer vivo. Exigir o retorno à base após a liberação. Distinguir essas medições físicas da capacidade lógica da fila de itens.
+
+Na receita de VRM-05, usar a seguinte chamada no lugar da última coleta. Manter os limites de [Metal](<native-metal.md#supervisão>) e a execução serial.
+
+```bash
+HC_METAL_CAPACITY_TRACE=1 HC_METAL_PUBLICATION_TRACE=1 HC_METAL_LEASE_TRACE=1 target/release/hc-guard metal
+```
+
+Usar a linha `Metal capacity frames` de cada tentativa para conferir o cabeçalho de 12 bytes seguido de um registro por lançamento concluído. As respostas da segunda tentativa e das repetições do mesmo lote devem coincidir em cada largura. Comparar a descrição dos resultados entre larguras sem confundir as geometrias dos comandos.

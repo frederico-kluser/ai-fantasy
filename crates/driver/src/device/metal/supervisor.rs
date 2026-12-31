@@ -1,5 +1,6 @@
 //! The parent never loads a Metal library. It can stop only its own worker.
 mod arenas;
+mod capacity_trace;
 mod pressure;
 use super::{Error, counter::Frame, memory, request, rules, runtime, village};
 use std::fs::{File, OpenOptions};
@@ -119,9 +120,10 @@ fn trace_village() -> bool {
     std::env::var_os("HC_METAL_VILLAGE_TRACE").as_deref() == Some(std::ffi::OsStr::new("1"))
 }
 
-fn measured(bytes: &[u8], trace: bool) -> bool {
+fn measured(bytes: &[u8], trace_village: bool, trace_capacity: bool) -> bool {
     priced_stages(bytes).is_some()
-        || (trace && stages(bytes).contains(&village::READBACK))
+        || (trace_village && stages(bytes).contains(&village::READBACK))
+        || (trace_capacity && bytes.starts_with(&6u32.to_le_bytes()))
         || bytes
             .first_chunk()
             .is_some_and(|job| runtime::leases::enabled(u32::from_le_bytes(*job)))
@@ -136,7 +138,7 @@ fn transmit(
 ) -> Result<Vec<u8>, Error> {
     let start = Instant::now();
     tx.write_all(bytes).map_err(|_| Error::Dispatch)?;
-    let measured = measured(bytes, trace_village());
+    let measured = measured(bytes, trace_village(), capacity_trace::enabled());
     let mut arena = bytes
         .starts_with(&10u32.to_le_bytes())
         .then(arenas::Summary::default);
@@ -217,11 +219,12 @@ fn launch(worker: &Path, cmd: [u32; 3], data: &[u8], limit: usize) -> Result<Vec
 }
 
 fn capacity(worker: &Path, width: u32) -> Result<(), Error> {
+    let trace = capacity_trace::enabled();
     for case in runtime::capacity::CASES {
         let trial = runtime::capacity::Trial::new(case, width)?;
-        let bytes = launch(worker, [6, case, width], &[], trial.size())?;
-        let report = trial.verify(&bytes)?;
-        eprintln!("{report}");
+        let cmd = [6, case, width];
+        let bytes = launch(worker, cmd, &[], trial.size())?;
+        capacity_trace::report(trial, cmd, &bytes, trace, std::io::stderr())?;
     }
     Ok(())
 }
@@ -325,10 +328,10 @@ mod village_tests {
     #[test]
     fn given_a_village_when_tracing_then_only_opted_in_jobs_print_grants() {
         let job = 13u32.to_le_bytes();
-        assert!(super::measured(&job, true));
-        assert!(!super::measured(&job, false));
-        assert!(!super::measured(&4u32.to_le_bytes(), true));
-        assert!(super::measured(&8u32.to_le_bytes(), false));
+        assert!(super::measured(&job, true, false));
+        assert!(!super::measured(&job, false, false));
+        assert!(!super::measured(&4u32.to_le_bytes(), true, false));
+        assert!(super::measured(&8u32.to_le_bytes(), false, false));
     }
 
     #[test]

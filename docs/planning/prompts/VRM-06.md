@@ -30,11 +30,13 @@ Fazer uma passagem de contagem e reservar a saída completa antes de emitir iten
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] Zero truncamentos, comandos parcialmente aceitos ou tentativas ilimitadas.
-- [ ] Cada ponto de falha libera as reservas já obtidas ou encerra o contexto inválido com diagnóstico.
-- [ ] Após cada falha recuperável o lote original cabe novamente com a capacidade restaurada e produz a saída completa.
+- [x] Zero truncamentos, comandos parcialmente aceitos ou tentativas ilimitadas.
+- [x] Cada ponto de falha libera as reservas já obtidas ou encerra o contexto inválido com diagnóstico.
+- [x] Após cada falha recuperável o lote original cabe novamente com a capacidade restaurada e produz a saída completa.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-31-vrm-06-gpu.md>) · [PR 207](https://github.com/frederico-kluser/ai-fantasy/pull/207)
 
 Publicar tabela de injeções, capacidade pedida e disponível. Corrigir o primeiro vazamento e repetir toda a matriz.
 
