@@ -120,3 +120,19 @@ fn given_storage_damage_when_opening_then_reject_size_truncation_and_corruption(
     assert_eq!(storage::steps(&bytes, &s.source), Err(WalkFailure::Format));
     assert_eq!(storage::checked(&bytes[..]), Err(WalkFailure::Format));
 }
+
+#[test]
+fn given_another_private_state_when_issuing_then_reject_the_mixed_origin() {
+    let plan = planning::tests::walk_fixture();
+    let other = resident::wire::sample(7, 10, plan.hunger(), &[]);
+    let request = WalkOrigin {
+        key: KEY,
+        journal: &journal::tests::fixture(),
+        person: &other,
+        plan: &plan,
+    };
+    assert!(matches!(
+        WalkSession::issue(request),
+        Err(WalkFailure::Origin)
+    ));
+}
