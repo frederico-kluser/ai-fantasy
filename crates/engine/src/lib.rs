@@ -48,3 +48,4 @@ pub use local::{Backend, Decision, LocalGpu};
 
 pub mod clock;
 pub mod game;
+pub mod journal;
