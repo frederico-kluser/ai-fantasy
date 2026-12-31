@@ -96,3 +96,29 @@ HC_METAL_LEASE_TRACE=1 target/release/hc-guard metal
 No último comando, a variável ativa o [registro de memória](<../../crates/driver/src/device/metal/runtime/leases.rs>) da sonda de duas gerações. Os demais comandos mantêm a saída histórica. O supervisor publica RSS, margem estimada e tempos relativos em cada autorização da operação 2. O executor mede a abertura, o pipeline, a criação de uma fila vazia e a linha de base antes dos buffers. A soma dos sete recursos pode ocupar até 114.688 bytes. As leituras do dispositivo também incluem despesas de contexto e de filas, cobradas à parte. O valor de `after` precisa reencontrar a linha de base após a liberação das referências e dos objetos transitórios.
 
 Nas linhas `Metal leases`, `upload` precede o índice, `index` antecede A, `first` antecede B e `second` segue a verificação das duas gerações. As fases `copy` e `copied` enquadram o ensaio das sete cópias. O recurso principal continua vivo até a leitura da resposta. Aplicar a comparação lógica das posições e dos intervalos sem gravar endereços do dispositivo.
+
+## Matriz de quitação de VRM-04 no M1
+
+Comparar os [21 casos e 26 negativos funcionais](<../evaluation/2026-12-30-vrm-04-sim.txt>) aos resultados do M1. Repetir os [eventos do anel](<native-arenas.md#anel-de-transferências-em-vrm-04>) em blocos de 64, 128 e 256 threads. Usar duas entradas físicas distintas em cada largura.
+
+- Na operação 10, capturar os primeiros 16 bytes da linha publicada e da candidata após a verificação do último passo. Exigir a devolução das três páginas antes de autorizar os seis buffers do anel. A extensão opcional do protocolo deve usar as autorizações 106 a 113. A operação padrão conserva a sequência anterior.
+- Na operação 2, ler as oito primeiras marcas e a primeira época de cada revisão após o segundo passo de 257 linhas. Manter a página principal viva durante as sete cópias. Conferir as amostras de VRM-03 e os novos campos de transferência.
+- Para os dois formatos, confrontar as 16 palavras do recibo com os bytes das duas fontes na ordem original, o custo observado e os contadores esperados. Rejeitar fontes trocadas, uma palavra de resposta corrompida, custo adulterado, mudança de ordem, lacuna silenciosa e confirmação tardia aceita. Recusar uma fonte curta antes de criar o anel.
+- Em cada largura, exigir os dois blocos emprestados, três empréstimos e confirmação com cursor 40 (T1), revisões observadas na ordem 42 e 41 e ambas as amostras corretas (T2), cancelamento seguido por uma única devolução e recusa do evento antigo (T3). Repetir também os testes de host de cada cenário.
+- Repetir os doze negativos de host, a largura 63 e as seis adulterações de VRM-03. Em processos separados de bloco 64, inverter o bit baixo de uma palavra por vez nas posições 0, 3, 7, 10, 11, 12 e 14 do recibo de transferência. Exigir `Verification` no executor e `Dispatch` no supervisor. Repetir o controle da fábrica nula.
+
+### Reproduzir a quitação de VRM-04
+
+Usar a [preparação de VRM-03](#reproduzir-a-quitação-de-vrm-03) até a validação cumulativa de shaders. Executar as cargas abaixo em sequência, com pressão normal e supervisor ativo. Parar no primeiro erro e guardar as saídas de cada processo.
+
+```bash
+set -e
+HC_METAL_ARENA_TRANSFERS=1 target/release/hc-guard metal-arenas 64
+HC_METAL_ARENA_TRANSFERS=1 target/release/hc-guard metal-arenas 128
+HC_METAL_ARENA_TRANSFERS=1 target/release/hc-guard metal-arenas 256
+HC_METAL_LEASE_TRACE=1 target/release/hc-guard metal
+```
+
+Em `Metal transfer`, as fontes fornecem os 16 bytes de cada revisão. A resposta contém o total de bytes dos seis buffers, os bytes enviados e recebidos, as duas revisões observadas, a quantidade de posições e empréstimos, o cursor, os contadores de confirmação, cancelamento, devolução e recusa tardia. As quatro últimas palavras guardam dois inteiros de 64 bits por revisão, em ordem de bytes do menos para o mais significativo. Comparar cada uma das duas metades com a sua fonte.
+
+O ensaio de uma linha preserva o mesmo teto das três arenas ao copiar os dois prefixos para o host e liberar as páginas antes da reserva de transferência. Com 257 linhas, a página principal permanece viva até a leitura final. A pré-verificação cobra 16 KiB por buffer nas duas disposições. Os seis buffers de 4 KiB são compartilhados entre CPU e GPU no M1. O tamanho lógico das três posições corresponde às três páginas fixadas pelo [caminho CUDA](<native-arenas.md#anel-de-transferências-em-vrm-04>).

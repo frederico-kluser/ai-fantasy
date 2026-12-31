@@ -22,6 +22,19 @@ pub(super) static STAGES: [u32; TOTAL] = {
     stages
 };
 
+// The second set of grants starts at 106 to keep the seven copy events
+// separate from the arena loop's repeated grant 8.
+pub(super) fn grants(transfers: bool) -> &'static [u32] {
+    static WITH_COPIES: [u32; TOTAL + 8] = {
+        let mut all = [0; TOTAL + 8];
+        let (steps, tail) = all.split_at_mut(TOTAL - 1);
+        steps.copy_from_slice(STAGES.split_at(TOTAL - 1).0);
+        tail.copy_from_slice(&[106, 107, 108, 109, 110, 111, 112, 113, 5]);
+        all
+    };
+    if transfers { &WITH_COPIES } else { &STAGES }
+}
+
 #[derive(Default)]
 pub(super) struct Summary {
     count: u32,
@@ -176,4 +189,12 @@ mod tests {
         );
         assert!(log.is_empty());
     }
+}
+
+#[test]
+fn given_optional_arena_transfers_when_routing_then_only_the_extension_precedes_exit() {
+    assert_eq!(grants(false), &STAGES);
+    let (before, after) = grants(true).split_at(TOTAL - 1);
+    assert_eq!(before, &STAGES[..TOTAL - 1]);
+    assert_eq!(after, &[106, 107, 108, 109, 110, 111, 112, 113, 5]);
 }

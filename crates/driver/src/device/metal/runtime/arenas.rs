@@ -1,7 +1,7 @@
 //! One-row arena exercise. Keep the same three data pages and queue from
 //! upload through readback. Each completed command releases one scratch lease.
 use super::super::worker::permit;
-use super::{Error, PENDING, ffi, submit};
+use super::{Error, PENDING, copies, ffi, submit};
 use crate::device::probe::{
     Probe,
     memory::{
@@ -156,7 +156,7 @@ impl Trial<'_> {
         map.complete(event)
     }
 
-    fn execute(&mut self, width: u32) -> Result<(), Error> {
+    fn execute(&mut self, width: u32) -> Result<[[u8; 16]; 2], Error> {
         let mut map = self.layout()?;
         let probe = Probe::arenas(width).map_err(|_| Error::Input)?;
         self.index(probe, width)?;
@@ -176,6 +176,7 @@ impl Trial<'_> {
         check_page(self.mapped(2)?, width)?;
         transfer(self.mapped(0)?, &header)?;
         self.phase(4)?;
+        let pair = copies::prefixes(self.mapped(1)?)?;
         report(map.finish()?, before, after)?;
         eprintln!(
             "Metal arena launches={} peak={} samples={}",
@@ -183,7 +184,7 @@ impl Trial<'_> {
             self.peak,
             2 * self.launches + 5
         );
-        Ok(())
+        Ok(pair)
     }
 }
 
@@ -199,6 +200,26 @@ fn report(ledger: [u64; 22], before: u64, after: u64) -> Result<(), Error> {
         "slot={slot} offset={offset} first_generation={first} last_generation={last} refused={refused} retired={retired}"
     );
     eprintln!("cycles={CYCLES} allocations_before={before} allocations_after={after}");
+    Ok(())
+}
+
+pub(in crate::device::metal) fn with_transfers() -> bool {
+    std::env::var_os("HC_METAL_ARENA_TRANSFERS").as_deref() == Some(std::ffi::OsStr::new("1"))
+}
+
+fn readback(device: &ffi::Device, pair: &[[u8; 16]; 2], baseline: u64) -> Result<(), Error> {
+    let after = device.usage()?[0];
+    eprintln!("Metal arena released=3 after={after}");
+    require(after == baseline)?;
+    if with_transfers() {
+        let pool = ffi::Pool::open()?;
+        copies::exercise(device, pair, None)?;
+        drop(pool);
+        let after = device.usage()?[0];
+        let allocations = device.allocations();
+        eprintln!("Metal ring released=6 after={after} allocations={allocations}");
+        require(after == baseline && allocations == 9)?;
+    }
     Ok(())
 }
 
@@ -238,10 +259,8 @@ pub(in crate::device::metal) fn run(library: &[u8], width: u32) -> Result<String
         peak: baseline,
         launches: 0,
     };
-    trial.execute(width)?;
+    let pair = trial.execute(width)?;
     drop(trial);
-    let after = device.usage()?[0];
-    eprintln!("Metal arena released=3 after={after}");
-    require(after == baseline)?;
+    readback(&device, &pair, baseline)?;
     Ok(name)
 }
