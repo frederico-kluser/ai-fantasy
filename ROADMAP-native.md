@@ -6,7 +6,7 @@
 
 ## Estado do desenvolvimento
 
-**Retomada pelo [DAG de sociedade](<ROADMAP.md#dag>).** A [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) elevou o total a 16 fichas concluídas e encerrou as pendências de memória no Apple M1. A próxima etapa pertence ao DAG ativo. A [tabela de recibos](#dag) incorpora os aceites posteriores. Os números e a fila descritos abaixo registram a situação na pausa.
+**Retomada pelo [DAG de sociedade](<ROADMAP.md#dag>).** A [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) elevou o total a 16 fichas concluídas e encerrou as pendências de memória no Apple M1. DET-01 aparece disponível apenas na sequência histórica. A próxima etapa do DAG ativo é RIT-01. A [tabela de recibos](#dag) incorpora os aceites posteriores. Os números e a fila descritos abaixo registram a situação na pausa.
 
 O [#197](https://github.com/frederico-kluser/ai-fantasy/pull/197) concluiu VRM-02 e o [#199](https://github.com/frederico-kluser/ai-fantasy/pull/199) concluiu VRM-03 no Apple M1. O [#198](https://github.com/frederico-kluser/ai-fantasy/pull/198) demonstrou a [criação e continuação de uma vila por regras e cálculos](<docs/evaluation/2026-12-31-metal-village.md>) com 300 moradores e 75 lares durante 365 dias. O arquivo retomado no dia 181 coincidiu byte a byte com o ano direto.
 
@@ -269,7 +269,7 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 
 | Ficha | Entrega | Requer | Estado | Evidência |
 | --- | --- | --- | --- | --- |
-| [DET-01](<docs/planning/prompts/DET-01.md>) | Fixar unidades, arredondamento e tempo civil | VRM-08 | Aguarda | — |
+| [DET-01](<docs/planning/prompts/DET-01.md>) | Fixar unidades, arredondamento e tempo civil | VRM-08 | Disponível | — |
 | [DET-02](<docs/planning/prompts/DET-02.md>) | Separar identidade de posição física | DET-01 | Aguarda | — |
 | [DET-03](<docs/planning/prompts/DET-03.md>) | Endereçar sorteios pelo significado do evento | DET-02 | Aguarda | — |
 | [DET-04](<docs/planning/prompts/DET-04.md>) | Ordenar propostas e reduzir sem corrida | DET-03 | Aguarda | — |
