@@ -1,6 +1,6 @@
 # AI Fantasy
 
-**Hermeneutic Core · Motor de simulação de mundos em desenvolvimento com Rust e GPU.**
+**Hermeneutic Core · Simulação de pessoas, relações e comércio para jogos em Rust e GPU.**
 
 <p align="center">
   <a href="https://github.com/frederico-kluser/ai-fantasy/actions/workflows/ci.yml"><img src="https://github.com/frederico-kluser/ai-fantasy/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -9,11 +9,13 @@
   <a href="ROADMAP.md"><img src="https://img.shields.io/badge/status-roadmap-blue.svg" alt="Planejamento do motor nativo"></a>
 </p>
 
-**O próximo produto é uma biblioteca Rust nativa.** A GPU gera o Mundo Base e executa as regras de cada simulação. A biblioteca permite inspecionar o passado, acompanhar mudanças e continuar uma campanha salva. A aplicação final fica a cargo de quem usar o motor.
+A biblioteca em desenvolvimento simula uma sociedade localmente na GPU. Imagine uma moradora que quer ir para casa comer. O jogo informa que a porta está trancada. Ela continua com fome, procura o mercado e pede fiado. A resposta do comerciante pode mudar a relação entre os dois e a próxima escolha dela.
 
-- [Plano e exemplo dos dois lares](<ROADMAP.md>) · [Dívidas técnicas](<docs/planning/technical-debt.md>) · [Decisão de plataforma](<docs/architecture/adr/0090-native-gpu-engine.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>).
-- **O que já roda** — A [biblioteca experimental](<docs/engineering/native-migration.md>) simula o piloto anual com 100 a 300 fundadores, o primeiro mês de dois lares e cenas sociais. Permite consultar dados privados, salvar, reabrir e continuar. Esses cenários têm contratos e horizontes próprios.
-- **O que falta** — Integrar as regras na formação de um Mundo Base por décadas, verificar escalabilidade, recuperação e desempenho e entregar uma API estável. As evidências da [conversão do protótipo](<docs/engineering/native-rules.md>) e os recibos do roteiro têm escopos diferentes.
+**A meta dos [sete marcos](<ROADMAP.md#marcos>)** é demonstrar esse ciclo em uma vila de 100 pessoas por 30 dias. Queremos reabrir o dia 15, consultar o passado de cada pessoa e comparar o futuro com e sem uma intervenção do jogo.
+
+A biblioteca já executa o [piloto anual no M1](<docs/evaluation/2026-12-31-metal-village.md>) e, em ensaios separados, o [mês de dois lares e as cenas sociais](<docs/engineering/native-migration.md>). No piloto anual, a compra de refeições ainda segue o calendário. A demonstração integrada continua pendente.
+
+[Produto](<docs/product.md>) · [História e interação com o jogo](<docs/architecture/adr/0097-living-society.md>) · [Roteiro ativo](<ROADMAP.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>)
 
 ## Criar uma vila e conferir o ano
 
@@ -46,7 +48,26 @@ cargo xtask graph
 cargo xtask roadmap audit
 ```
 
-A auditoria local separa os recibos de aceite das até oito conferências funcionais que aguardam prova física. Para identificar a primeira pendência, use `cargo xtask roadmap qualify`. Para confirmar a primeira ficha liberada, consulte o [procedimento de integração](<docs/engineering/native-evidence.md>) e use `cargo xtask roadmap next` na versão integrada.
+## Desenvolvimento da prova de conceito
+
+O [DAG v4](<ROADMAP.md#dag>) organiza o trabalho por dependências. Os três contratos iniciais podem avançar em paralelo.
+
+| Contrato | O que define |
+| --- | --- |
+| [MAP-01](<docs/engineering/society-dag.md#map-01>) | O mapa que o jogo fornece e as condições de partida da sociedade |
+| [FAL-01](<docs/engineering/society-dag.md#fal-01>) | Os atos de diálogo e o que cada participante percebe |
+| [JOG-01](<docs/engineering/society-dag.md#jog-01>) | Os pedidos do jogo, as ações pendentes e o retorno da execução física |
+
+A auditoria local confere a estrutura e as evidências. Em uma revisão integrada e limpa de `origin/main`, `cargo xtask roadmap next` confirma online as tarefas disponíveis. O [guia dos agentes](<docs/planning/prompts/README.md>) explica como selecionar uma delas e conferir as fontes no catálogo local.
+
+```bash
+python3 scripts/check-coala-retrieval.py
+python3 .agents/ai-fantasy-coala-agent-skill/scripts/coala.py recall "DAG dependências" --phase analyze --kind doc --tags vigente --budget 1500
+```
+
+### Histórico e diagnósticos do motor nativo
+
+Em 31/12/2026, a transição preservou o [índice de 136 fichas e os recibos já obtidos](<ROADMAP-native.md#dag>) e as [dívidas técnicas](<docs/planning/technical-debt.md>). A quitação de memória segue o [procedimento de integração](<docs/engineering/native-evidence.md>). Use `cargo xtask roadmap qualify` para identificar a primeira conferência pendente de prova física. Após quitar VRM-07, consulte `cargo xtask roadmap next` para a correção de VRM-08.
 
 A [sonda de memória](<docs/engineering/native-supervision.md>) confere a máquina em repouso e testa a interrupção de uma carga ociosa. A [inspeção da GPU](<docs/engineering/native-device.md>) confere a RTX 4070 Laptop e os limites de memória antes de criar contexto. A [receita do módulo](<docs/engineering/native-module.md>) reproduz o PTX, valida a arquitetura e as entradas, carrega a sonda e confere a liberação dos recursos. A [prova de ABI](<docs/engineering/native-abi.md>) executa a primeira leitura e escrita na GPU e verifica campos e sentinelas byte a byte. O [despacho de diagnóstico](<docs/engineering/native-dispatch.md>) ensaia a fila, a confirmação de término, o aborto e a liberação dos recursos. O [custo de um lote](<docs/engineering/native-memory.md>) é calculado em bytes antes da primeira reserva. `cargo xtask memory LINHAS` mostra a conta sem placa.
 
@@ -178,9 +199,9 @@ Código sob [MIT](<LICENSE>). Pesos de modelos não são distribuídos com o pro
 
 ## English overview
 
-AI Fantasy is building a native Rust simulation engine called **Hermeneutic Core**.
-The [native examples](<docs/engineering/native-migration.md>) already run village and
-social scenarios on the GPU. The long-term goal is to generate a base world,
-inspect a revision, fork it and continue across decades. The existing
-TypeScript prototype supplies reference cases. The [roadmap](<ROADMAP.md>) defines
-the new scope and the evidence required before each task can advance.
+AI Fantasy is building **Hermeneutic Core**, a local Rust library for simulating people,
+relationships and trade on the GPU. The [native examples](<docs/engineering/native-migration.md>)
+run separate village and social scenarios. The [roadmap](<ROADMAP.md>) aims to connect them
+in a 30-day simulation of 100 residents. A game will be able to resume day 15, attempt a
+physical action and report its outcome, then compare how the residents respond.
+The TypeScript prototype supplies historical reference cases.

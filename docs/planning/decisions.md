@@ -27,6 +27,18 @@
 
 Para o novo motor, D-44 e D-45 substituem a plataforma de D-09 e D-18 e retiram as integrações de modelos da entrega. O tempo contínuo e as restrições de domínio de D-36 a D-43 continuam onde refletidos no [roteiro ativo](<../../ROADMAP.md>). A narração de D-37 e as metas de avaliação de conversas pertencem ao histórico. D-05, que dispensava tetos, continua descartada.
 
+## Sociedade viva para jogos
+
+**31/12/2026.** O maintainer pediu a reorganização da prova de conceito. O [ADR 0097](<../architecture/adr/0097-living-society.md>) registra a nova direção e seus critérios de verificação. As entregas dependem de implementação e prova.
+
+| ID | Decisão | Origem e verificação |
+| --- | --- | --- |
+| D-51 | Priorizar a sociedade local para jogos em Rust e GPU. Gerar o mundo ou povoar um mapa preservado. Verificar a prontidão de acordo com o cenário, inclusive em crise. Integrar necessidades, emoções, personalidade, memória, relações, economia e atos de diálogo. | Pedido direto. [Sete marcos](<../../ROADMAP.md>) com uma vila de 100 pessoas por 30 dias e retomada no dia 15. |
+| D-52 | Manter a história individual completa desde a origem, inclusive fora do foco. Consultas preservam o futuro. Comandos, pausas e resultados físicos do jogo têm tratamento explícito. O motor valida e resolve efeitos uma vez. A encenação externa recebe o ato já resolvido. | Pedido direto. [História e interação](<../architecture/adr/0097-living-society.md#história-e-interação>) com comparação de ramos, observação distante e devolução repetida. |
+| D-53 | Adotar o DAG v4 na prova de conceito. As dependências declaradas substituem a fila única de D-47 e a janela de D-48. Preservar os limites de segurança, a supervisão, os testes, as provas físicas e as pendências do roteiro anterior. | Replanejamento autorizado. [Guia do DAG](<../engineering/society-dag.md>) e [registro das 136 fichas](<../../ROADMAP-native.md>). D-49 e D-50 continuam em vigor. |
+
+D-51 adia a meta de 50 anos de D-36 até demonstrar o primeiro mês. D-52 substitui, para esta prova, a reconstrução posterior por totais de D-38 e os trechos de D-40 a D-43 que dependiam dela. A reprodução do histórico confirmado continua obrigatória. A qualificação das fichas anteriores mantém o protocolo de origem.
+
 ## Decisões vigentes
 
 As linhas abaixo documentam a vigência no protótipo. Para o motor nativo, aplicam-se as mudanças de escopo acima.
@@ -75,10 +87,10 @@ As escolhas abaixo orientam o planejamento. Os limiares numéricos da pesquisa p
 
 | Id | Decisão de planejamento | Evidência e revisão |
 | --- | --- | --- |
-| D-39 | A faixa de 100 a 300 vale na fundação. Todo crescimento, declínio e trânsito fica no balanço. Um limite de capacidade marca interrupção. | [E1 e orçamentos](<../../ROADMAP.md#capacidade-e-interrupção>) |
+| D-39 | A faixa de 100 a 300 vale na fundação. Todo crescimento, declínio e trânsito fica no balanço. Um limite de capacidade marca interrupção. | [E1 e orçamentos](<../../ROADMAP-legacy.md#capacidade-e-interrupção>) |
 | D-40 | A reprodução usa entradas fixadas. Para escolhas em aberto, sortear condicionalmente e guardar o resultado. Cada efeito entre cidades exige uma continuação conjunta possível, ou detalhe direto antes de confirmar. | [R14 e controles exatos](<research-findings.md#controles-exatos>) |
-| D-41 | Antecipar RET-00 sem atrasar a vila. Manter o ensaio cego em RET-07. Avaliar separadamente previsão, reconstrução e custo integrado. | [E3](<../../ROADMAP.md#e3>) e [E4](<../../ROADMAP.md#e4>) |
-| D-42 | Testar primeiro contratos, ofertas e cálculos locais. Fases explícitas resolvem simultaneidade. Cada obrigação tem um registro próprio. A informação disponível limita cada avaliação pessoal. | [E1](<../../ROADMAP.md#e1>) e [E2](<../../ROADMAP.md#e2>) |
+| D-41 | Antecipar RET-00 sem atrasar a vila. Manter o ensaio cego em RET-07. Avaliar separadamente previsão, reconstrução e custo integrado. | [E3](<../../ROADMAP-legacy.md#e3>) e [E4](<../../ROADMAP-legacy.md#e4>) |
+| D-42 | Testar primeiro contratos, ofertas e cálculos locais. Fases explícitas resolvem simultaneidade. Cada obrigação tem um registro próprio. A informação disponível limita cada avaliação pessoal. | [E1](<../../ROADMAP-legacy.md#e1>) e [E2](<../../ROADMAP-legacy.md#e2>) |
 | D-43 | Comparar redução de escala com detalhe direto e modelos complexos com referências simples. Condicionar a expansão ao ganho medido, respeitando suporte, composição social e reservas por escala. | [Síntese de R01 a R16](<research-findings.md#decisões-por-frente>) |
 
 Essas decisões definem a direção. O pedido foi de planejamento e integração de pesquisa. O

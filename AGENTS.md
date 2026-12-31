@@ -11,20 +11,18 @@
 - **Produto.** Hermeneutic Core, biblioteca nativa Rust para gerar, observar e continuar
   mundos. Toda a simulação executa na GPU. A aplicação que consumirá os dados fica fora
   do escopo. Consulte [produto](docs/product.md) e [ADR 0090](docs/architecture/adr/0090-native-gpu-engine.md).
-- **Estado.** O [ROADMAP](ROADMAP.md) de 22/12/2026 estabelece a fila do motor nativo.
-  A primeira ficha é [RIG-01](docs/planning/prompts/RIG-01.md). O protótipo TypeScript
-  e o [roteiro anterior](ROADMAP-legacy.md) são referências. Escrever código exige
-  pedido explícito do maintainer para a tarefa.
-- **Retomada.** Ler o [guia](docs/planning/prompts/README.md), a ficha e a
-  [qualificação v2](docs/engineering/functional-qualification.md). D-48 permite até oito
-  fichas conferidas com prova física pendente. Falha ou prova funcional ausente bloqueia
-  a fila. O [aceite v3](docs/engineering/multiplatform-qualification.md) admite Metal no M1
-  ou CUDA na RTX 4070 Laptop, com provas e limites próprios de cada plataforma.
-  Ver [Metal no M1](docs/engineering/native-metal.md) e [ADR 0095](docs/architecture/adr/0095-local-gpu.md).
-  Respeitar os limites de RAM e VRAM e interromper o trabalho em pressão crítica.
-- **Decisões.** [D-44 a D-50](docs/planning/decisions.md#motor-nativo-em-rust-e-gpu)
-  definem a plataforma e o aceite nativo. As regras de TypeScript, TSDoc, site, IA,
-  navegador e comandos npm abaixo descrevem o protótipo enquanto ele permanecer no repositório.
+- **Estado.** [ROADMAP](ROADMAP.md) e [ADR 0097](docs/architecture/adr/0097-living-society.md)
+  definem a prova da sociedade local para jogos em sete marcos. O desenvolvimento
+  exige autorização do mantenedor. Uma tarefa por branch, worktree e PR.
+- **Retomada.** Leia o [guia](docs/planning/prompts/README.md), o
+  [DAG v4](docs/engineering/society-dag.md) e os critérios do ID. D-53 permite
+  paralelizar tarefas liberadas com dependências já integradas. O [índice anterior](ROADMAP-native.md)
+  guarda os recibos e a qualificação de VRM. A janela v2 vale só nesse índice.
+  O [aceite v3](docs/engineering/multiplatform-qualification.md) continua por perfil.
+  Testes de GPU são seriados e supervisionados. Interromper sob pressão crítica.
+- **Decisões.** [D-51 a D-53](docs/planning/decisions.md#sociedade-viva-para-jogos)
+  complementam D-44 a D-50. TypeScript, TSDoc, site e integrações de modelos
+  são referências do protótipo. O motor registra os atos antes da encenação externa.
 - **Licença:** código MIT; pesos de modelos não são distribuídos (ADR 0019).
 
 ## 2. Regra zero: o motor decide, os modelos só traduzem
@@ -93,7 +91,7 @@ Os documentos de conversa e IA abaixo servem para identificar regras herdadas.
    [`testing-strategy.md`](docs/engineering/testing-strategy.md),
    [`code-quality.md`](docs/engineering/code-quality.md) e
    [`evaluation.md`](docs/engineering/evaluation.md).
-7. O prompt da tarefa em [`docs/planning/prompts/`](docs/planning/prompts/README.md).
+7. O [guia dos agentes](docs/planning/prompts/README.md) e a ficha no [DAG](docs/engineering/society-dag.md) ou no acervo VRM.
 
 ## 5. Arquitetura em uma vista
 
@@ -133,7 +131,7 @@ No [workspace nativo](docs/engineering/native-build.md), use `cargo build --froz
 `cargo test --workspace --frozen` e `cargo xtask graph`. A compilação do dispositivo
 usa o alvo e a nightly da documentação. Confira a [fila e os recibos](docs/engineering/native-evidence.md)
 com `cargo xtask roadmap audit`. Só `cargo xtask roadmap next` na revisão integrada
-e com GitHub disponível confirma a primeira tarefa liberada para desenvolvimento.
+e com GitHub disponível confirma as tarefas liberadas para desenvolvimento.
 Para quitar a conferida mais antiga, use `cargo xtask roadmap qualify` nas mesmas condições.
 Os comandos existentes abaixo verificam o protótipo e a documentação.
 
@@ -168,7 +166,7 @@ instalação.
 | Pedido | Procedimento |
 | --- | --- |
 | (sempre, 1.º passo) | `oss-enforce.sh` da skill `opensource-project` (Linux: `~/Agent-Skills/opensource-project/scripts/oss-enforce.sh`; Windows: `C:/Users/kluse/.dsh/skills/opensource-project/scripts/oss-enforce.sh`). Ele altera regras no GitHub; para só auditar, use `--dry-run`. |
-| "executa a tarefa X" | prompt em `docs/planning/prompts/X.md` + guia dos agentes; uma branch e um PR. |
+| "executa a tarefa X" | critérios de X no DAG v4 ou ficha VRM + guia dos agentes; uma branch e um PR. |
 | "cria a base / docs" | não escrever código de aplicação; atualizar docs, ADRs, governança e CoALA. |
 | "commita" | `oss-gate.sh commit-msg "<msg>"` → `git commit` (hook revalida). |
 | "push" | branch ≠ protegida e nome válido → `oss-gate.sh push` → `git push -u origin <branch>`. |
@@ -230,6 +228,7 @@ merges — rebase não é.
 - A memória e o catálogo do projeto vivem em
   [`.agents/ai-fantasy-coala-agent-skill/`](.agents/ai-fantasy-coala-agent-skill/).
 - Antes de uma tarefa não trivial: `python3 .agents/ai-fantasy-coala-agent-skill/scripts/coala.py recall "<tarefa>" --phase analyze --budget 1500`.
+- Para isolar o planejamento ativo, acrescente `--kind doc --tags vigente` ao recall. Para roteiros antigos, use `--kind doc --tags acervo`.
 - O código é a verdade; a memória é o ponto de entrada. Confirme com `grep`/leitura.
 - Não guarde segredos, dados pessoais ou conteúdo não verificado na memória.
 - Detalhes no `SKILL.md` local e no bloco gerido pelo instalador no fim deste arquivo.

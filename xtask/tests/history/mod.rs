@@ -279,3 +279,7 @@ fn given_a_short_lived_history_when_git_writes_then_maintenance_cannot_outlive_t
     assert_eq!(auto, "false");
     assert_eq!(gc, "0");
 }
+
+// Migration matrix: keep squashed receipts, allow independent roots, reject
+// missing evidence, a second transition, and removal of the active index.
+mod society;

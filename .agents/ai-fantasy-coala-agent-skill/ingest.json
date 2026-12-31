@@ -6,6 +6,29 @@
   "exclude": [],
   "rules": [
     {
+      "name": "vigente",
+      "include": [
+        "ROADMAP.md",
+        "docs/architecture/adr/0097-living-society.md",
+        "docs/engineering/society-dag.md"
+      ],
+      "mode": "markdown",
+      "type": "semantic",
+      "origin": "agent",
+      "tags": "docs,vigente,{stem}"
+    },
+    {
+      "name": "acervo",
+      "include": [
+        "ROADMAP-native.md",
+        "ROADMAP-legacy.md"
+      ],
+      "mode": "markdown",
+      "type": "semantic",
+      "origin": "agent",
+      "tags": "docs,acervo,{stem}"
+    },
+    {
       "name": "readme",
       "include": [
         "README.md"
@@ -20,8 +43,7 @@
       "include": [
         "CHANGELOG.md",
         "CONTRIBUTING.md",
-        "GOVERNANCE.md",
-        "ROADMAP.md"
+        "GOVERNANCE.md"
       ],
       "mode": "markdown",
       "type": "semantic",

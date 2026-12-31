@@ -5,7 +5,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 
 ## Vigentes
 
-**Motor nativo.** O [ADR 0090](<0090-native-gpu-engine.md>) define a nova entrega. O índice abaixo mantém as decisões da base TypeScript e as propostas de domínio da vila para rastrear os casos herdados.
+**Motor nativo.** O [ADR 0090](<0090-native-gpu-engine.md>) define a plataforma e o [ADR 0097](<0097-living-society.md>) orienta a prova de sociedade viva para jogos. O índice abaixo mantém as decisões da base TypeScript e as propostas de domínio da vila para rastrear os casos herdados.
 
 | ADR | Título | Status |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0094](<0094-mac-functional-check.md>) | Conferir os kernels no Mac antes do aceite na RTX | Aceito em 28/12/2026. |
 | [0095](<0095-local-gpu.md>) | Executar na GPU disponível e qualificar cada plataforma | Direção aceita em 30/12/2026. Metal parcial no M1. |
 | [0096](<0096-portable-qualification.md>) | Qualificar a execução por plataforma | Aceita em 30/12/2026. Recibos físicos v3. |
+| [0097](<0097-living-society.md>) | Simular uma sociedade viva para jogos | Direção aceita em 31/12/2026. Prova integrada pendente. |
 | [0013](<0013-product-is-a-conversation-simulator.md>) | O produto é um simulador de fatias de conversa | Protótipo. Substituído por [0090](<0090-native-gpu-engine.md>) no motor nativo. |
 | [0014](<0014-typescript-core-and-local-web.md>) | Núcleo em TypeScript puro, site web local e WebAssembly só sob medição | Protótipo. Substituído por [0090](<0090-native-gpu-engine.md>) no motor nativo. |
 | [0015](<0015-ai-via-openrouter-without-local-models.md>) | IA via OpenRouter, sem modelos locais por agora | Aceito |

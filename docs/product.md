@@ -1,14 +1,27 @@
 # Produto — AI Fantasy
 
-## Produto vigente desde 22/12/2026
+## Sociedade viva para jogos
 
-**Hermeneutic Core é o motor nativo de simulação do AI Fantasy.** A entrega planejada reúne biblioteca Rust, kernels escritos em Rust para GPU, formato versionado de Mundo Base e exemplos mínimos de uso. O trabalho de simulação inteiro exige a GPU. O motor deve usar a GPU disponível na máquina. O aceite físico pode usar Metal no Apple M1 ou CUDA na GeForce RTX 4070 Laptop. A prioridade é executar o trabalho completo com os mesmos resultados em cada plataforma compatível. O [Apple M1 com Metal](<engineering/native-metal.md>) já executa despacho, passos de memória, transferências, [formação e continuação da vila anual](<engineering/native-metal-village.md>) e seis operações históricas, incluindo sorteios ponderados, reconstrução e comparação de ramificações. A [base Rust](<engineering/native-build.md>) compila para host e dispositivo. A [conversão experimental](<engineering/native-migration.md>) já executa o piloto anual de uma vila, o mês histórico de dois lares e cenas sociais em uma GPU real. Os cenários têm regras e limites próprios. A formação conjunta de um Mundo Base por décadas continua como objetivo.
+**O Hermeneutic Core é uma biblioteca Rust para simular pessoas, relações e comércio localmente na GPU.** Pelo contrato planejado, o jogo poderá acompanhar a sociedade, executar uma ação física e devolver o resultado. O motor decide o que cada pessoa quer fazer e como o resultado muda sua vida.
 
-Quem integra escolhe uma receita e o período de formação. O motor gera o território, os habitantes e uma história com causas, compromissos e perspectivas próprias. A biblioteca oferece consulta por data e observador, fluxo de eventos, pausa, salvamento, reabertura, continuação e ramos independentes. Observar deve preservar o futuro. Um comando do consumidor entra como proposta sujeita às regras do mundo.
+Um morador com fome decide ir para casa comer. Se a porta estiver trancada, continua com fome. Pode procurar uma venda ou pedir comida a alguém. Uma compra transfere moedas entre os lares e reduz o estoque de quem vende. Um pedido recusado pode mudar a relação e a próxima escolha. A prova de conceito deve permitir acompanhar essa sequência desde a necessidade até a consequência.
 
-A entrega termina na biblioteca e nos dados verificáveis. Ficam fora o cliente web, React, servidor, interface gráfica, renderização, narração automática ou sob demanda, modelos de linguagem e desenvolvimento de jogos ou mods. Quem consumir os dados poderá criar esses produtos depois.
+### O que a prova precisa mostrar
 
-O [ROADMAP](<../ROADMAP.md>) é a fila ativa. Consulte a [decisão de plataforma](<architecture/adr/0090-native-gpu-engine.md>), a [qualificação v3](<engineering/multiplatform-qualification.md>) e [D-44 a D-50](<planning/decisions.md#motor-nativo-em-rust-e-gpu>).
+O [roteiro de sete marcos](<../ROADMAP.md>) parte de **uma vila de 100 pessoas por 30 dias**, com reabertura no dia 15. Esta é a meta da prova integrada.
+
+- **Formar o mundo.** Gerar o mapa ou ocupar o mapa fornecido pelo jogo, preservando sua estrutura e os tempos de viagem. O cenário define as condições de partida. Em um cenário de crise, a vila pode estar pronta para jogar mesmo com escassez de alimentos.
+- **Simular as pessoas.** Corpo, [dez emoções](<architecture/simulation-model.md#52-emoções>), personalidade, memória e conhecimento orientam escolhas. Trabalho, produção, comércio, consumo, encontros e conversas têm consequências. O motor resolve os atos de diálogo e seus efeitos antes de qualquer encenação externa.
+- **Preservar a história.** Cada pessoa vive e deixa registros desde o início, mesmo longe do jogador. Consultar outra data, pessoa ou local preserva o futuro. Continuar de um ponto anterior cria um ramo e mantém o original.
+- **Deixar o jogo participar.** O consumidor controla o avanço e a pausa. Pode apenas representar eventos resolvidos ou executar ações físicas pendentes. O motor valida o resultado e aplica cada consequência uma vez, inclusive após salvar e reabrir.
+
+A entrega inclui biblioteca, dados verificáveis e exemplos mínimos. O jogo, a interface, a renderização, a redação das falas por um modelo externo e a distribuição comercial ficam fora da prova. A simulação deve funcionar sem rede, servidor ou modelo de linguagem.
+
+### O que já foi demonstrado
+
+O [piloto anual no M1](<evaluation/2026-12-31-metal-village.md>) formou 300 moradores em 75 lares e retomou o ano com os mesmos bytes da execução direta. Nesse piloto, a [compra de refeições](<../kernels/src/village/ledger.rs>) segue o calendário. O [mês de dois lares e as cenas na GPU](<engineering/native-migration.md>) são ensaios separados. Integrar escolhas, economia, diálogo e retorno do jogo em uma única história continua pendente.
+
+A [fronteira de execução](<architecture/adr/0090-native-gpu-engine.md>) mantém toda a simulação na GPU. Cada execução usa um dispositivo compatível. O aceite exige [prova por plataforma](<engineering/multiplatform-qualification.md>). Consulte as [decisões D-51 a D-53](<planning/decisions.md#sociedade-viva-para-jogos>) e o [ADR 0097](<architecture/adr/0097-living-society.md>).
 
 ## Acervo do protótipo
 

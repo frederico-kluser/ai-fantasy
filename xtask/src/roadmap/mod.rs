@@ -1,10 +1,12 @@
-//! Review an ordered proposal offline, or confirm integration against GitHub.
+//! Audit the society DAG and the native receipts, or verify integration on GitHub.
 
 mod card;
+mod dag;
 mod git;
 mod index;
 mod live;
 mod receipt;
+mod society;
 
 #[cfg(test)]
 mod tests;
@@ -76,16 +78,26 @@ enum Action {
 
 fn inspect(pr: Option<Proposal<'_>>, action: Option<Action>) -> Check<String> {
     git::checkout()?;
-    let plan = Plan::read(&git::file("HEAD", "ROADMAP.md")?)?;
+    let plan = society::native("HEAD")?;
     let branches = cards(&plan)?;
     let candidate = pr
         .as_ref()
         .map(|p| compare(&plan, p))
         .transpose()?
         .flatten();
+    let graph = society::read(&plan, pr.as_ref(), candidate.is_some())?;
     check_files(&plan)?;
     verify_prefix(&plan, &branches, pr.as_ref(), candidate, action.is_some())?;
-    let prefix = plan.progress();
+    let mut prefix = plan.progress();
+    if let Some(graph) = &graph {
+        let roots = society::available(graph, &plan);
+        prefix = format!("acervo {prefix} · DAG disponíveis · {roots}");
+        if matches!(action, Some(Action::Develop)) {
+            live::ready(&plan)?;
+            require(!roots.is_empty(), "DAG sem tarefas disponíveis")?;
+            return Ok(format!("autorizado · {prefix}\n"));
+        }
+    }
     if let Some(action) = action {
         let (label, current) = match action {
             Action::Develop => ("autorizado", plan.first()?),
@@ -135,7 +147,7 @@ fn cards(plan: &Plan) -> Check<Vec<String>> {
 }
 
 fn compare<'a>(plan: &'a Plan, pr: &Proposal<'_>) -> Check<Option<&'a Row>> {
-    let base = Plan::read(&git::file(pr.base, "ROADMAP.md")?)?;
+    let base = society::native(pr.base)?;
     let candidate = plan.candidate(&base)?;
     if candidate.is_none() {
         require(
