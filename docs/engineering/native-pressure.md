@@ -85,3 +85,15 @@ Os controles negativos alteram uma cópia do relatório depois de conferir a ten
 | 1, 2, 3 | `--late` | Atribuir ao processo saída um microssegundo além do prazo. |
 | 2 | `--invented`, `--alive` | Inventar a confirmação 47 ou omitir o encerramento forçado. |
 | 3 | `--reopened` | Conservar só a primeira recusa. |
+
+## Matriz de quitação de VRM-07 no M1
+
+Executar a [receita de capacidade](<native-capacity.md#matriz-de-quitação-de-vrm-06-no-m1>) com o registro de publicação ativo. A passagem supervisionada já inclui as quatro sessões de pressão em cada largura. Preservar as três recusas, as medições antes de cada confirmação e a chamada de controle em processo novo.
+
+- T1 · Conferir no host a trava permanente. Nos três blocos reduzir a margem informada após 46, recusar o envio 47 e conservar a raiz 1, revisão 2.
+- T2 · Confirmar no host a saída do processo isolado. Reter a resposta 47 no adaptador de cada bloco. Confrontar a amostra local do passo com a última confirmação no pai. Exigir o encerramento do filho e separar esse instante da liberação de memória pelo driver.
+- T3 · Conferir no host o efeito das quatro leituras. Em cada bloco recusar o envio 48 também depois da recuperação de margem. Admitir outra chamada explícita com 64 confirmações e revisão final 3.
+
+Cada T inclui um caso de host e três casos no M1. Na cronologia distinguir concessão, confirmação, pedido de parada e observação da saída. Limitar a 100 ms o intervalo por comando e a 500 ms o intervalo da parada à saída. Confrontar as doze sessões com a [conferência anterior](<../evaluation/2026-12-30-vrm-07-sim.md>) pelos campos lógicos. Os tempos físicos são específicos da execução.
+
+Repetir os controles 1 a 89 da fila, os 14 controles de host das interrupções e as 22 alterações da tabela acima. Aplicar cada alteração separadamente à cópia integral do relatório observado na largura 64, depois de validá-lo com `Report::verify`. Exigir que a alteração seja recusada pelo mesmo verificador. Encerrar com a fábrica nula. A sessão de controle após cada grupo precisa reproduzir as 64 respostas de publicação sem reaproveitar o processo interrompido.
