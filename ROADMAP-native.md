@@ -2,11 +2,11 @@
 
 **O produto é uma biblioteca Rust nativa que gera um Mundo Base na GPU.** Quem a usa escolhe uma semente, cria uma história, consulta o que aconteceu e continua a simulação a partir de uma revisão salva. O criador do próximo produto escolhe como apresentar esses dados.
 
-**Desenvolvimento pausado em 31/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação por plataforma](<docs/engineering/multiplatform-qualification.md>)
+**Registro da pausa de 31/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação por plataforma](<docs/engineering/multiplatform-qualification.md>)
 
 ## Estado do desenvolvimento
 
-**Aguardamos a nova direção do mantenedor.** O pedido de pausa de 31/12 encerra a retomada feita no mesmo dia. A fila abaixo registra o estado alcançado. Aguardar nova orientação antes de iniciar código ou retomar as provas na GPU.
+**Retomada pelo [DAG de sociedade](<ROADMAP.md#dag>).** A [prova física de VRM-04](<docs/evaluation/2026-12-31-vrm-04-gpu.md>) elevou o total a 12 fichas concluídas. VRM-05 a VRM-07 aguardam quitação. A [tabela de recibos](#dag) incorpora os aceites posteriores. Os números e a fila descritos abaixo registram a situação na pausa.
 
 O [#197](https://github.com/frederico-kluser/ai-fantasy/pull/197) concluiu VRM-02 e o [#199](https://github.com/frederico-kluser/ai-fantasy/pull/199) concluiu VRM-03 no Apple M1. O [#198](https://github.com/frederico-kluser/ai-fantasy/pull/198) demonstrou a [criação e continuação de uma vila por regras e cálculos](<docs/evaluation/2026-12-31-metal-village.md>) com 300 moradores e 75 lares durante 365 dias. O arquivo retomado no dia 181 coincidiu byte a byte com o ano direto.
 
@@ -253,7 +253,7 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 | [VRM-01](<docs/planning/prompts/VRM-01.md>) | Calcular o custo completo de um lote | RIG-08 | Concluída | [Recibo](<docs/evaluation/2026-12-30-vrm-01-gpu.md>) · [#195](https://github.com/frederico-kluser/ai-fantasy/pull/195)<br>[Simulação](<docs/evaluation/2026-12-28-vrm-01-sim.md>) · [#173](https://github.com/frederico-kluser/ai-fantasy/pull/173) |
 | [VRM-02](<docs/planning/prompts/VRM-02.md>) | Reutilizar arenas sem alocação no passo | VRM-01 | Concluída | [Recibo](<docs/evaluation/2026-12-31-vrm-02-gpu.md>) · [#197](https://github.com/frederico-kluser/ai-fantasy/pull/197)<br>[Simulação](<docs/evaluation/2026-12-30-vrm-02-sim.md>) · [#183](https://github.com/frederico-kluser/ai-fantasy/pull/183) |
 | [VRM-03](<docs/planning/prompts/VRM-03.md>) | Impedir acesso a posições recicladas | VRM-02 | Concluída | [Recibo](<docs/evaluation/2026-12-31-vrm-03-gpu.md>) · [#199](https://github.com/frederico-kluser/ai-fantasy/pull/199)<br>[Simulação](<docs/evaluation/2026-12-30-vrm-03-sim.md>) · [#185](https://github.com/frederico-kluser/ai-fantasy/pull/185) |
-| [VRM-04](<docs/planning/prompts/VRM-04.md>) | Conter transferências e leitores lentos | VRM-03 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-04-sim.md>) · [#187](https://github.com/frederico-kluser/ai-fantasy/pull/187) |
+| [VRM-04](<docs/planning/prompts/VRM-04.md>) | Conter transferências e leitores lentos | VRM-03 | Concluída | [Recibo](<docs/evaluation/2026-12-31-vrm-04-gpu.md>) · [#205](https://github.com/frederico-kluser/ai-fantasy/pull/205)<br>[Simulação](<docs/evaluation/2026-12-30-vrm-04-sim.md>) · [#187](https://github.com/frederico-kluser/ai-fantasy/pull/187) |
 | [VRM-05](<docs/planning/prompts/VRM-05.md>) | Publicar uma revisão inteira por vez | VRM-04 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-05-sim.md>) · [#190](https://github.com/frederico-kluser/ai-fantasy/pull/190) |
 | [VRM-06](<docs/planning/prompts/VRM-06.md>) | Recusar estouros de filas e falta de memória | VRM-05 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-06-sim.md>) · [#192](https://github.com/frederico-kluser/ai-fantasy/pull/192) |
 | [VRM-07](<docs/planning/prompts/VRM-07.md>) | Interromper carga com trabalho pendente | VRM-06 | Conferida | [Simulação](<docs/evaluation/2026-12-30-vrm-07-sim.md>) · [#193](https://github.com/frederico-kluser/ai-fantasy/pull/193) |
