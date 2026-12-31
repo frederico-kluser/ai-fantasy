@@ -22,3 +22,7 @@ test = true
 [[example]]
 name = "check_local_village"
 test = true
+
+[[example]]
+name = "check_clock"
+test = true
