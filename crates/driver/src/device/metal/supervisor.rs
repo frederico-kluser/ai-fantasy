@@ -93,7 +93,7 @@ pub(super) fn stages(bytes: &[u8]) -> &'static [u32] {
     {
         &[1, 2, 3, village::READBACK, 5]
     } else if bytes.starts_with(&10u32.to_le_bytes()) {
-        &arenas::STAGES
+        arenas::grants(runtime::arenas::with_transfers())
     } else if let Some(grants) = priced_stages(bytes) {
         grants
     } else if bytes.starts_with(&6u32.to_le_bytes()) {

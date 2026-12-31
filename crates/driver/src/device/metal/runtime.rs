@@ -165,7 +165,7 @@ fn generations(
     let pair = memory::samples(unsafe { buffer.contents()? })?;
     leases::sample(device, "second", buffer, &[])?;
     *pending = true;
-    copies::exercise(device, &pair, buffer)?;
+    copies::exercise(device, &pair, Some(buffer))?;
     *pending = false;
     Ok(header)
 }
