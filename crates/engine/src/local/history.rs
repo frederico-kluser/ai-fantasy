@@ -42,6 +42,7 @@ fn valid_layout(call: &Call, values: &[u32]) -> bool {
         Rule::Timeline => crate::clock::valid_reply(call, values),
         Rule::Geography => crate::world_map::valid_reply(call, values),
         Rule::Resident => crate::resident::wire::valid_reply(call, values),
+        Rule::Planning => crate::planning::valid_reply(call, values),
         Rule::Counter | Rule::Reflection => values.len() == 4,
         Rule::Draw => values.len() == 11,
         Rule::Branch => values.len() == 6,
@@ -57,8 +58,8 @@ fn valid_layout(call: &Call, values: &[u32]) -> bool {
 impl LocalGpu {
     /// Evaluate supported History calls in order, preserving typed refusals.
     /// Metal submits one supervised command per nonempty library group,
-    /// in History, Geography, Resident order. A mixed batch uses at most
-    /// three commands. Results are returned only after all groups succeed.
+    /// in History, Geography, Resident, Planning order. Results are
+    /// returned only after all groups succeed.
     ///
     /// # Errors
     /// Accepts 1 to 1,025 calls and blocks of 64, 128 or 256 threads. Unsupported

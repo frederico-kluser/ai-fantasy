@@ -75,6 +75,8 @@ declare_rules! {
     Geography = 15 => History;
     /// Advance private body and emotional tracks using only received impressions.
     Resident = 16 => History;
+    /// Select a meal goal from private evidence and revise it at a locked door.
+    Planning = 17 => History;
     /// Project direct facts and received news under field-specific visibility rights.
     Project = 20 => Archive;
     /// Publish checked immutable revisions with request idempotency.

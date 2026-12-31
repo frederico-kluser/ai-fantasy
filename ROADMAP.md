@@ -39,7 +39,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | MAP-02 | Gerar ou carregar locais, construções e rotas com custo | MAP-01, RIT-01 | Concluída | [Prova](<docs/evaluation/poc/MAP-02.md>) |
 | MAP-03 | Povoar, distribuir recursos e verificar o cenário | MAP-02 | Concluída | [Prova](<docs/evaluation/poc/MAP-03.md>) |
 | NPC-01 | Integrar necessidades, emoções, traços e memória | RIT-01 | Concluída | [Prova](<docs/evaluation/poc/NPC-01.md>) |
-| NPC-02 | Escolher objetivos e rever planos de deslocamento | MAP-03, NPC-01 | Pendente | — |
+| NPC-02 | Escolher objetivos e rever planos de deslocamento | MAP-03, NPC-01 | Concluída | [Prova](<docs/evaluation/poc/NPC-02.md>) |
 | MER-01 | Produzir, trabalhar, remunerar e controlar estoques | MAP-03 | Pendente | — |
 | MER-02 | Disputar bens, comprar, consumir e contrair dívida | MER-01, NPC-02 | Pendente | — |
 | FAL-02 | Resolver encontros, turnos, tom e escuta | FAL-01, NPC-02 | Pendente | — |
