@@ -30,11 +30,13 @@ Dividir despachos longos em unidades limitadas, consultar o monitor entre submis
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] Nenhuma submissão nova após o alerta. O supervisor registra a última revisão confirmada mesmo com o executor sem resposta.
-- [ ] O ensaio distingue pedido de parada, término medido e eventual demora do driver sem declarar sucesso prematuro.
-- [ ] O ensaio de executor travado termina sob controle do supervisor e não ordena reinicialização global da placa.
+- [x] Nenhuma submissão nova após o alerta. O supervisor registra a última revisão confirmada mesmo com o executor sem resposta.
+- [x] O ensaio distingue pedido de parada, término medido e eventual demora do driver sem declarar sucesso prematuro.
+- [x] O ensaio de executor travado termina sob controle do supervisor e não ordena reinicialização global da placa.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-31-vrm-07-gpu.md>) · [PR 208](https://github.com/frederico-kluser/ai-fantasy/pull/208)
 
 Entregar cronologia das três interrupções. Reduzir a janela em voo se houver submissão após o sinal.
 
