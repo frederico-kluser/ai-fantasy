@@ -111,6 +111,12 @@ impl Copies<'_> {
         self.flights.finish(slot)
     }
 
+    fn sample(&self, main: &ffi::Buffer, phase: &str) -> Result<(), Error> {
+        let [h0, h1, h2] = &self.host;
+        let [d0, d1, d2] = &self.card;
+        super::leases::sample(self.device, phase, main, &[h0, h1, h2, d0, d1, d2])
+    }
+
     fn record(&mut self, error: Error) -> i32 {
         self.fault = Some(error);
         -1
@@ -138,12 +144,12 @@ impl Pinned for Copies<'_> {
     }
 }
 
-pub(super) fn exercise(device: &ffi::Device, pair: &[[u8; 16]; 2]) -> Result<(), Error> {
+fn reserve(device: &ffi::Device) -> Result<Copies<'_>, Error> {
     worker::permit(6)?;
     // Charge one full 16 KiB Apple page per buffer before the first one.
     device.check(6 * 16_384)?;
     let block = || device.buffer(&[0; 4096]);
-    let mut copies = Copies {
+    Ok(Copies {
         device,
         host: [block()?, block()?, block()?],
         card: [block()?, block()?, block()?],
@@ -151,7 +157,16 @@ pub(super) fn exercise(device: &ffi::Device, pair: &[[u8; 16]; 2]) -> Result<(),
         flights: Flights::default(),
         stage: 6,
         fault: None,
-    };
+    })
+}
+
+pub(super) fn exercise(
+    device: &ffi::Device,
+    pair: &[[u8; 16]; 2],
+    main: &ffi::Buffer,
+) -> Result<(), Error> {
+    let mut copies = reserve(device)?;
+    copies.sample(main, "copy")?;
     let words =
         transfers(&mut copies, pair).map_err(|_| copies.fault.unwrap_or(Error::Verification))?;
     if words[1..12] != [48, 64, 42, 41, 2, 3, 40, 1, 1, 1, 1]
@@ -160,6 +175,7 @@ pub(super) fn exercise(device: &ffi::Device, pair: &[[u8; 16]; 2]) -> Result<(),
     {
         return Err(Error::Verification);
     }
+    copies.sample(main, "copied")?;
     eprintln!(
         "Metal ring shared_bytes=24576 upload={} download={} observed={},{} loans={} cursor={} ack={} cancelled={} returns={} late_rejected={}",
         words[1],

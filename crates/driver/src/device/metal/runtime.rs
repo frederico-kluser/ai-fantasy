@@ -13,6 +13,7 @@ pub(super) mod arenas;
 pub(super) mod capacity;
 mod copies;
 mod ffi;
+pub(super) mod leases;
 pub(super) mod monitor;
 pub(super) mod pricing;
 pub(super) mod publication;
@@ -108,23 +109,24 @@ fn generations(
     block: u32,
     pending: &mut bool,
 ) -> Result<[u8; ROOT], Error> {
+    leases::sample(device, "upload", buffer, &[])?;
     let base = buffer.address()?;
     // SAFETY: nothing has been submitted and Rust has sole access.
     let bytes = unsafe { buffer.contents()? };
     let mut lease = memory::prepare(bytes, base, block)?;
     let index = device.encode(pipeline, buffer, memory::ROWS, block)?;
     submit(device, index, pending, 14)?;
-    // SAFETY: Index completed. Validate the entire permutation and both
-    // boundaries before allowing Step to consume any address from the root.
+    // SAFETY: Index completed. Validate the permutation and both boundaries before Step.
     let bytes = unsafe { buffer.contents()? };
     lease.indexed(bytes, base, block)?;
     eprintln!("Metal index rows={} width={block} verified", memory::ROWS);
-    let mut header = [0; ROOT];
-    header.copy_from_slice(&bytes[..ROOT]);
+    let header = *bytes.first_chunk::<ROOT>().ok_or(Error::Input)?;
+    leases::sample(device, "index", buffer, &[])?;
     let first = device.encode(pipeline, buffer, memory::ROWS, block)?;
     submit(device, first, pending, 3)?;
     // SAFETY: command A completed before the scratch address is reused.
     lease.reuse(unsafe { buffer.contents()? }, base, block)?;
+    leases::sample(device, "first", buffer, &[])?;
     let second = device.encode(pipeline, buffer, memory::ROWS, block)?;
     submit(device, second, pending, 4)?;
     // SAFETY: command B completed. Check both generations before readback.
@@ -134,10 +136,19 @@ fn generations(
     );
     // SAFETY: both dispatches completed and the lease verified the full body.
     let pair = memory::samples(unsafe { buffer.contents()? })?;
+    leases::sample(device, "second", buffer, &[])?;
     *pending = true;
-    copies::exercise(device, &pair)?;
+    copies::exercise(device, &pair, buffer)?;
     *pending = false;
     Ok(header)
+}
+
+fn idle() -> Result<std::sync::MutexGuard<'static, bool>, Error> {
+    let pending = PENDING.try_lock().map_err(|_| Error::Dispatch)?;
+    if *pending {
+        return Err(Error::Dispatch);
+    }
+    Ok(pending)
 }
 
 pub(super) fn run(
@@ -148,16 +159,13 @@ pub(super) fn run(
     block: u32,
 ) -> Result<String, Error> {
     shape(entry, frame.len(), rows, block)?;
-    let mut pending = PENDING.try_lock().map_err(|_| Error::Dispatch)?;
-    if *pending {
-        return Err(Error::Dispatch);
-    }
+    let mut pending = idle()?;
     super::worker::permit(1)?;
     pressure()?;
     let _pool = ffi::Pool::open()?;
     let device = ffi::Device::open()?;
     let name = device.name()?;
-    let pipeline = device.pipeline(library, entry, block)?;
+    let (pipeline, trace) = leases::pipeline(&device, library, entry, block)?;
     super::worker::permit(2)?;
     let mut buffer = device.buffer(frame)?;
     let header = if entry == c"hc_memory_v1" {
@@ -176,5 +184,9 @@ pub(super) fn run(
     let root = header.as_slice().as_flattened();
     // SAFETY: command status confirms completion and no other owner exists.
     readback(frame, unsafe { buffer.contents()? }, root)?;
+    drop(buffer);
+    if let Some(trace) = trace {
+        trace.finish(&device)?;
+    }
     Ok(name)
 }

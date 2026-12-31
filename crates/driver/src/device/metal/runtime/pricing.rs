@@ -310,7 +310,7 @@ fn baseline(samples: [u64; 4]) -> Result<u64, Error> {
     Ok(samples[3])
 }
 
-fn context_cost(device: &ffi::Device, context: u64) -> Result<u64, Error> {
+pub(super) fn context_cost(device: &ffi::Device, context: u64) -> Result<u64, Error> {
     let [pipeline, _, _] = device.usage()?;
     let queue = {
         let _pool = ffi::Pool::open()?;

@@ -120,7 +120,10 @@ fn transmit(
 ) -> Result<Vec<u8>, Error> {
     let start = Instant::now();
     tx.write_all(bytes).map_err(|_| Error::Dispatch)?;
-    let measured = priced_stages(bytes).is_some();
+    let measured = priced_stages(bytes).is_some()
+        || bytes
+            .first_chunk()
+            .is_some_and(|job| runtime::leases::enabled(u32::from_le_bytes(*job)));
     let mut arena = bytes
         .starts_with(&10u32.to_le_bytes())
         .then(arenas::Summary::default);
