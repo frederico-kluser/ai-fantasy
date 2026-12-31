@@ -183,6 +183,15 @@ fn finish(
     output
 }
 
+fn reconcile(status: Result<(), Error>, reply: Result<Vec<u8>, Error>) -> Result<Vec<u8>, Error> {
+    // Denying a grant closes the pipe. The waiting worker then exits with
+    // Dispatch, which must not hide the parent's failed memory check.
+    match (status, reply) {
+        (Err(Error::Dispatch), Err(Error::Pressure)) => Err(Error::Pressure),
+        (status, reply) => status.and(reply),
+    }
+}
+
 fn exchange(child: &mut Child, bytes: &[u8], limit: usize) -> Result<Vec<u8>, Error> {
     let tx = child.stdin.take().ok_or(Error::Dispatch)?;
     let rx = child.stdout.take().ok_or(Error::Dispatch)?;
@@ -192,12 +201,13 @@ fn exchange(child: &mut Child, bytes: &[u8], limit: usize) -> Result<Vec<u8>, Er
     };
     std::thread::scope(|scope| {
         let io = scope.spawn(|| transmit(tx, rx, &watch, bytes, limit));
-        if let Err(error) = monitor(child, &watch) {
+        let status = monitor(child, &watch);
+        if status.is_err() {
             let _ = child.kill();
             let _ = child.wait();
-            return Err(error);
         }
-        io.join().map_err(|_| Error::Dispatch)?
+        let reply = io.join().unwrap_or(Err(Error::Dispatch));
+        reconcile(status, reply)
     })
 }
 
@@ -341,5 +351,28 @@ mod village_tests {
         let refusal = Some(Err(Error::Input));
         assert_eq!(finish(&[][..], refusal.clone(), 4), Err(Error::Input));
         assert_eq!(finish(&[1][..], refusal, 4), Err(Error::Verification));
+    }
+}
+
+#[cfg(test)]
+mod exchange_tests {
+    use super::{Error::*, reconcile};
+
+    #[test]
+    fn given_a_denied_sample_when_the_worker_loses_its_pipe_then_preserve_pressure() {
+        assert_eq!(reconcile(Err(Dispatch), Err(Pressure)), Err(Pressure));
+    }
+
+    #[test]
+    fn given_a_supervisor_failure_when_joining_then_never_accept_a_reply() {
+        assert_eq!(reconcile(Err(Timeout), Err(Pressure)), Err(Timeout));
+        assert_eq!(reconcile(Err(Pressure), Ok(vec![1])), Err(Pressure));
+        assert_eq!(reconcile(Err(Dispatch), Err(Verification)), Err(Dispatch));
+    }
+
+    #[test]
+    fn given_a_clean_exit_when_joining_then_require_the_complete_reply() {
+        assert_eq!(reconcile(Ok(()), Err(Pressure)), Err(Pressure));
+        assert_eq!(reconcile(Ok(()), Ok(vec![1])), Ok(vec![1]));
     }
 }

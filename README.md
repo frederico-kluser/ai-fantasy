@@ -45,6 +45,8 @@ Ao [ocupar a vila](<docs/engineering/native-occupation.md>), o jogo informa onde
 
 O [plano de refeição](<docs/engineering/native-planning.md>) combina fome, tempo de deslocamento e o que a pessoa percebeu. Ao encontrar a porta trancada, ela pode procurar comida nas proximidades ou pedir ajuda a um conhecido. A intenção deixa a fome e o estoque intactos.
 
+O [exemplo de produção](<docs/engineering/native-production.md>) parte do estoque que sobrou na fonte. Uma jornada concluída transforma insumos em porções e transfere o salário da oficina para o trabalhador. Se faltar insumo, a tentativa preserva todas as contas.
+
 ```bash
 cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
 cargo run --frozen --release -p hermeneutic-core --example check_routes -- target/release/hc-guard
