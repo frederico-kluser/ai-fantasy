@@ -355,3 +355,23 @@ fn given_planning_and_other_rules_when_splitting_then_preserve_the_caller_order(
     assert_eq!(results[2].refusal, Some(Refusal::Time));
     assert!(replies.next().is_none());
 }
+
+#[test]
+fn given_encounter_and_other_rules_when_splitting_then_preserve_the_caller_order() {
+    let input = [
+        call(Rule::Encounter),
+        call(Rule::Join),
+        call(Rule::Resident),
+    ];
+    let mut replies = [
+        Ok(row(Rule::Join, 0, &[0])),
+        Ok(row(Rule::Resident, Refusal::Time as u32, &[])),
+        Ok(row(Rule::Encounter, Refusal::Range as u32, &[])),
+    ]
+    .into_iter();
+    let results = split::dispatch(&input, |_| replies.next().unwrap()).unwrap();
+    assert_eq!(results[0].refusal, Some(Refusal::Range));
+    assert_eq!(results[1].values, [0]);
+    assert_eq!(results[2].refusal, Some(Refusal::Time));
+    assert!(replies.next().is_none());
+}

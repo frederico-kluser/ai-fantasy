@@ -45,6 +45,8 @@ Ao [ocupar a vila](<docs/engineering/native-occupation.md>), o jogo informa onde
 
 O [plano de refeição](<docs/engineering/native-planning.md>) combina fome, tempo de deslocamento e o que a pessoa percebeu. Ao encontrar a porta trancada, ela pode procurar comida nas proximidades ou pedir ajuda a um conhecido. A intenção deixa a fome e o estoque intactos.
 
+Em um [encontro](<docs/engineering/native-encounter.md>), o relógio e as intenções dos presentes determinam quem pode falar. O motor registra o ato e a percepção de cada pessoa. Duas pessoas que ouviram o mesmo pedido podem interpretar o tom de formas diferentes. Quem captou só um fragmento não recebe o conteúdo do pedido.
+
 ```bash
 cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
 cargo run --frozen --release -p hermeneutic-core --example check_routes -- target/release/hc-guard

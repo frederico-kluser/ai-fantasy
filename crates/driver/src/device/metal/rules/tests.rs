@@ -71,3 +71,15 @@ fn given_planning_when_admitting_then_require_a_dedicated_image() {
         Err(Error::Input)
     );
 }
+
+#[test]
+fn given_encounter_when_admitting_then_require_a_dedicated_image() {
+    let rule = Rule::Encounter;
+    let rows = pair(rule, rule);
+    assert_eq!(admit(2, 128, &rows).unwrap().1, Library::Encounter);
+    assert_eq!(check(2, 64, &pair(rule, Rule::Resident)), Err(Error::Input));
+    assert_eq!(
+        check(2, 256, &pair(Rule::Timeline, rule)),
+        Err(Error::Input)
+    );
+}

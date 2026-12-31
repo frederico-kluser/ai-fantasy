@@ -69,6 +69,7 @@ pub fn supports(rule: Rule) -> bool {
             | Rule::Geography
             | Rule::Resident
             | Rule::Planning
+            | Rule::Encounter
     )
 }
 

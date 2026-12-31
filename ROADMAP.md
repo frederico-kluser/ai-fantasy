@@ -42,7 +42,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | NPC-02 | Escolher objetivos e rever planos de deslocamento | MAP-03, NPC-01 | Concluída | [Prova](<docs/evaluation/poc/NPC-02.md>) |
 | MER-01 | Produzir, trabalhar, remunerar e controlar estoques | MAP-03 | Pendente | — |
 | MER-02 | Disputar bens, comprar, consumir e contrair dívida | MER-01, NPC-02 | Pendente | — |
-| FAL-02 | Resolver encontros, turnos, tom e escuta | FAL-01, NPC-02 | Pendente | — |
+| FAL-02 | Resolver encontros, turnos, tom e escuta | FAL-01, NPC-02 | Em curso | — |
 | FAL-03 | Ligar promessas, confiança, comércio e novas decisões | FAL-02, MER-02 | Pendente | — |
 | LIN-01 | Persistir eventos, comandos e pontos de retomada | RIT-01 | Concluída | [Prova](<docs/evaluation/poc/LIN-01.md>) |
 | LIN-02 | Consultar data e local, abrir um ramo e continuar a vila | LIN-01, FAL-03 | Pendente | — |

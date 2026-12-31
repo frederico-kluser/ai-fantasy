@@ -8,6 +8,16 @@ const DOOR: [u32; 17] = [
 ];
 const SEEK: [u32; 15] = [2, 7, 130, 1, 1502, 300, 5, 8, 5, 1, 130, 1, 4, 0, 1];
 
+fn decode(words: &[u32], trip: Option<Itinerary>) -> Result<MealPlan, Error> {
+    let hunger = Need {
+        points: words[4],
+        remainder: words[5],
+    };
+    let at = u64::from(words[2]) | (u64::from(words[3]) << 32);
+    let person = crate::resident::wire::sample(words[1], at, hunger, &[]);
+    MealPlan::read(words, trip, &person)
+}
+
 fn call(fields: &[u32]) -> Call {
     Call::new(Rule::Planning, fields).unwrap()
 }
@@ -32,7 +42,7 @@ fn given_a_walk_when_decoded_then_preserve_the_device_itinerary() {
         arrival: 0x1_0000_0082,
         routes: vec![9, 0],
     };
-    let decision = MealPlan::read(&WALK, Some(trip.clone())).unwrap();
+    let decision = decode(&WALK, Some(trip.clone())).unwrap();
     assert_eq!(decision.intent(), Intent::WalkHome);
     assert_eq!(decision.walk(), Some(&trip));
     assert_eq!(decision.at(), trip.departure);
@@ -52,7 +62,7 @@ fn given_a_door_when_replanning_then_reject_a_changed_need_or_another_walk() {
     wrong = SEEK;
     wrong[12] = 1;
     assert!(!valid_reply(&query, &wrong));
-    let decision = MealPlan::read(&SEEK, None).unwrap();
+    let decision = decode(&SEEK, None).unwrap();
     assert!(decision.locked());
     assert!(decision.has_portion());
     assert_eq!(decision.walk(), None);
@@ -74,7 +84,7 @@ fn given_a_recalled_contact_when_checking_a_target_then_bind_recognition_and_rec
     ask[12] = 3;
     assert!(valid_reply(&call(&words), &ask));
     assert_eq!(
-        MealPlan::read(&ask, None).unwrap().intent(),
+        decode(&ask, None).unwrap().intent(),
         Intent::AskForFood { person: 0 }
     );
     words[18] = 0;
@@ -237,7 +247,7 @@ fn given_a_walk_when_reporting_the_lock_then_send_the_latest_hunger_and_prior_ac
         arrival: 0x1_0000_0082,
         routes: vec![9, 0],
     };
-    let plan = MealPlan::read(&WALK, Some(trip)).unwrap();
+    let plan = decode(&WALK, Some(trip)).unwrap();
     let latest = Snapshot {
         at: 0x1_0000_0082,
         hunger: Need {
@@ -258,10 +268,7 @@ fn given_a_portion_here_when_eating_then_only_a_matching_home_can_be_echoed() {
     let query = call(&[1, 7, 100, 1, 1500, 0, 0, 500, 5, 8, 5, 1, 100, 1, 0, 0, 0]);
     let result = [1, 7, 100, 1, 1500, 0, 5, 8, 5, 1, 100, 1, 2, 0, 0];
     assert!(valid_reply(&query, &result));
-    assert_eq!(
-        MealPlan::read(&result, None).unwrap().intent(),
-        Intent::EatAtHome
-    );
+    assert_eq!(decode(&result, None).unwrap().intent(), Intent::EatAtHome);
     assert!(!valid_reply(&call(&TRIP), &result));
 }
 
@@ -269,19 +276,16 @@ fn given_a_portion_here_when_eating_then_only_a_matching_home_can_be_echoed() {
 fn given_wait_when_reading_then_reject_a_target_or_unknown_intent() {
     let mut result = WALK;
     result[12] = 0;
-    assert_eq!(
-        MealPlan::read(&result, None).unwrap().intent(),
-        Intent::Wait
-    );
+    assert_eq!(decode(&result, None).unwrap().intent(), Intent::Wait);
     result[13] = 1;
     assert!(!valid_reply(&call(&TRIP), &result));
     result[12] = 99;
-    assert_eq!(MealPlan::read(&result, None), Err(Error::Reply));
+    assert_eq!(decode(&result, None), Err(Error::Reply));
 }
 
 #[test]
 fn given_a_short_response_when_reading_then_refuse_without_a_prefix() {
-    assert_eq!(MealPlan::read(&WALK[..14], None), Err(Error::Reply));
+    assert_eq!(decode(&WALK[..14], None), Err(Error::Reply));
     assert_eq!(Home::read(&[0, 7, 8, 5]), Err(Error::Reply));
 }
 
@@ -293,4 +297,22 @@ fn given_unbalanced_stock_when_packed_then_no_request_is_built() {
         residence(&occupation).homes(5),
         Err(RouteError::Transport(Error::Shape))
     );
+}
+
+pub(crate) fn ask_fixture() -> (Resident, MealPlan) {
+    let gain = Perception {
+        id: 44,
+        recipient: 7,
+        source: Some(0),
+        subject: 3,
+        signal: crate::resident::Signal::Gain,
+        importance: 6000,
+        fidelity: 10000,
+        at: 0x1_0000_0064,
+    };
+    let person = crate::resident::wire::sample(7, gain.at, snapshot().hunger, &[gain]);
+    let mut ask = WALK;
+    ask[12] = 3;
+    let plan = MealPlan::read(&ask, None, &person).unwrap();
+    (person, plan)
 }
