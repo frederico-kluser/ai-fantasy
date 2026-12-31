@@ -1,0 +1,110 @@
+// Laboratory only. The upper 19 bits identify the physical thread in a
+// 1-D dispatch. Nine bits track accesses, four latch distinct violations.
+impl Lane {
+    #[inline(always)]
+    fn access(self, column: usize, bytes: usize, writing: bool) -> u32 {
+        let size = match column {
+            0 | 3 | 6 => 1,
+            2 | 5 | 8 => 2,
+            INDEX => 4,
+            _ => 8,
+        };
+        if size != bytes {
+            return 0;
+        }
+        match (self.word(2), writing, column) {
+            (1, true, INDEX) | (2, false, INDEX) => 1,
+            (2, false, 0..=2) => 2 << column,
+            (2, true, SCRATCH) => 16,
+            (2, false, SCRATCH) => 32,
+            (2, true, 3..=5) => 8 << column,
+            (3, false, 0..=2) => 1 << column,
+            (3, true, 6..=8) => 1 << (column - 3),
+            _ => 0,
+        }
+    }
+
+    #[inline(always)]
+    fn observe(self, column: usize, row: u32, bit: u32) -> bool {
+        // Decode the physical launch registers, independently of the
+        // requested row. Even a foreign write reports to the owner's slot.
+        let width = (self.owner >> 48) as u32;
+        let block = (self.owner >> 16) as u32;
+        let physical = block * width + (self.owner as u16 as u32);
+        let source = column < 3 && self.word(2) == 2;
+        let expected = if source { self.rows - 1 - physical } else { physical };
+        // SAFETY: position accepted exactly rows active threads. The worker
+        // appends a private initialized u32 for each one behind both guards.
+        unsafe {
+            let slot = self.root.cast_mut().add(31 + physical as usize);
+            let prior = read_volatile(slot);
+            let flag = if row >= self.rows || bit == 0 {
+                512
+            } else if row != expected {
+                2048
+            } else if column == SCRATCH && bit == 32 && prior & 16 == 0 {
+                1024
+            } else if prior & bit != 0 {
+                4096
+            } else {
+                0
+            };
+            let mark = if flag == 0 { bit } else { flag };
+            write_volatile(slot, prior | (physical << 13) | mark);
+            flag == 0
+        }
+    }
+
+    #[inline(always)]
+    fn load<T: Copy + Default>(self, column: usize, row: u32) -> T {
+        if !self.observe(column, row, self.access(column, core::mem::size_of::<T>(), false)) {
+            return T::default();
+        }
+        // SAFETY: the encoder checked every live base, width and extent.
+        // Upload precedes Index, checked Index precedes Step, scratch is local.
+        unsafe { read_volatile(self.column::<T>(column).add(row as usize)) }
+    }
+
+    #[inline(always)]
+    fn store<T: Copy>(self, column: usize, value: T) {
+        if self.observe(column, self.row, self.access(column, core::mem::size_of::<T>(), true)) {
+            // SAFETY: only the first valid attempt by this physical owner.
+            unsafe { write_volatile(self.column::<T>(column).add(self.row as usize), value) }
+        }
+    }
+
+    #[inline(always)]
+    fn challenge(self) {
+        if self.row + 1 != self.rows {
+            return;
+        }
+        // SAFETY: the diagnostic selector follows the guarded HCVM root.
+        let fault = unsafe { read_volatile(self.root.add(30)) };
+        match fault {
+            1 => { let _ = self.load::<u64>(SCRATCH, self.rows); }
+            2 => { let _ = self.load::<u64>(SCRATCH, self.row); }
+            3 => Self { row: 0, ..self }.store(SCRATCH, 0u64),
+            5 | 6 => {
+                // SAFETY: target exactly one dedicated, initialized guard
+                // byte inside this allocation. No other lane touches it.
+                let base = self.column::<u8>(SCRATCH);
+                unsafe {
+                    if fault == 5 {
+                        write_volatile(base.sub(1), 0);
+                    } else {
+                        write_volatile(base.add(8 * self.rows as usize), 0);
+                    }
+                }
+            }
+            _ => (),
+        }
+    }
+
+    #[inline(always)]
+    fn repeat(self, value: u64) {
+        // SAFETY: the worker supplies one selector after the right guard.
+        if self.row + 1 == self.rows && unsafe { read_volatile(self.root.add(30)) } == 4 {
+            self.store(SCRATCH, value);
+        }
+    }
+}

@@ -1,0 +1,89 @@
+use super::Error;
+use std::sync::atomic::{AtomicU8, Ordering};
+
+static DETECTED: AtomicU8 = AtomicU8::new(0);
+
+pub(in crate::device::metal) fn trailer() -> [u8; 1] {
+    [DETECTED.load(Ordering::Relaxed)]
+}
+
+pub(in crate::device::metal) fn receipt(code: u8) -> Result<(), Error> {
+    eprintln!("Metal access receipt={code}");
+    if code == 0 {
+        Ok(())
+    } else {
+        Err(Error::Verification)
+    }
+}
+
+fn control() -> Result<u8, Error> {
+    std::env::var("HC_FRAME_FAULT")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .filter(|value| *value <= 5)
+        .ok_or(Error::Input)
+}
+
+pub(super) fn initial(data: &[u8]) -> [u8; SIZE * 4] {
+    let mut out = [0xd3; SIZE * 4];
+    out[4 * DATA..4 * DATA + data.len()].copy_from_slice(data);
+    out
+}
+
+pub(super) fn payload(bytes: &mut [u8], n: usize) -> Result<&mut [u8], Error> {
+    if bytes.len() != SIZE * 4 || !matches!(n, 64 | 128) {
+        return Err(Error::Verification);
+    }
+    Ok(&mut bytes[4 * DATA..4 * (DATA + n)])
+}
+
+// Never rewrite payload, shadows or guard words while clearing a used log.
+// All physical words, including the unused fields, were initialized on upload.
+pub(super) fn arm(bytes: &mut [u8], n: usize, last: bool) -> Result<(), Error> {
+    payload(bytes, n)?;
+    let command = if last { control()? } else { 0 };
+    let fields = [n as u32, u32::from(command), 0];
+    bytes[..12].copy_from_slice(fields.map(u32::to_le_bytes).as_flattened());
+    let shadow = &mut bytes[16..16 + 4 * n];
+    if shadow.iter().all(|b| *b == 0xd3) {
+        for flag in shadow.chunks_exact_mut(4) {
+            flag.copy_from_slice(&1u32.to_le_bytes());
+        }
+    }
+    bytes[4 * LOG..].fill(0xd3);
+    Ok(())
+}
+
+pub(super) fn audit(
+    bytes: &mut [u8],
+    width: u32,
+    step: usize,
+    items: u32,
+) -> Result<&mut [u8], Error> {
+    let (n, expected, last) = if items == 0 {
+        (64, publication(step), step == 64)
+    } else {
+        (128, queue(step as u32, items), step == 2 && items == 65)
+    };
+    let raw: Vec<_> = bytes
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
+        .map(u32::from_le_bytes)
+        .collect();
+    let code = inspect(&raw, n, width, &expected).map_err(|()| Error::Verification)?;
+    let selected = if last { control()? } else { 0 };
+    if code != selected {
+        return Err(Error::Verification);
+    }
+    if code != 0 && DETECTED.swap(code, Ordering::Relaxed) != 0 {
+        return Err(Error::Verification);
+    }
+    let stores = expected.iter().filter(|m| **m >= W).count();
+    let loads = expected.len() - stores;
+    eprintln!(
+        "Metal access words={n} width={width} step={step} reads={loads} writes={stores} signal={code}"
+    );
+    payload(bytes, n)
+}

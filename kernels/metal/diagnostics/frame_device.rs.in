@@ -1,0 +1,78 @@
+// Private 940-word root. 0..3 are size, control and cursor. Prefix and
+// suffix guards isolate the 64 or 128 word payload starting at 136.
+// Only position(1) can reach this code, with group and lane both zero.
+#[derive(Clone, Copy)]
+struct Access(*mut u32, u64);
+
+impl Access {
+    #[inline(always)]
+    fn target(self, word: usize, op: u32) -> usize {
+        // SAFETY: fixed header and shadow initialized by the host. The
+        // cursor never addresses past the last slot, even on overflow.
+        unsafe {
+            let n = read_volatile(self.0) as usize;
+            let cursor = read_volatile(self.0.add(2));
+            let offset = if cursor < 224 { cursor } else { 0 };
+            let at = self.0.add(268 + 3 * offset as usize);
+            let shadow = read_volatile(self.0.add(4 + (word & 127)));
+            let bounds = ((word >= n) | (word >= 128)) as u32;
+            let owner = (self.1 & 0x0000_ffff_ffff_ffff != 0) as u32;
+            let uninit = ((op == 0) & (shadow != 1) & (bounds == 0)) as u32;
+            let reason = (bounds << 10) | (owner << 11) | (uninit << 9);
+            write_volatile(at, op | reason | word as u32);
+            write_volatile(at.add(1), self.1 as u32);
+            write_volatile(at.add(2), (self.1 >> 32) as u32);
+            write_volatile(self.0.add(2), cursor.wrapping_add(1));
+            // Word 3 is initialized padding outside the frame. A failed read
+            // can only touch that padding, and a failed store is suppressed.
+            if (reason == 0) & (cursor < 224) {
+                136 + word
+            } else {
+                3
+            }
+        }
+    }
+
+    #[inline(always)]
+    fn read(self, word: usize) -> u32 {
+        let index = self.target(word, 0);
+        // SAFETY: the selected offset is the initialized word or fixed padding.
+        unsafe { read_volatile(self.0.add(index)) }
+    }
+
+    #[inline(always)]
+    fn put(self, word: usize, value: u32) {
+        let index = self.target(word, 256);
+        if index != 3 {
+            // SAFETY: target checked both logical and physical frame extents.
+            unsafe { write_volatile(self.0.add(index), value) }
+        }
+    }
+
+    // A single controlled mutation after the last real command. The end
+    // guard belongs to the diagnostic allocation, never to the real payload.
+    #[inline(always)]
+    fn control(self) {
+        // SAFETY: fixed header, bitmap and guard slots all lie in 0..940.
+        unsafe {
+            let n = read_volatile(self.0) as usize;
+            if !matches!(n, 64 | 128) {
+                return;
+            }
+            let (last, value) = if n == 64 { (8, 0) } else { (15, 65) };
+            match read_volatile(self.0.add(1)) {
+                1 => {
+                    self.read(n);
+                }
+                2 => {
+                    write_volatile(self.0.add(4), 0);
+                    self.read(0);
+                }
+                3 => self.put(last, value),
+                4 => write_volatile(self.0.add(136 + n), 0xd3d3_d3d2),
+                5 => Access(self.0, self.1 | 1).put(last, value),
+                _ => (),
+            }
+        }
+    }
+}

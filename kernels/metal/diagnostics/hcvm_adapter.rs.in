@@ -1,0 +1,66 @@
+// Keep the uninstrumented 2 MiB admission plan. Prove *before* allocation
+// that Metal's per-buffer 16 KiB bounds, including all laboratory overhead,
+// fit the original aggregate ceiling of every phase.
+impl Trial {
+    fn instrumented_price(&self) -> Result<(), Error> {
+        for (phase, cost) in self.price.phases.iter().enumerate() {
+            let mut peak = 0;
+            for (i, line) in self.price.lines[..slot::SLOTS].iter().enumerate() {
+                let life = line.buffer.life;
+                if line.buffer.copies != 0 && (life.first..=life.last).contains(&phase) {
+                    let bytes = hcvm::physical(i, self.rows, self.probe.bytes(i));
+                    peak += bytes.next_multiple_of(16384) as u64;
+                }
+            }
+            if peak > cost.device {
+                return Err(Error::Budget);
+            }
+        }
+        Ok(())
+    }
+
+    fn logical(&mut self, slot: usize) -> Result<Vec<u8>, Error> {
+        hcvm::unpack(slot, self.rows, self.mapped(slot)?)
+    }
+
+    fn check_guards(&mut self, fault: u32) -> Result<usize, Error> {
+        let mut pairs = 1;
+        for i in 1..slot::SLOTS {
+            if self.slots[i].is_some() {
+                hcvm::guards(i, self.rows, self.mapped(i)?, fault)?;
+                pairs += if matches!(i, slot::INDEX | slot::SCRATCH) { 1 } else { 3 };
+            }
+        }
+        Ok(2 * pairs)
+    }
+
+    fn inspect(&mut self, header: &[u8; 112], op: Operation, fault: u32) -> Result<(), Error> {
+        let (rows, width) = (self.rows, self.width);
+        let root = self.mapped(slot::ROOT)?;
+        if root.len() != hcvm::physical(0, rows, 112) {
+            return Err(Error::Verification);
+        }
+        hcvm::marks(root, header, op as u32, fault)?;
+        let guards = self.check_guards(fault)?;
+        self.verify(op)?;
+        let (reads, writes) = match op {
+            Operation::Index => (0, rows),
+            Operation::Step => (5 * rows, 4 * rows),
+            Operation::Read => (3 * rows, 3 * rows),
+        };
+        let op = op as u32;
+        eprintln!("Metal hcvm op={op} rows={rows} width={width} owners={rows} reads={reads} writes={writes} guards={guards} fault={fault}");
+        Ok(())
+    }
+}
+
+// No control is reachable in the distributed runtime. The sole induced case
+// runs only in the final command without a reader. It still drains normally.
+fn selector(reader: bool, rows: u32) -> Result<u32, Error> {
+    let fault = std::env::var("HC_LAB_HCVM").ok()
+        .and_then(|s| s.parse::<u32>().ok()).ok_or(Error::Input)?;
+    match (reader, rows, fault) {
+        (_, _, 0) | (false, 257, 1..=6) => Ok(fault),
+        _ => Err(Error::Input),
+    }
+}

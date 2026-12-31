@@ -39,3 +39,12 @@ O código Metal de teste em [checks.metal](<checks.metal>) declara os cinco pare
 O [rastreador de escritas](<trace_hcvm.py>) compila cópias do código Rust de memória com instrumentação na função que grava uma coluna. A identidade de cada variante fica congelada no roteiro. A ponte converte o ponteiro de destino para um inteiro só no ensaio, para o [oráculo](<stores.rs>) verificar o intervalo. Nenhum endereço sai do executor. O registro de 67.848 bytes fica depois do cabeçalho de 112 bytes. Cada thread ativa tem onze posições privativas de 24 bytes. Uma segunda gravação no mesmo campo marca a posição como duplicada. A leitura ocorre após a confirmação do Metal. O oráculo exige contagem unitária nas saídas, intervalos disjuntos, larguras e donos exatos e sentinelas intactas em todas as posições sem escrita.
 
 Os diagnósticos próprios cobrem as tentativas descritas e as escritas de HCVM observadas. A confirmação de `shaderValidation` demonstra a instrumentação do pipeline. Um sinal do diagnóstico próprio não constitui um alerta nativo do driver. A atribuição de todas as escritas de outros protocolos e o balanço completo de recursos do processo continuam sujeitos a verificação separada.
+
+## Cobertura complementar de VRM-08
+
+Executar uma coleta por vez em diretórios novos. Cada procedimento descreve suas cópias temporárias, validações e limitações.
+
+- [Colunas HCVM](<../../../docs/engineering/native-hcvm-safety.md>) inclui tamanhos de fronteira, leituras e propriedade das saídas.
+- [Quadros HCPR e HCQ6](<../../../docs/engineering/native-frame-safety.md>) confere a ordem de acesso de cada comando, as filas e as guardas.
+- [Recursos Metal](<../../../docs/engineering/native-metal-balance.md>) confere as identidades e a ordem de entrega e devolução.
+- [Processos e transferências](<../../../docs/engineering/native-host-safety.md>) verifica o heap Rust, descritores, filhos e leituras sob compactação.
