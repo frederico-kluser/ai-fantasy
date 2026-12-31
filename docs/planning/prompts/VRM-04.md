@@ -30,11 +30,13 @@ Criar anel limitado de blocos de RAM fixada para entrada e saída. Controlar os 
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] A RAM fixada fica dentro do teto e nenhum bloco emprestado é sobrescrito.
-- [ ] Nenhuma resposta mistura partes de duas revisões ou perde silenciosamente um intervalo.
-- [ ] O cancelamento devolve a posição ao conjunto livre uma única vez após a cópia, inclusive com confirmação atrasada.
+- [x] A RAM fixada fica dentro do teto e nenhum bloco emprestado é sobrescrito.
+- [x] Nenhuma resposta mistura partes de duas revisões ou perde silenciosamente um intervalo.
+- [x] O cancelamento devolve a posição ao conjunto livre uma única vez após a cópia, inclusive com confirmação atrasada.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-31-vrm-04-gpu.md>) · [PR 205](https://github.com/frederico-kluser/ai-fantasy/pull/205)
 
 Anexar sequência de eventos e bytes nas duas direções. Em bloqueio, separar a fila de controle da fila de observação.
 
