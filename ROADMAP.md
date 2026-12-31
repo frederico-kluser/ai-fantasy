@@ -44,7 +44,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | MER-02 | Disputar bens, comprar, consumir e contrair dívida | MER-01, NPC-02 | Pendente | — |
 | FAL-02 | Resolver encontros, turnos, tom e escuta | FAL-01, NPC-02 | Pendente | — |
 | FAL-03 | Ligar promessas, confiança, comércio e novas decisões | FAL-02, MER-02 | Pendente | — |
-| LIN-01 | Persistir eventos, comandos e pontos de retomada | RIT-01 | Pendente | — |
+| LIN-01 | Persistir eventos, comandos e pontos de retomada | RIT-01 | Concluída | [Prova](<docs/evaluation/poc/LIN-01.md>) |
 | LIN-02 | Consultar data e local, abrir um ramo e continuar a vila | LIN-01, FAL-03 | Pendente | — |
 | JOG-02 | Integrar ações físicas e interrupções ao relógio | JOG-01, NPC-02, LIN-01 | Pendente | — |
 | JOG-03 | Jogar o dia 15 pelo consumidor de teste e comparar futuros | JOG-02, LIN-02 | Pendente | — |
