@@ -2,8 +2,8 @@
 use super::{Building, Route, Scenario, WorldMap};
 use crate::{Call, Error, LocalGpu, Refusal, Rule, clock::Event};
 
-const SITES: u32 = 16;
-const EDGES: u32 = 32;
+pub(super) const SITES: u32 = 16;
+pub(super) const EDGES: u32 = 32;
 
 /// Owned geography. Borrow its tables using [GeneratedMap::view].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46,7 +46,7 @@ impl Itinerary {
     }
 }
 
-/// Failure to generate a map or obtain a complete trip.
+/// Failure to generate, occupy or travel across a map.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RouteError {
     /// The given place ID is absent from the source table.
@@ -227,12 +227,16 @@ fn itinerary(input: &[u32], values: &[u32]) -> bool {
 pub(crate) fn valid_reply(call: &Call, values: &[u32]) -> bool {
     match &call.fields[2..] {
         [0, _, _, n @ 1..=SITES] => Tables::parse(values).is_some_and(|table| table.valid(*n)),
+        input @ [2, ..] => super::occupation::valid_reply(input, values),
         input => itinerary(input, values),
     }
 }
 
 impl WorldMap<'_> {
-    fn slot(&self, id: u32) -> Result<u32, RouteError> {
+    pub(super) fn slot(&self, id: u32) -> Result<u32, RouteError> {
+        if self.places.len() > SITES as usize || self.routes.len() > EDGES as usize {
+            return Err(Error::Shape.into());
+        }
         self.places
             .iter()
             .position(|&place| place == id)
@@ -240,19 +244,10 @@ impl WorldMap<'_> {
             .ok_or(RouteError::UnknownPlace(id))
     }
 
-    pub(super) fn request(&self, [from, to]: [u32; 2], start: u64) -> Result<Call, RouteError> {
-        if self.places.len() > SITES as usize || self.routes.len() > EDGES as usize {
-            return Err(Error::Shape.into());
-        }
-        let mut words = vec![
-            1,
-            self.slot(from)?,
-            self.slot(to)?,
-            start as u32,
-            (start >> 32) as u32,
-            self.places.len() as u32,
-            self.routes.len() as u32,
-        ];
+    pub(super) fn network(&self, prefix: [u32; 5]) -> Result<Vec<u32>, RouteError> {
+        let mut words = Vec::with_capacity(7 + self.routes.len() * 5);
+        words.extend(prefix);
+        words.extend([self.places.len() as u32, self.routes.len() as u32]);
         for route in self.routes {
             words.extend([
                 route.id,
@@ -262,12 +257,23 @@ impl WorldMap<'_> {
                 (route.seconds >> 32) as u32,
             ]);
         }
+        Ok(words)
+    }
+
+    pub(super) fn request(&self, [from, to]: [u32; 2], start: u64) -> Result<Call, RouteError> {
+        let words = self.network([
+            1,
+            self.slot(from)?,
+            self.slot(to)?,
+            start as u32,
+            (start >> 32) as u32,
+        ])?;
         Ok(Call::new(Rule::Geography, &words)?)
     }
 }
 
 impl LocalGpu {
-    fn geography(&self, request: Call, block: u32) -> Result<Vec<u32>, RouteError> {
+    pub(super) fn geography(&self, request: Call, block: u32) -> Result<Vec<u32>, RouteError> {
         let mut rows = self.evaluate(&[request], block)?;
         let row = rows.pop().ok_or(Error::Reply)?;
         if let Some(reason) = row.refusal {

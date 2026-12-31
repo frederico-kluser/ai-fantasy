@@ -289,8 +289,9 @@ pub fn counters(worker: &Path, input: &[[u32; 6]], block: u32) -> Result<Vec<[u3
 ///
 /// # Errors
 /// Rejects any unsupported rule, invalid shape, worker failure or damaged row.
-/// A physical command must contain only Resident calls or only other rules.
-/// Split mixed requests before packing to preserve physical row ownership.
+/// Each physical command uses a single library. Geography calls form one
+/// group, Resident calls another, and the remaining supported rules share
+/// the History library. Split before packing to preserve row ownership.
 pub fn history(worker: &Path, count: u32, block: u32, input: &[u8]) -> Result<Vec<u8>, Error> {
     let batch = rules::check(count, block, input)?;
     let frame = launch(worker, [4, count, block], input, batch.size())?;

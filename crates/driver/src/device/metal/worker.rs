@@ -7,6 +7,7 @@ const DISPATCH: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/dispatch.
 const MEMORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/memory.metallib"));
 const DRAWS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/draws.metallib"));
 const HISTORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/history.metallib"));
+const GEOGRAPHY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/geography.metallib"));
 const RESIDENT: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/resident.metallib"));
 const VILLAGE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/village.metallib"));
 const ADVANCE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/advance.metallib"));
@@ -45,6 +46,7 @@ fn history(input: &[u8], rows: u32, width: u32) -> Result<(String, Vec<u8>), Err
     let (batch, image) = rules::admit(rows, width, input)?;
     let library = match image {
         rules::Library::History => HISTORY,
+        rules::Library::Geography => GEOGRAPHY,
         rules::Library::Resident => RESIDENT,
     };
     let mut frame = batch.frame(input).map_err(|_| Error::Input)?;

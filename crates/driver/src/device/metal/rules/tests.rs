@@ -32,6 +32,30 @@ fn given_a_mixed_frame_when_submitting_then_never_launch_the_worker() {
 fn given_a_single_class_when_admitting_then_select_the_reviewed_image() {
     let old = pair(Rule::Timeline, Rule::Counter);
     let people = pair(Rule::Resident, Rule::Resident);
+    let maps = pair(Rule::Geography, Rule::Geography);
+    assert_eq!(admit(2, 128, &maps).unwrap().1, Library::Geography);
     assert_eq!(admit(2, 64, &old).unwrap().1, Library::History);
     assert_eq!(admit(2, 256, &people).unwrap().1, Library::Resident);
+}
+
+#[test]
+fn given_geography_and_another_image_when_admitting_then_reject_both_orders() {
+    let geography = Rule::Geography;
+    let people = Rule::Resident;
+    let old = Rule::Timeline;
+    assert_eq!(check(2, 64, &pair(geography, old)), Err(Error::Input));
+    assert_eq!(check(2, 64, &pair(old, geography)), Err(Error::Input));
+    assert_eq!(check(2, 128, &pair(geography, people)), Err(Error::Input));
+    assert_eq!(check(2, 128, &pair(people, geography)), Err(Error::Input));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn given_geography_and_history_when_submitting_then_never_launch_the_worker() {
+    let bytes = pair(Rule::Timeline, Rule::Geography);
+    let absent = std::path::Path::new("absent");
+    assert_eq!(
+        super::super::history(absent, 2, 64, &bytes),
+        Err(Error::Input)
+    );
 }

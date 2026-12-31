@@ -6,8 +6,9 @@ publication remain in Rust. No host runtime is linked into a Metal library.
 
 import re
 
-RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline", "Geography")
-MODULES = ("bridge", "identity", "random", "reconstruct", "timeline", "geography", "resident")
+RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline")
+SPECIAL = {"geography": ("map", "Geography"), "resident": ("personal", "Resident")}
+MODULES = ("bridge", "identity", "random", "reconstruct", "timeline", "geography", "occupation", "resident")
 
 
 def inline(text):
@@ -58,8 +59,9 @@ def device(source, once, params):
 def stage(path, texts, once, params):
     template = texts["kernels/metal/history.rs.in"]
     (path / "history.rs").write_text(template)
-    (path / "resident.rs").write_text(once(
-        template, r"ops/history/mod\.rs", "ops/history/personal.rs"))
+    for name, (module, _) in SPECIAL.items():
+        (path / (name + ".rs")).write_text(once(
+            template, r"ops/history/mod\.rs", f"ops/history/{module}.rs"))
     ops = path / "ops"
     (ops / "history").mkdir(parents=True)
     for name in ("batch.rs", "rule.rs", "program.rs"):
@@ -78,7 +80,8 @@ def stage(path, texts, once, params):
     (ops / "draws.rs").write_text(inline(texts["kernels/src/draws.rs"]))
     source = texts["kernels/src/history/mod.rs"]
     (ops / "history/mod.rs").write_text(inline(select(source)))
-    (ops / "history/personal.rs").write_text(inline(select(source, ("Resident",))))
+    for module, rule in SPECIAL.values():
+        (ops / f"history/{module}.rs").write_text(inline(select(source, (rule,))))
     (ops / "device.rs").write_text(inline(device(texts["kernels/src/device.rs"], once, params)))
 
 
@@ -89,7 +92,7 @@ def traps(llvm, name):
     reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub|mul|shl)_overflow)"
     call = r"^  tail call void @" + symbol + reason + r"\(ptr [^\n]*\) #\d+(?:, !noalias !\d+)?\n  unreachable$"
     llvm, count = re.subn(call, "  call void @llvm.trap()\n  unreachable", llvm, flags=re.M)
-    if count != {"history": 50, "resident": 78}.get(name):
+    if count != {"history": 14, "geography": 54, "resident": 78}.get(name):
         raise ValueError("blocos de falha históricos incompatíveis")
     # Only drop the two pinned range hints on fixed-point body clamps.
     llvm = llvm.replace("@llvm.smax.i64(i64 range(i64 -2177280000, 906912001) ",

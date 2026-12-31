@@ -56,8 +56,9 @@ fn valid_layout(call: &Call, values: &[u32]) -> bool {
 
 impl LocalGpu {
     /// Evaluate supported History calls in order, preserving typed refusals.
-    /// On Metal a mixed batch uses at most two supervised commands, one for
-    /// Resident and one for all other supported rules. Both must succeed.
+    /// Metal submits one supervised command per nonempty library group,
+    /// in History, Geography, Resident order. A mixed batch uses at most
+    /// three commands. Results are returned only after all groups succeed.
     ///
     /// # Errors
     /// Accepts 1 to 1,025 calls and blocks of 64, 128 or 256 threads. Unsupported

@@ -252,3 +252,90 @@ fn given_a_lost_second_worker_when_reassembling_then_publish_nothing() {
     assert_eq!(result, Err(Error::Worker));
     assert!(replies.next().is_none());
 }
+
+// The selected path is empty because the origin and destination coincide.
+fn local_trip() -> Call {
+    Call::new(Rule::Geography, &[1, 0, 0, 4, 0, 1, 0]).unwrap()
+}
+
+fn trip_frame() -> Vec<u8> {
+    row(Rule::Geography, 0, &[1, 4, 0, 4, 0])
+}
+
+#[test]
+fn given_three_libraries_when_submitting_then_group_stably_and_restore_order() {
+    let home = local_trip();
+    let person = call(Rule::Resident);
+    let query = call(Rule::Join);
+    let away = Call::new(Rule::Geography, &[1, 0, 1, 4, 0, 2, 0]).unwrap();
+    let input = [person.clone(), home.clone(), query.clone(), away.clone()];
+    let mut paths = trip_frame();
+    paths.extend(row(Rule::Geography, Refusal::Missing as u32, &[]));
+    let mut replies = [
+        Ok(row(Rule::Join, 0, &[0])),
+        Ok(paths),
+        Ok(row(Rule::Resident, Refusal::Invalid as u32, &[])),
+    ]
+    .into_iter();
+    let mut sent = Vec::new();
+    let result = split::dispatch(&input, |group| {
+        sent.push(group.to_vec());
+        replies.next().unwrap()
+    })
+    .unwrap();
+    assert_eq!(sent, [vec![query], vec![home, away], vec![person]]);
+    assert_eq!(result.len(), 4);
+    assert_eq!(result[0].refusal, Some(Refusal::Invalid));
+    assert_eq!(result[1].values, [1, 4, 0, 4, 0]);
+    assert_eq!(result[2].values, [0]);
+    assert_eq!(result[3].refusal, Some(Refusal::Missing));
+}
+
+#[test]
+fn given_no_history_when_submitting_then_skip_it_and_keep_geography_first() {
+    let input = [call(Rule::Resident), local_trip()];
+    let mut replies = [
+        Ok(trip_frame()),
+        Ok(row(Rule::Resident, Refusal::Invalid as u32, &[])),
+    ]
+    .into_iter();
+    let result = split::dispatch(&input, |_| replies.next().unwrap()).unwrap();
+    assert_eq!(result[1].rule, Rule::Geography);
+    assert!(replies.next().is_none());
+}
+
+#[test]
+fn given_only_geography_when_submitting_then_use_one_frame() {
+    let input = [local_trip(), local_trip()];
+    let mut submitted = Vec::new();
+    let result = split::dispatch(&input, |rows| {
+        submitted.push(rows.to_vec());
+        Ok([trip_frame(), trip_frame()].concat())
+    })
+    .unwrap();
+    assert_eq!(submitted, [input.to_vec()]);
+    assert_eq!(result.len(), 2);
+}
+
+#[test]
+fn given_a_failed_geography_frame_when_submitting_then_never_send_residents() {
+    let calls = [call(Rule::Resident), call(Rule::Join), local_trip()];
+    let mut replies = [Ok(row(Rule::Join, 0, &[0])), Err(Error::Worker)].into_iter();
+    let result = split::dispatch(&calls, |_| replies.next().unwrap());
+    assert_eq!(result, Err(Error::Worker));
+    assert!(replies.next().is_none());
+}
+
+#[test]
+fn given_a_truncated_third_frame_when_decoding_then_discard_the_whole_batch() {
+    let calls = [call(Rule::Resident), call(Rule::Join), local_trip()];
+    let mut replies = [
+        Ok(row(Rule::Join, 0, &[0])),
+        Ok(trip_frame()),
+        Ok(vec![0; 12]),
+    ]
+    .into_iter();
+    let result = split::dispatch(&calls, |_| replies.next().unwrap());
+    assert_eq!(result, Err(Error::Reply));
+    assert!(replies.next().is_none());
+}
