@@ -99,7 +99,11 @@ Nas linhas `Metal leases`, `upload` precede o índice, `index` antecede A, `firs
 
 ## Matriz de quitação de VRM-04 no M1
 
-**Plano pendente na pausa de 31/12/2026.** A coleta física desta matriz não começou. O [ROADMAP](<../../ROADMAP.md#estado-do-desenvolvimento>) registra a pausa e os recibos já aprovados.
+**Plano da prova física após a retomada.** O [DAG de sociedade](<society-dag.md>) mantém a quitação de memória em ordem. O [registro da pausa](<../../ROADMAP-native.md#estado-do-desenvolvimento>) identifica a revisão que preservou as sondas. O aceite requer o recibo da ficha.
+
+Para cada T usar um caso de host e seis casos em hardware. Fixar a ordem em uma linha por largura crescente e depois 257 linhas nas mesmas larguras. Na comparação, verificar separadamente os dois prefixos de 16 bytes por revisão, pois a carga de dados difere entre os dois formatos. O contador de operações cobre 48 bytes de envio e 64 de leitura por anel. Exigir o retorno à linha de base e contabilizar a página principal apenas se permanecer viva.
+
+Numerar os controles de host de 1 a 12 conforme a conferência funcional. O caso 13 rejeita a largura inválida. Os casos 14 a 19 repetem as alterações de arena. Os casos 20 a 26 invertem uma palavra do recibo de transferência por processo. O caso 27 retira o dispositivo. Construir os controles em cópias isoladas da revisão de prova, uma alteração por vez. Verificar o módulo incorporado e preservar os erros e as medições de cada execução. Não substituir resultados que falharam.
 
 Comparar os [21 casos e 26 negativos funcionais](<../evaluation/2026-12-30-vrm-04-sim.txt>) aos resultados do M1. Repetir os [eventos do anel](<native-arenas.md#anel-de-transferências-em-vrm-04>) em blocos de 64, 128 e 256 threads. Usar duas entradas físicas distintas em cada largura.
 

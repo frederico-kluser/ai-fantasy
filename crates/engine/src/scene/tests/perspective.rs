@@ -1,7 +1,7 @@
 use super::fixture::words;
 use super::*;
 
-fn view(observer: u8, count: usize) -> Vec<u32> {
+pub(super) fn view(observer: u8, count: usize) -> Vec<u32> {
     let raw = include_str!("../../../../../eval/native/play.txt");
     let prefix = format!("137 {observer} {count} ");
     let line = raw.lines().find(|s| s.starts_with(&prefix)).unwrap();
