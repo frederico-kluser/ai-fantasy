@@ -120,3 +120,17 @@ fn given_a_late_event_when_encoded_then_preserve_all_time_and_id_bits() {
     assert_eq!(result.event, job.work.event.id);
     assert_eq!(result.workshop.closed_at, job.work.event.due);
 }
+
+#[test]
+fn given_a_travel_phase_when_encoding_a_shift_then_reject_the_unrelated_event() {
+    let mut trip = shift();
+    trip.work.event.phase = 0;
+    assert!(matches!(trip.encode(workshop(), 220), Err(Error::Shape)));
+}
+
+#[test]
+fn given_another_station_when_encoding_a_shift_then_reject_the_unrelated_resource() {
+    let mut other = shift();
+    other.work.event.resource = 43;
+    assert!(matches!(other.encode(workshop(), 220), Err(Error::Shape)));
+}

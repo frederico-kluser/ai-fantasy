@@ -12,7 +12,7 @@
 
 Na [API de produção](<../../crates/engine/src/production.rs>), `Workshop` guarda a revisão, a hora da última liquidação, o estoque de um insumo, o alimento disponível e o caixa da oficina. Para iniciar na fonte de uma vila pronta, use `occupation.supply.place` e `occupation.remaining`. As porções já distribuídas às casas ficam fora da oficina.
 
-Monte um `Shift` com a revisão da reserva, a conta do trabalhador, as condições combinadas e a `Resolution` do evento de trabalho. Passe o instante do corte em segundos inteiros. A integração identifica qual evento corresponde ao turno. A GPU confere se o evento foi concedido ao titular da conta e se já terminou.
+Monte um `Shift` com a revisão da reserva, a conta do trabalhador, as condições combinadas e a `Resolution` do evento de trabalho. Passe o instante do corte em segundos inteiros. A integração identifica qual evento corresponde ao turno. Reserve a fase `production::WORK_PHASE` (1) para jornadas. Use o identificador do local da oficina em `event.resource`. A API recusa uma fase de viagem ou o recurso de outra oficina com `Error::Shape` antes da submissão. O recurso zero é independente no relógio. Se o local tiver ID zero, serialize as reservas na origem. A GPU confere se o evento foi concedido ao titular da conta e se já terminou.
 
 ```rust
 use hermeneutic_core::{

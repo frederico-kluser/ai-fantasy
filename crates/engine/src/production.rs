@@ -11,6 +11,9 @@ use crate::{Call, Error, LocalGpu, Refusal, Rule, clock::Resolution, world_map::
 #[cfg(test)]
 mod tests;
 
+/// Clock phase reserved for shifts. Use the station's food place as the resource.
+pub const WORK_PHASE: u32 = 1;
+
 const INPUT: usize = 23;
 const OUTPUT: usize = 15;
 
@@ -46,6 +49,7 @@ pub struct Shift {
     /// Worker account before payment.
     pub worker: Worker,
     /// Resolution of the work event, including its start, due time and grant.
+    /// Must carry [WORK_PHASE] and the station's food place as its resource.
     pub work: Resolution,
     /// Positive number of whole work seconds per portion.
     pub seconds_per_portion: u32,
@@ -92,6 +96,9 @@ impl From<Error> for ProductionError {
 impl Shift {
     fn encode(self, station: Workshop, now: u64) -> Result<Call, Error> {
         let event = self.work.event;
+        if event.phase != WORK_PHASE || event.resource != station.food.place {
+            return Err(Error::Shape);
+        }
         let words = [
             station.revision,
             station.closed_at as u32,
@@ -203,7 +210,8 @@ impl LocalGpu {
     /// same state are independent simulations.
     ///
     /// # Errors
-    /// Refuses stale revisions, a different actor, work without a grant,
+    /// A mismatched phase or station resource is a transport [Error::Shape].
+    /// The device refuses stale revisions, a different actor, work without a grant,
     /// overlapping or unfinished shifts and fractional production cycles.
     /// Missing inputs, insufficient cash, zero rates and arithmetic overflow
     /// also refuse the entire shift. The elapsed time and amounts must fit
