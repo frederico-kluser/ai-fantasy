@@ -36,7 +36,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | FAL-01 | Expor atos de diálogo e percepções individuais para encenação | — | Concluída | [Prova](<docs/evaluation/poc/FAL-01.md>) |
 | JOG-01 | Definir pedidos, ações pendentes e resultados do jogo | — | Concluída | [Prova](<docs/evaluation/poc/JOG-01.md>) |
 | RIT-01 | Avançar o relógio por eventos com ordem estável e pausa | VRM-08 | Concluída | [Prova](<docs/evaluation/poc/RIT-01.md>) |
-| MAP-02 | Gerar ou carregar locais, construções e rotas com custo | MAP-01, RIT-01 | Pendente | — |
+| MAP-02 | Gerar ou carregar locais, construções e rotas com custo | MAP-01, RIT-01 | Em curso | — |
 | MAP-03 | Povoar, distribuir recursos e verificar o cenário | MAP-02 | Pendente | — |
 | NPC-01 | Integrar necessidades, emoções, traços e memória | RIT-01 | Pendente | — |
 | NPC-02 | Escolher objetivos e rever planos de deslocamento | MAP-03, NPC-01 | Pendente | — |

@@ -71,6 +71,8 @@ declare_rules! {
     Lifespan = 13 => History;
     /// Advance a bounded event clock, resolving simultaneous exclusive requests.
     Timeline = 14 => History;
+    /// Generate immutable geography or find a minimum-time directed itinerary.
+    Geography = 15 => History;
     /// Project direct facts and received news under field-specific visibility rights.
     Project = 20 => Archive;
     /// Publish checked immutable revisions with request idempotency.

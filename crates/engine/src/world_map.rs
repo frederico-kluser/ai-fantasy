@@ -1,4 +1,4 @@
-//! Borrowed geography supplied by a game. Import checks only the shape of the
+//! Immutable geography generated on the GPU or supplied by a game. Import checks only the shape of the
 //! request. Occupancy, access, travel and scenario feasibility belong to the GPU.
 //!
 //! Each table has its own ID space. IDs may be sparse, including zero. A route
@@ -17,6 +17,10 @@
 //! assert_eq!(map.routes()[0].seconds, 300);
 //! assert_eq!(map.scenario(), start);
 //! ```
+
+mod travel;
+pub(crate) use travel::valid_reply;
+pub use travel::{GeneratedMap, Itinerary, RouteError};
 
 /// A building on the source map. Its occupants belong to the simulation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -195,3 +199,6 @@ impl Route {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod travel_tests;

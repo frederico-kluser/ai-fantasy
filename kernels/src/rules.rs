@@ -101,6 +101,28 @@ pub(crate) struct Call {
 }
 
 impl Call {
+    /// Read only values initialized by this lane in its own response.
+    #[cfg(feature = "history")]
+    pub fn output(&self, i: u32) -> u32 {
+        assert!(i < self.len);
+        self.r.get(self.r.mode.status() as u32 + 2 + i)
+    }
+
+    /// Remove temporary labels before publishing a path. The transport
+    /// requires zero padding even when the final response is shorter.
+    #[cfg(feature = "history")]
+    pub fn discard_prefix(&mut self, words: u32) {
+        assert!(words <= self.len);
+        let kept = self.len - words;
+        for i in 0..kept {
+            self.fill(i, self.output(words + i));
+        }
+        for i in kept..self.len {
+            self.fill(i, 0);
+        }
+        self.len = kept;
+    }
+
     #[cfg(any(feature = "cast", feature = "reunion", feature = "march"))]
     pub fn empty(&self) -> List {
         List {
@@ -151,7 +173,8 @@ impl Call {
         feature = "utility",
         feature = "verdict",
         feature = "direction",
-        feature = "march"
+        feature = "march",
+        feature = "history"
     ))]
     pub fn fill(&self, i: u32, x: u32) {
         assert!(i < self.len);
