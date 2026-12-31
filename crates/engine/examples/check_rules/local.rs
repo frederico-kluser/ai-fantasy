@@ -89,8 +89,8 @@ mod tests {
     #[test]
     fn given_the_local_history_subset_when_loading_then_every_frozen_case_is_present() {
         let rows = references();
-        assert_eq!(rows.len(), 41);
-        assert_eq!(rows.iter().filter(|case| case.expected[0] != 0).count(), 16);
+        assert_eq!(rows.len(), 44);
+        assert_eq!(rows.iter().filter(|case| case.expected[0] != 0).count(), 17);
         let pairs = missing_pairs(&rows);
         assert_eq!(pairs.len(), 22);
         let (pairs, extra) = pairs.as_chunks::<2>();

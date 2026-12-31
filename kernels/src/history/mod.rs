@@ -13,6 +13,7 @@ mod random;
 mod reconstruct;
 mod resident;
 mod timeline;
+mod walk;
 use crate::rules::{Call, Check, Rule};
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     match code {

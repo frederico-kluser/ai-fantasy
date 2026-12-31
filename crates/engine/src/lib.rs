@@ -52,3 +52,4 @@ pub mod clock;
 pub mod game;
 pub mod journal;
 pub mod planning;
+pub mod walk;

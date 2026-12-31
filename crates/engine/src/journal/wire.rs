@@ -9,10 +9,10 @@ const MIN_RECEIPT: usize = 24 + 3 * 4 + 16;
 // Each event is either pending (at most one active ID), or resolved (flag and draw).
 const MAX_RECEIPT: usize = MIN_RECEIPT + LIMIT * (EVENT_BYTES + 8);
 const MAX_RECORD: usize = 8 + 4 + LIMIT * EVENT_BYTES + 4 + MAX_RECEIPT;
-pub(super) const MAX_BYTES: usize = 8 + 24 + 4 + MAX_RECORDS * MAX_RECORD + 8;
+pub(crate) const MAX_BYTES: usize = 8 + 24 + 4 + MAX_RECORDS * MAX_RECORD + 8;
 
 // FNV-1a checks storage integrity only. The GPU verifies simulation results.
-pub(super) fn checksum(bytes: &[u8]) -> u64 {
+pub(crate) fn checksum(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xcbf29ce484222325, |v, &b| {
         (v ^ u64::from(b)).wrapping_mul(0x100000001b3)
     })

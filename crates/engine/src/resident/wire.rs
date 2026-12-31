@@ -216,3 +216,19 @@ pub(super) fn unpack(
     }
     Ok(snapshots)
 }
+
+// The complete private continuation, including the levels normally omitted
+// from a request because the device derives them again from origin and age.
+pub(crate) fn checkpoint(person: &Resident) -> Result<Vec<u32>, Error> {
+    let call = person.during(Activity::Wait).request(person.at, &[])?;
+    let mut fields = call.fields[2..].to_vec();
+    let tracks = person.feelings.as_ref().ok_or(Error::Shape)?;
+    fields.extend(tracks.iter().flat_map(|t| [t.level, t.baseline]));
+    fields.push(match person.tension {
+        Some(Tension::None) => 0,
+        Some(Tension::Tense) => 1,
+        Some(Tension::Marked) => 2,
+        None => return Err(Error::Shape),
+    });
+    Ok(fields)
+}

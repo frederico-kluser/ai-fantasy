@@ -110,6 +110,9 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(re.findall(r"Rule::(\w+) =>", source), ["Planning"])
         self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
 
+    def test_given_a_modified_walk_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("walk.rs")
+
     def test_given_a_modified_planning_when_staging_then_the_build_stops(self):
         self.reject_modified_rule("planning.rs")
 

@@ -12,8 +12,9 @@ use crate::{
 use std::io::{self, Read, Write};
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod wire;
+pub(crate) use wire::{MAX_BYTES, checksum};
 
 /// Maximum number of confirmed commands in one HCJ1 file.
 pub const MAX_RECORDS: usize = 256;

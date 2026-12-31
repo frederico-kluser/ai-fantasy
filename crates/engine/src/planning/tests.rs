@@ -219,7 +219,9 @@ fn given_a_known_zero_and_unknown_source_when_serialized_then_keep_the_differenc
         ..snapshot()
     };
     let home = Home::read(&[0, 7, 8, 5, 1]).unwrap();
-    let query = home.request(person, 42, 0x1_0000_0082, None).unwrap();
+    let query = home
+        .request(person, 42, 0x1_0000_0082, Observation::Initial)
+        .unwrap();
     let mut expected = TRIP.to_vec();
     expected[6] = (-5i32) as u32;
     expected[16] = 2;
@@ -248,7 +250,12 @@ fn given_a_walk_when_reporting_the_lock_then_send_the_latest_hunger_and_prior_ac
     };
     let query = plan
         .home
-        .request(latest, plan.place(), 0x1_0000_0082, Some(&plan))
+        .request(
+            latest,
+            plan.place(),
+            0x1_0000_0082,
+            Observation::Door(&plan),
+        )
         .unwrap();
     assert_eq!(query, call(&DOOR));
 }
@@ -293,4 +300,30 @@ fn given_unbalanced_stock_when_packed_then_no_request_is_built() {
         residence(&occupation).homes(5),
         Err(RouteError::Transport(Error::Shape))
     );
+}
+
+pub(crate) fn walk_fixture() -> MealPlan {
+    let trip = Itinerary {
+        from: 42,
+        to: 5,
+        departure: 10,
+        arrival: 40,
+        routes: vec![9, 0],
+    };
+    let reply = [1, 7, 10, 0, 1500, 0, 42, 8, 5, 1, 40, 0, 1, 0, 0];
+    MealPlan::read(&reply, Some(trip)).unwrap()
+}
+
+#[test]
+fn given_a_road_obstacle_when_validating_then_reject_teleportation_or_an_invented_lock() {
+    let query = call(&[
+        5, 7, 110, 1, 1500, 2500, 0, 500, 42, 8, 5, 1, 110, 1, 7, 1, 0,
+    ]);
+    let mut result = [5, 7, 110, 1, 1500, 2500, 42, 8, 5, 1, 110, 1, 4, 0, 0];
+    assert!(valid_reply(&query, &result));
+    result[6] = 5;
+    assert!(!valid_reply(&query, &result));
+    result[6] = 42;
+    result[14] = 1;
+    assert!(!valid_reply(&query, &result));
 }
