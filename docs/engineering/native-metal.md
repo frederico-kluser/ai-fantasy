@@ -4,7 +4,7 @@
 
 ## Execução local
 
-O perfil ensaiado usa macOS 27.2, Apple M1 com 16 GiB de memória unificada, Rust 1.100.1 via Rustup, Python 3 e o compilador Metal 32023.921 do Xcode. No macOS, o Cargo compila e verifica as seis bibliotecas ao construir o driver. A execução usa os bytes incorporados ao binário local. Use um supervisor da mesma revisão, em diretório de confiança.
+O perfil ensaiado usa macOS 27.2, Apple M1 com 16 GiB de memória unificada, Rust 1.100.1 via Rustup, Python 3 e o compilador Metal 32023.921 do Xcode. No macOS, o Cargo compila e verifica as sete bibliotecas ao construir o driver. A execução usa os bytes incorporados ao binário local. Use um supervisor da mesma revisão, em diretório de confiança.
 
 Na raiz do repositório, `bash kernels/metal/check.sh` seleciona o compilador fixado no projeto, compila o supervisor e executa os diagnósticos no Mac. A seleção vale só durante o comando. Para incluir a prova de reprodutibilidade da compilação, execute a sequência completa abaixo.
 

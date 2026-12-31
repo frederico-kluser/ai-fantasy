@@ -42,6 +42,12 @@ A operação `Resident` na família `History` usa palavras de 32 bits. Tempos e 
 
 A resposta tem 57 palavras fixas mais onze por lembrança. A biblioteca confere a identidade, o instante, os limites de campos e a procedência das cópias antes de devolver o estado. As curvas e a seleção de lembranças são da GPU. Os [vetores comuns](<../../eval/native/history.txt>) incluem uma ameaça com fonte desconhecida após uma hora acordado e uma recusa por tempo.
 
+## Lotes mistos
+
+No M1 o compilador indicou que juntar as operações de mapa e estado pessoal na mesma função ultrapassa o limite de desvios. A construção produz [duas bibliotecas](<../../kernels/metal/README.md>) com a mesma entrada e o mesmo formato. Uma resolve `Resident`, a outra resolve as demais operações de história. O transporte separa as chamadas por operação antes da submissão. Um lote só de moradores exige um envio. Um lote misto exige dois. Cada envio tem validação e contabilidade próprias.
+
+`LocalGpu::evaluate` devolve as decisões já verificadas na ordem original. Uma falha de transporte descarta o lote inteiro. As recusas de domínio permanecem associadas às linhas que as produziram. A regra de decisão continua compartilhada com o módulo de história do CUDA.
+
 ## Reprodução
 
 Use o [ambiente Metal](<native-metal.md#execução-local>) com margem de memória e uma carga por vez. O [consumidor](<../../crates/engine/examples/check_resident.rs>) confere as larguras 64, 128 e 256.

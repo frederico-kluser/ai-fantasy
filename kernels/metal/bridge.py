@@ -143,11 +143,11 @@ def device_pointers(body):
     return re.sub(access, cast, body)
 
 
-def lower(llvm, entry, metadata):
+def lower(llvm, entry, metadata, name="history"):
     if llvm.count("define ") != 1 or f"define void @{entry}(" not in llvm:
         raise ValueError("símbolo Rust inesperado")
     if entry == "hc_history_v1":
-        llvm = history_bridge.traps(llvm)
+        llvm = history_bridge.traps(llvm, name)
     cooperative = entry in ("hc_village_v1", "hc_advance_v1")
     if cooperative:
         llvm = village_bridge.barriers(llvm, entry)
