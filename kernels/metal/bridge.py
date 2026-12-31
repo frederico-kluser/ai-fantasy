@@ -9,9 +9,18 @@ import re
 from pathlib import Path
 
 import history_bridge
+import village_bridge
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {
+    "kernels/metal/village.rs.in": "a421091094b69acea58bfd834d86b349caac5c22dabf3354806ca2f292f2c091",
+    "kernels/src/village/calendar.rs": "4a6e94a027e19407af33e3b8c31b1e89ece5007f4027829dd4a1bbc5ad477099",
+    "kernels/src/village/contacts.rs": "9e8b8f474ae0b3c56c953b1134ab29af1aa276a438b12fece0b36cb1b78d2125",
+    "kernels/src/village/foundation.rs": "2e24f18bb7f2a4d35de86c8cd2f5c63a4bf141c76ba283496cd1312c3415d2ef",
+    "kernels/src/village/ledger.rs": "4cc9a6142f6611d27314631b601f219e517aaa0177a3d8736b4f94a5deb843f5",
+    "kernels/src/village/memory.rs": "086ca64c76e013e305c9096a9fe573b24d7063d56e9d26bb50c5511db1b11158",
+    "kernels/src/village/mod.rs": "27d1df3055ee5e93b2d4453b6345642fb9a1c89f006edcf3d7a8a057c7ce2492",
+    "kernels/src/village/resume.rs": "3e7a58ed24d447f59836540483cf6f7f8a633a46c17f62c014c71602e4d27c64",
     "kernels/probe/dispatch.rs": "c382d158dca6a153cdcb5d7eefa05a3d11dd355dfc8c3a7c8e9a72ad4993654a",
     "kernels/memory/mod.rs": "14fbf15ba18f858cb3a760c1b9082307084cc824dd6d8bc16eca7654a7def92f",
     "crates/schema/src/memory.rs": "8cbde83839e4eba0305ae56419c47dadf371b651dd7b068b94357f42eb1c041f",
@@ -97,16 +106,17 @@ def stage(path):
     draws = once(texts["kernels/metal/draws.rs"], r"\.\./src/draws\.rs", "shared.rs")
     (path / "draws.rs").write_text(draws)
     history_bridge.stage(path, texts, once, PARAMS)
+    village_bridge.stage(path, texts, once, PARAMS)
     return texts["kernels/metal/abi.ll.in"]
 
 
 def stride(match):
     # A Rust GEP over [N x i8] advances N bytes for each array element.
-    out, size, base, index = match.groups()
+    out, bounds, size, base, index = match.groups()
     # LLVM numeric IDs cannot carry a suffix, so name those temporaries.
     scaled = "%scaled." + out[1:] if out[1:].isdigit() else out + ".scaled"
     return (f"  {scaled} = mul i64 {index}, {size}\n"
-            f"  {out} = getelementptr inbounds i8, {DEVICE} {base}, i64 {scaled}")
+            f"  {out} = getelementptr{bounds} i8, {DEVICE} {base}, i64 {scaled}")
 
 
 def cast(match):
@@ -125,7 +135,7 @@ def device_pointers(body):
     body = body.replace("to ptr", "to " + DEVICE).replace("i8, ptr", "i8, " + DEVICE)
     # The publication kernel merges addresses within the same device frame.
     body = body.replace(" = phi ptr [", " = phi " + DEVICE + " [")
-    gep = r"  (%[\w.]+) = getelementptr inbounds \[([248]) x i8\], ptr (%[\w.]+), i64 ([^\n]+)"
+    gep = r"  (%[\w.]+) = getelementptr( inbounds|) \[([248]) x i8\], ptr (%[\w.]+), i64 ([^\n]+)"
     body = re.sub(gep, stride, body)
     access = r"  (.*?(?:load|store) volatile )(i[0-9]+)(.*?, )ptr (%[\w.]+),"
     return re.sub(access, cast, body)
@@ -136,18 +146,25 @@ def lower(llvm, entry, metadata):
         raise ValueError("símbolo Rust inesperado")
     if entry == "hc_history_v1":
         llvm = history_bridge.traps(llvm)
+    cooperative = entry in ("hc_village_v1", "hc_advance_v1")
+    if cooperative:
+        llvm = village_bridge.barriers(llvm, entry)
     body = llvm.split("\nstart:\n", 1)[1].split("\n}", 1)[0]
     # AIR uses older LLVM syntax. Drop only optimizer hints and branch weights.
-    body = re.sub(r", !(?:noalias|prof) !\d+", "", body)
+    body = re.sub(r", !(?:noalias|prof|llvm\.loop) !\d+", "", body)
     body = re.sub(r"\b(?:nneg|disjoint|samesign) ", "", body)
     body = body.replace("inbounds nuw", "inbounds")
+    body = body.replace("range(i64 0, 65) i64 @llvm.ctpop", "i64 @llvm.ctpop")
     body = re.sub(r"trunc (?:nuw |nsw )+", "trunc ", body)
     body = device_pointers(body)
     # A register suffix such as %_0.i.i128 is not an i128 type.
-    if re.search(r"\b(?:ptr|(?<!\.)i128|alloca|invoke|asm)\b|@(?!llvm\.)", body):
+    checked = body.replace("@air.wg.barrier(", "(") if cooperative else body
+    if re.search(r"\b(?:ptr|(?<!\.)i128|alloca|invoke|asm)\b|@(?!llvm\.)", checked):
         raise ValueError("instrução fora do subconjunto de AIR")
     declarations = [line.split(" #")[0] for line in llvm.splitlines()
                     if line.startswith("declare ") and "@llvm." in line]
+    if cooperative:
+        declarations.append("declare void @air.wg.barrier(i32, i32, i32) convergent nounwind")
     target, attrs = metadata.split("\n\n", 1)
     output = [target, ABI + body, "}", *declarations, attrs]
     return "\n".join(output).replace("__ENTRY__", entry)

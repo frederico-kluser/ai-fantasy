@@ -15,6 +15,18 @@
 - **O que já roda** — A [biblioteca experimental](<docs/engineering/native-migration.md>) simula o piloto anual com 100 a 300 fundadores, o primeiro mês de dois lares e cenas sociais. Permite consultar dados privados, salvar, reabrir e continuar. Esses cenários têm contratos e horizontes próprios.
 - **O que falta** — Integrar as regras na formação de um Mundo Base por décadas, verificar escalabilidade, recuperação e desempenho e entregar uma API estável. As evidências da [conversão do protótipo](<docs/engineering/native-rules.md>) e os recibos do roteiro têm escopos diferentes.
 
+## Criar uma vila e conferir o ano
+
+O [piloto anual](<docs/engineering/native-metal-village.md>) gera 300 pessoas em 75 lares. A GPU calcula turnos de trabalho, escolhe contatos por sorteio ponderado, resolve disputas por atenção e liquida as contas. No cenário de crise, compare o saldo e a dívida do lar 0 antes e depois do vencimento. A execução salva a vila no dia 181, reabre, continua por 184 dias e compara o resultado com o ano inteiro.
+
+No Apple M1 com as [ferramentas Metal](<kernels/metal/README.md>) instaladas, use a raiz do projeto. O exemplo mostra os resultados no terminal e guarda duas revisões privadas. A simulação funciona sem servidor, rede, modelos de linguagem ou chave de API.
+
+```bash
+bash kernels/metal/check.sh --village
+```
+
+Para escolher a semente, consultar um morador ou avançar um dia, use os [comandos da vila](<docs/engineering/native-metal-village.md#gerar-e-observar-a-história>). Consulte a [comparação dos quatro regimes](<docs/evaluation/2026-12-31-metal-village.md>) e os limites deste piloto.
+
 ## Usar a GPU local
 
 No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios. Confira as seis regras históricas da API comum com os vetores de referência. No Linux, o [perfil CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) permite rodar a vila, o mês e as cenas em uma GPU NVIDIA compatível com o alvo 8.9. A ficha pode receber aceite no M1 ou na RTX 4070 Laptop após cumprir os controles do perfil escolhido.

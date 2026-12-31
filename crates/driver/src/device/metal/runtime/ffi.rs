@@ -129,6 +129,7 @@ fn record_allocation(count: &Cell<u64>) -> Result<(), Error> {
 
 pub(super) struct Pipeline {
     state: Owned,
+    grid: super::Grid,
     // Restrict indirect dispatch to the reviewed HCVM entry and geometry.
     memory_width: Option<u32>,
 }
@@ -263,6 +264,7 @@ impl Device {
             audit(&state, entry, block)?;
             Ok(Pipeline {
                 state,
+                grid: super::Grid::new(entry),
                 memory_width: (entry == c"hc_memory_v1").then_some(block),
             })
         }
@@ -368,11 +370,12 @@ impl Device {
 }
 
 unsafe fn encode(encoder: Id, pipeline: &Pipeline, buffer: &Buffer, rows: u32, block: u32) {
-    let groups = Size(rows.div_ceil(block) as usize, 1, 1);
+    let groups = Size(pipeline.grid.groups(rows, block) as usize, 1, 1);
     let threads = Size(block as usize, 1, 1);
     // SAFETY: checked 1-D geometry and frame. Bind the shared buffer at
     // index zero and copy the 32-bit row count into index one. The reviewed
-    // library bounds every access by count. One writer per result.
+    // library bounds every access by count. Cooperative pilots use one
+    // group per row and retain the original row count in buffer one.
     unsafe {
         send!(encoder, c"setComputePipelineState:" -> (), pipeline.state.0 => Id);
         send!(encoder, c"setBuffer:offset:atIndex:" -> (),

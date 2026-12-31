@@ -51,6 +51,10 @@ impl Output {
             timing,
         }
     }
+    #[cfg(any(test, target_os = "linux"))]
+    pub(crate) fn into_bytes(self) -> Vec<u8> {
+        self.bytes
+    }
     /// Number of independent simulations.
     #[must_use]
     pub fn count(&self) -> usize {

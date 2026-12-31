@@ -69,17 +69,37 @@ impl Batch {
     ///
     /// Any incomplete or altered row invalidates the whole transfer.
     pub fn validate(self, frame: &[u8], input: &[u8]) -> Result<(), Difference> {
+        self.receipts(frame, input, None).map(drop)
+    }
+
+    // A backend may also carry an explicit refusal. It must leave a complete
+    // ownership receipt and an intact frame. Never release a partially accepted batch.
+    pub(in crate::device) fn receipts(
+        self,
+        frame: &[u8],
+        input: &[u8],
+        refusal: Option<u32>,
+    ) -> Result<bool, Difference> {
         if frame.len() != self.size() || input.len() != self.input_bytes() {
             return Err(Difference::Size);
         }
         let rows = frame.chunks_exact(self.mode.stride() * 4);
         let requests = input.chunks_exact(self.mode.inputs() * 4);
+        let mut accepted = true;
         for (i, (row, request)) in rows.zip(requests).enumerate() {
-            self.check(row, request, i)?;
+            // No short circuit on refusal. Corruption in a later row takes precedence.
+            accepted &= self.check(row, request, i, refusal)?;
         }
-        Ok(())
+        Ok(accepted)
     }
-    fn check(self, row: &[u8], input: &[u8], i: usize) -> Result<(), Difference> {
+
+    fn check(
+        self,
+        row: &[u8],
+        input: &[u8],
+        i: usize,
+        refusal: Option<u32>,
+    ) -> Result<bool, Difference> {
         let h = self.mode.header() * 4;
         if row[..4 * FENCE] != [CANARY; 4 * FENCE] {
             return Err(Difference::Prefix(i));
@@ -87,7 +107,9 @@ impl Batch {
         if &row[4 * FENCE..h] != input {
             return Err(Difference::Input(i));
         }
-        if row[h..h + 4] != DONE.to_le_bytes() {
+        let marker = &row[h..h + 4];
+        let accepted = marker == DONE.to_le_bytes();
+        if !accepted && !refusal.is_some_and(|word| marker == word.to_le_bytes()) {
             return Err(Difference::Completion);
         }
         let owner = ((i as u32) << 16) | self.block;
@@ -97,6 +119,6 @@ impl Batch {
         if row[row.len() - 4 * FENCE..] != [CANARY; 4 * FENCE] {
             return Err(Difference::Suffix(i));
         }
-        Ok(())
+        Ok(accepted)
     }
 }

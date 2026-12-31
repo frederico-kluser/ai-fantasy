@@ -146,21 +146,7 @@ impl Gpu {
         rows: &[(Record<'_>, [u32; 24])],
         block: u32,
     ) -> Result<Output, Error> {
-        let mode = Mode::Advance;
-        let count = u32::try_from(rows.len()).map_err(|_| Error::Shape)?;
-        let batch = Batch::new(mode, count, block).map_err(|_| Error::Shape)?;
-        let mut data = Vec::with_capacity(batch.input_bytes());
-        for (prior, next) in rows {
-            data.extend_from_slice(prior.0);
-            for word in next {
-                data.extend_from_slice(&word.to_le_bytes())
-            }
-        }
-        self.submit(Request {
-            mode,
-            job: Job::Batch(batch),
-            data,
-        })
+        self.submit(Request::advance(rows, block)?)
     }
     fn submit(&self, packet: Request) -> Result<Output, Error> {
         let mut cmd = self.command()?;
@@ -178,6 +164,19 @@ pub(crate) fn history_input(calls: &[crate::Call], block: u32) -> Result<Vec<u8>
     Ok(Request::calls(Mode::History, calls, block)?.data)
 }
 
+#[cfg(target_os = "macos")]
+pub(crate) fn village_input(rows: &[[u32; 24]], block: u32) -> Result<Vec<u8>, Error> {
+    Ok(Request::pack(Mode::Village, rows, block)?.data)
+}
+
+#[cfg(any(test, target_os = "macos"))]
+pub(crate) fn advance_input(
+    rows: &[(Record<'_>, [u32; 24])],
+    block: u32,
+) -> Result<Vec<u8>, Error> {
+    Ok(Request::advance(rows, block)?.data)
+}
+
 struct Request {
     job: Job,
     mode: Mode,
@@ -185,6 +184,23 @@ struct Request {
 }
 
 impl Request {
+    fn advance(rows: &[(Record<'_>, [u32; 24])], block: u32) -> Result<Self, Error> {
+        let mode = Mode::Advance;
+        let count = u32::try_from(rows.len()).map_err(|_| Error::Shape)?;
+        let batch = Batch::new(mode, count, block).map_err(|_| Error::Shape)?;
+        let mut data = Vec::with_capacity(batch.input_bytes());
+        for (prior, next) in rows {
+            data.extend_from_slice(prior.0);
+            for word in next {
+                data.extend_from_slice(&word.to_le_bytes())
+            }
+        }
+        Ok(Self {
+            mode,
+            job: Job::Batch(batch),
+            data,
+        })
+    }
     fn calls(mode: Mode, calls: &[crate::Call], block: u32) -> Result<Self, Error> {
         let n = u32::try_from(calls.len()).map_err(|_| Error::Shape)?;
         let batch = Batch::new(mode, n, block).map_err(|_| Error::Shape)?;

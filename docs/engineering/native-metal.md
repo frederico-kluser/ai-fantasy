@@ -4,7 +4,7 @@
 
 ## Execução local
 
-O perfil ensaiado usa macOS 27.2, Apple M1 com 16 GiB de memória unificada, Rust 1.100.1 via Rustup, Python 3 e o compilador Metal 32023.921 do Xcode. No macOS, o Cargo compila e verifica as quatro bibliotecas ao construir o driver. A execução usa os bytes incorporados ao binário local. Use um supervisor da mesma revisão, em diretório de confiança.
+O perfil ensaiado usa macOS 27.2, Apple M1 com 16 GiB de memória unificada, Rust 1.100.1 via Rustup, Python 3 e o compilador Metal 32023.921 do Xcode. No macOS, o Cargo compila e verifica as seis bibliotecas ao construir o driver. A execução usa os bytes incorporados ao binário local. Use um supervisor da mesma revisão, em diretório de confiança.
 
 Na raiz do repositório, `bash kernels/metal/check.sh` seleciona o compilador fixado no projeto, compila o supervisor e executa os diagnósticos no Mac. A seleção vale só durante o comando. Para incluir a prova de reprodutibilidade da compilação, execute a sequência completa abaixo.
 
@@ -82,7 +82,8 @@ fn comparar(gpu: &LocalGpu) -> Result<(), Error> {
 | História | `Draw`, `Counter`, `Reconstruct`, `Join`, `Reflection` e `Branch`, com sorteios uniformes e ponderados, titulares, censos e contagens condicionais. | Seis das treze operações da família. |
 | [Capacidade](<native-capacity.md>) | Filas de 63, 64 e 65 itens, seis falhas injetadas e repetição após recusa recuperável. | Uma linha de quatro produtores com 64 ou 65 posições. |
 | [Interrupção](<native-pressure.md>) | Queda de margem, retenção de uma confirmação e oscilação de RAM. | O adaptador retém a mensagem após concluir a operação no dispositivo. |
-| Vila, cena e mês | Os programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
+| [Vila](<native-metal-village.md>) | Fundação, calendário, trabalho, encontros e contas, reabertura e continuação dos arquivos HCV1. | Um ano com 100 a 300 fundadores. |
+| Cena e mês | Os dois programas completos continuam em CUDA. | Portar cada família de kernels e comparar todo o corpus antes de habilitá-la. |
 
 Os oito primeiros casos usam larguras de 64, 128 e 256. Consulte a [execução física](<../evaluation/2026-12-30-metal.md>). O registro identifica a placa e as entradas verificadas. A [conferência no simulador](<functional-qualification.md>) e o [aceite físico v3](<multiplatform-qualification.md>) têm registros próprios.
 
@@ -102,7 +103,7 @@ O processo cliente detém uma trava local e acompanha um único filho. A autoriz
 
 Amostras a cada 20 ms com validade de 250 ms acompanham a pressão do sistema e o RSS combinado. A pressão deve continuar normal. O orçamento de RAM exige estimativa conservadora superior a 10 GiB livres após descontar um ponto percentual por arredondamento e reservar mais 256 MiB e RSS de até 4 GiB. O indicador percentual de macOS e o `MemAvailable` do Linux medem grandezas distintas. O ensaio registra qual deles usa.
 
-A memória compartilhada entra uma vez na conta da reserva. O tamanho do buffer precisa caber no limite do dispositivo e em 16 MiB. As alocações do Metal devem caber em 5 GiB e deixar 2 GiB de margem dentro do conjunto de trabalho recomendado pelo dispositivo. Esse limite não mede VRAM dedicada. A perda de um sensor ou prazo descarta a resposta. Não há recuperação de uma vila pelo caminho Metal nesta versão.
+A memória compartilhada entra uma vez na conta da reserva. O tamanho do buffer precisa caber no limite do dispositivo e em 16 MiB. As alocações do Metal devem caber em 5 GiB e deixar 2 GiB de margem dentro do conjunto de trabalho recomendado pelo dispositivo. Esse limite não mede VRAM dedicada. A perda de um sensor ou prazo descarta a resposta. O piloto reabre apenas revisões HCV1 completas e verificadas.
 
 A [verificação das arenas](<native-metal-arenas.md>) mede três páginas fixas durante dez mil passos supervisionados por largura de bloco.
 

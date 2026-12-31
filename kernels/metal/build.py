@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 
+from village_bridge import NAMES as VILLAGE
 from bridge import SOURCES, digest, lower, stage, verified
 
 RUST = ["rustup", "run", "1.100.1", "rustc"]
@@ -14,6 +15,8 @@ RUST_VERSION = "rustc 1.100.1 (20ddd0171 2026-11-25)"
 METAL_VERSION = "Apple metal version 32023.921 (metalfe-32023.921.6)"
 TARGET = "applegpu_g13g-apple-macosx27.2"
 FINGERPRINTS = {
+    "village": "ccf04f7e8452e0ae2a4a06f2c1544828481b6380e515103dd942843cd0c8ba5b",
+    "advance": "a187c0e49a839d51c121a871202208206eff30c5ae98475ac1412569f1e66924",
     "dispatch": "072bc27951ed099b1625d9573ff2547b13e73039c8861a9d765c90c06ac6340c",
     "memory": "3eed79057fbdae97c1b14f81822ea19485f4e9eebf1719601a4b877ed202915c",
     "draws": "452ebd643948d972fb95ba90f976e4a7ca5effd81b78d8e44cb806c4ddd16cae",
@@ -21,6 +24,8 @@ FINGERPRINTS = {
 }
 
 LIBRARIES = {
+    "village": "9b2ea42e27c01f49c550b6e749c2bdc56af3db613d09c867dcd7725af3967d46",
+    "advance": "eb280ff86a9495c93afb7979947bac5ffd2e446d2009305eab60e2f1e7ed9bbf",
     "dispatch": "0ced53a469a6602dd5d33b009fbb460b055742694069f41c47d4101a3be23c05",
     "memory": "3d6568edd68c33e016f0b2f84509ddccb18f428e0b2168c1664f6216f898e50e",
     "draws": "62fc22ac3b138538a9abdef4e9ebd671c7d6389ae25316402c8e88a0356616b6",
@@ -49,7 +54,10 @@ def check_tools(path):
 
 
 def rust(path, name):
-    extra = ["--cfg", 'feature="history"', "-Coverflow-checks=on"] if name == "history" else []
+    feature = "village" if name in VILLAGE else name
+    extra = []
+    if feature in ("history", "village"):
+        extra = ["--cfg", f'feature="{feature}"', "-Coverflow-checks=on"]
     run(path, *RUST, "--edition=2024", "-Cpanic=abort", "-Copt-level=3",
         "--emit=llvm-ir", "--crate-type=lib", *extra, name + ".rs")
     data = (path / (name + ".ll")).read_bytes()
@@ -58,7 +66,8 @@ def rust(path, name):
 
 def validate(path, name, entry):
     output = run(path, "xcrun", "metal-nm", name + ".air")
-    if output.split()[1:] != ["T", entry]:
+    imports = ["U", "air.wg.barrier"] if name in VILLAGE else []
+    if output.split() != [*imports, "----------------", "T", entry]:
         raise ValueError("exportações AIR divergentes")
     run(path, "xcrun", "metal-validate", "--app-store", name + ".metallib")
     # Check the native compiler as well. This offline operation submits no work.

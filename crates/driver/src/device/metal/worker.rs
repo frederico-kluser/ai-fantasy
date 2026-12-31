@@ -1,5 +1,5 @@
 //! Private single-command process. Only closed entries and host-checked shapes.
-use super::{Error, counter::Frame, memory, request, rules, runtime};
+use super::{Error, counter::Frame, memory, request, rules, runtime, village};
 use crate::device::probe::Vector;
 use std::io::{Read, Write};
 
@@ -7,6 +7,9 @@ const DISPATCH: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/dispatch.
 const MEMORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/memory.metallib"));
 const DRAWS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/draws.metallib"));
 const HISTORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/history.metallib"));
+
+const VILLAGE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/village.metallib"));
+const ADVANCE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/advance.metallib"));
 
 fn dispatch(rows: u32, width: u32) -> Result<String, Error> {
     let vector = Vector::new(rows, width).map_err(|_| Error::Input)?;
@@ -45,10 +48,27 @@ fn history(input: &[u8], rows: u32, width: u32) -> Result<(String, Vec<u8>), Err
     Ok((gpu, rules::verify(batch, frame, input)?))
 }
 
+fn villages(cmd @ [job, rows, width]: [u32; 3], input: &[u8]) -> Result<(), Error> {
+    let batch = village::batch(cmd)?;
+    let library = match job {
+        village::FOUND => VILLAGE,
+        village::ADVANCE => ADVANCE,
+        _ => return Err(Error::Input),
+    };
+    let mut frame = batch.frame(input).map_err(|_| Error::Input)?;
+    let gpu = runtime::run(library, batch.mode().entry(), &mut frame, rows, width)?;
+    permit(village::READBACK)?;
+    village::send(std::io::stdout().lock(), batch, &frame, input)?;
+    permit(5)?;
+    eprintln!("Metal device={gpu} job={job} rows={rows} width={width}");
+    Ok(())
+}
+
 /// Serve exactly one bounded command from the Metal supervisor.
 ///
 /// # Errors
-/// Rejects any protocol error or incomplete GPU work before printing success.
+/// Rejects protocol and dispatch failures. A damaged village transfer
+/// and an explicit refusal have distinct tags. Neither returns any rows.
 pub fn serve() -> Result<(), Error> {
     let mut reader = std::io::stdin().lock();
     let mut header = [[0; 4]; 3];
@@ -75,6 +95,7 @@ pub fn serve() -> Result<(), Error> {
             vec![],
         ),
         10 => (runtime::arenas::run(MEMORY, width)?, vec![]),
+        village::FOUND | village::ADVANCE => return villages(cmd, &input),
         _ => return Err(Error::Input),
     };
     permit(5)?;

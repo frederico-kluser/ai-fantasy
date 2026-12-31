@@ -1,0 +1,32 @@
+//! The same cooperative pilot as in the PTX build, one group per village.
+#![no_std]
+#![allow(dead_code)]
+
+extern crate self as hermeneutic_schema;
+#[path = "ops/batch.rs"]
+mod batch;
+#[path = "ops/ENTRY.rs"]
+mod device;
+#[path = "ops/draws.rs"]
+mod draws;
+#[path = "ops/program.rs"]
+mod program;
+#[path = "ops/village/mod.rs"]
+mod village;
+#[path = "ops/rule.rs"]
+mod rule;
+
+/// Preserve range order and early exit without an iterator trampoline.
+macro_rules! every {
+    ($range:expr, |$i:ident| $test:expr) => {{
+        let mut ok = true;
+        for $i in $range {
+            if !$test {
+                ok = false;
+                break;
+            }
+        }
+        ok
+    }}
+}
+pub(crate) use every;

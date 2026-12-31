@@ -298,3 +298,148 @@ fn given_a_stop_token_when_sampling_a_price_phase_then_reject_it_as_foreign() {
     assert_eq!(validate(94, [0, 11], 11), Err(Error::Dispatch));
     assert_eq!(validate(90, [90, 11], 11), Ok(()));
 }
+
+#[test]
+fn given_village_jobs_when_framing_then_follow_the_cooperative_input_sizes_and_limits() {
+    use super::request;
+    assert_eq!(request([12, 1, 64]), Ok(96));
+    assert_eq!(request([12, 64, 128]), Ok(64 * 96));
+    assert_eq!(request([13, 32, 256]), Ok(32 * (262_144 + 96)));
+    assert_eq!(request([12, 65, 128]), Err(Error::Input));
+    assert_eq!(request([13, 33, 128]), Err(Error::Input));
+    assert_eq!(request([13, 1, 63]), Err(Error::Input));
+    assert_eq!(request([12, 0, 64]), Err(Error::Input));
+    assert_eq!(request([14, 1, 128]), Err(Error::Input));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn given_malformed_village_input_when_submitting_then_never_spawn_a_worker() {
+    use hermeneutic_schema::batch::Mode;
+    let worker = std::path::Path::new("absent");
+    let send = |mode, bytes: &[u8]| super::villages(worker, mode, bytes, 128);
+    assert_eq!(send(Mode::Village, &[]), Err(Error::Input));
+    assert_eq!(send(Mode::Village, &[0; 97]), Err(Error::Input));
+    assert_eq!(send(Mode::Advance, &[0; 96]), Err(Error::Input));
+    assert_eq!(send(Mode::History, &[0; 1024]), Err(Error::Input));
+}
+
+#[test]
+fn given_a_saved_village_when_reading_then_reject_changed_input_and_unfinished_rows() {
+    use super::{rules, village};
+    use hermeneutic_schema::batch::{DONE, FENCE, Mode};
+    let batch = village::batch([13, 1, 64]).unwrap();
+    let input = vec![23; 262_144 + 96];
+    let mut bytes = batch.frame(&input).unwrap();
+    let header = 4 * Mode::Advance.header();
+    let verify = |frame| rules::verify(batch, frame, &input).map(drop);
+    assert_eq!(verify(bytes.clone()), Err(Error::Verification));
+    bytes[header..header + 8].copy_from_slice([DONE, 64].map(u32::to_le_bytes).as_flattened());
+    assert_eq!(verify(bytes.clone()), Ok(()));
+    bytes[4 * FENCE] ^= 1;
+    assert_eq!(verify(bytes.clone()), Err(Error::Verification));
+    bytes[4 * FENCE] ^= 1;
+    *bytes.last_mut().unwrap() ^= 1;
+    assert_eq!(verify(bytes), Err(Error::Verification));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn given_village_transfers_when_granting_then_sample_rss_after_readback_before_exit() {
+    use super::supervisor::stages;
+    assert_eq!(stages(&12u32.to_le_bytes()), &[1, 2, 3, 95, 5]);
+    assert_eq!(stages(&13u32.to_le_bytes()), &[1, 2, 3, 95, 5]);
+    assert_eq!(stages(&4u32.to_le_bytes()), &[1, 2, 3, 5]);
+}
+
+fn mixed_villages() -> Vec<u8> {
+    use hermeneutic_schema::batch::DONE;
+    let batch = super::village::batch([12, 2, 128]).unwrap();
+    let mut frame = batch.frame(&[1; 192]).unwrap();
+    frame[160..168].copy_from_slice([0x4843_01ff_u32, 128].map(u32::to_le_bytes).as_flattened());
+    frame[262_304..262_312].copy_from_slice([DONE, 0x10080].map(u32::to_le_bytes).as_flattened());
+    frame
+}
+
+fn packet(frame: &[u8]) -> Vec<u8> {
+    let batch = super::village::batch([12, 2, 128]).unwrap();
+    let mut bytes = Vec::new();
+    super::village::send(&mut bytes, batch, frame, &[1; 192]).unwrap();
+    bytes
+}
+
+#[test]
+fn given_a_refused_village_when_transferring_then_disclose_no_partial_rows() {
+    use super::village;
+    let frame = mixed_villages();
+    let bytes = packet(&frame);
+    assert_eq!(bytes, [0]);
+    assert_eq!(village::receive(&bytes[..], frame.len()), Err(Error::Input));
+    let batch = village::batch([12, 2, 128]).unwrap();
+    assert!(batch.validate(&frame, &[1; 192]).is_err());
+}
+
+#[test]
+fn given_a_refused_village_when_the_next_row_is_damaged_then_corruption_wins() {
+    let mut frame = mixed_villages();
+    *frame.last_mut().unwrap() ^= 1;
+    assert_eq!(packet(&frame), [2]);
+    *frame.last_mut().unwrap() ^= 1;
+    frame[262_304..262_308].fill(0);
+    assert_eq!(packet(&frame), [2]);
+}
+
+#[test]
+fn given_a_refused_village_when_the_owner_or_input_changed_then_the_transfer_is_corrupt() {
+    let mut frame = mixed_villages();
+    frame[164] ^= 1;
+    assert_eq!(packet(&frame), [2]);
+    frame[164] ^= 1;
+    frame[64] ^= 1;
+    assert_eq!(packet(&frame), [2]);
+    frame[64] ^= 1;
+    frame[0] ^= 1;
+    assert_eq!(packet(&frame), [2]);
+}
+
+#[test]
+fn given_a_broken_village_reply_when_reading_then_never_report_a_refusal() {
+    use super::village;
+    assert_eq!(village::receive(&[][..], 2), Err(Error::Verification));
+    assert_eq!(village::receive(&[1, 2][..], 2), Err(Error::Verification));
+    assert_eq!(village::receive(&[2][..], 1), Err(Error::Verification));
+    assert_eq!(village::receive(&[255][..], 1), Err(Error::Verification));
+    assert_eq!(village::receive(&[1, 2, 3][..], 2), Ok(vec![2, 3]));
+}
+
+fn full_village_reply(batch: crate::device::probe::Batch, input: &[u8]) -> Vec<u8> {
+    use hermeneutic_schema::batch::{DONE, Mode};
+
+    let mut frame = batch.frame(input).unwrap();
+    let header = 4 * Mode::Advance.header();
+    let rows = frame.as_chunks_mut::<{ 4 * Mode::Advance.stride() }>().0;
+    for (index, row) in rows.iter_mut().enumerate() {
+        let receipt = [DONE, ((index as u32) << 16) | 256].map(u32::to_le_bytes);
+        row[header..header + 8].copy_from_slice(receipt.as_flattened());
+    }
+    frame
+}
+
+#[test]
+fn given_a_full_village_transfer_when_the_pipe_fills_then_keep_all_receipts_and_guards() {
+    use super::village;
+    use hermeneutic_schema::batch::LIMIT;
+
+    let batch = village::batch([13, 32, 256]).unwrap();
+    let input = vec![13; batch.input_bytes()];
+    let frame = full_village_reply(batch, &input);
+    let (rx, tx) = std::io::pipe().unwrap();
+    let reply = std::thread::scope(|scope| {
+        let worker = scope.spawn(|| village::send(tx, batch, &frame, &input));
+        let reply = village::receive(rx, LIMIT).unwrap();
+        worker.join().unwrap().unwrap();
+        reply
+    });
+    assert_eq!(reply.len(), LIMIT);
+    assert!(reply == frame);
+}

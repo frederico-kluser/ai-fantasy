@@ -44,6 +44,12 @@ class IntegrityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bridge.lower(llvm, "hc_history_v1", "")
 
+    def test_given_an_unbounded_word_offset_when_scaling_then_keep_plain_addressing(self):
+        raw = "  %5 = getelementptr [4 x i8], ptr %base, i64 %4"
+        self.assertEqual(bridge.device_pointers(raw),
+                         "  %scaled.5 = mul i64 %4, 4\n"
+                         "  %5 = getelementptr i8, i8 addrspace(1)* %base, i64 %scaled.5")
+
     def test_given_a_modified_source_when_checked_then_it_is_rejected(self):
         actual = (HERE / "draws.rs").read_bytes() + b" "
         expected = bridge.SOURCES["kernels/metal/draws.rs"]
@@ -134,6 +140,38 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn("@rust_eh_personality", air)
         self.assertNotIn("@_R", air)
 
+    def test_given_a_village_when_lowered_then_group_sync_is_preserved(self):
+        abi = bridge.stage(self.root)
+        ir = build.rust(self.root, "village")
+        air = bridge.lower(ir, "hc_village_v1", abi)
+        self.assertEqual(air.count("call void @air.wg.barrier(i32 1, i32 5, i32 1) convergent"), 9)
+        self.assertEqual(air.count("br label %abort"), 153)
+        self.assertEqual(air.count("call void @llvm.trap()"), 1)
+        self.assertIn(str(0x484301ff), air)
+        self.assertIn(str(0x48430101), air)
+        self.assertNotIn("nvptx", air)
+
+    def test_given_a_missing_group_barrier_when_lowering_then_reject_the_entry(self):
+        abi = bridge.stage(self.root)
+        ir = build.rust(self.root, "advance")
+        altered = ir.replace("@group_barrier()", "@missing()", 1)
+        with self.assertRaisesRegex(ValueError, "barreiras"):
+            bridge.lower(altered, "hc_advance_v1", abi)
+
+    def test_given_a_missing_final_barrier_when_lowering_then_reject_the_entry(self):
+        abi = bridge.stage(self.root)
+        ir = build.rust(self.root, "advance")
+        altered = ir.replace("@final_barrier", "@llvm.hc_barrier", 1)
+        with self.assertRaisesRegex(ValueError, "barreiras"):
+            bridge.lower(altered, "hc_advance_v1", abi)
+
+    def test_given_an_extra_barrier_when_lowering_then_reject_the_entry(self):
+        abi = bridge.stage(self.root)
+        ir = build.rust(self.root, "advance")
+        altered = ir.replace("start:\n", "start:\n  call void @llvm.hc_barrier()\n", 1)
+        with self.assertRaisesRegex(ValueError, "barreiras"):
+            bridge.lower(altered, "hc_advance_v1", abi)
+
     def test_given_the_memory_entry_when_lowered_then_all_three_protocols_remain(self):
         abi = bridge.stage(self.root)
         ir = build.rust(self.root, "memory")
@@ -153,11 +191,13 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "village", "advance"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
         self.check_library(record, first, second, "history")
+        self.check_library(record, first, second, "village")
+        self.check_library(record, first, second, "advance")
 
     def check_library(self, record, first, second, name):
         metadata = record["kernels"][name]
