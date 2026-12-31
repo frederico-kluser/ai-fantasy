@@ -59,6 +59,10 @@ A duração é o prazo do evento menos o início. A jornada precisa durar um nú
 
 Em uma recusa, a GPU não publica valores. O chamador conserva os dois saldos, a revisão e os estoques anteriores. A ficha cobre produção e pagamento imediatos. Venda, crédito e consumo pertencem a [MER-02](<society-dag.md#mer-02>).
 
+## Interrupção antes da publicação
+
+No M1 o supervisor mede a memória também antes de liberar a resposta. O comando pode ter terminado no dispositivo e o processo ainda aguardar essa última autorização. Se a amostra falhar por pressão de memória e o filho sair porque perdeu o canal, o driver conserva `Pressure`. A API de produção entrega `Transport(Worker)` e nenhum saldo. O consumidor deve manter os valores da revisão anterior. A mesma proteção vale para as operações que precedem o turno, como a ocupação e o avanço do relógio.
+
 ## Formato e reprodução
 
 [Production](<../../kernels/src/history/production.rs>) é a regra 18 da família History. Cada entrada tem 23 palavras e cada sucesso tem 15. Os instantes e o ID do evento usam duas palavras de 32 bits, parte baixa primeiro. Os demais campos usam uma palavra.
