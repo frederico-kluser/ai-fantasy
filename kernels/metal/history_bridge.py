@@ -6,8 +6,8 @@ publication remain in Rust. No host runtime is linked into a Metal library.
 
 import re
 
-RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline")
-MODULES = ("bridge", "identity", "random", "reconstruct", "timeline")
+RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline", "Geography")
+MODULES = ("bridge", "identity", "random", "reconstruct", "timeline", "geography")
 
 
 def inline(text):
@@ -81,9 +81,9 @@ def traps(llvm):
     # Only terminal Rust assertion and arithmetic panic calls from the pinned
     # compiler are replaced. A trap cannot publish a successful row.
     name = r"_RNvNt(?:Nt)?CsaHfKWZq67oM_4core9panicking"
-    reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub)_overflow)"
-    call = r"^  tail call void @" + name + reason + r"\(ptr [^\n]*\) #\d+, !noalias !\d+\n  unreachable$"
+    reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub|mul|shl)_overflow)"
+    call = r"^  tail call void @" + name + reason + r"\(ptr [^\n]*\) #\d+(?:, !noalias !\d+)?\n  unreachable$"
     llvm, count = re.subn(call, "  call void @llvm.trap()\n  unreachable", llvm, flags=re.M)
-    if count != 14:
+    if count != 50:
         raise ValueError("blocos de falha históricos incompatíveis")
     return llvm + "\ndeclare void @llvm.trap() cold noreturn nounwind\n"

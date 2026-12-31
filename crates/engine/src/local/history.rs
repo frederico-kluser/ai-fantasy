@@ -37,6 +37,7 @@ impl Decision {
 // Check only the published wire shape. The device alone evaluates the rule.
 fn valid_layout(call: &Call, values: &[u32]) -> bool {
     match call.rule() {
+        Rule::Geography => crate::world_map::valid_reply(call, values),
         Rule::Timeline => crate::clock::valid_reply(call, values),
         Rule::Counter | Rule::Reflection => values.len() == 4,
         Rule::Draw => values.len() == 11,
@@ -51,7 +52,7 @@ fn valid_layout(call: &Call, values: &[u32]) -> bool {
 }
 
 impl LocalGpu {
-    /// Evaluate Counter, Draw, Branch, Reconstruct, Join, Reflection and Timeline calls
+    /// Evaluate Counter, Draw, Branch, Reconstruct, Join, Reflection, Timeline and Geography calls
     /// in one supervised GPU batch, preserving input order and typed refusals.
     ///
     /// # Errors

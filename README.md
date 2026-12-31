@@ -31,10 +31,19 @@ Para escolher a semente, consultar um morador ou avançar um dia, use os [comand
 
 ## Usar a GPU local
 
-No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios. Confira as sete regras históricas da API comum com os vetores de referência. No Linux, o [perfil CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) permite rodar a vila, o mês e as cenas em uma GPU NVIDIA compatível com o alvo 8.9. A ficha pode receber aceite no M1 ou na RTX 4070 Laptop após cumprir os controles do perfil escolhido.
+No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios. Confira as oito regras históricas da API comum com os vetores de referência. No Linux, o [perfil CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) permite rodar a vila, o mês e as cenas em uma GPU NVIDIA compatível com o alvo 8.9. A ficha pode receber aceite no M1 ou na RTX 4070 Laptop após cumprir os controles do perfil escolhido.
 
 ```bash
 bash kernels/metal/check.sh
+```
+
+## Gerar um mapa e calcular uma viagem
+
+A [API de mapas](<docs/engineering/native-geography.md>) aceita tanto um mapa importado quanto um gerado por semente. O [exemplo de rotas](<crates/engine/examples/check_routes.rs>) percorre duas ruas, pausa antes da chegada e verifica a recusa do caminho inverso quando falta uma conexão.
+
+```bash
+cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
+cargo run --frozen --release -p hermeneutic-core --example check_routes -- target/release/hc-guard
 ```
 
 ## Pausar uma caminhada
