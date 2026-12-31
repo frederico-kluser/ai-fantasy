@@ -61,6 +61,18 @@ fn given_geography_and_history_when_submitting_then_never_launch_the_worker() {
 }
 
 #[test]
+fn given_planning_when_admitting_then_require_a_dedicated_image() {
+    let rule = Rule::Planning;
+    let rows = pair(rule, rule);
+    assert_eq!(admit(2, 128, &rows).unwrap().1, Library::Planning);
+    assert_eq!(check(2, 64, &pair(rule, Rule::Resident)), Err(Error::Input));
+    assert_eq!(
+        check(2, 256, &pair(Rule::Timeline, rule)),
+        Err(Error::Input)
+    );
+}
+
+#[test]
 fn given_production_when_admitting_then_require_a_dedicated_image() {
     let rule = Rule::Production;
     let rows = pair(rule, rule);
@@ -70,4 +82,12 @@ fn given_production_when_admitting_then_require_a_dedicated_image() {
         check(2, 256, &pair(Rule::Timeline, rule)),
         Err(Error::Input)
     );
+}
+
+#[test]
+fn given_choices_and_shifts_when_sharing_a_frame_then_reject_both_orders() {
+    let choices = Rule::Planning;
+    let shifts = Rule::Production;
+    assert_eq!(check(2, 128, &pair(choices, shifts)), Err(Error::Input));
+    assert_eq!(check(2, 128, &pair(shifts, choices)), Err(Error::Input));
 }

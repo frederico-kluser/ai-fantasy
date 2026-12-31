@@ -89,10 +89,10 @@ mod tests {
     #[test]
     fn given_the_local_history_subset_when_loading_then_every_frozen_case_is_present() {
         let rows = references();
-        assert_eq!(rows.len(), 38);
-        assert_eq!(rows.iter().filter(|case| case.expected[0] != 0).count(), 15);
+        assert_eq!(rows.len(), 41);
+        assert_eq!(rows.iter().filter(|case| case.expected[0] != 0).count(), 16);
         let pairs = missing_pairs(&rows);
-        assert_eq!(pairs.len(), 20);
+        assert_eq!(pairs.len(), 22);
         let (pairs, extra) = pairs.as_chunks::<2>();
         assert!(extra.is_empty());
         let selected: Vec<_> = pairs.iter().map(|pair| pair[1].call.rule()).collect();
@@ -108,6 +108,7 @@ mod tests {
                 Rule::Timeline,
                 Rule::Geography,
                 Rule::Resident,
+                Rule::Planning,
                 Rule::Production,
             ]
         );
@@ -117,8 +118,8 @@ mod tests {
     fn given_the_control_pairs_when_preparing_then_only_branch_uses_a_short_table() {
         let controls = missing_pairs(&references());
         let pairs = controls.as_chunks::<2>().0;
-        let original =
-            [0, 1, 3, 4, 5, 6, 7, 8, 9].map(|i| super::super::tests::controlled_rule(&pairs[i]));
+        let original = [0, 1, 3, 4, 5, 6, 7, 8, 9, 10]
+            .map(|i| super::super::tests::controlled_rule(&pairs[i]));
         assert_eq!(
             original,
             [
@@ -130,6 +131,7 @@ mod tests {
                 Rule::Timeline,
                 Rule::Geography,
                 Rule::Resident,
+                Rule::Planning,
                 Rule::Production,
             ]
         );
