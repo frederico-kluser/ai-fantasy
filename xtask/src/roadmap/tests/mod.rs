@@ -190,3 +190,17 @@ fn given_an_unchanged_prefix_when_reviewed_then_no_task_is_proposed() {
 
 mod functional;
 mod receipt;
+
+#[test]
+fn given_pending_transfers_when_listing_tasks_then_memory_recovery_has_to_wait() {
+    let mut initial = plan(16, 14);
+    initial.rows[15].state = "Bloqueada".into();
+    assert!(!super::society::recovery(&initial));
+}
+
+#[test]
+fn given_seven_arena_receipts_when_listing_tasks_then_offer_memory_recovery() {
+    let mut paid = plan(16, 15);
+    paid.rows[15].state = "Bloqueada".into();
+    assert!(super::society::recovery(&paid));
+}

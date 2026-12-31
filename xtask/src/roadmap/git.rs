@@ -119,8 +119,8 @@ pub(super) fn integration(reference: &str, proof: &Proof, link: &Link, row: &Row
     let parents = git(&["show", "-s", "--format=%P", &commit])?;
     require(parents == proof.base, "base do squash")?;
     unchanged(&commit, link, proof, row)?;
-    let before = super::index::Plan::read(&file(&proof.base, "ROADMAP.md")?)?;
-    let after = super::index::Plan::read(&file(&commit, "ROADMAP.md")?)?;
+    let before = super::society::native(&proof.base)?;
+    let after = super::society::native(&commit)?;
     let added = after.candidate(&before)?.ok_or("prefixo do squash")?;
     require(
         if link.functional() {
@@ -206,7 +206,7 @@ pub(super) fn tree(at: &str, proof: &Proof, link: &Link, row: &Row) -> Check<()>
         "--staged",
         &format!("--source={}", proof.base),
         "--",
-        "ROADMAP.md",
+        super::society::native_path(at)?,
         &row.card_path(),
         &link.path,
         &proof.attachment,
