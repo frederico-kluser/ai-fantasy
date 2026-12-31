@@ -30,11 +30,13 @@ Executar as sondas pequenas com as quatro ferramentas do Compute Sanitizer em ro
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] Cada controle negativo aciona o detector previsto. A suíte correta registra zero erro, perigo de corrida ou leitura não inicializada.
-- [ ] Zero recursos vazados e todas as escritas globais atribuídas a uma única redução ou proprietário válido.
-- [ ] As verificações negativas estão isoladas do pacote distribuível e os erros induzidos nunca contam como sucesso da carga original.
+- [x] Cada controle negativo aciona o detector previsto. A suíte correta registra zero erro, perigo de corrida ou leitura não inicializada.
+- [x] Zero recursos vazados e todas as escritas globais atribuídas a uma única redução ou proprietário válido.
+- [x] As verificações negativas estão isoladas do pacote distribuível e os erros induzidos nunca contam como sucesso da carga original.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-31-vrm-08-gpu.md>) · [PR 209](https://github.com/frederico-kluser/ai-fantasy/pull/209)
 
 Arquivar versões, comandos, códigos de saída e relatórios completos. Falta de ferramenta ou de cobertura bloqueia a qualificação.
 

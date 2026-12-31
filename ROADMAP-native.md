@@ -6,7 +6,7 @@
 
 ## Estado do desenvolvimento
 
-**Retomada pelo [DAG de sociedade](<ROADMAP.md#dag>).** A [prova física de VRM-07](<docs/evaluation/2026-12-31-vrm-07-gpu.md>) elevou o total a 15 fichas concluídas. A fila de conferências pendentes de aceite físico está vazia. A próxima etapa é corrigir VRM-08. A [tabela de recibos](#dag) incorpora os aceites posteriores. Os números e a fila descritos abaixo registram a situação na pausa.
+**Retomada pelo [DAG de sociedade](<ROADMAP.md#dag>).** A [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) elevou o total a 16 fichas concluídas e encerrou as pendências de memória no Apple M1. DET-01 aparece disponível apenas na sequência histórica. A próxima etapa do DAG ativo é RIT-01. A [tabela de recibos](#dag) incorpora os aceites posteriores. Os números e a fila descritos abaixo registram a situação na pausa.
 
 O [#197](https://github.com/frederico-kluser/ai-fantasy/pull/197) concluiu VRM-02 e o [#199](https://github.com/frederico-kluser/ai-fantasy/pull/199) concluiu VRM-03 no Apple M1. O [#198](https://github.com/frederico-kluser/ai-fantasy/pull/198) demonstrou a [criação e continuação de uma vila por regras e cálculos](<docs/evaluation/2026-12-31-metal-village.md>) com 300 moradores e 75 lares durante 365 dias. O arquivo retomado no dia 181 coincidiu byte a byte com o ano direto.
 
@@ -257,7 +257,7 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 | [VRM-05](<docs/planning/prompts/VRM-05.md>) | Publicar uma revisão inteira por vez | VRM-04 | Concluída | [Recibo](<docs/evaluation/2026-12-31-vrm-05-gpu.md>) · [#206](https://github.com/frederico-kluser/ai-fantasy/pull/206)<br>[Simulação](<docs/evaluation/2026-12-30-vrm-05-sim.md>) · [#190](https://github.com/frederico-kluser/ai-fantasy/pull/190) |
 | [VRM-06](<docs/planning/prompts/VRM-06.md>) | Recusar estouros de filas e falta de memória | VRM-05 | Concluída | [Recibo](<docs/evaluation/2026-12-31-vrm-06-gpu.md>) · [#207](https://github.com/frederico-kluser/ai-fantasy/pull/207)<br>[Simulação](<docs/evaluation/2026-12-30-vrm-06-sim.md>) · [#192](https://github.com/frederico-kluser/ai-fantasy/pull/192) |
 | [VRM-07](<docs/planning/prompts/VRM-07.md>) | Interromper carga com trabalho pendente | VRM-06 | Concluída | [Recibo](<docs/evaluation/2026-12-31-vrm-07-gpu.md>) · [#208](https://github.com/frederico-kluser/ai-fantasy/pull/208)<br>[Simulação](<docs/evaluation/2026-12-30-vrm-07-sim.md>) · [#193](https://github.com/frederico-kluser/ai-fantasy/pull/193) |
-| [VRM-08](<docs/planning/prompts/VRM-08.md>) | Auditar memória e sincronização do dispositivo | VRM-07 | Bloqueada | [Inventário e provas parciais](<docs/evaluation/2026-12-30-vrm-08-status.md>) |
+| [VRM-08](<docs/planning/prompts/VRM-08.md>) | Auditar memória e sincronização do dispositivo | VRM-07 | Concluída | [Recibo](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) · [#209](https://github.com/frederico-kluser/ai-fantasy/pull/209) |
 
 ### DET
 
@@ -269,7 +269,7 @@ A predecessora formal está em **Requer**. Para desenvolver, aplique a [janela d
 
 | Ficha | Entrega | Requer | Estado | Evidência |
 | --- | --- | --- | --- | --- |
-| [DET-01](<docs/planning/prompts/DET-01.md>) | Fixar unidades, arredondamento e tempo civil | VRM-08 | Aguarda | — |
+| [DET-01](<docs/planning/prompts/DET-01.md>) | Fixar unidades, arredondamento e tempo civil | VRM-08 | Disponível | — |
 | [DET-02](<docs/planning/prompts/DET-02.md>) | Separar identidade de posição física | DET-01 | Aguarda | — |
 | [DET-03](<docs/planning/prompts/DET-03.md>) | Endereçar sorteios pelo significado do evento | DET-02 | Aguarda | — |
 | [DET-04](<docs/planning/prompts/DET-04.md>) | Ordenar propostas e reduzir sem corrida | DET-03 | Aguarda | — |
