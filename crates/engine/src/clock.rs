@@ -140,7 +140,9 @@ fn cursor_matches(input: &[u32; HEADER], output: &[u32; HEADER], records: &[u32]
     let before = pair(input[6], input[7]);
     let after = pair(output[2], output[3]);
     let consumed = records
-        .chunks_exact(ROW)
+        .as_chunks::<ROW>()
+        .0
+        .iter()
         .filter(|r| matches!(r[10], 2 | 3))
         .count();
     before.checked_add(consumed as u64) == Some(after)
