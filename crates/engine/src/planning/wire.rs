@@ -153,39 +153,29 @@ impl Intent {
 
 impl MealPlan {
     // LocalGpu::evaluate has already checked the echo and all references.
-    pub(super) fn read(words: &[u32], trip: Option<Itinerary>) -> Result<Self, Error> {
-        let &[
-            _,
-            actor,
-            lo,
-            hi,
-            points,
-            remainder,
-            place,
-            building,
-            destination,
-            portion,
-            _,
-            _,
-            tag,
-            target,
-            locked,
-        ] = words
-        else {
+    pub(super) fn read(
+        words: &[u32],
+        trip: Option<Itinerary>,
+        origin: &Resident,
+    ) -> Result<Self, Error> {
+        let row: &[u32; 15] = words.try_into().map_err(|_| Error::Reply)?;
+        let intent = Intent::read(row[12], row[13]).ok_or(Error::Reply)?;
+        let need = origin.body().hunger;
+        if row[1] != origin.id()
+            || combine(row[2], row[3]) != origin.at()
+            || row[4..6] != [need.points, need.remainder]
+        {
             return Err(Error::Reply);
-        };
-        let intent = Intent::read(tag, target).ok_or(Error::Reply)?;
+        }
         Ok(Self {
-            actor,
-            at: combine(lo, hi),
-            hunger: Need { points, remainder },
-            place,
+            origin: Arc::new(origin.clone()),
+            place: row[6],
             home: Home {
-                building,
-                place: destination,
-                portion: portion == 1,
+                building: row[7],
+                place: row[8],
+                portion: row[9] == 1,
             },
-            locked: locked == 1,
+            locked: row[14] == 1,
             intent,
             walk: trip.filter(|_| intent == Intent::WalkHome),
         })

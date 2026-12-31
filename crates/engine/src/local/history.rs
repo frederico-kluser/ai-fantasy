@@ -44,6 +44,7 @@ fn valid_layout(call: &Call, values: &[u32]) -> bool {
         Rule::Resident => crate::resident::wire::valid_reply(call, values),
         Rule::Planning => crate::planning::valid_reply(call, values),
         Rule::Production => crate::production::valid_reply(call, values),
+        Rule::Encounter => crate::encounter::valid_reply(call, values),
         Rule::Counter | Rule::Reflection => values.len() == 4,
         Rule::Draw => values.len() == 11,
         Rule::Branch => values.len() == 6,
@@ -59,7 +60,7 @@ fn valid_layout(call: &Call, values: &[u32]) -> bool {
 impl LocalGpu {
     /// Evaluate supported History calls in order, preserving typed refusals.
     /// Metal submits one supervised command per nonempty library group,
-    /// in History, Geography, Resident, Planning, Production order.
+    /// in History, Geography, Resident, Planning, Production, Encounter order.
     /// Results are returned only after all groups succeed.
     ///
     /// # Errors

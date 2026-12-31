@@ -103,10 +103,8 @@ impl WalkOrigin<'_> {
         let trip = self.plan.walk().ok_or(WalkFailure::Origin)?;
         let now = self.journal.latest().clock.now;
         if self.key.revision != self.journal.revision() as u64
-            || self.person.id() != self.plan.actor()
             || self.person.at() != now
-            || self.plan.at() != now
-            || self.person.body().hunger != self.plan.hunger()
+            || !self.plan.belongs_to(self.person)
             || self.used()
         {
             return Err(WalkFailure::Origin);

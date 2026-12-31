@@ -3,6 +3,7 @@ mod advance;
 mod agenda;
 mod bridge;
 use crate::rules::calendar;
+mod encounter;
 mod geography;
 mod identity;
 mod life;
@@ -35,6 +36,7 @@ pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
         Rule::Resident => resident::advance(c),
         Rule::Planning => planning::decide(c),
         Rule::Production => production::settle(c),
+        Rule::Encounter => encounter::resolve(c),
         _ => Err(crate::rules::Fault::Unknown),
     }
 }

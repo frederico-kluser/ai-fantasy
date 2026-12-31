@@ -48,6 +48,8 @@ fn receber(gpu: &LocalGpu, sessao: &mut WalkSession, resposta: WalkReply)
 
 A simulação usa `Activity::Work` nos intervalos efetivamente percorridos. Fome e fadiga acumulam também os restos. Ao confirmar uma chegada 45 segundos após a partida, um morador com fome 1.500 e fadiga 1.800 passa a 1.503 mais 450/3.600 e 1.803 mais 2.700/3.600, respectivamente. Uma intenção de refeição não reduz a fome. A atribuição da porção fica intacta até confirmação separada de consumo em [MER-02](<society-dag.md#mer-02>).
 
+A emissão também compara o estado privado completo do morador com a origem da intenção. Dois moradores de ramos diferentes podem ter o mesmo ID, instante e fome, mas memórias distintas. Essa divergência impede abrir a tentativa. Durante a caminhada, o corpo pode evoluir normalmente.
+
 ### Confirmação única
 
 A estimativa interrompe o avanço enquanto a ação aguarda resposta. A pendência fica em HCW1. Um prazo estimado no relógio poderia resolver uma chegada antes da tentativa física. Por isso, o evento independente de conclusão só entra em RIT-01 depois que a GPU aceita o retorno. Ele usa o ID da tentativa, a partida original e o instante informado pelo jogo. O diário conserva as demais pendências e processa as que vencerem nesse trecho. O evento de conclusão consome um sorteio.

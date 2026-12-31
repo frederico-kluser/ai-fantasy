@@ -20,6 +20,7 @@ pub(super) enum Library {
     Resident,
     Planning,
     Production,
+    Encounter,
 }
 
 fn library(row: &[u8; 4 * Mode::History.inputs()]) -> Result<Library, Error> {
@@ -33,6 +34,7 @@ fn library(row: &[u8; 4 * Mode::History.inputs()]) -> Result<Library, Error> {
         Rule::Resident => Library::Resident,
         Rule::Planning => Library::Planning,
         Rule::Production => Library::Production,
+        Rule::Encounter => Library::Encounter,
         _ => Library::History,
     })
 }

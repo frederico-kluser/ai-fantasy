@@ -232,3 +232,22 @@ pub(crate) fn checkpoint(person: &Resident) -> Result<Vec<u32>, Error> {
     });
     Ok(fields)
 }
+
+// Fixed private records for cross-module transport tests only.
+#[cfg(test)]
+pub(crate) fn sample(id: u32, at: u64, hunger: Need, memories: &[Perception]) -> Resident {
+    let mut words = vec![
+        id,
+        at as u32,
+        (at >> 32) as u32,
+        0,
+        0,
+        hunger.points,
+        hunger.remainder,
+    ];
+    words.resize(HEADER - 1, 0);
+    words.push(memories.len() as u32);
+    words.extend(memories.iter().flat_map(|p| p.words()));
+    let person = Resident::new(id, at, Traits::default());
+    from_reply(&person, &words, memories).unwrap()
+}

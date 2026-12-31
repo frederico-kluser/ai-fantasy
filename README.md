@@ -45,6 +45,8 @@ Ao [ocupar a vila](<docs/engineering/native-occupation.md>), o jogo informa onde
 
 O [plano de refeição](<docs/engineering/native-planning.md>) combina fome, tempo de deslocamento e o que a pessoa percebeu. Ao encontrar a porta trancada, ela pode procurar comida nas proximidades ou pedir ajuda a um conhecido. A intenção deixa a fome e o estoque intactos.
 
+Em um [encontro](<docs/engineering/native-encounter.md>), o relógio e as intenções dos presentes determinam quem pode falar. O motor registra o ato e a percepção de cada pessoa. Duas pessoas que ouviram o mesmo pedido podem interpretar o tom de formas diferentes. Quem captou só um fragmento não recebe o conteúdo do pedido.
+
 A [sessão de caminhada](<docs/engineering/native-walk.md>) permite ao jogo pausar a viagem, salvar a tentativa e informar o resultado. Uma rua bloqueada mantém o morador na origem. Uma porta trancada pressupõe a chegada. Reenviar a mesma confirmação preserva o tempo e o esforço já registrados.
 
 O [exemplo de produção](<docs/engineering/native-production.md>) parte do estoque que sobrou na fonte. Uma jornada concluída transforma insumos em porções e transfere o salário da oficina para o trabalhador. Se faltar insumo, a tentativa preserva todas as contas.
