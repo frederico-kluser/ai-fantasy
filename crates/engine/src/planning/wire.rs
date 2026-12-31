@@ -84,10 +84,15 @@ impl Home {
         person: Snapshot<'_>,
         place: u32,
         due: u64,
-        prior: Option<&MealPlan>,
+        observation: Observation<'_>,
     ) -> Result<Call, Error> {
+        let (mode, prior) = match observation {
+            Observation::Initial => (1, None),
+            Observation::Door(plan) => (2, Some(plan)),
+            Observation::Road(plan) => (5, Some(plan)),
+        };
         let mut words = vec![
-            1 + prior.is_some() as u32,
+            mode,
             person.actor,
             person.at as u32,
             (person.at >> 32) as u32,
@@ -124,7 +129,7 @@ fn receipt(m: &Perception) -> [u32; 8] {
 }
 
 impl Intent {
-    fn tag(self) -> u32 {
+    pub(crate) fn tag(self) -> u32 {
         match self {
             Self::Wait => 0,
             Self::WalkHome => 1,
@@ -214,16 +219,20 @@ fn valid_intent(row: &[u32; 15], receipts: &[[u32; 8]]) -> bool {
 }
 
 fn prior_matches(head: &[u32; 17], row: &[u32; 15]) -> bool {
-    match head[0] {
-        1 => head[14..16] == [0, 0] && row[6] == head[8] && row[14] == 0,
-        2 => {
-            head[14] == head[1]
-                && head[11] == 1
-                && matches!((head[15], head[8] == head[10]), (1, false) | (2, true))
-                && head[12..14] == head[2..4]
-                && row[6] == head[10]
-                && row[14] == 1
-        }
+    if head[0] == 1 {
+        return head[14..16] == [0, 0] && row[6] == head[8] && row[14] == 0;
+    }
+    head[14] == head[1]
+        && head[11] == 1
+        && head[12..14] == head[2..4]
+        && observation_matches(head, row)
+}
+
+fn observation_matches(head: &[u32; 17], row: &[u32; 15]) -> bool {
+    let here = head[8] == head[10];
+    match (head[0], head[15], here) {
+        (2, 1, false) | (2, 2, true) => row[6] == head[10] && row[14] == 1,
+        (5, 1, false) => row[6] == head[8] && row[14] == 0 && !matches!(row[12], 1 | 2),
         _ => false,
     }
 }
@@ -237,9 +246,16 @@ fn echoed(head: &[u32; 17], reply: &[u32; 15]) -> bool {
 
 pub(crate) fn valid_reply(call: &Call, values: &[u32]) -> bool {
     let input = &call.fields[2..];
-    if let [0, actor, pop, n @ 1..=16, rows @ ..] = input {
-        return actor < pop && rows.len() == *n as usize * 5 && referenced(*actor, rows, values);
+    match input {
+        [0, actor, pop, n @ 1..=16, rows @ ..] => {
+            actor < pop && rows.len() == *n as usize * 5 && referenced(*actor, rows, values)
+        }
+        [3 | 4, ..] => crate::walk::valid_reply(input, values),
+        _ => meal_reply(input, values),
     }
+}
+
+fn meal_reply(input: &[u32], values: &[u32]) -> bool {
     let Some((head, rows)) = input.split_first_chunk::<17>() else {
         return false;
     };

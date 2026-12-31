@@ -171,3 +171,19 @@ fn given_a_mixed_audience_when_checking_then_only_expect_the_recipient_copy() {
     values[52] = 2_419_200;
     assert!(wire::valid_reply(&r, &values));
 }
+
+// Frozen private frame paired with the journal fixture at second ten.
+pub(crate) fn walk_fixture() -> Resident {
+    let actor = Resident::new(7, 10, Traits::default());
+    let mut words = vec![7, 10, 0, 1800, 0, 1500, 0, 2160, 0, 750, 0];
+    words.extend([0; 46]);
+    let row = Decision {
+        rule: Rule::Resident,
+        refusal: None,
+        values: words,
+    };
+    wire::unpack(&[actor.during(Activity::Wait)], &[row], &[])
+        .unwrap()
+        .pop()
+        .unwrap()
+}

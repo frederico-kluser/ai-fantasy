@@ -110,8 +110,20 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(re.findall(r"Rule::(\w+) =>", source), ["Planning"])
         self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
 
+    def test_given_a_modified_walk_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("walk.rs")
+
     def test_given_a_modified_planning_when_staging_then_the_build_stops(self):
         self.reject_modified_rule("planning.rs")
+
+    def test_given_production_when_staged_then_only_the_selected_rule_is_reachable(self):
+        bridge.stage(self.root)
+        source = (self.root / "ops/history/shifts.rs").read_text()
+        self.assertEqual(re.findall(r"Rule::(\w+) =>", source), ["Production"])
+        self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
+
+    def test_given_a_modified_production_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("production.rs")
 
     def test_given_encounter_when_staged_then_only_the_selected_rule_is_reachable(self):
         bridge.stage(self.root)
@@ -251,7 +263,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "encounter", "village", "advance"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "village", "advance"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
@@ -259,13 +271,14 @@ class BuildTests(unittest.TestCase):
         self.check_library(record, first, second, "geography")
         self.check_library(record, first, second, "resident")
         self.check_library(record, first, second, "planning")
+        self.check_library(record, first, second, "production")
         self.check_library(record, first, second, "encounter")
         self.check_library(record, first, second, "village")
         self.check_library(record, first, second, "advance")
 
     def check_library(self, record, first, second, name):
         metadata = record["kernels"][name]
-        expected = "hc_history_v1" if name in ("geography", "resident", "planning", "encounter") else f"hc_{name}_v1"
+        expected = "hc_history_v1" if name in ("geography", "resident", "planning", "production", "encounter") else f"hc_{name}_v1"
         self.assertEqual(metadata["entry"], expected)
         self.assertEqual(metadata["library"], digest(first / (name + ".metallib")))
         self.assertEqual(metadata["library"], digest(second / (name + ".metallib")))

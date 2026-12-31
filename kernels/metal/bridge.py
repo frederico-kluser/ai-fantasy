@@ -30,7 +30,7 @@ SOURCES = {
     "kernels/metal/history.rs.in": "1f0e057d5c12d7b2cc2923b109bc31e754a1e9c5c4b240b0dd1394267ba000f1",
     "kernels/src/device.rs": "a0cc81b9680fb5407d3270e4e5bbb974ee0a3b154741586d2222076238b2aeb9",
     "kernels/src/rules.rs": "4778f52b4618fc92bd2b8a881a1f0dcb5b23b8344c34bcce7b6fa75d023f0120",
-    "kernels/src/history/mod.rs": "cadc27b5eb1ac2ebc6aa6a39ed299135758dffff60f440399bf30bda3ff45627",
+    "kernels/src/history/mod.rs": "ffc86fbd56b05d4447223470e41d98591d8d662b32c61d94ab8d88b55e896794",
     "kernels/src/history/bridge.rs": "d70207b00d58447a2753ab6b1f2d6eb082ea909a5753b93d5608e0e2fdae7780",
     "kernels/src/history/identity.rs": "d35ec9aaaa3ac978f128c2a30c334ed52277574d4719bb7df8a4f977ff379c83",
     "kernels/src/history/random.rs": "d6f4e8eff14e33a28f7fe6d5ea2fd7b1fa6efdd0c9ccdf4b2c3e1298b04eddc7",
@@ -39,13 +39,15 @@ SOURCES = {
     "kernels/src/history/timeline.rs": "3e76a5c8544356185e3e2883082873ae4cf6cb883393005050ad7a98e7cc9513",
     "kernels/src/history/geography.rs": "4bfe4234754752e182cfda68a5c34cb684c74699f24d5546a5d8761028412f27",
     "kernels/src/history/occupation.rs": "79a8dd2d77677a990d8b5e198eaa1205f16b82694357e595dbfa03b8e29744e5",
-    "kernels/src/history/planning.rs": "8fc08a410e422e6410e11d92e9afa31528d7ebf66324503f479fc8fe54236e40",
+    "kernels/src/history/planning.rs": "15b3cfc983f1574544137db6e5a120559a863f874da9fd2ba3830ac59c338baa",
+    "kernels/src/history/walk.rs": "dd8dad59a2542c743ea59f99dac13842d6af74de7f0f4450b6becd7eeaf5abe2",
     "kernels/src/history/encounter.rs": "0ebcf2d4a9e7c220218a43c447770940da4252280e15bb538388bf5f878607d9",
+    "kernels/src/history/production.rs": "7a0c907724185f9694404e8cadce834afcc1e921cf091030e096ae948b8a83b2",
     "kernels/src/history/resident.rs": "9de3b56a642456dad66a005ed939320caa98d61c928d49715fe5ec5527d17f34",
     "kernels/src/history/stages.rs": "ef97b869028769f986df36e4cf263c19bbaf34894bc2f9ae9d26400a00666d93",
     "crates/schema/src/batch.rs": "87b9c1894a0aca78f7ee0b04a78b77ffd81e91f1fbebd657d22fc2999800d0fd",
     "crates/schema/src/program.rs": "391c20750f00d6379f48ff64b27cfd6f519dc35fb4542aa72a86bb4ad6f494c0",
-    "crates/schema/src/rule.rs": "32a7303e50f40466539af1d96430ef3c084257ffc1d4d3cc7c432f13e32df48f",
+    "crates/schema/src/rule.rs": "7275d5c8f926508297f943432de24e536f1095330ccc3fb782506c3cef7c581c",
 }
 
 # Target-specific names and metadata never enter device data.

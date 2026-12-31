@@ -357,6 +357,52 @@ fn given_planning_and_other_rules_when_splitting_then_preserve_the_caller_order(
 }
 
 #[test]
+fn given_production_and_other_rules_when_splitting_then_preserve_the_caller_order() {
+    let input = [
+        call(Rule::Production),
+        call(Rule::Join),
+        call(Rule::Resident),
+    ];
+    let mut replies = [
+        Ok(row(Rule::Join, 0, &[0])),
+        Ok(row(Rule::Resident, Refusal::Time as u32, &[])),
+        Ok(row(Rule::Production, Refusal::Range as u32, &[])),
+    ]
+    .into_iter();
+    let results = split::dispatch(&input, |_| replies.next().unwrap()).unwrap();
+    assert_eq!(results[0].refusal, Some(Refusal::Range));
+    assert_eq!(results[1].values, [0]);
+    assert_eq!(results[2].refusal, Some(Refusal::Time));
+    assert!(replies.next().is_none());
+}
+
+#[test]
+fn given_all_five_images_when_splitting_then_restore_the_input_order() {
+    let input = [
+        call(Rule::Production),
+        local_trip(),
+        call(Rule::Planning),
+        call(Rule::Join),
+        call(Rule::Resident),
+    ];
+    let mut replies = [
+        Ok(row(Rule::Join, 0, &[0])),
+        Ok(trip_frame()),
+        Ok(row(Rule::Resident, Refusal::Time as u32, &[])),
+        Ok(row(Rule::Planning, Refusal::Denied as u32, &[])),
+        Ok(row(Rule::Production, Refusal::Missing as u32, &[])),
+    ]
+    .into_iter();
+    let results = split::dispatch(&input, |_| replies.next().unwrap()).unwrap();
+    assert_eq!(results[0].refusal, Some(Refusal::Missing));
+    assert_eq!(results[1].values, [1, 4, 0, 4, 0]);
+    assert_eq!(results[2].refusal, Some(Refusal::Denied));
+    assert_eq!(results[3].values, [0]);
+    assert_eq!(results[4].refusal, Some(Refusal::Time));
+    assert!(replies.next().is_none());
+}
+
+#[test]
 fn given_encounter_and_other_rules_when_splitting_then_preserve_the_caller_order() {
     let input = [
         call(Rule::Encounter),

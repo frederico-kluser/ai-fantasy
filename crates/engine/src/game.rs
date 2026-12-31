@@ -42,9 +42,14 @@ pub enum WalkOutcome {
         /// Simulated second of arrival.
         at: u64,
     },
-    /// The game reports an obstacle on the way.
+    /// The game reports an obstacle on the way. The destination is unconfirmed.
     Blocked {
         /// Simulated second when the obstacle was encountered.
+        at: u64,
+    },
+    /// The game reached the requested doorstep but could not enter.
+    DoorLocked {
+        /// Simulated second at the door.
         at: u64,
     },
 }
@@ -153,7 +158,9 @@ impl PendingWalk {
         if reply.key.id != self.key.id {
             return Err(WalkError::WrongAction);
         }
-        let (WalkOutcome::Arrived { at } | WalkOutcome::Blocked { at }) = reply.outcome;
+        let (WalkOutcome::Arrived { at }
+        | WalkOutcome::Blocked { at }
+        | WalkOutcome::DoorLocked { at }) = reply.outcome;
         if at < self.departure {
             return Err(WalkError::BeforeDeparture);
         }

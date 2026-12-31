@@ -77,6 +77,8 @@ declare_rules! {
     Resident = 16 => History;
     /// Select a meal goal from private evidence and revise it at a locked door.
     Planning = 17 => History;
+    /// Close one granted work shift, produce food and transfer its wage atomically.
+    Production = 18 => History;
     /// Resolve a contested turn and separate each witness's hearing and routine.
     Encounter = 19 => History;
     /// Project direct facts and received news under field-specific visibility rights.
