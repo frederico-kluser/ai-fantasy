@@ -5,10 +5,13 @@ use super::{Error, FRAME, HEADER, Trial, oracle};
 use crate::device::metal::worker::permit;
 use oracle::{Failure, Reservations};
 
+mod trace;
+
 struct Session<'a> {
     device: &'a ffi::Device,
     pipeline: ffi::Pipeline,
     trial: Trial,
+    trace: Option<trace::Trace>,
     reply: Vec<u8>,
 }
 
@@ -38,21 +41,33 @@ impl Session<'_> {
         Ok(())
     }
 
+    fn sample(&self, phase: &str, buffer: Option<&ffi::Buffer>) -> Result<(), Error> {
+        if let Some(trace) = &self.trace {
+            trace.sample(self.device, phase, buffer)?;
+        }
+        Ok(())
+    }
+
     fn launch(
         &mut self,
         buffer: &mut ffi::Buffer,
         pending: &mut bool,
         op: u32,
     ) -> Result<[u32; 128], Error> {
-        let command = self
-            .device
-            .encode(&self.pipeline, buffer, 1, self.trial.width)?;
-        submit(self.device, command, pending, 14 + op)?;
+        {
+            // Release temporary command objects before measuring the retained frame.
+            let _pool = self.trace.as_ref().map(|_| ffi::Pool::open()).transpose()?;
+            let command = self
+                .device
+                .encode(&self.pipeline, buffer, 1, self.trial.width)?;
+            submit(self.device, command, pending, 14 + op)?;
+        }
         // SAFETY: submit observed the command's terminal success. The
         // shared allocation is private to this one supervised process.
         let bytes = unsafe { buffer.contents()? };
         let words = self.trial.check(op, bytes)?;
         self.reply.extend_from_slice(bytes);
+        self.sample(if op == 1 { "count" } else { "emit" }, Some(buffer))?;
         Ok(words)
     }
 
@@ -90,22 +105,8 @@ impl Session<'_> {
         Ok(())
     }
 
-    fn execute(&mut self, pending: &mut bool) -> Result<(), Error> {
-        permit(2)?;
-        let Trial {
-            width,
-            items,
-            limit,
-            injection,
-        } = self.trial;
-        let initial = oracle::initial(width, items, limit).map(u32::to_le_bytes);
-        let Some(mut buffer) = self
-            .trial
-            .allocate(|| self.device.buffer(initial.as_flattened()))?
-        else {
-            self.refused([1, FRAME as u32, 0]);
-            return Ok(());
-        };
+    fn with_buffer(&mut self, buffer: &mut ffi::Buffer, pending: &mut bool) -> Result<(), Error> {
+        let injection = self.trial.injection;
         let at = if (2..=4).contains(&injection) {
             injection
         } else {
@@ -115,11 +116,30 @@ impl Session<'_> {
             Ok(map) => map,
             Err(reason) => return self.rejected(reason),
         };
-        let result = self.sequence(&mut buffer, &mut map, pending);
+        let result = self.sequence(buffer, &mut map, pending);
         if !*pending {
             map.finish().map_err(|_| Error::Verification)?;
         }
         result
+    }
+
+    fn execute(&mut self, pending: &mut bool) -> Result<(), Error> {
+        permit(2)?;
+        let trial = self.trial;
+        let initial = oracle::initial(trial.width, trial.items, trial.limit).map(u32::to_le_bytes);
+        let mut buffer = trial.allocate(|| self.device.buffer(initial.as_flattened()))?;
+        self.sample("reserve", buffer.as_ref())?;
+        if let Some(frame) = &mut buffer {
+            self.with_buffer(frame, pending)?;
+        } else {
+            self.refused([1, FRAME as u32, 0]);
+        }
+        // Match the refusal, size and every completed pass before reporting it.
+        trial.verify(&self.reply)?;
+        if trial.launches() < 2 {
+            self.sample("refused", buffer.as_ref())?;
+        }
+        Ok(())
     }
 }
 
@@ -138,16 +158,19 @@ pub(in crate::device::metal) fn run(
     let _pool = ffi::Pool::open()?;
     let device = ffi::Device::open()?;
     let name = device.name()?;
-    let pipeline = device.pipeline(library, c"hc_memory_v1", width)?;
+    let (pipeline, trace) = trace::pipeline(&device, library, width, case)?;
     let mut reply = Vec::with_capacity(trial.size());
     reply.resize(HEADER, 0);
     let mut session = Session {
         device: &device,
         pipeline,
+        trace,
         trial,
         reply,
     };
     session.execute(&mut pending)?;
-    trial.verify(&session.reply)?;
+    if let Some(trace) = session.trace {
+        trace.finish(&device)?;
+    }
     Ok((name, session.reply))
 }
