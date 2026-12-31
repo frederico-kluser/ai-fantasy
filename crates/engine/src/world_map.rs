@@ -18,7 +18,9 @@
 //! assert_eq!(map.scenario(), start);
 //! ```
 
+mod occupation;
 mod travel;
+pub use occupation::{FoodSupply, Occupation, Readiness, Residence};
 pub(crate) use travel::valid_reply;
 pub use travel::{GeneratedMap, Itinerary, RouteError};
 
@@ -200,5 +202,7 @@ impl Route {
     }
 }
 
+#[cfg(test)]
+mod occupation_tests;
 #[cfg(test)]
 mod travel_tests;

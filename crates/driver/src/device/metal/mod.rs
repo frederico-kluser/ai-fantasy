@@ -53,7 +53,7 @@ pub use supervisor::{check, counters, history, measure, measure_arenas, villages
 #[cfg(target_os = "macos")]
 pub use worker::serve;
 
-/// Whether this rule is included in the reviewed Metal History kernel.
+/// Whether this rule is included in the reviewed Metal History libraries.
 /// This reports protocol support, independently of local device availability.
 #[must_use]
 pub fn supports(rule: Rule) -> bool {

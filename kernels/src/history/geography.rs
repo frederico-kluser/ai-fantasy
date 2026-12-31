@@ -1,4 +1,4 @@
-//! A lane generates a connected map or prices a trip over immutable directed edges.
+//! One lane generates a map, prices a trip or checks a village occupation.
 use crate::draws::{Key, philox};
 use crate::rules::{Call, Check, Fault, List, require};
 
@@ -9,7 +9,7 @@ fn join(low: u32, high: u32) -> u64 {
     low as u64 | ((high as u64) << 32)
 }
 
-fn sites(c: &mut Call) -> Check<u32> {
+pub(super) fn sites(c: &mut Call) -> Check<u32> {
     let n = c.next()?;
     require(n > 0, Fault::Range)?;
     require(n <= SITES, Fault::Capacity)?;
@@ -42,7 +42,7 @@ fn generate(c: &mut Call) -> Check {
     Ok(())
 }
 
-fn validate(edges: List, n: u32) -> Check {
+pub(super) fn validate(edges: List, n: u32) -> Check {
     require(edges.n <= EDGES, Fault::Capacity)?;
     for i in 0..edges.n {
         require(edges.at(i, 1) < n && edges.at(i, 2) < n, Fault::Missing)?;
@@ -152,6 +152,7 @@ pub(super) fn apply(c: &mut Call) -> Check {
     match c.next()? {
         0 => generate(c),
         1 => route(c),
+        2 => super::occupation::occupy(c),
         _ => Err(Fault::Invalid),
     }
 }

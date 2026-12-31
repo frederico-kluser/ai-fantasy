@@ -96,11 +96,11 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(library.read_bytes(), b"old")
         self.assertFalse((self.root / "manifest.json").exists())
 
-    def test_given_history_when_staged_then_only_the_eight_reviewed_rules_are_reachable(self):
+    def test_given_history_when_staged_then_only_the_seven_reviewed_rules_are_reachable(self):
         bridge.stage(self.root)
         source = (self.root / "ops/history/mod.rs").read_text()
         self.assertEqual(re.findall(r"Rule::(\w+) =>", source),
-                         ["Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline", "Geography"])
+                         ["Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline"])
         self.assertIn("Rule::Branch => identity::fork(c),", source)
         self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
 
@@ -117,6 +117,16 @@ class BuildTests(unittest.TestCase):
         run.return_value.stderr = "Max Unstruct ID 500 in function agc.main in shader 0 exceeds supported limit"
         with self.assertRaisesRegex(ValueError, "limite"):
             build.run(self.root, "xcrun", "metal-tt")
+
+    def test_given_modified_occupation_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("occupation.rs")
+
+    def test_given_the_map_when_staging_then_only_geography_is_reachable(self):
+        bridge.stage(self.root)
+        source = (self.root / "ops/history/map.rs").read_text()
+        self.assertEqual(re.findall(r"Rule::(\w+) =>", source), ["Geography"])
+        self.assertIn("Rule::Geography => geography::apply(c),", source)
+        self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
 
     def test_given_a_modified_geography_when_staging_then_the_build_stops(self):
         self.reject_modified_rule("geography.rs")
@@ -153,7 +163,10 @@ class BuildTests(unittest.TestCase):
                 bridge.stage(self.root)
 
     def test_given_a_history_panic_when_lowered_then_it_traps_without_completion(self):
-        self.check_traps("history", 50)
+        self.check_traps("history", 14)
+
+    def test_given_a_geography_panic_when_lowered_then_it_traps_without_completion(self):
+        self.check_traps("geography", 54)
 
     def test_given_a_resident_panic_when_lowered_then_it_traps_without_completion(self):
         self.check_traps("resident", 78)
@@ -220,18 +233,19 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "resident", "village", "advance"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "village", "advance"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
         self.check_library(record, first, second, "history")
+        self.check_library(record, first, second, "geography")
         self.check_library(record, first, second, "resident")
         self.check_library(record, first, second, "village")
         self.check_library(record, first, second, "advance")
 
     def check_library(self, record, first, second, name):
         metadata = record["kernels"][name]
-        expected = "hc_history_v1" if name == "resident" else f"hc_{name}_v1"
+        expected = "hc_history_v1" if name in ("geography", "resident") else f"hc_{name}_v1"
         self.assertEqual(metadata["entry"], expected)
         self.assertEqual(metadata["library"], digest(first / (name + ".metallib")))
         self.assertEqual(metadata["library"], digest(second / (name + ".metallib")))

@@ -6,6 +6,7 @@ use crate::rules::calendar;
 mod geography;
 mod identity;
 mod life;
+mod occupation;
 mod random;
 mod reconstruct;
 mod resident;

@@ -16,6 +16,7 @@ pub(super) fn batch(count: u32, block: u32) -> Result<Batch, Error> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Library {
     History,
+    Geography,
     Resident,
 }
 
@@ -26,6 +27,7 @@ fn library(row: &[u8; 4 * Mode::History.inputs()]) -> Result<Library, Error> {
         return Err(Error::Input);
     }
     Ok(match rule {
+        Rule::Geography => Library::Geography,
         Rule::Resident => Library::Resident,
         _ => Library::History,
     })
