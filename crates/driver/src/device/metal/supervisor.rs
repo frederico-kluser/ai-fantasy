@@ -1,7 +1,7 @@
 //! The parent never loads a Metal library. It can stop only its own worker.
 mod arenas;
 mod pressure;
-use super::{Error, counter::Frame, memory, request, rules, runtime};
+use super::{Error, counter::Frame, memory, request, rules, runtime, village};
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
@@ -88,7 +88,11 @@ fn priced_stages(bytes: &[u8]) -> Option<&'static [u32]> {
 }
 
 pub(super) fn stages(bytes: &[u8]) -> &'static [u32] {
-    if bytes.starts_with(&10u32.to_le_bytes()) {
+    if bytes.starts_with(&village::FOUND.to_le_bytes())
+        || bytes.starts_with(&village::ADVANCE.to_le_bytes())
+    {
+        &[1, 2, 3, village::READBACK, 5]
+    } else if bytes.starts_with(&10u32.to_le_bytes()) {
         &arenas::STAGES
     } else if let Some(grants) = priced_stages(bytes) {
         grants
@@ -111,6 +115,14 @@ pub(super) fn stages(bytes: &[u8]) -> &'static [u32] {
     }
 }
 
+fn trace_village() -> bool {
+    std::env::var_os("HC_METAL_VILLAGE_TRACE").as_deref() == Some(std::ffi::OsStr::new("1"))
+}
+
+fn measured(bytes: &[u8], trace: bool) -> bool {
+    priced_stages(bytes).is_some() || (trace && stages(bytes).contains(&village::READBACK))
+}
+
 fn transmit(
     mut tx: impl Write,
     mut rx: impl Read,
@@ -120,10 +132,11 @@ fn transmit(
 ) -> Result<Vec<u8>, Error> {
     let start = Instant::now();
     tx.write_all(bytes).map_err(|_| Error::Dispatch)?;
-    let measured = priced_stages(bytes).is_some();
+    let measured = measured(bytes, trace_village());
     let mut arena = bytes
         .starts_with(&10u32.to_le_bytes())
         .then(arenas::Summary::default);
+    let mut early = None;
     for &stage in stages(bytes) {
         expect(&mut rx, stage, watch.pid)?;
         let reading = watch.sample(stage == 5)?.ok_or(Error::Dispatch)?;
@@ -135,15 +148,33 @@ fn transmit(
         let permit = [stage, std::process::id()].map(u32::to_le_bytes);
         tx.write_all(permit.as_flattened())
             .map_err(|_| Error::Dispatch)?;
+        // Keep both processes sampled during transfers of up to 16 MiB.
+        // Even a refusal completes the exit handshake before returning.
+        if stage == village::READBACK {
+            early = Some(village::receive(&mut rx, limit));
+        }
     }
     drop(tx);
-    let mut output = vec![0; limit];
-    rx.read_exact(&mut output)
-        .map_err(|_| Error::Verification)?;
+    finish(rx, early, limit)
+}
+
+fn finish(
+    mut rx: impl Read,
+    early: Option<Result<Vec<u8>, Error>>,
+    limit: usize,
+) -> Result<Vec<u8>, Error> {
+    let output = match early {
+        Some(result) => result,
+        None => {
+            let mut bytes = vec![0; limit];
+            rx.read_exact(&mut bytes).map_err(|_| Error::Verification)?;
+            Ok(bytes)
+        }
+    };
     if rx.read(&mut [0]).map_err(|_| Error::Dispatch)? != 0 {
         return Err(Error::Verification);
     }
-    Ok(output)
+    output
 }
 
 fn exchange(child: &mut Child, bytes: &[u8], limit: usize) -> Result<Vec<u8>, Error> {
@@ -255,4 +286,51 @@ pub fn history(worker: &Path, count: u32, block: u32, input: &[u8]) -> Result<Ve
     let batch = rules::check(count, block, input)?;
     let frame = launch(worker, [4, count, block], input, batch.size())?;
     rules::verify(batch, frame, input)
+}
+
+/// Submit one cooperative group per village and return its entire guarded frame.
+///
+/// Use a trusted local hc-guard binary. Pack one to 64 founding plans or one
+/// to 32 continuations in the little-endian layout of the selected mode.
+/// Every returned row retains its input and the device's completion receipt.
+///
+/// # Errors
+/// [Error::Input] denotes a malformed request or a complete refusal from
+/// the device. A missing receipt or damaged transfer is [Error::Verification].
+/// Worker failures also invalidate the entire batch.
+pub fn villages(
+    worker: &Path,
+    mode: hermeneutic_schema::batch::Mode,
+    input: &[u8],
+    block: u32,
+) -> Result<Vec<u8>, Error> {
+    let cmd = super::village::command(mode, input.len(), block)?;
+    let batch = super::village::batch(cmd)?;
+    let frame = launch(worker, cmd, input, batch.size()).inspect_err(|e| {
+        if trace_village() {
+            eprintln!("Metal village mode={mode:?} parent={e:?}");
+        }
+    })?;
+    rules::verify(batch, frame, input)
+}
+
+#[cfg(test)]
+mod village_tests {
+    use super::{Error, finish};
+
+    #[test]
+    fn given_a_village_when_tracing_then_only_opted_in_jobs_print_grants() {
+        let job = 13u32.to_le_bytes();
+        assert!(super::measured(&job, true));
+        assert!(!super::measured(&job, false));
+        assert!(!super::measured(&4u32.to_le_bytes(), true));
+        assert!(super::measured(&8u32.to_le_bytes(), false));
+    }
+
+    #[test]
+    fn given_a_village_refusal_when_closing_then_require_eof_after_the_last_grant() {
+        let refusal = Some(Err(Error::Input));
+        assert_eq!(finish(&[][..], refusal.clone(), 4), Err(Error::Input));
+        assert_eq!(finish(&[1][..], refusal, 4), Err(Error::Verification));
+    }
 }

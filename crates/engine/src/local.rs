@@ -5,6 +5,7 @@ use crate::driver::device::metal;
 use std::path::Path;
 
 mod history;
+mod village;
 pub use history::Decision;
 
 /// Compiled backend. Opening a client alone does not attest to GPU availability.

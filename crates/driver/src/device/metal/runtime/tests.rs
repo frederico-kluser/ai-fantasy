@@ -252,3 +252,19 @@ fn given_a_requested_shader_audit_when_the_pipeline_is_uninstrumented_then_rejec
     assert_eq!(ffi::validation(Some(-1)), Err(Error::Pipeline));
     assert_eq!(ffi::validation(Some(1)), Ok(()));
 }
+
+#[test]
+fn given_cooperative_villages_when_sizing_then_distinguish_foundation_and_continuation() {
+    assert_eq!(shape(c"hc_village_v1", 524_288, 2, 128), Ok(()));
+    assert_eq!(shape(c"hc_advance_v1", 524_288, 1, 256), Ok(()));
+    assert_eq!(shape(c"hc_village_v1", 524_287, 2, 128), Err(Error::Input));
+    assert_eq!(shape(c"hc_advance_v1", 524_288, 2, 64), Err(Error::Input));
+}
+
+#[test]
+fn given_short_batches_when_dispatching_then_only_villages_use_one_group_per_row() {
+    assert_eq!(Grid::new(c"hc_village_v1").groups(3, 64), 3);
+    assert_eq!(Grid::new(c"hc_advance_v1").groups(2, 256), 2);
+    assert_eq!(Grid::new(c"hc_history_v1").groups(3, 64), 1);
+    assert_eq!(Grid::new(c"hc_memory_v1").groups(257, 128), 3);
+}

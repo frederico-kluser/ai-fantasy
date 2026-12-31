@@ -1,6 +1,15 @@
 //! Real-device regression for villages with explicit quotas and poor homes.
 //! Usage: check_quotas /path/to/hc-guard /path/to/reviewed [reference file].
-use hermeneutic_core::{Error, Gpu, Output, village::Village};
+use hermeneutic_core::{Error, village::Village};
+#[cfg(not(target_os = "macos"))]
+use hermeneutic_core::{Gpu, Output};
+#[cfg(target_os = "macos")]
+use hermeneutic_core::{LocalGpu as Gpu, village::VillageBatch as Output};
+
+#[cfg(target_os = "macos")]
+const REJECTED: Error = Error::Shape;
+#[cfg(not(target_os = "macos"))]
+const REJECTED: Error = Error::Worker;
 #[path = "support/projection.rs"]
 #[allow(dead_code)]
 mod projection;
@@ -84,7 +93,7 @@ fn main() {
     }
     for case in &refused {
         let result = g.villages(&[case.plan], 64);
-        assert_eq!(result.unwrap_err(), Error::Worker, "line {}", case.line);
+        assert_eq!(result.unwrap_err(), REJECTED, "line {}", case.line);
     }
     println!(
         "{} villages, {resumed} continuations and {} refusals verified",
