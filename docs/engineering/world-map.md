@@ -25,4 +25,4 @@ O zero é um ID válido. Cada tabela possui seu próprio conjunto de identificad
 
 `ImportError` distingue o tipo e o ID repetido, identifica a construção ou rota e o local ausente, ou aponta a rota de duração zero. `Capacity` indica falha ao reservar os índices. Uma recusa deixa as entradas intactas e não entrega mapa parcial.
 
-O contrato aceita locais desconectados e pedidos que excedem a capacidade declarada. Validar o formato preserva as condições que a GPU precisará avaliar. [MAP-02](<society-dag.md#map-02>) tratará conexões e caminhos e [MAP-03](<society-dag.md#map-03>) avaliará a ocupação e a prontidão do cenário. O contrato não ocupa construções nem executa deslocamentos.
+O contrato aceita locais desconectados e pedidos que excedem a capacidade declarada. Validar o formato preserva as condições que a GPU precisará avaliar. [MAP-02](<native-geography.md>) trata conexões e caminhos e [MAP-03](<society-dag.md#map-03>) avaliará a ocupação e a prontidão do cenário. O contrato não ocupa construções nem executa deslocamentos.

@@ -40,6 +40,7 @@ impl Decision {
 fn valid_layout(call: &Call, values: &[u32]) -> bool {
     match call.rule() {
         Rule::Timeline => crate::clock::valid_reply(call, values),
+        Rule::Geography => crate::world_map::valid_reply(call, values),
         Rule::Resident => crate::resident::wire::valid_reply(call, values),
         Rule::Counter | Rule::Reflection => values.len() == 4,
         Rule::Draw => values.len() == 11,

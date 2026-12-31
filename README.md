@@ -37,6 +37,15 @@ No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóst
 bash kernels/metal/check.sh
 ```
 
+## Gerar um mapa e calcular uma viagem
+
+A [API de mapas](<docs/engineering/native-geography.md>) aceita tanto um mapa importado quanto um gerado por semente. O [exemplo de rotas](<crates/engine/examples/check_routes.rs>) percorre duas ruas, pausa antes da chegada e verifica a recusa do caminho inverso quando falta uma conexão.
+
+```bash
+cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
+cargo run --frozen --release -p hermeneutic-core --example check_routes -- target/release/hc-guard
+```
+
 ## Pausar uma caminhada
 
 O [relógio de eventos](<docs/engineering/native-timeline.md>) da biblioteca usa segundos inteiros. O [consumidor local](<crates/engine/examples/check_clock.rs>) pausa uma viagem no segundo 15, retoma até a chegada no segundo 20 e compara o avanço contínuo com o dividido. Ele também verifica quem obtém um recurso quando há pedidos simultâneos. Execute no M1 com o ambiente Metal preparado.

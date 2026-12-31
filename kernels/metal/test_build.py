@@ -96,11 +96,11 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(library.read_bytes(), b"old")
         self.assertFalse((self.root / "manifest.json").exists())
 
-    def test_given_history_when_staged_then_only_the_seven_reviewed_rules_are_reachable(self):
+    def test_given_history_when_staged_then_only_the_eight_reviewed_rules_are_reachable(self):
         bridge.stage(self.root)
         source = (self.root / "ops/history/mod.rs").read_text()
         self.assertEqual(re.findall(r"Rule::(\w+) =>", source),
-                         ["Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline"])
+                         ["Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline", "Geography"])
         self.assertIn("Rule::Branch => identity::fork(c),", source)
         self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
 
@@ -117,6 +117,9 @@ class BuildTests(unittest.TestCase):
         run.return_value.stderr = "Max Unstruct ID 500 in function agc.main in shader 0 exceeds supported limit"
         with self.assertRaisesRegex(ValueError, "limite"):
             build.run(self.root, "xcrun", "metal-tt")
+
+    def test_given_a_modified_geography_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("geography.rs")
 
     def test_given_a_modified_resident_when_staging_then_the_build_stops(self):
         self.reject_modified_rule("resident.rs")
@@ -150,7 +153,7 @@ class BuildTests(unittest.TestCase):
                 bridge.stage(self.root)
 
     def test_given_a_history_panic_when_lowered_then_it_traps_without_completion(self):
-        self.check_traps("history", 14)
+        self.check_traps("history", 50)
 
     def test_given_a_resident_panic_when_lowered_then_it_traps_without_completion(self):
         self.check_traps("resident", 78)
