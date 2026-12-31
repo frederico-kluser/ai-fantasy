@@ -344,6 +344,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn given_both_profiles_when_opening_then_the_order_cannot_select_a_device() {
+        let metal = std::ffi::OsString::from("metal-apple-m1");
+        let cuda = std::ffi::OsString::from("cuda-rtx-4070-laptop");
+        let mut profiles = [metal, cuda];
+        assert_eq!(client("missing", &profiles).unwrap_err(), Error::Worker);
+        profiles.reverse();
+        assert_eq!(client("missing", &profiles).unwrap_err(), Error::Worker);
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn given_no_profile_when_opening_then_use_the_local_backend() {
+        let local = client("missing", &[]).unwrap();
+        let expected = if cfg!(target_os = "macos") {
+            hermeneutic_core::Backend::Metal
+        } else {
+            hermeneutic_core::Backend::Cuda
+        };
+        assert_eq!(local.backend(), expected);
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn given_an_unreachable_supervisor_when_ordering_then_no_clock_is_published() {
+        let worker = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml/hc-guard");
+        let local = client(worker, &[]).unwrap();
+        let result = ordering(&local, 64);
+        assert!(matches!(result, Err(ClockError::Transport(_))));
+    }
+
+    #[test]
     fn given_wrong_platform_when_requesting_a_profile_then_no_client_is_returned() {
         let other = if cfg!(target_os = "macos") {
             "cuda-rtx-4070-laptop"
