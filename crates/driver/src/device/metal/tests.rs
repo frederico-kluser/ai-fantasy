@@ -128,6 +128,7 @@ mod history {
                 Rule::Geography,
                 Rule::Resident,
                 Rule::Planning,
+                Rule::Production,
             ]
         );
     }

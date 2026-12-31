@@ -47,6 +47,8 @@ O [plano de refeição](<docs/engineering/native-planning.md>) combina fome, tem
 
 A [sessão de caminhada](<docs/engineering/native-walk.md>) permite ao jogo pausar a viagem, salvar a tentativa e informar o resultado. Uma rua bloqueada mantém o morador na origem. Uma porta trancada pressupõe a chegada. Reenviar a mesma confirmação preserva o tempo e o esforço já registrados.
 
+O [exemplo de produção](<docs/engineering/native-production.md>) parte do estoque que sobrou na fonte. Uma jornada concluída transforma insumos em porções e transfere o salário da oficina para o trabalhador. Se faltar insumo, a tentativa preserva todas as contas.
+
 ```bash
 cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
 cargo run --frozen --release -p hermeneutic-core --example check_routes -- target/release/hc-guard

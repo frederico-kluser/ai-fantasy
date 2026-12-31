@@ -14,6 +14,7 @@ pub use hermeneutic_schema::batch::Mode;
 mod checkpoint;
 mod runner;
 pub use runner::{Error, Gpu, Output, Record, Timing};
+pub mod production;
 pub mod resident;
 mod rules;
 pub mod scene;
