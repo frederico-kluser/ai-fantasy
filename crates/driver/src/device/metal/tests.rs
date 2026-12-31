@@ -126,7 +126,8 @@ mod history {
                 Rule::Reflection,
                 Rule::Timeline,
                 Rule::Geography,
-                Rule::Resident
+                Rule::Resident,
+                Rule::Planning,
             ]
         );
     }
