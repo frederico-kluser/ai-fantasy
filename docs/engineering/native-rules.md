@@ -32,6 +32,7 @@ O consumidor pode enumerar os modos com `Mode::ALL` e as operações com `Rule::
 | Join | Seis titulares, inicial e final de três janelas. | 1 e duas pontas se a cadeia fecha nas duas ordens, 0 se recusada. |
 | Bridge | Variante 0 rumor, 1 retratação, 2 uniforme. Total de dias de cuidado, mínimo de trabalho até o dia 20, exigir cuidado no dia 16 e usar pesos. | Massa inteira ou número de padrões em duas palavras, após concordância entre propagação e soma reversa. |
 | Reflection | Dias de 1 a 3.650, sucessos exigidos e modo 0 semente histórica, 1 zero, 2 extremo superior. | Total, resto, decisões forçadas e última decisão. |
+| [Timeline](<native-timeline.md>) | Instante atual, destino, chave e cursor de 64 bits, seguidos da agenda de até 16 eventos. | Corte, cursor, próximo bloco e eventos ordenados com estado e sorteio. |
 
 Consultas civis de `Calendar` após as versões
 

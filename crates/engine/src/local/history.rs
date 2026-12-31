@@ -23,7 +23,7 @@ impl Decision {
             return Err(Error::Reply);
         }
         let values = result.values().collect::<Vec<_>>();
-        if result.refusal.is_none() && !valid_layout(result.rule, &values) {
+        if result.refusal.is_none() && !valid_layout(call, &values) {
             return Err(Error::Reply);
         }
         Ok(Self {
@@ -35,8 +35,9 @@ impl Decision {
 }
 
 // Check only the published wire shape. The device alone evaluates the rule.
-fn valid_layout(rule: Rule, values: &[u32]) -> bool {
-    match rule {
+fn valid_layout(call: &Call, values: &[u32]) -> bool {
+    match call.rule() {
+        Rule::Timeline => crate::clock::valid_reply(call, values),
         Rule::Counter | Rule::Reflection => values.len() == 4,
         Rule::Draw => values.len() == 11,
         Rule::Branch => values.len() == 6,
@@ -50,7 +51,7 @@ fn valid_layout(rule: Rule, values: &[u32]) -> bool {
 }
 
 impl LocalGpu {
-    /// Evaluate Counter, Draw, Branch, Reconstruct, Join and Reflection calls
+    /// Evaluate Counter, Draw, Branch, Reconstruct, Join, Reflection and Timeline calls
     /// in one supervised GPU batch, preserving input order and typed refusals.
     ///
     /// # Errors

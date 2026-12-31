@@ -31,10 +31,19 @@ Para escolher a semente, consultar um morador ou avançar um dia, use os [comand
 
 ## Usar a GPU local
 
-No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios. Confira as seis regras históricas da API comum com os vetores de referência. No Linux, o [perfil CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) permite rodar a vila, o mês e as cenas em uma GPU NVIDIA compatível com o alvo 8.9. A ficha pode receber aceite no M1 ou na RTX 4070 Laptop após cumprir os controles do perfil escolhido.
+No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios. Confira as sete regras históricas da API comum com os vetores de referência. No Linux, o [perfil CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) permite rodar a vila, o mês e as cenas em uma GPU NVIDIA compatível com o alvo 8.9. A ficha pode receber aceite no M1 ou na RTX 4070 Laptop após cumprir os controles do perfil escolhido.
 
 ```bash
 bash kernels/metal/check.sh
+```
+
+## Pausar uma caminhada
+
+O [relógio de eventos](<docs/engineering/native-timeline.md>) da biblioteca usa segundos inteiros. O [consumidor local](<crates/engine/examples/check_clock.rs>) pausa uma viagem no segundo 15, retoma até a chegada no segundo 20 e compara o avanço contínuo com o dividido. Ele também verifica quem obtém um recurso quando há pedidos simultâneos. Execute no M1 com o ambiente Metal preparado.
+
+```bash
+cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
+cargo run --frozen --release -p hermeneutic-core --example check_clock -- target/release/hc-guard
 ```
 
 ## Construir a biblioteca Rust
@@ -50,7 +59,7 @@ cargo xtask roadmap audit
 
 ## Desenvolvimento da prova de conceito
 
-O [DAG v4](<ROADMAP.md#dag>) organiza o trabalho por dependências. Os três contratos iniciais podem avançar em paralelo.
+O [DAG v4](<ROADMAP.md#dag>) organiza o trabalho por dependências. Os três contratos iniciais já estão na biblioteca.
 
 | Contrato | O que define |
 | --- | --- |

@@ -123,7 +123,8 @@ mod history {
                 Rule::Branch,
                 Rule::Reconstruct,
                 Rule::Join,
-                Rule::Reflection
+                Rule::Reflection,
+                Rule::Timeline
             ]
         );
     }
