@@ -26,6 +26,15 @@ pub struct LocalGpu {
     worker: std::path::PathBuf,
 }
 
+/// Reuse the explicitly selected CUDA client and its supervision policy.
+/// In particular, a reference client keeps the RTX model check at submission.
+#[cfg(target_os = "linux")]
+impl From<crate::Gpu> for LocalGpu {
+    fn from(gpu: crate::Gpu) -> Self {
+        Self { gpu }
+    }
+}
+
 impl LocalGpu {
     /// Select the native backend for this platform. Pass a trusted local
     /// hc-guard binary and the reviewed PTX root. Metal ignores the PTX path.

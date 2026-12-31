@@ -2,6 +2,8 @@
 use super::{LocalGpu, geometry, metal};
 use crate::{Call, Error, Outcome, Refusal, Rule};
 
+#[cfg(any(test, target_os = "macos"))]
+mod split;
 #[cfg(test)]
 mod tests;
 
@@ -38,6 +40,12 @@ impl Decision {
 fn valid_layout(call: &Call, values: &[u32]) -> bool {
     match call.rule() {
         Rule::Timeline => crate::clock::valid_reply(call, values),
+        Rule::Geography => crate::world_map::valid_reply(call, values),
+        Rule::Resident => crate::resident::wire::valid_reply(call, values),
+        Rule::Planning => crate::planning::valid_reply(call, values),
+        Rule::Production => crate::production::valid_reply(call, values),
+        Rule::Encounter => crate::encounter::valid_reply(call, values),
+        Rule::Trade => crate::trade::valid_reply(call, values),
         Rule::Counter | Rule::Reflection => values.len() == 4,
         Rule::Draw => values.len() == 11,
         Rule::Branch => values.len() == 6,
@@ -51,8 +59,10 @@ fn valid_layout(call: &Call, values: &[u32]) -> bool {
 }
 
 impl LocalGpu {
-    /// Evaluate Counter, Draw, Branch, Reconstruct, Join, Reflection and Timeline calls
-    /// in one supervised GPU batch, preserving input order and typed refusals.
+    /// Evaluate supported History calls in order, preserving typed refusals.
+    /// Metal submits one supervised command per nonempty library group,
+    /// in History, Geography, Resident, Planning, Production, Encounter, Trade order.
+    /// Results are returned only after all groups succeed.
     ///
     /// # Errors
     /// Accepts 1 to 1,025 calls and blocks of 64, 128 or 256 threads. Unsupported
@@ -73,10 +83,11 @@ impl LocalGpu {
         }
         #[cfg(target_os = "macos")]
         {
-            let input = crate::runner::history_input(calls, block)?;
-            let frame = metal::history(&self.worker, calls.len() as u32, block, &input)
-                .map_err(super::metal_error)?;
-            decisions(calls, &frame)
+            split::dispatch(calls, |group| {
+                let input = crate::runner::history_input(group, block)?;
+                metal::history(&self.worker, group.len() as u32, block, &input)
+                    .map_err(super::metal_error)
+            })
         }
         #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         Err(Error::Worker)

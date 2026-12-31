@@ -36,19 +36,19 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | FAL-01 | Expor atos de diálogo e percepções individuais para encenação | — | Concluída | [Prova](<docs/evaluation/poc/FAL-01.md>) |
 | JOG-01 | Definir pedidos, ações pendentes e resultados do jogo | — | Concluída | [Prova](<docs/evaluation/poc/JOG-01.md>) |
 | RIT-01 | Avançar o relógio por eventos com ordem estável e pausa | VRM-08 | Concluída | [Prova](<docs/evaluation/poc/RIT-01.md>) |
-| MAP-02 | Gerar ou carregar locais, construções e rotas com custo | MAP-01, RIT-01 | Pendente | — |
-| MAP-03 | Povoar, distribuir recursos e verificar o cenário | MAP-02 | Pendente | — |
-| NPC-01 | Integrar necessidades, emoções, traços e memória | RIT-01 | Pendente | — |
-| NPC-02 | Escolher objetivos e rever planos de deslocamento | MAP-03, NPC-01 | Pendente | — |
-| MER-01 | Produzir, trabalhar, remunerar e controlar estoques | MAP-03 | Pendente | — |
-| MER-02 | Disputar bens, comprar, consumir e contrair dívida | MER-01, NPC-02 | Pendente | — |
-| FAL-02 | Resolver encontros, turnos, tom e escuta | FAL-01, NPC-02 | Pendente | — |
+| MAP-02 | Gerar ou carregar locais, construções e rotas com custo | MAP-01, RIT-01 | Concluída | [Prova](<docs/evaluation/poc/MAP-02.md>) |
+| MAP-03 | Povoar, distribuir recursos e verificar o cenário | MAP-02 | Concluída | [Prova](<docs/evaluation/poc/MAP-03.md>) |
+| NPC-01 | Integrar necessidades, emoções, traços e memória | RIT-01 | Concluída | [Prova](<docs/evaluation/poc/NPC-01.md>) |
+| NPC-02 | Escolher objetivos e rever planos de deslocamento | MAP-03, NPC-01 | Concluída | [Prova](<docs/evaluation/poc/NPC-02.md>) |
+| MER-01 | Produzir, trabalhar, remunerar e controlar estoques | MAP-03 | Concluída | [Prova](<docs/evaluation/poc/MER-01.md>) |
+| MER-02 | Disputar bens, comprar, consumir e contrair dívida | MER-01, NPC-02 | Concluída | [Prova](<docs/evaluation/poc/MER-02.md>) |
+| FAL-02 | Resolver encontros, turnos, tom e escuta | FAL-01, NPC-02 | Concluída | [Prova](<docs/evaluation/poc/FAL-02.md>) |
 | FAL-03 | Ligar promessas, confiança, comércio e novas decisões | FAL-02, MER-02 | Pendente | — |
-| LIN-01 | Persistir eventos, comandos e pontos de retomada | RIT-01 | Pendente | — |
+| LIN-01 | Persistir eventos, comandos e pontos de retomada | RIT-01 | Concluída | [Prova](<docs/evaluation/poc/LIN-01.md>) |
 | LIN-02 | Consultar data e local, abrir um ramo e continuar a vila | LIN-01, FAL-03 | Pendente | — |
-| JOG-02 | Integrar ações físicas e interrupções ao relógio | JOG-01, NPC-02, LIN-01 | Pendente | — |
+| JOG-02 | Integrar ações físicas e interrupções ao relógio | JOG-01, NPC-02, LIN-01 | Concluída | [Prova](<docs/evaluation/poc/JOG-02.md>) |
 | JOG-03 | Jogar o dia 15 pelo consumidor de teste e comparar futuros | JOG-02, LIN-02 | Pendente | — |
-| POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Pendente | — |
+| POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Bloqueada | — |
 | POR-02 | Cruzar salvamentos e medir o limite da simulação integrada | POR-01, JOG-03 | Pendente | — |
 
 <!-- poc:end -->

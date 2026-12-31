@@ -7,7 +7,12 @@ const DISPATCH: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/dispatch.
 const MEMORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/memory.metallib"));
 const DRAWS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/draws.metallib"));
 const HISTORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/history.metallib"));
-
+const GEOGRAPHY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/geography.metallib"));
+const RESIDENT: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/resident.metallib"));
+const PLANNING: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/planning.metallib"));
+const PRODUCTION: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/production.metallib"));
+const ENCOUNTER: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/encounter.metallib"));
+const TRADE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/trade.metallib"));
 const VILLAGE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/village.metallib"));
 const ADVANCE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/advance.metallib"));
 
@@ -42,9 +47,18 @@ fn draws(input: &[u8], width: u32) -> Result<(String, Vec<u8>), Error> {
 }
 
 fn history(input: &[u8], rows: u32, width: u32) -> Result<(String, Vec<u8>), Error> {
-    let batch = rules::check(rows, width, input)?;
+    let (batch, image) = rules::admit(rows, width, input)?;
+    let library = match image {
+        rules::Library::History => HISTORY,
+        rules::Library::Geography => GEOGRAPHY,
+        rules::Library::Resident => RESIDENT,
+        rules::Library::Planning => PLANNING,
+        rules::Library::Production => PRODUCTION,
+        rules::Library::Encounter => ENCOUNTER,
+        rules::Library::Trade => TRADE,
+    };
     let mut frame = batch.frame(input).map_err(|_| Error::Input)?;
-    let gpu = runtime::run(HISTORY, batch.mode().entry(), &mut frame, rows, width)?;
+    let gpu = runtime::run(library, batch.mode().entry(), &mut frame, rows, width)?;
     Ok((gpu, rules::verify(batch, frame, input)?))
 }
 

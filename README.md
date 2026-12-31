@@ -31,10 +31,31 @@ Para escolher a semente, consultar um morador ou avançar um dia, use os [comand
 
 ## Usar a GPU local
 
-No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios. Confira as sete regras históricas da API comum com os vetores de referência. No Linux, o [perfil CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) permite rodar a vila, o mês e as cenas em uma GPU NVIDIA compatível com o alvo 8.9. A ficha pode receber aceite no M1 ou na RTX 4070 Laptop após cumprir os controles do perfil escolhido.
+No [Apple M1 com Metal](<docs/engineering/native-metal.md>), execute o diagnóstico de despacho, memória e sorteios. Confira as regras históricas da API comum com os vetores de referência. No Linux, o [perfil CUDA local](<docs/engineering/native-device.md#simulação-na-placa-local>) permite rodar a vila, o mês e as cenas em uma GPU NVIDIA compatível com o alvo 8.9. A ficha pode receber aceite no M1 ou na RTX 4070 Laptop após cumprir os controles do perfil escolhido.
 
 ```bash
 bash kernels/metal/check.sh
+```
+
+## Gerar um mapa e calcular uma viagem
+
+A [API de mapas](<docs/engineering/native-geography.md>) aceita tanto um mapa importado quanto um gerado por semente. O [exemplo de rotas](<crates/engine/examples/check_routes.rs>) percorre duas ruas, pausa antes da chegada e verifica a recusa do caminho inverso quando falta uma conexão.
+
+Ao [ocupar a vila](<docs/engineering/native-occupation.md>), o jogo informa onde há comida e quantas porções existem. Com 100 vagas acessíveis e 60 porções para 100 pessoas, a GPU pode preparar a crise pedida e registrar a falta de 40 porções. A geografia original fica intacta.
+
+O [plano de refeição](<docs/engineering/native-planning.md>) combina fome, tempo de deslocamento e o que a pessoa percebeu. Ao encontrar a porta trancada, ela pode procurar comida nas proximidades ou pedir ajuda a um conhecido. A intenção deixa a fome e o estoque intactos.
+
+Em um [encontro](<docs/engineering/native-encounter.md>), o relógio e as intenções dos presentes determinam quem pode falar. O motor registra o ato e a percepção de cada pessoa. Duas pessoas que ouviram o mesmo pedido podem interpretar o tom de formas diferentes. Quem captou só um fragmento não recebe o conteúdo do pedido.
+
+A [sessão de caminhada](<docs/engineering/native-walk.md>) permite ao jogo pausar a viagem, salvar a tentativa e informar o resultado. Uma rua bloqueada mantém o morador na origem. Uma porta trancada pressupõe a chegada. Reenviar a mesma confirmação preserva o tempo e o esforço já registrados.
+
+O [exemplo de produção](<docs/engineering/native-production.md>) parte do estoque que sobrou na fonte. Uma jornada concluída transforma insumos em porções e transfere o salário da oficina para o trabalhador. Se faltar insumo, a tentativa preserva todas as contas.
+
+O [comércio de alimentos](<docs/engineering/native-trade.md>) usa o estoque da oficina. Quando duas pessoas disputam a última porção, só a vencedora pode comprá-la. A compra a crédito registra uma dívida. O pagamento transfere dinheiro e o consumo reduz a fome. Cada etapa tem seu próprio registro.
+
+```bash
+cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
+cargo run --frozen --release -p hermeneutic-core --example check_routes -- target/release/hc-guard
 ```
 
 ## Pausar uma caminhada

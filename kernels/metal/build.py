@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 
+from history_bridge import SPECIAL
 from village_bridge import NAMES as VILLAGE
 from bridge import SOURCES, digest, lower, stage, verified
 
@@ -20,6 +21,12 @@ FINGERPRINTS = {
     "dispatch": "072bc27951ed099b1625d9573ff2547b13e73039c8861a9d765c90c06ac6340c",
     "memory": "3eed79057fbdae97c1b14f81822ea19485f4e9eebf1719601a4b877ed202915c",
     "draws": "452ebd643948d972fb95ba90f976e4a7ca5effd81b78d8e44cb806c4ddd16cae",
+    "geography": "6d9d64df5f647c9eb2910fe75d910ab1f10e3c72b21fe1ec691c0997a6a09838",
+    "resident": "b9a7f5e2870674a20c223a2422b79301fa74d185335c5cd4e7a66d101e5a5eac",
+    "planning": "2103000244efda196c3e72437b50a0461054f4e28b1f6e9cd9bf302759511eb7",
+    "production": "691552a6fcd4398e5df9f95816a4d23b2620899ce42bd0d3c668e4aef877b29e",
+    "encounter": "8a486f517f31fc947bdb0ec94b05cc1b2d24f160c0d5c5e3fc70764253bb5307",
+    "trade": "2c223343fcf76de6d77edc0019f7f31d575fbc3cde86c5ffcf86584a87a61d35",
     "history": "730f15d31a446c2cdacbb5be5c2f0bec745931c92e981c2aa4b6529af6e15693",
 }
 
@@ -29,6 +36,12 @@ LIBRARIES = {
     "dispatch": "0ced53a469a6602dd5d33b009fbb460b055742694069f41c47d4101a3be23c05",
     "memory": "3d6568edd68c33e016f0b2f84509ddccb18f428e0b2168c1664f6216f898e50e",
     "draws": "62fc22ac3b138538a9abdef4e9ebd671c7d6389ae25316402c8e88a0356616b6",
+    "geography": "2e4f429412b8ca8deabe09cde27f46e966fb5f314c7319b6856bb6c2b0ebbd8e",
+    "resident": "79ab2c1345a227c75358f39534de1d7d16d06cd480880b53362b80d56d00e23e",
+    "planning": "8d86800ed0ebd924cef68760e37abd92fb2c25dc97dd438d17da2a827f7cc6fc",
+    "production": "d7812e70c62fe083d6f248615a196f1e88e2146e2ec6bc69ea14233b18013141",
+    "encounter": "b95ad60c675a855b5765b1327778627cd9419d5f5c5c3d529a6a002aebd5c024",
+    "trade": "eff6bfcf0cb99fab5b0b69885095accec51b6a6f7f14f595e4f61676ffe8bd21",
     "history": "c8eff8b7c117b595b8e84b1744eda29bad2c564291a18c7e075d03d7265b09c9",
 }
 
@@ -41,8 +54,12 @@ def library_digest(name, data):
 
 
 def run(path, *command):
-    result = subprocess.run(command, cwd=path, check=True, text=True,
-                            stdout=subprocess.PIPE, timeout=90)
+    result = subprocess.run(command, cwd=path, text=True, capture_output=True, timeout=90)
+    if "exceeds supported limit" in result.stderr:
+        raise ValueError(f"limite do compilador Metal excedido ({result.stderr.strip()})")
+    if result.stderr:
+        sys.stderr.write(result.stderr)
+    result.check_returncode()
     return result.stdout.strip()
 
 
@@ -55,6 +72,8 @@ def check_tools(path):
 
 def rust(path, name):
     feature = "village" if name in VILLAGE else name
+    if name in SPECIAL:
+        feature = "history"
     extra = []
     if feature in ("history", "village"):
         extra = ["--cfg", f'feature="{feature}"', "-Coverflow-checks=on"]
@@ -79,8 +98,8 @@ def validate(path, name, entry):
 
 
 def compile_one(path, name, abi):
-    entry = f"hc_{name}_v1"
-    text = lower(rust(path, name), entry, abi)
+    entry = "hc_history_v1" if name in SPECIAL else f"hc_{name}_v1"
+    text = lower(rust(path, name), entry, abi, name)
     (path / "air.ll").write_text(text)
     run(path, "xcrun", "metal-as", "air.ll", "-o", name + ".air")
     run(path, "xcrun", "metallib", name + ".air", "-o", name + ".metallib")

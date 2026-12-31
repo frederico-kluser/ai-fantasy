@@ -104,6 +104,75 @@ class BuildTests(unittest.TestCase):
         self.assertIn("Rule::Branch => identity::fork(c),", source)
         self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
 
+    def test_given_planning_when_staged_then_only_the_selected_rule_is_reachable(self):
+        bridge.stage(self.root)
+        source = (self.root / "ops/history/choices.rs").read_text()
+        self.assertEqual(re.findall(r"Rule::(\w+) =>", source), ["Planning"])
+        self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
+
+    def test_given_a_modified_walk_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("walk.rs")
+
+    def test_given_a_modified_planning_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("planning.rs")
+
+    def test_given_production_when_staged_then_only_the_selected_rule_is_reachable(self):
+        bridge.stage(self.root)
+        source = (self.root / "ops/history/shifts.rs").read_text()
+        self.assertEqual(re.findall(r"Rule::(\w+) =>", source), ["Production"])
+        self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
+
+    def test_given_a_modified_production_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("production.rs")
+
+    def test_given_encounter_when_staged_then_only_the_selected_rule_is_reachable(self):
+        bridge.stage(self.root)
+        source = (self.root / "ops/history/talking.rs").read_text()
+        self.assertEqual(re.findall(r"Rule::(\w+) =>", source), ["Encounter"])
+        self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
+
+    def test_given_a_modified_encounter_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("encounter.rs")
+
+    def test_given_trade_when_staged_then_only_the_selected_rule_is_reachable(self):
+        bridge.stage(self.root)
+        source = (self.root / "ops/history/purchases.rs").read_text()
+        self.assertEqual(re.findall(r"Rule::(\w+) =>", source), ["Trade"])
+        self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
+
+    def test_given_a_modified_trade_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("trade.rs")
+
+    def test_given_resident_when_staged_then_only_private_updates_are_reachable(self):
+        bridge.stage(self.root)
+        source = (self.root / "ops/history/personal.rs").read_text()
+        self.assertEqual(re.findall(r"Rule::(\w+) =>", source), ["Resident"])
+        self.assertIn("Rule::Resident => resident::advance(c),", source)
+        self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
+
+    @patch("build.subprocess.run")
+    def test_given_unsupported_gpu_control_flow_when_compiling_then_the_library_is_refused(self, run):
+        run.return_value.stdout = ""
+        run.return_value.stderr = "Max Unstruct ID 500 in function agc.main in shader 0 exceeds supported limit"
+        with self.assertRaisesRegex(ValueError, "limite"):
+            build.run(self.root, "xcrun", "metal-tt")
+
+    def test_given_modified_occupation_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("occupation.rs")
+
+    def test_given_the_map_when_staging_then_only_geography_is_reachable(self):
+        bridge.stage(self.root)
+        source = (self.root / "ops/history/map.rs").read_text()
+        self.assertEqual(re.findall(r"Rule::(\w+) =>", source), ["Geography"])
+        self.assertIn("Rule::Geography => geography::apply(c),", source)
+        self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
+
+    def test_given_a_modified_geography_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("geography.rs")
+
+    def test_given_a_modified_resident_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("resident.rs")
+
     def test_given_a_modified_timeline_when_staging_then_the_build_stops(self):
         self.reject_modified_rule("timeline.rs")
 
@@ -133,10 +202,19 @@ class BuildTests(unittest.TestCase):
                 bridge.stage(self.root)
 
     def test_given_a_history_panic_when_lowered_then_it_traps_without_completion(self):
+        self.check_traps("history", 14)
+
+    def test_given_a_geography_panic_when_lowered_then_it_traps_without_completion(self):
+        self.check_traps("geography", 54)
+
+    def test_given_a_resident_panic_when_lowered_then_it_traps_without_completion(self):
+        self.check_traps("resident", 78)
+
+    def check_traps(self, name, count):
         abi = bridge.stage(self.root)
-        ir = build.rust(self.root, "history")
-        air = bridge.lower(ir, "hc_history_v1", abi)
-        self.assertEqual(air.count("call void @llvm.trap()"), 14)
+        ir = build.rust(self.root, name)
+        air = bridge.lower(ir, "hc_history_v1", abi, name)
+        self.assertEqual(air.count("call void @llvm.trap()"), count)
         self.assertEqual(air.count("  unreachable"), air.count("call void @llvm.trap()"))
         self.assertEqual(air.count("  ret void"), 1)
         self.assertEqual(air.count("store volatile i32 1212350721,"), 1)
@@ -194,17 +272,24 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "village", "advance"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
         self.check_library(record, first, second, "history")
+        self.check_library(record, first, second, "geography")
+        self.check_library(record, first, second, "resident")
+        self.check_library(record, first, second, "planning")
+        self.check_library(record, first, second, "production")
+        self.check_library(record, first, second, "encounter")
+        self.check_library(record, first, second, "trade")
         self.check_library(record, first, second, "village")
         self.check_library(record, first, second, "advance")
 
     def check_library(self, record, first, second, name):
         metadata = record["kernels"][name]
-        self.assertEqual(metadata["entry"], f"hc_{name}_v1")
+        expected = "hc_history_v1" if name in ("geography", "resident", "planning", "production", "encounter", "trade") else f"hc_{name}_v1"
+        self.assertEqual(metadata["entry"], expected)
         self.assertEqual(metadata["library"], digest(first / (name + ".metallib")))
         self.assertEqual(metadata["library"], digest(second / (name + ".metallib")))
 

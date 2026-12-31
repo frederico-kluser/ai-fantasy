@@ -62,10 +62,16 @@
 12 Reflection History
 13 Lifespan History
 14 Timeline History
+15 Geography History
+16 Resident History
+17 Planning History
+18 Production History
+19 Encounter History
 20 Project Archive
 21 Publish Archive
 22 Record Archive
 23 Digest Archive
+24 Trade History
 30 Settle Settlement
 31 Ledger Settlement
 32 Credit Credit

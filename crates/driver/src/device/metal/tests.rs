@@ -124,7 +124,13 @@ mod history {
                 Rule::Reconstruct,
                 Rule::Join,
                 Rule::Reflection,
-                Rule::Timeline
+                Rule::Timeline,
+                Rule::Geography,
+                Rule::Resident,
+                Rule::Planning,
+                Rule::Production,
+                Rule::Encounter,
+                Rule::Trade,
             ]
         );
     }

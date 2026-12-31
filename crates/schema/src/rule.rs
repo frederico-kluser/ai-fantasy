@@ -71,6 +71,16 @@ declare_rules! {
     Lifespan = 13 => History;
     /// Advance a bounded event clock, resolving simultaneous exclusive requests.
     Timeline = 14 => History;
+    /// Generate immutable geography or find a minimum-time directed itinerary.
+    Geography = 15 => History;
+    /// Advance private body and emotional tracks using only received impressions.
+    Resident = 16 => History;
+    /// Select a meal goal from private evidence and revise it at a locked door.
+    Planning = 17 => History;
+    /// Close one granted work shift, produce food and transfer its wage atomically.
+    Production = 18 => History;
+    /// Resolve a contested turn and separate each witness's hearing and routine.
+    Encounter = 19 => History;
     /// Project direct facts and received news under field-specific visibility rights.
     Project = 20 => Archive;
     /// Publish checked immutable revisions with request idempotency.
@@ -79,6 +89,8 @@ declare_rules! {
     Record = 22 => Archive;
     /// Legacy FNV-1a on canonical UTF-8 bytes, including chunked continuation.
     Digest = 23 => Archive;
+    /// Sell a granted portion, settle a food debt or consume a purchased portion.
+    Trade = 24 => History;
     /// Close a second of shocks, contractual transfers and competing atomic intentions.
     Settle = 30 => Settlement;
     /// Apply double-entry postings, reservations, loans and payments to a dated book.

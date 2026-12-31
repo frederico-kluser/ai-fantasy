@@ -3,11 +3,19 @@ mod advance;
 mod agenda;
 mod bridge;
 use crate::rules::calendar;
+mod encounter;
+mod geography;
 mod identity;
 mod life;
+mod occupation;
+mod planning;
+mod production;
 mod random;
 mod reconstruct;
+mod resident;
 mod timeline;
+mod trade;
+mod walk;
 use crate::rules::{Call, Check, Rule};
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
     match code {
@@ -25,6 +33,12 @@ pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
         Rule::Bridge => bridge::check(c),
         Rule::Reflection => bridge::reflect(c),
         Rule::Timeline => timeline::advance(c),
+        Rule::Geography => geography::apply(c),
+        Rule::Resident => resident::advance(c),
+        Rule::Planning => planning::decide(c),
+        Rule::Production => production::settle(c),
+        Rule::Encounter => encounter::resolve(c),
+        Rule::Trade => trade::settle(c),
         _ => Err(crate::rules::Fault::Unknown),
     }
 }
