@@ -220,3 +220,29 @@ fn given_an_empty_schedule_when_unpacking_then_keep_the_full_clock() {
         }
     );
 }
+
+#[test]
+fn given_a_spurious_cursor_advance_when_every_event_is_pending_then_reject_the_reply() {
+    let mut bad = RECORD;
+    bad[2] += 1;
+    assert!(!valid_reply(&clock().request(UNTIL).unwrap(), &bad));
+}
+
+#[test]
+fn given_a_missing_draw_for_a_losing_bid_when_reading_the_reply_then_reject_it() {
+    let mut bad = mixed_reply();
+    bad.values[2] -= 1;
+    assert!(!valid_reply(
+        &mixed_clock().request(12).unwrap(),
+        &bad.values
+    ));
+}
+
+#[test]
+fn given_a_wrapped_cursor_when_reading_the_reply_then_reject_it() {
+    let mut input = mixed_clock();
+    input.cursor = u64::MAX;
+    let mut bad = mixed_reply();
+    bad.values[2] = 1;
+    assert!(!valid_reply(&input.request(12).unwrap(), &bad.values));
+}

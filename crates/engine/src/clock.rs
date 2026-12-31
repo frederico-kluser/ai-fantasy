@@ -132,7 +132,18 @@ pub(crate) fn valid_reply(call: &Call, values: &[u32]) -> bool {
     {
         return false;
     }
-    same_events(events, records)
+    same_events(events, records) && cursor_matches(input, output, records)
+}
+
+// Each terminal record accounts for one block, even on a lost bid.
+fn cursor_matches(input: &[u32; HEADER], output: &[u32; HEADER], records: &[u32]) -> bool {
+    let before = pair(input[6], input[7]);
+    let after = pair(output[2], output[3]);
+    let consumed = records
+        .chunks_exact(ROW)
+        .filter(|r| matches!(r[10], 2 | 3))
+        .count();
+    before.checked_add(consumed as u64) == Some(after)
 }
 
 fn same_events(events: &[u32], records: &[u32]) -> bool {

@@ -57,7 +57,7 @@ A operação 14, `Timeline`, usa o lote `History`. Cada inteiro de 64 bits ocupa
 
 Cada thread lê uma única entrada imutável. A linha é o único destino dessa thread. A [interface de dispositivo](<../../kernels/src/device.rs>) verifica os limites de leitura e de gravação e a [verificação do lote](<../../crates/driver/src/device/probe/batch.rs>) confere guardas dos dois lados, eco das entradas, proprietário e marca de conclusão. Uma resposta corrompida invalida o transporte. Uma agenda inválida na GPU retorna a recusa daquela linha sem valores.
 
-O relógio recusa destino anterior ao instante atual, início após o prazo e vencimentos no passado com `Time`. ID repetido produz `Duplicate` e estouro do cursor produz `Range`. A API tipada recusa o 17º evento com `Shape` antes do envio. Na operação bruta, a GPU recusa uma tabela completa com mais de 16 eventos com `Capacity` e uma incompleta com `Invalid`.
+O relógio recusa destino anterior ao instante atual, início após o prazo e vencimentos no passado com `Time`. ID repetido produz `Duplicate` e estouro do cursor produz `Range`. A API tipada recusa o 17º evento com `Shape` antes do envio. A biblioteca verifica se o avanço do cursor corresponde ao número de decisões, inclusive as recusas por disputa. Se os valores divergirem ou a soma estourar, descarta toda a resposta. Na operação bruta, a GPU recusa uma tabela completa com mais de 16 eventos com `Capacity` e uma incompleta com `Invalid`.
 
 ## Reprodução
 
