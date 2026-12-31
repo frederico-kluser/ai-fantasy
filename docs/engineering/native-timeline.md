@@ -35,7 +35,7 @@ Para usar uma [caminhada pendente](<../../crates/engine/src/game.rs>), o jogo po
 
 ## Ordem e disputa
 
-A [regra da GPU](<../../kernels/src/history/timeline.rs>) atende os eventos pendentes com vencimento entre o instante atual e o destino, incluindo as duas pontas. Uma viagem iniciada no instante do corte já está ativa se o prazo ainda não venceu. Uma chegada ocorre uma única vez ao continuar com a agenda devolvida. A aplicação deve conservar as decisões de cada trecho se precisar do histórico.
+A [regra da GPU](<../../kernels/src/history/timeline.rs>) atende os eventos pendentes com vencimento entre o instante atual e o destino, incluindo as duas pontas. Uma viagem iniciada no instante do corte já está ativa se o prazo ainda não venceu. Uma chegada ocorre uma única vez ao continuar com a agenda devolvida. O [diário de comandos](<native-journal.md>) conserva as decisões de cada trecho e permite reabrir uma pausa.
 
 As chaves de ordenação são prazo, fase, recurso, prioridade decrescente, ator e ID. Em uma disputa pelo mesmo recurso não nulo no mesmo segundo e fase, ganha o primeiro. Os demais recebem a decisão de recusa. O recurso zero deixa os pedidos independentes. Essa disputa é por uma unidade exclusiva no instante. Reservas de intervalos, preços e saldos pertencem às regras de domínio. Uma disputa deve caber inteira na agenda. O chamador não pode dividir pedidos concorrentes entre linhas ou acrescentar novos concorrentes após fechar o instante.
 

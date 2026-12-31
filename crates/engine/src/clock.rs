@@ -5,7 +5,7 @@ use crate::{Call, Decision, Error, LocalGpu, Refusal, Rule};
 #[cfg(test)]
 mod tests;
 
-const LIMIT: usize = 16;
+pub(crate) const LIMIT: usize = 16;
 const HEADER: usize = 9;
 const EVENT_WORDS: usize = 10;
 const ROW: usize = EVENT_WORDS + 2;
