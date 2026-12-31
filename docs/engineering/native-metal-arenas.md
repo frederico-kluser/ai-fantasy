@@ -30,3 +30,29 @@ done
 O [supervisor](<../../crates/driver/src/device/metal/supervisor/arenas.rs>) resume as 10.000 autorizações de avanço pela maior leitura de RSS e a menor estimativa de memória disponível. O [executor](<../../crates/driver/src/device/metal/runtime/arenas.rs>) coleta 20.009 amostras por série, duas por lançamento e cinco nas fronteiras de fase. Ele verifica sentinelas, endereços, mapa de ocupação e valores finais. A leitura de pico cobre esses instantes. A camada de comandos pode usar recursos transitórios entre duas leituras.
 
 A verificação de integração preserva o estado de [VRM-02](<../planning/prompts/VRM-02.md>). O aceite formal ainda requer a matriz de controles negativos, o confronto com a conferência, os controles cumulativos e o recibo da revisão ensaiada.
+
+## Matriz de quitação no M1
+
+Repetir os 12 casos da [conferência de VRM-02](<../evaluation/2026-12-30-vrm-02-sim.txt>) na revisão identificada pelo recibo. T1, T2 e T3 têm um caso de host e uma observação por largura na mesma série física. A prova cobre as reservas feitas pelo adaptador e as leituras do dispositivo. Cada largura usa um processo novo.
+
+| Caso | Host | GPU com blocos de 64, 128 e 256 |
+| --- | --- | --- |
+| T1 | `given_interleaved_sizes` deve produzir os inícios 0, 8 e 512. | Conferir a candidata de 24 bytes, os intervalos da página inteira, a marca em 776 e as bordas. |
+| T2 | `given_the_last_byte` deve manter intacto o mapa cheio. | Negar um byte em cada espera, manter os marcadores, confirmar a lacuna de 15 bytes e fechar os quatro mapas em 2.097.152 bytes cada. |
+| T3 | `given_a_warm_temporary_arena` e `given_a_warm_arena` verificam reúso e devolução. | Exigir 10.002 comandos concluídos, três reservas antes e depois do laço, pico adicional até 6.291.456 bytes, liberação das três páginas e retorno à linha de base. |
+
+Antes da série, executar `cargo test --workspace --frozen`, `cargo xtask graph`, `python3 -B kernels/metal/test_build.py -v` e `bash kernels/metal/check.sh` em sequência. Comparar os SHA-256 das bibliotecas da construção de distribuição com o manifesto e localizar cada imagem uma única vez no binário. Aplicar os [limites do perfil](<native-metal.md#supervisão>) a todos os comandos e suspender a coleta em caso de pressão, diagnóstico inesperado ou prazo vencido.
+
+### Controles negativos
+
+1. Repetir os sete controles de host em ordem de identificação na conferência. São o evento alheio, a fatia estrangeira, o orçamento insuficiente, a permissão negada, a falha de reserva, a falha de evento e a contagem incompleta.
+2. Executar `target/release/hc-guard metal-arenas 63`. A interface exige um dos três blocos e deve retornar código 2 sem iniciar o executor.
+3. Usar três cópias temporárias independentes da revisão para as falhas após a última confirmação da GPU. Em cada cópia, compilar o supervisor de distribuição e usar bloco 64. No método `Trial::execute`, depois de `self.phase(4)?` e antes de `report`, introduzir uma única divergência e exigir a recusa do verificador original. Guardar a amostra final do supervisor antes de encerrar o processo com erro. O controlador deve recusar a operação sem publicar sucesso.
+
+| Controle | Alteração isolada | Diagnóstico necessário |
+| --- | --- | --- |
+| 9 | Inverter o bit baixo do byte 1 da página temporária e chamar `check_page`. | `Gap(1)` e `Verification`. Na conferência, os 104 bytes de leituras e 24 da candidata deslocavam a posição para 129. |
+| 10 | Inverter o bit 56 da contagem final de alocações e chamar `counts`. | `Verification` por alteração do último byte da palavra em ordem little-endian. |
+| 11 | Repetir o controle 9 no byte 17 previsto no plano Metal. | `Gap(17)` e `Verification`. |
+
+Preservar a revisão de produção, as bibliotecas e as saídas de cada processo. A interrupção deliberada do executor no fim dos três controles deve resultar em código 1 com `Dispatch` no supervisor. Guardar tentativas e medições no anexo da revisão, incluindo máximos de RSS, menor margem estimada e tempos por fase.
