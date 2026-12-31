@@ -18,6 +18,7 @@ pub(super) enum Library {
     History,
     Geography,
     Resident,
+    Planning,
 }
 
 fn library(row: &[u8; 4 * Mode::History.inputs()]) -> Result<Library, Error> {
@@ -29,6 +30,7 @@ fn library(row: &[u8; 4 * Mode::History.inputs()]) -> Result<Library, Error> {
     Ok(match rule {
         Rule::Geography => Library::Geography,
         Rule::Resident => Library::Resident,
+        Rule::Planning => Library::Planning,
         _ => Library::History,
     })
 }

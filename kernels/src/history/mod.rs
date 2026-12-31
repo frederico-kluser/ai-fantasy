@@ -7,6 +7,7 @@ mod geography;
 mod identity;
 mod life;
 mod occupation;
+mod planning;
 mod random;
 mod reconstruct;
 mod resident;
@@ -30,6 +31,7 @@ pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
         Rule::Timeline => timeline::advance(c),
         Rule::Geography => geography::apply(c),
         Rule::Resident => resident::advance(c),
+        Rule::Planning => planning::decide(c),
         _ => Err(crate::rules::Fault::Unknown),
     }
 }

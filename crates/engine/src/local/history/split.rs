@@ -8,6 +8,7 @@ fn group(call: &Call) -> usize {
     match call.rule() {
         Rule::Geography => 1,
         Rule::Resident => 2,
+        Rule::Planning => 3,
         _ => 0,
     }
 }
@@ -24,11 +25,11 @@ pub(super) fn dispatch(
 
     // Call clones share their immutable input. Keep relative order within
     // each group even for repeated tags and individual device refusals.
-    let mut groups = [const { Vec::new() }; 3];
+    let mut groups = [const { Vec::new() }; 4];
     for call in calls {
         groups[group(call)].push(call.clone());
     }
-    let mut replies = [const { Vec::new() }; 3];
+    let mut replies = [const { Vec::new() }; 4];
     for (batch, answer) in groups.into_iter().zip(&mut replies) {
         if !batch.is_empty() {
             *answer = submit(&batch)?;

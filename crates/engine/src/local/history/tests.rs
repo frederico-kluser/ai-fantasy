@@ -339,3 +339,19 @@ fn given_a_truncated_third_frame_when_decoding_then_discard_the_whole_batch() {
     assert_eq!(result, Err(Error::Reply));
     assert!(replies.next().is_none());
 }
+
+#[test]
+fn given_planning_and_other_rules_when_splitting_then_preserve_the_caller_order() {
+    let input = [call(Rule::Planning), call(Rule::Join), call(Rule::Resident)];
+    let mut replies = [
+        Ok(row(Rule::Join, 0, &[0])),
+        Ok(row(Rule::Resident, Refusal::Time as u32, &[])),
+        Ok(row(Rule::Planning, Refusal::Range as u32, &[])),
+    ]
+    .into_iter();
+    let results = split::dispatch(&input, |_| replies.next().unwrap()).unwrap();
+    assert_eq!(results[0].refusal, Some(Refusal::Range));
+    assert_eq!(results[1].values, [0]);
+    assert_eq!(results[2].refusal, Some(Refusal::Time));
+    assert!(replies.next().is_none());
+}
