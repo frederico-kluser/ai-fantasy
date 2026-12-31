@@ -18,7 +18,7 @@ O método `LocalGpu::generate_map` recebe uma semente de 64 bits, a quantidade d
 locais, o cenário e a largura de bloco. O valor `GeneratedMap` possui as tabelas.
 Sua visão `view()` e a saída de `WorldMap::import` têm o mesmo tipo. O jogo pode
 conservar o mapa original enquanto avança o tempo. O cenário mantém a população
-pedida e o indicador de crise para [MAP-03](<society-dag.md#map-03>).
+pedida e o indicador de crise para [MAP-03](<native-occupation.md>).
 
 `LocalGpu::route` recebe essa visão, o par de IDs de origem e destino, o instante
 de partida em segundos e a largura. O resultado inclui os IDs das rotas na

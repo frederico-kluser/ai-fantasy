@@ -104,6 +104,9 @@ class BuildTests(unittest.TestCase):
         self.assertIn("Rule::Branch => identity::fork(c),", source)
         self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
 
+    def test_given_modified_occupation_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("occupation.rs")
+
     def test_given_a_modified_geography_when_staging_then_the_build_stops(self):
         self.reject_modified_rule("geography.rs")
 
@@ -139,7 +142,7 @@ class BuildTests(unittest.TestCase):
         abi = bridge.stage(self.root)
         ir = build.rust(self.root, "history")
         air = bridge.lower(ir, "hc_history_v1", abi)
-        self.assertEqual(air.count("call void @llvm.trap()"), 50)
+        self.assertEqual(air.count("call void @llvm.trap()"), 67)
         self.assertEqual(air.count("  unreachable"), air.count("call void @llvm.trap()"))
         self.assertEqual(air.count("  ret void"), 1)
         self.assertEqual(air.count("store volatile i32 1212350721,"), 1)

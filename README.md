@@ -41,6 +41,8 @@ bash kernels/metal/check.sh
 
 A [API de mapas](<docs/engineering/native-geography.md>) aceita tanto um mapa importado quanto um gerado por semente. O [exemplo de rotas](<crates/engine/examples/check_routes.rs>) percorre duas ruas, pausa antes da chegada e verifica a recusa do caminho inverso quando falta uma conexão.
 
+Ao [ocupar a vila](<docs/engineering/native-occupation.md>), o jogo informa onde há comida e quantas porções existem. Com 100 vagas acessíveis e 60 porções para 100 pessoas, a GPU pode preparar a crise pedida e registrar a falta de 40 porções. A geografia original fica intacta.
+
 ```bash
 cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
 cargo run --frozen --release -p hermeneutic-core --example check_routes -- target/release/hc-guard
