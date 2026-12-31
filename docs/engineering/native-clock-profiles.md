@@ -1,6 +1,14 @@
 # Comparar o relógio em Metal e CUDA
 
-[POR-01](<society-dag.md#por-01>) está em curso. A [prova de RIT-01](<../evaluation/poc/RIT-01.md>) fixa o vetor inicial no M1. Ainda faltam as duas execuções da mesma revisão, os controles físicos e a revisão das evidências de POR-01.
+[POR-01](<society-dag.md#por-01>) está bloqueada pela ausência de uma execução física na RTX 4070 Laptop. A comparação exige os dois perfis na mesma revisão. A prova parcial abaixo cobre só o M1.
+
+## Coleta parcial
+
+Na revisão `60c41ebc4778b1a9b51863ed851a955631f13d24` o exemplo executou 69 despachos em cada um dos quatro modos. Os 48 registros de [RIT-01](<../evaluation/poc/RIT-01.md>) foram conservados e os 21 cortes adicionais coincidiram entre os modos. O SHA-256 da saída é `e841491d15062c0173a2e4e4f7693486b4f6e8cc160f245a9de18c62ed410dbc`. O pedido explícito do perfil CUDA no Mac saiu com código 1 sem publicar dados.
+
+A medição registrou pico de RSS de 32260096 bytes, pico no dispositivo de 2506752 bytes e intervalo máximo de 750 µs entre submissão e conclusão. As 66 verificações instrumentadas e os 15 pares de controles de segurança passaram. O [registro local](<../evaluation/poc/POR-01-metal.txt>) inclui as identidades, a supervisão e a execução preliminar na revisão `c2eb28b2a82b4910460cd4e907207f99289a0ae2` com o mesmo vetor. O SHA-256 do registro é `5d8d71f817cc67f28267e1ce43ef6cc9e50104d1ee4c45e1f8d2bc00e289adf8`.
+
+Para retomar, usar a revisão da coleta na RTX e comparar as duas pastas originais. Uma revisão diferente exige repetir a coleta do M1. Ainda faltam a instrumentação do processo filho que executa o kernel CUDA, os controles negativos de cada detector, os dados de memória e a comparação física. O comprovante parcial não autoriza POR-02.
 
 ## Plano
 

@@ -48,7 +48,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | LIN-02 | Consultar data e local, abrir um ramo e continuar a vila | LIN-01, FAL-03 | Pendente | — |
 | JOG-02 | Integrar ações físicas e interrupções ao relógio | JOG-01, NPC-02, LIN-01 | Pendente | — |
 | JOG-03 | Jogar o dia 15 pelo consumidor de teste e comparar futuros | JOG-02, LIN-02 | Pendente | — |
-| POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Em curso | — |
+| POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Bloqueada | — |
 | POR-02 | Cruzar salvamentos e medir o limite da simulação integrada | POR-01, JOG-03 | Pendente | — |
 
 <!-- poc:end -->
