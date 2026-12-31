@@ -40,7 +40,9 @@ Exigir os três resultados abaixo e os [controles cumulativos](<../../engineerin
 
 Arquivar versões, comandos, códigos de saída e relatórios completos. Falta de ferramenta ou de cobertura bloqueia a qualificação.
 
-**Bloqueio.** No [DAG ativo](<../../../ROADMAP.md#dag>), qualquer pendência em `VRM-08` impede RIT-01 e seus dependentes. Registrar o [recibo](<../../engineering/gpu-qualification.md#recibo-de-aceite>) e repetir os controles afetados na última revisão corrigida.
+**Bloqueio.** Qualquer pendência em `VRM-08` impede [DET-01](<DET-01.md>) e todo o restante da fila. Registrar o [recibo](<../../engineering/gpu-qualification.md#recibo-de-aceite>) e repetir os controles afetados na última revisão corrigida.
+
+Essa é a sequência do acervo. No [DAG ativo](<../../../ROADMAP.md#dag>) a dependência de VRM-08 se aplica a RIT-01 e seus descendentes.
 
 ## O que já foi feito
 
