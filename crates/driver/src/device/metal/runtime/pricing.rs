@@ -8,7 +8,7 @@ use hermeneutic_schema::memory::{Operation, WORDS};
 #[cfg(test)]
 mod tests;
 
-fn measure(baseline: u64, now: u64, live: u64, price: u64) -> Result<u64, Error> {
+pub(super) fn measure(baseline: u64, now: u64, live: u64, price: u64) -> Result<u64, Error> {
     let delta = now.checked_sub(baseline).ok_or(Error::Verification)?;
     if delta.max(live) > price {
         return Err(Error::Budget);

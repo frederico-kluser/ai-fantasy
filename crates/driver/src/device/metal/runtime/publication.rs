@@ -4,6 +4,8 @@ use super::super::worker;
 use super::{Error, PENDING, ffi, pressure, submit};
 use hermeneutic_memory::publication as oracle;
 
+mod trace;
+
 const FRAME: usize = 64 * 4;
 pub(in crate::device::metal) const BYTES: usize = oracle::STEPS * FRAME;
 pub(in crate::device::metal) const STAGES: [u32; oracle::STEPS + 3] = grants();
@@ -68,12 +70,32 @@ pub(in crate::device::metal) fn verify(width: u32, bytes: &[u8]) -> Result<Strin
 
 struct Session<'a> {
     device: &'a ffi::Device,
-    pipeline: ffi::Pipeline,
+    pipeline: &'a ffi::Pipeline,
     buffer: ffi::Buffer,
     width: u32,
 }
 
 impl Session<'_> {
+    fn execute(
+        &mut self,
+        pending: &mut bool,
+        hold: bool,
+        trace: Option<&trace::Trace>,
+    ) -> Result<(), Error> {
+        if let Some(trace) = trace {
+            trace.sample(self.device, &self.buffer, 0)?;
+        }
+        let mut out = [0; FRAME];
+        for i in 0..oracle::STEPS {
+            self.step(i, pending, &mut out)?;
+            if let Some(trace) = trace {
+                trace.sample(self.device, &self.buffer, i + 1)?;
+            }
+            worker::checkpoint(&out, hold && i == 46)?;
+        }
+        Ok(())
+    }
+
     fn step(&mut self, i: usize, pending: &mut bool, out: &mut [u8; FRAME]) -> Result<(), Error> {
         let _pool = ffi::Pool::open()?;
         // SAFETY: the initial data is private, and each previous command
@@ -81,7 +103,7 @@ impl Session<'_> {
         prepare(unsafe { self.buffer.contents()? }, oracle::COMMANDS[i])?;
         let command = self
             .device
-            .encode(&self.pipeline, &self.buffer, 1, self.width)?;
+            .encode(self.pipeline, &self.buffer, 1, self.width)?;
         submit(self.device, command, pending, STAGES[i + 2])?;
         // SAFETY: wait observed completion before sharing any bytes. Never
         // feed the copy back into the next command or reinitialize the root.
@@ -107,21 +129,21 @@ pub(in crate::device::metal) fn run(
     let _pool = ffi::Pool::open()?;
     let device = ffi::Device::open()?;
     let name = device.name()?;
-    let pipeline = device.pipeline(library, c"hc_memory_v1", width)?;
+    let (pipeline, trace) = trace::pipeline(&device, library, width)?;
     worker::permit(2)?;
     let initial = oracle::initial(width).map(u32::to_le_bytes);
     let buffer = device.buffer(initial.as_flattened())?;
     let mut session = Session {
         device: &device,
-        pipeline,
+        pipeline: &pipeline,
         buffer,
         width,
     };
     eprintln!("Metal HCPR device={name} width={width} held={hold}");
-    let mut out = [0; FRAME];
-    for i in 0..oracle::STEPS {
-        session.step(i, &mut pending, &mut out)?;
-        worker::checkpoint(&out, hold && i == 46)?;
-    }
+    let result = session.execute(&mut pending, hold, trace.as_ref());
+    drop(session);
+    trace::complete(result, || {
+        trace.map_or(Ok(()), |trace| trace.finish(&device))
+    })?;
     Ok(name)
 }

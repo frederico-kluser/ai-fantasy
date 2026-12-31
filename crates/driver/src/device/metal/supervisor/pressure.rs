@@ -1,5 +1,6 @@
 //! Stream verified HCPR frames to the parent before granting the next command.
 //! A bounded socket keeps observation independent of a blocked worker.
+mod trace;
 use super::{Error, gate, request, runtime};
 use crate::device::metal::worker;
 use hermeneutic_memory::pressure::{Case, EVENT_US, Report, STOP_US, Supervisor};
@@ -12,6 +13,7 @@ use std::os::unix::process::ExitStatusExt;
 use std::path::Path;
 use std::process::{Child, Command, ExitStatus};
 use std::time::{Duration, Instant};
+use trace::Trace;
 
 type Result<T> = std::result::Result<T, Error>;
 
@@ -21,6 +23,7 @@ struct Channel {
     start: Instant,
     sampled: Instant,
     deadline: Instant,
+    trace: Option<Trace>,
 }
 
 fn transport<T>(_: T) -> Error {
@@ -28,7 +31,7 @@ fn transport<T>(_: T) -> Error {
 }
 
 impl Channel {
-    fn new(socket: UnixStream, pid: u32) -> Self {
+    fn new(socket: UnixStream, pid: u32, trace: Option<Trace>) -> Self {
         let start = Instant::now();
         Self {
             socket,
@@ -36,6 +39,7 @@ impl Channel {
             start,
             sampled: start,
             deadline: start + Duration::from_secs(10),
+            trace,
         }
     }
 
@@ -44,11 +48,14 @@ impl Channel {
     }
 
     fn sample(&mut self) -> Result<()> {
-        runtime::monitor::sample(self.pid)?;
+        let reading = runtime::monitor::sample(self.pid)?;
         if self.sampled.elapsed() > Duration::from_millis(250) || Instant::now() >= self.deadline {
             return Err(Error::Timeout);
         }
         self.sampled = Instant::now();
+        if let Some(trace) = &mut self.trace {
+            trace.observe(reading.bytes(), self.sampled.duration_since(self.start));
+        }
         Ok(())
     }
 
@@ -145,6 +152,20 @@ impl Trial {
         self.state.finish(self.link.now(), false).map_err(invalid)
     }
 
+    fn publish(&self, report: Report) -> Result<()> {
+        report.verify().map_err(invalid)?;
+        let width = self.width;
+        eprintln!("Metal pressure width={width} {report}");
+        if report.case == Case::Control {
+            let series = publication::verify(width, &self.frames)?;
+            eprintln!("Metal publication width={width}\n{series}");
+        }
+        if let Some(trace) = &self.link.trace {
+            trace.write(width, report, &self.frames, std::io::stderr().lock())?;
+        }
+        Ok(())
+    }
+
     fn interrupt(&mut self, child: &mut Child) -> Result<Report> {
         self.link.deadline = self.link.start + deadline(self.state.report());
         if self.state.report().case != Case::Frozen {
@@ -230,13 +251,14 @@ fn spawn(worker: &Path) -> Result<(Child, Channel)> {
     let timeout = Some(Duration::from_millis(5));
     socket.set_read_timeout(timeout).map_err(transport)?;
     socket.set_write_timeout(timeout).map_err(transport)?;
+    let trace = Trace::select(std::env::var_os("HC_METAL_PUBLICATION_TRACE").as_deref());
     let child = Command::new(worker)
         .arg("--metal-worker")
         .stdin(OwnedFd::from(peer.try_clone().map_err(transport)?))
         .stdout(OwnedFd::from(peer))
         .spawn()
         .map_err(|_| Error::Unavailable)?;
-    let link = Channel::new(socket, child.id());
+    let link = Channel::new(socket, child.id(), trace);
     Ok((child, link))
 }
 
@@ -271,13 +293,7 @@ fn exercise(worker: &Path, width: u32, case: Case) -> Result<()> {
     if trial.link.start.elapsed() > Duration::from_secs(10) {
         return Err(Error::Timeout);
     }
-    report.verify().map_err(invalid)?;
-    eprintln!("Metal pressure width={width} {report}");
-    if case == Case::Control {
-        let series = publication::verify(width, &trial.frames)?;
-        eprintln!("Metal publication width={width}\n{series}");
-    }
-    Ok(())
+    trial.publish(report)
 }
 
 pub(super) fn check(worker: &Path, width: u32) -> Result<()> {

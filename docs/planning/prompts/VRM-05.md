@@ -30,11 +30,13 @@ Manter leitura estável da revisão aceita e escrever em páginas privadas de um
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] Uma publicação altera a raiz exatamente uma vez e somente após validação coletiva.
-- [ ] Todas as falhas parciais conservam a revisão, inclusive as páginas não copiadas e os índices.
-- [ ] A revisão anterior continua acessível ao leitor até a liberação do último empréstimo ou encerramento explícito da sessão.
+- [x] Uma publicação altera a raiz exatamente uma vez e somente após validação coletiva.
+- [x] Todas as falhas parciais conservam a revisão, inclusive as páginas não copiadas e os índices.
+- [x] A revisão anterior continua acessível ao leitor até a liberação do último empréstimo ou encerramento explícito da sessão.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-31-vrm-05-gpu.md>) · [PR 206](https://github.com/frederico-kluser/ai-fantasy/pull/206)
 
 Arquivar diagrama de posse e resumos antes e depois. Em leitura mista, corrigir a barreira e o tempo de vida das raízes.
 

@@ -76,3 +76,31 @@ done
 Repetir os controles de arenas e testar a geometria 63. No bloco 64, passar `--truncate` ou `--word EVENTO PALAVRA` a `hc-publication`. As recusas devem sair com código 1 e indicar `Block`, `Size` ou `Field` no deslocamento `104 + (EVENTO - 1) * 256 + PALAVRA * 4`. O roteiro usa eventos a partir de um e palavras a partir de zero.
 
 Na RTX, seguir a [receita física](<native-memory.md#reproduzir-na-placa>) sem as adaptações de simulação. Executar `"$guard" memory "$proof/a" 1 "$block" --publication` por largura com supervisão independente. Repetir os controles cumulativos, medir as margens e o pico real, comparar cada evento, confirmar a liberação da página e exigir zero recursos vivos. Preservar o rastro da primeira discrepância e interromper a fila até esclarecer a origem.
+
+## Matriz de quitação de VRM-05 no M1
+
+A [qualificação por plataforma](<multiplatform-qualification.md>) exige medir o custo de cada sessão e separar a interrupção do processo da liberação observada pelo driver. Usar a revisão fixa da ficha e registrar os três grupos abaixo, sempre na ordem de 64, 128 e 256 threads.
+
+- T1 · Conferir a primeira escrita no host. No M1 comparar as leituras 6 e 36 com a raiz publicada e recusar a candidata incompleta, contagem, índice e limite inválidos.
+- T2 · Recusar as barreiras inválidas no host. Conferir os descartes 24, 28 e 33, a mudança de raiz em 39 e a recusa de repetição em 40. Preservar todos os bytes das páginas publicadas nas falhas.
+- T3 · Manter leitores antigos no host. No M1 verificar a segunda publicação em 48, as três leituras de 50 a 52, as recusas 53 e 55 e o primeiro reúso em 59. Exigir a última revisão íntegra em 64.
+
+Cada teste reúne um caso de host e três execuções físicas verificadas pelo filho e pelo pai. Comparar a série inteira com os vetores da [conferência funcional](<../evaluation/2026-12-30-vrm-05-sim.md>). Repetir os controles cumulativos de VRM-04, as doze recusas adicionais de host e as 22 adulterações e entradas inválidas da publicação. Incluir o controle de fábrica nula na contagem de VRM-04.
+
+### Medições de publicação
+
+Antes de mudar o adaptador, testar a recusa de custo abaixo do tamanho da resposta, de custo acima da reserva, de contagem incorreta e de uso residual após liberação. Preservar o motivo de erro se a execução falhar. No supervisor testar a ausência de registros sem a opção, os extremos das leituras e a ordem dos bytes da sessão completa.
+
+Com `HC_METAL_PUBLICATION_TRACE=1`, medir o contexto, o buffer vivo, a variação do uso do dispositivo antes e após cada confirmação e a liberação ao encerrar a sessão. Cobrar até 16 KiB pelo único buffer de 256 bytes. No supervisor registrar em uma linha por sessão o pico de RSS, a menor margem e o maior intervalo entre amostras. Capturar os bytes das 64 respostas verificadas na ordem em que chegaram. Comparar a sessão completa depois das interrupções com as referências congeladas. Separar os pontos em que o filho foi encerrado pelo pai, sem atribuir a esses casos uma medição de liberação pelo filho.
+
+### Reproduzir a prova no M1
+
+Na [preparação de VRM-04](<native-metal-arenas.md#reproduzir-a-quitação-de-vrm-04>) manter os três ensaios de uma linha e acrescentar a opção de publicação na última chamada. Executar só uma carga de cada vez.
+
+```bash
+HC_METAL_PUBLICATION_TRACE=1 HC_METAL_LEASE_TRACE=1 target/release/hc-guard metal
+```
+
+`Metal hcpr sample` começa no evento zero, antes do primeiro comando. O executor mede cada passo após a verificação local e antes da confirmação pelo pai. Rejeitar uso observado abaixo da base ou aumento superior à página, contagem diferente de uma reserva e saldo após liberação. O cenário congelado retém uma confirmação já medida no filho. O número de confirmações do pai fica um abaixo do número de comandos enviados.
+
+Para os controles de publicação usar os 16.384 bytes da linha `Metal publication frames` de largura 64. Em uma cópia da revisão testada expor a validação do pedido e o verificador de resposta originais. O caso intacto deve reproduzir os 64 eventos. Recusar a largura 63 e o corte de um byte. Em processos independentes, inverter um único bit nas vinte posições da conferência e exigir o evento e a palavra exatos. Os deslocamentos em Metal começam no primeiro evento. O prefixo de 104 bytes existe apenas no caminho CUDA.
