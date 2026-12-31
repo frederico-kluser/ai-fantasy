@@ -99,6 +99,8 @@ Nas linhas `Metal leases`, `upload` precede o índice, `index` antecede A, `firs
 
 ## Matriz de quitação de VRM-04 no M1
 
+**Plano pendente na pausa de 31/12/2026.** A coleta física desta matriz não começou. O [ROADMAP](<../../ROADMAP.md#estado-do-desenvolvimento>) registra a pausa e os recibos já aprovados.
+
 Comparar os [21 casos e 26 negativos funcionais](<../evaluation/2026-12-30-vrm-04-sim.txt>) aos resultados do M1. Repetir os [eventos do anel](<native-arenas.md#anel-de-transferências-em-vrm-04>) em blocos de 64, 128 e 256 threads. Usar duas entradas físicas distintas em cada largura.
 
 - Na operação 10, capturar os primeiros 16 bytes da linha publicada e da candidata após a verificação do último passo. Exigir a devolução das três páginas antes de autorizar os seis buffers do anel. A extensão opcional do protocolo deve usar as autorizações 106 a 113. A operação padrão conserva a sequência anterior.

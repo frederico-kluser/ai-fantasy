@@ -2,9 +2,15 @@
 
 **O produto é uma biblioteca Rust nativa que gera um Mundo Base na GPU.** Quem a usa escolhe uma semente, cria uma história, consulta o que aconteceu e continua a simulação a partir de uma revisão salva. O criador do próximo produto escolhe como apresentar esses dados.
 
-**Desenvolvimento retomado em 31/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação por plataforma](<docs/engineering/multiplatform-qualification.md>)
+**Desenvolvimento pausado em 31/12/2026** · [Dependências](#dependências-técnicas) · [Dívidas e PRs](<docs/planning/technical-debt.md>) · [Fila de aceite](#dag) · [Qualificação por plataforma](<docs/engineering/multiplatform-qualification.md>)
 
 ## Estado do desenvolvimento
+
+**Aguardamos a nova direção do mantenedor.** O pedido de pausa de 31/12 encerra a retomada feita no mesmo dia. A fila abaixo registra o estado alcançado. Aguardar nova orientação antes de iniciar código ou retomar as provas na GPU.
+
+O [#197](https://github.com/frederico-kluser/ai-fantasy/pull/197) concluiu VRM-02 e o [#199](https://github.com/frederico-kluser/ai-fantasy/pull/199) concluiu VRM-03 no Apple M1. O [#198](https://github.com/frederico-kluser/ai-fantasy/pull/198) demonstrou a [criação e continuação de uma vila por regras e cálculos](<docs/evaluation/2026-12-31-metal-village.md>) com 300 moradores e 75 lares durante 365 dias. O arquivo retomado no dia 181 coincidiu byte a byte com o ano direto.
+
+A [instrumentação das transferências](<docs/engineering/native-metal-arenas.md#matriz-de-quitação-de-vrm-04-no-m1>) cobre dois formatos de teste, com 1 e 257 linhas. A pausa interrompeu a preparação da prova física de VRM-04 antes da coleta. A ficha mantém a conferência funcional anterior e continua sem recibo físico.
 
 **11 das 136 fichas estão concluídas. Quatro passaram pela conferência funcional e aguardam prova física. A VRM-08 está bloqueada. As 120 seguintes aguardam.** A contagem considera as fichas da [fila formal](#dag). As comparações e os pilotos abaixo fornecem casos de teste para várias delas.
 
@@ -17,7 +23,7 @@
 
 ### Suporte a GPUs
 
-A prioridade é concluir a biblioteca com resultados reproduzíveis nas plataformas compatíveis. A [API LocalGpu](<crates/engine/src/local.rs>) seleciona **uma GPU por execução**. O dispositivo precisa passar pela admissão do supervisor. Uma falha encerra a operação. A distribuição simultânea da mesma simulação entre várias GPUs fica fora da cobertura atual.
+A [API LocalGpu](<crates/engine/src/local.rs>) seleciona **uma GPU por execução**. O dispositivo precisa passar pela admissão do supervisor. Uma falha encerra a operação. A distribuição simultânea da mesma simulação entre várias GPUs fica fora da cobertura atual.
 
 | Sistema | Caminho de execução | Cobertura atual |
 | --- | --- | --- |
@@ -26,7 +32,7 @@ A prioridade é concluir a biblioteca com resultados reproduzíveis nas platafor
 
 O [PR #194](https://github.com/frederico-kluser/ai-fantasy/pull/194) permite qualificar uma ficha em qualquer um dos dois perfis. O [PR #195](https://github.com/frederico-kluser/ai-fantasy/pull/195) integrou a primeira prova física de memória no M1. Cada resultado vale para a plataforma medida. O diagnóstico parcial de segurança continua separado dos recibos.
 
-**Próxima prova física.** Há quatro das oito vagas de [conferência funcional](<docs/engineering/functional-qualification.md>) ocupadas. Na `main` atualizada, `cargo xtask roadmap audit` confere a fila e `cargo xtask roadmap qualify` consulta a primeira prova pendente, [VRM-04](<docs/planning/prompts/VRM-04.md>). O desenvolvimento segue bloqueado em [VRM-08](<docs/evaluation/2026-12-30-vrm-08-status.md>) até completar os diagnósticos. DET-01 aguarda.
+**Fila na pausa.** Há quatro das oito vagas de [conferência funcional](<docs/engineering/functional-qualification.md>) ocupadas. Na `main` atualizada, `cargo xtask roadmap audit` confere a fila e `cargo xtask roadmap qualify` consulta a primeira prova pendente, [VRM-04](<docs/planning/prompts/VRM-04.md>). O desenvolvimento segue bloqueado em [VRM-08](<docs/evaluation/2026-12-30-vrm-08-status.md>) até completar os diagnósticos. DET-01 aguarda.
 
 ### Trabalho iniciado fora da fila de aceite
 

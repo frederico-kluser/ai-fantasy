@@ -259,10 +259,15 @@ fn given_arena_requests_when_framing_then_require_one_row_and_no_payload() {
 #[test]
 fn given_arenas_when_granting_then_require_every_cycle_between_warmup_and_release() {
     let stages = super::supervisor::stages(&10u32.to_le_bytes());
-    assert_eq!(stages.len(), 10_012);
+    let mode = usize::from(super::runtime::arenas::with_transfers());
+    let endings: [&[u32]; 2] = [
+        &[92, 93, 94, 5],
+        &[92, 93, 94, 106, 107, 108, 109, 110, 111, 112, 113, 5],
+    ];
+    assert_eq!(stages.len(), [10_012, 10_020][mode]);
     assert_eq!(&stages[..8], &[1, 2, 3, 4, 90, 6, 91, 7]);
     assert!(stages[8..10_008].iter().all(|&stage| stage == 8));
-    assert_eq!(&stages[10_008..], &[92, 93, 94, 5]);
+    assert_eq!(&stages[10_008..], endings[mode]);
 }
 
 #[cfg(target_os = "macos")]
