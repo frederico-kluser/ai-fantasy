@@ -59,3 +59,15 @@ fn given_geography_and_history_when_submitting_then_never_launch_the_worker() {
         Err(Error::Input)
     );
 }
+
+#[test]
+fn given_production_when_admitting_then_require_a_dedicated_image() {
+    let rule = Rule::Production;
+    let rows = pair(rule, rule);
+    assert_eq!(admit(2, 128, &rows).unwrap().1, Library::Production);
+    assert_eq!(check(2, 64, &pair(rule, Rule::Resident)), Err(Error::Input));
+    assert_eq!(
+        check(2, 256, &pair(Rule::Timeline, rule)),
+        Err(Error::Input)
+    );
+}

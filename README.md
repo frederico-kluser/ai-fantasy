@@ -43,6 +43,8 @@ A [API de mapas](<docs/engineering/native-geography.md>) aceita tanto um mapa im
 
 Ao [ocupar a vila](<docs/engineering/native-occupation.md>), o jogo informa onde há comida e quantas porções existem. Com 100 vagas acessíveis e 60 porções para 100 pessoas, a GPU pode preparar a crise pedida e registrar a falta de 40 porções. A geografia original fica intacta.
 
+O [exemplo de produção](<docs/engineering/native-production.md>) parte do estoque que sobrou na fonte. Uma jornada concluída transforma insumos em porções e transfere o salário da oficina para o trabalhador. Se faltar insumo, a tentativa preserva todas as contas.
+
 ```bash
 cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
 cargo run --frozen --release -p hermeneutic-core --example check_routes -- target/release/hc-guard
