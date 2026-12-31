@@ -7,6 +7,7 @@ use hermeneutic_schema::program::STEPS;
 use std::sync::Arc;
 
 pub mod catalog;
+pub mod dialogue;
 pub use catalog::*;
 mod archive;
 mod campaign;

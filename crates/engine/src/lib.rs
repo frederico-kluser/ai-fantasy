@@ -18,6 +18,7 @@ mod rules;
 pub mod scene;
 pub use scene::month;
 pub mod village;
+pub mod world_map;
 pub use hermeneutic_schema::rule::{Refusal, Rule};
 pub use rules::{Call, Outcome};
 
@@ -44,3 +45,5 @@ pub fn build_info() -> BuildInfo {
 
 mod local;
 pub use local::{Backend, Decision, LocalGpu};
+
+pub mod game;
