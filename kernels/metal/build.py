@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 
+from history_bridge import SPECIAL
 from village_bridge import NAMES as VILLAGE
 from bridge import SOURCES, digest, lower, stage, verified
 
@@ -20,7 +21,9 @@ FINGERPRINTS = {
     "dispatch": "072bc27951ed099b1625d9573ff2547b13e73039c8861a9d765c90c06ac6340c",
     "memory": "3eed79057fbdae97c1b14f81822ea19485f4e9eebf1719601a4b877ed202915c",
     "draws": "452ebd643948d972fb95ba90f976e4a7ca5effd81b78d8e44cb806c4ddd16cae",
-    "history": "5311a547b217254f0702d81eb906da195e9dc1fdb895e89b6365d410fec9fb73",
+    "geography": "6d9d64df5f647c9eb2910fe75d910ab1f10e3c72b21fe1ec691c0997a6a09838",
+    "resident": "b9a7f5e2870674a20c223a2422b79301fa74d185335c5cd4e7a66d101e5a5eac",
+    "history": "730f15d31a446c2cdacbb5be5c2f0bec745931c92e981c2aa4b6529af6e15693",
 }
 
 LIBRARIES = {
@@ -29,7 +32,9 @@ LIBRARIES = {
     "dispatch": "0ced53a469a6602dd5d33b009fbb460b055742694069f41c47d4101a3be23c05",
     "memory": "3d6568edd68c33e016f0b2f84509ddccb18f428e0b2168c1664f6216f898e50e",
     "draws": "62fc22ac3b138538a9abdef4e9ebd671c7d6389ae25316402c8e88a0356616b6",
-    "history": "df6ce52b1d05b69799e3fa5ea8e59965914961a035c24164444ee351bd0f4ba1",
+    "geography": "2e4f429412b8ca8deabe09cde27f46e966fb5f314c7319b6856bb6c2b0ebbd8e",
+    "resident": "79ab2c1345a227c75358f39534de1d7d16d06cd480880b53362b80d56d00e23e",
+    "history": "c8eff8b7c117b595b8e84b1744eda29bad2c564291a18c7e075d03d7265b09c9",
 }
 
 
@@ -41,8 +46,12 @@ def library_digest(name, data):
 
 
 def run(path, *command):
-    result = subprocess.run(command, cwd=path, check=True, text=True,
-                            stdout=subprocess.PIPE, timeout=90)
+    result = subprocess.run(command, cwd=path, text=True, capture_output=True, timeout=90)
+    if "exceeds supported limit" in result.stderr:
+        raise ValueError(f"limite do compilador Metal excedido ({result.stderr.strip()})")
+    if result.stderr:
+        sys.stderr.write(result.stderr)
+    result.check_returncode()
     return result.stdout.strip()
 
 
@@ -55,6 +64,8 @@ def check_tools(path):
 
 def rust(path, name):
     feature = "village" if name in VILLAGE else name
+    if name in SPECIAL:
+        feature = "history"
     extra = []
     if feature in ("history", "village"):
         extra = ["--cfg", f'feature="{feature}"', "-Coverflow-checks=on"]
@@ -79,8 +90,8 @@ def validate(path, name, entry):
 
 
 def compile_one(path, name, abi):
-    entry = f"hc_{name}_v1"
-    text = lower(rust(path, name), entry, abi)
+    entry = "hc_history_v1" if name in SPECIAL else f"hc_{name}_v1"
+    text = lower(rust(path, name), entry, abi, name)
     (path / "air.ll").write_text(text)
     run(path, "xcrun", "metal-as", "air.ll", "-o", name + ".air")
     run(path, "xcrun", "metallib", name + ".air", "-o", name + ".metallib")

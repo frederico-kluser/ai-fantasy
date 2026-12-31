@@ -33,7 +33,8 @@ O consumidor pode enumerar os modos com `Mode::ALL` e as operações com `Rule::
 | Bridge | Variante 0 rumor, 1 retratação, 2 uniforme. Total de dias de cuidado, mínimo de trabalho até o dia 20, exigir cuidado no dia 16 e usar pesos. | Massa inteira ou número de padrões em duas palavras, após concordância entre propagação e soma reversa. |
 | Reflection | Dias de 1 a 3.650, sucessos exigidos e modo 0 semente histórica, 1 zero, 2 extremo superior. | Total, resto, decisões forçadas e última decisão. |
 | [Timeline](<native-timeline.md>) | Instante atual, destino, chave e cursor de 64 bits, seguidos da agenda de até 16 eventos. | Corte, cursor, próximo bloco e eventos ordenados com estado e sorteio. |
-| [Geography](<native-geography.md>) | Semente e quantidade de locais ou origem, destino, instante e rotas. | Tabelas imutáveis do mapa ou chegada e caminho de menor duração. |
+| [Geography](<native-geography.md>) | Semente, trajeto ou [ocupação](<native-occupation.md>) com fonte de alimento. | Mapa, viagem ou distribuição inicial com diagnóstico. |
+| [Resident](<native-resident.md>) | Pessoa, intervalo de atividade, traços, corpo, curvas e percepções recebidas. | Necessidades, dez emoções, pressão, pista de tensão e lembranças privadas. |
 
 Consultas civis de `Calendar` após as versões
 

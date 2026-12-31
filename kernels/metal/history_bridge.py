@@ -6,8 +6,9 @@ publication remain in Rust. No host runtime is linked into a Metal library.
 
 import re
 
-RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline", "Geography")
-MODULES = ("bridge", "identity", "random", "reconstruct", "timeline", "geography")
+RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline")
+SPECIAL = {"geography": ("map", "Geography"), "resident": ("personal", "Resident")}
+MODULES = ("bridge", "identity", "random", "reconstruct", "timeline", "geography", "occupation", "resident")
 
 
 def inline(text):
@@ -18,14 +19,14 @@ def inline(text):
     return re.sub(function, r"\1#[inline(always)]\n\1\2", text, flags=re.M)
 
 
-def select(source):
+def select(source, rules=RULES):
     # Keep original arms and the original Fault::Unknown fallback.
     source = re.sub(r"^mod (\w+);$", lambda m: m[0] if m[1] in MODULES else "",
                     source, flags=re.M)
     source = source.replace("use crate::rules::calendar;", "")
     arm = r"^ +Rule::(\w+) => .*,$"
-    source = re.sub(arm, lambda m: m[0] if m[1] in RULES else "", source, flags=re.M)
-    if tuple(re.findall(arm, source, flags=re.M)) != RULES:
+    source = re.sub(arm, lambda m: m[0] if m[1] in rules else "", source, flags=re.M)
+    if tuple(re.findall(arm, source, flags=re.M)) != rules:
         raise ValueError("regras históricas incompatíveis")
     return source
 
@@ -56,7 +57,11 @@ def device(source, once, params):
 
 
 def stage(path, texts, once, params):
-    (path / "history.rs").write_text(texts["kernels/metal/history.rs.in"])
+    template = texts["kernels/metal/history.rs.in"]
+    (path / "history.rs").write_text(template)
+    for name, (module, _) in SPECIAL.items():
+        (path / (name + ".rs")).write_text(once(
+            template, r"ops/history/mod\.rs", f"ops/history/{module}.rs"))
     ops = path / "ops"
     (ops / "history").mkdir(parents=True)
     for name in ("batch.rs", "rule.rs", "program.rs"):
@@ -73,17 +78,24 @@ def stage(path, texts, once, params):
     rules = texts["kernels/src/rules.rs"].replace("impl FnOnce(Rule, &mut Call)", "fn(Rule, &mut Call)")
     (ops / "rules.rs").write_text(inline(rules))
     (ops / "draws.rs").write_text(inline(texts["kernels/src/draws.rs"]))
-    (ops / "history/mod.rs").write_text(inline(select(texts["kernels/src/history/mod.rs"])))
+    source = texts["kernels/src/history/mod.rs"]
+    (ops / "history/mod.rs").write_text(inline(select(source)))
+    for module, rule in SPECIAL.values():
+        (ops / f"history/{module}.rs").write_text(inline(select(source, (rule,))))
     (ops / "device.rs").write_text(inline(device(texts["kernels/src/device.rs"], once, params)))
 
 
-def traps(llvm):
+def traps(llvm, name):
     # Only terminal Rust assertion and arithmetic panic calls from the pinned
     # compiler are replaced. A trap cannot publish a successful row.
-    name = r"_RNvNt(?:Nt)?CsaHfKWZq67oM_4core9panicking"
+    symbol = r"_RNvNt(?:Nt)?CsaHfKWZq67oM_4core9panicking"
     reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub|mul|shl)_overflow)"
-    call = r"^  tail call void @" + name + reason + r"\(ptr [^\n]*\) #\d+(?:, !noalias !\d+)?\n  unreachable$"
+    call = r"^  tail call void @" + symbol + reason + r"\(ptr [^\n]*\) #\d+(?:, !noalias !\d+)?\n  unreachable$"
     llvm, count = re.subn(call, "  call void @llvm.trap()\n  unreachable", llvm, flags=re.M)
-    if count != 50:
+    if count != {"history": 14, "geography": 54, "resident": 78}.get(name):
         raise ValueError("blocos de falha históricos incompatíveis")
+    # Only drop the two pinned range hints on fixed-point body clamps.
+    llvm = llvm.replace("@llvm.smax.i64(i64 range(i64 -2177280000, 906912001) ",
+                        "@llvm.smax.i64(i64 ")
+    llvm = llvm.replace("range(i64 0, 36000001) i64 @llvm.umin.i64", "i64 @llvm.umin.i64")
     return llvm + "\ndeclare void @llvm.trap() cold noreturn nounwind\n"
