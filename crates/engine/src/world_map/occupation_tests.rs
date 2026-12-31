@@ -251,3 +251,19 @@ fn given_maximum_population_when_validating_then_preserve_the_last_range_without
     wrap[17] = max;
     assert!(!valid_reply(&call, &wrap));
 }
+
+#[test]
+fn given_an_underfilled_first_home_when_totals_match_then_reject_the_reply() {
+    let input = [2, 6, 0, 0, 6, 1, 0, 2, 1, 0, 5, 2, 0, 5];
+    let call = Call::new(Rule::Geography, &input).unwrap();
+    let values = [2, 6, 0, 0, 6, 0, 0, 6, 0, 0, 2, 1, 0, 1, 1, 2, 1, 5, 5];
+    assert!(!valid_reply(&call, &values));
+}
+
+#[test]
+fn given_an_underfilled_last_home_when_the_population_fits_then_keep_the_reply() {
+    let input = [2, 6, 0, 0, 6, 1, 0, 2, 1, 0, 5, 2, 0, 5];
+    let call = Call::new(Rule::Geography, &input).unwrap();
+    let values = [2, 6, 0, 0, 6, 0, 0, 6, 0, 0, 2, 1, 0, 5, 5, 2, 5, 1, 1];
+    assert!(valid_reply(&call, &values));
+}

@@ -165,10 +165,11 @@ impl LocalGpu {
     }
 }
 
-fn within_capacity(id: u32, count: u32, buildings: &[[u32; 3]]) -> bool {
-    buildings
-        .iter()
-        .any(|&[building, _, capacity]| id == building && (1..=capacity).contains(&count))
+fn within_capacity(id: u32, count: u32, last: bool, buildings: &[[u32; 3]]) -> bool {
+    // An allocated range can end early only at the population boundary.
+    buildings.iter().any(|&[building, _, capacity]| {
+        id == building && (1..=capacity).contains(&count) && (last || count == capacity)
+    })
 }
 
 // Validate only the reported ranges. Never traverse routes or choose homes here.
@@ -176,8 +177,11 @@ fn ranges(rows: &[[u32; 4]], buildings: &[[u32; 3]]) -> Option<(u32, u32)> {
     let mut next = 0_u32;
     let mut total = 0_u32;
     let mut previous = None;
-    for &[id, first, count, portions] in rows {
-        if first != next || previous >= Some(id) || !within_capacity(id, count, buildings) {
+    for (i, &[id, first, count, portions]) in rows.iter().enumerate() {
+        if first != next
+            || previous >= Some(id)
+            || !within_capacity(id, count, i + 1 == rows.len(), buildings)
+        {
             return None;
         }
         if portions > count || (portions > 0 && first != total) {

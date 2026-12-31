@@ -26,7 +26,7 @@ fn preparar(gpu: &LocalGpu, mapa: WorldMap<'_>, mercado: u32)
 
 O primeiro cenário usa uma origem de alimento e a necessidade inicial de uma porção por pessoa. O jogo escolhe a quantidade disponível. A GPU distingue lotação física de capacidade com acesso. Uma casa no próprio local da fonte tem acesso direto. Para outras casas, precisa haver caminhos dirigidos nos dois sentidos. A preparação verifica conectividade. O instante de partida e a duração efetiva pertencem à consulta de [viagem](<native-geography.md>).
 
-A GPU considera as casas acessíveis em ordem de ID e atribui faixas contínuas de moradores a partir do ID zero. Cada casa recebe no máximo a sua capacidade. As porções seguem essa mesma ordem, uma por pessoa até o estoque acabar. A ordem fixa é uma política inicial para reproduzir o cenário. A [disputa comercial posterior](<society-dag.md#mer-02>) exige decisões próprias. Distribuir uma porção ainda não comprova que o morador comeu.
+A GPU considera as casas acessíveis em ordem de ID e atribui faixas contínuas de moradores a partir do ID zero. Cada casa ocupada fica cheia até chegar à última, que pode ter vagas restantes. As porções seguem essa mesma ordem, uma por pessoa até o estoque acabar. A ordem fixa é uma política inicial para reproduzir o cenário. A [disputa comercial posterior](<society-dag.md#mer-02>) exige decisões próprias. Distribuir uma porção ainda não comprova que o morador comeu.
 
 | Situação | Resultado |
 | --- | --- |
@@ -50,6 +50,8 @@ A operação 2 de `Geography` aceita até 16 locais, 32 rotas e 16 construções
 | Construções | Quantidade e registros com ID, índice do local e capacidade |
 | Resposta | 2, população, indicador de crise, índice da fonte, porções iniciais, diagnóstico, vagas faltantes, distribuídas, restantes, carência, quantidade de casas ocupadas |
 | Por casa | ID original, primeiro morador, número de moradores e porções |
+
+O diagnóstico usa os códigos `0` (pronta), `1` (crise pedida), `2` (moradia), `3` (acesso), `4` (falta de comida sem pedido de crise) e `5` (crise pedida sem escassez). Se houver mais de uma incompatibilidade, o primeiro motivo informado é a falta de vagas físicas. Em seguida vem o acesso, depois a oferta de alimento.
 
 ## Reprodução
 
