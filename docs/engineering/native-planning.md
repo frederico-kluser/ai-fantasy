@@ -38,7 +38,7 @@ No [exemplo físico](<../../crates/engine/examples/check_planning.rs>), o ganho 
 
 ## Transporte e limites
 
-`Rule::Planning` tem código 17 em `History`. Cada palavra tem 32 bits. Tempos de 64 bits usam a parte baixa primeiro. A sociabilidade usa complemento de dois. A primeira palavra define a operação.
+`Rule::Planning` tem código 17 em `History`. Cada palavra tem 32 bits. Tempos de 64 bits usam a parte baixa primeiro. A sociabilidade usa complemento de dois. A primeira palavra define a operação. A tabela cobre a escolha e a descoberta na chegada. As operações 3 a 5 tratam da [pausa, confirmação e revisão por bloqueio no caminho](<native-walk.md>).
 
 | Operação | Entrada após o código | Resposta incluindo o código |
 | --- | --- | --- |
