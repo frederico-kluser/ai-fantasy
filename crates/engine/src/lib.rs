@@ -46,4 +46,5 @@ pub fn build_info() -> BuildInfo {
 mod local;
 pub use local::{Backend, Decision, LocalGpu};
 
+pub mod clock;
 pub mod game;

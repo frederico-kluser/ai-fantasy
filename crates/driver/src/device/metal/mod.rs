@@ -65,6 +65,7 @@ pub fn supports(rule: Rule) -> bool {
             | Rule::Reconstruct
             | Rule::Join
             | Rule::Reflection
+            | Rule::Timeline
     )
 }
 

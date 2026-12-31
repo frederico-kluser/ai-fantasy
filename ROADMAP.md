@@ -10,7 +10,7 @@ Retomada autorizada em 31/12/2026. Os sete marcos descrevem o que demonstrar. A 
 
 O [piloto anual no M1](<docs/evaluation/2026-12-31-metal-village.md>) retomou 300 moradores em 75 lares com igualdade de bytes. Nesse piloto, [refeições](<kernels/src/village/ledger.rs>) e [turnos](<kernels/src/village/calendar.rs>) ainda dependem do calendário. O [mês de dois lares e as cenas sociais](<docs/engineering/native-migration.md>) fornecem casos separados em CUDA. Falta ligar as decisões ao cotidiano, aos diálogos e ao jogo.
 
-O [índice nativo anterior](<ROADMAP-native.md#dag>) preserva as 136 fichas, o inventário da conversão e os recibos. Na transição havia 11 concluídas e quatro conferidas. Quitar VRM-04 a VRM-07 em ordem e fechar o [bloqueio de VRM-08](<docs/evaluation/2026-12-30-vrm-08-status.md>) em paralelo aos contratos de entrada e saída. O [roteiro TypeScript](<ROADMAP-legacy.md>) permanece como referência.
+O [índice nativo anterior](<ROADMAP-native.md#dag>) preserva as 136 fichas, o inventário da conversão e os recibos. Na transição havia 11 concluídas e quatro conferidas. Os recibos de VRM-04 a VRM-07 e a [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) elevaram o total a 16 e liberaram o [relógio por eventos](<docs/engineering/native-timeline.md>). O [roteiro TypeScript](<ROADMAP-legacy.md>) permanece como referência.
 
 ## Marcos
 
@@ -35,7 +35,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | MAP-01 | Validar o contrato de mapa importado e cenário | — | Concluída | [Prova](<docs/evaluation/poc/MAP-01.md>) |
 | FAL-01 | Expor atos de diálogo e percepções individuais para encenação | — | Concluída | [Prova](<docs/evaluation/poc/FAL-01.md>) |
 | JOG-01 | Definir pedidos, ações pendentes e resultados do jogo | — | Concluída | [Prova](<docs/evaluation/poc/JOG-01.md>) |
-| RIT-01 | Avançar o relógio por eventos com ordem estável e pausa | VRM-08 | Pendente | — |
+| RIT-01 | Avançar o relógio por eventos com ordem estável e pausa | VRM-08 | Em curso | — |
 | MAP-02 | Gerar ou carregar locais, construções e rotas com custo | MAP-01, RIT-01 | Pendente | — |
 | MAP-03 | Povoar, distribuir recursos e verificar o cenário | MAP-02 | Pendente | — |
 | NPC-01 | Integrar necessidades, emoções, traços e memória | RIT-01 | Pendente | — |

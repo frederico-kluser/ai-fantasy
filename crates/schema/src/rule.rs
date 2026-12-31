@@ -69,6 +69,8 @@ declare_rules! {
     Reflection = 12 => History;
     /// Preserve birth certainty while advancing life stages and civil birthday events.
     Lifespan = 13 => History;
+    /// Advance a bounded event clock, resolving simultaneous exclusive requests.
+    Timeline = 14 => History;
     /// Project direct facts and received news under field-specific visibility rights.
     Project = 20 => Archive;
     /// Publish checked immutable revisions with request idempotency.

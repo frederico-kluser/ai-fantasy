@@ -6,8 +6,8 @@ publication remain in Rust. No host runtime is linked into a Metal library.
 
 import re
 
-RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection")
-MODULES = ("bridge", "identity", "random", "reconstruct")
+RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline")
+MODULES = ("bridge", "identity", "random", "reconstruct", "timeline")
 
 
 def inline(text):
@@ -84,6 +84,6 @@ def traps(llvm):
     reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub)_overflow)"
     call = r"^  tail call void @" + name + reason + r"\(ptr [^\n]*\) #\d+, !noalias !\d+\n  unreachable$"
     llvm, count = re.subn(call, "  call void @llvm.trap()\n  unreachable", llvm, flags=re.M)
-    if count != 12:
+    if count != 14:
         raise ValueError("blocos de falha históricos incompatíveis")
     return llvm + "\ndeclare void @llvm.trap() cold noreturn nounwind\n"
