@@ -30,11 +30,13 @@ Separar arenas persistentes, temporárias por fase e de transferência. Pré-res
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] Nenhuma fatia viva se sobrepõe a outra mutável e todas respeitam o alinhamento.
-- [ ] Zero novas alocações do driver no ciclo aquecido e pico limitado à reserva anunciada.
-- [ ] O relatório discrimina bytes úteis, alinhamento, fragmentação e área livre, cuja soma coincide com cada reserva.
+- [x] Nenhuma fatia viva se sobrepõe a outra mutável e todas respeitam o alinhamento.
+- [x] Zero novas alocações do driver no ciclo aquecido e pico limitado à reserva anunciada.
+- [x] O relatório discrimina bytes úteis, alinhamento, fragmentação e área livre, cuja soma coincide com cada reserva.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-31-vrm-02-gpu.md>) · [PR 197](https://github.com/frederico-kluser/ai-fantasy/pull/197)
 
 Anexar mapa de ocupação e contadores. Em fragmentação, revisar classes de tamanho e repetir o caso limite.
 
