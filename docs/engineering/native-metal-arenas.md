@@ -56,3 +56,43 @@ Antes da série, executar `cargo test --workspace --frozen`, `cargo xtask graph`
 | 11 | Repetir o controle 9 no byte 17 previsto no plano Metal. | `Gap(17)` e `Verification`. |
 
 Preservar a revisão de produção, as bibliotecas e as saídas de cada processo. A interrupção deliberada do executor no fim dos três controles deve resultar em código 1 com `Dispatch` no supervisor. Guardar tentativas e medições no anexo da revisão, incluindo máximos de RSS, menor margem estimada e tempos por fase.
+
+## Matriz de quitação de VRM-03 no M1
+
+Repetir [os 21 casos funcionais e os 15 controles](<../evaluation/2026-12-30-vrm-03-sim.txt>) em uma revisão com a conferência de VRM-03 preservada. Cada teste usa um caso de host e as duas disposições de memória nas larguras 64, 128 e 256.
+
+| Teste | Host | Coluna temporária em 776 | Coluna temporária em 6.824 |
+| --- | --- | --- | --- |
+| T1 | Recusar as chaves antigas de uma faixa e de uma coluna realocadas. | A posição 3 deve voltar aos mesmos oito bytes sem alterar as bordas nas 10 mil substituições. | A posição 4 deve voltar ao mesmo endereço. Conferir todas as 257 linhas após cada passo, com rearme antes do segundo. |
+| T2 | Trocar a base de um mapa vinculado e a chave de uma página. | A troca de arena ou base, a soma que transborda e a leitura após retirar direitos devem falhar. | Recusar a soma fora do intervalo e a leitura tipada com chave exclusiva de escrita antes de B. |
+| T3 | Esgotar uma posição e confirmar o uso de outra. | Começar em `u64::MAX - 10_000`, exigir o máximo após o laço e a aposentadoria da posição. | Usar as duas últimas gerações. A chave de B deve expirar e a posição sair de uso. |
+
+Repetir os oito negativos de host nomeados no anexo funcional, recusar bloco 63 e executar seis cópias isoladas em bloco 64. Após a última fase de cada cópia, inverter um bit de um único campo. Usar os bytes 1, 775 e 784 da página, o bit 56 do contador final de alocações e o bit baixo das palavras 19 e 21 do histórico. As três mudanças na página devem indicar o primeiro byte alterado. Todas exigem `Verification` no filho e `Dispatch` no pai. Preservar a última amostra de saída do supervisor. Repetir o controle cumulativo da fábrica nula.
+
+### Testes da medição complementar
+
+- Em processo sem a opção de rastreamento, manter os diagnósticos originais. Com a opção, limitar a coleta à operação 2. Rejeitar ausência da página principal, cobranças acima da granularidade de 16 KiB por recurso e retornos incompletos.
+- Rejeitar uma página além das sete admitidas. Exigir uma única reserva principal até o segundo passo e seis buffers de transferência para as sete cópias. Em todos os casos exigir autorização, pressão normal e os [limites do perfil](<native-metal.md#supervisão>).
+- Conferir a ordem das amostras de abertura, submissão e liberação. Registrar separadamente os bytes alocados pelo Metal e as leituras do conjunto recomendado, o RSS do grupo e o disponível estimado. Repetir a [verificação da instrumentação](<native-metal.md#conferir-a-instrumentação-da-gpu>) sem a opção para preservar a comparação histórica.
+
+### Reproduzir a quitação de VRM-03
+
+Usar o ambiente Rustup do [perfil físico Metal](<native-metal.md#execução-local>) e conferir uma carga de cada vez. Parar ao primeiro erro. Os comandos abaixo incluem a validação cumulativa da ponte, dos controles e da [instrumentação do dispositivo](<native-metal.md#conferir-a-instrumentação-da-gpu>).
+
+```bash
+set -e
+cargo test --workspace --frozen
+cargo xtask graph
+python3 -B kernels/metal/test_build.py -v
+bash kernels/metal/check.sh
+bash kernels/metal/validate.sh "$(mktemp -d)/audit"
+for largura in 64 128 256
+do
+  target/release/hc-guard metal-arenas "$largura"
+done
+HC_METAL_LEASE_TRACE=1 target/release/hc-guard metal
+```
+
+No último comando, a variável ativa o [registro de memória](<../../crates/driver/src/device/metal/runtime/leases.rs>) da sonda de duas gerações. Os demais comandos mantêm a saída histórica. O supervisor publica RSS, margem estimada e tempos relativos em cada autorização da operação 2. O executor mede a abertura, o pipeline, a criação de uma fila vazia e a linha de base antes dos buffers. A soma dos sete recursos pode ocupar até 114.688 bytes. As leituras do dispositivo também incluem despesas de contexto e de filas, cobradas à parte. O valor de `after` precisa reencontrar a linha de base após a liberação das referências e dos objetos transitórios.
+
+Nas linhas `Metal leases`, `upload` precede o índice, `index` antecede A, `first` antecede B e `second` segue a verificação das duas gerações. As fases `copy` e `copied` enquadram o ensaio das sete cópias. O recurso principal continua vivo até a leitura da resposta. Aplicar a comparação lógica das posições e dos intervalos sem gravar endereços do dispositivo.

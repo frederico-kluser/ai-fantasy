@@ -30,11 +30,13 @@ Identificar cada fatia por arena, posição, geração, comprimento e permissõe
 
 Exigir os três resultados abaixo e os [controles cumulativos](<../../engineering/gpu-qualification.md#controles-cumulativos>) da etapa.
 
-- [ ] Todas as referências expiradas falham sem modificar B ou suas bordas.
-- [ ] Nenhum endereço é derivado de soma sem verificação de capacidade e geração.
-- [ ] Uma chave de escrita inválida não pode ser aceita por uma operação de leitura indireta nem por conversão de tipo.
+- [x] Todas as referências expiradas falham sem modificar B ou suas bordas.
+- [x] Nenhum endereço é derivado de soma sem verificação de capacidade e geração.
+- [x] Uma chave de escrita inválida não pode ser aceita por uma operação de leitura indireta nem por conversão de tipo.
 
 ## Evidência e retomada
+
+[Recibo de aceite](<../../evaluation/2026-12-31-vrm-03-gpu.md>) · [PR 199](https://github.com/frederico-kluser/ai-fantasy/pull/199)
 
 Registrar o histórico de vida das fatias. Em acesso tardio, corrigir o dono e o evento que libera a posição.
 

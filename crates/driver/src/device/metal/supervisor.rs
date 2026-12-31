@@ -120,7 +120,11 @@ fn trace_village() -> bool {
 }
 
 fn measured(bytes: &[u8], trace: bool) -> bool {
-    priced_stages(bytes).is_some() || (trace && stages(bytes).contains(&village::READBACK))
+    priced_stages(bytes).is_some()
+        || (trace && stages(bytes).contains(&village::READBACK))
+        || bytes
+            .first_chunk()
+            .is_some_and(|job| runtime::leases::enabled(u32::from_le_bytes(*job)))
 }
 
 fn transmit(
