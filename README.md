@@ -51,6 +51,8 @@ A [sessão de caminhada](<docs/engineering/native-walk.md>) permite ao jogo paus
 
 O [exemplo de produção](<docs/engineering/native-production.md>) parte do estoque que sobrou na fonte. Uma jornada concluída transforma insumos em porções e transfere o salário da oficina para o trabalhador. Se faltar insumo, a tentativa preserva todas as contas.
 
+O [comércio de alimentos](<docs/engineering/native-trade.md>) usa o estoque da oficina. Quando duas pessoas disputam a última porção, só a vencedora pode comprá-la. A compra a crédito registra uma dívida. O pagamento transfere dinheiro e o consumo reduz a fome. Cada etapa tem seu próprio registro.
+
 ```bash
 cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
 cargo run --frozen --release -p hermeneutic-core --example check_routes -- target/release/hc-guard

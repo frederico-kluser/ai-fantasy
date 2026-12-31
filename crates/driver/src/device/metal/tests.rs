@@ -130,6 +130,7 @@ mod history {
                 Rule::Planning,
                 Rule::Production,
                 Rule::Encounter,
+                Rule::Trade,
             ]
         );
     }

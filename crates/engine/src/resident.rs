@@ -247,6 +247,13 @@ impl Resident {
         self.traits
     }
 
+    // Install only the confirmed need returned by the consumption receipt.
+    pub(crate) fn with_hunger(&self, hunger: Need) -> Self {
+        let mut next = self.clone();
+        next.body.hunger = hunger;
+        next
+    }
+
     /// Deficits and fractional progress.
     #[must_use]
     pub fn body(&self) -> Body {

@@ -9,8 +9,8 @@ import re
 RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline")
 SPECIAL = {"geography": ("map", "Geography"), "resident": ("personal", "Resident"),
            "planning": ("choices", "Planning"), "production": ("shifts", "Production"),
-           "encounter": ("talking", "Encounter")}
-MODULES = ("bridge", "identity", "random", "reconstruct", "timeline", "geography", "occupation", "resident", "planning", "production", "walk", "encounter")
+           "encounter": ("talking", "Encounter"), "trade": ("purchases", "Trade")}
+MODULES = ("bridge", "identity", "random", "reconstruct", "timeline", "geography", "occupation", "resident", "planning", "production", "walk", "encounter", "trade")
 
 
 def inline(text):
@@ -94,7 +94,7 @@ def traps(llvm, name):
     reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub|mul|shl)_overflow)"
     call = r"^  tail call void @" + symbol + reason + r"\(ptr [^\n]*\) #\d+(?:, !noalias !\d+)?\n  unreachable$"
     llvm, count = re.subn(call, "  call void @llvm.trap()\n  unreachable", llvm, flags=re.M)
-    if count != {"history": 14, "geography": 54, "resident": 78, "planning": 15, "production": 1, "encounter": 53}.get(name):
+    if count != {"history": 14, "geography": 54, "resident": 78, "planning": 15, "production": 1, "encounter": 53, "trade": 1}.get(name):
         raise ValueError("blocos de falha históricos incompatíveis")
     # Only drop the two pinned range hints on fixed-point body clamps.
     llvm = llvm.replace("@llvm.smax.i64(i64 range(i64 -2177280000, 906912001) ",
