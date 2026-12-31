@@ -30,7 +30,7 @@ SOURCES = {
     "kernels/metal/history.rs.in": "1f0e057d5c12d7b2cc2923b109bc31e754a1e9c5c4b240b0dd1394267ba000f1",
     "kernels/src/device.rs": "a0cc81b9680fb5407d3270e4e5bbb974ee0a3b154741586d2222076238b2aeb9",
     "kernels/src/rules.rs": "4778f52b4618fc92bd2b8a881a1f0dcb5b23b8344c34bcce7b6fa75d023f0120",
-    "kernels/src/history/mod.rs": "3de09c4405a0ca461780435c891c163563ef8c0be32bc59c587283f8aaefccfc",
+    "kernels/src/history/mod.rs": "2fd0499ef671abdeae56fac10ffedf4b3db97fbde2baf4cb6e214fb23b44dabd",
     "kernels/src/history/bridge.rs": "d70207b00d58447a2753ab6b1f2d6eb082ea909a5753b93d5608e0e2fdae7780",
     "kernels/src/history/identity.rs": "d35ec9aaaa3ac978f128c2a30c334ed52277574d4719bb7df8a4f977ff379c83",
     "kernels/src/history/random.rs": "d6f4e8eff14e33a28f7fe6d5ea2fd7b1fa6efdd0c9ccdf4b2c3e1298b04eddc7",
@@ -38,10 +38,11 @@ SOURCES = {
     "kernels/src/history/calendar.rs": "5b272845c6d6c2459654a977d5273a04f7940340eb71c5bf27c2dc21b6753379",
     "kernels/src/history/timeline.rs": "3e76a5c8544356185e3e2883082873ae4cf6cb883393005050ad7a98e7cc9513",
     "kernels/src/history/geography.rs": "4b668747bd0b2241cfd3b4d665e4912d39ce09435dccd8ba42b6b05eeaf9a6fa",
+    "kernels/src/history/resident.rs": "9de3b56a642456dad66a005ed939320caa98d61c928d49715fe5ec5527d17f34",
     "kernels/src/history/stages.rs": "ef97b869028769f986df36e4cf263c19bbaf34894bc2f9ae9d26400a00666d93",
     "crates/schema/src/batch.rs": "87b9c1894a0aca78f7ee0b04a78b77ffd81e91f1fbebd657d22fc2999800d0fd",
     "crates/schema/src/program.rs": "391c20750f00d6379f48ff64b27cfd6f519dc35fb4542aa72a86bb4ad6f494c0",
-    "crates/schema/src/rule.rs": "99600563f378dd61eecfedc27cde15e2cb94317572d95f0677c976772837d0eb",
+    "crates/schema/src/rule.rs": "7114f5b65e670c71424369d17d1813db5d6f7dce8f8cd047536b91ea560a0313",
 }
 
 # Target-specific names and metadata never enter device data.
@@ -143,11 +144,11 @@ def device_pointers(body):
     return re.sub(access, cast, body)
 
 
-def lower(llvm, entry, metadata):
+def lower(llvm, entry, metadata, name="history"):
     if llvm.count("define ") != 1 or f"define void @{entry}(" not in llvm:
         raise ValueError("símbolo Rust inesperado")
     if entry == "hc_history_v1":
-        llvm = history_bridge.traps(llvm)
+        llvm = history_bridge.traps(llvm, name)
     cooperative = entry in ("hc_village_v1", "hc_advance_v1")
     if cooperative:
         llvm = village_bridge.barriers(llvm, entry)

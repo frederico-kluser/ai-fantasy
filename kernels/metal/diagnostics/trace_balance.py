@@ -99,6 +99,14 @@ def admit():
         raise ValueError("memory pressure")
 
 
+def check_images(executable, images, pins):
+    digests = {name: hashlib.sha256(data).hexdigest() for name, data in images}
+    if not pins or digests != pins or len(images) != len(pins):
+        raise ValueError("reviewed Metal libraries")
+    if any(executable.count(data) != 1 for _, data in images):
+        raise ValueError("embedded Metal libraries")
+
+
 def build(root, out):
     admit()
     isolate(root)
@@ -106,9 +114,9 @@ def build(root, out):
             "--jobs", "1", "-p", "hermeneutic-driver", "--bin", "hc-guard")
     guard = root / "target/release/hc-guard"
     libraries = sorted((root / "target/release/build").rglob("*.metallib"))
-    executable = guard.read_bytes()
-    if len(libraries) != 6 or any(executable.count(f.read_bytes()) != 1 for f in libraries):
-        raise ValueError("embedded Metal libraries")
+    sys.path.insert(0, str(REPO / "kernels/metal"))
+    from build import LIBRARIES
+    check_images(guard.read_bytes(), [(f.stem, f.read_bytes()) for f in libraries], LIBRARIES)
     with (out / "identities.txt").open("x") as log:
         for path in [guard, *libraries]:
             print(hashlib.sha256(path.read_bytes()).hexdigest(), path.name, file=log)

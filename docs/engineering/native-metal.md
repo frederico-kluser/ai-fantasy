@@ -4,7 +4,7 @@
 
 ## Execução local
 
-O perfil ensaiado usa macOS 27.2, Apple M1 com 16 GiB de memória unificada, Rust 1.100.1 via Rustup, Python 3 e o compilador Metal 32023.921 do Xcode. No macOS, o Cargo compila e verifica as seis bibliotecas ao construir o driver. A execução usa os bytes incorporados ao binário local. Use um supervisor da mesma revisão, em diretório de confiança.
+O perfil ensaiado usa macOS 27.2, Apple M1 com 16 GiB de memória unificada, Rust 1.100.1 via Rustup, Python 3 e o compilador Metal 32023.921 do Xcode. No macOS, o Cargo compila e verifica as sete bibliotecas ao construir o driver. A execução usa os bytes incorporados ao binário local. Use um supervisor da mesma revisão, em diretório de confiança.
 
 Na raiz do repositório, `bash kernels/metal/check.sh` seleciona o compilador fixado no projeto, compila o supervisor e executa os diagnósticos no Mac. A seleção vale só durante o comando. Para incluir a prova de reprodutibilidade da compilação, execute a sequência completa abaixo.
 
@@ -55,7 +55,7 @@ fn encadear() -> Result<(), Error> {
 }
 ```
 
-O lote usa o [formato da família de história](<../../kernels/metal/README.md#ligação-com-as-fontes-rust>) em ambos os caminhos. O comando `check_rules --local-history` compara as oito operações com o [mesmo corpus](<../../eval/native/history.txt>) e confere a ausência de saída nas recusas. Consulte os registros das [cinco regras iniciais](<../evaluation/2026-12-30-metal-history.md>) e da [comparação de ramificações](<../evaluation/2026-12-30-metal-index.md>).
+O lote usa o [formato da família de história](<../../kernels/metal/README.md#ligação-com-as-fontes-rust>) em ambos os caminhos. O comando `check_rules --local-history` compara as operações locais com o [mesmo corpus](<../../eval/native/history.txt>) e confere a ausência de saída nas recusas. Consulte os registros das [cinco regras iniciais](<../evaluation/2026-12-30-metal-history.md>) e da [comparação de ramificações](<../evaluation/2026-12-30-metal-index.md>).
 
 A regra `Branch` compara duas sequências de pares, identifica o prefixo comum e conserva os dados do corte solicitado. A primeira linha de [ARQ-04](<../../eval/native/history.txt>) tem um par comum e diverge no segundo. Para repetir essa consulta pelo mesmo cliente, use o identificador de regra tipado e o conteúdo da linha sem o código numérico da operação.
 
@@ -79,7 +79,7 @@ fn comparar(gpu: &LocalGpu) -> Result<(), Error> {
 | Sorteio Philox | Vetor histórico da operação 3 e lotes reordenados de 1.025 linhas. | Bloco completo via `counters` ou `evaluate`. |
 | Transferências | Sete cópias de 16 bytes entre buffers compartilhados, leitores ativos, confirmação e cancelamento. | A medição de RAM fixada em CUDA exige o respectivo perfil. |
 | [Publicação](<native-publication.md>) | 64 comandos, dois avanços de revisão e três leitores retidos. | Uma linha com três páginas lógicas no mesmo buffer. |
-| História | `Draw`, `Counter`, `Reconstruct`, `Join`, `Reflection`, `Branch`, [`Timeline`](<native-timeline.md>) e [`Geography`](<native-geography.md>), com sorteios, titulares, censos, contagens, eventos e viagens. | Oito das quinze operações da família. |
+| História | `Draw`, `Counter`, `Reconstruct`, `Join`, `Reflection`, `Branch`, [`Timeline`](<native-timeline.md>), [`Geography`](<native-geography.md>) e [`Resident`](<native-resident.md>). | Operações listadas, com até 1.025 linhas por lote. |
 | [Capacidade](<native-capacity.md>) | Filas de 63, 64 e 65 itens, seis falhas injetadas e repetição após recusa recuperável. | Uma linha de quatro produtores com 64 ou 65 posições. |
 | [Interrupção](<native-pressure.md>) | Queda de margem, retenção de uma confirmação e oscilação de RAM. | O adaptador retém a mensagem após concluir a operação no dispositivo. |
 | [Vila](<native-metal-village.md>) | Fundação, calendário, trabalho, encontros e contas, reabertura e continuação dos arquivos HCV1. | Um ano com 100 a 300 fundadores. |

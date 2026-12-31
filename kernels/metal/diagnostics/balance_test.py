@@ -1,6 +1,9 @@
 """Host checks for the isolated Metal balance collector."""
 from subprocess import CompletedProcess
+import hashlib
 import unittest
+
+import trace_balance
 
 from trace_balance import REJECTION, check, arena, history, pressure, reader, validate
 
@@ -11,6 +14,34 @@ PRESSURE = (
     "Metal pressure width=64 case=1 reason=Vram sent=46 confirmed=46 pending=0 root=1 revision=2 denied=1 "
     "grant_us=100 ack_us=102 max_us=10 stop_us=110 exit_us=120 killed=false injected_vram_bytes=2147483647"
 )
+
+
+class Images(unittest.TestCase):
+    def setUp(self):
+        names = ("village", "advance", "memory", "dispatch", "draws", "history", "resident")
+        self.data = [(name, name.encode()) for name in names]
+        self.pins = {name: hashlib.sha256(raw).hexdigest() for name, raw in self.data}
+        self.binary = b" ".join(raw for _, raw in self.data)
+
+    def test_given_seven_pinned_libraries_when_embedded_then_the_worker_passes(self):
+        trace_balance.check_images(self.binary, self.data, self.pins)
+
+    def test_given_no_resident_when_recording_then_reject_the_incomplete_set(self):
+        with self.assertRaises(ValueError):
+            trace_balance.check_images(self.binary, self.data[:-1], self.pins)
+
+    def test_given_two_paths_with_one_name_when_recording_then_reject(self):
+        with self.assertRaises(ValueError):
+            trace_balance.check_images(self.binary, self.data + self.data[:1], self.pins)
+
+    def test_given_a_repeated_image_when_embedded_then_reject(self):
+        with self.assertRaises(ValueError):
+            trace_balance.check_images(self.binary + b"resident", self.data, self.pins)
+
+    def test_given_a_substituted_image_when_embedded_then_reject(self):
+        changed = self.data[:-1] + [("resident", b"stranger")]
+        with self.assertRaises(ValueError):
+            trace_balance.check_images(self.binary + b"stranger", changed, self.pins)
 
 
 class Balance(unittest.TestCase):

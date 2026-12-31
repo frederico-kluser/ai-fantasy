@@ -156,3 +156,99 @@ fn given_a_short_or_long_branch_when_decoding_then_the_whole_batch_is_refused() 
     frame.extend(row(Rule::Branch, 0, &[0; 7]));
     assert_eq!(decisions(&calls, &frame), Err(Error::Reply));
 }
+
+#[test]
+fn given_interleaved_libraries_when_submitting_then_restore_order_after_two_frames() {
+    let first = Call::new(Rule::Resident, &[1]).unwrap();
+    let last = Call::new(Rule::Resident, &[2]).unwrap();
+    let input = [
+        first.clone(),
+        call(Rule::Join),
+        last.clone(),
+        call(Rule::Counter),
+    ];
+    let history = [
+        row(Rule::Join, 0, &[0]),
+        row(Rule::Counter, 0, &[1, 2, 3, 4]),
+    ]
+    .concat();
+    let people = [
+        row(Rule::Resident, Refusal::Time as u32, &[]),
+        row(Rule::Resident, Refusal::Range as u32, &[]),
+    ]
+    .concat();
+    let mut replies = [Ok(history), Ok(people)].into_iter();
+    let mut submitted = Vec::new();
+    let result = split::dispatch(&input, |group| {
+        submitted.push(group.to_vec());
+        replies.next().unwrap()
+    })
+    .unwrap();
+    assert_eq!(
+        submitted,
+        [
+            vec![call(Rule::Join), call(Rule::Counter)],
+            vec![first, last]
+        ]
+    );
+    assert_eq!(result.len(), 4);
+    assert_eq!(result[0].refusal, Some(Refusal::Time));
+    assert_eq!(result[1].values, [0]);
+    assert_eq!(result[2].refusal, Some(Refusal::Range));
+    assert_eq!(result[3].values, [1, 2, 3, 4]);
+}
+
+#[test]
+fn given_one_library_when_submitting_then_keep_the_single_dispatch() {
+    let pure = [call(Rule::Resident)];
+    let mut count = 0;
+    let result = split::dispatch(&pure, |_| {
+        count += 1;
+        Ok(row(Rule::Resident, Refusal::Invalid as u32, &[]))
+    })
+    .unwrap();
+    assert_eq!(count, 1);
+    assert_eq!(result[0].refusal, Some(Refusal::Invalid));
+    let shared = [call(Rule::Join), call(Rule::Counter)];
+    let result = split::dispatch(&shared, |_| {
+        count += 1;
+        Ok([
+            row(Rule::Join, 0, &[0]),
+            row(Rule::Counter, 0, &[1, 2, 3, 4]),
+        ]
+        .concat())
+    })
+    .unwrap();
+    assert_eq!(count, 2);
+    assert_eq!(result.len(), 2);
+}
+
+#[test]
+fn given_a_failed_first_dispatch_when_submitting_then_stop_immediately() {
+    let calls = [call(Rule::Resident), call(Rule::Counter)];
+    let mut count = 0;
+    let result = split::dispatch(&calls, |_| {
+        count += 1;
+        Err(Error::Worker)
+    });
+    assert_eq!(result, Err(Error::Worker));
+    assert_eq!(count, 1);
+}
+
+#[test]
+fn given_a_damaged_second_frame_when_reassembling_then_publish_nothing() {
+    let calls = [call(Rule::Join), call(Rule::Resident)];
+    let mut replies = [Ok(row(Rule::Join, 0, &[0])), Ok(vec![0; 12])].into_iter();
+    let result = split::dispatch(&calls, |_| replies.next().unwrap());
+    assert_eq!(result, Err(Error::Reply));
+    assert!(replies.next().is_none());
+}
+
+#[test]
+fn given_a_lost_second_worker_when_reassembling_then_publish_nothing() {
+    let calls = [call(Rule::Resident), call(Rule::Join)];
+    let mut replies = [Ok(row(Rule::Join, 0, &[0])), Err(Error::Worker)].into_iter();
+    let result = split::dispatch(&calls, |_| replies.next().unwrap());
+    assert_eq!(result, Err(Error::Worker));
+    assert!(replies.next().is_none());
+}
