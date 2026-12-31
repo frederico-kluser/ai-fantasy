@@ -6,8 +6,8 @@ publication remain in Rust. No host runtime is linked into a Metal library.
 
 import re
 
-RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline")
-MODULES = ("bridge", "identity", "random", "reconstruct", "timeline")
+RULES = ("Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline", "Resident")
+MODULES = ("bridge", "identity", "random", "reconstruct", "timeline", "resident")
 
 
 def inline(text):
@@ -81,9 +81,13 @@ def traps(llvm):
     # Only terminal Rust assertion and arithmetic panic calls from the pinned
     # compiler are replaced. A trap cannot publish a successful row.
     name = r"_RNvNt(?:Nt)?CsaHfKWZq67oM_4core9panicking"
-    reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub)_overflow)"
+    reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub|mul)_overflow)"
     call = r"^  tail call void @" + name + reason + r"\(ptr [^\n]*\) #\d+, !noalias !\d+\n  unreachable$"
     llvm, count = re.subn(call, "  call void @llvm.trap()\n  unreachable", llvm, flags=re.M)
-    if count != 14:
+    if count != 85:
         raise ValueError("blocos de falha históricos incompatíveis")
+    # Only drop the two pinned range hints on fixed-point body clamps.
+    llvm = llvm.replace("@llvm.smax.i64(i64 range(i64 -2177280000, 906912001) ",
+                        "@llvm.smax.i64(i64 ")
+    llvm = llvm.replace("range(i64 0, 36000001) i64 @llvm.umin.i64", "i64 @llvm.umin.i64")
     return llvm + "\ndeclare void @llvm.trap() cold noreturn nounwind\n"

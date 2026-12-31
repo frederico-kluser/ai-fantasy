@@ -38,7 +38,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | RIT-01 | Avançar o relógio por eventos com ordem estável e pausa | VRM-08 | Concluída | [Prova](<docs/evaluation/poc/RIT-01.md>) |
 | MAP-02 | Gerar ou carregar locais, construções e rotas com custo | MAP-01, RIT-01 | Pendente | — |
 | MAP-03 | Povoar, distribuir recursos e verificar o cenário | MAP-02 | Pendente | — |
-| NPC-01 | Integrar necessidades, emoções, traços e memória | RIT-01 | Pendente | — |
+| NPC-01 | Integrar necessidades, emoções, traços e memória | RIT-01 | Em curso | — |
 | NPC-02 | Escolher objetivos e rever planos de deslocamento | MAP-03, NPC-01 | Pendente | — |
 | MER-01 | Produzir, trabalhar, remunerar e controlar estoques | MAP-03 | Pendente | — |
 | MER-02 | Disputar bens, comprar, consumir e contrair dívida | MER-01, NPC-02 | Pendente | — |

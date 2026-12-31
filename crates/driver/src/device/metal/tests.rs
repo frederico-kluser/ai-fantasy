@@ -124,7 +124,8 @@ mod history {
                 Rule::Reconstruct,
                 Rule::Join,
                 Rule::Reflection,
-                Rule::Timeline
+                Rule::Timeline,
+                Rule::Resident
             ]
         );
     }

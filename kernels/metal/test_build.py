@@ -96,13 +96,16 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(library.read_bytes(), b"old")
         self.assertFalse((self.root / "manifest.json").exists())
 
-    def test_given_history_when_staged_then_only_the_seven_reviewed_rules_are_reachable(self):
+    def test_given_history_when_staged_then_only_the_eight_reviewed_rules_are_reachable(self):
         bridge.stage(self.root)
         source = (self.root / "ops/history/mod.rs").read_text()
         self.assertEqual(re.findall(r"Rule::(\w+) =>", source),
-                         ["Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline"])
+                         ["Draw", "Counter", "Branch", "Reconstruct", "Join", "Reflection", "Timeline", "Resident"])
         self.assertIn("Rule::Branch => identity::fork(c),", source)
         self.assertIn("_ => Err(crate::rules::Fault::Unknown)", source)
+
+    def test_given_a_modified_resident_when_staging_then_the_build_stops(self):
+        self.reject_modified_rule("resident.rs")
 
     def test_given_a_modified_timeline_when_staging_then_the_build_stops(self):
         self.reject_modified_rule("timeline.rs")
@@ -136,7 +139,7 @@ class BuildTests(unittest.TestCase):
         abi = bridge.stage(self.root)
         ir = build.rust(self.root, "history")
         air = bridge.lower(ir, "hc_history_v1", abi)
-        self.assertEqual(air.count("call void @llvm.trap()"), 14)
+        self.assertEqual(air.count("call void @llvm.trap()"), 85)
         self.assertEqual(air.count("  unreachable"), air.count("call void @llvm.trap()"))
         self.assertEqual(air.count("  ret void"), 1)
         self.assertEqual(air.count("store volatile i32 1212350721,"), 1)

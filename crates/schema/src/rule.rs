@@ -71,6 +71,8 @@ declare_rules! {
     Lifespan = 13 => History;
     /// Advance a bounded event clock, resolving simultaneous exclusive requests.
     Timeline = 14 => History;
+    /// Advance private body and emotional tracks using only received impressions.
+    Resident = 16 => History;
     /// Project direct facts and received news under field-specific visibility rights.
     Project = 20 => Archive;
     /// Publish checked immutable revisions with request idempotency.

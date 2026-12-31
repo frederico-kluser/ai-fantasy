@@ -38,6 +38,7 @@ impl Decision {
 fn valid_layout(call: &Call, values: &[u32]) -> bool {
     match call.rule() {
         Rule::Timeline => crate::clock::valid_reply(call, values),
+        Rule::Resident => crate::resident::wire::valid_reply(call, values),
         Rule::Counter | Rule::Reflection => values.len() == 4,
         Rule::Draw => values.len() == 11,
         Rule::Branch => values.len() == 6,
@@ -51,7 +52,7 @@ fn valid_layout(call: &Call, values: &[u32]) -> bool {
 }
 
 impl LocalGpu {
-    /// Evaluate Counter, Draw, Branch, Reconstruct, Join, Reflection and Timeline calls
+    /// Evaluate Counter, Draw, Branch, Reconstruct, Join, Reflection, Timeline and Resident calls
     /// in one supervised GPU batch, preserving input order and typed refusals.
     ///
     /// # Errors

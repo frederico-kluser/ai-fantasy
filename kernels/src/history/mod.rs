@@ -7,6 +7,7 @@ mod identity;
 mod life;
 mod random;
 mod reconstruct;
+mod resident;
 mod timeline;
 use crate::rules::{Call, Check, Rule};
 pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
@@ -25,6 +26,7 @@ pub(crate) fn apply(code: Rule, c: &mut Call) -> Check {
         Rule::Bridge => bridge::check(c),
         Rule::Reflection => bridge::reflect(c),
         Rule::Timeline => timeline::advance(c),
+        Rule::Resident => resident::advance(c),
         _ => Err(crate::rules::Fault::Unknown),
     }
 }

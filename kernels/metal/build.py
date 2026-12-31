@@ -20,7 +20,7 @@ FINGERPRINTS = {
     "dispatch": "072bc27951ed099b1625d9573ff2547b13e73039c8861a9d765c90c06ac6340c",
     "memory": "3eed79057fbdae97c1b14f81822ea19485f4e9eebf1719601a4b877ed202915c",
     "draws": "452ebd643948d972fb95ba90f976e4a7ca5effd81b78d8e44cb806c4ddd16cae",
-    "history": "730f15d31a446c2cdacbb5be5c2f0bec745931c92e981c2aa4b6529af6e15693",
+    "history": "9b22adb6051cfb595ae8d00c4ca4ac2985626ac33a78ed1a5afcae22c6fc3457",
 }
 
 LIBRARIES = {
@@ -29,7 +29,7 @@ LIBRARIES = {
     "dispatch": "0ced53a469a6602dd5d33b009fbb460b055742694069f41c47d4101a3be23c05",
     "memory": "3d6568edd68c33e016f0b2f84509ddccb18f428e0b2168c1664f6216f898e50e",
     "draws": "62fc22ac3b138538a9abdef4e9ebd671c7d6389ae25316402c8e88a0356616b6",
-    "history": "c8eff8b7c117b595b8e84b1744eda29bad2c564291a18c7e075d03d7265b09c9",
+    "history": "6043a4c3b5887f9d67de802cf1c43d112f1bc1f64a7a4a237634127982c75ce4",
 }
 
 
