@@ -42,8 +42,6 @@ Arquivar versões, comandos, códigos de saída e relatórios completos. Falta d
 
 **Bloqueio.** Qualquer pendência em `VRM-08` impede [DET-01](<DET-01.md>) e todo o restante da fila. Registrar o [recibo](<../../engineering/gpu-qualification.md#recibo-de-aceite>) e repetir os controles afetados na última revisão corrigida.
 
-Essa é a sequência do acervo. No [DAG ativo](<../../../ROADMAP.md#dag>) a dependência de VRM-08 se aplica a RIT-01 e seus descendentes.
-
 ## O que já foi feito
 
 Em 30/12/2026, a revisão c379061 liberou VRM-08 após sete conferências. Plano anterior à execução dos testes.
@@ -56,8 +54,8 @@ Na revisão local `fee909c`, o [inventário e registro das tentativas](<../../ev
 
 Na revisão `5605d49`, a [coleta no M1](<../../evaluation/2026-12-30-vrm-08-status.md>) verificou cinco pares de controles no último grupo parcial em blocos de 64, 128 e 256. O rastreador conferiu 12.351 escritas HCVM. As três injeções de duplicação foram detectadas em todas as linhas do índice.
 
-Em 31/12/2026 o [recibo](<../../evaluation/2026-12-31-vrm-08-gpu.md>) concluiu a auditoria no perfil Metal do Apple M1 após a quitação de VRM-04 a VRM-07. O [protocolo por plataforma](<../../engineering/multiplatform-qualification.md>) aceita os diagnósticos próprios deste perfil.
-
 ## O que falta
 
-A confirmação da fila na revisão integrada cabe a `cargo xtask roadmap next`. Para uma medição adicional em CUDA, usar a [receita da NVIDIA](<../../evaluation/2026-12-30-vrm-08-status.md#retomar-na-nvidia>). A comparação entre plataformas permanece em POR-01.
+**Bloqueada.** A [qualificação por plataforma](<../../engineering/multiplatform-qualification.md>) permite completar a prova no M1. Repetir os [diagnósticos](<../../../kernels/metal/diagnostics/README.md>), cobrir os acessos das cargas reais e as guardas, registrar os proprietários em publicação e emissão de filas e verificar a liberação de recursos. A opção CUDA tem [receita própria](<../../evaluation/2026-12-30-vrm-08-status.md#retomar-na-nvidia>).
+
+Quitar as seis fichas anteriores na ordem. Só uma prova completa permite concluir VRM-08 e iniciar DET-01.
