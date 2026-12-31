@@ -70,6 +70,7 @@ pub fn supports(rule: Rule) -> bool {
             | Rule::Resident
             | Rule::Planning
             | Rule::Production
+            | Rule::Encounter
             | Rule::Trade
     )
 }

@@ -3,12 +3,14 @@
 //! the itinerary of a walk to schedule its arrival on the event clock.
 use crate::{
     Call, Error, LocalGpu, Rule,
+    game::WalkOutcome,
     resident::{Emotion, Need, Perception, Resident},
     world_map::{Itinerary, Occupation, RouteError, WorldMap},
 };
+use std::{fmt, sync::Arc};
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod wire;
 pub(crate) use wire::valid_reply;
 
@@ -74,11 +76,10 @@ struct Home {
 }
 
 /// An immutable device decision with the actor's private observations.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// Equality includes the original snapshot. Keep plans private to the owner.
+#[derive(Clone, PartialEq, Eq)]
 pub struct MealPlan {
-    actor: u32,
-    at: u64,
-    hunger: Need,
+    origin: Arc<Resident>,
     place: u32,
     home: Home,
     locked: bool,
@@ -86,23 +87,33 @@ pub struct MealPlan {
     walk: Option<Itinerary>,
 }
 
+impl fmt::Debug for MealPlan {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("MealPlan").finish_non_exhaustive()
+    }
+}
+
 impl MealPlan {
+    pub(crate) fn belongs_to(&self, resident: &Resident) -> bool {
+        self.origin.as_ref() == resident
+    }
+
     /// Stable ID of the resident who made this decision.
     #[must_use]
     pub fn actor(&self) -> u32 {
-        self.actor
+        self.origin.id()
     }
 
     /// Simulated second of the decision.
     #[must_use]
     pub fn at(&self) -> u64 {
-        self.at
+        self.origin.at()
     }
 
     /// Current deficit with its exact remainder, unchanged by the intention.
     #[must_use]
     pub fn hunger(&self) -> Need {
-        self.hunger
+        self.origin.body().hunger
     }
 
     /// Current place, including the doorstep after discovering a lock.
@@ -148,8 +159,14 @@ impl MealPlan {
     }
 }
 
+enum Observation<'a> {
+    Initial,
+    Door(&'a MealPlan),
+    Road(&'a MealPlan),
+}
+
 impl LocalGpu {
-    fn planning(&self, request: Call, block: u32) -> Result<Vec<u32>, RouteError> {
+    pub(crate) fn planning(&self, request: Call, block: u32) -> Result<Vec<u32>, RouteError> {
         let row = self
             .evaluate(&[request], block)?
             .pop()
@@ -179,9 +196,9 @@ impl LocalGpu {
         let request = context.homes(snapshot.actor)?;
         let home = Home::read(&self.planning(request, block)?)?;
         let trip = self.route(context.map, [context.place, home.place], snapshot.at, block)?;
-        let request = home.request(snapshot, context.place, trip.arrival, None)?;
+        let request = home.request(snapshot, context.place, trip.arrival, Observation::Initial)?;
         let reply = self.planning(request, block)?;
-        Ok(MealPlan::read(&reply, Some(trip))?)
+        Ok(MealPlan::read(&reply, Some(trip), person)?)
     }
 
     /// Record a locked door at the confirmed end of a walk or when trying
@@ -201,8 +218,29 @@ impl LocalGpu {
         let due = prior.walk().map_or(prior.at(), |trip| trip.arrival);
         let request = prior
             .home
-            .request(snapshot, prior.place(), due, Some(prior))?;
+            .request(snapshot, prior.place(), due, Observation::Door(prior))?;
         let reply = self.planning(request, block)?;
-        Ok(MealPlan::read(&reply, None)?)
+        Ok(MealPlan::read(&reply, None, at_door)?)
+    }
+
+    // The walk kernel has checked this physical instant, including any delay.
+    pub(crate) fn after_walk(
+        &self,
+        prior: &MealPlan,
+        person: &Resident,
+        outcome: WalkOutcome,
+        block: u32,
+    ) -> Result<MealPlan, RouteError> {
+        let (site, observation) = match outcome {
+            WalkOutcome::Arrived { .. } => (prior.home(), Observation::Initial),
+            WalkOutcome::DoorLocked { .. } => (prior.place(), Observation::Door(prior)),
+            WalkOutcome::Blocked { .. } => (prior.place(), Observation::Road(prior)),
+        };
+        let snapshot = Snapshot::capture(person)?;
+        let request = prior
+            .home
+            .request(snapshot, site, person.at(), observation)?;
+        let reply = self.planning(request, block)?;
+        Ok(MealPlan::read(&reply, None, person)?)
     }
 }

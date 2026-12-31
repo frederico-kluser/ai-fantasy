@@ -129,6 +129,7 @@ mod history {
                 Rule::Resident,
                 Rule::Planning,
                 Rule::Production,
+                Rule::Encounter,
                 Rule::Trade,
             ]
         );

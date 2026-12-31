@@ -21,7 +21,7 @@ fn requests() -> (Event, Event) {
     (done, pending)
 }
 
-fn fixture() -> Journal {
+pub(crate) fn fixture() -> Journal {
     let seed = 0x1_0000_0001;
     let (done, pending) = requests();
     let command = Command {

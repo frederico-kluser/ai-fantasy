@@ -6,7 +6,7 @@
 use crate::{Call, Decision, Error, LocalGpu, Refusal, Rule, clock::Clock};
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 pub(crate) mod wire;
 
 const WINDOW: usize = 8;

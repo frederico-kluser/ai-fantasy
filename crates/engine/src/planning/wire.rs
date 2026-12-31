@@ -84,10 +84,15 @@ impl Home {
         person: Snapshot<'_>,
         place: u32,
         due: u64,
-        prior: Option<&MealPlan>,
+        observation: Observation<'_>,
     ) -> Result<Call, Error> {
+        let (mode, prior) = match observation {
+            Observation::Initial => (1, None),
+            Observation::Door(plan) => (2, Some(plan)),
+            Observation::Road(plan) => (5, Some(plan)),
+        };
         let mut words = vec![
-            1 + prior.is_some() as u32,
+            mode,
             person.actor,
             person.at as u32,
             (person.at >> 32) as u32,
@@ -148,39 +153,29 @@ impl Intent {
 
 impl MealPlan {
     // LocalGpu::evaluate has already checked the echo and all references.
-    pub(super) fn read(words: &[u32], trip: Option<Itinerary>) -> Result<Self, Error> {
-        let &[
-            _,
-            actor,
-            lo,
-            hi,
-            points,
-            remainder,
-            place,
-            building,
-            destination,
-            portion,
-            _,
-            _,
-            tag,
-            target,
-            locked,
-        ] = words
-        else {
+    pub(super) fn read(
+        words: &[u32],
+        trip: Option<Itinerary>,
+        origin: &Resident,
+    ) -> Result<Self, Error> {
+        let row: &[u32; 15] = words.try_into().map_err(|_| Error::Reply)?;
+        let intent = Intent::read(row[12], row[13]).ok_or(Error::Reply)?;
+        let need = origin.body().hunger;
+        if row[1] != origin.id()
+            || combine(row[2], row[3]) != origin.at()
+            || row[4..6] != [need.points, need.remainder]
+        {
             return Err(Error::Reply);
-        };
-        let intent = Intent::read(tag, target).ok_or(Error::Reply)?;
+        }
         Ok(Self {
-            actor,
-            at: combine(lo, hi),
-            hunger: Need { points, remainder },
-            place,
+            origin: Arc::new(origin.clone()),
+            place: row[6],
             home: Home {
-                building,
-                place: destination,
-                portion: portion == 1,
+                building: row[7],
+                place: row[8],
+                portion: row[9] == 1,
             },
-            locked: locked == 1,
+            locked: row[14] == 1,
             intent,
             walk: trip.filter(|_| intent == Intent::WalkHome),
         })
@@ -224,16 +219,20 @@ fn valid_intent(row: &[u32; 15], receipts: &[[u32; 8]]) -> bool {
 }
 
 fn prior_matches(head: &[u32; 17], row: &[u32; 15]) -> bool {
-    match head[0] {
-        1 => head[14..16] == [0, 0] && row[6] == head[8] && row[14] == 0,
-        2 => {
-            head[14] == head[1]
-                && head[11] == 1
-                && matches!((head[15], head[8] == head[10]), (1, false) | (2, true))
-                && head[12..14] == head[2..4]
-                && row[6] == head[10]
-                && row[14] == 1
-        }
+    if head[0] == 1 {
+        return head[14..16] == [0, 0] && row[6] == head[8] && row[14] == 0;
+    }
+    head[14] == head[1]
+        && head[11] == 1
+        && head[12..14] == head[2..4]
+        && observation_matches(head, row)
+}
+
+fn observation_matches(head: &[u32; 17], row: &[u32; 15]) -> bool {
+    let here = head[8] == head[10];
+    match (head[0], head[15], here) {
+        (2, 1, false) | (2, 2, true) => row[6] == head[10] && row[14] == 1,
+        (5, 1, false) => row[6] == head[8] && row[14] == 0 && !matches!(row[12], 1 | 2),
         _ => false,
     }
 }
@@ -247,9 +246,16 @@ fn echoed(head: &[u32; 17], reply: &[u32; 15]) -> bool {
 
 pub(crate) fn valid_reply(call: &Call, values: &[u32]) -> bool {
     let input = &call.fields[2..];
-    if let [0, actor, pop, n @ 1..=16, rows @ ..] = input {
-        return actor < pop && rows.len() == *n as usize * 5 && referenced(*actor, rows, values);
+    match input {
+        [0, actor, pop, n @ 1..=16, rows @ ..] => {
+            actor < pop && rows.len() == *n as usize * 5 && referenced(*actor, rows, values)
+        }
+        [3 | 4, ..] => crate::walk::valid_reply(input, values),
+        _ => meal_reply(input, values),
     }
+}
+
+fn meal_reply(input: &[u32], values: &[u32]) -> bool {
     let Some((head, rows)) = input.split_first_chunk::<17>() else {
         return false;
     };

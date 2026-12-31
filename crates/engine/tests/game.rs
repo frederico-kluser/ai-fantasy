@@ -36,7 +36,7 @@ fn given_an_arrival_when_correlated_then_the_report_keeps_its_time() {
 }
 
 #[test]
-fn given_a_blocked_door_when_correlated_then_the_attempt_is_unchanged() {
+fn given_a_blocked_road_when_correlated_then_the_attempt_is_unchanged() {
     let pending = walk();
     let outcome = WalkOutcome::Blocked { at: 615 };
     assert_eq!(
@@ -97,4 +97,13 @@ fn given_the_last_second_when_reachable_then_preserve_the_full_interval() {
     let walk = PendingWalk::new(KEY, 43, 9, u64::MAX - 90, 90).unwrap();
     assert_eq!(walk.expected_arrival(), u64::MAX);
     assert_eq!(walk.expected_duration(), 90);
+}
+
+#[test]
+fn given_a_locked_door_when_correlated_then_distinguish_it_from_a_road_obstacle() {
+    let outcome = WalkOutcome::DoorLocked { at: 695 };
+    assert_eq!(
+        walk().correlate(WalkReply { key: KEY, outcome }),
+        Ok(outcome)
+    );
 }

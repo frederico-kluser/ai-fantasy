@@ -66,6 +66,7 @@
 16 Resident History
 17 Planning History
 18 Production History
+19 Encounter History
 20 Project Archive
 21 Publish Archive
 22 Record Archive

@@ -42,11 +42,11 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | NPC-02 | Escolher objetivos e rever planos de deslocamento | MAP-03, NPC-01 | Concluída | [Prova](<docs/evaluation/poc/NPC-02.md>) |
 | MER-01 | Produzir, trabalhar, remunerar e controlar estoques | MAP-03 | Concluída | [Prova](<docs/evaluation/poc/MER-01.md>) |
 | MER-02 | Disputar bens, comprar, consumir e contrair dívida | MER-01, NPC-02 | Em curso | — |
-| FAL-02 | Resolver encontros, turnos, tom e escuta | FAL-01, NPC-02 | Pendente | — |
+| FAL-02 | Resolver encontros, turnos, tom e escuta | FAL-01, NPC-02 | Concluída | [Prova](<docs/evaluation/poc/FAL-02.md>) |
 | FAL-03 | Ligar promessas, confiança, comércio e novas decisões | FAL-02, MER-02 | Pendente | — |
 | LIN-01 | Persistir eventos, comandos e pontos de retomada | RIT-01 | Concluída | [Prova](<docs/evaluation/poc/LIN-01.md>) |
 | LIN-02 | Consultar data e local, abrir um ramo e continuar a vila | LIN-01, FAL-03 | Pendente | — |
-| JOG-02 | Integrar ações físicas e interrupções ao relógio | JOG-01, NPC-02, LIN-01 | Pendente | — |
+| JOG-02 | Integrar ações físicas e interrupções ao relógio | JOG-01, NPC-02, LIN-01 | Concluída | [Prova](<docs/evaluation/poc/JOG-02.md>) |
 | JOG-03 | Jogar o dia 15 pelo consumidor de teste e comparar futuros | JOG-02, LIN-02 | Pendente | — |
 | POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Bloqueada | — |
 | POR-02 | Cruzar salvamentos e medir o limite da simulação integrada | POR-01, JOG-03 | Pendente | — |

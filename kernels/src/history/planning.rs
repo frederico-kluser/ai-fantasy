@@ -70,12 +70,12 @@ struct Home {
     place: u32,
     portion: u32,
     arrival: u64,
-    locked: bool,
+    blocked: bool,
 }
 
 impl Home {
     #[inline(always)]
-    fn read(c: &mut Call, person: &Person, locked: bool) -> Check<Self> {
+    fn read(c: &mut Call, person: &Person, mode: u32) -> Check<Self> {
         let from = c.next()?;
         let building = c.next()?;
         let place = c.next()?;
@@ -83,7 +83,8 @@ impl Home {
         let arrival = pair(c.next()?, c.next()?);
         let owner = c.next()?;
         let prior = c.next()?;
-        if locked {
+        if mode != 1 {
+            require(mode != 5 || from != place, Fault::Conflict)?;
             require(owner == person.actor, Fault::Denied)?;
             require(
                 prior == 1 + (from == place) as u32 && portion == 1,
@@ -95,14 +96,14 @@ impl Home {
             require(arrival >= person.now, Fault::Time)?;
             require((from == place) == (arrival == person.now), Fault::Time)?;
         }
-        let current = if locked { place } else { from };
+        let current = if mode == 2 { place } else { from };
         Ok(Self {
             current,
             building,
             place,
             portion,
             arrival,
-            locked,
+            blocked: mode != 1,
         })
     }
 }
@@ -159,7 +160,7 @@ fn choose(person: &Person, home: &Home, aid: Option<(u32, i32)>) -> (u32, u32) {
     if person.hunger < 1000 {
         return (0, 0);
     }
-    let available = !home.locked && home.portion == 1;
+    let available = !home.blocked && home.portion == 1;
     if available && home.current == home.place {
         return (2, 0);
     }
@@ -175,12 +176,15 @@ fn choose(person: &Person, home: &Home, aid: Option<(u32, i32)>) -> (u32, u32) {
 
 #[inline(always)]
 pub(super) fn decide(c: &mut Call) -> Check {
-    let mode = c.range(0, 2)?;
+    let mode = c.range(0, 5)?;
+    if mode == 3 || mode == 4 {
+        return super::walk::apply(c, mode);
+    }
     if mode == 0 {
         return residence(c);
     }
     let person = Person::read(c)?;
-    let home = Home::read(c, &person, mode == 2)?;
+    let home = Home::read(c, &person, mode)?;
     let aid = contact(&person, c.table(8)?)?;
     let (intent, target) = choose(&person, &home, aid);
     c.emit([
@@ -202,6 +206,6 @@ pub(super) fn decide(c: &mut Call) -> Check {
         (home.arrival >> 32) as u32,
         intent,
         target,
-        home.locked as u32,
+        (mode == 2) as u32,
     ])
 }

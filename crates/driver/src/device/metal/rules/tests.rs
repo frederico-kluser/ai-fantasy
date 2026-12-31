@@ -93,6 +93,18 @@ fn given_choices_and_shifts_when_sharing_a_frame_then_reject_both_orders() {
 }
 
 #[test]
+fn given_encounter_when_admitting_then_require_a_dedicated_image() {
+    let rule = Rule::Encounter;
+    let rows = pair(rule, rule);
+    assert_eq!(admit(2, 128, &rows).unwrap().1, Library::Encounter);
+    assert_eq!(check(2, 64, &pair(rule, Rule::Resident)), Err(Error::Input));
+    assert_eq!(
+        check(2, 256, &pair(Rule::Timeline, rule)),
+        Err(Error::Input)
+    );
+}
+
+#[test]
 fn given_trade_when_admitting_then_require_a_dedicated_image() {
     let rule = Rule::Trade;
     let rows = pair(rule, rule);
