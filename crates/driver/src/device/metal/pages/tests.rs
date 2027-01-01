@@ -173,3 +173,10 @@ fn given_goals_when_admitting_then_bind_the_entire_batch() {
     assert_eq!(frame.program, Program::Goals);
     assert_eq!(changed_input(3072 + 17, 7), Err(Error::Input));
 }
+
+#[test]
+fn given_turns_when_admitting_then_bind_the_entire_batch() {
+    let frame = Frame::new(10, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Turns);
+    assert_eq!(changed_input(3072 + 17, 10), Err(Error::Input));
+}

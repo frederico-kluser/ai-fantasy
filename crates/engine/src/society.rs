@@ -7,6 +7,8 @@ use crate::{Error, LocalGpu, Refusal};
 pub enum Program {
     /// Agenda with up to four pages of competing events.
     Agenda = 1,
+    /// Independent turn proposals, hearing and delayed answers.
+    Turns = 10,
     /// Directed travel, deadline-aware plans and execution permits.
     Goals = 7,
     /// Private appraisals, recovery and self-control formation.
