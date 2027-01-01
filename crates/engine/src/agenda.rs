@@ -30,7 +30,8 @@ pub struct Receipt {
     pub id: u64,
     /// One authorized fee. Settlement belongs to the trade ledger.
     pub fee: u32,
-    /// First second at which another decision may be scheduled.
+    /// First possible reconsideration after the event deadline. A later cut
+    /// may have passed this instant. Never insert into the confirmed past.
     pub retry_at: Option<u64>,
 }
 
@@ -63,17 +64,22 @@ fn request(clock: &Clock, until: u64, bids: &[Bid]) -> Result<Vec<u32>, Error> {
     Ok(input)
 }
 
-fn receipt(row: &[u32; 15], out: &mut Vec<Receipt>) -> Result<(), SocietyError> {
+fn receipt(row: &[u32; 15], bids: &[Bid], out: &mut Vec<Receipt>) -> Result<(), SocietyError> {
     let id = u64::from(row[0]) | (u64::from(row[1]) << 32);
     let retry = u64::from(row[13]) | (u64::from(row[14]) << 32);
+    let due = u64::from(row[8]) | (u64::from(row[9]) << 32);
+    let quoted = bids
+        .iter()
+        .find(|bid| bid.id == id)
+        .map_or(0, |bid| bid.price);
     match (row[10], row[12], retry) {
         (0 | 1, 0, 0) => return Ok(()),
-        (2, fee, 0) => out.push(Receipt {
+        (2, fee, 0) if fee == quoted => out.push(Receipt {
             id,
             fee,
             retry_at: None,
         }),
-        (3, 0, 1..) => out.push(Receipt {
+        (3, 0, 1..) if due.checked_add(1) == Some(retry) => out.push(Receipt {
             id,
             fee: 0,
             retry_at: Some(retry),
@@ -83,7 +89,12 @@ fn receipt(row: &[u32; 15], out: &mut Vec<Receipt>) -> Result<(), SocietyError> 
     Ok(())
 }
 
-fn decode(clock: &Clock, input: &[u32], values: &[u32]) -> Result<AgendaCut, SocietyError> {
+fn decode(
+    clock: &Clock,
+    input: &[u32],
+    bids: &[Bid],
+    values: &[u32],
+) -> Result<AgendaCut, SocietyError> {
     let (header, records) = values.split_first_chunk::<9>().ok_or(SocietyError::Reply)?;
     let n = clock.events.len();
     if records.len() != 15 * n {
@@ -93,7 +104,7 @@ fn decode(clock: &Clock, input: &[u32], values: &[u32]) -> Result<AgendaCut, Soc
     let mut receipts = Vec::new();
     for row in records.as_chunks::<15>().0 {
         words.extend_from_slice(&row[..12]);
-        receipt(row, &mut receipts)?;
+        receipt(row, bids, &mut receipts)?;
     }
     if !valid_page(&input[..9 + 10 * n], &words, 64) {
         return Err(SocietyError::Reply);
@@ -122,6 +133,6 @@ impl LocalGpu {
     ) -> Result<AgendaCut, SocietyError> {
         let input = request(clock, until, bids)?;
         let values = self.resolve(Program::Agenda, &input, block)?;
-        decode(clock, &input, &values)
+        decode(clock, &input, bids, &values)
     }
 }

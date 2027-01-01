@@ -3,7 +3,7 @@ from history_bridge import inline
 
 # Program ID, reviewed terminal trap count and rule source identity.
 PROGRAMS = {
-    "agenda": (1, 32, "ab430062628173636aaf7aedc9eae57ada4d07439544d8136ed9347d7b9891af"),
+    "agenda": (1, 32, "f480523135221c21cd64dd061ca88471d66bba341ed180b2f2bfc98601bf4ccd"),
 }
 SOURCES = {
     "kernels/metal/society.rs.in": "27ef5be77691848d62a85206fc8d6d9bdd73d01c0ce6ac271f453d37babd37fb",

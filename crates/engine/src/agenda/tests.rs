@@ -10,7 +10,7 @@ const BID: Bid = Bid {
     stock: 1,
 };
 const ROW: [u32; 24] = [
-    4, 0, 1, 0, 6, 7, 8, 9, 1, 5, 0, 1, 2, 3, 0, 0, 0, 3, 0, 3, 11, 0, 5, 0,
+    4, 0, 1, 0, 6, 7, 8, 9, 1, 5, 0, 1, 2, 3, 0, 0, 0, 3, 0, 3, 11, 0, 4, 0,
 ];
 
 fn clock() -> Clock {
@@ -31,7 +31,12 @@ fn clock() -> Clock {
 }
 
 fn read(row: &[u32]) -> Result<AgendaCut, SocietyError> {
-    decode(&clock(), &request(&clock(), 4, &[BID]).unwrap(), row)
+    decode(
+        &clock(),
+        &request(&clock(), 4, &[BID]).unwrap(),
+        &[BID],
+        row,
+    )
 }
 
 #[test]
@@ -49,7 +54,7 @@ fn given_a_denial_when_reading_then_preserve_draw_and_next_decision() {
         [Receipt {
             id: 5,
             fee: 0,
-            retry_at: Some(5)
+            retry_at: Some(4)
         }]
     );
 }
@@ -94,4 +99,20 @@ fn given_an_invalid_batch_when_submitting_then_never_start_a_worker() {
         gpu.advance_pages(&clock(), 5, &[BID], 63),
         Err(Error::Shape.into())
     );
+}
+
+#[test]
+fn given_a_retry_bound_to_the_cut_when_reading_then_reject_the_drift() {
+    let mut forged = ROW;
+    forged[22] = 5;
+    assert_eq!(read(&forged), Err(SocietyError::Reply));
+}
+
+#[test]
+fn given_a_repriced_grant_when_reading_then_reject_the_fee() {
+    let mut forged = ROW;
+    forged[19] = 2;
+    forged[21] = 8;
+    forged[22] = 0;
+    assert_eq!(read(&forged), Err(SocietyError::Reply));
 }

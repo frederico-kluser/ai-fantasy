@@ -45,6 +45,9 @@ fn original(gpu: &LocalGpu, width: u32) {
         let direct = reference(gpu, &origin, 5, width);
         let early = reference(gpu, &origin, 3, width);
         let late = reference(gpu, &early.tick.clock, 5, width);
+        let mut receipts = early.receipts;
+        receipts.extend(late.receipts);
+        assert_eq!(receipts, direct.receipts);
         let mut full = early.tick.resolved;
         full.extend(late.tick.resolved);
         assert_eq!(full, direct.tick.resolved);
@@ -148,12 +151,16 @@ fn refusals(gpu: &LocalGpu, width: u32) {
     assert_eq!(run(&clock), denied(Refusal::Duplicate));
     clock.now = 6;
     assert_eq!(run(&clock), denied(Refusal::Time));
-    let before = square();
+    let mut before = square();
+    for event in &mut before.events {
+        event.due = u64::MAX;
+    }
+    let snapshot = before.clone();
     assert_eq!(
         gpu.advance_pages(&before, u64::MAX, &[], width),
         denied(Refusal::Time)
     );
-    assert_eq!(before, square());
+    assert_eq!(before, snapshot);
 }
 
 fn batch(gpu: &LocalGpu, width: u32) {

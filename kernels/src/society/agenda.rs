@@ -181,7 +181,7 @@ impl Cut {
             self.granted = Some(c);
             return p.emit([2, block[0], fee, 0, 0]);
         }
-        let [lo, hi] = split(self.until.checked_add(1).ok_or(Fault::Time)?);
+        let [lo, hi] = split(c.due.checked_add(1).ok_or(Fault::Time)?);
         p.emit([3, block[0], 0, lo, hi])
     }
 }
