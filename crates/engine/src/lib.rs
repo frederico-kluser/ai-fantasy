@@ -66,6 +66,7 @@ pub mod listeners;
 pub mod loans;
 pub mod pickup;
 pub mod planning;
+pub mod prices;
 pub mod recall;
 pub mod routines;
 pub mod society;
