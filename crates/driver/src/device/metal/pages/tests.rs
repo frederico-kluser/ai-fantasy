@@ -159,3 +159,10 @@ fn given_recall_when_admitting_then_bind_the_entire_batch() {
     assert_eq!(frame.program, Program::Recall);
     assert_eq!(changed_input(3072 + 17, 5), Err(Error::Input));
 }
+
+#[test]
+fn given_appraisal_when_admitting_then_bind_the_entire_batch() {
+    let frame = Frame::new(6, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Appraisal);
+    assert_eq!(changed_input(3072 + 17, 6), Err(Error::Input));
+}
