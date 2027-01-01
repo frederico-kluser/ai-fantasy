@@ -58,6 +58,7 @@ pub mod appraisal;
 pub mod biography;
 pub mod chronicle;
 pub mod clock;
+pub mod delegation;
 pub mod encounter;
 pub mod game;
 pub mod goals;

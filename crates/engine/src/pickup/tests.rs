@@ -85,6 +85,18 @@ fn fixture() -> Ledger {
     reply::decode(&request(), &response()).unwrap()
 }
 
+// Paid prefix of the same frozen credit pickup for physical transport tests.
+pub(crate) fn paid() -> Ledger {
+    let mut words = request();
+    words.truncate(60);
+    words[9] = 13;
+    let mut rows = response();
+    rows.truncate(29);
+    rows[..5].copy_from_slice(&[0, 0, 1, 0, 0]);
+    rows[15..22].copy_from_slice(&[20, 1, 2, 13, 7, 14, 2]);
+    reply::decode(&words, &rows).unwrap()
+}
+
 #[test]
 fn given_a_closed_journal_when_reopened_then_restore_the_canonical_input() {
     let ledger = fixture();

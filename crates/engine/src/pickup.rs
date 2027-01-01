@@ -15,6 +15,8 @@ mod input;
 mod reply;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+pub(crate) use tests::paid;
 
 type Result<T> = std::result::Result<T, SocietyError>;
 const BAD: SocietyError = SocietyError::Reply;

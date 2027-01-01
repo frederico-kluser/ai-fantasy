@@ -7,6 +7,8 @@ use crate::{Error, LocalGpu, Refusal};
 pub enum Program {
     /// Agenda with up to four pages of competing events.
     Agenda = 1,
+    /// Delegated physical steps and branch-bound replies.
+    Delegation = 13,
     /// Retransmissions, competing witnesses and private corrections.
     Rumors = 12,
     /// Private price expectations and negotiation outcomes.
