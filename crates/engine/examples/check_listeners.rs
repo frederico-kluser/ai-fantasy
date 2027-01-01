@@ -203,7 +203,10 @@ impl Probe {
             TURN,
         );
         assert_eq!(closed.statistics().confirmed, 4);
-        assert_eq!(closed.witness(4), Some(Hearing::Absent));
+        for id in 4..=9 {
+            assert_eq!(closed.witness(id), Some(Hearing::Absent));
+            assert_eq!(closed.draw(id), None);
+        }
         assert_eq!(closed.witness(0), Some(DIRECT));
         obstacle[0].kind = Barrier::Window;
         let window = self.hear(

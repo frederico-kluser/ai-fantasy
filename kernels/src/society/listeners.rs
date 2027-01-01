@@ -237,37 +237,30 @@ impl Voice {
 
     // Simulation model §8.2. Barriers are strictly between the endpoints.
     fn reach(&self, p: &Page, x: u32) -> u32 {
-        let mut limit = self.open;
+        let mut loss = 0;
+        let volume = p.get(4);
         for i in 0..p.get(13) {
             let k = self.map.barriers + 3 * i;
             let at = p.get(k + 1);
-            if p.get(k) != self.place || at <= x.min(self.x) || at >= x.max(self.x) {
-                continue;
-            }
-            match (p.get(4), p.get(k + 2)) {
-                (0 | 1, 3 | 6) => return 0,
-                (1, 4) | (2, 6) => limit = self.open / 2,
-                _ => {}
-            }
+            let kind = p.get(k + 2);
+            let local = (p.get(k) == self.place) & (at > x.min(self.x)) & (at < x.max(self.x));
+            let blocked = (volume != 2) & ((kind == 3) | (kind == 6));
+            let muffled = ((volume == 1) & (kind == 4)) | ((volume == 2) & (kind == 6));
+            let stop = self.open * u32::from(local & blocked);
+            let half = self.open.div_ceil(2) * u32::from(local & muffled);
+            loss = loss.max(stop).max(half);
         }
-        limit
+        self.open - loss
     }
 
     // Reserve 2 for a fragment candidate. Finalize it in a separate pass.
     fn channel(&self, p: &Page, row: u32, role: u32) -> u32 {
-        if p.get(row + 1) != self.place {
-            return 0;
-        }
         let x = p.get(row + 2);
         let reach = self.reach(p, x);
         let distance = self.x.abs_diff(x);
-        if reach == 0 || distance > 2 * reach {
-            return 0;
-        }
-        if distance <= reach && focused(p, row, role) {
-            return 1;
-        }
-        2
+        let audible = (p.get(row + 1) == self.place) & (reach != 0) & (distance <= 2 * reach);
+        let direct = (distance <= reach) & focused(p, row, role);
+        u32::from(audible) * (2 - u32::from(direct))
     }
 
     fn append(&self, p: &mut Page, rank: u32, role: u32) -> Check {

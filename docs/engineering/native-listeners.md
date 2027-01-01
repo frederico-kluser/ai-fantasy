@@ -64,3 +64,5 @@ Os testes de formato rodam com `cargo test --frozen -p hermeneutic-core --lib li
 No primeiro caso esparso, comparar o recibo completo da pessoa 99 nas larguras 64, 128 e 256, com a validação de shaders ligada e desligada. Fixar o vetor publicado pelo modo comum e preservar a rejeição de um canal fora do domínio. O canal, a contagem de tentativas e a palavra sorteada são campos independentes no quadro.
 
 O kernel registra provisoriamente os candidatos a fragmentos. Uma segunda passagem da mesma thread percorre o elenco e as páginas de testemunhas, consome o endereço Philox de cada candidato e confirma a contagem. Uma recusa apaga a projeção inteira antes de publicar o selo.
+
+Em cada posição candidata a busca de barreiras acumula a maior perda de alcance na linha de escuta. O percurso completo conserva o bloqueio mesmo com outras barreiras no segmento. A regressão da porta fechada verifica que as seis pessoas atrás da porta continuam sem percepção e sem sorteio.
