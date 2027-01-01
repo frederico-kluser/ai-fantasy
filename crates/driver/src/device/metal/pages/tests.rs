@@ -187,3 +187,10 @@ fn given_pickup_when_admitting_then_bind_the_entire_batch() {
     assert_eq!(frame.program, Program::Pickup);
     assert_eq!(changed_input(3072 + 17, 8), Err(Error::Input));
 }
+
+#[test]
+fn given_staging_when_admitting_then_bind_the_entire_batch() {
+    let frame = Frame::new(15, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Staging);
+    assert_eq!(changed_input(3072 + 17, 15), Err(Error::Input));
+}

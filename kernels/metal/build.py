@@ -17,6 +17,7 @@ RUST_VERSION = "rustc 1.100.1 (20ddd0171 2026-11-25)"
 METAL_VERSION = "Apple metal version 32023.921 (metalfe-32023.921.6)"
 TARGET = "applegpu_g13g-apple-macosx27.2"
 FINGERPRINTS = {
+    "staging": "76457f1e38bd05345cf5ba932f738bc7247b07336d98900a26e8085a2cfc5776",
     "pickup": "98c95f995fddab386cf388330671cdc752a5b5e08bf329215e8e5b88477238f2",
     "turns": "fbbc4d9c331e182ef56dca7e12161bfc707a87d926e93ffabacebf47da1bd948",
     "goals": "1baa2d3648d173f1d894d2725fc3187d1dd444610bf10631cdf2f783ea2a8c97",
@@ -41,6 +42,7 @@ FINGERPRINTS = {
 }
 
 LIBRARIES = {
+    "staging": "e6bff5c05459e69a8ee15d8e2399b1de4fbb20d573e733020e0a18e8aebf693e",
     "pickup": "2e5664e024d319f80bfeaa9fdfab3767e558432ca9f8d75fd6d98f6c50a90991",
     "turns": "3fe18edab85c1a69b493c3bda58a8b12cdae3323fb6bf25b275c69f255a9522b",
     "goals": "a35d2070d2859fdee4d0a364df9e2522505ba465815709f6131b3d100fde88aa",

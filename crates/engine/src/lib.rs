@@ -68,5 +68,6 @@ pub mod planning;
 pub mod recall;
 pub mod routines;
 pub mod society;
+pub mod staging;
 pub mod turns;
 pub mod walk;
