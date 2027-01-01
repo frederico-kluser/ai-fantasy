@@ -59,7 +59,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | JOG-02 | Integrar ações físicas e interrupções ao relógio | JOG-01, NPC-02, LIN-01 | Concluída | [Prova](<docs/evaluation/poc/JOG-02.md>) |
 | JOG-03 | Jogar o dia 15 pelo consumidor de teste e comparar futuros | JOG-02, LIN-02 | Concluída | [Prova](<docs/evaluation/poc/JOG-03.md>) |
 | POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Concluída | [Prova](<docs/evaluation/poc/POR-01.md>) |
-| POR-02 | Cruzar salvamentos e medir o limite da simulação integrada | POR-01, JOG-03 | Pendente | — |
+| POR-02 | Cruzar salvamentos e medir o limite da simulação integrada | POR-01, JOG-03 | Em curso | — |
 | FUT-01 | Agenda por lotes e revalidação | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-01.md>) |
 | FUT-02 | História por pessoa, local e papel | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-02.md>) |
 | FUT-03 | Vizinhança e escuta na GPU | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-03.md>) |

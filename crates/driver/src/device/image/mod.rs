@@ -55,6 +55,12 @@ macro_rules! modules {
 modules!(
     "history",
     "clock",
+    "geography",
+    "resident",
+    "planning",
+    "production",
+    "encounter",
+    "trade",
     "archive",
     "settlement",
     "credit",

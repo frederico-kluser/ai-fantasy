@@ -68,7 +68,24 @@ O [leitor](<../../crates/driver/src/device/image/mod.rs>) exige dois arquivos re
 
 O [módulo clock](<../../kernels/src/clock/mod.rs>) conserva a entrada `hc_history_v1`, a geometria e o formato de `Mode::History`. Reutiliza as implementações de `Timeline` e `Counter`. A compilação isolada usa `--no-default-features --features clock`. A construção com todas as funcionalidades mantém a implementação completa.
 
-O [seletor](<../../crates/driver/src/device/probe/command.rs>) exige o tamanho exato do lote e confere o identificador de cada linha. Só um lote de história formado inteiramente por essas duas operações usa `clock`. Outras operações, inclusive em lotes mistos, seguem juntas em `history`. O consumidor, o supervisor e o executor refazem a seleção e verificam a identidade. Uma divergência interrompe a execução. As regras continuam na GPU. As duas imagens usam a mesma configuração de compilação JIT e exigem comprovantes separados.
+O [seletor](<../../crates/driver/src/device/probe/command.rs>) exige o tamanho exato do lote e confere a operação e o limite de palavras de cada linha. Um lote formado por `Timeline`, `Counter` ou ambas usa `clock`. O consumidor, o supervisor e o executor refazem a seleção e verificam a identidade da imagem. Uma divergência interrompe a execução. As regras continuam na GPU.
+
+## Imagens CUDA para o mercado
+
+Para [POR-02](<society-dag.md#por-02>), cada lote de história formado por uma única operação da tabela usa uma [imagem especializada](<../../kernels/src/market_history/mod.rs>). O objetivo é reduzir o trabalho de compilação durante o diagnóstico do processo filho. O tamanho do PTX sozinho não demonstra o cumprimento do prazo.
+
+| Operação | Identificador | Imagem | Fonte compartilhada com a imagem completa |
+| --- | --- | --- | --- |
+| `Geography` | 15 | `geography` | [Mapa e rotas](<../../kernels/src/history/geography.rs>) e [ocupação](<../../kernels/src/history/occupation.rs>) |
+| `Resident` | 16 | `resident` | [Estado individual](<../../kernels/src/history/resident.rs>) |
+| `Planning` | 17 | `planning` | [Plano](<../../kernels/src/history/planning.rs>) e [caminhada](<../../kernels/src/history/walk.rs>) |
+| `Production` | 18 | `production` | [Trabalho e estoque](<../../kernels/src/history/production.rs>) |
+| `Encounter` | 19 | `encounter` | [Encontro e escuta](<../../kernels/src/history/encounter.rs>) |
+| `Trade` | 24 | `trade` | [Compra, consumo e dívida](<../../kernels/src/history/trade.rs>) |
+
+Ao misturar uma dessas operações com qualquer outra, o lote inteiro segue em `history`, na ordem original. Identificadores desconhecidos e contagens de palavras acima do limite também preservam a imagem geral e a recusa da GPU. O formato continua sendo `Mode::History`, com 1.024 bytes de entrada e 2.048 bytes por linha. Cada imagem exporta `hc_history_v1`. A conferência distingue imagens pelo manifesto e pelo SHA-256, inclusive quando o símbolo coincide.
+
+O [inventário](<../../xtask/src/ptx/mod.rs>) incorpora as seis imagens à construção fria. Para reproduzir apenas a caminhada, use `cargo xtask ptx DESTINO planning`. Compare a saída com o par de arquivos de `planning` da construção completa. Cada imagem mantém a mesma supervisão, os prazos e a exigência de prova física. O [catálogo Metal](<../../kernels/metal/build.py>) tem identidades próprias.
 
 ## Inventário de operações inseguras
 

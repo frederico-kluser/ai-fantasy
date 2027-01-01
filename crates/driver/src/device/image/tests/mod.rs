@@ -228,3 +228,14 @@ fn given_a_history_receipt_when_verifying_clock_then_reject_the_swapped_image() 
         Err(Issue::Digest)
     );
 }
+
+#[test]
+fn given_market_history_when_the_trade_module_claims_planning_then_reject_the_swap() {
+    let planning = release("planning").unwrap();
+    let trade = release("trade").unwrap();
+    let image = Image::embedded_for("trade").unwrap();
+    assert_eq!(
+        verify_bundle(planning, image.bytes().to_bytes(), trade.receipt),
+        Err(Issue::Digest)
+    );
+}

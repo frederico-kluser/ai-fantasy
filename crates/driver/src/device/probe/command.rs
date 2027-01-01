@@ -1,7 +1,10 @@
 //! Commands contain neither pointers nor native enum representations.
 
 use super::{Batch, Difference, Invalid, Pattern, Plan, Probe, Progress, Vector, memory};
-use hermeneutic_schema::batch::Mode;
+use hermeneutic_schema::{
+    batch::Mode,
+    rule::{MAX_INPUT, Rule},
+};
 use std::io::{Read, Write};
 
 pub(super) const DEADLINE_US: u64 = 100_000;
@@ -20,6 +23,29 @@ pub enum Job {
     Batch(Batch),
     /// Reserve and release the buffers of a priced plan, phase by phase.
     Memory(Probe),
+}
+
+type HistoryRow = [u8; 4 * Mode::History.inputs()];
+
+fn history_image(row: &HistoryRow) -> Option<&'static str> {
+    let words = row.as_chunks::<4>().0;
+    if u32::from_le_bytes(words[1]) as usize > MAX_INPUT {
+        return None;
+    }
+    specialized(Rule::decode(u32::from_le_bytes(words[0]))?)
+}
+
+fn specialized(rule: Rule) -> Option<&'static str> {
+    match rule {
+        Rule::Timeline | Rule::Counter => Some("clock"),
+        Rule::Geography => Some("geography"),
+        Rule::Resident => Some("resident"),
+        Rule::Planning => Some("planning"),
+        Rule::Production => Some("production"),
+        Rule::Encounter => Some("encounter"),
+        Rule::Trade => Some("trade"),
+        _ => None,
+    }
 }
 
 impl Job {
@@ -76,18 +102,19 @@ impl Job {
     /// The GPU still owns payload validation and all domain decisions.
     #[must_use]
     pub fn image_for(self, input: &[u8]) -> &'static str {
-        use hermeneutic_schema::rule::Rule;
         if !matches!(self, Self::Batch(batch) if batch.mode() == Mode::History)
             || input.len() != self.payload_size()
         {
             return self.image();
         }
         let rows = input.as_chunks::<{ 4 * Mode::History.inputs() }>().0;
-        let clock = rows.iter().all(|row| {
-            let tag = u32::from_le_bytes([row[0], row[1], row[2], row[3]]);
-            matches!(Rule::decode(tag), Some(Rule::Timeline | Rule::Counter))
-        });
-        if clock { "clock" } else { self.image() }
+        if let Some((first, rest)) = rows.split_first()
+            && let Some(image) = history_image(first)
+            && rest.iter().all(|row| history_image(row) == Some(image))
+        {
+            return image;
+        }
+        self.image()
     }
 
     /// Encode five explicit little-endian words for the private worker.

@@ -167,3 +167,41 @@ fn given_a_non_history_batch_when_selecting_then_ignore_clock_shaped_tags() {
     let other = Job::Batch(Batch::new(Mode::Archive, job.count(), 128).unwrap());
     assert_eq!(other.image_for(&input), "archive");
 }
+
+fn paired_image(rule: Rule) -> &'static str {
+    let (job, payload) = pair(rule, rule);
+    job.image_for(&payload)
+}
+
+#[test]
+fn given_market_history_when_homogeneous_then_select_the_reviewed_image_for_each_tag() {
+    assert_eq!(paired_image(Rule::Geography), "geography");
+    assert_eq!(paired_image(Rule::Resident), "resident");
+    assert_eq!(paired_image(Rule::Planning), "planning");
+    assert_eq!(paired_image(Rule::Production), "production");
+    assert_eq!(paired_image(Rule::Encounter), "encounter");
+    assert_eq!(paired_image(Rule::Trade), "trade");
+}
+
+#[test]
+fn given_market_history_when_the_last_tag_differs_then_keep_one_general_batch() {
+    let (job, payload) = pair(Rule::Planning, Rule::Resident);
+    assert_eq!(job.image_for(&payload), "history");
+}
+
+#[test]
+fn given_market_history_when_a_clock_shares_a_batch_then_use_the_general_image() {
+    let (job, payload) = pair(Rule::Timeline, Rule::Planning);
+    assert_eq!(job.image_for(&payload), "history");
+}
+
+#[test]
+fn given_market_history_when_the_tag_or_extent_is_invalid_then_avoid_specialization() {
+    let (job, mut payload) = pair(Rule::Trade, Rule::Trade);
+    assert_eq!(job.image_for(&payload[1..]), "history");
+    payload[4..8].fill(255);
+    assert_eq!(job.image_for(&payload), "history");
+    payload[4..8].fill(0);
+    payload[..4].fill(255);
+    assert_eq!(job.image_for(&payload), "history");
+}

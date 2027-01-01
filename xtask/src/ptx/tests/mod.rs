@@ -339,7 +339,11 @@ fn given_multi_module_builds_when_comparing_then_the_inventory_covers_each_famil
         assert_eq!(manifest(compiler, &sources, &ptx).unwrap(), fields);
         assert!(ptx.len() <= 1_048_576);
         assert!(fields.len() <= 16 * 1024);
-        let entry = if family == "clock" { "history" } else { family };
+        let entry = if family == "clock" || MARKET_IMAGES.contains(&family) {
+            "history"
+        } else {
+            family
+        };
         let expected = format!("hc_{entry}_v1");
         assert!(
             entries(&ptx)
@@ -365,4 +369,36 @@ fn given_known_bytes_when_reviewed_on_the_host_then_the_digest_is_portable() {
         recipe::sha(b"reviewed PTX\n").unwrap(),
         "84530b7a12735e57530a960f44434119d2f7d017d3853cebb50f12d13053bb5a"
     );
+}
+
+#[test]
+fn given_market_history_when_building_then_bind_each_shared_source_and_abi() {
+    let expected = [
+        "geography",
+        "resident",
+        "planning",
+        "production",
+        "encounter",
+        "trade",
+    ];
+    for name in expected {
+        assert!(BUNDLES.contains(&name));
+        let sources = inputs(project(), name).unwrap();
+        assert!(sources.contains(&format!("source.kernels/src/history/{name}.rs=")));
+        let image = fs::read(project().join(GOLDEN).join(name).join(FILE)).unwrap();
+        assert_eq!(
+            entries(&image).unwrap(),
+            "hc_abi_v1,hc_dispatch_v1,hc_history_v1"
+        );
+        assert!(
+            image.len()
+                < fs::metadata(project().join(GOLDEN).join("history").join(FILE))
+                    .unwrap()
+                    .len() as usize
+        );
+    }
+    let geo = inputs(project(), "geography").unwrap();
+    assert!(geo.contains("source.kernels/src/history/occupation.rs="));
+    let plan = inputs(project(), "planning").unwrap();
+    assert!(plan.contains("source.kernels/src/history/walk.rs="));
 }

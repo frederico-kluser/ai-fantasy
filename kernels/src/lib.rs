@@ -82,6 +82,21 @@ mod goal;
     all(feature = "clock", not(feature = "village")),
     path = "clock/mod.rs"
 )]
+#[cfg_attr(
+    all(
+        not(feature = "village"),
+        not(feature = "clock"),
+        any(
+            feature = "geography",
+            feature = "resident",
+            feature = "planning",
+            feature = "production",
+            feature = "encounter",
+            feature = "trade"
+        )
+    ),
+    path = "market_history/mod.rs"
+)]
 mod history;
 #[cfg(all(target_arch = "nvptx64", feature = "home"))]
 mod home;

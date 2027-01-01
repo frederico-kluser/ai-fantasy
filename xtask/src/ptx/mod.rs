@@ -19,6 +19,12 @@ const GOLDEN: &str = "kernels/probe/reviewed";
 const BUNDLES: &[&str] = &[
     "history",
     "clock",
+    "geography",
+    "resident",
+    "planning",
+    "production",
+    "encounter",
+    "trade",
     "archive",
     "settlement",
     "credit",
@@ -160,8 +166,20 @@ fn sources(root: &Path) -> Result<String, String> {
     inputs(root, "")
 }
 
+const MARKET_IMAGES: &[&str] = &[
+    "geography",
+    "resident",
+    "planning",
+    "production",
+    "encounter",
+    "trade",
+];
+
 /// Directory of a module. The memory probe is not a rule of the simulation.
 fn directory(name: &str) -> String {
+    if MARKET_IMAGES.contains(&name) {
+        return "kernels/src/market_history".into();
+    }
     let parent = if name == "memory" {
         "kernels"
     } else {
@@ -170,18 +188,21 @@ fn directory(name: &str) -> String {
     format!("{parent}/{name}")
 }
 
-fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
-    let prefix = directory(name);
-    let mut paths = vec![String::from("kernels/src/rules.rs")];
-    let shared: &[&str] = match name {
-        "clock" => &["history"],
+fn dependencies(name: &str) -> &'static [&'static str] {
+    match name {
+        n if n == "clock" || MARKET_IMAGES.contains(&n) => &["history"],
         "milling" => &["skill", "factory"],
         "journey" => &["mind"],
         "direction" => &["space"],
         "march" => &["space", "pulse"],
         _ => &[],
-    };
-    for dependency in shared {
+    }
+}
+
+fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
+    let prefix = directory(name);
+    let mut paths = vec![String::from("kernels/src/rules.rs")];
+    for dependency in dependencies(name) {
         paths.extend(
             family_sources(root, dependency)?
                 .into_iter()
