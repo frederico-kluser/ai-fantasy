@@ -8,24 +8,39 @@ Um morador com fome decide ir para casa comer. Se a porta estiver trancada, cont
 
 ### O que a prova precisa mostrar
 
-O [roteiro de sete marcos](<../ROADMAP.md>) parte de **uma vila de 100 pessoas por 30 dias**, com reabertura no dia 15. Esta é a meta da prova integrada.
+O [roteiro de sete marcos](<../ROADMAP.md#marcos>) definiu a prova de conceito com uma vila de 100 pessoas por 30 dias. O [MVP da sociedade local](<../ROADMAP.md#mvp-da-sociedade-local>) usará esse mês como referência para testar a autonomia dos moradores em uma vila importada.
 
 - **Formar o mundo.** Gerar o mapa ou ocupar o mapa fornecido pelo jogo, preservando sua estrutura e os tempos de viagem. O cenário define as condições de partida. Em um cenário de crise, a vila pode estar pronta para jogar mesmo com escassez de alimentos.
 - **Simular as pessoas.** Corpo, [dez emoções](<architecture/simulation-model.md#52-emoções>), personalidade, memória e conhecimento orientam escolhas. Trabalho, produção, comércio, consumo, encontros e conversas têm consequências. O motor resolve os atos de diálogo e seus efeitos antes de qualquer encenação externa.
 - **Preservar a história.** Cada pessoa vive e deixa registros desde o início, mesmo longe do jogador. Consultar outra data, pessoa ou local preserva o futuro. Continuar de um ponto anterior cria um ramo e mantém o original.
 - **Deixar o jogo participar.** O consumidor controla o avanço e a pausa. Pode apenas representar eventos resolvidos ou executar ações físicas pendentes. O motor valida o resultado e aplica cada consequência uma vez, inclusive após salvar e reabrir.
 
-A entrega inclui biblioteca, dados verificáveis e exemplos mínimos. O jogo, a interface, a renderização, a redação das falas por um modelo externo e a distribuição comercial ficam fora da prova. A simulação deve funcionar sem rede, servidor ou modelo de linguagem.
+A prova de conceito inclui biblioteca, dados verificáveis e exemplos mínimos. O jogo, a interface, a renderização, a redação das falas por um modelo externo e a distribuição comercial ficam fora da prova. A biblioteca da prova funciona sem rede, servidor ou modelo de linguagem.
 
 ### O que já foi demonstrado
 
-No Apple M1, a [visita ao mercado](<evaluation/poc/JOG-03.md>) reuniu 100 moradores durante 30 dias em um calendário fixo. O consumidor reabriu o dia 15 e comparou uma chegada com uma caminhada interrompida. A [expansão local](<evaluation/poc/FUT-16.md>) comparou a dívida de Ana com e sem um turno de trabalho. O mesmo pedido de crédito recebeu uma recusa ou uma pergunta. Em cada ramo, salvar, reabrir em outro processo e continuar até o dia 30 produziu os mesmos arquivos do avanço direto.
+No Apple M1, a [visita ao mercado](<evaluation/poc/JOG-03.md>) reuniu 100 moradores durante 30 dias em um calendário fixo. O consumidor reabriu o dia 15 e comparou uma chegada com uma caminhada interrompida. A [expansão local](<evaluation/poc/FUT-16.md>) comparou a dívida de Ana com e sem um turno de trabalho, mantendo fixos a compra inicial, a política financeira e o novo pedido. O mesmo pedido de crédito recebeu uma recusa ou uma pergunta. Em cada ramo, salvar, reabrir em outro processo e continuar até o dia 30 produziu os mesmos arquivos do avanço direto.
 
 O [perfil desse ensaio](<engineering/native-futures.md>) aceita 10 a 300 pessoas e até 30 dias. A variação de escala mantém os comprovantes comerciais de três pessoas. O [piloto anual no M1](<evaluation/2026-12-31-metal-village.md>) usou 300 moradores em 75 lares e compras de refeições agendadas. A duração de um ano vale apenas para aquele piloto.
 
 A [apresentação HTML](<ai-fantasy.html>) pode ser aberta localmente para consultar os resultados e os limites. A expansão social usa Metal e o [adaptador local](<../crates/engine/src/local.rs>) ainda recusa essa operação em Linux. A continuação entre Metal e CUDA depende da prova de portabilidade.
 
-A [fronteira de execução](<architecture/adr/0090-native-gpu-engine.md>) mantém toda a simulação na GPU. Cada execução usa um dispositivo compatível. O aceite exige [prova por plataforma](<engineering/multiplatform-qualification.md>). Consulte as [decisões D-51 a D-53](<planning/decisions.md#sociedade-viva-para-jogos>) e o [ADR 0097](<architecture/adr/0097-living-society.md>).
+A [fronteira de execução](<architecture/adr/0090-native-gpu-engine.md>) mantém toda a simulação na GPU. Cada execução usa um dispositivo compatível. O aceite exige [prova por plataforma](<engineering/multiplatform-qualification.md>). O [ADR 0097](<architecture/adr/0097-living-society.md>) descreve a interação com o jogo.
+
+### Rumo aprovado para os universos
+
+As [decisões D-51 a D-62](<planning/decisions.md#sociedade-viva-para-jogos>) e o [ADR 0101](<architecture/adr/0101-authored-worlds.md>) orientam o **MVP-01**, ainda pendente de implementação e prova em uma GPU compatível.
+
+- **Preparar a vila.** Importar o mapa com lugares e rotas simples e preservar as condições definidas pelo autor para 100 moradores. O gerador interno calibrará a sociedade pré-configurada sem IA, dentro das faixas e do número de tentativas autorizados. A validação usará casos inéditos.
+- **Acompanhar um ofício por 30 dias.** Manter todos os sistemas implementados ativos, inclusive fora de cena. As necessidades dos moradores devem gerar contratações recorrentes. Distinguir a qualidade de cada entrega da reputação do prestador e comparar a próxima decisão de quem ouviu um rumor com a de quem não o ouviu.
+- **Comparar dois futuros.** Guardar o histórico integral. Abrir um ramo no dia 15 e acompanhar os dois até o dia 30. Em cada ramo, exigir que a retomada reproduza o avanço direto.
+- **Entregar o universo.** O pacote executável mínimo incluirá o mundo inteiro, as regras calibradas e imutáveis e o servidor local. A API permitirá apenas consultas e ações autorizadas. O gerador ficará fora do pacote.
+
+### Próximas provas
+
+A [prova do relógio em Metal e CUDA](<evaluation/poc/POR-01.md>) foi concluída. Ela cobre o relógio e o contador de sorteios. Depois do MVP, o plano prevê a transferência de salvamentos entre plataformas (POR-02), melhorias de uso, suporte à web, a consoles e a motores de jogos, maior escala e [campanhas longas](<../ROADMAP.md#vida-contínua-na-vila>). O histórico integral continuará como padrão. A futura retenção adaptativa permitirá limitar o uso de disco. Algumas datas poderão ficar indisponíveis para retorno, mas os efeitos sobre o presente e o futuro deverão ser preservados.
+
+As etapas posteriores também abordarão a influência da herança familiar sobre habilidades e saúde, além das especializações avançadas. A profissão descreverá as atividades exercidas. O ensaio do modo livre partirá de uma sociedade configurada já validada e medirá o que muda ao retirar as atribuições iniciais.
 
 ## Acervo do protótipo
 
@@ -161,4 +176,4 @@ serve para testar plausibilidade em várias trajetórias. A viabilidade desses h
 ainda precisa ser demonstrada. O [contrato observável da vila](<architecture/village.md>) fixa as
 autoridades de escrita, as camadas de informação, a demografia e quando a repetição exige
 igualdade exata. Acompanhe as [20 decisões](<planning/village-vision.md>), o
-[ADR proposto](<architecture/adr/0033-village-and-world.md>) e os [marcos](<../ROADMAP-legacy.md#marcos>).
+[ADR proposto](<architecture/adr/0033-village-and-world.md>) e os [marcos](<planning/archive/ROADMAP-legacy.md#marcos>).

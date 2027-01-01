@@ -16,9 +16,11 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0094](<0094-mac-functional-check.md>) | Conferir os kernels no Mac antes do aceite na RTX | Aceito em 28/12/2026. |
 | [0095](<0095-local-gpu.md>) | Executar na GPU disponível e qualificar cada plataforma | Direção aceita em 30/12/2026. Metal parcial no M1. |
 | [0096](<0096-portable-qualification.md>) | Qualificar a execução por plataforma | Aceita em 30/12/2026. Recibos físicos v3. |
+| [0101](<0101-authored-worlds.md>) | Separar a criação de mundos da execução local | Direção aceita em 01/01/2027. Implementação e provas pendentes. |
+| [0100](<0100-society-pages.md>) | Páginas independentes para operações da sociedade | Aceita para FUT-01 no perfil Metal. |
 | [0099](<0099-local-society-expansion.md>) | Desenvolver a sociedade local enquanto a portabilidade aguarda hardware | Expansão autorizada em 01/01/2027. |
 | [0098](<0098-witnessed-credit.md>) | Avaliar uma promessa pelo que a testemunha soube | Regra local de FAL-03. |
-| [0097](<0097-living-society.md>) | Simular uma sociedade viva para jogos | Direção aceita em 31/12/2026. Prova integrada pendente. |
+| [0097](<0097-living-society.md>) | Simular uma sociedade viva para jogos | Direção aceita em 31/12/2026. O [ADR 0101](<0101-authored-worlds.md>) altera a retenção do histórico no modo adaptativo. |
 | [0013](<0013-product-is-a-conversation-simulator.md>) | O produto é um simulador de fatias de conversa | Protótipo. Substituído por [0090](<0090-native-gpu-engine.md>) no motor nativo. |
 | [0014](<0014-typescript-core-and-local-web.md>) | Núcleo em TypeScript puro, site web local e WebAssembly só sob medição | Protótipo. Substituído por [0090](<0090-native-gpu-engine.md>) no motor nativo. |
 | [0015](<0015-ai-via-openrouter-without-local-models.md>) | IA via OpenRouter, sem modelos locais por agora | Aceito |

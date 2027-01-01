@@ -10,6 +10,7 @@
       "include": [
         "ROADMAP.md",
         "docs/architecture/adr/0097-living-society.md",
+        "docs/architecture/adr/0101-authored-worlds.md",
         "docs/engineering/society-dag.md"
       ],
       "mode": "markdown",
@@ -20,8 +21,8 @@
     {
       "name": "acervo",
       "include": [
-        "ROADMAP-native.md",
-        "ROADMAP-legacy.md"
+        "docs/planning/archive/ROADMAP-native.md",
+        "docs/planning/archive/ROADMAP-legacy.md"
       ],
       "mode": "markdown",
       "type": "semantic",

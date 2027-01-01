@@ -6,13 +6,13 @@ O [roteiro ativo](<../../ROADMAP.md#dag>) usa dependências por tarefa. O [guia 
 
 - `cargo xtask roadmap audit` confere localmente o DAG e o índice de recibos.
 - `cargo xtask roadmap next` confirma online as tarefas disponíveis na revisão integrada. Após a quitação de VRM-07, inclui a correção de VRM-08 enquanto ela estiver pendente.
-- `cargo xtask roadmap qualify` consulta a quitação física mais antiga no [índice anterior](<../../ROADMAP-native.md#dag>).
+- `cargo xtask roadmap qualify` consulta a quitação física mais antiga no [índice anterior](<../planning/archive/ROADMAP-native.md#dag>).
 
 ## Registro dos protocolos v1 a v3
 
 Em 31/12/2026, a [decisão D-53](<../planning/decisions.md#sociedade-viva-para-jogos>) substituiu a fila única para a prova de conceito. O restante deste documento registra o procedimento anterior. O exemplo de `next` com um único ID corresponde à fila histórica. Os formatos de recibo e a ordem de quitação continuam aplicáveis às pendências VRM.
 
-[Fila de 136 fichas](<../../ROADMAP-native.md#dag>) · [Contrato da RIG-03](<../planning/prompts/RIG-03.md>) · [Protocolo e limites](<gpu-qualification.md>) · [Construção nativa](<native-build.md>)
+[Fila de 136 fichas](<../planning/archive/ROADMAP-native.md#dag>) · [Contrato da RIG-03](<../planning/prompts/RIG-03.md>) · [Protocolo e limites](<gpu-qualification.md>) · [Construção nativa](<native-build.md>)
 
 ## Como decidir
 

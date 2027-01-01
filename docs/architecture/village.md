@@ -4,7 +4,7 @@
 
 > **Especificação v1 — 2026-12-18 · BASE-01.** Fixa o que pode ser observado na modalidade
 > `vila` e a fronteira com a modalidade de conversa existente. Não implementa regras, formatos
-> nem interfaces: as tarefas do [ROADMAP](<../../ROADMAP-legacy.md#dag>) constroem o que este documento
+> nem interfaces: as tarefas do [ROADMAP](<../planning/archive/ROADMAP-legacy.md#dag>) constroem o que este documento
 > descreve. A modalidade de conversa continua regida por
 > [D-09 a D-21](<../planning/decisions.md>), pelo
 > [modelo de simulação](<simulation-model.md>), pelos [atos](<dialogue-acts.md>), pelos
@@ -1150,7 +1150,7 @@ mudar o passado.
 ## 10. As 20 escolhas: evidência futura e limite
 
 As 20 escolhas de produto estão em [village-vision](<../planning/village-vision.md>) e no
-[ROADMAP](<../../ROADMAP-legacy.md#decisões>). A coluna de evidência aponta a tarefa futura que pode
+[ROADMAP](<../planning/archive/ROADMAP-legacy.md#decisões>). A coluna de evidência aponta a tarefa futura que pode
 refutar ou confirmar o comportamento; a coluna de limite registra o que este contrato **não**
 garante e o que não pode ser concluído antes dessa evidência.
 
@@ -1197,8 +1197,8 @@ regra.
 ### 12.1 Referências normativas
 
 - [Produto, §9](<../product.md#9-direção-de-produto-para-a-vila>), [decisões D-36 a D-43](<../planning/decisions.md>),
-  [ADR 0033](<adr/0033-village-and-world.md>) e [ROADMAP](<../../ROADMAP-legacy.md>), incluindo o
-  [contrato de execução](<../../ROADMAP-legacy.md#contrato-de-execução>) e [P00](<../../ROADMAP-legacy.md#p00>).
+  [ADR 0033](<adr/0033-village-and-world.md>) e [ROADMAP](<../planning/archive/ROADMAP-legacy.md>), incluindo o
+  [contrato de execução](<../planning/archive/ROADMAP-legacy.md#contrato-de-execução>) e [P00](<../planning/archive/ROADMAP-legacy.md#p00>).
 - [Transações atômicas da vila](<../engineering/village-transactions.md>) e
   [ADR 0037](<adr/0037-village-transactions.md>) (TEM-04).
 - [Livros de recursos, moeda e obrigações da vila](<../engineering/village-ledgers.md>) e

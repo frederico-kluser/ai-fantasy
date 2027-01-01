@@ -12,15 +12,15 @@
   mundos. Toda a simulação executa na GPU. A aplicação que consumirá os dados fica fora
   do escopo. Consulte [produto](docs/product.md) e [ADR 0090](docs/architecture/adr/0090-native-gpu-engine.md).
 - **Estado.** [ROADMAP](ROADMAP.md) e [ADR 0097](docs/architecture/adr/0097-living-society.md)
-  definem a prova da sociedade local para jogos em sete marcos. O desenvolvimento
+  registram os sete marcos originais. [MVP-01](ROADMAP.md#mvp-da-sociedade-local) precede os portes e refinamentos finais. O desenvolvimento
   exige autorização do mantenedor. Uma tarefa por branch, worktree e PR.
 - **Retomada.** Leia o [guia](docs/planning/prompts/README.md), o
   [DAG v4](docs/engineering/society-dag.md) e os critérios do ID. D-53 permite
-  paralelizar tarefas liberadas com dependências já integradas. O [índice anterior](ROADMAP-native.md)
+  paralelizar tarefas liberadas com dependências já integradas. O [índice anterior](docs/planning/archive/ROADMAP-native.md)
   guarda os recibos e a qualificação de VRM. A janela v2 vale só nesse índice.
   O [aceite v3](docs/engineering/multiplatform-qualification.md) continua por perfil.
   Testes de GPU são seriados e supervisionados. Interromper sob pressão crítica.
-- **Decisões.** [D-51 a D-53](docs/planning/decisions.md#sociedade-viva-para-jogos)
+- **Decisões.** [D-51 a D-62](docs/planning/decisions.md#sociedade-viva-para-jogos)
   complementam D-44 a D-50. TypeScript, TSDoc, site e integrações de modelos
   são referências do protótipo. O motor registra os atos antes da encenação externa.
 - **Licença:** código MIT; pesos de modelos não são distribuídos (ADR 0019).

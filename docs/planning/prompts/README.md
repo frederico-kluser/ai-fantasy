@@ -2,9 +2,11 @@
 
 ## Escolher uma tarefa da prova de conceito
 
-O [DAG v4](<../../../ROADMAP.md#dag>) informa o estado e as dependências de cada ID. As fichas vigentes ficam no [guia de execução](<../../engineering/society-dag.md>), na seção com o ID em minúsculas. Os arquivos individuais desta pasta documentam tarefas anteriores, incluindo as de memória que ainda exigem provas físicas.
+O [DAG v4](<../../../ROADMAP.md#dag>) informa o estado e as dependências de cada ID. As fichas vigentes ficam no [guia de execução](<../../engineering/society-dag.md>), na seção com o ID em minúsculas. Os arquivos individuais desta pasta documentam tarefas anteriores, incluindo as de memória com os respectivos recibos no acervo.
 
-Para uma tarefa FUT, consultar também a [especificação de cada extensão](<../../../roadmap-futere.md#fichas-de-implementação>) e a [separação por perfil](<../../architecture/adr/0099-local-society-expansion.md>). A comparação física entre placas permanece pendente.
+Comece pela [ordem das entregas](<../../../ROADMAP.md#ordem-das-entregas>) e pela [prova de MVP-01](<../../engineering/society-dag.md#mvp-01>). A [prova de POR-01](<../../evaluation/poc/POR-01.md>) cobre o relógio e o contador. A transferência entre plataformas, a ampliação de escala e os refinamentos ficam [depois do MVP](<../../../ROADMAP.md#depois-do-mvp>).
+
+Para uma tarefa [VIV](<../../engineering/society-dag.md#vida-contínua-na-vila>), localizar as provas FUT que a ficha estende. O mesmo guia reúne os [contratos](<../../engineering/society-dag.md#contratos-compartilhados>) e as [16 especificações FUT](<../../engineering/society-dag.md#fichas-de-implementação>). A [separação por perfil](<../../architecture/adr/0099-local-society-expansion.md>) continua obrigatória. Para UNI, EXE, CAL, HER, OFC e FOC, consultar as [fichas de universos configuráveis](<../../engineering/society-dag.md#universos-configuráveis>), o [ADR 0101](<../../architecture/adr/0101-authored-worlds.md>) e o [contrato de configuração pelo jogo](<../../engineering/society-dag.md#configuração-pelo-jogo>).
 
 Os três contratos iniciais são independentes. Cada um admite testes no host para verificar estruturas e interfaces. As decisões do mundo continuam na GPU.
 
@@ -56,7 +58,7 @@ Trabalhe em uma worktree e um PR exclusivos. Preserve as provas anteriores.
 
 ### Conferir a frente de memória
 
-Na transição de 31/12/2026, VRM-04 a VRM-07 aguardavam prova física. `cargo xtask roadmap qualify` identifica a quitação mais antiga. Preservar os [recibos anteriores](<../../engineering/native-evidence.md>) e a ordem de quitação no [índice nativo](<../../../ROADMAP-native.md#vrm>). Depois de quitar VRM-07, consultar `cargo xtask roadmap next` para corrigir o [bloqueio de VRM-08](<../../evaluation/2026-12-30-vrm-08-status.md>). O aceite de VRM-08 é condição para [RIT-01](<../../engineering/society-dag.md#rit-01>). Os três contratos iniciais podem avançar em paralelo a essa frente.
+A [auditoria de VRM-08](<../../evaluation/2026-12-31-vrm-08-gpu.md>) confirmou os recibos de VRM-04 a VRM-07 e liberou o relógio. Para recuperar essa verificação, use o [índice nativo](<../archive/ROADMAP-native.md#vrm>) e o [protocolo de evidências](<../../engineering/native-evidence.md>). A auditoria reconhece também as revisões anteriores à mudança de pasta.
 
 ## Registro operacional anterior
 
@@ -65,7 +67,7 @@ Na transição de 31/12/2026, VRM-04 a VRM-07 aguardavam prova física. `cargo x
 
 O registro abaixo preserva o processo anterior à [decisão D-53](<../decisions.md#sociedade-viva-para-jogos>). A fila única e seu modelo de ficha aplicam-se ao histórico dos protocolos v1 a v3. Para a prova de conceito, use o [DAG v4](<../../../ROADMAP.md#dag>).
 
-A fila anterior do [Hermeneutic Core em Rust e GPU](<../../../ROADMAP-native.md#dag>) tem uma ficha individual por tarefa nesta pasta. Os demais arquivos preservam as especificações e as evidências das rodadas anteriores.
+A fila anterior do [Hermeneutic Core em Rust e GPU](<../archive/ROADMAP-native.md#dag>) tem uma ficha individual por tarefa nesta pasta. Os demais arquivos preservam as especificações e as evidências das rodadas anteriores.
 
 **Desde VRM-01**, a [qualificação v2](<../../engineering/functional-qualification.md>) separa o desenvolvimento do [aceite físico v3](<../../engineering/multiplatform-qualification.md>). Nas fichas, a exigência de predecessora integrada e comprovada e a cláusula de bloqueio integral regem o aceite. Para desenvolver, a exceção de [D-48](<../decisions.md#motor-nativo-em-rust-e-gpu>) permite até oito conferidas aguardando apenas a prova física.
 
@@ -82,7 +84,7 @@ Em falha, pare a fila, preserve a última revisão válida e corrija a causa.
 
 ## 2. Antes de começar
 
-1. Ler [AGENTS.md](<../../../AGENTS.md>), [produto](<../../product.md>), [ADR 0090](<../../architecture/adr/0090-native-gpu-engine.md>), [protocolo de aceite](<../../engineering/gpu-qualification.md>) e o [contrato de execução](<../../../ROADMAP-native.md#contrato-de-execução>).
+1. Ler [AGENTS.md](<../../../AGENTS.md>), [produto](<../../product.md>), [ADR 0090](<../../architecture/adr/0090-native-gpu-engine.md>), [protocolo de aceite](<../../engineering/gpu-qualification.md>) e o [contrato de execução](<../archive/ROADMAP-native.md#contrato-de-execução>).
 2. Na raiz limpa, atualizar a referência de `origin/main` e seguir a [verificação nativa](<../../engineering/native-evidence.md>). Confirmar a tarefa com `cargo xtask roadmap next` para desenvolvimento ou `cargo xtask roadmap qualify` para quitação. Conferir a evidência de cada tarefa anterior, inclusive regressões reabertas. Confirmar que o ID está na fila nativa. [RIG-01](<RIG-01.md>) é a entrada. O antigo PR de CUL-01 não libera nem impede tarefas nativas.
 3. Reutilizar a worktree correta se já existir. Criar as demais em `../ai-fantasy.worktrees/` com o ID em minúsculas. A `main` fica no repositório original. Conferir as mudanças locais antes de sincronizar por merge.
 
@@ -104,7 +106,7 @@ Em falha, pare a fila, preserve a última revisão válida e corrija a causa.
 
 Quando começar uma ficha, atualize a linha do roadmap e inclua no prompt as seções **O que já foi feito** e **O que falta**. Cite revisão ou PR, testes executados, resultado, pendências e o primeiro passo reproduzível. Ao conferir, deixe explícito o que ainda depende da GPU física. Ao concluir, vincule o recibo. Preserve o contrato dos testes, os critérios e os recibos já integrados. No registro de evidência, use a ficha da base conforme o [procedimento da fila](<../../engineering/native-evidence.md#como-montar-a-prova>).
 
-Uma ficha em espera pode ter **Trabalho anterior** com vetores ou um piloto a reaproveitar. Esse registro não inicia a ficha. Consulte o [resumo de desenvolvimento](<../../../ROADMAP-native.md#estado-do-desenvolvimento>) para localizar a frente em andamento.
+Uma ficha em espera pode ter **Trabalho anterior** com vetores ou um piloto a reaproveitar. Esse registro não inicia a ficha. Consulte o [resumo de desenvolvimento](<../archive/ROADMAP-native.md#estado-do-desenvolvimento>) para localizar a frente em andamento.
 
 - Seguir TDD, dentro dos limites de complexidade e segurança das [regras de desenvolvimento](<../../engineering/development-rules.md>). Usar Rustdoc para a API, testes mínimos de regressão e casos de fronteira. Cenários extras podem ir para o backlog. Os controles da ficha e do protocolo ficam na entrega.
 - Toda simulação de produto exige GPU. Apenas a conferência funcional pode usar o PTX revisado no simulador isolado. O host pode conferir inventário, formatos e vetores fixos. O simulador nunca atesta execução na placa.
@@ -136,7 +138,7 @@ A fila tem um único próximo ID. O paralelismo faz parte do processamento inter
 
 ## 7. Índice das tarefas
 
-A [tabela do roteiro](<../../../ROADMAP-native.md#dag>) é a fonte de ordem e estado. Cada ficha contém a especificação completa de uma tarefa. Corrigir a ficha e o índice na mesma revisão se o contrato de execução mudar.
+A [tabela do roteiro](<../archive/ROADMAP-native.md#dag>) é a fonte de ordem e estado. Cada ficha contém a especificação completa de uma tarefa. Corrigir a ficha e o índice na mesma revisão se o contrato de execução mudar.
 
 ## 8. Modelo para uma tarefa nova
 
@@ -148,7 +150,7 @@ Usar [RIG-01](<RIG-01.md>) como modelo de estrutura. Incluir ID inédito, ordem,
 
 ### Vila, regiões e mundo
 
-As 125 tarefas de dezembro da base TypeScript foram [arquivadas](<../../../ROADMAP-legacy.md#dag>). Os [protocolos anteriores](<../../../ROADMAP-legacy.md#protocolos-de-decisão>) e o [estudo de pesquisa](<../research-findings.md>) ajudam a escolher casos. As novas medições obedecem aos critérios nativos.
+As 125 tarefas de dezembro da base TypeScript foram [arquivadas](<../archive/ROADMAP-legacy.md#dag>). Os [protocolos anteriores](<../archive/ROADMAP-legacy.md#protocolos-de-decisão>) e o [estudo de pesquisa](<../research-findings.md>) ajudam a escolher casos. As novas medições obedecem aos critérios nativos.
 
 ### Simulação social assistida
 
