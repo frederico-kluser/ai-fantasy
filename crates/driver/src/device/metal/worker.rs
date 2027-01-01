@@ -15,6 +15,7 @@ const ENCOUNTER: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/encounte
 const TRADE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/trade.metallib"));
 const VILLAGE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/village.metallib"));
 const AGENDA: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/agenda.metallib"));
+const ROUTINES: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/routines.metallib"));
 const LISTENERS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/listeners.metallib"));
 const BIOGRAPHY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/biography.metallib"));
 const ADVANCE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/advance.metallib"));
@@ -85,6 +86,7 @@ fn society(cmd @ [job, rows, width]: [u32; 3], input: Vec<u8>) -> Result<(), Err
     let request = pages::Frame::admit(cmd, input)?;
     let library = match request.program {
         pages::Program::Agenda => AGENDA,
+        pages::Program::Routines => ROUTINES,
         pages::Program::Listeners => LISTENERS,
         pages::Program::Biography => BIOGRAPHY,
     };

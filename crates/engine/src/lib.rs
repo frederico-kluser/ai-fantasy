@@ -62,5 +62,6 @@ pub mod game;
 pub mod journal;
 pub mod listeners;
 pub mod planning;
+pub mod routines;
 pub mod society;
 pub mod walk;
