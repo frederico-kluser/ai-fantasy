@@ -7,6 +7,8 @@ use crate::{Error, LocalGpu, Refusal};
 pub enum Program {
     /// Agenda with up to four pages of competing events.
     Agenda = 1,
+    /// Delivery-backed credit, repayment and private assessments.
+    Loans = 11,
     /// Scoped staging and detached presentation receipts.
     Staging = 15,
     /// Reservation, payment, custody, pickup and consumption.

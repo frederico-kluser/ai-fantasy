@@ -63,6 +63,7 @@ pub mod game;
 pub mod goals;
 pub mod journal;
 pub mod listeners;
+pub mod loans;
 pub mod pickup;
 pub mod planning;
 pub mod recall;
