@@ -2,7 +2,7 @@
 
 ## Sociedade viva para jogos
 
-**O Hermeneutic Core é uma biblioteca Rust para simular pessoas, relações e comércio localmente na GPU.** Pelo contrato planejado, o jogo poderá acompanhar a sociedade, executar uma ação física e devolver o resultado. O motor decide o que cada pessoa quer fazer e como o resultado muda sua vida.
+**O Hermeneutic Core é uma biblioteca Rust para simular pessoas, relações e comércio localmente na GPU.** O consumidor de teste acompanha a sociedade, executa uma tentativa de ação física e devolve o resultado. O motor decide o que cada pessoa quer fazer e como o resultado muda sua vida.
 
 Um morador com fome decide ir para casa comer. Se a porta estiver trancada, continua com fome. Pode procurar uma venda ou pedir comida a alguém. Uma compra transfere moedas entre os lares e reduz o estoque de quem vende. Um pedido recusado pode mudar a relação e a próxima escolha. A prova de conceito deve permitir acompanhar essa sequência desde a necessidade até a consequência.
 
@@ -19,7 +19,11 @@ A entrega inclui biblioteca, dados verificáveis e exemplos mínimos. O jogo, a 
 
 ### O que já foi demonstrado
 
-O [piloto anual no M1](<evaluation/2026-12-31-metal-village.md>) formou 300 moradores em 75 lares e retomou o ano com os mesmos bytes da execução direta. Nesse piloto, a [compra de refeições](<../kernels/src/village/ledger.rs>) segue o calendário. O [mês de dois lares e as cenas na GPU](<engineering/native-migration.md>) são ensaios separados. Integrar escolhas, economia, diálogo e retorno do jogo em uma única história continua pendente.
+No Apple M1, a [visita ao mercado](<evaluation/poc/JOG-03.md>) reuniu 100 moradores durante 30 dias em um calendário fixo. O consumidor reabriu o dia 15 e comparou uma chegada com uma caminhada interrompida. A [expansão local](<evaluation/poc/FUT-16.md>) comparou a dívida de Ana com e sem um turno de trabalho. O mesmo pedido de crédito recebeu uma recusa ou uma pergunta. Em cada ramo, salvar, reabrir em outro processo e continuar até o dia 30 produziu os mesmos arquivos do avanço direto.
+
+O [perfil desse ensaio](<engineering/native-futures.md>) aceita 10 a 300 pessoas e até 30 dias. A variação de escala mantém os comprovantes comerciais de três pessoas. O [piloto anual no M1](<evaluation/2026-12-31-metal-village.md>) usou 300 moradores em 75 lares e compras de refeições agendadas. A duração de um ano vale apenas para aquele piloto.
+
+A [apresentação HTML](<ai-fantasy.html>) pode ser aberta localmente para consultar os resultados e os limites. A expansão social usa Metal e o [adaptador local](<../crates/engine/src/local.rs>) ainda recusa essa operação em Linux. A continuação entre Metal e CUDA depende da prova de portabilidade.
 
 A [fronteira de execução](<architecture/adr/0090-native-gpu-engine.md>) mantém toda a simulação na GPU. Cada execução usa um dispositivo compatível. O aceite exige [prova por plataforma](<engineering/multiplatform-qualification.md>). Consulte as [decisões D-51 a D-53](<planning/decisions.md#sociedade-viva-para-jogos>) e o [ADR 0097](<architecture/adr/0097-living-society.md>).
 
