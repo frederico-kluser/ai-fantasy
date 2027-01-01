@@ -225,3 +225,18 @@ fn given_failed_flush_when_saving_then_do_not_acknowledge_it() {
         Err(JournalError::Io(ErrorKind::StorageFull))
     );
 }
+
+#[test]
+fn given_a_fork_when_reading_a_prefix_then_exclude_unconfirmed_or_empty_cuts() {
+    let mut j = fixture();
+    j.records.push(j.records[0].clone());
+    assert_eq!(j.prefix(1), Some(fixture()));
+    assert_eq!(j.prefix(0), None);
+    assert_eq!(j.prefix(3), None);
+    assert_eq!(j.revision(), 2);
+}
+
+// Cross-module framing tests provide fixed records, without running a clock.
+pub(crate) fn with_records(origin: Clock, records: Vec<Record>) -> Journal {
+    Journal { origin, records }
+}

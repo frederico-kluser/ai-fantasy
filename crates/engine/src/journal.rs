@@ -181,14 +181,36 @@ impl Journal {
     /// Fails on malformed storage, clock failure or any receipt mismatch.
     pub fn reopen(gpu: &LocalGpu, input: impl Read, block: u32) -> Result<Self, JournalError> {
         let bytes = wire::read(input)?;
-        let saved = wire::parse(&bytes)?;
+        Self::replay(gpu, &bytes, block, |_, _| Ok(()))
+    }
+
+    // A bounded outer format can check the complete command sequence before
+    // the first dispatch. Saved receipts remain opaque until device replay.
+    pub(crate) fn replay<E: From<JournalError>>(
+        gpu: &LocalGpu,
+        bytes: &[u8],
+        block: u32,
+        inspect: impl FnOnce(&Clock, &[(Command, &[u8])]) -> Result<(), E>,
+    ) -> Result<Self, E> {
+        let saved = wire::parse(bytes)?;
+        inspect(&saved.origin, &saved.records)?;
         let mut journal = Self::empty(saved.origin);
         for (command, expected) in saved.records {
             let tick = journal.advance(gpu, command, block)?;
             if wire::receipt(tick) != expected {
-                return Err(JournalError::Mismatch);
+                return Err(JournalError::Mismatch.into());
             }
         }
         Ok(journal)
+    }
+}
+
+impl Journal {
+    pub(crate) fn prefix(&self, count: usize) -> Option<Self> {
+        let entries = self.records.get(..count)?;
+        (!entries.is_empty()).then(|| Self {
+            origin: self.origin.clone(),
+            records: entries.to_vec(),
+        })
     }
 }
