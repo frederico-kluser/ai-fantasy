@@ -141,6 +141,17 @@ impl Run<'_> {
     fn last(&self, a: &Permit, b: &Permit) {
         let people = [account(7, 5), account(8, 4), account(9, 10)];
         let open = Ledger::open(self.0, SHOP, &people, self.1).unwrap();
+        let one = self.next(&open, 110, &[reserve(30, a)]);
+        assert_eq!(one.balance(7).unwrap().frozen, 2);
+        assert_eq!(one.receipt(30).unwrap().status, Status::Applied);
+        let unknown = Operation {
+            actor: 11,
+            ..reserve(30, a)
+        };
+        assert_eq!(
+            open.advance(self.0, 110, &[unknown], self.1),
+            Err(SocietyError::Refused(Refusal::Missing))
+        );
         let ops = [reserve(20, b), reserve(30, a)];
         let next = open.advance(self.0, 110, &ops, self.1).unwrap();
         assert_eq!(next.receipt(30).unwrap().status, Status::Applied);

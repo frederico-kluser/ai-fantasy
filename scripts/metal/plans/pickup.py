@@ -6,7 +6,7 @@ WIDTHS = (64, 128, 256)
 
 def calls():
     service = (14, 4, 14, 14, 14)  # appraisal, path, goal, agenda, permit
-    holds = 3 + 4
+    holds = 5 + 4
     door = 3 + 1 + 12  # settlement, agenda, blocked and resumed paths
     race = 9
     credit = 7

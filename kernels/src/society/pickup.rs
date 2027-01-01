@@ -22,116 +22,147 @@ const STALE: u32 = 6;
 const OBSTRUCTED: u32 = 7;
 const REFUND: u32 = 8;
 
-fn base(p: &Page) -> u32 {
-    5 + 5 * p.get(0)
+#[derive(Clone, Copy)]
+struct Layout {
+    people: u32,
+    start: u32,
+    first: u32,
+    count: u32,
 }
 
-fn account(p: &Page, actor: u32) -> Check<u32> {
-    for i in 0..p.get(0) {
-        let a = 5 + i * 5;
-        if p.output(a) == actor {
-            return Ok(a);
+impl Layout {
+    fn account(self, p: &Page, actor: u32) -> Check<u32> {
+        let mut found = 0;
+        for i in 0..self.people {
+            let a = 5 + 5 * i;
+            if p.get(H + 4 * i) == actor {
+                found = a;
+            }
         }
+        require(found != 0, Fault::Missing)?;
+        Ok(found)
     }
-    Err(Fault::Missing)
-}
 
-fn accounts(p: &mut Page) -> Check<u64> {
-    p.emit([p.get(7), 0, 0, 0, 0])?;
-    let mut coins = 0;
-    for i in 0..p.get(0) {
-        let a = H + i * 4;
-        let hunger = p.get(a + 2);
-        let fraction = p.get(a + 3);
-        require(hunger <= 10000 && fraction < 3600, Fault::Range)?;
-        require(hunger < 10000 || fraction == 0, Fault::Range)?;
-        for j in 0..i {
-            require(p.get(a) != p.get(H + j * 4), Fault::Duplicate)?;
+    fn accounts(self, p: &mut Page) -> Check<u64> {
+        p.fill(0, p.get(7));
+        let mut coins = 0;
+        for i in 0..self.people {
+            let a = H + i * 4;
+            let hunger = p.get(a + 2);
+            let fraction = p.get(a + 3);
+            require(hunger <= 10000 && fraction < 3600, Fault::Range)?;
+            require(hunger < 10000 || fraction == 0, Fault::Range)?;
+            for j in 0..i {
+                require(p.get(a) != p.get(H + j * 4), Fault::Duplicate)?;
+            }
+            let cash = p.get(a + 1);
+            coins += cash as u64;
+            let pos = 5 + 5 * i;
+            p.fill(pos, p.get(a));
+            p.fill(pos + 1, cash);
+            p.fill(pos + 3, hunger);
+            p.fill(pos + 4, fraction);
         }
-        coins += p.get(a + 1) as u64;
-        p.emit([p.get(a), p.get(a + 1), 0, hunger, fraction])?;
+        Ok(coins)
     }
-    Ok(coins)
 }
 
-fn validate(p: &Page) -> Check {
+fn validate(p: &Page) -> Check<Layout> {
     require(p.len() >= H, Fault::Invalid)?;
-    require((2..=16).contains(&p.get(0)), Fault::Capacity)?;
-    let start = H + p.get(0) * 4;
-    require(p.len() >= start && p.get(10) >= start, Fault::Invalid)?;
+    let people = p.get(0);
+    require((2..=16).contains(&people), Fault::Capacity)?;
+    let start = H + people * 4;
+    let closed = p.get(10);
+    require(p.len() >= start && closed >= start, Fault::Invalid)?;
     require(p.len() <= start + 64 * OP, Fault::Capacity)?;
-    require(p.get(10) <= p.len(), Fault::Invalid)?;
-    require((p.get(10) - start).is_multiple_of(OP), Fault::Invalid)?;
+    require(closed <= p.len(), Fault::Invalid)?;
+    require((closed - start).is_multiple_of(OP), Fault::Invalid)?;
     require((p.len() - start).is_multiple_of(OP), Fault::Invalid)?;
     require(p.get(1) > 0 && p.get(2) > 0, Fault::Invalid)?;
     require((1..=10000).contains(&p.get(4)), Fault::Range)?;
-    require(p.get(5) < p.get(6) && p.get(9) >= p.get(11), Fault::Time)
+    require(p.get(5) < p.get(6) && p.get(9) >= p.get(11), Fault::Time)?;
+    Ok(Layout {
+        people,
+        start,
+        first: 5 + 5 * people,
+        count: (p.len() - start) / OP,
+    })
 }
 
-fn before(p: &Page, x: u32, y: u32) -> bool {
-    if p.get(x) != p.get(y) {
-        return p.get(x) < p.get(y);
-    }
-    if p.get(x + 2) != p.get(y + 2) {
-        return p.get(x + 2) < p.get(y + 2);
-    }
-    p.get(x + 1) < p.get(y + 1)
-}
-
-// All operations share a phase, resource and priority. Break ties by actor, ID.
-fn insert(p: &mut Page, k: u32) -> Check {
-    let t = p.get(k);
-    require(t <= p.get(9) && t > 0, Fault::Time)?;
-    require((k < p.get(10)) == (t <= p.get(11)), Fault::Time)?;
-    require(p.get(k + 1) > 0, Fault::Invalid)?;
-    let mut j = H + 4 * p.get(0);
-    while j < k {
-        require(p.get(j + 1) != p.get(k + 1), Fault::Duplicate)?;
-        j += OP;
-    }
-    let mut i = p.written();
-    p.emit([0; 7])?;
-    while i > base(p) && before(p, k, p.output(i - ROW)) {
-        p.fill(i, p.output(i - ROW));
-        i -= ROW;
-    }
-    p.fill(i, k);
-    Ok(())
-}
-
-fn shift(p: &mut Page, from: u32, to: u32) {
-    p.fill(from, p.output(from) - 1);
-    p.fill(to, p.output(to) + 1);
-}
-
-fn funds(p: &Page, a: u32) -> u32 {
-    p.output(a + 1) - p.output(a + 2)
-}
-
-fn transfer(p: &mut Page, src: u32, dst: u32, n: u32) -> Check {
-    let credit = p.output(dst + 1).checked_add(n).ok_or(Fault::Range)?;
-    p.fill(src + 1, p.output(src + 1) - n);
-    p.fill(dst + 1, credit);
-    Ok(())
-}
-
-fn expire(p: &mut Page, end: u32, now: u32) -> Check {
-    let mut i = base(p);
-    while i < end {
-        let k = p.output(i);
-        if p.output(i + 2) == RESERVED && p.get(k + 6) < now {
-            let a = account(p, p.get(k + 2))?;
-            p.fill(a + 2, p.output(a + 2) - p.output(i + 6));
-            p.fill(i + 2, EXPIRED);
-            p.fill(i + 3, p.get(k + 6) + 1);
-            p.fill(i + 6, 0);
-            shift(p, 1, 0);
+impl Layout {
+    // Count predecessors in the immutable input. All operations share a phase,
+    // resource and priority. The unique key is (second, actor, operation).
+    fn rank(self, p: &Page, k: u32) -> Check<u32> {
+        let t = p.get(k);
+        let id = p.get(k + 1);
+        let actor = p.get(k + 2);
+        require(t <= p.get(9) && t > 0, Fault::Time)?;
+        require((k < p.get(10)) == (t <= p.get(11)), Fault::Time)?;
+        require(id > 0, Fault::Invalid)?;
+        let mut place = 0;
+        let mut duplicate = false;
+        for j in 0..self.count {
+            let b = self.start + OP * j;
+            let time = p.get(b);
+            let other = p.get(b + 1);
+            let owner = p.get(b + 2);
+            duplicate |= (other == id) & (b != k);
+            let ahead = (owner < actor) | ((owner == actor) & (other < id));
+            place += ((time < t) | ((time == t) & ahead)) as u32;
         }
-        i += ROW;
+        require(!duplicate, Fault::Duplicate)?;
+        Ok(place)
     }
+
+    fn index(self, p: &mut Page) -> Check {
+        for i in 0..self.count {
+            let k = self.start + OP * i;
+            let pos = self.rank(p, k)?;
+            require(pos < self.count, Fault::Conflict)?;
+            p.fill(self.first + ROW * pos, k);
+        }
+        Ok(())
+    }
+}
+
+// Check both amounts before posting a quantity change to the private draft.
+fn debit(p: &mut Page, at: u32, n: u32) -> Check {
+    let left = p.output(at).checked_sub(n).ok_or(Fault::Conflict)?;
+    p.fill(at, left);
     Ok(())
 }
 
+fn transfer(p: &mut Page, from: u32, to: u32, n: u32) -> Check {
+    let credit = p.output(to).checked_add(n).ok_or(Fault::Range)?;
+    debit(p, from, n)?;
+    p.fill(to, credit);
+    Ok(())
+}
+
+fn funds(p: &Page, a: u32) -> Check<u32> {
+    p.output(a + 1)
+        .checked_sub(p.output(a + 2))
+        .ok_or(Fault::Conflict)
+}
+
+impl Layout {
+    fn expire(self, p: &mut Page, end: u32, now: u32) -> Check {
+        let mut i = self.first;
+        while i < end {
+            let k = p.output(i);
+            if p.output(i + 2) == RESERVED && p.get(k + 6) < now {
+                let a = self.account(p, p.get(k + 2))?;
+                debit(p, a + 2, p.output(i + 6))?;
+                p.fill(i + 2, EXPIRED);
+                p.fill(i + 3, p.get(k + 6) + 1);
+                p.fill(i + 6, 0);
+                transfer(p, 1, 0, 1)?;
+            }
+            i += ROW;
+        }
+        Ok(())
+    }
+}
 fn matches_offer(p: &Page, k: u32) -> bool {
     p.get(k + 12) == p.get(1)
         && p.get(k + 13) == p.get(2)
@@ -142,22 +173,23 @@ fn matches_offer(p: &Page, k: u32) -> bool {
         && p.get(k + 18) == p.get(6)
 }
 
-fn authorized(p: &Page, i: u32, k: u32) -> Check<bool> {
-    if p.get(k + 9) != p.get(k + 2) || p.get(k + 2) == p.get(8) {
-        return Ok(false);
-    }
-    require(p.get(k + 10) > 0 && p.get(k + 11) > 0, Fault::Invalid)?;
-    let mut j = base(p);
-    while j < i {
-        let b = p.output(j);
-        if p.output(j + 2) != 0 && p.get(b + 10) == p.get(k + 10) {
-            require(p.get(b + 11) != p.get(k + 11), Fault::Duplicate)?;
+impl Layout {
+    fn authorized(self, p: &Page, i: u32, k: u32) -> Check<bool> {
+        if p.get(k + 9) != p.get(k + 2) || p.get(k + 2) == p.get(8) {
+            return Ok(false);
         }
-        j += ROW;
+        require(p.get(k + 10) > 0 && p.get(k + 11) > 0, Fault::Invalid)?;
+        let mut j = self.first;
+        while j < i {
+            let b = p.output(j);
+            if p.output(j + 2) != 0 && p.get(b + 10) == p.get(k + 10) {
+                require(p.get(b + 11) != p.get(k + 11), Fault::Duplicate)?;
+            }
+            j += ROW;
+        }
+        Ok(true)
     }
-    Ok(true)
 }
-
 fn terms(p: &Page, k: u32) -> Check<u32> {
     let until = p.get(k + 6);
     require(
@@ -171,28 +203,29 @@ fn terms(p: &Page, k: u32) -> Check<u32> {
     Ok(if due == 0 { p.get(4) } else { 0 })
 }
 
-fn reserve(p: &mut Page, i: u32, k: u32, a: u32) -> Check<u32> {
-    if !authorized(p, i, k)? {
-        return Ok(DENIED);
+impl Layout {
+    fn reserve(self, p: &mut Page, i: u32, k: u32, a: u32) -> Check<u32> {
+        if !self.authorized(p, i, k)? {
+            return Ok(DENIED);
+        }
+        if !matches_offer(p, k) {
+            return Ok(STALE);
+        }
+        let hold = terms(p, k)?;
+        if p.output(0) == 0 {
+            return Ok(STOCK);
+        }
+        if funds(p, a)? < hold {
+            return Ok(FUNDS);
+        }
+        transfer(p, 0, 1, 1)?;
+        p.fill(a + 2, p.output(a + 2) + hold);
+        p.fill(i + 2, RESERVED);
+        p.fill(i + 3, p.get(k));
+        p.fill(i + 6, hold);
+        Ok(OK)
     }
-    if !matches_offer(p, k) {
-        return Ok(STALE);
-    }
-    let hold = terms(p, k)?;
-    if p.output(0) == 0 {
-        return Ok(STOCK);
-    }
-    if funds(p, a) < hold {
-        return Ok(FUNDS);
-    }
-    shift(p, 0, 1);
-    p.fill(a + 2, p.output(a + 2) + hold);
-    p.fill(i + 2, RESERVED);
-    p.fill(i + 3, p.get(k));
-    p.fill(i + 6, hold);
-    Ok(OK)
 }
-
 fn schedule(p: &mut Page, i: u32, k: u32) -> Check<u32> {
     let due = p.get(k).checked_add(1).ok_or(Fault::Time)?;
     p.fill(i + 2, PAID);
@@ -202,13 +235,12 @@ fn schedule(p: &mut Page, i: u32, k: u32) -> Check<u32> {
     Ok(OK)
 }
 
-fn pay(p: &mut Page, i: u32, k: u32, a: u32, seller: u32) -> Check<u32> {
+fn pay(p: &mut Page, i: u32, a: u32, seller: u32) -> Check {
     let held = p.output(i + 6);
-    p.fill(a + 2, p.output(a + 2) - held);
-    transfer(p, a, seller, held)?;
+    debit(p, a + 2, held)?;
+    transfer(p, a + 1, seller + 1, held)?;
     p.fill(i + 6, p.get(4) - held);
-    shift(p, 1, 2);
-    schedule(p, i, k)
+    transfer(p, 1, 2, 1)
 }
 
 fn grant(p: &Page, i: u32, k: u32) -> bool {
@@ -238,7 +270,7 @@ fn collect(p: &mut Page, i: u32, k: u32) -> Check<u32> {
         finish(p, i, k, BLOCKED);
         return Ok(OBSTRUCTED);
     }
-    shift(p, 2, 3);
+    transfer(p, 2, 3, 1)?;
     finish(p, i, k, TAKEN);
     Ok(OK)
 }
@@ -248,24 +280,24 @@ fn cancel(p: &mut Page, i: u32, k: u32, a: u32, seller: u32) -> Check<u32> {
         return Ok(DENIED);
     }
     let refund = p.get(4) - p.output(i + 6);
-    if funds(p, seller) < refund {
+    if funds(p, seller)? < refund {
         return Ok(REFUND);
     }
-    transfer(p, seller, a, refund)?;
-    shift(p, 2, 0);
+    transfer(p, seller + 1, a + 1, refund)?;
+    transfer(p, 2, 0, 1)?;
     p.fill(i + 6, 0);
     finish(p, i, k, CANCELLED);
     Ok(OK)
 }
 
-fn eat(p: &mut Page, i: u32, k: u32, a: u32) -> u32 {
+fn eat(p: &mut Page, i: u32, k: u32, a: u32) -> Check<u32> {
     let hunger = p.output(a + 3) * 3600 + p.output(a + 4);
     let remaining = hunger.saturating_sub(1200 * 3600);
     p.fill(a + 3, remaining / 3600);
     p.fill(a + 4, remaining % 3600);
-    shift(p, 3, 4);
+    transfer(p, 3, 4, 1)?;
     finish(p, i, k, EATEN);
-    OK
+    Ok(OK)
 }
 
 fn repay(p: &mut Page, i: u32, a: u32, seller: u32) -> Check<u32> {
@@ -273,10 +305,10 @@ fn repay(p: &mut Page, i: u32, a: u32, seller: u32) -> Check<u32> {
     if n == 0 {
         return Ok(CLOSED);
     }
-    if funds(p, a) < n {
+    if funds(p, a)? < n {
         return Ok(FUNDS);
     }
-    transfer(p, a, seller, n)?;
+    transfer(p, a + 1, seller + 1, n)?;
     p.fill(i + 6, 0);
     Ok(OK)
 }
@@ -289,82 +321,91 @@ fn update(p: &mut Page, i: u32, k: u32, a: u32, seller: u32) -> Check<u32> {
         return Ok(CLOSED);
     }
     match (p.get(k + 4), p.output(i + 2)) {
-        (2, RESERVED) => pay(p, i, k, a, seller),
+        (2, RESERVED) => {
+            pay(p, i, a, seller)?;
+            schedule(p, i, k)
+        }
         (3, PAID) => collect(p, i, k),
         (4, BLOCKED) => schedule(p, i, k),
         (5, PAID | BLOCKED) => cancel(p, i, k, a, seller),
-        (6, TAKEN) => Ok(eat(p, i, k, a)),
+        (6, TAKEN) => eat(p, i, k, a),
         (7, TAKEN | EATEN) => repay(p, i, a, seller),
         _ => Ok(CLOSED),
     }
 }
 
-fn spend(p: &mut Page, k: u32, a: u32) -> Check<u32> {
-    let dst = account(p, p.get(k + 5))?;
-    let n = p.get(k + 6);
-    require(n > 0 && dst != a, Fault::Invalid)?;
-    if funds(p, a) < n {
-        return Ok(FUNDS);
-    }
-    transfer(p, a, dst, n)?;
-    Ok(OK)
-}
-
-fn apply(p: &mut Page, i: u32, k: u32, seller: u32) -> Check<u32> {
-    let a = account(p, p.get(k + 2))?;
-    let op = p.get(k + 4);
-    require((1..=8).contains(&op), Fault::Invalid)?;
-    if p.get(k + 3) != p.get(2) {
-        return Ok(STALE);
-    }
-    if op == 1 {
-        return reserve(p, i, k, a);
-    }
-    if op == 8 {
-        return spend(p, k, a);
-    }
-    let mut j = base(p);
-    while j < i {
-        if p.get(p.output(j) + 1) == p.get(k + 5) {
-            return update(p, j, k, a, seller);
+impl Layout {
+    fn spend(self, p: &mut Page, k: u32, a: u32) -> Check<u32> {
+        let dst = self.account(p, p.get(k + 5))?;
+        let n = p.get(k + 6);
+        require(n > 0 && dst != a, Fault::Invalid)?;
+        if funds(p, a)? < n {
+            return Ok(FUNDS);
         }
-        j += ROW;
+        transfer(p, a + 1, dst + 1, n)?;
+        Ok(OK)
     }
-    Ok(CLOSED)
-}
 
-fn audit(p: &Page, coins: u64) -> Check {
-    let mut units = 0;
-    for i in 0..5 {
-        units += p.output(i) as u64;
+    fn apply(self, p: &mut Page, i: u32, k: u32, seller: u32) -> Check<u32> {
+        let a = self.account(p, p.get(k + 2))?;
+        let op = p.get(k + 4);
+        require((1..=8).contains(&op), Fault::Invalid)?;
+        if p.get(k + 3) != p.get(2) {
+            return Ok(STALE);
+        }
+        if op == 1 {
+            return self.reserve(p, i, k, a);
+        }
+        if op == 8 {
+            return self.spend(p, k, a);
+        }
+        let mut j = self.first;
+        let wanted = p.get(k + 5);
+        let mut parent = 0;
+        while j < i {
+            if p.get(p.output(j) + 1) == wanted {
+                parent = j;
+            }
+            j += ROW;
+        }
+        if parent == 0 {
+            return Ok(CLOSED);
+        }
+        update(p, parent, k, a, seller)
     }
-    require(units == p.get(7) as u64, Fault::Conflict)?;
-    let mut sum = 0;
-    for i in 0..p.get(0) {
-        let a = 5 + i * 5;
-        require(p.output(a + 2) <= p.output(a + 1), Fault::Conflict)?;
-        sum += p.output(a + 1) as u64;
-    }
-    require(coins == sum, Fault::Conflict)
-}
 
+    fn audit(self, p: &Page, coins: u64) -> Check {
+        let mut units = 0;
+        for i in 0..5 {
+            units += p.output(i) as u64;
+        }
+        require(units == p.get(7) as u64, Fault::Conflict)?;
+        let mut sum = 0;
+        for i in 0..self.people {
+            let a = 5 + i * 5;
+            require(p.output(a + 2) <= p.output(a + 1), Fault::Conflict)?;
+            sum += p.output(a + 1) as u64;
+        }
+        require(coins == sum, Fault::Conflict)
+    }
+}
 pub fn run(p: &mut Page) -> Check {
-    validate(p)?;
-    let coins = accounts(p)?;
-    let seller = account(p, p.get(8))?;
-    let mut k = H + p.get(0) * 4;
-    while k < p.len() {
-        insert(p, k)?;
-        k += OP;
+    let layout = validate(p)?;
+    // Allocate the exact draft before initializing any derived references.
+    for _ in 0..layout.first + ROW * layout.count {
+        p.put(0)?;
     }
-    let mut i = base(p);
-    while i < p.written() {
+    let coins = layout.accounts(p)?;
+    let seller = layout.account(p, p.get(8))?;
+    layout.index(p)?;
+    for j in 0..layout.count {
+        let i = layout.first + ROW * j;
         let k = p.output(i);
-        expire(p, i, p.get(k))?;
-        let result = apply(p, i, k, seller)?;
+        require(k >= layout.start && k <= p.len() - OP, Fault::Invalid)?;
+        layout.expire(p, i, p.get(k))?;
+        let result = layout.apply(p, i, k, seller)?;
         p.fill(i + 1, result);
-        i += ROW;
     }
-    expire(p, i, p.get(9))?;
-    audit(p, coins)
+    layout.expire(p, p.written(), p.get(9))?;
+    layout.audit(p, coins)
 }
