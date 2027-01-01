@@ -28,6 +28,13 @@ def digest(path):
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_given_local_service_when_staging_then_bind_the_new_program(self):
+        source = "kernels/src/society/services.rs"
+        self.assertEqual(build.PROGRAMS["services"][0], 19)
+        self.assertEqual(bridge.SOURCES[source], digest(bridge.ROOT / source))
+        with self.assertRaisesRegex(ValueError, "services.rs"):
+            bridge.verified(b"altered", bridge.SOURCES[source], source)
+
     def test_given_authored_village_when_staging_then_bind_the_new_program(self):
         source = "kernels/src/society/authored.rs"
         self.assertEqual(build.PROGRAMS["authored"][0], 17)
@@ -289,7 +296,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "recall", "appraisal", "goals", "turns", "pickup", "staging", "loans", "prices", "rumors", "delegation", "stories", "authored", "futures", "agenda"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "recall", "appraisal", "goals", "turns", "pickup", "staging", "loans", "prices", "rumors", "delegation", "stories", "authored", "services", "futures", "agenda"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
@@ -304,6 +311,7 @@ class BuildTests(unittest.TestCase):
         self.check_library(record, first, second, "advance")
         self.check_library(record, first, second, "agenda")
         self.check_library(record, first, second, "authored")
+        self.check_library(record, first, second, "services")
         self.check_library(record, first, second, "futures")
         self.check_library(record, first, second, "stories")
         self.check_library(record, first, second, "delegation")
