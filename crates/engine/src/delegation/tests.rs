@@ -1,6 +1,8 @@
 //! Fixed protocol samples. No device or CPU simulation.
 use super::*;
 mod session;
+mod storage_cases;
+mod transition;
 use crate::{
     pickup,
     world_map::{Building, Itinerary, Route, Scenario},
