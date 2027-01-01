@@ -86,8 +86,14 @@ def libraries(logs, case):
         month_manifest(data)
     manifest = data['kernels']
     demand({k: v['library'] for k, v in manifest.items()} == LIBRARIES, 'manifest')
-    if any(job == 14 for job, _, _ in case.jobs):
+    if case.name == 'services':
+        demand(manifest['geography'].get('entry') == 'hc_history_v1', 'geography entry')
+        for name in ('services', 'agenda', 'appraisal', 'goals', 'pickup'):
+            demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
+    elif any(job == 14 for job, _, _ in case.jobs):
         demand(manifest[case.program]['entry'] == 'hc_society_v1', 'society entry')
+    if case.name == 'parameters':
+        demand(manifest['authored']['entry'] == 'hc_society_v1', 'authored entry')
     measured = logs['meter/margins.identities'].splitlines()
     plain = logs['probe.log'].splitlines()
     balanced = logs['probe/identities.txt'].splitlines()

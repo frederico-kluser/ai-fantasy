@@ -155,7 +155,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### UNI-02
 
-**Resolver viagens locais.** Estender [FUT-07](#fut-07) e [FUT-08](#fut-08) a um serviço que o jogo pode ou não representar.
+**Resolver viagens locais.** Estender [FUT-07](#fut-07) e [FUT-08](#fut-08) a um serviço que o jogo pode ou não representar. Ver o [plano da viagem](<local-services.md>).
 
 1. **T1** · Ir da casa ao mercado e à oficina considerando direção, distância, tempo e acesso. Recusar o retorno quando faltar caminho de volta.
 2. **T2** · Bloquear uma passagem durante o percurso e comparar desvio, espera ou desistência com a viagem livre. Atualizar compromissos e custódia de bens sem duplicar a entrega.
@@ -179,7 +179,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### CAL-01
 
-**Configurar a sociedade de referência sem IA.** Traduzir escolhas do autor por fórmulas explícitas. Começar com parâmetros suficientes para demonstrar a rotina e um serviço. O acabamento da ferramenta de autoria fica para depois.
+**Configurar a sociedade de referência sem IA.** O [perfil de parâmetros](<village-parameters.md>) descreve os limites, as fórmulas e os ensaios da vila. Traduzir escolhas do autor por fórmulas explícitas. Começar com parâmetros suficientes para demonstrar a rotina e um serviço. O acabamento da ferramenta de autoria fica para depois.
 
 1. **T1** · Testar a mesma configuração por opções assistidas e por valores explícitos. Expor unidades, faixas autorizadas, campos fixos e efeitos esperados de recursos e produtividade. Rejeitar contradições.
 2. **T2** · Declarar como surge uma necessidade, como compete pelo tempo e que ação a satisfaz. Exemplos de teste incluem fome e uma ferramenta desgastada. Procurar um prestador, pagar ou falhar na retirada não deve, por si só, satisfazer a necessidade.
