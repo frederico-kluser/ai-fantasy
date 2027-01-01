@@ -14,7 +14,7 @@ use crate::{
 };
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod wire;
 pub(crate) use wire::valid_reply;
 
@@ -85,6 +85,7 @@ struct Member {
 /// Retain this complete record in the trusted world history.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Encounter {
+    pub(crate) place: u32,
     at: u64,
     outcome: Outcome,
     cast: Vec<Member>,
@@ -176,6 +177,6 @@ impl LocalGpu {
         if let Some(reason) = reply.refusal {
             return Err(EncounterError::Refused(reason));
         }
-        Ok(Encounter::decode(&reply.values)?)
+        Ok(Encounter::decode(meeting.place, &reply.values)?)
     }
 }

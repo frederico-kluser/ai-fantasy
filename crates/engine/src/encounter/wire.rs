@@ -150,7 +150,7 @@ fn view(h: &Header, row: &View) -> Result<Witness, Error> {
 }
 
 impl Encounter {
-    pub(super) fn decode(values: &[u32]) -> Result<Self, Error> {
+    pub(super) fn decode(place: u32, values: &[u32]) -> Result<Self, Error> {
         let (h, rows) = values.split_first_chunk::<17>().ok_or(Error::Reply)?;
         let mut cast = Vec::new();
         for row in rows.as_chunks::<10>().0 {
@@ -161,6 +161,7 @@ impl Encounter {
             });
         }
         Ok(Self {
+            place,
             at: pair(h[1], h[2]),
             outcome: occurrence(h)?,
             cast,

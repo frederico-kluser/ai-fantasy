@@ -32,7 +32,7 @@ const FAULTS: [(&[u32], usize, u32, Refusal); 17] = [
     (PAY, 19, 21601, Refusal::Time),
     (PAY, 23, 0, Refusal::Duplicate),
     (PAY, 17, 44, Refusal::Conflict),
-    (CREDIT, 0, 4, Refusal::Range),
+    (CREDIT, 0, 5, Refusal::Range),
 ];
 
 fn row(i: u32, n: u32) -> (Call, Option<Refusal>) {

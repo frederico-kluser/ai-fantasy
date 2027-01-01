@@ -8,8 +8,10 @@ use crate::{
     world_map::FoodSupply,
 };
 
+mod credit;
 #[cfg(test)]
 mod tests;
+pub use credit::{CreditReview, Promise};
 mod wire;
 pub(crate) use wire::valid_reply;
 

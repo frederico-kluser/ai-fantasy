@@ -188,3 +188,109 @@ fn given_fractional_hunger_when_receiving_a_meal_then_preserve_the_remainder_unt
     stale[7] = 1500;
     assert!(!valid_reply(&call(&EAT), &stale));
 }
+
+const REVIEW: [u32; 22] = [
+    4, 12, 0, 7, 42, 21600, 0, 22000, 0, 0, 0, 21600, 0, 7, 42, 1, 8, 42, 22001, 0, 0, 1,
+];
+const BROKEN: [u32; 9] = [4, 12, 0, 8, 7, 3, (-3000i32) as u32, 12, 1];
+
+#[test]
+fn given_a_witness_when_reading_a_broken_promise_then_bind_the_private_result() {
+    assert!(valid_reply(&call(&REVIEW), &BROKEN));
+    let mut wrong = BROKEN;
+    wrong[3] = 7;
+    assert!(!valid_reply(&call(&REVIEW), &wrong));
+}
+
+#[test]
+fn given_a_fragment_when_sent_the_payment_status_then_reject_the_disclosure() {
+    let mut fragment = REVIEW;
+    fragment[15] = 2;
+    assert!(!valid_reply(&call(&fragment), &BROKEN));
+}
+
+#[test]
+fn given_a_public_question_when_reviewing_the_sale_then_send_the_actual_hearing() {
+    let turn = crate::encounter::tests::market_fixture();
+    let reader = crate::planning::tests::reader_fixture();
+    let sale = Trade::read(&OWED, None).unwrap().sale;
+    let request = sale.review(&turn, &reader).unwrap();
+    assert_eq!(&request.fields[2..], &REVIEW);
+    let other = Sale {
+        bought_at: 21400,
+        ..sale
+    };
+    assert!(matches!(other.review(&turn, &reader), Err(Error::Shape)));
+}
+
+#[test]
+fn given_a_negative_answer_when_decoding_then_preserve_the_source_and_reader() {
+    let review = CreditReview::read(&BROKEN, 42, 22001).unwrap();
+    let copy = review.memory.unwrap();
+    assert_eq!(review.trust, -3000);
+    assert_eq!(review.promise, Promise::Broken);
+    assert_eq!(review.answer, crate::scene::Act::Refuse);
+    assert_eq!((copy.id, copy.recipient, copy.source), (12, 8, Some(7)));
+    assert_eq!((copy.subject, copy.at), (42, 22001));
+    assert_eq!(copy.signal, crate::resident::Signal::Threat);
+}
+
+#[test]
+fn given_a_reader_elsewhere_when_returning_no_evidence_then_keep_the_baseline() {
+    let mut away = REVIEW;
+    away[17] = 77;
+    let withheld = [4, 12, 0, 8, 7, 0, 0, 11, 0];
+    assert!(valid_reply(&call(&away), &withheld));
+    assert!(!valid_reply(&call(&away), &BROKEN));
+    let review = CreditReview::read(&withheld, 77, 22001).unwrap();
+    assert_eq!(review.promise, Promise::Unknown);
+    assert_eq!(review.memory, None);
+}
+
+#[test]
+fn given_a_malformed_credit_reply_when_checked_then_reject_partial_or_foreign_fields() {
+    let request = call(&REVIEW);
+    assert!(!valid_reply(&request, &BROKEN[..8]));
+    assert!(!valid_reply(&call(&REVIEW[..21]), &BROKEN));
+    for i in [0, 1, 2, 3, 4, 5, 6, 7, 8] {
+        let mut bad = BROKEN;
+        bad[i] = 50000;
+        assert!(!valid_reply(&request, &bad));
+    }
+}
+
+#[test]
+fn given_a_payment_confirmed_later_when_reading_an_earlier_cut_then_refuse_the_reply() {
+    let mut future = REVIEW;
+    future[9] = 22002;
+    future[11] = 22002;
+    assert!(!valid_reply(&call(&future), &BROKEN));
+}
+
+#[test]
+fn given_no_payment_when_the_response_claims_settlement_then_reject_the_receipt() {
+    let mut late = BROKEN;
+    late[5] = 4;
+    assert!(!valid_reply(&call(&REVIEW), &late));
+}
+
+#[test]
+fn given_payment_at_the_deadline_when_reported_late_then_reject_the_timestamp() {
+    let mut paid = REVIEW;
+    paid[9] = 22000;
+    paid[11] = 22000;
+    let mut late = BROKEN;
+    late[5] = 4;
+    assert!(!valid_reply(&call(&paid), &late));
+    assert!(valid_reply(
+        &call(&paid),
+        &[4, 12, 0, 8, 7, 2, 1000, 11, 10]
+    ));
+}
+
+#[test]
+fn given_an_absent_reader_when_only_the_answer_changes_then_reject_the_leak() {
+    let mut absent = REVIEW;
+    absent[15] = 0;
+    assert!(!valid_reply(&call(&absent), &[4, 12, 0, 8, 7, 0, 0, 12, 0]));
+}

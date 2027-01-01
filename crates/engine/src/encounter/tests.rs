@@ -14,7 +14,7 @@ const OUTPUT: &[u32] = &[
 fn given_a_whisper_when_read_then_keep_local_and_global_ids_separate() {
     let call = Call::new(Rule::Encounter, INPUT).unwrap();
     assert!(valid_reply(&call, OUTPUT));
-    let turn = Encounter::decode(OUTPUT).unwrap();
+    let turn = Encounter::decode(42, OUTPUT).unwrap();
     let Outcome::Spoken { event, speech } = turn.outcome() else {
         panic!("expected speech")
     };
@@ -29,7 +29,7 @@ fn given_a_whisper_when_read_then_keep_local_and_global_ids_separate() {
 
 #[test]
 fn given_a_fragment_when_read_then_never_publish_an_impression() {
-    let turn = Encounter::decode(OUTPUT).unwrap();
+    let turn = Encounter::decode(42, OUTPUT).unwrap();
     assert_eq!(
         turn.witness(99),
         Some(Witness {
@@ -67,7 +67,7 @@ fn given_a_visitor_in_another_place_when_disclosed_then_reject_even_a_fragment()
     let mut absent = OUTPUT.to_vec();
     absent[38..47].fill(0);
     assert!(valid_reply(&call, &absent));
-    let turn = Encounter::decode(&absent).unwrap();
+    let turn = Encounter::decode(42, &absent).unwrap();
     assert_eq!(
         turn.witness(99),
         Some(Witness {
@@ -114,7 +114,7 @@ fn given_an_interrupt_when_received_then_keep_the_original_routine() {
         0, 130, 0, 30, 91, 2, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17, 0, 0, 0, 0, 0, 0, 0, 3, 0,
     ];
     assert!(valid_reply(&call, &receipt));
-    let turn = Encounter::decode(&receipt).unwrap();
+    let turn = Encounter::decode(42, &receipt).unwrap();
     assert_eq!(turn.outcome(), Outcome::Interrupted { event: 67 });
     assert_eq!(turn.resume(17), Some(Intent::AskForFood { person: 0 }));
     receipt[26] = 1;
@@ -180,9 +180,22 @@ fn given_private_state_when_formatting_then_redact_the_cast_and_their_views() {
         plan: &plan,
         position: 0,
     };
-    let turn = Encounter::decode(OUTPUT).unwrap();
+    let turn = Encounter::decode(42, OUTPUT).unwrap();
     let text = format!("{plan:?} {role:?} {turn:?}");
     for secret in ["AskForFood", "Perception", "Resident", "Warm", "Some(17)"] {
         assert!(!text.contains(secret), "{secret}");
     }
+}
+
+pub(crate) fn market_fixture() -> Encounter {
+    let mut question = OUTPUT.to_vec();
+    question[1] = 21600;
+    question[9] = 0;
+    question[10] = Act::Ask as u32;
+    question[14] = Volume::Normal as u32;
+    question[15] = u32::MAX;
+    question[17] = 7;
+    question[27] = 8;
+    question[31] = 7;
+    Encounter::decode(42, &question).unwrap()
 }

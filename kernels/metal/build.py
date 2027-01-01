@@ -26,7 +26,7 @@ FINGERPRINTS = {
     "planning": "2103000244efda196c3e72437b50a0461054f4e28b1f6e9cd9bf302759511eb7",
     "production": "691552a6fcd4398e5df9f95816a4d23b2620899ce42bd0d3c668e4aef877b29e",
     "encounter": "8a486f517f31fc947bdb0ec94b05cc1b2d24f160c0d5c5e3fc70764253bb5307",
-    "trade": "2c223343fcf76de6d77edc0019f7f31d575fbc3cde86c5ffcf86584a87a61d35",
+    "trade": "e1d772aa57032178f8aa0dcf088aa4695d4ad291d1d2191d05b1d2155076dd5b",
     "history": "730f15d31a446c2cdacbb5be5c2f0bec745931c92e981c2aa4b6529af6e15693",
 }
 
@@ -41,7 +41,7 @@ LIBRARIES = {
     "planning": "8d86800ed0ebd924cef68760e37abd92fb2c25dc97dd438d17da2a827f7cc6fc",
     "production": "d7812e70c62fe083d6f248615a196f1e88e2146e2ec6bc69ea14233b18013141",
     "encounter": "b95ad60c675a855b5765b1327778627cd9419d5f5c5c3d529a6a002aebd5c024",
-    "trade": "eff6bfcf0cb99fab5b0b69885095accec51b6a6f7f14f595e4f61676ffe8bd21",
+    "trade": "9c068a9eb630b216f3e68cdaab74fb4b1571c571c6d1d564427add685b7d42b8",
     "history": "c8eff8b7c117b595b8e84b1744eda29bad2c564291a18c7e075d03d7265b09c9",
 }
 
