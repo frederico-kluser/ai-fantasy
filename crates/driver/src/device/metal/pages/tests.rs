@@ -243,3 +243,10 @@ fn given_authored_villages_when_admitting_then_require_the_same_tag_on_every_row
     assert_eq!(frame.program, Program::Authored);
     assert_eq!(changed_input(3072 + 17, 17), Err(Error::Input));
 }
+
+#[test]
+fn given_parameters_when_admitting_then_require_the_same_tag_on_every_row() {
+    let frame = Frame::new(18, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Parameters);
+    assert_eq!(changed_input(3072 + 17, 18), Err(Error::Input));
+}
