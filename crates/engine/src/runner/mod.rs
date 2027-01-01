@@ -150,10 +150,11 @@ impl Gpu {
     }
     fn submit(&self, packet: Request) -> Result<Output, Error> {
         let mut cmd = self.command()?;
-        let image = if packet.job.image().is_empty() {
+        let name = packet.job.image_for(&packet.data);
+        let image = if name.is_empty() {
             self.image
         } else {
-            Image::open_for(&self.root, packet.job.image()).map_err(|_| Error::Image)?
+            Image::open_for(&self.root, name).map_err(|_| Error::Image)?
         };
         packet.submit(&mut cmd, image)
     }

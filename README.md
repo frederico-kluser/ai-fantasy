@@ -82,7 +82,7 @@ cargo xtask roadmap audit
 
 ## Desenvolvimento da prova de conceito
 
-O [DAG v4](<ROADMAP.md#dag>) reúne as 16 provas da [expansão local](<ROADMAP.md#expansão-local>) no M1 e as tarefas de [vida contínua na vila](<ROADMAP.md#vida-contínua-na-vila>). A integração começa pela importação do mundo do criador. O MVP exige prova em uma GPU compatível. A [qualificação do relógio em Metal e CUDA](<docs/engineering/native-clock-profiles.md>) segue em paralelo. A transferência de salvamentos entre plataformas e a [campanha anual integrada](<docs/engineering/society-dag.md#viv-08>) ficam para depois do MVP.
+O [DAG v4](<ROADMAP.md#dag>) reúne as 16 provas da [expansão local](<ROADMAP.md#expansão-local>) no M1 e as tarefas de [vida contínua na vila](<ROADMAP.md#vida-contínua-na-vila>). A integração começa pela importação do mundo do criador. O MVP exige prova em uma GPU compatível. A [qualificação do relógio em Metal e CUDA](<docs/evaluation/poc/POR-01.md>) foi concluída para os casos medidos. A transferência de salvamentos entre plataformas e a [campanha anual integrada](<docs/engineering/society-dag.md#viv-08>) ficam para depois do MVP.
 
 Os três contratos iniciais já estão na biblioteca.
 

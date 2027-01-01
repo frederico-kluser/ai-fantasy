@@ -40,7 +40,7 @@
 | Escala, duração e armazenamento | FOC-01, EXE-03, VIV-08. Otimização por distância, retenção adaptativa, comparação de populações e campanhas anuais | Medir desde o MVP e manter os limites de segurança. Ampliar e otimizar depois de ter uma execução de referência. |
 | Refinamentos | VIV-06, descoberta automática de padrões narrativos, geografia avançada, acústica fina, controles físicos adicionais, estilo da fala, personalização visual e acabamento | Cada melhoria deve responder a uma limitação observada. Erros de causalidade, perda de dados, vazamento de informação e falhas de segurança impedem o aceite desde o início. |
 
-**Trabalho já iniciado.** POR-01 compara o relógio nos dois perfis. Preservar o trabalho e a evidência dessa ficha independente. Seu resultado não condiciona o MVP nem comprova que o mundo completo roda em duas plataformas. Manter a [qualificação física por perfil](<docs/engineering/multiplatform-qualification.md#como-decidir>) e a supervisão de uma GPU por vez.
+**Alcance da prova atual.** POR-01 já confirmou o relógio nos dois perfis. A execução do mundo completo em outra plataforma continua pendente. Manter a [qualificação física por perfil](<docs/engineering/multiplatform-qualification.md#como-decidir>) e a supervisão de uma GPU por vez.
 
 ## Estado do desenvolvimento
 
@@ -48,7 +48,7 @@ A [prova do mercado](<docs/evaluation/poc/JOG-03.md>) cobriu os seis primeiros [
 
 As [16 fichas da expansão local](#expansão-local) têm provas no M1. Em [FUT-16](<docs/evaluation/poc/FUT-16.md>), uma decisão de emprego mudou o pagamento de uma dívida e a resposta ao pedido de crédito. A intervenção na porta foi ensaiada separadamente. O [código desse cenário](<kernels/src/society/futures.rs>) fixa três papéis e o limite de 30 dias. O [ensaio com 300 moradores](<docs/engineering/native-futures.md>) manteve os mesmos três participantes comerciais. Esses resultados são controles para o MVP.
 
-Na [comparação física do relógio](<docs/evaluation/poc/POR-01-rtx.md>), o M1 e a RTX 4070 Laptop produziram os mesmos 69 registros na revisão ensaiada. As séries instrumentadas em CUDA excederam os prazos do supervisor. A [revisão de POR-01](https://github.com/frederico-kluser/ai-fantasy/pull/245) trata dos atrasos e da repetição dos diagnósticos dentro dos limites vigentes. POR-02 depende tanto da conclusão de POR-01 quanto do aceite de MVP-01.
+Na [prova de POR-01](<docs/evaluation/poc/POR-01.md>), o M1 e a RTX 4070 Laptop reproduziram os mesmos 69 registros do relógio e do contador. As quatro séries de diagnóstico na RTX terminaram dentro dos limites de segurança após a especialização do módulo. O teste de transferência de uma partida completa em POR-02 aguarda MVP-01.
 
 O [índice nativo anterior](<docs/planning/archive/ROADMAP-native.md#dag>) preserva as 136 fichas, o inventário da conversão e os recibos. Na transição havia 11 concluídas e quatro conferidas. Os recibos de VRM-04 a VRM-07 e a [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) elevaram o total a 16 e liberaram o [relógio por eventos](<docs/engineering/native-timeline.md>). O [roteiro TypeScript](<docs/planning/archive/ROADMAP-legacy.md>) permanece como referência.
 
@@ -126,7 +126,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | LIN-02 | Consultar data e local, abrir um ramo e continuar a vila | LIN-01, FAL-03 | Concluída | [Prova](<docs/evaluation/poc/LIN-02.md>) |
 | JOG-02 | Integrar ações físicas e interrupções ao relógio | JOG-01, NPC-02, LIN-01 | Concluída | [Prova](<docs/evaluation/poc/JOG-02.md>) |
 | JOG-03 | Jogar o dia 15 pelo consumidor de teste e comparar futuros | JOG-02, LIN-02 | Concluída | [Prova](<docs/evaluation/poc/JOG-03.md>) |
-| POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Pendente | — |
+| POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Concluída | [Prova](<docs/evaluation/poc/POR-01.md>) |
 | FUT-01 | Agenda por lotes e revalidação | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-01.md>) |
 | FUT-02 | História por pessoa, local e papel | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-02.md>) |
 | FUT-03 | Vizinhança e escuta na GPU | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-03.md>) |

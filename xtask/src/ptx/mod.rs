@@ -18,6 +18,7 @@ const FILE: &str = "hermeneutic_kernels.ptx";
 const GOLDEN: &str = "kernels/probe/reviewed";
 const BUNDLES: &[&str] = &[
     "history",
+    "clock",
     "archive",
     "settlement",
     "credit",
@@ -173,6 +174,7 @@ fn family_sources(root: &Path, name: &str) -> Result<Vec<String>, String> {
     let prefix = directory(name);
     let mut paths = vec![String::from("kernels/src/rules.rs")];
     let shared: &[&str] = match name {
+        "clock" => &["history"],
         "milling" => &["skill", "factory"],
         "journey" => &["mind"],
         "direction" => &["space"],

@@ -38,7 +38,7 @@ As [decisões D-51 a D-62](<planning/decisions.md#sociedade-viva-para-jogos>) e 
 
 ### Próximas provas
 
-A qualificação do relógio em Metal e CUDA (POR-01) segue em paralelo, sem bloquear o MVP. Depois do MVP, o plano prevê a transferência de salvamentos entre plataformas (POR-02), melhorias de uso, suporte à web, a consoles e a motores de jogos, maior escala e [campanhas longas](<../ROADMAP.md#vida-contínua-na-vila>). O histórico integral continuará como padrão. A futura retenção adaptativa permitirá limitar o uso de disco. Algumas datas poderão ficar indisponíveis para retorno, mas os efeitos sobre o presente e o futuro deverão ser preservados.
+A [prova do relógio em Metal e CUDA](<evaluation/poc/POR-01.md>) foi concluída. Ela cobre o relógio e o contador de sorteios. Depois do MVP, o plano prevê a transferência de salvamentos entre plataformas (POR-02), melhorias de uso, suporte à web, a consoles e a motores de jogos, maior escala e [campanhas longas](<../ROADMAP.md#vida-contínua-na-vila>). O histórico integral continuará como padrão. A futura retenção adaptativa permitirá limitar o uso de disco. Algumas datas poderão ficar indisponíveis para retorno, mas os efeitos sobre o presente e o futuro deverão ser preservados.
 
 As etapas posteriores também abordarão a influência da herança familiar sobre habilidades e saúde, além das especializações avançadas. A profissão descreverá as atividades exercidas. O ensaio do modo livre partirá de uma sociedade configurada já validada e medirá o que muda ao retirar as atribuições iniciais.
 

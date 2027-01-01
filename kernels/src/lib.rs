@@ -78,6 +78,10 @@ mod frame;
 #[cfg(all(target_arch = "nvptx64", feature = "goal"))]
 mod goal;
 #[cfg(all(target_arch = "nvptx64", feature = "history"))]
+#[cfg_attr(
+    all(feature = "clock", not(feature = "village")),
+    path = "clock/mod.rs"
+)]
 mod history;
 #[cfg(all(target_arch = "nvptx64", feature = "home"))]
 mod home;

@@ -61,7 +61,7 @@ impl Job {
         self.modules().get(index).map_or("memory", |m| m.image())
     }
 
-    /// Select the exact reviewed module. Callers cannot supply an arbitrary path.
+    /// Default image before the exact payload is available. See [Self::image_for].
     #[must_use]
     pub fn image(self) -> &'static str {
         match self {
@@ -70,6 +70,26 @@ impl Job {
             _ => "",
         }
     }
+
+    /// Derive a reviewed image solely from the validated shape and wire tags.
+    /// The client, supervisor and worker make this same choice independently.
+    /// The GPU still owns payload validation and all domain decisions.
+    #[must_use]
+    pub fn image_for(self, input: &[u8]) -> &'static str {
+        use hermeneutic_schema::rule::Rule;
+        if !matches!(self, Self::Batch(batch) if batch.mode() == Mode::History)
+            || input.len() != self.payload_size()
+        {
+            return self.image();
+        }
+        let rows = input.as_chunks::<{ 4 * Mode::History.inputs() }>().0;
+        let clock = rows.iter().all(|row| {
+            let tag = u32::from_le_bytes([row[0], row[1], row[2], row[3]]);
+            matches!(Rule::decode(tag), Some(Rule::Timeline | Rule::Counter))
+        });
+        if clock { "clock" } else { self.image() }
+    }
+
     /// Encode five explicit little-endian words for the private worker.
     ///
     /// # Errors
