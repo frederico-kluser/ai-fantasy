@@ -65,7 +65,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | FUT-05 | Memória privada e evocação | FUT-02 | Concluída | [Prova](<docs/evaluation/poc/FUT-05.md>) |
 | FUT-06 | Emoções e personalidade em contexto | FUT-05 | Concluída | [Prova](<docs/evaluation/poc/FUT-06.md>) |
 | FUT-07 | Objetivos, planos e tempo de viagem | FUT-01, FUT-06 | Concluída | [Prova](<docs/evaluation/poc/FUT-07.md>) |
-| FUT-08 | Compra, retirada e consumo separados | FUT-07 | Pendente | — |
+| FUT-08 | Compra, retirada e consumo separados | FUT-07 | Concluída | [Prova](<docs/evaluation/poc/FUT-08.md>) |
 | FUT-09 | Preços aprendidos por cada pessoa | FUT-08 | Pendente | — |
 | FUT-10 | Conversas com vontades independentes | FUT-03, FUT-06 | Concluída | [Prova](<docs/evaluation/poc/FUT-10.md>) |
 | FUT-11 | Promessas, crédito e reparação | FUT-08, FUT-10 | Pendente | — |

@@ -180,3 +180,10 @@ fn given_turns_when_admitting_then_bind_the_entire_batch() {
     assert_eq!(frame.program, Program::Turns);
     assert_eq!(changed_input(3072 + 17, 10), Err(Error::Input));
 }
+
+#[test]
+fn given_pickup_when_admitting_then_bind_the_entire_batch() {
+    let frame = Frame::new(8, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Pickup);
+    assert_eq!(changed_input(3072 + 17, 8), Err(Error::Input));
+}
