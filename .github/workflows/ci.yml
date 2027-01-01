@@ -106,8 +106,17 @@ jobs:
           cargo fmt --all -- --check
           cargo build --frozen --release -p hermeneutic-core
           cargo clippy --frozen --workspace --all-targets -- -D warnings
-          cargo test --frozen --workspace
+          set -o pipefail
+          cargo test --frozen --workspace | tee "$RUNNER_TEMP/workspace-tests.log"
           cargo doc --frozen --workspace --no-deps
+
+      - name: Testar a limpeza e verificar o registro da versão
+        run: |
+          python3 -IB scripts/clean_builds_test.py
+          python3 -B scripts/version_report_test.py
+          if [[ "$EVENT" == pull_request ]]; then
+            python3 -IB scripts/version_report.py check "$BASE_SHA" "$HEAD_SHA" "$RUNNER_TEMP/workspace-tests.log"
+          fi
 
       - name: Construção cruzada e análise de NVPTX
         run: |

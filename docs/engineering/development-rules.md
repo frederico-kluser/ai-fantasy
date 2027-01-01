@@ -107,6 +107,10 @@ Como medir e impor: [qualidade de código](<code-quality.md>).
 - Conventional Commits em inglês, imperativo, ≤ 72 caracteres; o título do PR vira a mensagem do
   squash.
 - Sincronizar é merge (`git merge origin/main`); **nunca** rebase, force-push ou `--no-verify`.
+- Ao subir uma versão, teste a revisão candidata, registre os números e o hash em
+  [Markdown](<version-evidence.md>), faça o commit do relatório e limpe os artefatos
+  descartáveis daquela execução. A limpeza de temporários próprios também vale nas falhas.
+  Preserve dados e evidências únicas.
 
 ## 10. Definition of Done
 
