@@ -70,13 +70,9 @@ impl Proof<'_> {
         let end = reader.page(all, first.next.as_ref()).unwrap();
         assert_eq!((first.rows.len(), end.rows.len()), (64, 4));
         assert!(end.next.is_none());
-        assert!(
-            first
-                .rows
-                .iter()
-                .chain(&end.rows)
-                .all(|r| r.origin.is_none())
-        );
+        let mut rows = first.rows.iter().chain(&end.rows);
+        assert!(rows.clone().map(|r| r.actor).eq((11..=78).map(Some)));
+        assert!(rows.all(|r| r.origin.is_none()));
     }
 
     fn pages(&self, life: &PersonalHistory) {
@@ -120,6 +116,7 @@ impl Proof<'_> {
             (64, None, 1)
         );
         assert!(lost.fidelity < 5000);
+        assert_eq!(lost.relevance, 5000);
         assert_eq!(
             (memory.rows[1].episode, memory.rows[1].place),
             (65, Some(42))
