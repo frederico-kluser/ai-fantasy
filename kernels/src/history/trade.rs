@@ -125,10 +125,61 @@ fn consume(c: &mut Call) -> Check {
 
 #[inline(always)]
 pub(super) fn settle(c: &mut Call) -> Check {
-    let mode = c.range(0, 3)?;
+    let mode = c.range(0, 4)?;
+    if mode == 4 {
+        return review(c);
+    }
     if mode == 3 {
         consume(c)
     } else {
         transfer(c, mode)
     }
+}
+
+// One obligation and one reader per lane. Trust is relative to the reader's
+// stable disposition, so polling the same receipt never compounds a penalty.
+#[inline(always)]
+fn opinion(heard: bool, now: u64, due: u64, paid: u64) -> (u32, i32, u32) {
+    // Promise tag, trust delta, and one-based NPC-01 signal (zero is private).
+    if !heard {
+        (0, 0, 0)
+    } else if paid != 0 && paid <= due {
+        (2, 1000, 10)
+    } else if now <= due {
+        (1, 0, 11)
+    } else {
+        (3 + (paid != 0) as u32, -3000, 1)
+    }
+}
+
+#[inline(always)]
+fn review(c: &mut Call) -> Check {
+    let event = read(c)?;
+    let buyer = c.next()?;
+    let place = c.next()?;
+    let sold = read(c)?;
+    let due = read(c)?;
+    let paid = read(c)?;
+    let last = read(c)?;
+    require(due > sold, Fault::Invalid)?;
+    require(sold <= last, Fault::Time)?;
+    require(paid == 0 || (paid > sold && paid <= last), Fault::Time)?;
+    require(c.next()? == buyer, Fault::Conflict)?;
+    require(c.next()? == place, Fault::Conflict)?;
+    let channel = c.range(0, 2)?;
+    let reader = c.next()?;
+    require(reader != buyer, Fault::Conflict)?;
+    let here = c.next()? == place;
+    let now = read(c)?;
+    require(now >= last, Fault::Time)?;
+    let base = c.next()? as i32;
+    require(base.unsigned_abs() <= 10000, Fault::Range)?;
+    require(c.next()? == 1, Fault::Invalid)?; // Ask in the sale encounter
+    let (state, delta, signal) = opinion(here && channel == 1, now, due, paid);
+    let trust = (base + delta).clamp(-10000, 10000);
+    // Scene catalog: Accept (11) or Refuse (12) a fresh request for credit.
+    let answer = 11 + (trust <= -3000) as u32;
+    c.put(4)?;
+    c.emit(split(event))?;
+    c.emit([reader, buyer, state, trust as u32, answer, signal])
 }

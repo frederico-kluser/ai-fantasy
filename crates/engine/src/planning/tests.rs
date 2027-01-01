@@ -359,3 +359,11 @@ fn given_a_walk_when_checking_origin_then_include_the_entire_private_state() {
     let other = crate::resident::wire::sample(person.id(), person.at(), plan.hunger(), &[]);
     assert!(!plan.belongs_to(&other));
 }
+
+pub(crate) fn reader_fixture() -> MealPlan {
+    decode(
+        &[1, 8, 22001, 0, 1500, 0, 42, 8, 42, 0, 22001, 0, 4, 0, 0],
+        None,
+    )
+    .unwrap()
+}

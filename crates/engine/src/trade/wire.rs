@@ -207,6 +207,9 @@ fn consumed(x: &[u32; 12], y: &[u32; 9]) -> bool {
 
 pub(crate) fn valid_reply(call: &Call, values: &[u32]) -> bool {
     let input = &call.fields[2..];
+    if input.first() == Some(&4) {
+        return credit::valid(input, values);
+    }
     if input.first() == Some(&3) {
         let (Ok(x), Ok(y)) = (input.try_into(), values.try_into()) else {
             return false;

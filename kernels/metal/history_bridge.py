@@ -94,9 +94,11 @@ def traps(llvm, name):
     reason = r"(?:5panic|11panic_const24panic_const_(?:add|sub|mul|shl)_overflow)"
     call = r"^  tail call void @" + symbol + reason + r"\(ptr [^\n]*\) #\d+(?:, !noalias !\d+)?\n  unreachable$"
     llvm, count = re.subn(call, "  call void @llvm.trap()\n  unreachable", llvm, flags=re.M)
-    if count != {"history": 14, "geography": 54, "resident": 78, "planning": 15, "production": 1, "encounter": 53, "trade": 1}.get(name):
+    if count != {"history": 14, "geography": 54, "resident": 78, "planning": 15, "production": 1, "encounter": 53, "trade": 2}.get(name):
         raise ValueError("blocos de falha históricos incompatíveis")
-    # Only drop the two pinned range hints on fixed-point body clamps.
+    # AIR 2.9 cannot express these range hints. Keep the clamps themselves.
+    if name == "trade":
+        llvm = llvm.replace("range(i32 -10000, 10001) i32 @llvm.smin.i32", "i32 @llvm.smin.i32")
     llvm = llvm.replace("@llvm.smax.i64(i64 range(i64 -2177280000, 906912001) ",
                         "@llvm.smax.i64(i64 ")
     llvm = llvm.replace("range(i64 0, 36000001) i64 @llvm.umin.i64", "i64 @llvm.umin.i64")

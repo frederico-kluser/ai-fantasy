@@ -32,7 +32,7 @@ O responsável pela simulação conserva um único `Encounter`. Ocorreu uma fala
 - A um metro além do alcance direto, o fragmento traz apenas o instante e o fato locais. Não entrega fonte, assunto, destinatário, tom ou percepção. Use IDs locais opacos e mantenha o índice de fatos sob controle do responsável pela simulação.
 - Além dessa faixa, em outro lugar ou para o próprio autor, a escuta é ausente. Um ID fora do elenco não tem vista. Quem está falando ou ouvindo fica ocupado neste turno. Os demais recebem de volta a própria rotina. Interrupção e silêncio devolvem todas as rotinas e não geram cópias.
 
-A API não abre cenas anteriores nem amplia a persistência do relógio. O controle de retomada de cena continua em DT-05. Nenhum pedido transfere alimento, assume dívida ou registra promessa. As consequências sobre confiança e comércio pertencem a [FAL-03](<society-dag.md#fal-03>).
+A API não abre cenas anteriores nem amplia a persistência do relógio. O controle de retomada de cena continua em DT-05. Nenhum pedido transfere alimento, assume dívida ou registra promessa. As consequências sobre confiança e comércio pertencem a [FAL-03](<native-credit.md>).
 
 ## Formato da regra
 

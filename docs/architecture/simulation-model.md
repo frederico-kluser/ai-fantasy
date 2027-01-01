@@ -999,6 +999,8 @@ Em cada **ponto de decisão** (fim de um ato ou de um tick de silêncio), na ord
 
 ## 12. Memória, fatos e perspectiva
 
+**Fiado na prova nativa.** O [ADR 0098](<adr/0098-witnessed-credit.md>) vincula a percepção da promessa à escuta e ao local. A [resposta a novo pedido](<../engineering/native-credit.md>) distingue o atraso do saldo devedor. Só a cópia autorizada entra na memória do leitor.
+
 As regras de transição desta seção se aplicam às fatias da conversa. A
 [memória individual na vila](<../engineering/village-episodes.md>) reaproveita
 a fidelidade inicial e guarda os episódios por recibo. A leitura no tempo
@@ -1343,6 +1345,8 @@ resolve **um ponto de decisão**:
   fidelidade e os ofensores em que ele acredita.
 
 ## 17. Constantes iniciais
+
+Na [prova nativa de fiado](<../engineering/native-credit.md>), a confiança inicial varia em +1.000 pelo pagamento pontual e −3.000 pela quebra do prazo. A escala vai de −10.000 a 10.000 e a recusa ocorre em −3.000 ou abaixo. A cópia pessoal tem importância 3.000 e fidelidade 10.000.
 
 As tabelas das seções 3 a 16, de [atos de conversa](<dialogue-acts.md>) e de [presets](<presets.md>)
 também são constantes: o código as declara como dados nomeados. Esta tabela reúne os números que

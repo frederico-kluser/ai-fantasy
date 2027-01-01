@@ -43,7 +43,7 @@ SOURCES = {
     "kernels/src/history/walk.rs": "dd8dad59a2542c743ea59f99dac13842d6af74de7f0f4450b6becd7eeaf5abe2",
     "kernels/src/history/encounter.rs": "0ebcf2d4a9e7c220218a43c447770940da4252280e15bb538388bf5f878607d9",
     "kernels/src/history/production.rs": "7a0c907724185f9694404e8cadce834afcc1e921cf091030e096ae948b8a83b2",
-    "kernels/src/history/trade.rs": "1dc492ca9dbf8bca780fce9f10380d4a25016dcf2bda180d026d67457456507f",
+    "kernels/src/history/trade.rs": "27ce33d6eeed6e823eade0a7c9f8113142ea1493e0a73463243b3ec7a7c3c35a",
     "kernels/src/history/resident.rs": "9de3b56a642456dad66a005ed939320caa98d61c928d49715fe5ec5527d17f34",
     "kernels/src/history/stages.rs": "ef97b869028769f986df36e4cf263c19bbaf34894bc2f9ae9d26400a00666d93",
     "crates/schema/src/batch.rs": "87b9c1894a0aca78f7ee0b04a78b77ffd81e91f1fbebd657d22fc2999800d0fd",

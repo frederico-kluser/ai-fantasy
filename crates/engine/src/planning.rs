@@ -94,6 +94,10 @@ impl fmt::Debug for MealPlan {
 }
 
 impl MealPlan {
+    pub(crate) fn initial_trust(&self) -> i32 {
+        self.origin.traits().trust
+    }
+
     pub(crate) fn belongs_to(&self, resident: &Resident) -> bool {
         self.origin.as_ref() == resident
     }
