@@ -282,7 +282,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "agenda"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "agenda"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
@@ -296,11 +296,12 @@ class BuildTests(unittest.TestCase):
         self.check_library(record, first, second, "village")
         self.check_library(record, first, second, "advance")
         self.check_library(record, first, second, "agenda")
+        self.check_library(record, first, second, "biography")
 
     def check_library(self, record, first, second, name):
         metadata = record["kernels"][name]
         expected = "hc_history_v1" if name in ("geography", "resident", "planning", "production", "encounter", "trade") else f"hc_{name}_v1"
-        if name == "agenda":
+        if name in build.PROGRAMS:
             expected = "hc_society_v1"
         self.assertEqual(metadata["entry"], expected)
         self.assertEqual(metadata["library"], digest(first / (name + ".metallib")))

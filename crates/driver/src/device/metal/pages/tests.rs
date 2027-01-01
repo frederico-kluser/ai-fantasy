@@ -131,3 +131,10 @@ fn given_a_refusal_when_reading_then_require_a_known_code_and_no_data() {
     assert_eq!(changed_output(4610, 1), Err(Error::Verification));
     assert_eq!(changed_output(4611, 1), Err(Error::Verification));
 }
+
+#[test]
+fn given_biography_when_admitting_then_bind_the_entire_batch() {
+    let frame = Frame::new(2, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Biography);
+    assert_eq!(changed_input(3072 + 17, 2), Err(Error::Input));
+}

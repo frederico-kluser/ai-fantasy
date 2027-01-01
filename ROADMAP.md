@@ -59,7 +59,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Bloqueada | — |
 | POR-02 | Cruzar salvamentos e medir o limite da simulação integrada | POR-01, JOG-03 | Pendente | — |
 | FUT-01 | Agenda por lotes e revalidação | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-01.md>) |
-| FUT-02 | História por pessoa, local e papel | JOG-03 | Pendente | — |
+| FUT-02 | História por pessoa, local e papel | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-02.md>) |
 | FUT-03 | Vizinhança e escuta na GPU | JOG-03 | Pendente | — |
 | FUT-04 | Lares, empregos e rotinas mutáveis | FUT-02 | Pendente | — |
 | FUT-05 | Memória privada e evocação | FUT-02 | Pendente | — |

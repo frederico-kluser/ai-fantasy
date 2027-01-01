@@ -54,6 +54,7 @@ mod local;
 pub use local::{Backend, Decision, LocalGpu};
 
 pub mod agenda;
+pub mod biography;
 pub mod chronicle;
 pub mod clock;
 pub mod encounter;
