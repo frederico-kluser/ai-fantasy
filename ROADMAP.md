@@ -67,7 +67,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | FUT-07 | Objetivos, planos e tempo de viagem | FUT-01, FUT-06 | Concluída | [Prova](<docs/evaluation/poc/FUT-07.md>) |
 | FUT-08 | Compra, retirada e consumo separados | FUT-07 | Pendente | — |
 | FUT-09 | Preços aprendidos por cada pessoa | FUT-08 | Pendente | — |
-| FUT-10 | Conversas com vontades independentes | FUT-03, FUT-06 | Pendente | — |
+| FUT-10 | Conversas com vontades independentes | FUT-03, FUT-06 | Concluída | [Prova](<docs/evaluation/poc/FUT-10.md>) |
 | FUT-11 | Promessas, crédito e reparação | FUT-08, FUT-10 | Pendente | — |
 | FUT-12 | Rumores, fontes e correções | FUT-11 | Pendente | — |
 | FUT-13 | Controle físico durante a gameplay | FUT-08 | Pendente | — |
