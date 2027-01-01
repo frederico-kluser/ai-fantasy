@@ -172,10 +172,24 @@ instalação.
 | "push" | branch ≠ protegida e nome válido → `oss-gate.sh push` → `git push -u origin <branch>`. |
 | "atualiza a branch" | `git fetch origin && git merge origin/main` (nunca rebase). |
 | "abre PR / merge" | título convencional → `gh pr create --base main` → `gh pr checks --watch` → `gh pr merge --squash --delete-branch`. |
-| "muda a versão" | `oss-version.py next` → manifestos → `oss-changelog.py --write`. |
+| "muda a versão" | `oss-version.py next` → manifestos → `oss-changelog.py --write` → commit candidato → `python3 -IB scripts/version_report.py record`. |
 | "release" | `oss-gate.sh release --version X.Y.Z` → tag anotada → `gh release create`. |
 | "muda CI" | editar workflows → `oss-pin-actions.sh` → confirmar o job agregador `build`. |
 | "dependência nova" | justificar, licença compatível com MIT, lockfile, testes, `npm audit`, `oss-gate.sh push --scan-only`. |
+
+### Testes, registro e limpeza entre versões
+
+- Para cada versão, teste o commit candidato e registre os resultados em Markdown em
+  `docs/evaluation/versions/<SHA completo>.md`. Faça um commit separado do relatório na
+  mesma branch. Se o código mudar, repita os testes e registre a nova revisão.
+- Siga o [procedimento de versão](docs/engineering/version-evidence.md). Em ensaios físicos,
+  registre também perfil, ferramentas, cenário, limites, tempos, memória, hashes, controles
+  e falhas. Guarde os anexos exigidos pelos protocolos de aceite.
+- Após cada execução, elimine as compilações, cópias de teste e caches descartáveis que
+  ela gerou, inclusive se falhar. Antes, registre a falha ou preserve a evidência necessária.
+  O mantenedor autorizou essa limpeza recorrente. Use alvos privados e confirme a origem
+  e a ausência de uso. Preserve código, arquivos versionados, trabalho local, chaves,
+  salvamentos, dados e resultados únicos. Em caso de dúvida, isole o item e informe o motivo.
 
 ## 9. Definition of Done
 
@@ -186,6 +200,7 @@ instalação.
 - [ ] Motor determinístico; nenhuma saída de modelo aplicada ao estado sem validação.
 - [ ] Chave e dados pessoais fora do código, dos logs e do git.
 - [ ] Especificações, ADRs e estado no ROADMAP atualizados; links válidos.
+- [ ] Registro de versão conferido quando aplicável e temporários da execução limpos.
 - [ ] Commits convencionais; branch correta; PR com plano de testes.
 - [ ] `oss-enforce.sh` e `oss-doctor.sh` sem `[FALTA]`.
 
