@@ -312,7 +312,7 @@ pub fn history(worker: &Path, count: u32, block: u32, input: &[u8]) -> Result<Ve
 
 /// Submit one to 1,025 independent HCS1 pages through a trusted local hc-guard.
 ///
-/// Program 1 selects the agenda. Each page holds up to 1,517 input words.
+/// Each reviewed program accepts pages of up to 1,517 input words.
 /// Successful rows and typed refusals retain input order. The worker and
 /// parent check every page before releasing any result.
 ///
