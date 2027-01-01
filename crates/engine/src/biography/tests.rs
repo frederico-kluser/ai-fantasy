@@ -196,7 +196,7 @@ fn given_an_unbound_fact_when_decoding_then_reject_a_denied_or_mismatched_grant(
 fn given_too_many_facts_when_framing_then_refuse_the_entire_candidate() {
     let mut data = Data::default();
     assert_eq!(
-        data.append(&fixture(), 1, vec![hire(); 65], vec![]),
+        data.append(&fixture(), 1, vec![hire(); 69], vec![]),
         Err(Error::Capacity)
     );
     assert!(Data::decode(&[u32::MAX, 0]).is_err());
@@ -279,3 +279,42 @@ fn given_identical_numeric_ids_when_packing_filters_then_retain_distinct_namespa
 }
 
 mod archive;
+
+#[test]
+fn given_viv02_full_root_when_storing_then_accept_68_pairs_and_reject_69() {
+    let mut words = vec![68, 68];
+    words.resize(2 + 68 * 21, 0);
+    let data = Data::decode(&words).unwrap();
+    let mut book = sample();
+    book.root = Arc::new(data);
+    let encoded = book.save().unwrap();
+    let (_, reopened, _) = storage::parse(&encoded).unwrap();
+    assert!(reopened == *book.root);
+    assert_eq!(
+        book.diagnostics(&offline(), 64).request(query(), 0).len(),
+        1443
+    );
+    words[0] = 69;
+    words.extend([0; 14]);
+    assert!(Data::decode(&words).is_err());
+}
+
+#[test]
+fn given_viv02_full_notices_when_adding_one_then_preserve_the_private_section() {
+    let mut words = vec![0, 68];
+    words.resize(2 + 68 * 7, 0);
+    let mut data = Data::decode(&words).unwrap();
+    let before = data.clone();
+    let notice = Notice {
+        event: 8,
+        reader: 7,
+        fields: Notice::ACTOR,
+        fidelity: 5010,
+        direct: true,
+    };
+    assert_eq!(
+        data.append(&fixture(), 1, vec![], vec![notice]),
+        Err(Error::Capacity)
+    );
+    assert!(data == before);
+}

@@ -1,6 +1,7 @@
 """Offline checks for the physical evidence readers. No worker is launched."""
 import unittest
 import probe
+import record
 import margins
 from unittest.mock import patch
 from suite import Plan, geometry, plan, revision
@@ -30,6 +31,28 @@ def sample():
 
 
 class Evidence(unittest.TestCase):
+    def test_given_biography_life_when_qualifying_then_cover_both_society_modules(self):
+        case = plan('biography_life')
+        self.assertEqual((case.task, case.example), ('VIV-02', 'check_biography_life'))
+        modules = {name: {'entry': 'hc_society_v1'} for name in ('biography', 'recall')}
+        record.check_society(modules, case)
+        modules['recall']['entry'] = 'hc_history_v1'
+        self.assertRaises(ValueError, record.check_society, modules, case)
+
+    def test_given_an_existing_society_plan_when_verifying_then_preserve_the_exact_entry(self):
+        case = plan('recall')
+        self.assertRaises(ValueError, record.check_society,
+                          {'recall': {'entry': 'hc_history_v1'}}, case)
+
+    def test_given_original_and_extended_histories_when_measuring_then_keep_separate_vectors(self):
+        self.assertEqual(plan('biography').summary(), 'verified=3 dispatches_each=183 rows=183')
+        self.assertEqual(plan('recall').summary(), 'verified=3 dispatches_each=177 rows=177')
+        case = plan('biography_life')
+        for width in (64, 128, 256):
+            self.assertEqual(case.jobs.count((4, 1, width)), 23)
+            self.assertEqual(case.jobs.count((14, 1, width)), 273)
+        self.assertEqual(len(case.jobs), 888)
+
     def test_given_detached_revision_when_checking_then_use_the_original_base(self):
         base = 'a' * 40
         ids = f"{base}\n{'b' * 40}\n{'c' * 40}\n"

@@ -22,6 +22,8 @@ mod wire;
 use wire::Data;
 
 const NONE: u32 = u32::MAX;
+pub(crate) const LIMIT: usize = 68;
+pub(crate) use storage::BOUND as BOOK_BYTES;
 
 /// A failure leaves the previous root and its next draw unchanged.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -272,14 +274,26 @@ impl Book {
     /// # Errors
     /// Rejects overflow, missing grants, invalid links and any failed device call.
     pub fn advance(&mut self, gpu: &LocalGpu, change: Change, block: u32) -> Result<(), Error> {
+        *self = self.advanced(gpu, change, block)?;
+        Ok(())
+    }
+
+    pub(crate) fn advanced(
+        &self,
+        gpu: &LocalGpu,
+        change: Change,
+        block: u32,
+    ) -> Result<Self, Error> {
         let mut journal = self.journal.clone();
         let mut data = (*self.root).clone();
         journal.advance(gpu, change.command, block)?;
         data.append(&journal, self.branch, change.facts, change.notices)?;
         let root = data.confirm(gpu, &journal, journal.revision(), block)?;
-        self.journal = journal;
-        self.root = root;
-        Ok(())
+        Ok(Self {
+            branch: self.branch,
+            journal,
+            root,
+        })
     }
 
     /// Copy a historical cut into a branch with a fresh caller-assigned ID.
@@ -296,10 +310,16 @@ impl Book {
         if branch == self.branch || branch == NONE {
             return Err(Error::Scope);
         }
+        let mut fork = self.cut(gpu, revision, block)?;
+        fork.branch = branch;
+        Ok(fork)
+    }
+
+    pub(crate) fn cut(&self, gpu: &LocalGpu, revision: usize, block: u32) -> Result<Self, Error> {
         let journal = self.journal.prefix(revision).ok_or(Error::Scope)?;
         let root = self.root.confirm(gpu, &self.journal, revision, block)?;
         Ok(Self {
-            branch,
+            branch: self.branch,
             journal,
             root,
         })

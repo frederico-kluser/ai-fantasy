@@ -4,7 +4,6 @@ use crate::clock::Tick;
 
 const F: usize = 14;
 const R: usize = 7;
-const LIMIT: usize = 64;
 const REPLY: Error = Error::Device(SocietyError::Reply);
 
 #[derive(Clone, Default, PartialEq, Eq)]

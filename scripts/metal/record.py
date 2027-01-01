@@ -80,11 +80,17 @@ def check_trial(logs, case, trial):
     demand(f'--example {case.example}\n' in trial, 'wrong consumer')
 
 
+def check_society(manifest, case):
+    programs = ('biography', 'recall') if case.name == 'biography_life' else (case.name,)
+    for name in programs:
+        demand(manifest[name]['entry'] == 'hc_society_v1', 'society entry ' + name)
+
+
 def libraries(logs, case):
     manifest = json.loads(logs['probe/manifest.json'])['kernels']
     demand({k: v['library'] for k, v in manifest.items()} == LIBRARIES, 'manifest')
     if any(job == 14 for job, _, _ in case.jobs):
-        demand(manifest[case.name]['entry'] == 'hc_society_v1', 'society entry')
+        check_society(manifest, case)
     measured = logs['meter/margins.identities'].splitlines()
     plain = logs['probe.log'].splitlines()
     balanced = logs['probe/identities.txt'].splitlines()

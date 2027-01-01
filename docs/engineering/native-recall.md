@@ -23,7 +23,7 @@ O exemplo confina a consulta à sessão histórica em `audit_receipts`. A funç�
 
 ## Seleção para a decisão
 
-Na consulta `inspect`, o índice do morador usa três máscaras de 64 bits. Elas marcam os episódios conhecidos no corte, as correspondências de contraparte ainda reconhecida e as do assunto. A GPU usa essas referências em ordem local, compara lugar e compromisso disponíveis e ordena a resposta. A versão `CueV1` inclui o limite de episódios considerados.
+Na consulta `inspect`, a GPU percorre os episódios em ordem local, ignora os futuros ou sem fidelidade, compara o assunto e a contraparte ainda reconhecida e verifica as pistas de lugar e compromisso disponíveis. A seleção considera diretamente cada posição até a de número 68 e ordena a resposta. A versão `CueV1` inclui o limite de episódios considerados.
 
 | Parcela | Cálculo em pontos-base |
 | --- | --- |
@@ -44,9 +44,9 @@ Na recepção e na leitura, o decodificador recusa o quadro inteiro se houver no
 
 ## Capacidade e continuação
 
-O [transporte](<../../crates/engine/src/recall/wire.rs>) separa três operações de uma linha cada. O registro transporta a seção HCB1 completa e os IDs já registrados. O limite de 64 episódios por morador admite até 1.420 palavras de entrada, inclusive a tentativa de excesso. O histórico admite 64 reforços por morador. A pergunta ocupa até 972 palavras e o relato até 1.068, incluindo as 16 decisões simultâneas do relógio. O espaço de resposta é independente. Cada consulta usa de uma a oito lembranças como limite e devolve até 113 palavras, incluindo o ato. O resultado pode ser vazio.
+O [transporte](<../../crates/engine/src/recall/wire.rs>) separa três operações de uma linha cada. O registro transporta a seção HCB1 completa e os IDs já registrados. O limite de 68 episódios por morador admite até 1.508 palavras de entrada, inclusive a tentativa de excesso. O histórico admite 64 reforços por morador. A pergunta ocupa até 1.020 palavras e o relato até 1.116, incluindo as 16 decisões simultâneas do relógio. O espaço de resposta é independente. Cada consulta usa de uma a oito lembranças como limite e devolve até 113 palavras, incluindo o ato. O resultado pode ser vazio.
 
-A memória fica vinculada ao número do ramo e à revisão aplicada. Use IDs inéditos de ramo. Para reconstruir o estado, o coordenador conserva as impressões e as propostas de relato na ordem em que foram aceitas, junto dos comandos do ramo. Ao reproduzir a biografia, reaplique essas entradas nos mesmos cortes. O HCB1 isolado conserva fatos e recibos. A interpretação privada exige também as entradas do domínio.
+A memória fica vinculada ao número do ramo e à revisão aplicada. Use IDs inéditos de ramo. Para reconstruir o estado, o coordenador conserva as impressões e as propostas de relato na ordem em que foram aceitas, junto dos comandos do ramo. Ao reproduzir a biografia, reaplique essas entradas nos mesmos cortes. O HCB1 isolado conserva fatos e recibos. A interpretação privada exige também as entradas do domínio. Para manter e retomar as duas partes em conjunto, consulte [PersonalHistory e o arquivo HCL1](<native-biography.md#continuação-privada-de-viv-02>). A consulta dessa API restringe o morador ao instante corrente do seu ramo.
 
 ## Reprodução
 
