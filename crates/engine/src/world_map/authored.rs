@@ -8,6 +8,8 @@ use crate::production::Worker;
 use std::{fmt, num::NonZeroU32};
 
 mod check;
+mod settlement;
+pub use settlement::{Home, Settlement, SettlementError, Settler};
 
 /// Place coordinates in signed whole units of [Layout::centimetres_per_unit].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -242,3 +244,6 @@ impl<'a> AuthoredVillage<'a> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

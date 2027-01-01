@@ -236,3 +236,10 @@ fn given_futures_when_admitting_then_bind_the_entire_batch() {
     assert_eq!(frame.program, Program::Futures);
     assert_eq!(changed_input(3072 + 17, 16), Err(Error::Input));
 }
+
+#[test]
+fn given_authored_villages_when_admitting_then_require_the_same_tag_on_every_row() {
+    let frame = Frame::new(17, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Authored);
+    assert_eq!(changed_input(3072 + 17, 17), Err(Error::Input));
+}

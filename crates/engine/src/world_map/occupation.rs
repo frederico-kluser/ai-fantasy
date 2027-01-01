@@ -74,7 +74,7 @@ pub struct Occupation {
 }
 
 impl Readiness {
-    fn decode(tag: u32, missing: u32) -> Option<Self> {
+    pub(super) fn decode(tag: u32, missing: u32) -> Option<Self> {
         match (tag, missing) {
             (0, 0) => Some(Self::Ready),
             (1, 0) => Some(Self::Crisis),
