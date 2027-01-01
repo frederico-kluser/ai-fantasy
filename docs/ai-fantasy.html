@@ -147,7 +147,7 @@ footer .wrap{justify-content:space-between;font-size:14px;padding:24px 0 36px}
 <path d="M9 31V17l5 2 3-4v8h12v-8l3 4 5-2v14l-14 8Z" fill="#eac482" stroke="#eac482"/>
 <path d="M19 24v-9l4-5 4 5v9M23 13V6" stroke="#eac482"/><path d="M20 37v-7q3-6 6 0v7M13 25v3m20-3v3m-10-11v2"/>
 </svg>AI Fantasy</a>
-<nav aria-label="Seções"><a href="#historia">A história</a><a href="#motor">O motor</a><a href="#limites">Limites</a><a href="#problemas">Problemas</a></nav>
+<nav aria-label="Seções"><a href="#historia">A história</a><a href="#motor">O motor</a><a href="#limites">Limites</a><a href="#mvp">MVP</a><a href="#problemas">Problemas</a></nav>
 <a class="source" href="https://github.com/frederico-kluser/ai-fantasy" target="_blank" rel="noopener">GitHub<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
 </div>
 </header>
@@ -165,7 +165,7 @@ footer .wrap{justify-content:space-between;font-size:14px;padding:24px 0 36px}
 <div class="fact"><svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="6"/><path d="M13 38v-5a11 10 0 0 1 22 0v5H13Zm21-27a5 5 0 1 1 0 10m2 4q9 0 9 10h-6M14 11a5 5 0 1 0 0 10m-2 4Q3 25 3 35h6M19 38v-6m10 6v-6"/></svg><div><span class="number">100</span><small>moradores</small></div></div>
 <div class="fact"><svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 19h36M15 5v9m18-9v9M14 26h3m5 0h3m5 0h3m-19 8h3m5 0h3m5 0h3"/></svg><div><span class="number">30</span><small>dias simulados</small></div></div>
 <div class="fact"><svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 40v-8C24 21 9 27 9 13V6m-6 6 6-6 6 6m9 21c0-12 15-6 15-20V6m-6 6 6-6 6 6"/><circle cx="24" cy="41" r="3" fill="#faf7ef"/></svg><div><span class="number">2</span><small>futuros comparados</small></div></div>
-<div class="fact"><svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 36V5m0 2c12-9 17 8 30 0l-5 10 5 8c-11 8-19-8-30 0m-7 17 12-7 6 3 6-6 14 10Z"/></svg><div><span class="number">6 de 7</span><small>marcos concluídos</small></div></div>
+<div class="fact"><svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 36V5m0 2c12-9 17 8 30 0l-5 10 5 8c-11 8-19-8-30 0m-7 17 12-7 6 3 6-6 14 10Z"/></svg><div><span class="number">6 de 7</span><small>marcos originais</small></div></div>
 </div>
 <section class="chapter wrap" id="historia">
 <div class="rubric">O mercado da vila</div>
@@ -234,14 +234,26 @@ footer .wrap{justify-content:space-between;font-size:14px;padding:24px 0 36px}
 <p>O Mac compilou o consumidor em 72 s e o supervisor em 13,2 s no disco externo. Esses tempos não permitem dizer quanto mudaria com outro disco.</p>
 </div>
 </section>
+<section class="chapter split wrap" id="mvp" aria-labelledby="proxima-vila">
+<div><div class="rubric">Próxima prova · MVP</div>
+<h2 id="proxima-vila">A vila consegue se sustentar?</h2>
+<p>O teste de Ana define de antemão quem trabalha e quem negocia. Agora o desafio é importar uma vila e descobrir quem vai oferecer um serviço, quem precisa dele e como os dois combinam o preço.</p>
+<p class="note">O <a href="https://github.com/frederico-kluser/ai-fantasy/blob/main/ROADMAP.md#ordem-das-entregas">roteiro</a> reserva 17 tarefas para a primeira demonstração completa pela API local. A prova exige os três resultados na mesma versão, com 100 moradores durante 30 dias.</p>
+</div>
+<div>
+<article class="issue"><h3>01 · Trabalho entre famílias</h3><p>Preservar as casas, os bens e os moradores definidos pelo criador. Conferir quem volta a trabalhar, comprar e produzir por necessidade, incluindo tentativas frustradas e o destino de cada pagamento.</p></article>
+<article class="issue"><h3>02 · Reputação com origem</h3><p>Seguir uma entrega até a próxima contratação. Comparar quem viu o serviço, quem só ouviu um relato e quem ficou de fora. Repetir sem a conversa e observar o que muda.</p></article>
+<article class="issue"><h3>03 · Dois futuros recuperáveis</h3><p>Salvar o dia 15, mudar uma decisão em apenas um ramo e reabrir os dois em outro processo. Até o dia 30, cada ramo deve reproduzir seu próprio resultado, inclusive para as pessoas fora de cena.</p></article>
+</div>
+</section>
 <section id="problemas" class="chapter split wrap">
-<div><div class="rubric">Problemas em aberto</div><h2>O que falta resolver</h2><p>O roteiro ativo tem <strong>33 de 34 tarefas concluídas</strong>. Para fechar o sétimo marco, falta testar a continuação da vila nas duas plataformas.</p></div>
+<div><div class="rubric">Problemas em aberto</div><h2>O que falta resolver</h2><p>O roteiro reúne <strong>33 provas concluídas</strong>, 17 tarefas até o aceite do MVP e outras 10 para depois. A primeira etapa é importar uma vila e completar apenas as vagas autorizadas.</p></div>
 <div>
 <article class="issue"><h3>Um jogo salvo precisa sobreviver à troca de máquina</h3><p>O teste do relógio cobre parte do motor. Ainda é preciso abrir no M1 uma vila salva na RTX e repetir o caminho inverso. As duas continuações devem preservar os eventos, os saldos e as pendências em pelo menos duas escalas.</p></article>
 <article class="issue"><h3>A pressão de memória pode interromper o teste</h3><p>Na RTX, o supervisor interrompeu uma tentativa após quatro envios. Quando a máquina recuperou a margem, uma nova série concluiu os 69. Os registros das duas tentativas foram preservados.</p></article>
 <article class="issue"><h3>A história de Ana depende de Metal</h3><p>Na revisão <code>919abe22</code>, a operação social usada em FUT-16 devolve <code>Worker</code> no Linux. Para executar esse cenário, é preciso o caminho Metal do macOS. Sem GPU compatível, a simulação para.</p></article>
 <article class="issue"><h3>O erro pode esconder a causa</h3><p>Duas coletas instrumentadas no M1 pararam antes do fim. Uma investigação separada identificou pressão de memória. O código de erro agrupa várias causas, por isso não dá para saber o que interrompeu cada tentativa. As quatro passagens finais terminaram.</p></article>
-<article class="issue"><h3>A amostra é pequena</h3><p>Em quatro vilas com decisões autônomas houve uma demissão, nenhum relato ao credor e nenhuma recusa. A comparação de Ana explica uma sequência de causas. A amostra não permite estimar com que frequência isso ocorre.</p></article>
+<article class="issue"><h3>A amostra é pequena</h3><p>Quatro sementes variaram a manutenção do posto e a oportunidade de contato. Houve uma demissão, nenhum relato ao credor e nenhuma recusa. A comparação de Ana explica uma sequência de causas. A amostra não permite estimar com que frequência isso ocorre.</p></article>
 </div>
 </section>
 <section class="wrap" id="fontes">

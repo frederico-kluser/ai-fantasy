@@ -9,13 +9,15 @@
   <a href="ROADMAP.md"><img src="https://img.shields.io/badge/status-roadmap-blue.svg" alt="Planejamento do motor nativo"></a>
 </p>
 
-O Hermeneutic Core é uma biblioteca Rust para jogos. A GPU simula as decisões dos moradores, as conversas e suas consequências. O jogo controla o avanço do tempo, consulta o histórico e pode informar o resultado de uma ação física.
+O Hermeneutic Core é uma biblioteca Rust para jogos. A GPU simula as decisões dos moradores, as conversas e suas consequências. O consumidor de teste controla o avanço do tempo, consulta o histórico e pode informar o resultado de uma ação física.
 
 [Apresentação ilustrada em HTML](<docs/ai-fantasy.html>) · Baixe o arquivo e abra no navegador para comparar a história de Ana nos dias 3, 5, 15 e 30. A apresentação funciona offline. Os links para as provas abrem no GitHub.
 
-No Apple M1, a [visita ao mercado](<docs/evaluation/poc/JOG-03.md>) demonstrou os seis primeiros [marcos](<ROADMAP.md#marcos>) com 100 moradores por 30 dias. A [expansão local](<docs/evaluation/poc/FUT-16.md>) mostrou como um turno de trabalho muda o pagamento de uma dívida e a resposta ao próximo pedido de crédito. O sétimo marco ainda exige qualificar a portabilidade e a escala entre Metal e CUDA.
+No Apple M1, a [visita ao mercado](<docs/evaluation/poc/JOG-03.md>) demonstrou os seis primeiros [marcos](<ROADMAP.md#marcos>) com 100 moradores por 30 dias em um calendário fixo. A [expansão local](<docs/evaluation/poc/FUT-16.md>) mostrou como um turno de trabalho muda o pagamento de uma dívida e a resposta ao próximo pedido de crédito. O sétimo marco ainda exige qualificar a portabilidade e a escala entre Metal e CUDA.
 
-[Produto](<docs/product.md>) · [História e interação com o jogo](<docs/architecture/adr/0097-living-society.md>) · [Roteiro ativo](<ROADMAP.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>)
+**Próxima entrega · [MVP-01](<ROADMAP.md#mvp-da-sociedade-local>).** Durante 30 dias, 100 moradores de uma vila importada e pré-configurada decidirão quando contratar um serviço. A prova acompanhará a qualidade das entregas e o efeito de um rumor na escolha seguinte. No dia 15, uma intervenção abrirá um segundo futuro para comparar com o original até o dia 30. O [gerador interno](<docs/architecture/adr/0101-authored-worlds.md>) calibrará o cenário sem IA. O jogo receberá o universo completo em um pacote executável mínimo com API local e histórico integral.
+
+[Produto](<docs/product.md>) · [Decisões D-51 a D-62](<docs/planning/decisions.md#sociedade-viva-para-jogos>) · [História e interação com o jogo](<docs/architecture/adr/0097-living-society.md>) · [Roteiro ativo](<ROADMAP.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>)
 
 ## Criar uma vila e conferir o ano
 
@@ -78,9 +80,23 @@ cargo xtask graph
 cargo xtask roadmap audit
 ```
 
+## Testar uma versão e limpar os temporários
+
+Antes de publicar uma versão, faça o commit candidato na branch de trabalho. Na raiz limpa, em Linux x86_64, execute o [procedimento de versão](<docs/engineering/version-evidence.md>).
+
+```bash
+python3 -IB scripts/version_report.py record
+```
+
+O comando testa o workspace, confere o grafo e o roteiro, faz um commit com os resultados em `docs/evaluation/versions/<SHA>.md` e limpa o alvo Cargo privado. O SHA identifica o código que passou pelos testes. O CI confere o vínculo e repete a contagem. Se uma etapa falhar, preserve o diagnóstico antes de corrigir o problema. O alvo descartável também passa pela verificação de limpeza na saída.
+
+Mantenha as medidas de GPU e os registros obrigatórios nas provas por tarefa. Remova as cópias de teste descartáveis assim que conferir os resultados. Preserve os arquivos do projeto, os salvamentos e as alterações locais. O histórico da vila segue a política do jogo, independente da limpeza das compilações.
+
 ## Desenvolvimento da prova de conceito
 
-O [DAG v4](<ROADMAP.md#dag>) organiza o trabalho por dependências. A [expansão local](<roadmap-futere.md>) parte da [visita ao mercado](<docs/engineering/native-market-game.md>) no M1. A [qualificação entre perfis](<docs/engineering/native-clock-profiles.md>) ainda requer execução física na RTX. Os três contratos iniciais já estão na biblioteca.
+O [DAG v4](<ROADMAP.md#dag>) reúne as 16 provas da [expansão local](<ROADMAP.md#expansão-local>) no M1 e as tarefas de [vida contínua na vila](<ROADMAP.md#vida-contínua-na-vila>). A integração começa pela importação do mundo do criador. O MVP exige prova em uma GPU compatível. A [qualificação do relógio em Metal e CUDA](<docs/evaluation/poc/POR-01.md>) foi concluída para os casos medidos. A transferência de salvamentos entre plataformas e a [campanha anual integrada](<docs/engineering/society-dag.md#viv-08>) ficam para depois do MVP.
+
+Os três contratos iniciais já estão na biblioteca.
 
 | Contrato | O que define |
 | --- | --- |
@@ -97,7 +113,7 @@ python3 .agents/ai-fantasy-coala-agent-skill/scripts/coala.py recall "DAG depend
 
 ### Histórico e diagnósticos do motor nativo
 
-Em 31/12/2026, a transição preservou o [índice de 136 fichas e os recibos já obtidos](<ROADMAP-native.md#dag>) e as [dívidas técnicas](<docs/planning/technical-debt.md>). A quitação de memória segue o [procedimento de integração](<docs/engineering/native-evidence.md>). Use `cargo xtask roadmap qualify` para identificar a primeira conferência pendente de prova física. Após quitar VRM-07, consulte `cargo xtask roadmap next` para a correção de VRM-08.
+O [índice de 136 fichas](<docs/planning/archive/ROADMAP-native.md#dag>) conserva os recibos da etapa nativa. A [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) encerrou a primeira qualificação de memória. Consulte as [dívidas técnicas](<docs/planning/technical-debt.md>) e o [procedimento de integração](<docs/engineering/native-evidence.md>) para interpretar as provas de cada perfil.
 
 A [sonda de memória](<docs/engineering/native-supervision.md>) confere a máquina em repouso e testa a interrupção de uma carga ociosa. A [inspeção da GPU](<docs/engineering/native-device.md>) confere a RTX 4070 Laptop e os limites de memória antes de criar contexto. A [receita do módulo](<docs/engineering/native-module.md>) reproduz o PTX, valida a arquitetura e as entradas, carrega a sonda e confere a liberação dos recursos. A [prova de ABI](<docs/engineering/native-abi.md>) executa a primeira leitura e escrita na GPU e verifica campos e sentinelas byte a byte. O [despacho de diagnóstico](<docs/engineering/native-dispatch.md>) ensaia a fila, a confirmação de término, o aborto e a liberação dos recursos. O [custo de um lote](<docs/engineering/native-memory.md>) é calculado em bytes antes da primeira reserva. `cargo xtask memory LINHAS` mostra a conta sem placa.
 
@@ -231,7 +247,8 @@ Código sob [MIT](<LICENSE>). Pesos de modelos não são distribuídos com o pro
 
 AI Fantasy is building **Hermeneutic Core**, a local Rust library for simulating people,
 relationships and trade on the GPU. The [native examples](<docs/engineering/native-migration.md>)
-run separate village and social scenarios. The [roadmap](<ROADMAP.md>) aims to connect them
-in a 30-day simulation of 100 residents. A game will be able to resume day 15, attempt a
-physical action and report its outcome, then compare how the residents respond.
+include a controlled 30-day market scenario with 100 residents on Apple M1. A test client
+reopened day 15 and compared two outcomes of a walk. The [roadmap for the MVP](<ROADMAP.md#mvp-da-sociedade-local>)
+calls for testing recurring services, reputation and autonomous choices in an imported village.
+The planned package includes the complete world, a local server and a game API.
 The TypeScript prototype supplies historical reference cases.

@@ -1,10 +1,10 @@
 # Arquivo histórico do roteiro de 125 tarefas
 
-> **Encerrado em 22/12/2026.** Esta fotografia de `b5b06fd` preserva evidências e referências do protótipo. As instruções de retomada abaixo perderam a vigência. Siga o [roteiro Rust e GPU](<ROADMAP.md>) e a [decisão 0090](<docs/architecture/adr/0090-native-gpu-engine.md>).
+> **Encerrado em 22/12/2026.** Esta fotografia de `b5b06fd` preserva evidências e referências do protótipo. As instruções de retomada abaixo perderam a vigência. Siga o [roteiro Rust e GPU](<../../../ROADMAP.md>) e a [decisão 0090](<../../architecture/adr/0090-native-gpu-engine.md>).
 
 **Revisão após a pesquisa de 18 de dezembro de 2026** · 125 tarefas · 18 frentes · 235 dependências diretas · 53 níveis. O plano parte do motor de conversas e termina em [ENT-06](#ent-06). As tabelas do [DAG](#dag) registram o andamento das tarefas e as evidências das 424 situações de teste e dos 299 critérios de aceite.
 
-[Retomar o trabalho](#retomada) · [Rota até a entrega](#rota-até-a-entrega) · [Contrato inicial](#base-01) · [O que mudou](#o-que-a-pesquisa-mudou) · [Ensaios](#protocolos-de-decisão) · [Fontes e decisões](<docs/planning/research-findings.md>) · [Decisões](#decisões) · [Marcos](#marcos) · [DAG](#dag) · [Paralelismo](#paralelismo) · [Prompts completos](#prompts-completos) · [Histórico](#histórico)
+[Retomar o trabalho](#retomada) · [Rota até a entrega](#rota-até-a-entrega) · [Contrato inicial](#base-01) · [O que mudou](#o-que-a-pesquisa-mudou) · [Ensaios](#protocolos-de-decisão) · [Fontes e decisões](<../research-findings.md>) · [Decisões](#decisões) · [Marcos](#marcos) · [DAG](#dag) · [Paralelismo](#paralelismo) · [Prompts completos](#prompts-completos) · [Histórico](#histórico)
 
 > **Primeira entrega escolhida — uma vila com 100 a 300 habitantes iniciais durante 50 anos.** Qualquer pessoa pode ser acompanhada desde a infância, ter uma ideia, formar relações, poupar para comprar uma casa, falhar, mudar de opinião e deixar bens ou costumes para a próxima geração. A vila inteira evolui sem jogador, Decision 2 ou LLM. A família serve de ensaio. O primeiro parecer de entrega é [VIL-07](#vil-07).
 
@@ -31,7 +31,7 @@ Na pausa, `origin` continha apenas `main` e a branch de CUL-01. As demais pontas
 
 1. Confira o repositório e o PR a partir da raiz. Compare cada ponta com a tabela. Se já houver um squash, confira o PR e a evidência na `main` antes de reaplicar qualquer mudança.
 2. Reutilize a worktree correspondente. Se houver alterações locais, preserve-as antes de sincronizar. Na branch da tarefa, faça `git merge origin/main`. Ao resolver conflitos, mantenha as evidências que já entraram no DAG e confira as exportações do motor, os testes e o backlog das duas revisões.
-3. Leia o [guia](<docs/planning/prompts/README.md>) e o prompt do ID. Consulte o relatório de cada branch em `docs/evaluation/2026-12-22-<id-em-minúsculas>-*.md`. ECO-07 ainda precisa produzir o seu. Refaça primeiro o menor caso alterado e depois os [gates](#contrato-de-execução) na mesma revisão.
+3. Leia o [guia](<../prompts/README.md>) e o prompt do ID. Consulte o relatório de cada branch em `docs/evaluation/2026-12-22-<id-em-minúsculas>-*.md`. ECO-07 ainda precisa produzir o seu. Refaça primeiro o menor caso alterado e depois os [gates](#contrato-de-execução) na mesma revisão.
 4. Abra um PR por tarefa com evidência e plano de reversão. Registre a prova na linha do ID e libere apenas sucessores com **todas** as dependências atendidas. Após os checks verdes, integre por squash, confira a `main` e só então remova a branch integrada. Atualize este resumo ao fazer uma nova pausa.
 
 ```bash
@@ -44,7 +44,7 @@ gh pr checks 158
 git -C ../ai-fantasy.worktrees/cul-01 status --short --branch
 ```
 
-**Recuperação em outra máquina.** A cópia local desta pausa fica em `.work/roadmap-20261222/retomada-2026-12-22.bundle`, fora do Git. Copie o arquivo junto com o projeto. Em um clone novo, use os comandos abaixo a partir da raiz, ajustando o caminho do arquivo. Eles recuperam as referências em `retomada/` sem alterar a `main`. Compare as pontas com a tabela antes de criar as worktrees ausentes pelo [guia](<docs/planning/prompts/README.md>), usando como base `retomada/<branch>` para cada trabalho recuperado.
+**Recuperação em outra máquina.** A cópia local desta pausa fica em `.work/roadmap-20261222/retomada-2026-12-22.bundle`, fora do Git. Copie o arquivo junto com o projeto. Em um clone novo, use os comandos abaixo a partir da raiz, ajustando o caminho do arquivo. Eles recuperam as referências em `retomada/` sem alterar a `main`. Compare as pontas com a tabela antes de criar as worktrees ausentes pelo [guia](<../prompts/README.md>), usando como base `retomada/<branch>` para cada trabalho recuperado.
 
 ```bash
 arquivo=.work/roadmap-20261222/retomada-2026-12-22.bundle
@@ -57,7 +57,7 @@ git branch -r --list 'retomada/*'
 
 ### Regressão do inventor
 
-O ensaio conjunto revelou que um inventor no mesmo grupo do aprendiz podia receber `INVALID_EVIDENCE` por falta de uma relação consigo mesmo. O [patch com teste e correção](<docs/planning/retomada-2026-12-22-inventor.patch>) reproduz os dois arquivos validados no ensaio. Ele ainda precisa entrar no código de TEC-01. A ordem sugerida aqui evita adicionar uma dependência artificial ao DAG.
+O ensaio conjunto revelou que um inventor no mesmo grupo do aprendiz podia receber `INVALID_EVIDENCE` por falta de uma relação consigo mesmo. O [patch com teste e correção](<../retomada-2026-12-22-inventor.patch>) reproduz os dois arquivos validados no ensaio. Ele ainda precisa entrar no código de TEC-01. A ordem sugerida aqui evita adicionar uma dependência artificial ao DAG.
 
 Na worktree de TEC-01, **depois de incorporar CUL-01 pela main**, confira se o caso já foi corrigido. O exemplo supõe as worktrees `tec-01` e `roadmap-retomada` lado a lado. Se o roteiro já estiver integrado, use o arquivo em `docs/planning/` da própria branch. Se a verificação de aplicação falhar, compare os dois trechos com o código atual. Preserve a regressão ao adaptar a correção.
 
@@ -94,15 +94,15 @@ Esta é uma ordem possível para trabalhar em série a partir de `e7da73d`. Dent
 | 7 · Países e mundo | [PAI-01 a 05](#p14) → [MUN-01 a 05](#p15) | Medir erro, cobertura e custo em cada escala e na troca de foco. |
 | 8 · Usos e encerramento | [USO-01 a 05](#p16) → [ENT-02 a 06](#p17) | Confirmar os três usos, instalação, privacidade, acessibilidade, compatibilidade e reversão. Encerrar em [ENT-06](#ent-06). |
 
-**Antes de abrir a reserva.** [VIL-03](<docs/evaluation/2026-12-22-vil-03-village-pilot.md>) mediu um piloto de um ano. Mantenha a reserva fechada até integrar VIL-04, OBSERV-02 e OBSERV-03. Confira o [protocolo de VIL-05](<docs/engineering/village-performance.md#17-registro-de-vil-05>), a [ficha congelada](<eval/village/performance/budget-sheet.json>) e o [plano v2](<eval/village/performance/reservation-plan-v2.json>). Registre a abertura após a revisão. Preserve as fundações de 100 e 300 habitantes e registre interrupções por memória como tentativas censuradas.
+**Antes de abrir a reserva.** [VIL-03](<../../evaluation/2026-12-22-vil-03-village-pilot.md>) mediu um piloto de um ano. Mantenha a reserva fechada até integrar VIL-04, OBSERV-02 e OBSERV-03. Confira o [protocolo de VIL-05](<../../engineering/village-performance.md#17-registro-de-vil-05>), a [ficha congelada](<../../../eval/village/performance/budget-sheet.json>) e o [plano v2](<../../../eval/village/performance/reservation-plan-v2.json>). Registre a abertura após a revisão. Preserve as fundações de 100 e 300 habitantes e registre interrupções por memória como tentativas censuradas.
 
-**Avaliação humana e conclusão.** A [avaliação histórica das conversas](<docs/evaluation/2026-12-17.md>) segue separada. Em VIL-07, distinga funcionamento, plausibilidade e percepção humana. Em [NAR-07](#nar-07) e [ENT-03](#ent-03), informe quantos leitores participaram e marque a avaliação como pendente se faltarem dados. Com bloqueio crítico em ENT-06, emita parecer parcial e reabra os IDs responsáveis. Publicar uma versão é uma decisão separada.
+**Avaliação humana e conclusão.** A [avaliação histórica das conversas](<../../evaluation/2026-12-17.md>) segue separada. Em VIL-07, distinga funcionamento, plausibilidade e percepção humana. Em [NAR-07](#nar-07) e [ENT-03](#ent-03), informe quantos leitores participaram e marque a avaliação como pendente se faltarem dados. Com bloqueio crítico em ENT-06, emita parecer parcial e reabra os IDs responsáveis. Publicar uma versão é uma decisão separada.
 
 ## O que a pesquisa mudou
 
 A simulação precisa conseguir responder a uma pergunta antes de publicar o resultado de uma cidade ausente. **Existe pelo menos uma sequência de vidas que produz todos esses números e respeita o que as outras cidades já viram?** A resposta precisa valer para o período inteiro. Uma peça única que termina o primeiro ano com Caio não pode começar o segundo com Dora sem uma transferência entre os dois.
 
-A [pesquisa recebida](<docs/studies/AI-Fantasy-Pesquisa.md>) e os [ensaios originais](<docs/studies/AI-Fantasy-Ensaios.zip>) fundamentam esta revisão. A [síntese por mecanismo](<docs/planning/research-findings.md>) relaciona R01 a R16 às tarefas e às evidências disponíveis. O relato de um jogo comercial inspira alternativas. Um teste aritmético pode eliminar uma delas. A validade de uma vila durante 50 anos continua em aberto.
+A [pesquisa recebida](<../../studies/AI-Fantasy-Pesquisa.md>) e os [ensaios originais](<../../studies/AI-Fantasy-Ensaios.zip>) fundamentam esta revisão. A [síntese por mecanismo](<../research-findings.md>) relaciona R01 a R16 às tarefas e às evidências disponíveis. O relato de um jogo comercial inspira alternativas. Um teste aritmético pode eliminar uma delas. A validade de uma vila durante 50 anos continua em aberto.
 
 | Mudança adotada | Como verificar no plano |
 | --- | --- |
@@ -114,7 +114,7 @@ A [pesquisa recebida](<docs/studies/AI-Fantasy-Pesquisa.md>) e os [ensaios origi
 
 ### Ordem inicial das dependências
 
-1. [BASE-01](#base-01) fixa o contrato da vila. Em paralelo, [PES-01](#pes-01) confere as fontes primárias das decisões de maior risco. O relatório entregue já orienta os prompts. A [conferência independente de 2026-12-18](<docs/planning/research-audit-2026-12-18.md>) registra o resultado.
+1. [BASE-01](#base-01) fixa o contrato da vila. Em paralelo, [PES-01](#pes-01) confere as fontes primárias das decisões de maior risco. O relatório entregue já orienta os prompts. A [conferência independente de 2026-12-18](<../research-audit-2026-12-18.md>) registra o resultado.
 2. Com BASE-01 integrado, prepare a referência histórica das conversas em [BASE-02](#base-02), o desenho dos ensaios em [BASE-03](#base-03) e as comparações da história humana em [BASE-04](#base-04).
 3. [RET-00](#ret-00) usa apenas PES-01 e BASE-03. [BASE-05](#base-05) comprova o isolamento das portas de inferência disponíveis antes do calendário. [HIS-01](#his-01) cataloga fontes. As três tarefas podem evoluir em paralelo.
 4. O primeiro resultado visível é [um mês de dois lares](#lar-07). A entrega de produto continua em [VIL-07](#vil-07). A prova de reconstrução bloqueia [APR-01](#apr-01) e seus sucessores enquanto estiver pendente.
@@ -138,13 +138,13 @@ Ao voltar, o mecanismo de busca pode usar o destino para testar uma hipótese. O
 
 ## Direção
 
-Imagine duas famílias que dependem de um moinho. A proprietária vende o bem para manter a casa. O irmão sabe da promessa feita aos filhos e só descobre meses depois que o contrato preservou seu emprego. O arquivo deve mostrar quem comprou, quando a dívida venceu e quem conhecia a cláusula. A relação entre os irmãos pode se recuperar ou piorar. O autor de uma história pode pedir as duas versões anos depois. O [exemplo completo](<docs/planning/village-vision.md#a-venda-do-moinho>) é um caso de projeto.
+Imagine duas famílias que dependem de um moinho. A proprietária vende o bem para manter a casa. O irmão sabe da promessa feita aos filhos e só descobre meses depois que o contrato preservou seu emprego. O arquivo deve mostrar quem comprou, quando a dívida venceu e quem conhecia a cláusula. A relação entre os irmãos pode se recuperar ou piorar. O autor de uma história pode pedir as duas versões anos depois. O [exemplo completo](<../village-vision.md#a-venda-do-moinho>) é um caso de projeto.
 
 ### Onde estamos
 
-O [produto existente](<docs/product.md>) encena conversas por fatias. O [elenco](<packages/engine/src/generation/input.ts>) admite oito personagens. A [continuidade](<packages/engine/src/continuity/gap.ts>) ajusta saudade, esquecimento e tendências. A [idade](<packages/engine/src/character/state.ts>) ainda é uma faixa de apresentação. As [15 vontades](<packages/engine/src/presets/drives.ts>) ajudam a escolher atos. O [arquivo da sessão](<packages/engine/src/session/log.ts>) já registra entradas, sorteios e eventos. A vila precisa executar tudo o que ocorre entre os encontros e preservar os efeitos.
+O [produto existente](<../../product.md>) encena conversas por fatias. O [elenco](<../../../packages/engine/src/generation/input.ts>) admite oito personagens. A [continuidade](<../../../packages/engine/src/continuity/gap.ts>) ajusta saudade, esquecimento e tendências. A [idade](<../../../packages/engine/src/character/state.ts>) ainda é uma faixa de apresentação. As [15 vontades](<../../../packages/engine/src/presets/drives.ts>) ajudam a escolher atos. O [arquivo da sessão](<../../../packages/engine/src/session/log.ts>) já registra entradas, sorteios e eventos. A vila precisa executar tudo o que ocorre entre os encontros e preservar os efeitos.
 
-A [rodada social integrada](<docs/evaluation/2026-12-17-composed-social-cohorts.md>) teve 800 execuções, 900 fatias, zero divergências de replay e zero inferências. Em oito participantes fixos, a mediana das médias sem rastro foi de 14,28 ms por passo. Uma fatia observada de 600 passos, iniciada com oito NPCs, chegou a 49,25 MB de log. O [servidor](<apps/server/src/config.ts>) aceita por padrão 32 MiB por pedido de gravação. Medir os bytes de transporte antes de decidir o formato da vila. A [avaliação humana](<docs/evaluation/2026-12-17.md#validação-humana>) do simulador de conversa continua pendente.
+A [rodada social integrada](<../../evaluation/2026-12-17-composed-social-cohorts.md>) teve 800 execuções, 900 fatias, zero divergências de replay e zero inferências. Em oito participantes fixos, a mediana das médias sem rastro foi de 14,28 ms por passo. Uma fatia observada de 600 passos, iniciada com oito NPCs, chegou a 49,25 MB de log. O [servidor](<../../../apps/server/src/config.ts>) aceita por padrão 32 MiB por pedido de gravação. Medir os bytes de transporte antes de decidir o formato da vila. A [avaliação humana](<../../evaluation/2026-12-17.md#validação-humana>) do simulador de conversa continua pendente.
 
 | Preservar | Adaptar | Construir |
 | --- | --- | --- |
@@ -161,7 +161,7 @@ A estratégia proposta é manter o núcleo em TypeScript enquanto se mede a carg
 - Uma ação sugerida por um jogo externo passa por elegibilidade e validação. Um usuário pode inspecionar ou ramificar uma campanha. Escrever uma história, trocar narrador ou desligar a IA conserva as decisões e os próximos sorteios.
 - Na vila, o Decision 2 classifica evidências já estabelecidas para a apresentação. A LLM dá voz ou narra. Não se usa nenhum dos dois para gerar parâmetros culturais, ideias, cotações, evolução coletiva ou passados. A aplicação de conversa existente mantém seu contrato de entrada livre até uma migração própria.
 - Algoritmos estatísticos aprendidos para as escalas superiores são uma linha separada. Podem incluir redes do tipo perceptron multicamadas se passarem nos controles e na decisão arquitetural correspondente. O perfil ativo deve ser local, versionado, reprodutível e independente dos serviços de linguagem.
-- Veja o [caderno de decisões e análise](<docs/planning/village-vision.md>), a [proposta arquitetural](<docs/architecture/adr/0033-village-and-world.md>) e o [guia dos prompts](<docs/planning/prompts/README.md>). Os nomes das tarefas, arranjos de código, sequência de experimentos e orçamentos são propostas de execução. A população evolui naturalmente depois da fundação.
+- Veja o [caderno de decisões e análise](<../village-vision.md>), a [proposta arquitetural](<../../architecture/adr/0033-village-and-world.md>) e o [guia dos prompts](<../prompts/README.md>). Os nomes das tarefas, arranjos de código, sequência de experimentos e orçamentos são propostas de execução. A população evolui naturalmente depois da fundação.
 
 ## Decisões
 
@@ -195,8 +195,8 @@ As 20 escolhas de produto permanecem. A numeração acompanha a conversa de prod
 | Resultado verificável | Tarefa de saída | Evidência para avançar |
 | --- | --- | --- |
 | Prova inicial da reconstrução | [RET-00](#ret-00) | Quatro, um e zero passados possíveis conforme a evidência, com massas exatas e diagnóstico de esgotamento. Resultado independente da aceitação da vila. |
-| Primeiro mês | [LAR-07](#lar-07) | Dois lares, um empréstimo, tempo para trabalho e lazer, um encontro, retomada no dia 15 sem divergência. [Evidência dos 96 casos de E1](<docs/evaluation/2026-12-22-lar-07-first-month.md>). |
-| Vida familiar | [VID-07](#vid-07), [DIL-03](#dil-03), [ECO-09](#eco-09) | Uma década com balanço demográfico, sucessão, memórias e obrigações auditáveis. [Balanço da década](<docs/evaluation/2026-12-22-vid-07-village-demography.md>) conferido. Sucessão, memórias e obrigações aguardam DIL-03 e ECO-09. |
+| Primeiro mês | [LAR-07](#lar-07) | Dois lares, um empréstimo, tempo para trabalho e lazer, um encontro, retomada no dia 15 sem divergência. [Evidência dos 96 casos de E1](<../../evaluation/2026-12-22-lar-07-first-month.md>). |
+| Vida familiar | [VID-07](#vid-07), [DIL-03](#dil-03), [ECO-09](#eco-09) | Uma década com balanço demográfico, sucessão, memórias e obrigações auditáveis. [Balanço da década](<../../evaluation/2026-12-22-vid-07-village-demography.md>) conferido. Sucessão, memórias e obrigações aguardam DIL-03 e ECO-09. |
 | **Vila de 50 anos** | [VIL-07](#vil-07) | Concluir as 72 tarefas da cadeia de dependências da vila, incluindo o parecer. Acompanhar os dois extremos de população inicial e casos individuais. |
 | Narrativa opcional | [NAR-07](#nar-07) | Ausência, falha, uso frequente ou troca do narrador deixam a trajetória intacta. |
 | História e aprendizado | [HIS-05](#his-05), [APR-05](#apr-05) | Reserva independente, versões congeladas e comparação contra uma referência simples. |
@@ -211,7 +211,7 @@ A venda do moinho tem duas leituras experimentais. [E1](#e1) estabelece a sequê
 
 ## Protocolos de decisão
 
-Os quatro protocolos são futuros. O [caderno de pesquisa](<docs/planning/research-findings.md>) distingue os números de ensaio recebidos das hipóteses de orçamento. O capítulo [Protocolos do relatório](<docs/studies/AI-Fantasy-Pesquisa.md#protocolos-que-permitem-refutar-as-propostas>) contém as derivações e os desenhos de comparação.
+Os quatro protocolos são futuros. O [caderno de pesquisa](<../research-findings.md>) distingue os números de ensaio recebidos das hipóteses de orçamento. O capítulo [Protocolos do relatório](<../../studies/AI-Fantasy-Pesquisa.md#protocolos-que-permitem-refutar-as-propostas>) contém as derivações e os desenhos de comparação.
 
 Em BASE-03, definir o que registrar. Antes da validação de cada etapa, congelar o cenário, versões, exposição, hipótese rival, efeito mínimo, unidades, hardware, limites de operações, custo e regras de parada. Sortear a ordem das variantes. Separar piloto, ajuste e reserva por história inteira, incluindo descendentes e ramificações. Divulgar a contagem de todas as tentativas, interrupções e recusas por grupo. A unidade de comparação é a fundação ou o bloco independente de choques.
 
@@ -256,7 +256,7 @@ Em [VIL-06](#vil-06), compare por fundação a disponibilidade da técnica de mo
 | --- | --- | --- | --- | --- |
 | Par de A e pessoa falecida, após excluir B | 3/16 | 9/16 | 1/16 | 3/16 |
 
-A variação total, metade da soma das diferenças absolutas entre probabilidades, é 5/16 para a escolha uniforme e 7/16 para a escolha sempre modal. Duas amostras corretas só coincidem com probabilidade 25/64. Nos trinta dias, cada variante aceita 16.378.752 padrões de rotina. As [massas de referência](<docs/planning/research-findings.md#controles-exatos>) distinguem o efeito da informação mesmo quando as contagens coincidem.
+A variação total, metade da soma das diferenças absolutas entre probabilidades, é 5/16 para a escolha uniforme e 7/16 para a escolha sempre modal. Duas amostras corretas só coincidem com probabilidade 25/64. Nos trinta dias, cada variante aceita 16.378.752 padrões de rotina. As [massas de referência](<../research-findings.md#controles-exatos>) distinguem o efeito da informação mesmo quando as contagens coincidem.
 
 #### Validação cega
 
@@ -309,15 +309,15 @@ Para cada ausência, compare **G + p × R + F** ao custo direto **D** na mesma u
 
 ## Contrato de execução
 
-- **Pedido e escopo.** Este documento planeja. Ele não autoriza iniciar as 125 tarefas, enviar dados a terceiros, gastar em inferência ou publicar versões. Comece pelo [guia de agentes](<docs/planning/prompts/README.md>) e pela memória local. O produto histórico e o novo modo têm fronteiras diferentes. Uma mudança de regra exige especificação e ADR.
+- **Pedido e escopo.** Este documento planeja. Ele não autoriza iniciar as 125 tarefas, enviar dados a terceiros, gastar em inferência ou publicar versões. Comece pelo [guia de agentes](<../prompts/README.md>) e pela memória local. O produto histórico e o novo modo têm fronteiras diferentes. Uma mudança de regra exige especificação e ADR.
 - **Estados.** “Disponível” significa sem dependência de implementação pendente. “Aguarda” traz os IDs diretos. Quando começar, anote “Em andamento” e a branch. Para “Bloqueada”, registre motivo, responsável, evidência e ação para retomar. “Concluída” exige critérios satisfeitos, prova e PR integrado. No mesmo PR atualize a linha, a evidência do marco e a disponibilidade imediata dos sucessores. Não numere de novo as tarefas existentes.
 - **Um PR por tarefa.** Branch própria e mensagem convencional. Integração por squash após verificações verdes. Sincronização por merge. Os arquivos em `docs/planning/prompts/` e as cópias abaixo devem ter o mesmo conteúdo. Modificar as duas cópias, o índice e as arestas afetadas na mesma revisão.
-- **Teste primeiro e enxuto.** Antes da implementação liste os casos. Para código, guarde o teste vermelho do comportamento central e das invariantes, depois verde e refatoração. Cenários extras vão para o [backlog](<docs/engineering/test-backlog.md>). Para documentação, valide exemplos e links. Uma alteração em uma hipótese exige identificar a amostra que já foi vista. As [regras](<docs/engineering/development-rules.md>) e a [estratégia de testes](<docs/engineering/testing-strategy.md>) continuam valendo.
+- **Teste primeiro e enxuto.** Antes da implementação liste os casos. Para código, guarde o teste vermelho do comportamento central e das invariantes, depois verde e refatoração. Cenários extras vão para o [backlog](<../../engineering/test-backlog.md>). Para documentação, valide exemplos e links. Uma alteração em uma hipótese exige identificar a amostra que já foi vista. As [regras](<../../engineering/development-rules.md>) e a [estratégia de testes](<../../engineering/testing-strategy.md>) continuam valendo.
 - **Provas técnicas.** Um artefato de execução informa tarefa, revisão, versão dos esquemas e regras, perfil, sementes, cenário, relógio simulado, hashes inicial e final, custo observado, causa de término e intervalo da primeira divergência. Registre em cada caso entrada, esperado, observado e como repetir. Acompanhe a média e o p95 sem impor um orçamento de conversa à vila.
 - **Gates.** Lint, tipos, testes, E2E, cobertura, licenças, documentação, governança e varredura de segredos conforme o repositório. Linhas/ramos mínimos de 80%/70%, no motor 85%/75%, linhas novas 60%. A mutação publica evidência. Na retomada de 22/12, o maintainer autorizou execução local e no Mac mini. Siga os [limites de memória e a sequência de verificação](#como-voltar-ao-trabalho). A indisponibilidade do CI mantém pendentes os checks obrigatórios. Não invente comandos para módulos futuros.
 - **Segurança.** Nenhum teste de PR depende de chave, rede de inferência, modelo real ou relógio real. A demonstração opcional com modelos usa somente o servidor local em 127.0.0.1, chave no ambiente do servidor, limites explícitos e autorização própria. O código usa os papéis `systemOne` e `textModel`. Nunca grave conteúdo privado em relatório público.
 - **Reversão.** Conserve a versão anterior, a semente, o perfil e o último marco verificado. Use PR de reversão para a menor mudança causal confirmada. Versão incompatível não ganha leitura permissiva. Dados de treinamento, perfis candidatos e relatos ficam separados do estado autorizado.
-- **Pesquisa.** O [pedido de pesquisa](<docs/planning/deep-research.md>) contém um índice atualizado para futuras consultas. O relatório mantém o retrato anterior. O DAG desta página rege a execução. Cada prompt informa quais seções R01 a R16 sustentam seus controles. A revisão de fontes de [PES-01](#pes-01) está na [auditoria de 2026-12-18](<docs/planning/research-audit-2026-12-18.md>); a vila pode avançar em paralelo. Uma falha no teste ou no critério complementar também bloqueia a tarefa. Documente a divergência e refaça o controle antes de liberar os dependentes.
+- **Pesquisa.** O [pedido de pesquisa](<../deep-research.md>) contém um índice atualizado para futuras consultas. O relatório mantém o retrato anterior. O DAG desta página rege a execução. Cada prompt informa quais seções R01 a R16 sustentam seus controles. A revisão de fontes de [PES-01](#pes-01) está na [auditoria de 2026-12-18](<../research-audit-2026-12-18.md>); a vila pode avançar em paralelo. Uma falha no teste ou no critério complementar também bloqueia a tarefa. Documente a divergência e refaça o controle antes de liberar os dependentes.
 
 ## DAG
 
@@ -354,11 +354,11 @@ Distinguir o simulador que já existe da vila e tornar a comparação reproduzí
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [BASE-01](<docs/planning/prompts/BASE-01.md>) | [Fixar o contrato observável da vila](#base-01) | — | ✅ contrato observável em docs/architecture/village.md no PR #89 |
-| [BASE-02](<docs/planning/prompts/BASE-02.md>) | [Preservar a referência das conversas](#base-02) | [BASE-01](#base-01) | ✅ manifesto em eval/legacy/manifest.json e conferência em npm run eval:legacy no PR #93 |
-| [BASE-03](<docs/planning/prompts/BASE-03.md>) | [Definir o protocolo de medição antes de otimizar](#base-03) | [BASE-01](#base-01) | ✅ protocolo em docs/engineering/village-performance.md no PR #92 |
-| [BASE-04](<docs/planning/prompts/BASE-04.md>) | [Escolher as hipóteses históricas e os controles](#base-04) | [BASE-01](#base-01) | ✅ [Hipóteses históricas e critérios de inconclusão](<docs/engineering/historical-validation.md>) no PR #91 |
-| [BASE-05](<docs/planning/prompts/BASE-05.md>) | [Isolar o núcleo de toda inferência narrativa](#base-05) | [BASE-02](#base-02) | ✅ controle de fronteira em eval/independence/manifest.json e scripts/eval/independence.test.ts no PR #96 |
+| [BASE-01](<../prompts/BASE-01.md>) | [Fixar o contrato observável da vila](#base-01) | — | ✅ contrato observável em docs/architecture/village.md no PR #89 |
+| [BASE-02](<../prompts/BASE-02.md>) | [Preservar a referência das conversas](#base-02) | [BASE-01](#base-01) | ✅ manifesto em eval/legacy/manifest.json e conferência em npm run eval:legacy no PR #93 |
+| [BASE-03](<../prompts/BASE-03.md>) | [Definir o protocolo de medição antes de otimizar](#base-03) | [BASE-01](#base-01) | ✅ protocolo em docs/engineering/village-performance.md no PR #92 |
+| [BASE-04](<../prompts/BASE-04.md>) | [Escolher as hipóteses históricas e os controles](#base-04) | [BASE-01](#base-01) | ✅ [Hipóteses históricas e critérios de inconclusão](<../../engineering/historical-validation.md>) no PR #91 |
+| [BASE-05](<../prompts/BASE-05.md>) | [Isolar o núcleo de toda inferência narrativa](#base-05) | [BASE-02](#base-02) | ✅ controle de fronteira em eval/independence/manifest.json e scripts/eval/independence.test.ts no PR #96 |
 
 ```mermaid
 flowchart LR
@@ -381,15 +381,15 @@ Fazer duas histórias simultâneas caberem na mesma campanha, com pausas e retom
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [TEM-01](<docs/planning/prompts/TEM-01.md>) | [Criar identidade persistente e calendário civil](#tem-01) | [BASE-05](#base-05) | ✅ identidade e calendário em [docs/engineering/village-time.md](<docs/engineering/village-time.md>) e packages/engine/src/village/ no PR #99 |
-| [TEM-02](<docs/planning/prompts/TEM-02.md>) | [Separar sorteios por propósito e entidade](#tem-02) | [TEM-01](#tem-01) | ✅ sorteios endereçados em [docs/engineering/village-draws.md](<docs/engineering/village-draws.md>), vetores em [eval/village/draws](<eval/village/draws/README.md>) no PR #100 |
-| [TEM-03](<docs/planning/prompts/TEM-03.md>) | [Ordenar, cancelar e reagendar eventos](#tem-03) | [TEM-01](#tem-01) | ✅ agenda lógica, cancelamento e cascatas em [docs/engineering/village-schedule.md](<docs/engineering/village-schedule.md>), comparação em [eval/village/schedule](<eval/village/schedule/README.md>) no PR #101 |
-| [TEM-04](<docs/planning/prompts/TEM-04.md>) | [Resolver disputas no mesmo instante](#tem-04) | [TEM-02](#tem-02), [TEM-03](#tem-03) | ✅ redutor de transações, arbitragem e registro causal em [docs/engineering/village-transactions.md](<docs/engineering/village-transactions.md>) no PR #102 |
-| [TEM-05](<docs/planning/prompts/TEM-05.md>) | [Executar até uma data sem varrer segundos vazios](#tem-05) | [TEM-04](#tem-04), [BASE-03](#base-03) | ✅ avanço puro, contadores passivos com restos, resultados separados e cenário de um mês em [docs/engineering/village-advance.md](<docs/engineering/village-advance.md>), comparação em [eval/village/advance](<eval/village/advance/README.md>) no PR #103 |
-| [ARQ-01](<docs/planning/prompts/ARQ-01.md>) | [Versionar fatos, evidências e registros privados](#arq-01) | [TEM-04](#tem-04) | ✅ arquivo canônico, cópias privadas e projeções versionadas em [docs/engineering/village-archive.md](<docs/engineering/village-archive.md>) no PR #104 |
-| [ARQ-02](<docs/planning/prompts/ARQ-02.md>) | [Criar pontos de restauração e replay incremental](#arq-02) | [ARQ-01](#arq-01), [TEM-05](#tem-05) | ✅ instantâneos versionados, log por páginas e manifesto confirmado em [docs/engineering/village-checkpoints.md](<docs/engineering/village-checkpoints.md>), exemplo em [eval/village/checkpoints](<eval/village/checkpoints/README.md>) no PR #106 |
-| [ARQ-03](<docs/planning/prompts/ARQ-03.md>) | [Persistir campanhas longas sem um único envio gigante](#arq-03) | [ARQ-02](#arq-02) | ✅ blocos canônicos, índice atômico, revisão esperada e recibos idempotentes em [docs/engineering/village-storage.md](<docs/engineering/village-storage.md>) no PR #110 |
-| [ARQ-04](<docs/planning/prompts/ARQ-04.md>) | [Abrir ramos independentes da mesma campanha](#arq-04) | [ARQ-03](#arq-03) | ✅ Corte no dia 15 e reabertura em duas ordens com saldos isolados em [verificação de ARQ-04](<docs/evaluation/2026-12-22-arq-04-village-branches.md>) no PR #121 |
+| [TEM-01](<../prompts/TEM-01.md>) | [Criar identidade persistente e calendário civil](#tem-01) | [BASE-05](#base-05) | ✅ identidade e calendário em [docs/engineering/village-time.md](<../../engineering/village-time.md>) e packages/engine/src/village/ no PR #99 |
+| [TEM-02](<../prompts/TEM-02.md>) | [Separar sorteios por propósito e entidade](#tem-02) | [TEM-01](#tem-01) | ✅ sorteios endereçados em [docs/engineering/village-draws.md](<../../engineering/village-draws.md>), vetores em [eval/village/draws](<../../../eval/village/draws/README.md>) no PR #100 |
+| [TEM-03](<../prompts/TEM-03.md>) | [Ordenar, cancelar e reagendar eventos](#tem-03) | [TEM-01](#tem-01) | ✅ agenda lógica, cancelamento e cascatas em [docs/engineering/village-schedule.md](<../../engineering/village-schedule.md>), comparação em [eval/village/schedule](<../../../eval/village/schedule/README.md>) no PR #101 |
+| [TEM-04](<../prompts/TEM-04.md>) | [Resolver disputas no mesmo instante](#tem-04) | [TEM-02](#tem-02), [TEM-03](#tem-03) | ✅ redutor de transações, arbitragem e registro causal em [docs/engineering/village-transactions.md](<../../engineering/village-transactions.md>) no PR #102 |
+| [TEM-05](<../prompts/TEM-05.md>) | [Executar até uma data sem varrer segundos vazios](#tem-05) | [TEM-04](#tem-04), [BASE-03](#base-03) | ✅ avanço puro, contadores passivos com restos, resultados separados e cenário de um mês em [docs/engineering/village-advance.md](<../../engineering/village-advance.md>), comparação em [eval/village/advance](<../../../eval/village/advance/README.md>) no PR #103 |
+| [ARQ-01](<../prompts/ARQ-01.md>) | [Versionar fatos, evidências e registros privados](#arq-01) | [TEM-04](#tem-04) | ✅ arquivo canônico, cópias privadas e projeções versionadas em [docs/engineering/village-archive.md](<../../engineering/village-archive.md>) no PR #104 |
+| [ARQ-02](<../prompts/ARQ-02.md>) | [Criar pontos de restauração e replay incremental](#arq-02) | [ARQ-01](#arq-01), [TEM-05](#tem-05) | ✅ instantâneos versionados, log por páginas e manifesto confirmado em [docs/engineering/village-checkpoints.md](<../../engineering/village-checkpoints.md>), exemplo em [eval/village/checkpoints](<../../../eval/village/checkpoints/README.md>) no PR #106 |
+| [ARQ-03](<../prompts/ARQ-03.md>) | [Persistir campanhas longas sem um único envio gigante](#arq-03) | [ARQ-02](#arq-02) | ✅ blocos canônicos, índice atômico, revisão esperada e recibos idempotentes em [docs/engineering/village-storage.md](<../../engineering/village-storage.md>) no PR #110 |
+| [ARQ-04](<../prompts/ARQ-04.md>) | [Abrir ramos independentes da mesma campanha](#arq-04) | [ARQ-03](#arq-03) | ✅ Corte no dia 15 e reabertura em duas ordens com saldos isolados em [verificação de ARQ-04](<../../evaluation/2026-12-22-arq-04-village-branches.md>) no PR #121 |
 
 ```mermaid
 flowchart LR
@@ -426,13 +426,13 @@ Entregar uma história auditável de trabalho, lazer, dívida e moradia, ainda s
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [LAR-01](<docs/planning/prompts/LAR-01.md>) | [Criar pessoas, domicílios e locais funcionais](#lar-01) | [TEM-05](#tem-05) | ✅ fundação, moradores, domicílios e locais em [docs/engineering/village-foundation.md](<docs/engineering/village-foundation.md>), caso em [eval/village/foundation](<eval/village/foundation/README.md>) no PR #105 |
-| [LAR-02](<docs/planning/prompts/LAR-02.md>) | [Simular saídas, encontros e retorno a casa](#lar-02) | [LAR-01](#lar-01) | ✅ agenda, presença, trânsito e encontros em [docs/engineering/village-visits.md](<docs/engineering/village-visits.md>), caso em [eval/village/visits](<eval/village/visits/README.md>) no PR #107 |
-| [LAR-03](<docs/planning/prompts/LAR-03.md>) | [Conectar o motor de conversas ao calendário](#lar-03) | [LAR-02](#lar-02), [ARQ-01](#arq-01) | ✅ adaptador de encontro, continuação, projeção e fatos temporais em [docs/engineering/village-encounters.md](<docs/engineering/village-encounters.md>), caso em [eval/village/encounters](<eval/village/encounters/README.md>) no PR #111 |
-| [LAR-04](<docs/planning/prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | ✅ livros, reservas e obrigações em [docs/engineering/village-ledgers.md](<docs/engineering/village-ledgers.md>), caso em [eval/village/ledgers](<eval/village/ledgers/README.md>) no PR #109 |
-| [LAR-05](<docs/planning/prompts/LAR-05.md>) | [Separar propriedade, uso, posse e moradia](#lar-05) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ Venda com ocupação preservada, despejo com alternativas e notícias datadas em [verificação de LAR-05](<docs/evaluation/2026-12-22-lar-05-village-rights.md>) no PR #120 |
-| [LAR-06](<docs/planning/prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ tempo, renda, alternativas e fila de uso sem sobreposição em [verificação de LAR-06](<docs/evaluation/2026-12-22-lar-06-village-routines.md>) no PR #119 |
-| [LAR-07](<docs/planning/prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | ✅ Primeiro mês com 96 cruzamentos sem divergência e 16 sementes de decisões livres em [verificação de LAR-07](<docs/evaluation/2026-12-22-lar-07-first-month.md>) no PR #129 |
+| [LAR-01](<../prompts/LAR-01.md>) | [Criar pessoas, domicílios e locais funcionais](#lar-01) | [TEM-05](#tem-05) | ✅ fundação, moradores, domicílios e locais em [docs/engineering/village-foundation.md](<../../engineering/village-foundation.md>), caso em [eval/village/foundation](<../../../eval/village/foundation/README.md>) no PR #105 |
+| [LAR-02](<../prompts/LAR-02.md>) | [Simular saídas, encontros e retorno a casa](#lar-02) | [LAR-01](#lar-01) | ✅ agenda, presença, trânsito e encontros em [docs/engineering/village-visits.md](<../../engineering/village-visits.md>), caso em [eval/village/visits](<../../../eval/village/visits/README.md>) no PR #107 |
+| [LAR-03](<../prompts/LAR-03.md>) | [Conectar o motor de conversas ao calendário](#lar-03) | [LAR-02](#lar-02), [ARQ-01](#arq-01) | ✅ adaptador de encontro, continuação, projeção e fatos temporais em [docs/engineering/village-encounters.md](<../../engineering/village-encounters.md>), caso em [eval/village/encounters](<../../../eval/village/encounters/README.md>) no PR #111 |
+| [LAR-04](<../prompts/LAR-04.md>) | [Escriturar estoques, moeda e compromissos financeiros](#lar-04) | [LAR-01](#lar-01), [ARQ-01](#arq-01) | ✅ livros, reservas e obrigações em [docs/engineering/village-ledgers.md](<../../engineering/village-ledgers.md>), caso em [eval/village/ledgers](<../../../eval/village/ledgers/README.md>) no PR #109 |
+| [LAR-05](<../prompts/LAR-05.md>) | [Separar propriedade, uso, posse e moradia](#lar-05) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ Venda com ocupação preservada, despejo com alternativas e notícias datadas em [verificação de LAR-05](<../../evaluation/2026-12-22-lar-05-village-rights.md>) no PR #120 |
+| [LAR-06](<../prompts/LAR-06.md>) | [Disputar tempo entre jornada, descanso e lazer](#lar-06) | [LAR-02](#lar-02), [LAR-04](#lar-04) | ✅ tempo, renda, alternativas e fila de uso sem sobreposição em [verificação de LAR-06](<../../evaluation/2026-12-22-lar-06-village-routines.md>) no PR #119 |
+| [LAR-07](<../prompts/LAR-07.md>) | [Demonstrar o primeiro mês de autonomia](#lar-07) | [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04) | ✅ Primeiro mês com 96 cruzamentos sem divergência e 16 sementes de decisões livres em [verificação de LAR-07](<../../evaluation/2026-12-22-lar-07-first-month.md>) no PR #129 |
 
 ```mermaid
 flowchart LR
@@ -470,13 +470,13 @@ Tornar a idade uma causa e verificar a continuidade dos lares quando nascem e mo
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [VID-01](<docs/planning/prompts/VID-01.md>) | [Representar infância, maturidade e envelhecimento](#vid-01) | [LAR-01](#lar-01) | ✅ estágios de vida, capacidade funcional, incerteza de nascimento e eventos em [docs/engineering/village-life-stages.md](<docs/engineering/village-life-stages.md>), caso em [eval/village/life](<eval/village/life/README.md>) no PR #108 |
-| [VID-02](<docs/planning/prompts/VID-02.md>) | [Integrar sono, alimentação, água e higiene](#vid-02) | [VID-01](#vid-01), [LAR-06](#lar-06) | ✅ Consumo único e interrupção no mesmo segundo em avanços contínuos e fracionados em [verificação de VID-02](<docs/evaluation/2026-12-22-vid-02-village-needs.md>) no PR #122 |
-| [VID-03](<docs/planning/prompts/VID-03.md>) | [Modelar saúde funcional, lesões e recuperação](#vid-03) | [VID-02](#vid-02) | ✅ Limites funcionais, reservas e atendimento conciliados por minuto, inclusive nas interrupções em [verificação de VID-03](<docs/evaluation/2026-12-22-vid-03-village-health.md>) no PR #128 |
-| [VID-04](<docs/planning/prompts/VID-04.md>) | [Representar parentesco e predisposições herdadas](#vid-04) | [VID-01](#vid-01), [TEM-02](#tem-02) | ✅ Parentesco, criação e herança reconciliados após a retomada da coorte em [verificação de VID-04](<docs/evaluation/2026-12-22-vid-04-village-family.md>) no PR #125 |
-| [VID-05](<docs/planning/prompts/VID-05.md>) | [Acompanhar fertilidade, gestação, nascimento e cuidado](#vid-05) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | ✅ O nascimento registrou uma identidade nos quatro cortes e a perda do cuidador deixou 80 minutos de falta visível em [verificação de VID-05](<docs/evaluation/2026-12-22-vid-05-village-births.md>) no PR #133 |
-| [VID-06](<docs/planning/prompts/VID-06.md>) | [Encerrar a vida e cancelar compromissos futuros](#vid-06) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | ✅ Uma morte interrompeu o turno, preservou a dívida e o salário e só chegou ao parente 120 segundos depois em [verificação de VID-06](<docs/evaluation/2026-12-22-vid-06-village-mortality.md>) no PR #134 |
-| [VID-07](<docs/planning/prompts/VID-07.md>) | [Conferir balanço demográfico de uma família](#vid-07) | [VID-05](#vid-05), [VID-06](#vid-06), [LAR-07](#lar-07) | ✅ Os 140 balanços anuais fecharam, a demanda de 80 minutos sobreviveu à perda do cuidador e a região voltou a 13 moradores em [verificação de VID-07](<docs/evaluation/2026-12-22-vid-07-village-demography.md>) no PR #138 |
+| [VID-01](<../prompts/VID-01.md>) | [Representar infância, maturidade e envelhecimento](#vid-01) | [LAR-01](#lar-01) | ✅ estágios de vida, capacidade funcional, incerteza de nascimento e eventos em [docs/engineering/village-life-stages.md](<../../engineering/village-life-stages.md>), caso em [eval/village/life](<../../../eval/village/life/README.md>) no PR #108 |
+| [VID-02](<../prompts/VID-02.md>) | [Integrar sono, alimentação, água e higiene](#vid-02) | [VID-01](#vid-01), [LAR-06](#lar-06) | ✅ Consumo único e interrupção no mesmo segundo em avanços contínuos e fracionados em [verificação de VID-02](<../../evaluation/2026-12-22-vid-02-village-needs.md>) no PR #122 |
+| [VID-03](<../prompts/VID-03.md>) | [Modelar saúde funcional, lesões e recuperação](#vid-03) | [VID-02](#vid-02) | ✅ Limites funcionais, reservas e atendimento conciliados por minuto, inclusive nas interrupções em [verificação de VID-03](<../../evaluation/2026-12-22-vid-03-village-health.md>) no PR #128 |
+| [VID-04](<../prompts/VID-04.md>) | [Representar parentesco e predisposições herdadas](#vid-04) | [VID-01](#vid-01), [TEM-02](#tem-02) | ✅ Parentesco, criação e herança reconciliados após a retomada da coorte em [verificação de VID-04](<../../evaluation/2026-12-22-vid-04-village-family.md>) no PR #125 |
+| [VID-05](<../prompts/VID-05.md>) | [Acompanhar fertilidade, gestação, nascimento e cuidado](#vid-05) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | ✅ O nascimento registrou uma identidade nos quatro cortes e a perda do cuidador deixou 80 minutos de falta visível em [verificação de VID-05](<../../evaluation/2026-12-22-vid-05-village-births.md>) no PR #133 |
+| [VID-06](<../prompts/VID-06.md>) | [Encerrar a vida e cancelar compromissos futuros](#vid-06) | [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05) | ✅ Uma morte interrompeu o turno, preservou a dívida e o salário e só chegou ao parente 120 segundos depois em [verificação de VID-06](<../../evaluation/2026-12-22-vid-06-village-mortality.md>) no PR #134 |
+| [VID-07](<../prompts/VID-07.md>) | [Conferir balanço demográfico de uma família](#vid-07) | [VID-05](#vid-05), [VID-06](#vid-06), [LAR-07](#lar-07) | ✅ Os 140 balanços anuais fecharam, a demanda de 80 minutos sobreviveu à perda do cuidador e a região voltou a 13 moradores em [verificação de VID-07](<../../evaluation/2026-12-22-vid-07-village-demography.md>) no PR #138 |
 
 ```mermaid
 flowchart LR
@@ -517,14 +517,14 @@ Dar a cada pessoa uma versão própria da história e objetivos que possam durar
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [PSI-01](<docs/planning/prompts/PSI-01.md>) | [Separar a história da memória dos moradores](#psi-01) | [LAR-03](#lar-03), [ARQ-02](#arq-02) | ✅ episódios privados, esquecimento e dívida preservada em [verificação de PSI-01](<docs/evaluation/2026-12-22-psi-01-village-episodes.md>) no PR #117 |
-| [PSI-02](<docs/planning/prompts/PSI-02.md>) | [Revisar crenças, rumores e correções](#psi-02) | [PSI-01](#psi-01) | ✅ Dez ecos conservaram a mesma raiz e a retratação de E1 mudou só a leitura de quem a ouviu em [verificação de PSI-02](<docs/evaluation/2026-12-22-psi-02-village-claims.md>) no PR #131 |
-| [PSI-03](<docs/planning/prompts/PSI-03.md>) | [Fazer emoções e estresse persistirem pelo tempo certo](#psi-03) | [VID-02](#vid-02), [PSI-01](#psi-01) | ✅ Recuperação emocional por atividade e transporte dos restos conferidos em janelas de 12 e 24 horas em [verificação de PSI-03](<docs/evaluation/2026-12-22-psi-03-village-emotions.md>) no PR #127 |
-| [PSI-04](<docs/planning/prompts/PSI-04.md>) | [Formar traços a partir da infância e da convivência](#psi-04) | [VID-04](#vid-04), [PSI-03](#psi-03) | ✅ Duas infâncias com a mesma predisposição conservaram traços distintos após 20 anos e a reabertura em [verificação de PSI-04](<docs/evaluation/2026-12-22-psi-04-village-traits.md>) no PR #132 |
-| [PSI-05](<docs/planning/prompts/PSI-05.md>) | [Atribuir valor pessoal a pessoas, coisas e ideais](#psi-05) | [PSI-04](#psi-04), [LAR-05](#lar-05) | ✅ O título da casa passou para outro dono com apego intacto e os três controles de partilha fecharam em [verificação de PSI-05](<docs/evaluation/2026-12-22-psi-05-village-values.md>) no PR #135 |
-| [PSI-06](<docs/planning/prompts/PSI-06.md>) | [Transformar necessidades em desejos de moradia e posses](#psi-06) | [PSI-05](#psi-05), [LAR-06](#lar-06) | ✅ A história pessoal inverteu prioridades de moradia e os 18 reservados deixaram só 2 livres para um aluguel de 5 em [verificação de PSI-06](<docs/evaluation/2026-12-22-psi-06-village-material-goals.md>) no PR #141 |
-| [PSI-07](<docs/planning/prompts/PSI-07.md>) | [Dar preferências, amizades e custo ao lazer](#psi-07) | [PSI-05](#psi-05), [LAR-06](#lar-06) | ✅ Uma hora de lazer respeitou o caixa e a agenda de cada participante, com prática e perda de interesse após quatro sessões em [verificação de PSI-07](<docs/evaluation/2026-12-22-psi-07-village-leisure.md>) no PR #140 |
-| [PSI-08](<docs/planning/prompts/PSI-08.md>) | [Permitir reflexão espontânea e ruminação](#psi-08) | [PSI-02](#psi-02), [PSI-03](#psi-03) | ✅ Dez reflexões consumiram 600 segundos com uma só fonte e oito retomadas sem divergência em [verificação de PSI-08](<docs/evaluation/2026-12-22-psi-08-village-reflections.md>) no PR #139 |
+| [PSI-01](<../prompts/PSI-01.md>) | [Separar a história da memória dos moradores](#psi-01) | [LAR-03](#lar-03), [ARQ-02](#arq-02) | ✅ episódios privados, esquecimento e dívida preservada em [verificação de PSI-01](<../../evaluation/2026-12-22-psi-01-village-episodes.md>) no PR #117 |
+| [PSI-02](<../prompts/PSI-02.md>) | [Revisar crenças, rumores e correções](#psi-02) | [PSI-01](#psi-01) | ✅ Dez ecos conservaram a mesma raiz e a retratação de E1 mudou só a leitura de quem a ouviu em [verificação de PSI-02](<../../evaluation/2026-12-22-psi-02-village-claims.md>) no PR #131 |
+| [PSI-03](<../prompts/PSI-03.md>) | [Fazer emoções e estresse persistirem pelo tempo certo](#psi-03) | [VID-02](#vid-02), [PSI-01](#psi-01) | ✅ Recuperação emocional por atividade e transporte dos restos conferidos em janelas de 12 e 24 horas em [verificação de PSI-03](<../../evaluation/2026-12-22-psi-03-village-emotions.md>) no PR #127 |
+| [PSI-04](<../prompts/PSI-04.md>) | [Formar traços a partir da infância e da convivência](#psi-04) | [VID-04](#vid-04), [PSI-03](#psi-03) | ✅ Duas infâncias com a mesma predisposição conservaram traços distintos após 20 anos e a reabertura em [verificação de PSI-04](<../../evaluation/2026-12-22-psi-04-village-traits.md>) no PR #132 |
+| [PSI-05](<../prompts/PSI-05.md>) | [Atribuir valor pessoal a pessoas, coisas e ideais](#psi-05) | [PSI-04](#psi-04), [LAR-05](#lar-05) | ✅ O título da casa passou para outro dono com apego intacto e os três controles de partilha fecharam em [verificação de PSI-05](<../../evaluation/2026-12-22-psi-05-village-values.md>) no PR #135 |
+| [PSI-06](<../prompts/PSI-06.md>) | [Transformar necessidades em desejos de moradia e posses](#psi-06) | [PSI-05](#psi-05), [LAR-06](#lar-06) | ✅ A história pessoal inverteu prioridades de moradia e os 18 reservados deixaram só 2 livres para um aluguel de 5 em [verificação de PSI-06](<../../evaluation/2026-12-22-psi-06-village-material-goals.md>) no PR #141 |
+| [PSI-07](<../prompts/PSI-07.md>) | [Dar preferências, amizades e custo ao lazer](#psi-07) | [PSI-05](#psi-05), [LAR-06](#lar-06) | ✅ Uma hora de lazer respeitou o caixa e a agenda de cada participante, com prática e perda de interesse após quatro sessões em [verificação de PSI-07](<../../evaluation/2026-12-22-psi-07-village-leisure.md>) no PR #140 |
+| [PSI-08](<../prompts/PSI-08.md>) | [Permitir reflexão espontânea e ruminação](#psi-08) | [PSI-02](#psi-02), [PSI-03](#psi-03) | ✅ Dez reflexões consumiram 600 segundos com uma só fonte e oito retomadas sem divergência em [verificação de PSI-08](<../../evaluation/2026-12-22-psi-08-village-reflections.md>) no PR #139 |
 
 ```mermaid
 flowchart LR
@@ -567,16 +567,16 @@ Seguir um raciocínio falível até a decisão, o ato de conversa e suas consequ
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [MEN-01](<docs/planning/prompts/MEN-01.md>) | [Limitar o raciocínio sobre a mente alheia](#men-01) | [PSI-02](#psi-02), [PSI-04](#psi-04) | ✅ O segredo privado só alterou a leitura após a primeira pista e a consulta cíclica respeitou o teto de 64 nós em [verificação de MEN-01](<docs/evaluation/2026-12-22-men-01-village-inference.md>) no PR #143 |
-| [MEN-02](<docs/planning/prompts/MEN-02.md>) | [Organizar projetos de vida e objetivos conflitantes](#men-02) | [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08) | ✅ Metas persistentes, adiamento e reservas sem sobreposição em [verificação de MEN-02](<docs/evaluation/2026-12-22-men-02-village-goals.md>) no PR #144 |
-| [MEN-03](<docs/planning/prompts/MEN-03.md>) | [Imaginar futuros com conhecimento incompleto](#men-03) | [MEN-01](#men-01), [MEN-02](#men-02) | ✅ A notícia recebida mudou a escolha da aula de 4 para o trabalho de 3 sem movimentar recursos nem alterar o sorteio. em [verificação de MEN-03](<docs/evaluation/2026-12-22-men-03-village-outcomes.md>) no PR #148 |
-| [MEN-04](<docs/planning/prompts/MEN-04.md>) | [Ponderar ganho, risco, coragem e estresse](#men-04) | [MEN-03](#men-03) | ✅ O efeito sobre o filho elevou a missão de 2 para 8 e a espera sob pressão caiu de −8 para −18. em [verificação de MEN-04](<docs/evaluation/2026-12-22-men-04-village-risk.md>) no PR #150 |
-| [MEN-05](<docs/planning/prompts/MEN-05.md>) | [Permitir ruptura excepcional de princípios](#men-05) | [MEN-04](#men-04) | ✅ As 16 combinações separaram benefício, urgência e convicção. A culpa dependeu do recibo percebido da execução. As 20 repetições coincidiram. em [verificação de MEN-05](<docs/evaluation/2026-12-22-men-05-village-principles.md>) no PR #153 |
-| [MEN-06](<docs/planning/prompts/MEN-06.md>) | [Montar e revisar planos por ações conhecidas](#men-06) | [MEN-04](#men-04) | ✅ O compromisso reservou recursos e uma pista pessoal interrompeu o plano sem desfazer custos pagos. As dez repetições e a retomada coincidiram. em [verificação de MEN-06](<docs/evaluation/2026-12-22-men-06-village-plans.md>) no PR #154 |
-| [MEN-07](<docs/planning/prompts/MEN-07.md>) | [Transmitir estratégias e conhecimentos entre gerações](#men-07) | [MEN-06](#men-06), [PSI-04](#psi-04) | ✅ Os irmãos aprenderam só após exposição e prática. Nas 560 combinações, houve 70 aquisições e 15 transmissões possíveis. em [verificação de MEN-07](<docs/evaluation/2026-12-22-men-07-village-skills.md>) no PR #156 |
-| [DIL-01](<docs/planning/prompts/DIL-01.md>) | [Resolver o significado de uma conversa sem palavras](#dil-01) | [MEN-01](#men-01), [MEN-02](#men-02), [LAR-03](#lar-03) | ✅ A percepção parcial preservou o sigilo dos termos e só o desembolso comprovado transferiu as 100 moedas. em [verificação de DIL-01](<docs/evaluation/2026-12-22-dil-01-village-exchanges.md>) no PR #149 |
-| [DIL-02](<docs/planning/prompts/DIL-02.md>) | [Sustentar confiança, conflito e reparação no tempo](#dil-02) | [DIL-01](#dil-01), [MEN-05](#men-05) | ✅ A retratação mudou só a crença de quem a ouviu. Nas 2.016 leituras de compromisso a confiança subiu uma única vez por quitação. [Verificação de DIL-02](<docs/evaluation/2026-12-22-dil-02-village-relationships.md>) no PR #157 |
-| [DIL-03](<docs/planning/prompts/DIL-03.md>) | [Verificar que uma história de vida muda decisões](#dil-03) | [DIL-02](#dil-02), [MEN-07](#men-07), [VID-07](#vid-07) | Disponível |
+| [MEN-01](<../prompts/MEN-01.md>) | [Limitar o raciocínio sobre a mente alheia](#men-01) | [PSI-02](#psi-02), [PSI-04](#psi-04) | ✅ O segredo privado só alterou a leitura após a primeira pista e a consulta cíclica respeitou o teto de 64 nós em [verificação de MEN-01](<../../evaluation/2026-12-22-men-01-village-inference.md>) no PR #143 |
+| [MEN-02](<../prompts/MEN-02.md>) | [Organizar projetos de vida e objetivos conflitantes](#men-02) | [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08) | ✅ Metas persistentes, adiamento e reservas sem sobreposição em [verificação de MEN-02](<../../evaluation/2026-12-22-men-02-village-goals.md>) no PR #144 |
+| [MEN-03](<../prompts/MEN-03.md>) | [Imaginar futuros com conhecimento incompleto](#men-03) | [MEN-01](#men-01), [MEN-02](#men-02) | ✅ A notícia recebida mudou a escolha da aula de 4 para o trabalho de 3 sem movimentar recursos nem alterar o sorteio. em [verificação de MEN-03](<../../evaluation/2026-12-22-men-03-village-outcomes.md>) no PR #148 |
+| [MEN-04](<../prompts/MEN-04.md>) | [Ponderar ganho, risco, coragem e estresse](#men-04) | [MEN-03](#men-03) | ✅ O efeito sobre o filho elevou a missão de 2 para 8 e a espera sob pressão caiu de −8 para −18. em [verificação de MEN-04](<../../evaluation/2026-12-22-men-04-village-risk.md>) no PR #150 |
+| [MEN-05](<../prompts/MEN-05.md>) | [Permitir ruptura excepcional de princípios](#men-05) | [MEN-04](#men-04) | ✅ As 16 combinações separaram benefício, urgência e convicção. A culpa dependeu do recibo percebido da execução. As 20 repetições coincidiram. em [verificação de MEN-05](<../../evaluation/2026-12-22-men-05-village-principles.md>) no PR #153 |
+| [MEN-06](<../prompts/MEN-06.md>) | [Montar e revisar planos por ações conhecidas](#men-06) | [MEN-04](#men-04) | ✅ O compromisso reservou recursos e uma pista pessoal interrompeu o plano sem desfazer custos pagos. As dez repetições e a retomada coincidiram. em [verificação de MEN-06](<../../evaluation/2026-12-22-men-06-village-plans.md>) no PR #154 |
+| [MEN-07](<../prompts/MEN-07.md>) | [Transmitir estratégias e conhecimentos entre gerações](#men-07) | [MEN-06](#men-06), [PSI-04](#psi-04) | ✅ Os irmãos aprenderam só após exposição e prática. Nas 560 combinações, houve 70 aquisições e 15 transmissões possíveis. em [verificação de MEN-07](<../../evaluation/2026-12-22-men-07-village-skills.md>) no PR #156 |
+| [DIL-01](<../prompts/DIL-01.md>) | [Resolver o significado de uma conversa sem palavras](#dil-01) | [MEN-01](#men-01), [MEN-02](#men-02), [LAR-03](#lar-03) | ✅ A percepção parcial preservou o sigilo dos termos e só o desembolso comprovado transferiu as 100 moedas. em [verificação de DIL-01](<../../evaluation/2026-12-22-dil-01-village-exchanges.md>) no PR #149 |
+| [DIL-02](<../prompts/DIL-02.md>) | [Sustentar confiança, conflito e reparação no tempo](#dil-02) | [DIL-01](#dil-01), [MEN-05](#men-05) | ✅ A retratação mudou só a crença de quem a ouviu. Nas 2.016 leituras de compromisso a confiança subiu uma única vez por quitação. [Verificação de DIL-02](<../../evaluation/2026-12-22-dil-02-village-relationships.md>) no PR #157 |
+| [DIL-03](<../prompts/DIL-03.md>) | [Verificar que uma história de vida muda decisões](#dil-03) | [DIL-02](#dil-02), [MEN-07](#men-07), [VID-07](#vid-07) | Disponível |
 
 ```mermaid
 flowchart LR
@@ -627,15 +627,15 @@ Fechar as contas de uma economia em que famílias usam recursos, assumem riscos 
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [ECO-01](<docs/planning/prompts/ECO-01.md>) | [Distinguir lotes de bens únicos](#eco-01) | [LAR-05](#lar-05) | ✅ Lotes com origem, reparo, cotas e direitos de imóveis reconciliados em 11 cortes em [verificação de ECO-01](<docs/evaluation/2026-12-22-eco-01-village-economy.md>) no PR #124 |
-| [ECO-02](<docs/planning/prompts/ECO-02.md>) | [Converter trabalho e recursos em produção](#eco-02) | [ECO-01](#eco-01), [LAR-06](#lar-06) | ✅ Colheita, moagem e alimento reconciliados com reservas, perdas e trabalho realizado em seis cenários em [verificação de ECO-02](<docs/evaluation/2026-12-22-eco-02-village-production.md>) no PR #130 |
-| [ECO-03](<docs/planning/prompts/ECO-03.md>) | [Contratar pessoas e remunerar trabalho](#eco-03) | [ECO-02](#eco-02), [VID-03](#vid-03) | ✅ Sete folhas reconciliadas, 1.817 segundos de trabalho até o corte e cobrança duplicada recusada no espólio em [verificação de ECO-03](<docs/evaluation/2026-12-22-eco-03-village-payroll.md>) no PR #136 |
-| [ECO-04](<docs/planning/prompts/ECO-04.md>) | [Formar preços em mercados locais](#eco-04) | [ECO-02](#eco-02), [LAR-04](#lar-04) | ✅ As 2.166 permutações repetiram os mesmos pares com preços 9 e 8 e dois mercados sem cotação em [verificação de ECO-04](<docs/evaluation/2026-12-22-eco-04-village-market.md>) no PR #137 |
-| [ECO-05](<docs/planning/prompts/ECO-05.md>) | [Disputar orçamento entre moradia, consumo e lazer](#eco-05) | [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07) | ✅ Caixa do lar, consumo autorizado e cuidado com patrimônios separados em [verificação de ECO-05](<docs/evaluation/2026-12-22-eco-05-village-budget.md>) no PR #145 |
-| [ECO-06](<docs/planning/prompts/ECO-06.md>) | [Ligar promessas financeiras a crédito e inadimplência](#eco-06) | [ECO-04](#eco-04), [DIL-01](#dil-01), [MEN-04](#men-04) | ✅ As parcelas conservaram os direitos e a identidade do contrato. O rumor não quitou o saldo e os 495 pares de pagamentos reconciliaram caixas e garantias. em [verificação de ECO-06](<docs/evaluation/2026-12-22-eco-06-village-credit.md>) no PR #155 |
-| [ECO-07](<docs/planning/prompts/ECO-07.md>) | [Transferir patrimônio preservando vínculos e direitos](#eco-07) | [ECO-06](#eco-06), [ECO-05](#eco-05), [PSI-05](#psi-05) | Disponível |
-| [ECO-08](<docs/planning/prompts/ECO-08.md>) | [Resolver dívidas e heranças entre gerações](#eco-08) | [ECO-07](#eco-07), [VID-07](#vid-07) | Aguarda |
-| [ECO-09](<docs/planning/prompts/ECO-09.md>) | [Auditar uma economia doméstica durante uma década](#eco-09) | [ECO-08](#eco-08), [DIL-03](#dil-03) | Aguarda |
+| [ECO-01](<../prompts/ECO-01.md>) | [Distinguir lotes de bens únicos](#eco-01) | [LAR-05](#lar-05) | ✅ Lotes com origem, reparo, cotas e direitos de imóveis reconciliados em 11 cortes em [verificação de ECO-01](<../../evaluation/2026-12-22-eco-01-village-economy.md>) no PR #124 |
+| [ECO-02](<../prompts/ECO-02.md>) | [Converter trabalho e recursos em produção](#eco-02) | [ECO-01](#eco-01), [LAR-06](#lar-06) | ✅ Colheita, moagem e alimento reconciliados com reservas, perdas e trabalho realizado em seis cenários em [verificação de ECO-02](<../../evaluation/2026-12-22-eco-02-village-production.md>) no PR #130 |
+| [ECO-03](<../prompts/ECO-03.md>) | [Contratar pessoas e remunerar trabalho](#eco-03) | [ECO-02](#eco-02), [VID-03](#vid-03) | ✅ Sete folhas reconciliadas, 1.817 segundos de trabalho até o corte e cobrança duplicada recusada no espólio em [verificação de ECO-03](<../../evaluation/2026-12-22-eco-03-village-payroll.md>) no PR #136 |
+| [ECO-04](<../prompts/ECO-04.md>) | [Formar preços em mercados locais](#eco-04) | [ECO-02](#eco-02), [LAR-04](#lar-04) | ✅ As 2.166 permutações repetiram os mesmos pares com preços 9 e 8 e dois mercados sem cotação em [verificação de ECO-04](<../../evaluation/2026-12-22-eco-04-village-market.md>) no PR #137 |
+| [ECO-05](<../prompts/ECO-05.md>) | [Disputar orçamento entre moradia, consumo e lazer](#eco-05) | [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07) | ✅ Caixa do lar, consumo autorizado e cuidado com patrimônios separados em [verificação de ECO-05](<../../evaluation/2026-12-22-eco-05-village-budget.md>) no PR #145 |
+| [ECO-06](<../prompts/ECO-06.md>) | [Ligar promessas financeiras a crédito e inadimplência](#eco-06) | [ECO-04](#eco-04), [DIL-01](#dil-01), [MEN-04](#men-04) | ✅ As parcelas conservaram os direitos e a identidade do contrato. O rumor não quitou o saldo e os 495 pares de pagamentos reconciliaram caixas e garantias. em [verificação de ECO-06](<../../evaluation/2026-12-22-eco-06-village-credit.md>) no PR #155 |
+| [ECO-07](<../prompts/ECO-07.md>) | [Transferir patrimônio preservando vínculos e direitos](#eco-07) | [ECO-06](#eco-06), [ECO-05](#eco-05), [PSI-05](#psi-05) | Disponível |
+| [ECO-08](<../prompts/ECO-08.md>) | [Resolver dívidas e heranças entre gerações](#eco-08) | [ECO-07](#eco-07), [VID-07](#vid-07) | Aguarda |
+| [ECO-09](<../prompts/ECO-09.md>) | [Auditar uma economia doméstica durante uma década](#eco-09) | [ECO-08](#eco-08), [DIL-03](#dil-03) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -688,13 +688,13 @@ Observar novas formas de poder e cooperação a partir dos direitos e das açõe
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [CUL-01](<docs/planning/prompts/CUL-01.md>) | [Transmitir e contestar costumes](#cul-01) | [MEN-07](#men-07), [DIL-02](#dil-02) | Disponível |
-| [CUL-02](<docs/planning/prompts/CUL-02.md>) | [Formar, manter e dissolver relações domésticas](#cul-02) | [CUL-01](#cul-01), [VID-05](#vid-05), [LAR-05](#lar-05) | Aguarda |
-| [POD-01](<docs/planning/prompts/POD-01.md>) | [Representar autoridade, delegação e contestação](#pod-01) | [CUL-01](#cul-01), [ECO-03](#eco-03) | Aguarda |
-| [POD-02](<docs/planning/prompts/POD-02.md>) | [Simular sucessão, perda de poder e transformação institucional](#pod-02) | [POD-01](#pod-01), [ECO-08](#eco-08), [CUL-02](#cul-02) | Aguarda |
-| [POD-03](<docs/planning/prompts/POD-03.md>) | [Cobrar impostos e financiar bens comuns](#pod-03) | [POD-01](#pod-01), [ECO-06](#eco-06) | Aguarda |
-| [TEC-01](<docs/planning/prompts/TEC-01.md>) | [Permitir invenção e adoção de técnicas](#tec-01) | [MEN-07](#men-07), [ECO-02](#eco-02) | Disponível |
-| [TEC-02](<docs/planning/prompts/TEC-02.md>) | [Medir efeitos indiretos da inovação](#tec-02) | [TEC-01](#tec-01), [POD-03](#pod-03), [ECO-07](#eco-07) | Aguarda |
+| [CUL-01](<../prompts/CUL-01.md>) | [Transmitir e contestar costumes](#cul-01) | [MEN-07](#men-07), [DIL-02](#dil-02) | Disponível |
+| [CUL-02](<../prompts/CUL-02.md>) | [Formar, manter e dissolver relações domésticas](#cul-02) | [CUL-01](#cul-01), [VID-05](#vid-05), [LAR-05](#lar-05) | Aguarda |
+| [POD-01](<../prompts/POD-01.md>) | [Representar autoridade, delegação e contestação](#pod-01) | [CUL-01](#cul-01), [ECO-03](#eco-03) | Aguarda |
+| [POD-02](<../prompts/POD-02.md>) | [Simular sucessão, perda de poder e transformação institucional](#pod-02) | [POD-01](#pod-01), [ECO-08](#eco-08), [CUL-02](#cul-02) | Aguarda |
+| [POD-03](<../prompts/POD-03.md>) | [Cobrar impostos e financiar bens comuns](#pod-03) | [POD-01](#pod-01), [ECO-06](#eco-06) | Aguarda |
+| [TEC-01](<../prompts/TEC-01.md>) | [Permitir invenção e adoção de técnicas](#tec-01) | [MEN-07](#men-07), [ECO-02](#eco-02) | Disponível |
+| [TEC-02](<../prompts/TEC-02.md>) | [Medir efeitos indiretos da inovação](#tec-02) | [TEC-01](#tec-01), [POD-03](#pod-03), [ECO-07](#eco-07) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -741,16 +741,16 @@ Operar uma vila sem chave, inspecionar causas e demonstrar a faixa de 100 a 300 
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [VIL-01](<docs/planning/prompts/VIL-01.md>) | [Fundar uma população por parâmetros explícitos](#vil-01) | [LAR-07](#lar-07), [VID-07](#vid-07) | ✅ As 325 configurações fecharam lares, vínculos e recursos, com até 300 fundadores e saldo de 305 no censo dirigido em [verificação de VIL-01](<docs/evaluation/2026-12-22-vil-01-village-population.md>) no PR #142 |
-| [VIL-02](<docs/planning/prompts/VIL-02.md>) | [Indexar relações e compromissos ativos](#vil-02) | [VIL-01](#vil-01), [PSI-01](#psi-01) | ✅ Contatos, prazos remotos e empates confirmados contra varredura integral em [verificação de VIL-02](<docs/evaluation/2026-12-22-vil-02-village-contacts.md>) no PR #146 |
-| [VIL-03](<docs/planning/prompts/VIL-03.md>) | [Medir o piloto de um ano e congelar orçamento](#vil-03) | [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05) | ✅ Os 60 pares anuais e os 60 ramos de junho fecharam a conta em 12 fundações. A ficha foi congelada e a reserva segue fechada. em [verificação de VIL-03](<docs/evaluation/2026-12-22-vil-03-village-pilot.md>) no PR #151 |
-| [OBSERV-01](<docs/planning/prompts/OBSERV-01.md>) | [Criar e acompanhar uma vila no navegador](#observ-01) | [VIL-01](#vil-01), [ARQ-04](#arq-04) | ✅ Configuração, pausa e retomada por teclado com publicação confirmada em [verificação de OBSERV-01](<docs/evaluation/2026-12-22-observ-01-village-observatory.md>) no PR #147 |
-| [OBSERV-02](<docs/planning/prompts/OBSERV-02.md>) | [Explorar a vida de um morador e de seus bens](#observ-02) | [OBSERV-01](#observ-01), [DIL-03](#dil-03), [ECO-07](#eco-07) | Aguarda |
-| [OBSERV-03](<docs/planning/prompts/OBSERV-03.md>) | [Comparar indicadores coletivos com histórias individuais](#observ-03) | [OBSERV-01](#observ-01), [VIL-03](#vil-03) | Disponível |
-| [VIL-04](<docs/planning/prompts/VIL-04.md>) | [Integrar crescimento, migração e ciclos coletivos](#vil-04) | [VIL-03](#vil-03), [ECO-09](#eco-09), [POD-02](#pod-02), [TEC-02](#tec-02) | Aguarda |
-| [VIL-05](<docs/planning/prompts/VIL-05.md>) | [Validar cinquenta anos nos dois tamanhos de vila](#vil-05) | [VIL-04](#vil-04), [OBSERV-02](#observ-02), [OBSERV-03](#observ-03) | Aguarda |
-| [VIL-06](<docs/planning/prompts/VIL-06.md>) | [Comparar vilas gêmeas com e sem inovação](#vil-06) | [VIL-05](#vil-05), [BASE-04](#base-04) | Aguarda |
-| [VIL-07](<docs/planning/prompts/VIL-07.md>) | [Decidir a primeira entrega da vila](#vil-07) | [VIL-06](#vil-06) | Aguarda |
+| [VIL-01](<../prompts/VIL-01.md>) | [Fundar uma população por parâmetros explícitos](#vil-01) | [LAR-07](#lar-07), [VID-07](#vid-07) | ✅ As 325 configurações fecharam lares, vínculos e recursos, com até 300 fundadores e saldo de 305 no censo dirigido em [verificação de VIL-01](<../../evaluation/2026-12-22-vil-01-village-population.md>) no PR #142 |
+| [VIL-02](<../prompts/VIL-02.md>) | [Indexar relações e compromissos ativos](#vil-02) | [VIL-01](#vil-01), [PSI-01](#psi-01) | ✅ Contatos, prazos remotos e empates confirmados contra varredura integral em [verificação de VIL-02](<../../evaluation/2026-12-22-vil-02-village-contacts.md>) no PR #146 |
+| [VIL-03](<../prompts/VIL-03.md>) | [Medir o piloto de um ano e congelar orçamento](#vil-03) | [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05) | ✅ Os 60 pares anuais e os 60 ramos de junho fecharam a conta em 12 fundações. A ficha foi congelada e a reserva segue fechada. em [verificação de VIL-03](<../../evaluation/2026-12-22-vil-03-village-pilot.md>) no PR #151 |
+| [OBSERV-01](<../prompts/OBSERV-01.md>) | [Criar e acompanhar uma vila no navegador](#observ-01) | [VIL-01](#vil-01), [ARQ-04](#arq-04) | ✅ Configuração, pausa e retomada por teclado com publicação confirmada em [verificação de OBSERV-01](<../../evaluation/2026-12-22-observ-01-village-observatory.md>) no PR #147 |
+| [OBSERV-02](<../prompts/OBSERV-02.md>) | [Explorar a vida de um morador e de seus bens](#observ-02) | [OBSERV-01](#observ-01), [DIL-03](#dil-03), [ECO-07](#eco-07) | Aguarda |
+| [OBSERV-03](<../prompts/OBSERV-03.md>) | [Comparar indicadores coletivos com histórias individuais](#observ-03) | [OBSERV-01](#observ-01), [VIL-03](#vil-03) | Disponível |
+| [VIL-04](<../prompts/VIL-04.md>) | [Integrar crescimento, migração e ciclos coletivos](#vil-04) | [VIL-03](#vil-03), [ECO-09](#eco-09), [POD-02](#pod-02), [TEC-02](#tec-02) | Aguarda |
+| [VIL-05](<../prompts/VIL-05.md>) | [Validar cinquenta anos nos dois tamanhos de vila](#vil-05) | [VIL-04](#vil-04), [OBSERV-02](#observ-02), [OBSERV-03](#observ-03) | Aguarda |
+| [VIL-06](<../prompts/VIL-06.md>) | [Comparar vilas gêmeas com e sem inovação](#vil-06) | [VIL-05](#vil-05), [BASE-04](#base-04) | Aguarda |
+| [VIL-07](<../prompts/VIL-07.md>) | [Decidir a primeira entrega da vila](#vil-07) | [VIL-06](#vil-06) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -810,13 +810,13 @@ Contar o mesmo mundo de perspectivas diferentes sem conceder nenhuma autoridade 
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [NAR-01](<docs/planning/prompts/NAR-01.md>) | [Selecionar evidência por época e observador](#nar-01) | [OBSERV-02](#observ-02), [POD-02](#pod-02) | Aguarda |
-| [NAR-02](<docs/planning/prompts/NAR-02.md>) | [Classificar fenômenos com o Decision 2](#nar-02) | [NAR-01](#nar-01) | Aguarda |
-| [NAR-03](<docs/planning/prompts/NAR-03.md>) | [Reutilizar interpretações compatíveis](#nar-03) | [NAR-02](#nar-02), [ARQ-04](#arq-04) | Aguarda |
-| [NAR-04](<docs/planning/prompts/NAR-04.md>) | [Transformar atos e pensamentos em diálogos](#nar-04) | [NAR-03](#nar-03) | Aguarda |
-| [NAR-05](<docs/planning/prompts/NAR-05.md>) | [Gerar crônicas e biografias com procedência](#nar-05) | [NAR-03](#nar-03), [VIL-04](#vil-04) | Aguarda |
-| [NAR-06](<docs/planning/prompts/NAR-06.md>) | [Oferecer leitura sob demanda com custo visível](#nar-06) | [NAR-04](#nar-04), [NAR-05](#nar-05) | Aguarda |
-| [NAR-07](<docs/planning/prompts/NAR-07.md>) | [Provar que a história independe da narração](#nar-07) | [NAR-06](#nar-06), [VIL-05](#vil-05) | Aguarda |
+| [NAR-01](<../prompts/NAR-01.md>) | [Selecionar evidência por época e observador](#nar-01) | [OBSERV-02](#observ-02), [POD-02](#pod-02) | Aguarda |
+| [NAR-02](<../prompts/NAR-02.md>) | [Classificar fenômenos com o Decision 2](#nar-02) | [NAR-01](#nar-01) | Aguarda |
+| [NAR-03](<../prompts/NAR-03.md>) | [Reutilizar interpretações compatíveis](#nar-03) | [NAR-02](#nar-02), [ARQ-04](#arq-04) | Aguarda |
+| [NAR-04](<../prompts/NAR-04.md>) | [Transformar atos e pensamentos em diálogos](#nar-04) | [NAR-03](#nar-03) | Aguarda |
+| [NAR-05](<../prompts/NAR-05.md>) | [Gerar crônicas e biografias com procedência](#nar-05) | [NAR-03](#nar-03), [VIL-04](#vil-04) | Aguarda |
+| [NAR-06](<../prompts/NAR-06.md>) | [Oferecer leitura sob demanda com custo visível](#nar-06) | [NAR-04](#nar-04), [NAR-05](#nar-05) | Aguarda |
+| [NAR-07](<../prompts/NAR-07.md>) | [Provar que a história independe da narração](#nar-07) | [NAR-06](#nar-06), [VIL-05](#vil-05) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -854,12 +854,12 @@ Distinguir explicações plausíveis de resultados ajustados ao próprio conjunt
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [PES-01](<docs/planning/prompts/PES-01.md>) | [Revisar a pesquisa e mapear mudanças no plano](#pes-01) | — | ✅ [Auditoria de fontes e revisão da matriz](<docs/planning/research-audit-2026-12-18.md>) no PR #90 |
-| [HIS-01](<docs/planning/prompts/HIS-01.md>) | [Catalogar referências históricas utilizáveis](#his-01) | [BASE-04](#base-04) | ✅ [Fontes históricas, licenças e lacunas](<docs/engineering/historical-sources.md>) no PR #94 |
-| [HIS-02](<docs/planning/prompts/HIS-02.md>) | [Harmonizar observações sem misturar sociedades](#his-02) | [HIS-01](#his-01) | ✅ [Harmonização, máscaras e partições históricas](<docs/engineering/historical-harmonization.md>) no PR #97 |
-| [HIS-03](<docs/planning/prompts/HIS-03.md>) | [Construir réplicas e controles históricos](#his-03) | [HIS-02](#his-02), [VIL-04](#vil-04) | Aguarda |
-| [HIS-04](<docs/planning/prompts/HIS-04.md>) | [Calibrar parâmetros e medir sensibilidade](#his-04) | [HIS-03](#his-03), [VIL-06](#vil-06) | Aguarda |
-| [HIS-05](<docs/planning/prompts/HIS-05.md>) | [Validar plausibilidade fora da calibração](#his-05) | [HIS-04](#his-04) | Aguarda |
+| [PES-01](<../prompts/PES-01.md>) | [Revisar a pesquisa e mapear mudanças no plano](#pes-01) | — | ✅ [Auditoria de fontes e revisão da matriz](<../research-audit-2026-12-18.md>) no PR #90 |
+| [HIS-01](<../prompts/HIS-01.md>) | [Catalogar referências históricas utilizáveis](#his-01) | [BASE-04](#base-04) | ✅ [Fontes históricas, licenças e lacunas](<../../engineering/historical-sources.md>) no PR #94 |
+| [HIS-02](<../prompts/HIS-02.md>) | [Harmonizar observações sem misturar sociedades](#his-02) | [HIS-01](#his-01) | ✅ [Harmonização, máscaras e partições históricas](<../../engineering/historical-harmonization.md>) no PR #97 |
+| [HIS-03](<../prompts/HIS-03.md>) | [Construir réplicas e controles históricos](#his-03) | [HIS-02](#his-02), [VIL-04](#vil-04) | Aguarda |
+| [HIS-04](<../prompts/HIS-04.md>) | [Calibrar parâmetros e medir sensibilidade](#his-04) | [HIS-03](#his-03), [VIL-06](#vil-06) | Aguarda |
+| [HIS-05](<../prompts/HIS-05.md>) | [Validar plausibilidade fora da calibração](#his-05) | [HIS-04](#his-04) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -889,11 +889,11 @@ Aprender com vilas observadas diretamente e definir quando uma aproximação pod
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [APR-01](<docs/planning/prompts/APR-01.md>) | [Extrair pares entre estado inicial e resultado municipal](#apr-01) | [VIL-07](#vil-07), [HIS-05](#his-05), [RET-00](#ret-00) | Aguarda |
-| [APR-02](<docs/planning/prompts/APR-02.md>) | [Montar uma referência matemática para transições agregadas](#apr-02) | [APR-01](#apr-01) | Aguarda |
-| [APR-03](<docs/planning/prompts/APR-03.md>) | [Comparar regras, tabelas e modelos aprendidos](#apr-03) | [APR-02](#apr-02), [PES-01](#pes-01) | Aguarda |
-| [APR-04](<docs/planning/prompts/APR-04.md>) | [Congelar e carregar uma política de transição](#apr-04) | [APR-03](#apr-03) | Aguarda |
-| [APR-05](<docs/planning/prompts/APR-05.md>) | [Gerir novas experiências, versões e reversão](#apr-05) | [APR-04](#apr-04) | Aguarda |
+| [APR-01](<../prompts/APR-01.md>) | [Extrair pares entre estado inicial e resultado municipal](#apr-01) | [VIL-07](#vil-07), [HIS-05](#his-05), [RET-00](#ret-00) | Aguarda |
+| [APR-02](<../prompts/APR-02.md>) | [Montar uma referência matemática para transições agregadas](#apr-02) | [APR-01](#apr-01) | Aguarda |
+| [APR-03](<../prompts/APR-03.md>) | [Comparar regras, tabelas e modelos aprendidos](#apr-03) | [APR-02](#apr-02), [PES-01](#pes-01) | Aguarda |
+| [APR-04](<../prompts/APR-04.md>) | [Congelar e carregar uma política de transição](#apr-04) | [APR-03](#apr-03) | Aguarda |
+| [APR-05](<../prompts/APR-05.md>) | [Gerir novas experiências, versões e reversão](#apr-05) | [APR-04](#apr-04) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -924,12 +924,12 @@ Projetar resultados nas cidades afastadas e conciliar trocas com a localidade ac
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [REG-01](<docs/planning/prompts/REG-01.md>) | [Definir a contabilidade de uma região](#reg-01) | [APR-04](#apr-04), [VIL-04](#vil-04) | Aguarda |
-| [REG-02](<docs/planning/prompts/REG-02.md>) | [Reduzir uma cidade ao sair do foco](#reg-02) | [REG-01](#reg-01) | Aguarda |
-| [REG-03](<docs/planning/prompts/REG-03.md>) | [Avançar períodos com totais condicionados](#reg-03) | [REG-02](#reg-02), [APR-05](#apr-05) | Aguarda |
-| [REG-04](<docs/planning/prompts/REG-04.md>) | [Conciliar comércio, migração e notícias entre cidades](#reg-04) | [REG-03](#reg-03), [ECO-08](#eco-08) | Aguarda |
-| [REG-05](<docs/planning/prompts/REG-05.md>) | [Delegar decisões a instituições regionais](#reg-05) | [REG-04](#reg-04), [POD-03](#pod-03) | Aguarda |
-| [REG-06](<docs/planning/prompts/REG-06.md>) | [Comparar a região com municípios totalmente simulados](#reg-06) | [REG-05](#reg-05) | Aguarda |
+| [REG-01](<../prompts/REG-01.md>) | [Definir a contabilidade de uma região](#reg-01) | [APR-04](#apr-04), [VIL-04](#vil-04) | Aguarda |
+| [REG-02](<../prompts/REG-02.md>) | [Reduzir uma cidade ao sair do foco](#reg-02) | [REG-01](#reg-01) | Aguarda |
+| [REG-03](<../prompts/REG-03.md>) | [Avançar períodos com totais condicionados](#reg-03) | [REG-02](#reg-02), [APR-05](#apr-05) | Aguarda |
+| [REG-04](<../prompts/REG-04.md>) | [Conciliar comércio, migração e notícias entre cidades](#reg-04) | [REG-03](#reg-03), [ECO-08](#eco-08) | Aguarda |
+| [REG-05](<../prompts/REG-05.md>) | [Delegar decisões a instituições regionais](#reg-05) | [REG-04](#reg-04), [POD-03](#pod-03) | Aguarda |
+| [REG-06](<../prompts/REG-06.md>) | [Comparar a região com municípios totalmente simulados](#reg-06) | [REG-05](#reg-05) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -964,14 +964,14 @@ Distinguir uma história admissível de uma história provável e recuperar o co
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [RET-00](<docs/planning/prompts/RET-00.md>) | [Verificar a existência e a distribuição dos passados em domínios pequenos](#ret-00) | [PES-01](#pes-01), [BASE-03](#base-03) | ✅ [Oráculo finito de reconstrução](<docs/engineering/reconstruction-oracle.md>) no PR #95 |
-| [RET-01](<docs/planning/prompts/RET-01.md>) | [Classificar fatos fixos e variáveis do intervalo](#ret-01) | [REG-04](#reg-04) | Aguarda |
-| [RET-02](<docs/planning/prompts/RET-02.md>) | [Atribuir eventos de vida à população elegível](#ret-02) | [RET-01](#ret-01), [VID-07](#vid-07) | Aguarda |
-| [RET-03](<docs/planning/prompts/RET-03.md>) | [Reconstruir empregos, moradias e circulação de bens](#ret-03) | [RET-02](#ret-02), [ECO-08](#eco-08) | Aguarda |
-| [RET-04](<docs/planning/prompts/RET-04.md>) | [Recompor o cotidiano e a vida mental](#ret-04) | [RET-03](#ret-03), [DIL-03](#dil-03) | Aguarda |
-| [RET-05](<docs/planning/prompts/RET-05.md>) | [Reexecutar e consolidar o retorno de forma atômica](#ret-05) | [RET-04](#ret-04) | Aguarda |
-| [RET-06](<docs/planning/prompts/RET-06.md>) | [Permitir trocar de cidade e investigar a ausência](#ret-06) | [RET-05](#ret-05), [REG-06](#reg-06), [OBSERV-02](#observ-02) | Aguarda |
-| [RET-07](<docs/planning/prompts/RET-07.md>) | [Medir fidelidade com histórias ocultadas](#ret-07) | [RET-06](#ret-06) | Aguarda |
+| [RET-00](<../prompts/RET-00.md>) | [Verificar a existência e a distribuição dos passados em domínios pequenos](#ret-00) | [PES-01](#pes-01), [BASE-03](#base-03) | ✅ [Oráculo finito de reconstrução](<../../engineering/reconstruction-oracle.md>) no PR #95 |
+| [RET-01](<../prompts/RET-01.md>) | [Classificar fatos fixos e variáveis do intervalo](#ret-01) | [REG-04](#reg-04) | Aguarda |
+| [RET-02](<../prompts/RET-02.md>) | [Atribuir eventos de vida à população elegível](#ret-02) | [RET-01](#ret-01), [VID-07](#vid-07) | Aguarda |
+| [RET-03](<../prompts/RET-03.md>) | [Reconstruir empregos, moradias e circulação de bens](#ret-03) | [RET-02](#ret-02), [ECO-08](#eco-08) | Aguarda |
+| [RET-04](<../prompts/RET-04.md>) | [Recompor o cotidiano e a vida mental](#ret-04) | [RET-03](#ret-03), [DIL-03](#dil-03) | Aguarda |
+| [RET-05](<../prompts/RET-05.md>) | [Reexecutar e consolidar o retorno de forma atômica](#ret-05) | [RET-04](#ret-04) | Aguarda |
+| [RET-06](<../prompts/RET-06.md>) | [Permitir trocar de cidade e investigar a ausência](#ret-06) | [RET-05](#ret-05), [REG-06](#reg-06), [OBSERV-02](#observ-02) | Aguarda |
+| [RET-07](<../prompts/RET-07.md>) | [Medir fidelidade com histórias ocultadas](#ret-07) | [RET-06](#ret-06) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -1015,11 +1015,11 @@ Explicar efeitos políticos, econômicos e humanos em várias localidades sem es
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [PAI-01](<docs/planning/prompts/PAI-01.md>) | [Representar países e jurisdições sobrepostas](#pai-01) | [REG-06](#reg-06), [POD-02](#pod-02) | Aguarda |
-| [PAI-02](<docs/planning/prompts/PAI-02.md>) | [Modelar coerção, escravidão e emancipação como processos históricos](#pai-02) | [PAI-01](#pai-01), [CUL-02](#cul-02), [HIS-05](#his-05) | Aguarda |
-| [PAI-03](<docs/planning/prompts/PAI-03.md>) | [Representar diplomacia, guerra e paz em escala social](#pai-03) | [PAI-01](#pai-01), [REG-05](#reg-05) | Aguarda |
-| [PAI-04](<docs/planning/prompts/PAI-04.md>) | [Verificar mudança institucional sob pressão material](#pai-04) | [PAI-02](#pai-02), [PAI-03](#pai-03), [TEC-02](#tec-02) | Aguarda |
-| [PAI-05](<docs/planning/prompts/PAI-05.md>) | [Validar países antes de aprender o nível mundial](#pai-05) | [PAI-04](#pai-04), [RET-07](#ret-07) | Aguarda |
+| [PAI-01](<../prompts/PAI-01.md>) | [Representar países e jurisdições sobrepostas](#pai-01) | [REG-06](#reg-06), [POD-02](#pod-02) | Aguarda |
+| [PAI-02](<../prompts/PAI-02.md>) | [Modelar coerção, escravidão e emancipação como processos históricos](#pai-02) | [PAI-01](#pai-01), [CUL-02](#cul-02), [HIS-05](#his-05) | Aguarda |
+| [PAI-03](<../prompts/PAI-03.md>) | [Representar diplomacia, guerra e paz em escala social](#pai-03) | [PAI-01](#pai-01), [REG-05](#reg-05) | Aguarda |
+| [PAI-04](<../prompts/PAI-04.md>) | [Verificar mudança institucional sob pressão material](#pai-04) | [PAI-02](#pai-02), [PAI-03](#pai-03), [TEC-02](#tec-02) | Aguarda |
+| [PAI-05](<../prompts/PAI-05.md>) | [Validar países antes de aprender o nível mundial](#pai-05) | [PAI-04](#pai-04), [RET-07](#ret-07) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -1057,11 +1057,11 @@ Operar o planeta a partir de regiões validadas e descer de escala sem perder a 
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [MUN-01](<docs/planning/prompts/MUN-01.md>) | [Derivar transições planetárias de histórias regionais](#mun-01) | [PAI-05](#pai-05), [APR-05](#apr-05) | Aguarda |
-| [MUN-02](<docs/planning/prompts/MUN-02.md>) | [Fechar fluxos internacionais e efeitos comuns](#mun-02) | [MUN-01](#mun-01) | Aguarda |
-| [MUN-03](<docs/planning/prompts/MUN-03.md>) | [Conciliar cidade, região e planeta no mesmo relógio](#mun-03) | [MUN-02](#mun-02), [RET-07](#ret-07) | Aguarda |
-| [MUN-04](<docs/planning/prompts/MUN-04.md>) | [Navegar do planeta à vida de uma pessoa](#mun-04) | [MUN-03](#mun-03), [OBSERV-03](#observ-03) | Aguarda |
-| [MUN-05](<docs/planning/prompts/MUN-05.md>) | [Avaliar múltiplas histórias do planeta](#mun-05) | [MUN-04](#mun-04), [HIS-05](#his-05) | Aguarda |
+| [MUN-01](<../prompts/MUN-01.md>) | [Derivar transições planetárias de histórias regionais](#mun-01) | [PAI-05](#pai-05), [APR-05](#apr-05) | Aguarda |
+| [MUN-02](<../prompts/MUN-02.md>) | [Fechar fluxos internacionais e efeitos comuns](#mun-02) | [MUN-01](#mun-01) | Aguarda |
+| [MUN-03](<../prompts/MUN-03.md>) | [Conciliar cidade, região e planeta no mesmo relógio](#mun-03) | [MUN-02](#mun-02), [RET-07](#ret-07) | Aguarda |
+| [MUN-04](<../prompts/MUN-04.md>) | [Navegar do planeta à vida de uma pessoa](#mun-04) | [MUN-03](#mun-03), [OBSERV-03](#observ-03) | Aguarda |
+| [MUN-05](<../prompts/MUN-05.md>) | [Avaliar múltiplas histórias do planeta](#mun-05) | [MUN-04](#mun-04), [HIS-05](#his-05) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -1094,11 +1094,11 @@ Oferecer o mesmo histórico a jogos, mods e narrativas por contratos pequenos, c
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [USO-01](<docs/planning/prompts/USO-01.md>) | [Publicar um contrato de integração independente da interface](#uso-01) | [VIL-07](#vil-07) | Aguarda |
-| [USO-02](<docs/planning/prompts/USO-02.md>) | [Integrar um NPC em um cenário original](#uso-02) | [USO-01](#uso-01), [NAR-07](#nar-07) | Aguarda |
-| [USO-03](<docs/planning/prompts/USO-03.md>) | [Configurar regras de fantasia por dados](#uso-03) | [USO-01](#uso-01), [TEC-02](#tec-02) | Aguarda |
-| [USO-04](<docs/planning/prompts/USO-04.md>) | [Preparar um caderno de histórias de fantasia](#uso-04) | [NAR-07](#nar-07), [USO-03](#uso-03) | Aguarda |
-| [USO-05](<docs/planning/prompts/USO-05.md>) | [Verificar a mesma história nos três usos](#uso-05) | [USO-04](#uso-04), [USO-02](#uso-02), [MUN-04](#mun-04) | Aguarda |
+| [USO-01](<../prompts/USO-01.md>) | [Publicar um contrato de integração independente da interface](#uso-01) | [VIL-07](#vil-07) | Aguarda |
+| [USO-02](<../prompts/USO-02.md>) | [Integrar um NPC em um cenário original](#uso-02) | [USO-01](#uso-01), [NAR-07](#nar-07) | Aguarda |
+| [USO-03](<../prompts/USO-03.md>) | [Configurar regras de fantasia por dados](#uso-03) | [USO-01](#uso-01), [TEC-02](#tec-02) | Aguarda |
+| [USO-04](<../prompts/USO-04.md>) | [Preparar um caderno de histórias de fantasia](#uso-04) | [NAR-07](#nar-07), [USO-03](#uso-03) | Aguarda |
+| [USO-05](<../prompts/USO-05.md>) | [Verificar a mesma história nos três usos](#uso-05) | [USO-04](#uso-04), [USO-02](#uso-02), [MUN-04](#mun-04) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -1131,12 +1131,12 @@ Fechar o produto completo com evidência reproduzível, limites conhecidos e rec
 
 | ID e arquivo | Tarefa e prompt no roteiro | Depende diretamente de | Estado |
 | --- | --- | --- | --- |
-| [ENT-01](<docs/planning/prompts/ENT-01.md>) | [Ensaiar migração, cópia e recuperação de campanhas](#ent-01) | [ARQ-04](#arq-04), [OBSERV-01](#observ-01) | ✅ As três restaurações conferiram. Os oito controles de falha preservaram a origem. A campanha de 300 fundadores reabriu por código na revisão 204. em [verificação de ENT-01](<docs/evaluation/2026-12-22-ent-01-campaign-recovery.md>) no PR #152 |
-| [ENT-02](<docs/planning/prompts/ENT-02.md>) | [Revisar privacidade e limites das integrações](#ent-02) | [ENT-01](#ent-01), [NAR-06](#nar-06), [USO-01](#uso-01) | Aguarda |
-| [ENT-03](<docs/planning/prompts/ENT-03.md>) | [Validar uso humano e acessibilidade de ponta a ponta](#ent-03) | [MUN-05](#mun-05), [USO-05](#uso-05) | Aguarda |
-| [ENT-04](<docs/planning/prompts/ENT-04.md>) | [Medir uma campanha completa e sua recuperação](#ent-04) | [MUN-05](#mun-05), [ENT-02](#ent-02) | Aguarda |
-| [ENT-05](<docs/planning/prompts/ENT-05.md>) | [Preparar distribuição local e contratos de evolução](#ent-05) | [ENT-04](#ent-04), [ENT-03](#ent-03) | Aguarda |
-| [ENT-06](<docs/planning/prompts/ENT-06.md>) | [Emitir o parecer de entrega do produto completo](#ent-06) | [ENT-05](#ent-05) | Aguarda |
+| [ENT-01](<../prompts/ENT-01.md>) | [Ensaiar migração, cópia e recuperação de campanhas](#ent-01) | [ARQ-04](#arq-04), [OBSERV-01](#observ-01) | ✅ As três restaurações conferiram. Os oito controles de falha preservaram a origem. A campanha de 300 fundadores reabriu por código na revisão 204. em [verificação de ENT-01](<../../evaluation/2026-12-22-ent-01-campaign-recovery.md>) no PR #152 |
+| [ENT-02](<../prompts/ENT-02.md>) | [Revisar privacidade e limites das integrações](#ent-02) | [ENT-01](#ent-01), [NAR-06](#nar-06), [USO-01](#uso-01) | Aguarda |
+| [ENT-03](<../prompts/ENT-03.md>) | [Validar uso humano e acessibilidade de ponta a ponta](#ent-03) | [MUN-05](#mun-05), [USO-05](#uso-05) | Aguarda |
+| [ENT-04](<../prompts/ENT-04.md>) | [Medir uma campanha completa e sua recuperação](#ent-04) | [MUN-05](#mun-05), [ENT-02](#ent-02) | Aguarda |
+| [ENT-05](<../prompts/ENT-05.md>) | [Preparar distribuição local e contratos de evolução](#ent-05) | [ENT-04](#ent-04), [ENT-03](#ent-03) | Aguarda |
+| [ENT-06](<../prompts/ENT-06.md>) | [Emitir o parecer de entrega do produto completo](#ent-06) | [ENT-05](#ent-05) | Aguarda |
 
 ```mermaid
 flowchart LR
@@ -1240,7 +1240,7 @@ Contrato e linha de base · [Dependências e estado](#p00) · [Índice geral](#d
 
 #### BASE-01
 
-[Fixar o contrato observável da vila](<docs/planning/prompts/BASE-01.md>) · [Voltar a P00](#p00) · Sem pré-requisitos no grafo
+[Fixar o contrato observável da vila](<../prompts/BASE-01.md>) · [Voltar a P00](#p00) · Sem pré-requisitos no grafo
 
 <details>
 <summary>Abrir o prompt de BASE-01 com escopo, testes, aceite e bloqueios</summary>
@@ -1308,7 +1308,7 @@ Confira referências e coerência com as decisões. Atualize o estado no ROADMAP
 
 #### BASE-02
 
-[Preservar a referência das conversas](<docs/planning/prompts/BASE-02.md>) · [Voltar a P00](#p00) · Depende de [BASE-01](#base-01)
+[Preservar a referência das conversas](<../prompts/BASE-02.md>) · [Voltar a P00](#p00) · Depende de [BASE-01](#base-01)
 
 <details>
 <summary>Abrir o prompt de BASE-02 com escopo, testes, aceite e bloqueios</summary>
@@ -1376,7 +1376,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### BASE-03
 
-[Definir o protocolo de medição antes de otimizar](<docs/planning/prompts/BASE-03.md>) · [Voltar a P00](#p00) · Depende de [BASE-01](#base-01)
+[Definir o protocolo de medição antes de otimizar](<../prompts/BASE-03.md>) · [Voltar a P00](#p00) · Depende de [BASE-01](#base-01)
 
 <details>
 <summary>Abrir o prompt de BASE-03 com escopo, testes, aceite e bloqueios</summary>
@@ -1444,7 +1444,7 @@ Confira referências e coerência com as decisões. Atualize o estado no ROADMAP
 
 #### BASE-04
 
-[Escolher as hipóteses históricas e os controles](<docs/planning/prompts/BASE-04.md>) · [Voltar a P00](#p00) · Depende de [BASE-01](#base-01)
+[Escolher as hipóteses históricas e os controles](<../prompts/BASE-04.md>) · [Voltar a P00](#p00) · Depende de [BASE-01](#base-01)
 
 <details>
 <summary>Abrir o prompt de BASE-04 com escopo, testes, aceite e bloqueios</summary>
@@ -1510,7 +1510,7 @@ Confira referências e coerência com as decisões. Atualize o estado no ROADMAP
 
 #### BASE-05
 
-[Isolar o núcleo de toda inferência narrativa](<docs/planning/prompts/BASE-05.md>) · [Voltar a P00](#p00) · Depende de [BASE-02](#base-02)
+[Isolar o núcleo de toda inferência narrativa](<../prompts/BASE-05.md>) · [Voltar a P00](#p00) · Depende de [BASE-02](#base-02)
 
 <details>
 <summary>Abrir o prompt de BASE-05 com escopo, testes, aceite e bloqueios</summary>
@@ -1582,7 +1582,7 @@ Tempo, identidade e arquivo da vila · [Dependências e estado](#p01) · [Índic
 
 #### TEM-01
 
-[Criar identidade persistente e calendário civil](<docs/planning/prompts/TEM-01.md>) · [Voltar a P01](#p01) · Depende de [BASE-05](#base-05)
+[Criar identidade persistente e calendário civil](<../prompts/TEM-01.md>) · [Voltar a P01](#p01) · Depende de [BASE-05](#base-05)
 
 <details>
 <summary>Abrir o prompt de TEM-01 com escopo, testes, aceite e bloqueios</summary>
@@ -1650,7 +1650,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### TEM-02
 
-[Separar sorteios por propósito e entidade](<docs/planning/prompts/TEM-02.md>) · [Voltar a P01](#p01) · Depende de [TEM-01](#tem-01)
+[Separar sorteios por propósito e entidade](<../prompts/TEM-02.md>) · [Voltar a P01](#p01) · Depende de [TEM-01](#tem-01)
 
 <details>
 <summary>Abrir o prompt de TEM-02 com escopo, testes, aceite e bloqueios</summary>
@@ -1718,7 +1718,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### TEM-03
 
-[Ordenar, cancelar e reagendar eventos](<docs/planning/prompts/TEM-03.md>) · [Voltar a P01](#p01) · Depende de [TEM-01](#tem-01)
+[Ordenar, cancelar e reagendar eventos](<../prompts/TEM-03.md>) · [Voltar a P01](#p01) · Depende de [TEM-01](#tem-01)
 
 <details>
 <summary>Abrir o prompt de TEM-03 com escopo, testes, aceite e bloqueios</summary>
@@ -1786,7 +1786,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### TEM-04
 
-[Resolver disputas no mesmo instante](<docs/planning/prompts/TEM-04.md>) · [Voltar a P01](#p01) · Depende de [TEM-02](#tem-02), [TEM-03](#tem-03)
+[Resolver disputas no mesmo instante](<../prompts/TEM-04.md>) · [Voltar a P01](#p01) · Depende de [TEM-02](#tem-02), [TEM-03](#tem-03)
 
 <details>
 <summary>Abrir o prompt de TEM-04 com escopo, testes, aceite e bloqueios</summary>
@@ -1854,7 +1854,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### TEM-05
 
-[Executar até uma data sem varrer segundos vazios](<docs/planning/prompts/TEM-05.md>) · [Voltar a P01](#p01) · Depende de [TEM-04](#tem-04), [BASE-03](#base-03)
+[Executar até uma data sem varrer segundos vazios](<../prompts/TEM-05.md>) · [Voltar a P01](#p01) · Depende de [TEM-04](#tem-04), [BASE-03](#base-03)
 
 <details>
 <summary>Abrir o prompt de TEM-05 com escopo, testes, aceite e bloqueios</summary>
@@ -1922,7 +1922,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ARQ-01
 
-[Versionar fatos, evidências e registros privados](<docs/planning/prompts/ARQ-01.md>) · [Voltar a P01](#p01) · Depende de [TEM-04](#tem-04)
+[Versionar fatos, evidências e registros privados](<../prompts/ARQ-01.md>) · [Voltar a P01](#p01) · Depende de [TEM-04](#tem-04)
 
 <details>
 <summary>Abrir o prompt de ARQ-01 com escopo, testes, aceite e bloqueios</summary>
@@ -1990,7 +1990,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ARQ-02
 
-[Criar pontos de restauração e replay incremental](<docs/planning/prompts/ARQ-02.md>) · [Voltar a P01](#p01) · Depende de [ARQ-01](#arq-01), [TEM-05](#tem-05)
+[Criar pontos de restauração e replay incremental](<../prompts/ARQ-02.md>) · [Voltar a P01](#p01) · Depende de [ARQ-01](#arq-01), [TEM-05](#tem-05)
 
 <details>
 <summary>Abrir o prompt de ARQ-02 com escopo, testes, aceite e bloqueios</summary>
@@ -2058,7 +2058,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ARQ-03
 
-[Persistir campanhas longas sem um único envio gigante](<docs/planning/prompts/ARQ-03.md>) · [Voltar a P01](#p01) · Depende de [ARQ-02](#arq-02)
+[Persistir campanhas longas sem um único envio gigante](<../prompts/ARQ-03.md>) · [Voltar a P01](#p01) · Depende de [ARQ-02](#arq-02)
 
 <details>
 <summary>Abrir o prompt de ARQ-03 com escopo, testes, aceite e bloqueios</summary>
@@ -2126,7 +2126,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ARQ-04
 
-[Abrir ramos independentes da mesma campanha](<docs/planning/prompts/ARQ-04.md>) · [Voltar a P01](#p01) · Depende de [ARQ-03](#arq-03)
+[Abrir ramos independentes da mesma campanha](<../prompts/ARQ-04.md>) · [Voltar a P01](#p01) · Depende de [ARQ-03](#arq-03)
 
 <details>
 <summary>Abrir o prompt de ARQ-04 com escopo, testes, aceite e bloqueios</summary>
@@ -2196,7 +2196,7 @@ Dois domicílios e um mês · [Dependências e estado](#p02) · [Índice geral](
 
 #### LAR-01
 
-[Criar pessoas, domicílios e locais funcionais](<docs/planning/prompts/LAR-01.md>) · [Voltar a P02](#p02) · Depende de [TEM-05](#tem-05)
+[Criar pessoas, domicílios e locais funcionais](<../prompts/LAR-01.md>) · [Voltar a P02](#p02) · Depende de [TEM-05](#tem-05)
 
 <details>
 <summary>Abrir o prompt de LAR-01 com escopo, testes, aceite e bloqueios</summary>
@@ -2262,7 +2262,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### LAR-02
 
-[Simular saídas, encontros e retorno a casa](<docs/planning/prompts/LAR-02.md>) · [Voltar a P02](#p02) · Depende de [LAR-01](#lar-01)
+[Simular saídas, encontros e retorno a casa](<../prompts/LAR-02.md>) · [Voltar a P02](#p02) · Depende de [LAR-01](#lar-01)
 
 <details>
 <summary>Abrir o prompt de LAR-02 com escopo, testes, aceite e bloqueios</summary>
@@ -2328,7 +2328,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### LAR-03
 
-[Conectar o motor de conversas ao calendário](<docs/planning/prompts/LAR-03.md>) · [Voltar a P02](#p02) · Depende de [LAR-02](#lar-02), [ARQ-01](#arq-01)
+[Conectar o motor de conversas ao calendário](<../prompts/LAR-03.md>) · [Voltar a P02](#p02) · Depende de [LAR-02](#lar-02), [ARQ-01](#arq-01)
 
 <details>
 <summary>Abrir o prompt de LAR-03 com escopo, testes, aceite e bloqueios</summary>
@@ -2396,7 +2396,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### LAR-04
 
-[Escriturar estoques, moeda e compromissos financeiros](<docs/planning/prompts/LAR-04.md>) · [Voltar a P02](#p02) · Depende de [LAR-01](#lar-01), [ARQ-01](#arq-01)
+[Escriturar estoques, moeda e compromissos financeiros](<../prompts/LAR-04.md>) · [Voltar a P02](#p02) · Depende de [LAR-01](#lar-01), [ARQ-01](#arq-01)
 
 <details>
 <summary>Abrir o prompt de LAR-04 com escopo, testes, aceite e bloqueios</summary>
@@ -2464,7 +2464,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### LAR-05
 
-[Separar propriedade, uso, posse e moradia](<docs/planning/prompts/LAR-05.md>) · [Voltar a P02](#p02) · Depende de [LAR-02](#lar-02), [LAR-04](#lar-04)
+[Separar propriedade, uso, posse e moradia](<../prompts/LAR-05.md>) · [Voltar a P02](#p02) · Depende de [LAR-02](#lar-02), [LAR-04](#lar-04)
 
 <details>
 <summary>Abrir o prompt de LAR-05 com escopo, testes, aceite e bloqueios</summary>
@@ -2532,7 +2532,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### LAR-06
 
-[Disputar tempo entre jornada, descanso e lazer](<docs/planning/prompts/LAR-06.md>) · [Voltar a P02](#p02) · Depende de [LAR-02](#lar-02), [LAR-04](#lar-04)
+[Disputar tempo entre jornada, descanso e lazer](<../prompts/LAR-06.md>) · [Voltar a P02](#p02) · Depende de [LAR-02](#lar-02), [LAR-04](#lar-04)
 
 <details>
 <summary>Abrir o prompt de LAR-06 com escopo, testes, aceite e bloqueios</summary>
@@ -2600,7 +2600,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### LAR-07
 
-[Demonstrar o primeiro mês de autonomia](<docs/planning/prompts/LAR-07.md>) · [Voltar a P02](#p02) · Depende de [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04)
+[Demonstrar o primeiro mês de autonomia](<../prompts/LAR-07.md>) · [Voltar a P02](#p02) · Depende de [LAR-03](#lar-03), [LAR-05](#lar-05), [LAR-06](#lar-06), [ARQ-04](#arq-04)
 
 <details>
 <summary>Abrir o prompt de LAR-07 com escopo, testes, aceite e bloqueios</summary>
@@ -2672,7 +2672,7 @@ Corpo, gerações e ciclo de vida · [Dependências e estado](#p03) · [Índice 
 
 #### VID-01
 
-[Representar infância, maturidade e envelhecimento](<docs/planning/prompts/VID-01.md>) · [Voltar a P03](#p03) · Depende de [LAR-01](#lar-01)
+[Representar infância, maturidade e envelhecimento](<../prompts/VID-01.md>) · [Voltar a P03](#p03) · Depende de [LAR-01](#lar-01)
 
 <details>
 <summary>Abrir o prompt de VID-01 com escopo, testes, aceite e bloqueios</summary>
@@ -2738,7 +2738,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VID-02
 
-[Integrar sono, alimentação, água e higiene](<docs/planning/prompts/VID-02.md>) · [Voltar a P03](#p03) · Depende de [VID-01](#vid-01), [LAR-06](#lar-06)
+[Integrar sono, alimentação, água e higiene](<../prompts/VID-02.md>) · [Voltar a P03](#p03) · Depende de [VID-01](#vid-01), [LAR-06](#lar-06)
 
 <details>
 <summary>Abrir o prompt de VID-02 com escopo, testes, aceite e bloqueios</summary>
@@ -2804,7 +2804,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VID-03
 
-[Modelar saúde funcional, lesões e recuperação](<docs/planning/prompts/VID-03.md>) · [Voltar a P03](#p03) · Depende de [VID-02](#vid-02)
+[Modelar saúde funcional, lesões e recuperação](<../prompts/VID-03.md>) · [Voltar a P03](#p03) · Depende de [VID-02](#vid-02)
 
 <details>
 <summary>Abrir o prompt de VID-03 com escopo, testes, aceite e bloqueios</summary>
@@ -2870,7 +2870,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VID-04
 
-[Representar parentesco e predisposições herdadas](<docs/planning/prompts/VID-04.md>) · [Voltar a P03](#p03) · Depende de [VID-01](#vid-01), [TEM-02](#tem-02)
+[Representar parentesco e predisposições herdadas](<../prompts/VID-04.md>) · [Voltar a P03](#p03) · Depende de [VID-01](#vid-01), [TEM-02](#tem-02)
 
 <details>
 <summary>Abrir o prompt de VID-04 com escopo, testes, aceite e bloqueios</summary>
@@ -2936,7 +2936,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VID-05
 
-[Acompanhar fertilidade, gestação, nascimento e cuidado](<docs/planning/prompts/VID-05.md>) · [Voltar a P03](#p03) · Depende de [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05)
+[Acompanhar fertilidade, gestação, nascimento e cuidado](<../prompts/VID-05.md>) · [Voltar a P03](#p03) · Depende de [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05)
 
 <details>
 <summary>Abrir o prompt de VID-05 com escopo, testes, aceite e bloqueios</summary>
@@ -3002,7 +3002,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VID-06
 
-[Encerrar a vida e cancelar compromissos futuros](<docs/planning/prompts/VID-06.md>) · [Voltar a P03](#p03) · Depende de [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05)
+[Encerrar a vida e cancelar compromissos futuros](<../prompts/VID-06.md>) · [Voltar a P03](#p03) · Depende de [VID-03](#vid-03), [VID-04](#vid-04), [LAR-05](#lar-05)
 
 <details>
 <summary>Abrir o prompt de VID-06 com escopo, testes, aceite e bloqueios</summary>
@@ -3068,7 +3068,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VID-07
 
-[Conferir balanço demográfico de uma família](<docs/planning/prompts/VID-07.md>) · [Voltar a P03](#p03) · Depende de [VID-05](#vid-05), [VID-06](#vid-06), [LAR-07](#lar-07)
+[Conferir balanço demográfico de uma família](<../prompts/VID-07.md>) · [Voltar a P03](#p03) · Depende de [VID-05](#vid-05), [VID-06](#vid-06), [LAR-07](#lar-07)
 
 <details>
 <summary>Abrir o prompt de VID-07 com escopo, testes, aceite e bloqueios</summary>
@@ -3140,7 +3140,7 @@ Percepção, emoção e desejos · [Dependências e estado](#p04) · [Índice ge
 
 #### PSI-01
 
-[Separar a história da memória dos moradores](<docs/planning/prompts/PSI-01.md>) · [Voltar a P04](#p04) · Depende de [LAR-03](#lar-03), [ARQ-02](#arq-02)
+[Separar a história da memória dos moradores](<../prompts/PSI-01.md>) · [Voltar a P04](#p04) · Depende de [LAR-03](#lar-03), [ARQ-02](#arq-02)
 
 <details>
 <summary>Abrir o prompt de PSI-01 com escopo, testes, aceite e bloqueios</summary>
@@ -3208,7 +3208,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PSI-02
 
-[Revisar crenças, rumores e correções](<docs/planning/prompts/PSI-02.md>) · [Voltar a P04](#p04) · Depende de [PSI-01](#psi-01)
+[Revisar crenças, rumores e correções](<../prompts/PSI-02.md>) · [Voltar a P04](#p04) · Depende de [PSI-01](#psi-01)
 
 <details>
 <summary>Abrir o prompt de PSI-02 com escopo, testes, aceite e bloqueios</summary>
@@ -3276,7 +3276,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PSI-03
 
-[Fazer emoções e estresse persistirem pelo tempo certo](<docs/planning/prompts/PSI-03.md>) · [Voltar a P04](#p04) · Depende de [VID-02](#vid-02), [PSI-01](#psi-01)
+[Fazer emoções e estresse persistirem pelo tempo certo](<../prompts/PSI-03.md>) · [Voltar a P04](#p04) · Depende de [VID-02](#vid-02), [PSI-01](#psi-01)
 
 <details>
 <summary>Abrir o prompt de PSI-03 com escopo, testes, aceite e bloqueios</summary>
@@ -3344,7 +3344,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PSI-04
 
-[Formar traços a partir da infância e da convivência](<docs/planning/prompts/PSI-04.md>) · [Voltar a P04](#p04) · Depende de [VID-04](#vid-04), [PSI-03](#psi-03)
+[Formar traços a partir da infância e da convivência](<../prompts/PSI-04.md>) · [Voltar a P04](#p04) · Depende de [VID-04](#vid-04), [PSI-03](#psi-03)
 
 <details>
 <summary>Abrir o prompt de PSI-04 com escopo, testes, aceite e bloqueios</summary>
@@ -3410,7 +3410,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PSI-05
 
-[Atribuir valor pessoal a pessoas, coisas e ideais](<docs/planning/prompts/PSI-05.md>) · [Voltar a P04](#p04) · Depende de [PSI-04](#psi-04), [LAR-05](#lar-05)
+[Atribuir valor pessoal a pessoas, coisas e ideais](<../prompts/PSI-05.md>) · [Voltar a P04](#p04) · Depende de [PSI-04](#psi-04), [LAR-05](#lar-05)
 
 <details>
 <summary>Abrir o prompt de PSI-05 com escopo, testes, aceite e bloqueios</summary>
@@ -3478,7 +3478,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PSI-06
 
-[Transformar necessidades em desejos de moradia e posses](<docs/planning/prompts/PSI-06.md>) · [Voltar a P04](#p04) · Depende de [PSI-05](#psi-05), [LAR-06](#lar-06)
+[Transformar necessidades em desejos de moradia e posses](<../prompts/PSI-06.md>) · [Voltar a P04](#p04) · Depende de [PSI-05](#psi-05), [LAR-06](#lar-06)
 
 <details>
 <summary>Abrir o prompt de PSI-06 com escopo, testes, aceite e bloqueios</summary>
@@ -3544,7 +3544,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PSI-07
 
-[Dar preferências, amizades e custo ao lazer](<docs/planning/prompts/PSI-07.md>) · [Voltar a P04](#p04) · Depende de [PSI-05](#psi-05), [LAR-06](#lar-06)
+[Dar preferências, amizades e custo ao lazer](<../prompts/PSI-07.md>) · [Voltar a P04](#p04) · Depende de [PSI-05](#psi-05), [LAR-06](#lar-06)
 
 <details>
 <summary>Abrir o prompt de PSI-07 com escopo, testes, aceite e bloqueios</summary>
@@ -3610,7 +3610,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PSI-08
 
-[Permitir reflexão espontânea e ruminação](<docs/planning/prompts/PSI-08.md>) · [Voltar a P04](#p04) · Depende de [PSI-02](#psi-02), [PSI-03](#psi-03)
+[Permitir reflexão espontânea e ruminação](<../prompts/PSI-08.md>) · [Voltar a P04](#p04) · Depende de [PSI-02](#psi-02), [PSI-03](#psi-03)
 
 <details>
 <summary>Abrir o prompt de PSI-08 com escopo, testes, aceite e bloqueios</summary>
@@ -3680,7 +3680,7 @@ Cognição, deliberação e relações · [Dependências e estado](#p05) · [Ín
 
 #### MEN-01
 
-[Limitar o raciocínio sobre a mente alheia](<docs/planning/prompts/MEN-01.md>) · [Voltar a P05](#p05) · Depende de [PSI-02](#psi-02), [PSI-04](#psi-04)
+[Limitar o raciocínio sobre a mente alheia](<../prompts/MEN-01.md>) · [Voltar a P05](#p05) · Depende de [PSI-02](#psi-02), [PSI-04](#psi-04)
 
 <details>
 <summary>Abrir o prompt de MEN-01 com escopo, testes, aceite e bloqueios</summary>
@@ -3746,7 +3746,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### MEN-02
 
-[Organizar projetos de vida e objetivos conflitantes](<docs/planning/prompts/MEN-02.md>) · [Voltar a P05](#p05) · Depende de [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08)
+[Organizar projetos de vida e objetivos conflitantes](<../prompts/MEN-02.md>) · [Voltar a P05](#p05) · Depende de [PSI-06](#psi-06), [PSI-07](#psi-07), [PSI-08](#psi-08)
 
 <details>
 <summary>Abrir o prompt de MEN-02 com escopo, testes, aceite e bloqueios</summary>
@@ -3812,7 +3812,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### MEN-03
 
-[Imaginar futuros com conhecimento incompleto](<docs/planning/prompts/MEN-03.md>) · [Voltar a P05](#p05) · Depende de [MEN-01](#men-01), [MEN-02](#men-02)
+[Imaginar futuros com conhecimento incompleto](<../prompts/MEN-03.md>) · [Voltar a P05](#p05) · Depende de [MEN-01](#men-01), [MEN-02](#men-02)
 
 <details>
 <summary>Abrir o prompt de MEN-03 com escopo, testes, aceite e bloqueios</summary>
@@ -3878,7 +3878,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### MEN-04
 
-[Ponderar ganho, risco, coragem e estresse](<docs/planning/prompts/MEN-04.md>) · [Voltar a P05](#p05) · Depende de [MEN-03](#men-03)
+[Ponderar ganho, risco, coragem e estresse](<../prompts/MEN-04.md>) · [Voltar a P05](#p05) · Depende de [MEN-03](#men-03)
 
 <details>
 <summary>Abrir o prompt de MEN-04 com escopo, testes, aceite e bloqueios</summary>
@@ -3944,7 +3944,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### MEN-05
 
-[Permitir ruptura excepcional de princípios](<docs/planning/prompts/MEN-05.md>) · [Voltar a P05](#p05) · Depende de [MEN-04](#men-04)
+[Permitir ruptura excepcional de princípios](<../prompts/MEN-05.md>) · [Voltar a P05](#p05) · Depende de [MEN-04](#men-04)
 
 <details>
 <summary>Abrir o prompt de MEN-05 com escopo, testes, aceite e bloqueios</summary>
@@ -4010,7 +4010,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### MEN-06
 
-[Montar e revisar planos por ações conhecidas](<docs/planning/prompts/MEN-06.md>) · [Voltar a P05](#p05) · Depende de [MEN-04](#men-04)
+[Montar e revisar planos por ações conhecidas](<../prompts/MEN-06.md>) · [Voltar a P05](#p05) · Depende de [MEN-04](#men-04)
 
 <details>
 <summary>Abrir o prompt de MEN-06 com escopo, testes, aceite e bloqueios</summary>
@@ -4078,7 +4078,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### MEN-07
 
-[Transmitir estratégias e conhecimentos entre gerações](<docs/planning/prompts/MEN-07.md>) · [Voltar a P05](#p05) · Depende de [MEN-06](#men-06), [PSI-04](#psi-04)
+[Transmitir estratégias e conhecimentos entre gerações](<../prompts/MEN-07.md>) · [Voltar a P05](#p05) · Depende de [MEN-06](#men-06), [PSI-04](#psi-04)
 
 <details>
 <summary>Abrir o prompt de MEN-07 com escopo, testes, aceite e bloqueios</summary>
@@ -4144,7 +4144,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### DIL-01
 
-[Resolver o significado de uma conversa sem palavras](<docs/planning/prompts/DIL-01.md>) · [Voltar a P05](#p05) · Depende de [MEN-01](#men-01), [MEN-02](#men-02), [LAR-03](#lar-03)
+[Resolver o significado de uma conversa sem palavras](<../prompts/DIL-01.md>) · [Voltar a P05](#p05) · Depende de [MEN-01](#men-01), [MEN-02](#men-02), [LAR-03](#lar-03)
 
 <details>
 <summary>Abrir o prompt de DIL-01 com escopo, testes, aceite e bloqueios</summary>
@@ -4210,7 +4210,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### DIL-02
 
-[Sustentar confiança, conflito e reparação no tempo](<docs/planning/prompts/DIL-02.md>) · [Voltar a P05](#p05) · Depende de [DIL-01](#dil-01), [MEN-05](#men-05)
+[Sustentar confiança, conflito e reparação no tempo](<../prompts/DIL-02.md>) · [Voltar a P05](#p05) · Depende de [DIL-01](#dil-01), [MEN-05](#men-05)
 
 <details>
 <summary>Abrir o prompt de DIL-02 com escopo, testes, aceite e bloqueios</summary>
@@ -4276,7 +4276,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### DIL-03
 
-[Verificar que uma história de vida muda decisões](<docs/planning/prompts/DIL-03.md>) · [Voltar a P05](#p05) · Depende de [DIL-02](#dil-02), [MEN-07](#men-07), [VID-07](#vid-07)
+[Verificar que uma história de vida muda decisões](<../prompts/DIL-03.md>) · [Voltar a P05](#p05) · Depende de [DIL-02](#dil-02), [MEN-07](#men-07), [VID-07](#vid-07)
 
 <details>
 <summary>Abrir o prompt de DIL-03 com escopo, testes, aceite e bloqueios</summary>
@@ -4346,7 +4346,7 @@ Produção, comércio e patrimônio · [Dependências e estado](#p06) · [Índic
 
 #### ECO-01
 
-[Distinguir lotes de bens únicos](<docs/planning/prompts/ECO-01.md>) · [Voltar a P06](#p06) · Depende de [LAR-05](#lar-05)
+[Distinguir lotes de bens únicos](<../prompts/ECO-01.md>) · [Voltar a P06](#p06) · Depende de [LAR-05](#lar-05)
 
 <details>
 <summary>Abrir o prompt de ECO-01 com escopo, testes, aceite e bloqueios</summary>
@@ -4412,7 +4412,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ECO-02
 
-[Converter trabalho e recursos em produção](<docs/planning/prompts/ECO-02.md>) · [Voltar a P06](#p06) · Depende de [ECO-01](#eco-01), [LAR-06](#lar-06)
+[Converter trabalho e recursos em produção](<../prompts/ECO-02.md>) · [Voltar a P06](#p06) · Depende de [ECO-01](#eco-01), [LAR-06](#lar-06)
 
 <details>
 <summary>Abrir o prompt de ECO-02 com escopo, testes, aceite e bloqueios</summary>
@@ -4478,7 +4478,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ECO-03
 
-[Contratar pessoas e remunerar trabalho](<docs/planning/prompts/ECO-03.md>) · [Voltar a P06](#p06) · Depende de [ECO-02](#eco-02), [VID-03](#vid-03)
+[Contratar pessoas e remunerar trabalho](<../prompts/ECO-03.md>) · [Voltar a P06](#p06) · Depende de [ECO-02](#eco-02), [VID-03](#vid-03)
 
 <details>
 <summary>Abrir o prompt de ECO-03 com escopo, testes, aceite e bloqueios</summary>
@@ -4544,7 +4544,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ECO-04
 
-[Formar preços em mercados locais](<docs/planning/prompts/ECO-04.md>) · [Voltar a P06](#p06) · Depende de [ECO-02](#eco-02), [LAR-04](#lar-04)
+[Formar preços em mercados locais](<../prompts/ECO-04.md>) · [Voltar a P06](#p06) · Depende de [ECO-02](#eco-02), [LAR-04](#lar-04)
 
 <details>
 <summary>Abrir o prompt de ECO-04 com escopo, testes, aceite e bloqueios</summary>
@@ -4612,7 +4612,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ECO-05
 
-[Disputar orçamento entre moradia, consumo e lazer](<docs/planning/prompts/ECO-05.md>) · [Voltar a P06](#p06) · Depende de [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07)
+[Disputar orçamento entre moradia, consumo e lazer](<../prompts/ECO-05.md>) · [Voltar a P06](#p06) · Depende de [ECO-03](#eco-03), [ECO-04](#eco-04), [PSI-07](#psi-07)
 
 <details>
 <summary>Abrir o prompt de ECO-05 com escopo, testes, aceite e bloqueios</summary>
@@ -4678,7 +4678,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ECO-06
 
-[Ligar promessas financeiras a crédito e inadimplência](<docs/planning/prompts/ECO-06.md>) · [Voltar a P06](#p06) · Depende de [ECO-04](#eco-04), [DIL-01](#dil-01), [MEN-04](#men-04)
+[Ligar promessas financeiras a crédito e inadimplência](<../prompts/ECO-06.md>) · [Voltar a P06](#p06) · Depende de [ECO-04](#eco-04), [DIL-01](#dil-01), [MEN-04](#men-04)
 
 <details>
 <summary>Abrir o prompt de ECO-06 com escopo, testes, aceite e bloqueios</summary>
@@ -4744,7 +4744,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ECO-07
 
-[Transferir patrimônio preservando vínculos e direitos](<docs/planning/prompts/ECO-07.md>) · [Voltar a P06](#p06) · Depende de [ECO-06](#eco-06), [ECO-05](#eco-05), [PSI-05](#psi-05)
+[Transferir patrimônio preservando vínculos e direitos](<../prompts/ECO-07.md>) · [Voltar a P06](#p06) · Depende de [ECO-06](#eco-06), [ECO-05](#eco-05), [PSI-05](#psi-05)
 
 <details>
 <summary>Abrir o prompt de ECO-07 com escopo, testes, aceite e bloqueios</summary>
@@ -4810,7 +4810,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ECO-08
 
-[Resolver dívidas e heranças entre gerações](<docs/planning/prompts/ECO-08.md>) · [Voltar a P06](#p06) · Depende de [ECO-07](#eco-07), [VID-07](#vid-07)
+[Resolver dívidas e heranças entre gerações](<../prompts/ECO-08.md>) · [Voltar a P06](#p06) · Depende de [ECO-07](#eco-07), [VID-07](#vid-07)
 
 <details>
 <summary>Abrir o prompt de ECO-08 com escopo, testes, aceite e bloqueios</summary>
@@ -4876,7 +4876,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ECO-09
 
-[Auditar uma economia doméstica durante uma década](<docs/planning/prompts/ECO-09.md>) · [Voltar a P06](#p06) · Depende de [ECO-08](#eco-08), [DIL-03](#dil-03)
+[Auditar uma economia doméstica durante uma década](<../prompts/ECO-09.md>) · [Voltar a P06](#p06) · Depende de [ECO-08](#eco-08), [DIL-03](#dil-03)
 
 <details>
 <summary>Abrir o prompt de ECO-09 com escopo, testes, aceite e bloqueios</summary>
@@ -4948,7 +4948,7 @@ Cultura, instituições e mudança tecnológica · [Dependências e estado](#p07
 
 #### CUL-01
 
-[Transmitir e contestar costumes](<docs/planning/prompts/CUL-01.md>) · [Voltar a P07](#p07) · Depende de [MEN-07](#men-07), [DIL-02](#dil-02)
+[Transmitir e contestar costumes](<../prompts/CUL-01.md>) · [Voltar a P07](#p07) · Depende de [MEN-07](#men-07), [DIL-02](#dil-02)
 
 <details>
 <summary>Abrir o prompt de CUL-01 com escopo, testes, aceite e bloqueios</summary>
@@ -5014,7 +5014,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### CUL-02
 
-[Formar, manter e dissolver relações domésticas](<docs/planning/prompts/CUL-02.md>) · [Voltar a P07](#p07) · Depende de [CUL-01](#cul-01), [VID-05](#vid-05), [LAR-05](#lar-05)
+[Formar, manter e dissolver relações domésticas](<../prompts/CUL-02.md>) · [Voltar a P07](#p07) · Depende de [CUL-01](#cul-01), [VID-05](#vid-05), [LAR-05](#lar-05)
 
 <details>
 <summary>Abrir o prompt de CUL-02 com escopo, testes, aceite e bloqueios</summary>
@@ -5080,7 +5080,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### POD-01
 
-[Representar autoridade, delegação e contestação](<docs/planning/prompts/POD-01.md>) · [Voltar a P07](#p07) · Depende de [CUL-01](#cul-01), [ECO-03](#eco-03)
+[Representar autoridade, delegação e contestação](<../prompts/POD-01.md>) · [Voltar a P07](#p07) · Depende de [CUL-01](#cul-01), [ECO-03](#eco-03)
 
 <details>
 <summary>Abrir o prompt de POD-01 com escopo, testes, aceite e bloqueios</summary>
@@ -5146,7 +5146,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### POD-02
 
-[Simular sucessão, perda de poder e transformação institucional](<docs/planning/prompts/POD-02.md>) · [Voltar a P07](#p07) · Depende de [POD-01](#pod-01), [ECO-08](#eco-08), [CUL-02](#cul-02)
+[Simular sucessão, perda de poder e transformação institucional](<../prompts/POD-02.md>) · [Voltar a P07](#p07) · Depende de [POD-01](#pod-01), [ECO-08](#eco-08), [CUL-02](#cul-02)
 
 <details>
 <summary>Abrir o prompt de POD-02 com escopo, testes, aceite e bloqueios</summary>
@@ -5212,7 +5212,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### POD-03
 
-[Cobrar impostos e financiar bens comuns](<docs/planning/prompts/POD-03.md>) · [Voltar a P07](#p07) · Depende de [POD-01](#pod-01), [ECO-06](#eco-06)
+[Cobrar impostos e financiar bens comuns](<../prompts/POD-03.md>) · [Voltar a P07](#p07) · Depende de [POD-01](#pod-01), [ECO-06](#eco-06)
 
 <details>
 <summary>Abrir o prompt de POD-03 com escopo, testes, aceite e bloqueios</summary>
@@ -5278,7 +5278,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### TEC-01
 
-[Permitir invenção e adoção de técnicas](<docs/planning/prompts/TEC-01.md>) · [Voltar a P07](#p07) · Depende de [MEN-07](#men-07), [ECO-02](#eco-02)
+[Permitir invenção e adoção de técnicas](<../prompts/TEC-01.md>) · [Voltar a P07](#p07) · Depende de [MEN-07](#men-07), [ECO-02](#eco-02)
 
 <details>
 <summary>Abrir o prompt de TEC-01 com escopo, testes, aceite e bloqueios</summary>
@@ -5344,7 +5344,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### TEC-02
 
-[Medir efeitos indiretos da inovação](<docs/planning/prompts/TEC-02.md>) · [Voltar a P07](#p07) · Depende de [TEC-01](#tec-01), [POD-03](#pod-03), [ECO-07](#eco-07)
+[Medir efeitos indiretos da inovação](<../prompts/TEC-02.md>) · [Voltar a P07](#p07) · Depende de [TEC-01](#tec-01), [POD-03](#pod-03), [ECO-07](#eco-07)
 
 <details>
 <summary>Abrir o prompt de TEC-02 com escopo, testes, aceite e bloqueios</summary>
@@ -5414,7 +5414,7 @@ Vila observável e comparação dos 50 anos · [Dependências e estado](#p08) ·
 
 #### VIL-01
 
-[Fundar uma população por parâmetros explícitos](<docs/planning/prompts/VIL-01.md>) · [Voltar a P08](#p08) · Depende de [LAR-07](#lar-07), [VID-07](#vid-07)
+[Fundar uma população por parâmetros explícitos](<../prompts/VIL-01.md>) · [Voltar a P08](#p08) · Depende de [LAR-07](#lar-07), [VID-07](#vid-07)
 
 <details>
 <summary>Abrir o prompt de VIL-01 com escopo, testes, aceite e bloqueios</summary>
@@ -5480,7 +5480,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VIL-02
 
-[Indexar relações e compromissos ativos](<docs/planning/prompts/VIL-02.md>) · [Voltar a P08](#p08) · Depende de [VIL-01](#vil-01), [PSI-01](#psi-01)
+[Indexar relações e compromissos ativos](<../prompts/VIL-02.md>) · [Voltar a P08](#p08) · Depende de [VIL-01](#vil-01), [PSI-01](#psi-01)
 
 <details>
 <summary>Abrir o prompt de VIL-02 com escopo, testes, aceite e bloqueios</summary>
@@ -5546,7 +5546,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VIL-03
 
-[Medir o piloto de um ano e congelar orçamento](<docs/planning/prompts/VIL-03.md>) · [Voltar a P08](#p08) · Depende de [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05)
+[Medir o piloto de um ano e congelar orçamento](<../prompts/VIL-03.md>) · [Voltar a P08](#p08) · Depende de [VIL-02](#vil-02), [BASE-03](#base-03), [ECO-05](#eco-05)
 
 <details>
 <summary>Abrir o prompt de VIL-03 com escopo, testes, aceite e bloqueios</summary>
@@ -5614,7 +5614,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### OBSERV-01
 
-[Criar e acompanhar uma vila no navegador](<docs/planning/prompts/OBSERV-01.md>) · [Voltar a P08](#p08) · Depende de [VIL-01](#vil-01), [ARQ-04](#arq-04)
+[Criar e acompanhar uma vila no navegador](<../prompts/OBSERV-01.md>) · [Voltar a P08](#p08) · Depende de [VIL-01](#vil-01), [ARQ-04](#arq-04)
 
 <details>
 <summary>Abrir o prompt de OBSERV-01 com escopo, testes, aceite e bloqueios</summary>
@@ -5680,7 +5680,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### OBSERV-02
 
-[Explorar a vida de um morador e de seus bens](<docs/planning/prompts/OBSERV-02.md>) · [Voltar a P08](#p08) · Depende de [OBSERV-01](#observ-01), [DIL-03](#dil-03), [ECO-07](#eco-07)
+[Explorar a vida de um morador e de seus bens](<../prompts/OBSERV-02.md>) · [Voltar a P08](#p08) · Depende de [OBSERV-01](#observ-01), [DIL-03](#dil-03), [ECO-07](#eco-07)
 
 <details>
 <summary>Abrir o prompt de OBSERV-02 com escopo, testes, aceite e bloqueios</summary>
@@ -5746,7 +5746,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### OBSERV-03
 
-[Comparar indicadores coletivos com histórias individuais](<docs/planning/prompts/OBSERV-03.md>) · [Voltar a P08](#p08) · Depende de [OBSERV-01](#observ-01), [VIL-03](#vil-03)
+[Comparar indicadores coletivos com histórias individuais](<../prompts/OBSERV-03.md>) · [Voltar a P08](#p08) · Depende de [OBSERV-01](#observ-01), [VIL-03](#vil-03)
 
 <details>
 <summary>Abrir o prompt de OBSERV-03 com escopo, testes, aceite e bloqueios</summary>
@@ -5812,7 +5812,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VIL-04
 
-[Integrar crescimento, migração e ciclos coletivos](<docs/planning/prompts/VIL-04.md>) · [Voltar a P08](#p08) · Depende de [VIL-03](#vil-03), [ECO-09](#eco-09), [POD-02](#pod-02), [TEC-02](#tec-02)
+[Integrar crescimento, migração e ciclos coletivos](<../prompts/VIL-04.md>) · [Voltar a P08](#p08) · Depende de [VIL-03](#vil-03), [ECO-09](#eco-09), [POD-02](#pod-02), [TEC-02](#tec-02)
 
 <details>
 <summary>Abrir o prompt de VIL-04 com escopo, testes, aceite e bloqueios</summary>
@@ -5878,7 +5878,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VIL-05
 
-[Validar cinquenta anos nos dois tamanhos de vila](<docs/planning/prompts/VIL-05.md>) · [Voltar a P08](#p08) · Depende de [VIL-04](#vil-04), [OBSERV-02](#observ-02), [OBSERV-03](#observ-03)
+[Validar cinquenta anos nos dois tamanhos de vila](<../prompts/VIL-05.md>) · [Voltar a P08](#p08) · Depende de [VIL-04](#vil-04), [OBSERV-02](#observ-02), [OBSERV-03](#observ-03)
 
 <details>
 <summary>Abrir o prompt de VIL-05 com escopo, testes, aceite e bloqueios</summary>
@@ -5946,7 +5946,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VIL-06
 
-[Comparar vilas gêmeas com e sem inovação](<docs/planning/prompts/VIL-06.md>) · [Voltar a P08](#p08) · Depende de [VIL-05](#vil-05), [BASE-04](#base-04)
+[Comparar vilas gêmeas com e sem inovação](<../prompts/VIL-06.md>) · [Voltar a P08](#p08) · Depende de [VIL-05](#vil-05), [BASE-04](#base-04)
 
 <details>
 <summary>Abrir o prompt de VIL-06 com escopo, testes, aceite e bloqueios</summary>
@@ -6014,7 +6014,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### VIL-07
 
-[Decidir a primeira entrega da vila](<docs/planning/prompts/VIL-07.md>) · [Voltar a P08](#p08) · Depende de [VIL-06](#vil-06)
+[Decidir a primeira entrega da vila](<../prompts/VIL-07.md>) · [Voltar a P08](#p08) · Depende de [VIL-06](#vil-06)
 
 <details>
 <summary>Abrir o prompt de VIL-07 com escopo, testes, aceite e bloqueios</summary>
@@ -6086,7 +6086,7 @@ Interpretação e narrativa sob demanda · [Dependências e estado](#p09) · [Í
 
 #### NAR-01
 
-[Selecionar evidência por época e observador](<docs/planning/prompts/NAR-01.md>) · [Voltar a P09](#p09) · Depende de [OBSERV-02](#observ-02), [POD-02](#pod-02)
+[Selecionar evidência por época e observador](<../prompts/NAR-01.md>) · [Voltar a P09](#p09) · Depende de [OBSERV-02](#observ-02), [POD-02](#pod-02)
 
 <details>
 <summary>Abrir o prompt de NAR-01 com escopo, testes, aceite e bloqueios</summary>
@@ -6152,7 +6152,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### NAR-02
 
-[Classificar fenômenos com o Decision 2](<docs/planning/prompts/NAR-02.md>) · [Voltar a P09](#p09) · Depende de [NAR-01](#nar-01)
+[Classificar fenômenos com o Decision 2](<../prompts/NAR-02.md>) · [Voltar a P09](#p09) · Depende de [NAR-01](#nar-01)
 
 <details>
 <summary>Abrir o prompt de NAR-02 com escopo, testes, aceite e bloqueios</summary>
@@ -6220,7 +6220,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### NAR-03
 
-[Reutilizar interpretações compatíveis](<docs/planning/prompts/NAR-03.md>) · [Voltar a P09](#p09) · Depende de [NAR-02](#nar-02), [ARQ-04](#arq-04)
+[Reutilizar interpretações compatíveis](<../prompts/NAR-03.md>) · [Voltar a P09](#p09) · Depende de [NAR-02](#nar-02), [ARQ-04](#arq-04)
 
 <details>
 <summary>Abrir o prompt de NAR-03 com escopo, testes, aceite e bloqueios</summary>
@@ -6288,7 +6288,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### NAR-04
 
-[Transformar atos e pensamentos em diálogos](<docs/planning/prompts/NAR-04.md>) · [Voltar a P09](#p09) · Depende de [NAR-03](#nar-03)
+[Transformar atos e pensamentos em diálogos](<../prompts/NAR-04.md>) · [Voltar a P09](#p09) · Depende de [NAR-03](#nar-03)
 
 <details>
 <summary>Abrir o prompt de NAR-04 com escopo, testes, aceite e bloqueios</summary>
@@ -6354,7 +6354,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### NAR-05
 
-[Gerar crônicas e biografias com procedência](<docs/planning/prompts/NAR-05.md>) · [Voltar a P09](#p09) · Depende de [NAR-03](#nar-03), [VIL-04](#vil-04)
+[Gerar crônicas e biografias com procedência](<../prompts/NAR-05.md>) · [Voltar a P09](#p09) · Depende de [NAR-03](#nar-03), [VIL-04](#vil-04)
 
 <details>
 <summary>Abrir o prompt de NAR-05 com escopo, testes, aceite e bloqueios</summary>
@@ -6420,7 +6420,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### NAR-06
 
-[Oferecer leitura sob demanda com custo visível](<docs/planning/prompts/NAR-06.md>) · [Voltar a P09](#p09) · Depende de [NAR-04](#nar-04), [NAR-05](#nar-05)
+[Oferecer leitura sob demanda com custo visível](<../prompts/NAR-06.md>) · [Voltar a P09](#p09) · Depende de [NAR-04](#nar-04), [NAR-05](#nar-05)
 
 <details>
 <summary>Abrir o prompt de NAR-06 com escopo, testes, aceite e bloqueios</summary>
@@ -6486,7 +6486,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### NAR-07
 
-[Provar que a história independe da narração](<docs/planning/prompts/NAR-07.md>) · [Voltar a P09](#p09) · Depende de [NAR-06](#nar-06), [VIL-05](#vil-05)
+[Provar que a história independe da narração](<../prompts/NAR-07.md>) · [Voltar a P09](#p09) · Depende de [NAR-06](#nar-06), [VIL-05](#vil-05)
 
 <details>
 <summary>Abrir o prompt de NAR-07 com escopo, testes, aceite e bloqueios</summary>
@@ -6558,7 +6558,7 @@ Pesquisa, história e calibração · [Dependências e estado](#p10) · [Índice
 
 #### PES-01
 
-[Revisar a pesquisa e mapear mudanças no plano](<docs/planning/prompts/PES-01.md>) · [Voltar a P10](#p10) · Sem pré-requisitos no grafo
+[Revisar a pesquisa e mapear mudanças no plano](<../prompts/PES-01.md>) · [Voltar a P10](#p10) · Sem pré-requisitos no grafo
 
 <details>
 <summary>Abrir o prompt de PES-01 com escopo, testes, aceite e bloqueios</summary>
@@ -6626,7 +6626,7 @@ Confira referências e coerência com as decisões. Atualize o estado no ROADMAP
 
 #### HIS-01
 
-[Catalogar referências históricas utilizáveis](<docs/planning/prompts/HIS-01.md>) · [Voltar a P10](#p10) · Depende de [BASE-04](#base-04)
+[Catalogar referências históricas utilizáveis](<../prompts/HIS-01.md>) · [Voltar a P10](#p10) · Depende de [BASE-04](#base-04)
 
 <details>
 <summary>Abrir o prompt de HIS-01 com escopo, testes, aceite e bloqueios</summary>
@@ -6692,7 +6692,7 @@ Confira referências e coerência com as decisões. Atualize o estado no ROADMAP
 
 #### HIS-02
 
-[Harmonizar observações sem misturar sociedades](<docs/planning/prompts/HIS-02.md>) · [Voltar a P10](#p10) · Depende de [HIS-01](#his-01)
+[Harmonizar observações sem misturar sociedades](<../prompts/HIS-02.md>) · [Voltar a P10](#p10) · Depende de [HIS-01](#his-01)
 
 <details>
 <summary>Abrir o prompt de HIS-02 com escopo, testes, aceite e bloqueios</summary>
@@ -6760,7 +6760,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### HIS-03
 
-[Construir réplicas e controles históricos](<docs/planning/prompts/HIS-03.md>) · [Voltar a P10](#p10) · Depende de [HIS-02](#his-02), [VIL-04](#vil-04)
+[Construir réplicas e controles históricos](<../prompts/HIS-03.md>) · [Voltar a P10](#p10) · Depende de [HIS-02](#his-02), [VIL-04](#vil-04)
 
 <details>
 <summary>Abrir o prompt de HIS-03 com escopo, testes, aceite e bloqueios</summary>
@@ -6826,7 +6826,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### HIS-04
 
-[Calibrar parâmetros e medir sensibilidade](<docs/planning/prompts/HIS-04.md>) · [Voltar a P10](#p10) · Depende de [HIS-03](#his-03), [VIL-06](#vil-06)
+[Calibrar parâmetros e medir sensibilidade](<../prompts/HIS-04.md>) · [Voltar a P10](#p10) · Depende de [HIS-03](#his-03), [VIL-06](#vil-06)
 
 <details>
 <summary>Abrir o prompt de HIS-04 com escopo, testes, aceite e bloqueios</summary>
@@ -6892,7 +6892,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### HIS-05
 
-[Validar plausibilidade fora da calibração](<docs/planning/prompts/HIS-05.md>) · [Voltar a P10](#p10) · Depende de [HIS-04](#his-04)
+[Validar plausibilidade fora da calibração](<../prompts/HIS-05.md>) · [Voltar a P10](#p10) · Depende de [HIS-04](#his-04)
 
 <details>
 <summary>Abrir o prompt de HIS-05 com escopo, testes, aceite e bloqueios</summary>
@@ -6964,7 +6964,7 @@ Aprendizado entre escalas · [Dependências e estado](#p11) · [Índice geral](#
 
 #### APR-01
 
-[Extrair pares entre estado inicial e resultado municipal](<docs/planning/prompts/APR-01.md>) · [Voltar a P11](#p11) · Depende de [VIL-07](#vil-07), [HIS-05](#his-05), [RET-00](#ret-00)
+[Extrair pares entre estado inicial e resultado municipal](<../prompts/APR-01.md>) · [Voltar a P11](#p11) · Depende de [VIL-07](#vil-07), [HIS-05](#his-05), [RET-00](#ret-00)
 
 <details>
 <summary>Abrir o prompt de APR-01 com escopo, testes, aceite e bloqueios</summary>
@@ -7032,7 +7032,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### APR-02
 
-[Montar uma referência matemática para transições agregadas](<docs/planning/prompts/APR-02.md>) · [Voltar a P11](#p11) · Depende de [APR-01](#apr-01)
+[Montar uma referência matemática para transições agregadas](<../prompts/APR-02.md>) · [Voltar a P11](#p11) · Depende de [APR-01](#apr-01)
 
 <details>
 <summary>Abrir o prompt de APR-02 com escopo, testes, aceite e bloqueios</summary>
@@ -7098,7 +7098,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### APR-03
 
-[Comparar regras, tabelas e modelos aprendidos](<docs/planning/prompts/APR-03.md>) · [Voltar a P11](#p11) · Depende de [APR-02](#apr-02), [PES-01](#pes-01)
+[Comparar regras, tabelas e modelos aprendidos](<../prompts/APR-03.md>) · [Voltar a P11](#p11) · Depende de [APR-02](#apr-02), [PES-01](#pes-01)
 
 <details>
 <summary>Abrir o prompt de APR-03 com escopo, testes, aceite e bloqueios</summary>
@@ -7166,7 +7166,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### APR-04
 
-[Congelar e carregar uma política de transição](<docs/planning/prompts/APR-04.md>) · [Voltar a P11](#p11) · Depende de [APR-03](#apr-03)
+[Congelar e carregar uma política de transição](<../prompts/APR-04.md>) · [Voltar a P11](#p11) · Depende de [APR-03](#apr-03)
 
 <details>
 <summary>Abrir o prompt de APR-04 com escopo, testes, aceite e bloqueios</summary>
@@ -7232,7 +7232,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### APR-05
 
-[Gerir novas experiências, versões e reversão](<docs/planning/prompts/APR-05.md>) · [Voltar a P11](#p11) · Depende de [APR-04](#apr-04)
+[Gerir novas experiências, versões e reversão](<../prompts/APR-05.md>) · [Voltar a P11](#p11) · Depende de [APR-04](#apr-04)
 
 <details>
 <summary>Abrir o prompt de APR-05 com escopo, testes, aceite e bloqueios</summary>
@@ -7302,7 +7302,7 @@ Estado, país e localidades fora de foco · [Dependências e estado](#p12) · [�
 
 #### REG-01
 
-[Definir a contabilidade de uma região](<docs/planning/prompts/REG-01.md>) · [Voltar a P12](#p12) · Depende de [APR-04](#apr-04), [VIL-04](#vil-04)
+[Definir a contabilidade de uma região](<../prompts/REG-01.md>) · [Voltar a P12](#p12) · Depende de [APR-04](#apr-04), [VIL-04](#vil-04)
 
 <details>
 <summary>Abrir o prompt de REG-01 com escopo, testes, aceite e bloqueios</summary>
@@ -7368,7 +7368,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### REG-02
 
-[Reduzir uma cidade ao sair do foco](<docs/planning/prompts/REG-02.md>) · [Voltar a P12](#p12) · Depende de [REG-01](#reg-01)
+[Reduzir uma cidade ao sair do foco](<../prompts/REG-02.md>) · [Voltar a P12](#p12) · Depende de [REG-01](#reg-01)
 
 <details>
 <summary>Abrir o prompt de REG-02 com escopo, testes, aceite e bloqueios</summary>
@@ -7436,7 +7436,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### REG-03
 
-[Avançar períodos com totais condicionados](<docs/planning/prompts/REG-03.md>) · [Voltar a P12](#p12) · Depende de [REG-02](#reg-02), [APR-05](#apr-05)
+[Avançar períodos com totais condicionados](<../prompts/REG-03.md>) · [Voltar a P12](#p12) · Depende de [REG-02](#reg-02), [APR-05](#apr-05)
 
 <details>
 <summary>Abrir o prompt de REG-03 com escopo, testes, aceite e bloqueios</summary>
@@ -7504,7 +7504,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### REG-04
 
-[Conciliar comércio, migração e notícias entre cidades](<docs/planning/prompts/REG-04.md>) · [Voltar a P12](#p12) · Depende de [REG-03](#reg-03), [ECO-08](#eco-08)
+[Conciliar comércio, migração e notícias entre cidades](<../prompts/REG-04.md>) · [Voltar a P12](#p12) · Depende de [REG-03](#reg-03), [ECO-08](#eco-08)
 
 <details>
 <summary>Abrir o prompt de REG-04 com escopo, testes, aceite e bloqueios</summary>
@@ -7572,7 +7572,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### REG-05
 
-[Delegar decisões a instituições regionais](<docs/planning/prompts/REG-05.md>) · [Voltar a P12](#p12) · Depende de [REG-04](#reg-04), [POD-03](#pod-03)
+[Delegar decisões a instituições regionais](<../prompts/REG-05.md>) · [Voltar a P12](#p12) · Depende de [REG-04](#reg-04), [POD-03](#pod-03)
 
 <details>
 <summary>Abrir o prompt de REG-05 com escopo, testes, aceite e bloqueios</summary>
@@ -7638,7 +7638,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### REG-06
 
-[Comparar a região com municípios totalmente simulados](<docs/planning/prompts/REG-06.md>) · [Voltar a P12](#p12) · Depende de [REG-05](#reg-05)
+[Comparar a região com municípios totalmente simulados](<../prompts/REG-06.md>) · [Voltar a P12](#p12) · Depende de [REG-05](#reg-05)
 
 <details>
 <summary>Abrir o prompt de REG-06 com escopo, testes, aceite e bloqueios</summary>
@@ -7708,7 +7708,7 @@ Volta ao foco e reconstrução completa · [Dependências e estado](#p13) · [Í
 
 #### RET-00
 
-[Verificar a existência e a distribuição dos passados em domínios pequenos](<docs/planning/prompts/RET-00.md>) · [Voltar a P13](#p13) · Depende de [PES-01](#pes-01), [BASE-03](#base-03)
+[Verificar a existência e a distribuição dos passados em domínios pequenos](<../prompts/RET-00.md>) · [Voltar a P13](#p13) · Depende de [PES-01](#pes-01), [BASE-03](#base-03)
 
 <details>
 <summary>Abrir o prompt de RET-00 com escopo, testes, aceite e bloqueios</summary>
@@ -7776,7 +7776,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### RET-01
 
-[Classificar fatos fixos e variáveis do intervalo](<docs/planning/prompts/RET-01.md>) · [Voltar a P13](#p13) · Depende de [REG-04](#reg-04)
+[Classificar fatos fixos e variáveis do intervalo](<../prompts/RET-01.md>) · [Voltar a P13](#p13) · Depende de [REG-04](#reg-04)
 
 <details>
 <summary>Abrir o prompt de RET-01 com escopo, testes, aceite e bloqueios</summary>
@@ -7844,7 +7844,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### RET-02
 
-[Atribuir eventos de vida à população elegível](<docs/planning/prompts/RET-02.md>) · [Voltar a P13](#p13) · Depende de [RET-01](#ret-01), [VID-07](#vid-07)
+[Atribuir eventos de vida à população elegível](<../prompts/RET-02.md>) · [Voltar a P13](#p13) · Depende de [RET-01](#ret-01), [VID-07](#vid-07)
 
 <details>
 <summary>Abrir o prompt de RET-02 com escopo, testes, aceite e bloqueios</summary>
@@ -7912,7 +7912,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### RET-03
 
-[Reconstruir empregos, moradias e circulação de bens](<docs/planning/prompts/RET-03.md>) · [Voltar a P13](#p13) · Depende de [RET-02](#ret-02), [ECO-08](#eco-08)
+[Reconstruir empregos, moradias e circulação de bens](<../prompts/RET-03.md>) · [Voltar a P13](#p13) · Depende de [RET-02](#ret-02), [ECO-08](#eco-08)
 
 <details>
 <summary>Abrir o prompt de RET-03 com escopo, testes, aceite e bloqueios</summary>
@@ -7980,7 +7980,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### RET-04
 
-[Recompor o cotidiano e a vida mental](<docs/planning/prompts/RET-04.md>) · [Voltar a P13](#p13) · Depende de [RET-03](#ret-03), [DIL-03](#dil-03)
+[Recompor o cotidiano e a vida mental](<../prompts/RET-04.md>) · [Voltar a P13](#p13) · Depende de [RET-03](#ret-03), [DIL-03](#dil-03)
 
 <details>
 <summary>Abrir o prompt de RET-04 com escopo, testes, aceite e bloqueios</summary>
@@ -8048,7 +8048,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### RET-05
 
-[Reexecutar e consolidar o retorno de forma atômica](<docs/planning/prompts/RET-05.md>) · [Voltar a P13](#p13) · Depende de [RET-04](#ret-04)
+[Reexecutar e consolidar o retorno de forma atômica](<../prompts/RET-05.md>) · [Voltar a P13](#p13) · Depende de [RET-04](#ret-04)
 
 <details>
 <summary>Abrir o prompt de RET-05 com escopo, testes, aceite e bloqueios</summary>
@@ -8116,7 +8116,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### RET-06
 
-[Permitir trocar de cidade e investigar a ausência](<docs/planning/prompts/RET-06.md>) · [Voltar a P13](#p13) · Depende de [RET-05](#ret-05), [REG-06](#reg-06), [OBSERV-02](#observ-02)
+[Permitir trocar de cidade e investigar a ausência](<../prompts/RET-06.md>) · [Voltar a P13](#p13) · Depende de [RET-05](#ret-05), [REG-06](#reg-06), [OBSERV-02](#observ-02)
 
 <details>
 <summary>Abrir o prompt de RET-06 com escopo, testes, aceite e bloqueios</summary>
@@ -8182,7 +8182,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### RET-07
 
-[Medir fidelidade com histórias ocultadas](<docs/planning/prompts/RET-07.md>) · [Voltar a P13](#p13) · Depende de [RET-06](#ret-06)
+[Medir fidelidade com histórias ocultadas](<../prompts/RET-07.md>) · [Voltar a P13](#p13) · Depende de [RET-06](#ret-06)
 
 <details>
 <summary>Abrir o prompt de RET-07 com escopo, testes, aceite e bloqueios</summary>
@@ -8254,7 +8254,7 @@ Países, poder e conflitos históricos · [Dependências e estado](#p14) · [Ín
 
 #### PAI-01
 
-[Representar países e jurisdições sobrepostas](<docs/planning/prompts/PAI-01.md>) · [Voltar a P14](#p14) · Depende de [REG-06](#reg-06), [POD-02](#pod-02)
+[Representar países e jurisdições sobrepostas](<../prompts/PAI-01.md>) · [Voltar a P14](#p14) · Depende de [REG-06](#reg-06), [POD-02](#pod-02)
 
 <details>
 <summary>Abrir o prompt de PAI-01 com escopo, testes, aceite e bloqueios</summary>
@@ -8320,7 +8320,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PAI-02
 
-[Modelar coerção, escravidão e emancipação como processos históricos](<docs/planning/prompts/PAI-02.md>) · [Voltar a P14](#p14) · Depende de [PAI-01](#pai-01), [CUL-02](#cul-02), [HIS-05](#his-05)
+[Modelar coerção, escravidão e emancipação como processos históricos](<../prompts/PAI-02.md>) · [Voltar a P14](#p14) · Depende de [PAI-01](#pai-01), [CUL-02](#cul-02), [HIS-05](#his-05)
 
 <details>
 <summary>Abrir o prompt de PAI-02 com escopo, testes, aceite e bloqueios</summary>
@@ -8386,7 +8386,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PAI-03
 
-[Representar diplomacia, guerra e paz em escala social](<docs/planning/prompts/PAI-03.md>) · [Voltar a P14](#p14) · Depende de [PAI-01](#pai-01), [REG-05](#reg-05)
+[Representar diplomacia, guerra e paz em escala social](<../prompts/PAI-03.md>) · [Voltar a P14](#p14) · Depende de [PAI-01](#pai-01), [REG-05](#reg-05)
 
 <details>
 <summary>Abrir o prompt de PAI-03 com escopo, testes, aceite e bloqueios</summary>
@@ -8452,7 +8452,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PAI-04
 
-[Verificar mudança institucional sob pressão material](<docs/planning/prompts/PAI-04.md>) · [Voltar a P14](#p14) · Depende de [PAI-02](#pai-02), [PAI-03](#pai-03), [TEC-02](#tec-02)
+[Verificar mudança institucional sob pressão material](<../prompts/PAI-04.md>) · [Voltar a P14](#p14) · Depende de [PAI-02](#pai-02), [PAI-03](#pai-03), [TEC-02](#tec-02)
 
 <details>
 <summary>Abrir o prompt de PAI-04 com escopo, testes, aceite e bloqueios</summary>
@@ -8520,7 +8520,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### PAI-05
 
-[Validar países antes de aprender o nível mundial](<docs/planning/prompts/PAI-05.md>) · [Voltar a P14](#p14) · Depende de [PAI-04](#pai-04), [RET-07](#ret-07)
+[Validar países antes de aprender o nível mundial](<../prompts/PAI-05.md>) · [Voltar a P14](#p14) · Depende de [PAI-04](#pai-04), [RET-07](#ret-07)
 
 <details>
 <summary>Abrir o prompt de PAI-05 com escopo, testes, aceite e bloqueios</summary>
@@ -8590,7 +8590,7 @@ Mundo populacional e foco móvel · [Dependências e estado](#p15) · [Índice g
 
 #### MUN-01
 
-[Derivar transições planetárias de histórias regionais](<docs/planning/prompts/MUN-01.md>) · [Voltar a P15](#p15) · Depende de [PAI-05](#pai-05), [APR-05](#apr-05)
+[Derivar transições planetárias de histórias regionais](<../prompts/MUN-01.md>) · [Voltar a P15](#p15) · Depende de [PAI-05](#pai-05), [APR-05](#apr-05)
 
 <details>
 <summary>Abrir o prompt de MUN-01 com escopo, testes, aceite e bloqueios</summary>
@@ -8656,7 +8656,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### MUN-02
 
-[Fechar fluxos internacionais e efeitos comuns](<docs/planning/prompts/MUN-02.md>) · [Voltar a P15](#p15) · Depende de [MUN-01](#mun-01)
+[Fechar fluxos internacionais e efeitos comuns](<../prompts/MUN-02.md>) · [Voltar a P15](#p15) · Depende de [MUN-01](#mun-01)
 
 <details>
 <summary>Abrir o prompt de MUN-02 com escopo, testes, aceite e bloqueios</summary>
@@ -8722,7 +8722,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### MUN-03
 
-[Conciliar cidade, região e planeta no mesmo relógio](<docs/planning/prompts/MUN-03.md>) · [Voltar a P15](#p15) · Depende de [MUN-02](#mun-02), [RET-07](#ret-07)
+[Conciliar cidade, região e planeta no mesmo relógio](<../prompts/MUN-03.md>) · [Voltar a P15](#p15) · Depende de [MUN-02](#mun-02), [RET-07](#ret-07)
 
 <details>
 <summary>Abrir o prompt de MUN-03 com escopo, testes, aceite e bloqueios</summary>
@@ -8788,7 +8788,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### MUN-04
 
-[Navegar do planeta à vida de uma pessoa](<docs/planning/prompts/MUN-04.md>) · [Voltar a P15](#p15) · Depende de [MUN-03](#mun-03), [OBSERV-03](#observ-03)
+[Navegar do planeta à vida de uma pessoa](<../prompts/MUN-04.md>) · [Voltar a P15](#p15) · Depende de [MUN-03](#mun-03), [OBSERV-03](#observ-03)
 
 <details>
 <summary>Abrir o prompt de MUN-04 com escopo, testes, aceite e bloqueios</summary>
@@ -8854,7 +8854,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### MUN-05
 
-[Avaliar múltiplas histórias do planeta](<docs/planning/prompts/MUN-05.md>) · [Voltar a P15](#p15) · Depende de [MUN-04](#mun-04), [HIS-05](#his-05)
+[Avaliar múltiplas histórias do planeta](<../prompts/MUN-05.md>) · [Voltar a P15](#p15) · Depende de [MUN-04](#mun-04), [HIS-05](#his-05)
 
 <details>
 <summary>Abrir o prompt de MUN-05 com escopo, testes, aceite e bloqueios</summary>
@@ -8924,7 +8924,7 @@ NPCs, fantasia e autoria · [Dependências e estado](#p16) · [Índice geral](#d
 
 #### USO-01
 
-[Publicar um contrato de integração independente da interface](<docs/planning/prompts/USO-01.md>) · [Voltar a P16](#p16) · Depende de [VIL-07](#vil-07)
+[Publicar um contrato de integração independente da interface](<../prompts/USO-01.md>) · [Voltar a P16](#p16) · Depende de [VIL-07](#vil-07)
 
 <details>
 <summary>Abrir o prompt de USO-01 com escopo, testes, aceite e bloqueios</summary>
@@ -8990,7 +8990,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### USO-02
 
-[Integrar um NPC em um cenário original](<docs/planning/prompts/USO-02.md>) · [Voltar a P16](#p16) · Depende de [USO-01](#uso-01), [NAR-07](#nar-07)
+[Integrar um NPC em um cenário original](<../prompts/USO-02.md>) · [Voltar a P16](#p16) · Depende de [USO-01](#uso-01), [NAR-07](#nar-07)
 
 <details>
 <summary>Abrir o prompt de USO-02 com escopo, testes, aceite e bloqueios</summary>
@@ -9056,7 +9056,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### USO-03
 
-[Configurar regras de fantasia por dados](<docs/planning/prompts/USO-03.md>) · [Voltar a P16](#p16) · Depende de [USO-01](#uso-01), [TEC-02](#tec-02)
+[Configurar regras de fantasia por dados](<../prompts/USO-03.md>) · [Voltar a P16](#p16) · Depende de [USO-01](#uso-01), [TEC-02](#tec-02)
 
 <details>
 <summary>Abrir o prompt de USO-03 com escopo, testes, aceite e bloqueios</summary>
@@ -9122,7 +9122,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### USO-04
 
-[Preparar um caderno de histórias de fantasia](<docs/planning/prompts/USO-04.md>) · [Voltar a P16](#p16) · Depende de [NAR-07](#nar-07), [USO-03](#uso-03)
+[Preparar um caderno de histórias de fantasia](<../prompts/USO-04.md>) · [Voltar a P16](#p16) · Depende de [NAR-07](#nar-07), [USO-03](#uso-03)
 
 <details>
 <summary>Abrir o prompt de USO-04 com escopo, testes, aceite e bloqueios</summary>
@@ -9188,7 +9188,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### USO-05
 
-[Verificar a mesma história nos três usos](<docs/planning/prompts/USO-05.md>) · [Voltar a P16](#p16) · Depende de [USO-04](#uso-04), [USO-02](#uso-02), [MUN-04](#mun-04)
+[Verificar a mesma história nos três usos](<../prompts/USO-05.md>) · [Voltar a P16](#p16) · Depende de [USO-04](#uso-04), [USO-02](#uso-02), [MUN-04](#mun-04)
 
 <details>
 <summary>Abrir o prompt de USO-05 com escopo, testes, aceite e bloqueios</summary>
@@ -9258,7 +9258,7 @@ Qualidade, distribuição e manutenção · [Dependências e estado](#p17) · [�
 
 #### ENT-01
 
-[Ensaiar migração, cópia e recuperação de campanhas](<docs/planning/prompts/ENT-01.md>) · [Voltar a P17](#p17) · Depende de [ARQ-04](#arq-04), [OBSERV-01](#observ-01)
+[Ensaiar migração, cópia e recuperação de campanhas](<../prompts/ENT-01.md>) · [Voltar a P17](#p17) · Depende de [ARQ-04](#arq-04), [OBSERV-01](#observ-01)
 
 <details>
 <summary>Abrir o prompt de ENT-01 com escopo, testes, aceite e bloqueios</summary>
@@ -9324,7 +9324,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ENT-02
 
-[Revisar privacidade e limites das integrações](<docs/planning/prompts/ENT-02.md>) · [Voltar a P17](#p17) · Depende de [ENT-01](#ent-01), [NAR-06](#nar-06), [USO-01](#uso-01)
+[Revisar privacidade e limites das integrações](<../prompts/ENT-02.md>) · [Voltar a P17](#p17) · Depende de [ENT-01](#ent-01), [NAR-06](#nar-06), [USO-01](#uso-01)
 
 <details>
 <summary>Abrir o prompt de ENT-02 com escopo, testes, aceite e bloqueios</summary>
@@ -9390,7 +9390,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ENT-03
 
-[Validar uso humano e acessibilidade de ponta a ponta](<docs/planning/prompts/ENT-03.md>) · [Voltar a P17](#p17) · Depende de [MUN-05](#mun-05), [USO-05](#uso-05)
+[Validar uso humano e acessibilidade de ponta a ponta](<../prompts/ENT-03.md>) · [Voltar a P17](#p17) · Depende de [MUN-05](#mun-05), [USO-05](#uso-05)
 
 <details>
 <summary>Abrir o prompt de ENT-03 com escopo, testes, aceite e bloqueios</summary>
@@ -9456,7 +9456,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ENT-04
 
-[Medir uma campanha completa e sua recuperação](<docs/planning/prompts/ENT-04.md>) · [Voltar a P17](#p17) · Depende de [MUN-05](#mun-05), [ENT-02](#ent-02)
+[Medir uma campanha completa e sua recuperação](<../prompts/ENT-04.md>) · [Voltar a P17](#p17) · Depende de [MUN-05](#mun-05), [ENT-02](#ent-02)
 
 <details>
 <summary>Abrir o prompt de ENT-04 com escopo, testes, aceite e bloqueios</summary>
@@ -9522,7 +9522,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ENT-05
 
-[Preparar distribuição local e contratos de evolução](<docs/planning/prompts/ENT-05.md>) · [Voltar a P17](#p17) · Depende de [ENT-04](#ent-04), [ENT-03](#ent-03)
+[Preparar distribuição local e contratos de evolução](<../prompts/ENT-05.md>) · [Voltar a P17](#p17) · Depende de [ENT-04](#ent-04), [ENT-03](#ent-03)
 
 <details>
 <summary>Abrir o prompt de ENT-05 com escopo, testes, aceite e bloqueios</summary>
@@ -9588,7 +9588,7 @@ Preserve determinismo, perspectiva e reprodução sem IA. Use os gates previstos
 
 #### ENT-06
 
-[Emitir o parecer de entrega do produto completo](<docs/planning/prompts/ENT-06.md>) · [Voltar a P17](#p17) · Depende de [ENT-05](#ent-05)
+[Emitir o parecer de entrega do produto completo](<../prompts/ENT-06.md>) · [Voltar a P17](#p17) · Depende de [ENT-05](#ent-05)
 
 <details>
 <summary>Abrir o prompt de ENT-06 com escopo, testes, aceite e bloqueios</summary>
@@ -9654,22 +9654,22 @@ Confira referências e coerência com as decisões. Atualize o estado no ROADMAP
 
 ## Histórico
 
-A rodada anterior integrou 25 tarefas de simulação social assistida. Os [prompts preservados](<docs/planning/prompts/README.md#simulação-social-assistida>) e os pareceres do [motor](<docs/evaluation/2026-12-17-social-engine-evidence.md>) e da [classificação](<docs/evaluation/2026-12-17-social-decision-policy.md>) permitem auditar os resultados. A base anterior tinha 22 das 23 tarefas obrigatórias, com [EVAL-03](<docs/planning/prompts/EVAL-03.md>) ainda dependente de avaliação humana e [PERF-01](<docs/planning/prompts/PERF-01.md>) condicional. A autorização de execução daquela rodada não se transfere a este roteiro.
+A rodada anterior integrou 25 tarefas de simulação social assistida. Os [prompts preservados](<../prompts/README.md#simulação-social-assistida>) e os pareceres do [motor](<../../evaluation/2026-12-17-social-engine-evidence.md>) e da [classificação](<../../evaluation/2026-12-17-social-decision-policy.md>) permitem auditar os resultados. A base anterior tinha 22 das 23 tarefas obrigatórias, com [EVAL-03](<../prompts/EVAL-03.md>) ainda dependente de avaliação humana e [PERF-01](<../prompts/PERF-01.md>) condicional. A autorização de execução daquela rodada não se transfere a este roteiro.
 
 Os quatro apontadores a seguir preservam os vínculos dos ADRs antigos com suas próprias tarefas. Esses IDs ficam fora do novo DAG.
 
 ### INT-01
 
-Consulte o [prompt histórico de INT-01](<docs/planning/prompts/INT-01.md>) no acervo da simulação social.
+Consulte o [prompt histórico de INT-01](<../prompts/INT-01.md>) no acervo da simulação social.
 
 ### GRP-01
 
-Consulte o [prompt histórico de GRP-01](<docs/planning/prompts/GRP-01.md>) no acervo da simulação social.
+Consulte o [prompt histórico de GRP-01](<../prompts/GRP-01.md>) no acervo da simulação social.
 
 ### DIA-01
 
-Consulte o [prompt histórico de DIA-01](<docs/planning/prompts/DIA-01.md>) no acervo da simulação social.
+Consulte o [prompt histórico de DIA-01](<../prompts/DIA-01.md>) no acervo da simulação social.
 
 ### COR-01
 
-Consulte o [prompt histórico de COR-01](<docs/planning/prompts/COR-01.md>) no acervo da simulação social.
+Consulte o [prompt histórico de COR-01](<../prompts/COR-01.md>) no acervo da simulação social.

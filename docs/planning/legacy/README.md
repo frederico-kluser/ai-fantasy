@@ -1,6 +1,6 @@
 # Trabalho recuperado do protótipo
 
-[Estado do desenvolvimento](<../../../ROADMAP.md#estado-do-desenvolvimento>) · [Inventário original](<../../../ROADMAP-legacy.md#trabalho-salvo>)
+[Estado do desenvolvimento](<../../../ROADMAP.md#estado-do-desenvolvimento>) · [Inventário original](<../archive/ROADMAP-legacy.md#trabalho-salvo>)
 
 Em 28/12/2026 foram recuperadas cinco cópias locais com código, testes, entradas e relatórios. Cada patch guarda apenas a diferença em relação à base indicada. Por exemplo, CUL-01 já continha ECO-06, por isso a base escolhida inclui esse trabalho. A árvore reproduzida inclui os arquivos rastreados e os novos arquivos das tarefas, sem os caches ignorados. A comparação foi feita pelo identificador Git da árvore completa.
 

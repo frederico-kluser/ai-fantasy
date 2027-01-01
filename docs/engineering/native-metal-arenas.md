@@ -99,7 +99,7 @@ Nas linhas `Metal leases`, `upload` precede o índice, `index` antecede A, `firs
 
 ## Matriz de quitação de VRM-04 no M1
 
-**Plano da prova física após a retomada.** O [DAG de sociedade](<society-dag.md>) mantém a quitação de memória em ordem. O [registro da pausa](<../../ROADMAP-native.md#estado-do-desenvolvimento>) identifica a revisão que preservou as sondas. O aceite requer o recibo da ficha.
+**Plano da prova física após a retomada.** O [DAG de sociedade](<society-dag.md>) mantém a quitação de memória em ordem. O [registro da pausa](<../planning/archive/ROADMAP-native.md#estado-do-desenvolvimento>) identifica a revisão que preservou as sondas. O aceite requer o recibo da ficha.
 
 Para cada T usar um caso de host e seis casos em hardware. Fixar a ordem em uma linha por largura crescente e depois 257 linhas nas mesmas larguras. Na comparação, verificar separadamente os dois prefixos de 16 bytes por revisão, pois a carga de dados difere entre os dois formatos. O contador de operações cobre 48 bytes de envio e 64 de leitura por anel. Exigir o retorno à linha de base e contabilizar a página principal apenas se permanecer viva.
 

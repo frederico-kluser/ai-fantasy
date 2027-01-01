@@ -30,6 +30,51 @@ fn given_a_migration_when_reviewed_then_the_archive_and_both_roots_are_checked()
     history.accept(&["roadmap", "audit"], "1/136");
 }
 
+// Archive matrix: preserve receipts at the move, reject stale paths and duplicate indexes.
+const ARCHIVE: &str = "docs/planning/archive/ROADMAP-native.md";
+
+fn archive() -> History {
+    let mut history = migrate();
+    history.base = history.git(&["rev-parse", "HEAD"]);
+    let index = history.git(&["show", "HEAD:ROADMAP-native.md"]);
+    std::fs::create_dir_all(history.dir.join("docs/planning/archive")).unwrap();
+    history.git(&["mv", "ROADMAP-native.md", ARCHIVE]);
+    let moved = index
+        .replace("docs/planning/prompts/", "../prompts/")
+        .replace("docs/evaluation/", "../../evaluation/");
+    history.commit(ARCHIVE, &moved);
+    history
+}
+
+#[test]
+fn given_an_archive_move_when_reviewed_then_prior_squashes_and_the_dag_survive() {
+    let history = archive();
+    history.accept(&proposal(&history, "docs/archive"), "acervo 1/136");
+    history.accept(&["roadmap", "audit"], "disponíveis · MAP-01, FAL-01");
+}
+
+#[test]
+fn given_an_archive_move_when_a_receipt_still_uses_the_root_then_reject_the_link() {
+    let history = archive();
+    history.edit(ARCHIVE, "../../evaluation/", "docs/evaluation/");
+    history.reject(&["roadmap", "audit"], "caminho do acervo");
+}
+
+#[test]
+fn given_an_archive_move_when_a_card_still_uses_the_root_then_reject_the_link() {
+    let history = archive();
+    history.edit(ARCHIVE, "../prompts/", "docs/planning/prompts/");
+    history.reject(&["roadmap", "audit"], "caminho do acervo");
+}
+
+#[test]
+fn given_an_archive_move_when_the_root_copy_remains_then_reject_the_ambiguity() {
+    let history = archive();
+    let copy = history.git(&["show", "HEAD~1:ROADMAP-native.md"]);
+    history.commit("ROADMAP-native.md", &copy);
+    history.reject(&["roadmap", "audit"], "índice nativo duplicado");
+}
+
 #[test]
 fn given_a_missing_proof_when_checked_then_completion_fails() {
     let history = migrate();

@@ -2,7 +2,7 @@
 
 ## Retomada do protótipo arquivado
 
-**O que já foi feito.** O [inventário de dezembro](<../../../ROADMAP-legacy.md#trabalho-salvo>) registra a preparação de uma branch. Não há implementação comprovada de ECO-07 para reaplicar.
+**O que já foi feito.** O [inventário de dezembro](<../archive/ROADMAP-legacy.md#trabalho-salvo>) registra a preparação de uma branch. Não há implementação comprovada de ECO-07 para reaplicar.
 
 **O que falta.** Em [TRC-06](<TRC-06.md>), começar pela venda que preserva o emprego e o direito de uso. Conferir ofertas incompatíveis, doação sentimental e a separação entre posse, titularidade e uso em cada data. As instruções abaixo documentam a tarefa histórica.
 

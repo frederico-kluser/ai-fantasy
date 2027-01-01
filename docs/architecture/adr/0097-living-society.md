@@ -33,7 +33,7 @@ Por exemplo, uma tentativa de ir para casa pode terminar com a porta bloqueada. 
 
 ### Planejamento e qualificação
 
-O [DAG v4](<../../engineering/society-dag.md>) substitui a fila linear e a janela de oito conferências do [ADR 0094](<0094-mac-functional-check.md>) para a prova de conceito. Frentes independentes podem avançar em paralelo. Uma falha ou evidência ausente bloqueia o trabalho dependente. O [roteiro nativo anterior](<../../../ROADMAP-native.md>) conserva as 136 fichas e os recibos. VRM-04 a VRM-07 ainda exigem prova física e [VRM-08](<../../evaluation/2026-12-30-vrm-08-status.md>) permanece bloqueada. A mudança de roteiro não quita essas obrigações.
+O [DAG v4](<../../engineering/society-dag.md>) substitui a fila linear e a janela de oito conferências do [ADR 0094](<0094-mac-functional-check.md>) para a prova de conceito. Frentes independentes podem avançar em paralelo. Uma falha ou evidência ausente bloqueia o trabalho dependente. O [roteiro nativo anterior](<../../planning/archive/ROADMAP-native.md>) conserva as 136 fichas e os recibos. VRM-04 a VRM-07 ainda exigem prova física e [VRM-08](<../../evaluation/2026-12-30-vrm-08-status.md>) permanece bloqueada. A mudança de roteiro não quita essas obrigações.
 
 Conservar os testes funcionais, os controles negativos, os limites de memória e a supervisão independente. Interromper sob pressão crítica e preservar a última revisão confirmada. Os testes físicos ocorrem em série, com um dispositivo por execução. Cada prova vale para o perfil ensaiado, conforme os ADRs [0095](<0095-local-gpu.md>) e [0096](<0096-portable-qualification.md>). Sem GPU compatível, a execução para com erro.
 

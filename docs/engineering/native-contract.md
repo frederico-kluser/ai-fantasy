@@ -4,8 +4,8 @@
 
 ## Plano de conferência anterior à coleta
 
-1. **T1.** Comparar a matriz com o [arquivo de b5b06fd](<../../ROADMAP-legacy.md#dag>) na ordem da fotografia. Exigir os 125 IDs, 60 PRs distintos já integrados, 65 sem integração e um destino válido ou uma retirada motivada por ID. Recontar por decisão e por destino. Substituir um ID por outro já registrado, remover uma linha e apontar para um destino inexistente em cópias separadas. As três cópias devem falhar. Conferir os cinco vetores por cálculo direto das saídas.
-2. **T2.** Fixar os fatos da [regressão do inventor](<../../ROADMAP-legacy.md#regressão-do-inventor>). Repetir cada situação com e sem grupo. Esperar execução por experiência, espera por indecisão ou gesto indisponível. Uma testemunha só vê a execução. O inventor não acrescenta prestígio a si mesmo. Tornar positiva a influência em uma cópia com grupo e exigir recusa.
+1. **T1.** Comparar a matriz com o [arquivo de b5b06fd](<../planning/archive/ROADMAP-legacy.md#dag>) na ordem da fotografia. Exigir os 125 IDs, 60 PRs distintos já integrados, 65 sem integração e um destino válido ou uma retirada motivada por ID. Recontar por decisão e por destino. Substituir um ID por outro já registrado, remover uma linha e apontar para um destino inexistente em cópias separadas. As três cópias devem falhar. Conferir os cinco vetores por cálculo direto das saídas.
+2. **T2.** Fixar os fatos da [regressão do inventor](<../planning/archive/ROADMAP-legacy.md#regressão-do-inventor>). Repetir cada situação com e sem grupo. Esperar execução por experiência, espera por indecisão ou gesto indisponível. Uma testemunha só vê a execução. O inventor não acrescenta prestígio a si mesmo. Tornar positiva a influência em uma cópia com grupo e exigir recusa.
 3. **T3.** Oferecer a prova de crédito do PR histórico 155 como resultado de GPU. A triagem deve rejeitar a origem mesmo com saldo correto e rótulo de execução nativa. Repetir trocando apenas a linguagem alegada e inserindo uma dependência de cliente. Nenhuma prova antiga habilita um despacho. Um controle positivo deve permitir a leitura como referência documental.
 
 Os cinco vetores v1 fixam entradas e saídas esperadas para futuras fichas. A conferência aqui é documental. Atestar transformação exige depois uma execução física sob o [protocolo de qualificação](<gpu-qualification.md>). O resultado de cada caso precisa vir de uma revisão identificável do dispositivo.
@@ -24,7 +24,7 @@ O [contrato público](<../../ROADMAP.md#contrato-público-proposto>) não import
 
 ## Procedência da fotografia
 
-A comparação de `ROADMAP-legacy.md` com o objeto Git `d466c94c65e7244473a30887efda4a61e291fe67` diferencia apenas o cabeçalho. A coluna de integração da matriz usa exclusivamente as linhas da fotografia que começam a evidência por ✅. O [arquivo](<../../ROADMAP-legacy.md#trabalho-salvo>) e o [patch](<../planning/retomada-2026-12-22-inventor.patch>) acompanham um clone do projeto. As pontas locais são referências de procedência, dispensáveis para ler ou conferir os vetores abaixo.
+A revisão `ed973011228be4d0a157d87340458869fff6070e` registrou a conferência original de RIG-01. Naquela revisão, a fotografia do protótipo diferia do objeto Git `d466c94c65e7244473a30887efda4a61e291fe67` apenas pelo cabeçalho. Com os dois índices em `docs/planning/archive/`, a conferência a seguir restaura em memória o cabeçalho e os caminhos originais dos links antes de calcular o mesmo hash. A coluna de integração da matriz usa exclusivamente as linhas da fotografia que começam a evidência por ✅. O [arquivo](<../planning/archive/ROADMAP-legacy.md#trabalho-salvo>) e o [patch](<../planning/retomada-2026-12-22-inventor.patch>) acompanham um clone do projeto. As pontas locais são referências de procedência, dispensáveis para ler ou conferir os vetores abaixo.
 
 | Objeto na pausa de 22/12/2026 | Revisão Git | Conteúdo que delimita o caso |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ No [arquivo de casos](<../planning/native-vectors.json>), cada domínio declara 
 
 ### Autoria
 
-A [falha original](<../../ROADMAP-legacy.md#regressão-do-inventor>) era `INVALID_EVIDENCE` quando o grupo induzia a busca de uma relação do ator consigo mesmo. O morador 0 já domina a técnica 10, tem material e tempo para o experimento 12 e tenta os passos indicados. A prática 13 só ocorre na primeira linha. O gesto é o primeiro passo, com índice começando em 1. Cruzar cada linha com os dois regimes do campo `groups`. No segundo regime, o ator e a testemunha 1 pertencem ao mesmo grupo desde o instante zero.
+A [falha original](<../planning/archive/ROADMAP-legacy.md#regressão-do-inventor>) era `INVALID_EVIDENCE` quando o grupo induzia a busca de uma relação do ator consigo mesmo. O morador 0 já domina a técnica 10, tem material e tempo para o experimento 12 e tenta os passos indicados. A prática 13 só ocorre na primeira linha. O gesto é o primeiro passo, com índice começando em 1. Cruzar cada linha com os dois regimes do campo `groups`. No segundo regime, o ator e a testemunha 1 pertencem ao mesmo grupo desde o instante zero.
 
 | Passos e prática | Sem grupo | Mesmo grupo | Exemplo pessoal e projeção |
 | --- | --- | --- | --- |
@@ -73,24 +73,33 @@ Para a junção independente de três janelas de F7, cada extremidade escolhe um
 
 ## Conferência reproduzível
 
-Executar os blocos na mesma sessão Bash a partir da raiz da revisão ensaiada, com Git, GNU awk, sha256sum, sed e jq. Eles usam apenas documentos e dados pequenos. Conferir as saídas com os cálculos anteriores. A soma por destino permite identificar uma linha transferida para a ficha errada.
+Executar os blocos na mesma sessão Bash a partir da raiz do repositório atual, com Git, GNU awk, sha256sum, sed e jq. Eles usam apenas documentos e dados pequenos. Conferir as saídas com os cálculos anteriores. A soma por destino permite identificar uma linha transferida para a ficha errada.
 
 ### T1 · Origem, cobertura e contagem
 
 ```bash
 set -euo pipefail
+legacy=docs/planning/archive/ROADMAP-legacy.md
+native=docs/planning/archive/ROADMAP-native.md
 matrix=docs/planning/native-matrix.md
 vectors=docs/planning/native-vectors.json
 scratch=$(mktemp -d)
 trap 'rm -f "$scratch/duplicate" "$scratch/missing" "$scratch/target" "$scratch/social" "$scratch/client" && rmdir "$scratch"' EXIT
-test "$( { printf '# ROADMAP — AI Fantasy · Hermeneutic Core\n'; tail -n +4 ROADMAP-legacy.md; } | git hash-object --stdin)" = d466c94c65e7244473a30887efda4a61e291fe67
+legacy_snapshot() {
+  printf '# ROADMAP — AI Fantasy · Hermeneutic Core\n'
+  sed -e '1,3d' \
+      -e 's@](<\.\./\.\./\.\./@](<@g' \
+      -e 's@](<\.\./\.\./@](<docs/@g' \
+      -e 's@](<\.\./@](<docs/planning/@g' "$legacy"
+}
+test "$(legacy_snapshot | git hash-object --stdin)" = d466c94c65e7244473a30887efda4a61e291fe67
 
 count_origins() {
   awk -F ' [|] ' '
     function key(cell, a) { split(cell,a,/\[|\]/); return a[2] }
     function stop(why) { print "Recusa", why, FNR > "/dev/stderr"; bad=1; exit 1 }
     /^\| \[[A-Z]+-[0-9][0-9]\]/ {
-      if (FILENAME!=ARGV[3] && !index($1,"(<docs/planning/prompts/")) next
+      if (FILENAME!=ARGV[3] && !index($1,"(<../prompts/")) next
       id=key($1)
       if (FILENAME==ARGV[1]) {
         order[++n]=id
@@ -102,7 +111,7 @@ count_origins() {
       } else if (FILENAME==ARGV[2]) {
         known[id]=1
       } else {
-        if ($1!="| [" id "](<../../ROADMAP-legacy.md#" tolower(id) ">)") stop("âncora")
+        if ($1!="| [" id "](<archive/ROADMAP-legacy.md#" tolower(id) ">)") stop("âncora")
         if (seen[id]++ || order[++m]!=id || pr[id]!=$2) stop("origem")
         if ($2!="—" && (prs[$2]++ || $6 !~ /^`[0-9a-f]{40}` [|]$/)) stop("PR ou revisão")
         if ($2=="—" && $6!="— |") stop("crédito indevido")
@@ -119,7 +128,7 @@ count_origins() {
       if (counted["Reaproveitar"]!=34 || counted["Refazer"]!=81 || counted["Retirar"]!=10) exit 1
       for (d in totals) print d, totals[d]
     }
-  ' ROADMAP-legacy.md ROADMAP.md "$1"
+  ' "$legacy" "$native" "$1"
 }
 count_origins "$matrix" | LC_ALL=C sort
 test "$(count_origins "$matrix" | LC_ALL=C sort | sha256sum)" = "4a55d2e43882926022226ecee45c2fa9c302b395f6aec4985d01bdb7e5019150  -"
