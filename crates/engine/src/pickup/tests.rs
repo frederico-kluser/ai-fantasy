@@ -85,6 +85,13 @@ fn fixture() -> Ledger {
     reply::decode(&request(), &response()).unwrap()
 }
 
+// Quiet lot at the same second as the separate paid fixture below.
+pub(crate) fn stocked() -> Ledger {
+    let mut words = setup();
+    words[9] = 13;
+    reply::decode(&words, &BASE).unwrap()
+}
+
 // Paid prefix of the same frozen credit pickup for physical transport tests.
 pub(crate) fn paid() -> Ledger {
     let mut words = request();

@@ -155,7 +155,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### UNI-02
 
-**Resolver viagens locais.** Estender [FUT-07](#fut-07) e [FUT-08](#fut-08) a um serviço que o jogo pode ou não representar.
+**Resolver viagens locais.** Estender [FUT-07](#fut-07) e [FUT-08](#fut-08) a um serviço que o jogo pode ou não representar. Ver o [plano da viagem](<local-services.md>).
 
 1. **T1** · Ir da casa ao mercado e à oficina considerando direção, distância, tempo e acesso. Recusar o retorno quando faltar caminho de volta.
 2. **T2** · Bloquear uma passagem durante o percurso e comparar desvio, espera ou desistência com a viagem livre. Atualizar compromissos e custódia de bens sem duplicar a entrega.
