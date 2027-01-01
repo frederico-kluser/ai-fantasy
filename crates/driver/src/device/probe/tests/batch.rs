@@ -1,6 +1,9 @@
 //! Test host transport only. No host-side generation of world state.
 use super::*;
-use hermeneutic_schema::batch::{DONE, Mode};
+use hermeneutic_schema::{
+    batch::{DONE, Mode},
+    rule::Rule,
+};
 
 fn plan(count: u32) -> Batch {
     Batch::new(Mode::Village, count, 128).unwrap()
@@ -98,7 +101,7 @@ fn given_a_prior_world_when_validating_advance_then_each_row_includes_the_state(
     assert_eq!(Job::receive(wire.as_slice()), Ok(job));
 }
 #[test]
-fn given_independent_history_requests_when_submitted_then_use_only_the_history_image() {
+fn given_a_history_header_when_sizing_then_keep_the_default_module_and_abi() {
     let batch = Batch::new(Mode::History, 4097, 256).unwrap();
     let job = Job::Batch(batch);
     assert_eq!(job.entry(), c"hc_history_v1");
@@ -116,4 +119,51 @@ fn given_a_budget_batch_when_sizing_then_each_household_owns_its_workspace() {
     assert_eq!(job.size(), 16 * 1024 * 1024);
     assert_eq!(job.entry(), c"hc_budget_v1");
     assert_eq!(Batch::new(Mode::Budget, 129, 64), Err(Invalid::Count));
+}
+
+fn pair(first: Rule, last: Rule) -> (Job, Vec<u8>) {
+    let job = Job::Batch(Batch::new(Mode::History, 2, 128).unwrap());
+    let mut input = vec![0; job.payload_size()];
+    let second = Mode::History.inputs() * 4;
+    input[..4].copy_from_slice(&(first as u32).to_le_bytes());
+    input[second..second + 4].copy_from_slice(&(last as u32).to_le_bytes());
+    (job, input)
+}
+
+#[test]
+fn given_clock_rows_when_selecting_then_keep_the_original_wire_and_entry() {
+    let (job, input) = pair(Rule::Timeline, Rule::Counter);
+    let mut wire = vec![];
+    job.send(&mut wire).unwrap();
+    let decoded = Job::receive(wire.as_slice()).unwrap();
+    assert_eq!(decoded.entry(), c"hc_history_v1");
+    assert_eq!(decoded.image_for(&input), "clock");
+    assert_eq!(decoded.image(), "history");
+}
+
+#[test]
+fn given_a_final_non_clock_rule_when_selecting_then_keep_the_whole_history_batch() {
+    let (job, input) = pair(Rule::Timeline, Rule::Calendar);
+    assert_eq!(job.image_for(&input), "history");
+}
+
+#[test]
+fn given_an_unknown_first_rule_when_selecting_then_keep_the_original_gpu_refusal_path() {
+    let (job, mut input) = pair(Rule::Counter, Rule::Timeline);
+    input[..4].fill(255);
+    assert_eq!(job.image_for(&input), "history");
+}
+
+#[test]
+fn given_incomplete_clock_rows_when_selecting_then_never_specialize_the_prefix() {
+    let (job, input) = pair(Rule::Counter, Rule::Timeline);
+    assert_eq!(job.image_for(&input[..input.len() - 1]), "history");
+    assert_eq!(job.image_for(&[]), "history");
+}
+
+#[test]
+fn given_a_non_history_batch_when_selecting_then_ignore_clock_shaped_tags() {
+    let (job, input) = pair(Rule::Counter, Rule::Timeline);
+    let other = Job::Batch(Batch::new(Mode::Archive, job.count(), 128).unwrap());
+    assert_eq!(other.image_for(&input), "archive");
 }

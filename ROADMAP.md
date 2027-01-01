@@ -10,7 +10,7 @@ A [prova do mercado](<docs/evaluation/poc/JOG-03.md>) concluiu os seis primeiros
 
 A [expansão local](<roadmap-futere.md>) foi autorizada em 01/01/2027. A [prova dos dois futuros](<docs/evaluation/poc/FUT-16.md>) comparou a dívida de Ana, as notícias sobre o emprego e a resposta a um novo pedido de crédito. A [apresentação em HTML](<docs/ai-fantasy.html>) permite consultar a história e os limites dos testes.
 
-Na [comparação física do relógio](<docs/evaluation/poc/POR-01-rtx.md>), o M1 e a RTX 4070 Laptop produziram os mesmos 69 registros na revisão ensaiada. As séries instrumentadas em CUDA excederam os prazos do supervisor. A retomada de POR-01 deve reduzir os atrasos e repetir os diagnósticos dentro dos limites vigentes. POR-02 aguarda o aceite para cruzar os salvamentos em dois sentidos e medir duas escalas.
+Na [prova do relógio](<docs/evaluation/poc/POR-01.md>), o M1 e a RTX 4070 Laptop reproduziram os mesmos 69 registros. As quatro séries de diagnóstico na RTX terminaram dentro dos limites de segurança após a especialização do módulo. POR-02 cruza os salvamentos em dois sentidos e mede duas escalas.
 
 O [índice nativo anterior](<ROADMAP-native.md#dag>) preserva as 136 fichas, o inventário da conversão e os recibos. Na transição havia 11 concluídas e quatro conferidas. Os recibos de VRM-04 a VRM-07 e a [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) elevaram o total a 16 e liberaram o [relógio por eventos](<docs/engineering/native-timeline.md>). O [roteiro TypeScript](<ROADMAP-legacy.md>) permanece como referência.
 
@@ -58,7 +58,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | LIN-02 | Consultar data e local, abrir um ramo e continuar a vila | LIN-01, FAL-03 | Concluída | [Prova](<docs/evaluation/poc/LIN-02.md>) |
 | JOG-02 | Integrar ações físicas e interrupções ao relógio | JOG-01, NPC-02, LIN-01 | Concluída | [Prova](<docs/evaluation/poc/JOG-02.md>) |
 | JOG-03 | Jogar o dia 15 pelo consumidor de teste e comparar futuros | JOG-02, LIN-02 | Concluída | [Prova](<docs/evaluation/poc/JOG-03.md>) |
-| POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Pendente | — |
+| POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Concluída | [Prova](<docs/evaluation/poc/POR-01.md>) |
 | POR-02 | Cruzar salvamentos e medir o limite da simulação integrada | POR-01, JOG-03 | Pendente | — |
 | FUT-01 | Agenda por lotes e revalidação | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-01.md>) |
 | FUT-02 | História por pessoa, local e papel | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-02.md>) |

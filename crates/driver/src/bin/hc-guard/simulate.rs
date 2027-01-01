@@ -102,7 +102,7 @@ pub(super) fn run(args: &[OsString], policy: Policy) -> ExitCode {
         .map_err(String::from)
         .and_then(|(dir, cache)| {
             let (job, data) = request(io::stdin().lock())?;
-            let image = Image::open_for(std::path::Path::new(dir), job.image())
+            let image = Image::open_for(std::path::Path::new(dir), job.image_for(&data))
                 .map_err(|e| format!("imagem inválida ({e:?})"))?;
             execute(policy, image, job, &data, cache)
         });

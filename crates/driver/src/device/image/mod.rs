@@ -54,6 +54,7 @@ macro_rules! modules {
 }
 modules!(
     "history",
+    "clock",
     "archive",
     "settlement",
     "credit",

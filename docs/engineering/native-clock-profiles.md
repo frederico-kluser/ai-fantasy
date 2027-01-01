@@ -1,22 +1,26 @@
 # Comparar o relógio em Metal e CUDA
 
-[POR-01](<society-dag.md#por-01>) volta à fila para corrigir os atrasos das medições instrumentadas. A [coleta da RTX e a comparação offline](<../evaluation/poc/POR-01-rtx.md>) confirmaram os mesmos 21.973 bytes do relógio em Metal e CUDA. Os dois perfis usaram a mesma revisão técnica.
+[POR-01](<society-dag.md#por-01>) compara o relógio em dois perfis físicos na mesma revisão. A [primeira coleta](<../evaluation/poc/POR-01-rtx.md>) confirmou a trajetória e revelou atrasos com a instrumentação CUDA.
 
-## Coleta do M1
+Na revisão `0548e06b`, a [nova coleta na RTX](<../evaluation/poc/POR-01-clock-cuda.txt>) reproduziu o vetor em cinco execuções completas. O lançamento mais demorado levou 39.291 µs em `memcheck`. As [tentativas anteriores à confirmação](<../evaluation/poc/POR-01-ensaios.txt>) incluem o recuo sob pressão no quinto processo de `initcheck`. Os quatro modos Metal na mesma revisão produziram os mesmos 21.973 bytes. Veja os [tempos, margens e controles](<../evaluation/poc/POR-01.md>) dos dois perfis.
+
+## Primeira coleta de referência
+
+### Coleta do M1
 
 Na revisão `60c41ebc4778b1a9b51863ed851a955631f13d24` o exemplo executou 69 despachos em cada um dos quatro modos. Os 48 registros de [RIT-01](<../evaluation/poc/RIT-01.md>) foram conservados e os 21 cortes adicionais coincidiram entre os modos. O SHA-256 da saída é `e841491d15062c0173a2e4e4f7693486b4f6e8cc160f245a9de18c62ed410dbc`. O pedido explícito do perfil CUDA no Mac saiu com código 1 sem publicar dados.
 
 A medição registrou pico de RSS de 32260096 bytes, pico no dispositivo de 2506752 bytes e intervalo máximo de 750 µs entre submissão e conclusão. As 66 verificações instrumentadas e os 15 pares de controles de segurança passaram. O [registro local](<../evaluation/poc/POR-01-metal.txt>) inclui as identidades, a supervisão e a execução preliminar na revisão `c2eb28b2a82b4910460cd4e907207f99289a0ae2` com o mesmo vetor. O SHA-256 do registro é `5d8d71f817cc67f28267e1ce43ef6cc9e50104d1ee4c45e1f8d2bc00e289adf8`.
 
-## Coleta da RTX
+### Coleta da RTX
 
 Na mesma revisão, os 69 despachos da passagem normal terminaram em 117.215.604 µs. O maior lançamento levou 3.877 µs de parede. O [anexo CUDA](<../evaluation/poc/POR-01-cuda.txt>) conserva a saída e a telemetria. O [relatório](<../evaluation/poc/POR-01-rtx.md>) mostra como reler os dois anexos sem executar a simulação.
 
-Os [diagnósticos](<../evaluation/poc/POR-01-diagnostics.txt>) registram os controles isolados e as interrupções no produto. Na passagem instrumentada mais longa, o supervisor confirmou 60 dos 69 despachos antes de interromper. Em outra passagem, o 13º lançamento excedeu 100 ms. É preciso investigar esses intervalos e concluir as quatro ferramentas no processo filho, mantendo a supervisão. Alterar a revisão técnica exige repetir a coleta do M1 e da RTX.
+Os [diagnósticos](<../evaluation/poc/POR-01-diagnostics.txt>) registram os controles isolados e as interrupções no produto. Na passagem instrumentada mais longa, o supervisor confirmou 60 dos 69 despachos antes de interromper. Em outra passagem, o 13º lançamento excedeu 100 ms. O diagnóstico de cada ferramenta ficou incompleto naquela revisão. Alterar a revisão técnica exige repetir a coleta do M1 e da RTX.
 
 ### Como localizar os atrasos
 
-No último despacho de cada tentativa, separar a admissão, a solicitação de memória (`request_us`), a autorização (`grant_us`) e a resposta (`reply_us`). Sete interrupções ficaram sem registro de autorização. Em `synccheck-1` houve autorização e faltou resposta. Em `mem-3` houve resposta e o lançamento levou 141.435 µs. O intervalo até a solicitação inclui o preparo do filho e a carga do módulo. Um campo ausente fica sem medida.
+Para rever a coleta inicial, separar no último despacho de cada tentativa a admissão, a solicitação de memória (`request_us`), a autorização (`grant_us`) e a resposta (`reply_us`). Sete interrupções ficaram sem registro de autorização. Em `synccheck-1` houve autorização e faltou resposta. Em `mem-3` houve resposta e o lançamento levou 141.435 µs. O intervalo até a solicitação inclui o preparo do filho e a carga do módulo. Um campo ausente fica sem medida.
 
 Na retomada, manter o preparo a frio, o supervisor, as margens, o orçamento de observações e o teto de 100 ms por lançamento. Cada uma das quatro ferramentas precisa terminar sua própria série de 69 despachos com o vetor completo. Conservar as interrupções anteriores.
 
@@ -24,7 +28,7 @@ Na retomada, manter o preparo a frio, o supervisor, as margens, o orçamento de 
 
 1. **T1 · Mesma trajetória.** Executar [check_clock](<../../crates/engine/examples/check_clock.rs>) uma vez por perfil nas larguras 64, 128 e 256. Conferir os 48 registros de RIT-01, os lotes mistos e os sete cortes completos por largura. Comparar ordem, concessões, agenda, atividades, cursor e sorteios, inclusive após a pausa e a passagem de 32 bits. Uma divergência ou um corte ausente bloqueia a prova.
 2. **T2 · Sem fallback.** Pedir o perfil do outro sistema. Exigir código 1, mensagem de perfil incompatível e nenhuma resposta. Conferir os testes de modelo incorreto, integrada sem candidata e arquitetura incompatível. No Linux, somente a abertura de referência por `Gpu::open` seleciona `simulate`. A escolha padrão de `LocalGpu::open` continua local e produz `acceptance=false` mesmo na RTX. No Mac, conferir o modelo de cada despacho. A seleção do transporte sozinha não prova a placa.
-3. **T3 · Recursos por perfil.** Confirmar 63 chamadas de relógio e seis de contador por execução, módulos revisados, 69 conclusões e liberação, margens, recusas e tempos. No M1 o contador usa `draws`. Na RTX ambos usam `history`. Tratar memória unificada, RSS, RAM fixada e VRAM conforme os respectivos sensores. Preservar os brutos e todo aborto.
+3. **T3 · Recursos por perfil.** Confirmar 63 chamadas de relógio e seis de contador por execução, módulos revisados, 69 conclusões e liberação, margens, recusas e tempos. No M1 o contador usa `draws`. Na RTX os dois usam a imagem CUDA `clock` com a entrada `hc_history_v1`. Os recibos anteriores da imagem completa `history` devem ser relidos com o comparador da respectiva revisão. Tratar memória unificada, RSS, RAM fixada e VRAM conforme os respectivos sensores. Preservar os brutos e todo aborto.
 
 ## Preparação comum
 
@@ -63,6 +67,31 @@ O consumidor chama o supervisor. A [política de referência](<../../crates/driv
 Para comprovar cobertura, acompanhar os processos descendentes desde o consumidor e guardar relatórios independentes. Em cada relatório identificar a entrada real, o lançamento e o módulo. Não iniciar o filho isoladamente nem substituir o supervisor. Se a instrumentação não alcançar o lançamento, se o protocolo falhar ou se o orçamento for ultrapassado, preservar a tentativa e manter a qualificação pendente.
 
 O coletor normal não injeta erros. Para o aceite ainda são necessários os [controles de execução](<gpu-qualification.md#segurança-de-memória-em-execução>) de acesso, inicialização, concorrência e sincronização e a comprovação da propriedade das escritas. Cada detector precisa demonstrar que reconhece sua falha isolada. O retorno bem-sucedido do exemplo íntegro é insuficiente para estabelecer essa cobertura.
+
+### Como repetir as quatro séries na RTX
+
+Na mesma revisão limpa, preserve `CARGO_TARGET_DIR` e a pasta `D` da coleta comum. Use um caminho absoluto em `COMPUTE_SANITIZER` para o executável verificado do Compute Sanitizer. Reserve outra pasta nova em `SERIES`. O [coletor](<../../scripts/diagnose_clock_cuda.py>) é o intermediário entre o exemplo e o supervisor. Ele confere os executáveis, espaça as chamadas antes de abrir o supervisor, mantém os canais da aplicação e exige um relatório de `hc-guard --idle-child` para cada chamada. A inicialização usa `CUDA_MODULE_LOADING=EAGER`, `CUDA_MODULE_DATA_LOADING=EAGER` e duas threads de carga do driver. Nenhuma dessas opções altera os limites do supervisor.
+
+```bash
+set -euo pipefail
+export COMPUTE_SANITIZER CARGO_TARGET_DIR
+mkdir -m 700 "$SERIES"
+for tool in racecheck memcheck synccheck initcheck; do
+    scripts/diagnose_clock_cuda.py "$tool" "$D" "$SERIES/$tool"
+done
+```
+
+No arquivo `admission`, cada linha traz a posição, o `request_us` anterior, a espera extra em µs, a RAM disponível em MiB, a variação da pressão integral em µs, o uso da GPU em porcentagem e a memória de vídeo ocupada em MiB. O limite de espera é de 180 segundos antes do processo. Essa espera entra no tempo total do consumidor. Após uma interrupção, preserve tudo e investigue a causa. Uma coleta independente após a recuperação começa pelo primeiro despacho em outro destino.
+
+Em `memcheck`, confira a única consulta intencional de símbolo ausente por contexto em [Link::absent](<../../crates/driver/src/device/link/mod.rs>). O driver exige o código 500 do CUDA. O [verificador](<../../scripts/clock_sanitizer.py>) recusa qualquer outro diagnóstico, inclusive vazamento, processo incorreto, tempo nulo ou série incompleta. Os resumos limpos de inicialização e sincronização têm o mesmo texto. Preserve também o comando de coleta, a ferramenta registrada e os controles negativos isolados.
+
+Depois de verificar a [comparação offline](#comparação-offline) com o M1, execute na revisão técnica limpa com `RTX` apontando para a pasta da coleta comum.
+
+```bash
+for tool in racecheck memcheck synccheck initcheck; do
+    python3 -B scripts/clock_sanitizer.py "$tool" "$SERIES/$tool" "$M1" "$RTX"
+done
+```
 
 ## M1 em macOS
 

@@ -315,6 +315,20 @@ fn given_the_shared_schema_when_a_module_is_bound_then_every_schema_file_is_an_i
     assert_eq!(missing, Vec::<String>::new());
 }
 #[test]
+fn given_a_clock_build_when_reviewing_then_bind_the_shared_rules_and_abi() {
+    assert!(BUNDLES.contains(&"clock"));
+    let sources = inputs(project(), "clock").unwrap();
+    assert!(sources.contains("source.kernels/src/clock/mod.rs="));
+    assert!(sources.contains("source.kernels/src/history/random.rs="));
+    assert!(sources.contains("source.kernels/src/history/timeline.rs="));
+    let ptx = fs::read(project().join(GOLDEN).join("clock").join(FILE)).unwrap();
+    assert_eq!(
+        entries(&ptx).unwrap(),
+        "hc_abi_v1,hc_dispatch_v1,hc_history_v1"
+    );
+}
+
+#[test]
 fn given_multi_module_builds_when_comparing_then_the_inventory_covers_each_family() {
     for &family in BUNDLES {
         let dest = project().join(GOLDEN).join(family);
@@ -325,7 +339,14 @@ fn given_multi_module_builds_when_comparing_then_the_inventory_covers_each_famil
         assert_eq!(manifest(compiler, &sources, &ptx).unwrap(), fields);
         assert!(ptx.len() <= 1_048_576);
         assert!(fields.len() <= 16 * 1024);
-        assert!(entries(&ptx).unwrap().contains(&format!("hc_{family}_v1")));
+        let entry = if family == "clock" { "history" } else { family };
+        let expected = format!("hc_{entry}_v1");
+        assert!(
+            entries(&ptx)
+                .unwrap()
+                .split(',')
+                .any(|name| name == expected)
+        );
     }
     assert!(command(&["a", "../"]).is_none());
 }
