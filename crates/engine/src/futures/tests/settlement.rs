@@ -2,7 +2,7 @@
 use super::*;
 use crate::{
     clock::{Clock, Event, Resolution},
-    delegation::{Finding, Receipt},
+    delegation::{Finding, Receipt, Session},
     game::{ActionKey, WalkOutcome, WalkReply},
     pickup::{self, Claim, Entry, Stage, Status},
 };
@@ -54,6 +54,25 @@ fn waiting() -> Claim {
             ..EVENT
         }),
     }
+}
+
+#[test]
+fn given_a_pass_ending_on_arrival_when_continuing_then_refuse_the_profile() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../kernels/probe/reviewed");
+    let gpu = LocalGpu::open("/missing-test-worker", root).unwrap();
+    let prior = census(15, Some(market(Policy::Retain)));
+    let reserved = Session::recorded_door(receipt(), Some(ARRIVAL));
+    let before = reserved.clone();
+    assert!(matches!(
+        prior.after_pickup(&gpu, &reserved, Order::Forward, 64),
+        Err(SocietyError::Refused(Refusal::Invalid))
+    ));
+    assert_eq!(reserved, before);
+    let plain = Session::recorded_door(receipt(), None);
+    assert!(matches!(
+        prior.after_pickup(&gpu, &plain, Order::Forward, 64),
+        Err(BAD)
+    ));
 }
 
 #[test]
@@ -181,7 +200,7 @@ fn retry() -> crate::clock::Tick {
         resolved: vec![Resolution {
             event: EVENT,
             granted: true,
-            draw: 70,
+            draw: 7,
         }],
         active: vec![],
         next: [8; 4],
@@ -210,6 +229,16 @@ fn given_the_only_grant_when_attached_then_record_the_decision_and_clock_togethe
     assert_eq!(month.draws, retry().next);
     assert_eq!(month.ledger(), &pickup::paid());
     assert_eq!(month.day(7, 15), Some(Day([0; WORDS])));
+}
+
+#[test]
+fn given_a_changed_draw_when_attaching_the_only_grant_then_preserve_the_cut() {
+    let mut month = at_counter();
+    let original = month.trace();
+    let mut changed = retry();
+    changed.resolved[0].draw = 70;
+    assert_eq!(month.accept(EVENT, changed), Err(BAD));
+    assert!(month.trace() == original);
 }
 
 #[test]

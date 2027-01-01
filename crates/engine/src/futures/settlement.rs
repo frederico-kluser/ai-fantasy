@@ -155,6 +155,9 @@ impl Month {
         if grant.event != event || !grant.granted || !tick.clock.events.is_empty() {
             return Err(BAD);
         }
+        if grant.draw != self.draws[0] {
+            return Err(BAD);
+        }
         if tick.clock.now != event.due
             || self.clock.cursor.checked_add(1) != Some(tick.clock.cursor)
         {
@@ -253,7 +256,7 @@ impl Device<'_> {
 
     fn retry(&self, m: &mut Month, event: Event, plan: Retry) -> Result<()> {
         let grant = self.grant(m, event)?;
-        // The device issues this instruction only after the seller's lock expires.
+        // This profile has no pass. The device waits out the seller's lock.
         let action = Action::Collect {
             order: HOLD,
             grant,
@@ -299,10 +302,12 @@ impl Census {
     /// Continue the retained employment profile from the visit on day fifteen.
     /// Supply the branch's actual paid session after its single follow-up.
     /// The coordinator binds the two private journals to the same origin.
+    /// This diagnostic profile has no separate access pass. Its retry instruction
+    /// accounts only for the temporary lock on the seller's counter.
     ///
     /// # Errors
-    /// Rejects unfinished walks, unrelated receipts, invalid grants, a failed
-    /// settlement or a missing resident. Neither input is modified.
+    /// Rejects any access pass, unfinished walks, unrelated receipts, invalid
+    /// grants, a failed settlement or a missing resident. Neither input is modified.
     pub fn after_pickup(
         &self,
         gpu: &LocalGpu,
@@ -310,6 +315,9 @@ impl Census {
         order: Order,
         block: u32,
     ) -> Result<Month> {
+        if session.has_access_pass() {
+            return Err(SocietyError::Refused(Refusal::Invalid));
+        }
         let receipt = session.receipt().ok_or(BAD)?;
         let mut m = Month::start(self, session.ledger(), session.clock(), session.next_draw())?;
         Device(gpu, block).finish(&mut m, receipt)?;

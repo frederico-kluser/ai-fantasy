@@ -6,7 +6,7 @@ O [critério de VIV-01](<society-dag.md#viv-01>) parte da [continuação B](<nat
 
 1. **T1.** Salvar o censo, os comprovantes privados, os preços e a caminhada antes da chegada. Exigir relógio em 1.296.407 e retirada pendente. Abrir dois filhos da mesma origem paga e trancar a porta do balcão apenas no segundo 1.296.408 do segundo filho. Conferir quando a retirada diverge, em qual conta está o dinheiro, quem detém a porção e como mudam a fome e a ação seguinte em 1.296.409. Manter a origem inalterada.
 2. **T2.** Abrir a pausa em outro processo. Revalidar o vínculo entre as seções e a origem na GPU. Conferir a chegada em cada filho, repetir a resposta, tentar uma resposta conflitante e a chave irmã. Exigir recibo único, recusa atômica e um único consumo ou reagendamento. Comparar os arquivos dos dois filhos com a execução direta e entre larguras. Em testes de CPU, conferir o transporte privado, rejeitar seções trocadas, truncadas, excessivas ou com sobra e verificar as chaves das respostas.
-3. **T3.** Integrar a pendência e as alterações do livro à evolução diária. Avançar os dois ramos até o dia 30 e comparar a execução direta e a retomada em cada um, inclusive os moradores fora de cena. Identificar persistência ou convergência dos efeitos.
+3. **T3.** Integrar a pendência e as alterações do livro à evolução diária. Avançar os dois ramos até o dia 30 e comparar a execução direta e a retomada em cada um, inclusive os moradores fora de cena. Identificar persistência ou convergência dos efeitos. Na admissão, rejeitar sessões com passe de acesso independente, inclusive o que termina na chegada. Na confirmação de uma autorização única, rejeitar um sorteio divergente da prévia do relógio. Em ambas as recusas preservar o corte anterior.
 
 ## Protocolo do consumidor
 
@@ -38,7 +38,9 @@ HCX2 é uma transcrição privada para comparação. Contém o cabeçalho e os r
 
 O teste `cargo test --frozen -p hermeneutic-core --test interrupted` verifica os limites das seções e a correspondência das respostas sem abrir uma GPU. Na primeira execução, os 12 casos falharam com o transporte ainda por implementar. Após a implementação, os 12 passaram. Três casos adicionais cobrem a fronteira de 4 MiB. A leitura direta de uma mensagem íntegra com um byte a mais revelou uma falha. O leitor agora verifica o tamanho total e o gravador confere a soma das seções e dos cabeçalhos antes de acrescentá-los. Os 15 testes passaram após a correção. Os dados de teste são seções opacas e pedidos de caminhada, sem um simulador local da retirada.
 
-O comando `cargo test --frozen -p hermeneutic-core --lib futures::` cobre o transporte do censo. Antes da implementação de T3, os nove casos novos falharam e os seis anteriores passaram. Os quinze passaram na primeira revisão com a continuação. Os testes adicionais exercitam a correspondência entre o relógio, as autorizações e os próximos sorteios.
+O comando `cargo test --frozen -p hermeneutic-core --lib futures::` cobre o transporte do censo. Antes da implementação de T3, os nove casos novos falharam e os seis anteriores passaram. Os quinze passaram na primeira revisão com a continuação. Os testes adicionais exercitam a correspondência entre o relógio, as autorizações e os próximos sorteios. A [agenda](<../../kernels/src/society/agenda.rs>) prevê o bloco de quatro valores no próximo cursor. Ao confirmar um único evento, `Month::accept` exige que o sorteio recebido seja o primeiro valor dessa prévia. A CPU compara recibos sem calcular o sorteio.
+
+Na revisão da admissão, os 19 testes existentes passaram e as duas regressões falharam. Uma sessão com passe até a primeira chegada passava pela verificação inicial. Uma autorização com sorteio 70 era aceita após a prévia de 7. Após a correção, os 21 testes passaram. O caso com passe usa um recibo gravado e um livro de outra ordem para distinguir a rejeição imediata da recusa posterior do livro. O teste não executa a tentativa física.
 
 ## Qualificação Metal
 
@@ -57,6 +59,8 @@ python3 -B scripts/metal/record.py interrupted PASTA_EXTERNA_NOVA
 
 ## Limites
 
-O perfil fixa o emprego, a compra, os participantes e uma única tranca temporária. O desfecho esperado depende da disponibilidade do mesmo balcão após a revisão, sem concorrente nem nova restrição. O teste não mede a frequência de bloqueios em outras vilas. O livro registra a fome no momento do consumo e o censo passa a ser a fonte da evolução diária. O perfil termina no dia 30.
+O perfil fixa o emprego, a compra, os participantes e uma única tranca temporária. A [origem do ensaio](<../../crates/engine/examples/check_futures/door.rs>) usa `pass: None`. A sessão genérica pode ter um passe de acesso independente. Nesse caso, a tranca da primeira chegada pode ocultar o vencimento do passe antes da segunda tentativa. Como a instrução de retomada deste perfil cobre apenas a tranca, `Census::after_pickup` recusa qualquer sessão com passe antes da primeira submissão. A retomada com passe precisa de nova verificação de acesso na GPU.
+
+O desfecho esperado depende da disponibilidade do mesmo balcão após a revisão, sem concorrente nem nova restrição. O teste não mede a frequência de bloqueios em outras vilas. O livro registra a fome no momento do consumo e o censo passa a ser a fonte da evolução diária. O perfil termina no dia 30.
 
 A [qualificação por perfil](<multiplatform-qualification.md>) e os [controles cumulativos](<gpu-qualification.md#controles-cumulativos>) seguem pendentes até a coleta física e a revisão das evidências. Testes de transporte e compilação não comprovam a história na GPU.
