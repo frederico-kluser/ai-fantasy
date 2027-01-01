@@ -9,11 +9,11 @@
   <a href="ROADMAP.md"><img src="https://img.shields.io/badge/status-roadmap-blue.svg" alt="Planejamento do motor nativo"></a>
 </p>
 
-A biblioteca em desenvolvimento simula uma sociedade localmente na GPU. Imagine uma moradora que quer ir para casa comer. O jogo informa que a porta está trancada. Ela continua com fome, procura o mercado e pede fiado. A resposta do comerciante pode mudar a relação entre os dois e a próxima escolha dela.
+O Hermeneutic Core é uma biblioteca Rust para jogos. A GPU simula as decisões dos moradores, as conversas e suas consequências. O jogo controla o avanço do tempo, consulta o histórico e pode informar o resultado de uma ação física.
 
-**A meta dos [sete marcos](<ROADMAP.md#marcos>)** é demonstrar esse ciclo em uma vila de 100 pessoas por 30 dias. Queremos reabrir o dia 15, consultar o passado de cada pessoa e comparar o futuro com e sem uma intervenção do jogo.
+[Apresentação ilustrada em HTML](<docs/ai-fantasy.html>) · Baixe o arquivo e abra no navegador para comparar a história de Ana nos dias 3, 5, 15 e 30. A apresentação funciona offline. Os links para as provas abrem no GitHub.
 
-A biblioteca já executa o [piloto anual no M1](<docs/evaluation/2026-12-31-metal-village.md>) e, em ensaios separados, o [mês de dois lares e as cenas sociais](<docs/engineering/native-migration.md>). No piloto anual, a compra de refeições ainda segue o calendário. A demonstração integrada continua pendente.
+No Apple M1, a [visita ao mercado](<docs/evaluation/poc/JOG-03.md>) demonstrou os seis primeiros [marcos](<ROADMAP.md#marcos>) com 100 moradores por 30 dias. A [expansão local](<docs/evaluation/poc/FUT-16.md>) mostrou como um turno de trabalho muda o pagamento de uma dívida e a resposta ao próximo pedido de crédito. O sétimo marco ainda exige qualificar a portabilidade e a escala entre Metal e CUDA.
 
 [Produto](<docs/product.md>) · [História e interação com o jogo](<docs/architecture/adr/0097-living-society.md>) · [Roteiro ativo](<ROADMAP.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>)
 
