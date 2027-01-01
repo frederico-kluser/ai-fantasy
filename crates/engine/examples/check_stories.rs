@@ -74,6 +74,8 @@ impl Run<'_> {
         };
         assert_eq!((at[0].from, at[0].through), (310, 322));
         assert_eq!((at[0].subject, at[0].observer), (7, 9));
+        assert_eq!(at[0].context, at[1].context);
+        assert_eq!(at[0].context.unwrap().employer, 8);
         assert_eq!(
             (cause.receipt, cause.version, delta),
             (1, Version::Missed, -1200)

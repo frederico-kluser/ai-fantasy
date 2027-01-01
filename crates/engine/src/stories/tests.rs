@@ -418,3 +418,14 @@ fn given_a_hire_when_technical_provenance_escapes_then_reject_it() {
         Kind::Breach
     );
 }
+
+#[test]
+fn given_a_truncated_third_finding_when_read_then_discard_the_entire_cut() {
+    let w = input(9);
+    let mut breach = debt();
+    breach[..2].copy_from_slice(&[Kind::Breach as u32, 301]);
+    let mut broken = [debt(), breach].concat();
+    broken.extend_from_slice(&rejection()[..5]);
+    assert_eq!(broken.len(), 89);
+    assert_eq!(projection::read(&w, &broken), Err(Error::Reply));
+}

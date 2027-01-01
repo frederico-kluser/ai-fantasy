@@ -49,27 +49,41 @@ fn matches_job(p: &Page, k: u32, at: u32) -> Check<bool> {
         && p.input(k + 5)? == p.input(16)?)
 }
 
-fn context(p: &mut Page, at: u32) -> Check {
-    if p.input(15)? == p.input(4)? && p.input(16)? != NONE {
-        for i in 0..p.input(21)? {
-            let k = HIRE + 7 * i;
-            if matches_job(p, k, at)? {
-                let event = if p.input(0)? == NONE {
-                    p.input(k + 6)?
-                } else {
-                    NONE
-                };
-                return p.emit([p.input(16)?, p.input(17)?, p.input(18)?, event]);
+// Read the context only after every authorized row is complete.
+fn context(p: &mut Page, result: u32) -> Check {
+    let at = p.draft(result + 1)?;
+    for i in 0..p.input(21)? {
+        let k = HIRE + 7 * i;
+        if matches_job(p, k, at)? {
+            p.assign(result + 5, p.input(16)?)?;
+            p.assign(result + 6, p.input(17)?)?;
+            p.assign(result + 7, p.input(18)?)?;
+            if p.input(0)? == NONE {
+                p.assign(result + 8, p.input(k + 6)?)?;
             }
+            break;
         }
     }
-    p.emit([NONE; 4])
+    Ok(())
+}
+
+fn finalize(p: &mut Page) -> Check {
+    require(p.written() % SIZE == 0, Fault::Conflict)?;
+    let employed = p.input(15)? == p.input(4)? && p.input(16)? != NONE;
+    for i in 0..p.written() / SIZE {
+        let row = i * SIZE;
+        if employed {
+            context(p, row)?;
+        }
+        rank(p, row)?;
+    }
+    Ok(())
 }
 
 fn begin(p: &mut Page, kind: u32, start: u32, end: u32, owner: u32) -> Check {
     require(p.written() < 32 * SIZE, Fault::Capacity)?;
     p.emit([kind, start, end, p.input(4)?, owner])?;
-    context(p, start)
+    p.emit([NONE; 4])
 }
 
 fn id(p: &mut Page, k: u32) -> Check {
@@ -102,8 +116,7 @@ fn earlier(p: &Page, a: u32, b: u32) -> Check<bool> {
     Ok(false)
 }
 
-fn rank(p: &mut Page) -> Check {
-    let mut k = p.written().checked_sub(SIZE).ok_or(Fault::Invalid)?;
+fn rank(p: &mut Page, mut k: u32) -> Check {
     while k >= SIZE {
         let prev = k - SIZE;
         if !earlier(p, k, prev)? {
@@ -135,8 +148,7 @@ fn financial(p: &mut Page, kind: u32, from: u32, b: &Balance) -> Check {
     };
     p.emit([b.remaining, b.due, sale])?;
     id(p, 9)?;
-    p.emit([NONE; 28])?;
-    rank(p)
+    p.emit([NONE; 28])
 }
 
 fn debt(p: &mut Page) -> Check {
@@ -266,8 +278,7 @@ fn refusal(p: &mut Page, k: u32) -> Check {
     p.emit([p.input(k + 21)?, NONE, NONE])?;
     id(p, k + 1)?;
     path(p, r)?;
-    p.emit([NONE; 14])?;
-    rank(p)
+    p.emit([NONE; 14])
 }
 
 fn current(p: &Page, k: u32) -> Check<bool> {
@@ -310,8 +321,7 @@ fn opposition(p: &mut Page, a: u32, b: u32) -> Check {
     begin(p, CONTESTED, p.input(a + 1)?, p.input(b + 1)?, p.input(11)?)?;
     p.emit([NONE; 5])?;
     path(p, a)?;
-    path(p, b)?;
-    rank(p)
+    path(p, b)
 }
 
 fn social(p: &mut Page) -> Check {
@@ -348,5 +358,6 @@ pub fn run(p: &mut Page) -> Check {
         Fault::Capacity,
     )?;
     debt(p)?;
-    social(p)
+    social(p)?;
+    finalize(p)
 }
