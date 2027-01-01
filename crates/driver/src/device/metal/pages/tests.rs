@@ -229,3 +229,10 @@ fn given_stories_when_admitting_then_bind_the_entire_batch() {
     assert_eq!(frame.program, Program::Stories);
     assert_eq!(changed_input(3072 + 17, 14), Err(Error::Input));
 }
+
+#[test]
+fn given_futures_when_admitting_then_bind_the_entire_batch() {
+    let frame = Frame::new(16, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Futures);
+    assert_eq!(changed_input(3072 + 17, 16), Err(Error::Input));
+}
