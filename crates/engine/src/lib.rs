@@ -60,6 +60,7 @@ pub mod chronicle;
 pub mod clock;
 pub mod delegation;
 pub mod encounter;
+pub mod futures;
 pub mod game;
 pub mod goals;
 pub mod journal;

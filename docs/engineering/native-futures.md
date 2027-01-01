@@ -1,0 +1,58 @@
+# Dois futuros e o custo da vila no Apple M1
+
+## Plano de testes de FUT-16
+
+1. T1 · Formar 100 residentes com a semente 91, arquivar a compra a crédito do dia 3 e salvar antes do turno do dia 5. Comparar o corte comum, o desligamento e a intervenção pela permanência, a informação privada e o mercado no dia 15. Exigir as mesmas linhas, saldos, oferta, necessidades, sentimentos, pendências e próximos sorteios no mesmo ramo após observação, divisão, permutação das linhas e reabertura em processo separado até o dia 30. Recusar arquivo truncado ou divergente.
+2. T2 · Usar os saldos do ramo em que houve pagamento. Depois de pagar uma nova compra, introduzir apenas o fechamento da porta. Conferir a causa da divergência na retirada, na custódia e na fome. Verificar consultas sem efeito e reenvio da resposta física.
+3. T3 · Fixar antes da coleta as sementes 11, 29, 47 e 91 para quatro vilas de 100 moradores e 30 dias, sem comando de retenção. Contar também ausência de desligamento, de relato ou de recusa. Repetir cada perfil nas larguras 64, 128 e 256.
+4. Escala · Semente 91, medir 100 e 300 moradores por 30 dias. Variar concentração na feira mantendo 100 moradores e 30 dias. Variar duração de 15 a 30 dias com 100 moradores e a mesma distribuição dispersa. Preservar os fatos individuais em cada cenário.
+
+## Sorteios fixados para o ensaio autônomo
+
+O contador Philox é `[5, 7, 16, 0]`, com chave `[semente, 0]`. O bit baixo da primeira palavra admite a continuidade do posto quando vale um. O bit baixo da segunda permite o encontro com a testemunha. No controle, o posto foi indicado para corte e há encontro. A proposta de retenção tem autorização e verba. As quatro sementes acima ficam fixas inclusive se alguma combinação não ocorrer.
+
+## Cenário e interfaces
+
+O [consumidor](<../../crates/engine/examples/check_futures.rs>) usa a API pública. A [formação](<../../crates/engine/src/futures.rs>) pede ao programa de geografia a ocupação do prédio 1 na casa 3, com 300 lugares, uma porção por residente e duas rotas de oito segundos entre a casa e o mercado 1. Não há falta inicial. Os habitantes têm IDs de 0 a N menos um. A compradora é 7, o empregador 8 e o comerciante 9. A chave dos sorteios domésticos é a mesma da decisão de emprego e o contador usa dia, residente, 16 e 1. O dia zero inicializa cada morador.
+
+O [programa 16](<../../kernels/src/society/futures.rs>) de HCS1 atualiza uma linha independente por pessoa. Há um corte diário no segundo 322, um estoque doméstico separado e uma oportunidade de refeição por dia. Cada residente produz uma porção se os três bits baixos da sua palavra diária não forem todos zero. O déficit sobe 1.200 pontos até o limite de 10.000. O esforço soma o trajeto de ida e volta, a fila local e um décimo da raiva em pontos inteiros. O morador aguarda se o déficit não superar 8.000 mais o esforço. Caso contrário tenta comer e registra o tempo ocupado, a consequência e a falta de estoque, se houver. O balanço conserva estoque inicial mais produção menos consumo. O custo de uma tentativa inclui a fila. A refeição acrescenta 60 segundos. O resto inicial de Ana é 17 e o déficit parte de zero.
+
+A fila usa oito pontos de serviço definidos pelo resto da divisão do ID por oito. Na feira todos se concentram em um só ponto. Cada linha percorre a população do cenário para contabilizar sua fila. O cálculo da fila não transmite conversas. As conversas privadas usam os participantes, o lugar e a percepção do ensaio acústico. A raiva perde 100 pontos por corte até zero, recebe 2.200 com a demissão, 1.200 para o comerciante avisado do atraso e mais 900 para Ana com a recusa. O efeito sobre o esforço não muda a decisão de crédito já confirmada.
+
+## Cronologia e autoridade
+
+- A [compra](<../../crates/engine/examples/check_futures/social/purchase.rs>) usa o objetivo de Ana, a permissão local, o pedido, o aceite do credor, a reserva, o pagamento a crédito e a retirada. O pão do dia 3 custa cinco e continua em posse de Ana. O programa de crédito recebe a autoridade sobre a obrigação. O consumo doméstico não utiliza esse pão.
+- O corte anterior ao turno combina o censo dos quatro primeiros dias com o contrato salvo em 432.099. O primeiro comando diferente em 432.100 mantém ou encerra o vínculo. A [rotina](<../../crates/engine/examples/check_futures/social/employment.rs>) resolve o deslocamento e o turno com a necessidade do dia 4. A folha financia a remuneração confirmada. No vencimento em 518.399 a devedora decide o pagamento, protegendo uma moeda. Os saldos de todos os titulares e o direito do credor são reconciliados.
+- Nos dias 6 e 8 a [testemunha](<../../crates/engine/examples/check_futures/social/news.rs>) usa o resultado do pagamento e a informação posterior sobre o trabalho. A correção alcança a vizinha 3. O recibo privado do comerciante conserva a versão recebida. A consulta do credor no dia 15 usa o julgamento corrente para uma [nova negociação](<../../crates/engine/examples/check_futures/social/market.rs>). O pedido de cinco moedas não autoriza outra transferência.
+- A [intervenção física](<../../crates/engine/examples/check_futures/door.rs>) é uma ramificação experimental do mercado do dia 15 no caminho com remuneração. Um novo lote recebe preço anunciado dois. A estimativa inicial é o valor conhecido da compra anterior. A nova liquidação, a porta, a retirada e o consumo usam recibos próprios. Os dois futuros do emprego seguem até o dia 30 a partir do mercado anterior a essa intervenção.
+- A história diária projeta o emprego e a situação bilateral. O contrato, as conversas, o estoque financiado e os rumores conservam os arquivos próprios na mesma cápsula privada. Uma sessão de diagnóstico lê esses dados. O jogo só pode entregar a cada observador a projeção pessoal autorizada.
+
+## Arquivo, limites e repetição
+
+HCX1 usa ordem little-endian, quatro bytes de assinatura, 21 palavras de cabeçalho, 25 palavras por pessoa e dia e oito bytes de soma de verificação. Cada linha guarda dia, pessoa, fila, necessidades, estoque, atividade, raiva, contas, vínculo, informação de crédito, resposta comercial, pendência e sorteios. A posição deriva do ID e do dia. O arquivo tem 96 + 100 × população × dias bytes. A cápsula do consumidor guarda quatro seções com tamanho de 32 bits e conteúdo integral. São o censo, as evidências da compra, o contrato antes da intervenção e os recibos privados posteriores. O formato é de diagnóstico local. O coordenador autentica a origem, o vínculo entre as seções e a autoridade da sessão.
+
+A reabertura confere o tamanho, a soma e o perfil, repete o censo até o corte na GPU e compara todos os bytes. O processo filho repete também os comandos sociais com a decisão salva e compara a cápsula. Depois, só os dias 16 a 30 usam como entrada o último registro de cada pessoa e as referências confirmadas da negociação. A medição de reabertura do censo inclui a reconstrução. A medição de avanço começa no estado já reconstruído. A comparação entre larguras cobre os arquivos completos, inclusive os sorteios.
+
+A variação de escala mede formação, escolha do vínculo, evolução diária e gravação de HCX1. Mantém fixos os comprovantes comerciais das três pessoas da continuação B e mede separadamente o trabalho das outras APIs. Um evento da tabela é uma oportunidade diária resolvida, incluindo espera. O perfil admite de 10 a 300 residentes e até 30 dias, uma decisão de emprego, uma obrigação e uma renegociação. O limite de 300 é o do cenário. A amostra de quatro sementes mede apenas as duas oportunidades variáveis, com a mesma política de crédito, os mesmos estímulos comerciais e a mesma semente de conversa. Não permite estimar uma taxa populacional de recusa.
+
+Execute `cargo test --frozen -p hermeneutic-core --lib futures::` para os formatos. O [plano](<../../scripts/metal/plans/futures.py>) discrimina cada despacho e a saída esperada por largura. Em revisão técnica limpa e no ambiente de [execução Metal](<native-metal.md#execução-local>), execute `bash scripts/metal/qualify.sh futures PASTA_EXTERNA_NOVA SHA_BASE`. Verifique o registro com `python3 -B scripts/metal/record.py futures PASTA_EXTERNA_NOVA` após os diagnósticos.
+
+## Tempos do consumidor e custo das histórias
+
+A qualificação produz quatro passagens obrigatórias. Depois de `complete=ok`, o diagnóstico adicional usa a mesma revisão técnica limpa, a mesma pasta de provas e o mesmo `CARGO_TARGET_DIR`. A partir da raiz da revisão, com o ambiente de compilação Metal do projeto, execute os comandos abaixo. A variável `D` aponta para a pasta externa que contém `proof`.
+
+```bash
+python3 -B scripts/metal/measure_futures.py --check-plan
+python3 -B scripts/metal/measure_futures.py "$D/proof"
+python3 -B scripts/metal/future_costs.py "$D/proof" > "$D/proof/costs/report.md"
+```
+
+O primeiro comando verifica o plano e as âncoras do diagnóstico em CPU. O segundo comando exige um M1 de 16 GiB. Ele verifica o selo da qualificação original e a identidade dos dois executáveis. Uma cópia temporária do consumidor e da sua biblioteca supervisora recebe os cronômetros de diagnóstico. O executor de release permanece intacto. A preparação e a execução aguardam as mesmas condições de admissão dos medidores anteriores. Cada despacho passa pelo bloqueio exclusivo, controle de pressão, autorizações e verificações da biblioteca. A execução deixa vestígios em uma pasta nova. Preserve-a em caso de interrupção. A coleta rejeita diferenças no vetor de saída, na sequência dos despachos ou nas fronteiras das operações.
+
+O terceiro comando lê os arquivos originais da coleta, em CPU. Confere novamente a qualificação, a associação das identidades, a duração total, a ordem e o conteúdo integral dos registros. O relatório separa a primeira ocorrência de cada operação das posteriores e usa o percentil 95 por posto superior. As três larguras contribuem em ordem de execução. Um novo processo de continuação herda o canal de diagnóstico. O cronômetro externo da retomada por processo inclui sua abertura e o retorno.
+
+Os tempos das chamadas incluem a serialização e o transporte que ocorram dentro da chamada. A admissão é uma tentativa de obter o bloqueio exclusivo sem espera. A cópia cobre a montagem do pacote na CPU. As leituras e escritas nos canais incluem esperas. A fila interna do Metal e o tempo isolado de cópia do dispositivo permanecem sem sensor próprio. Acompanhamos os instantes de autorização e a submissão do comando na passagem independente das margens. Nenhum relógio de diagnóstico integra o mundo, os recibos ou a saída de referência.
+
+A memória amostrada vem dos mesmos lotes da passagem de margens. O cálculo soma o cabeçalho e as linhas do quadro. HCS1 contém 12.288 bytes por linha, inclusive guardas, entrada, área de trabalho e saída. History usa 2.048 bytes por linha. Draws usa 128 bytes fixos mais 44 por linha. O custo de reserva arredonda cada pedido para múltiplos de 16 KiB. Há uma alocação por despacho e a liberação retorna à base. Para o pico previsto, soma-se a reserva à base desse despacho e toma-se o maior valor. A coluna do dispositivo registra o maior uso informado nas amostras de envio, conclusão e leitura. O pico de RSS combina consumidor supervisor e executor observados no protocolo. A memória do M1 é unificada. Os sensores não observam todos os instantes entre amostras.
+
+Na escala, cada taxa divide o trabalho medido pela duração da própria operação. O tamanho do arquivo, os eventos e a duração simulada seguem o vetor determinístico do consumidor. O crescimento usa como referência a menor duração positiva na mesma operação, largura, população e concentração. Uma história medida sem eventos registra taxa zero. Um traço identifica razões sem denominador ou sem medição.

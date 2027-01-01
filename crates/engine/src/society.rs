@@ -7,6 +7,8 @@ use crate::{Error, LocalGpu, Refusal};
 pub enum Program {
     /// Agenda with up to four pages of competing events.
     Agenda = 1,
+    /// Replay daily household histories from a confirmed employment fork.
+    Futures = 16,
     /// Discover conflicts through authorized evidence at a historical cut.
     Stories = 14,
     /// Delegated physical steps and branch-bound replies.
