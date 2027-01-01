@@ -7,7 +7,7 @@ use hermeneutic_core::{
 };
 use std::{
     ffi::OsStr,
-    io::{self, Write},
+    io::{self, Read, Write},
     process::{Command, Stdio},
 };
 
@@ -135,24 +135,43 @@ impl Proof<'_> {
         println!("recall width={width} episode=64 audit=74 source=hidden reads=10 next=equal");
     }
 
-    fn fork(&self, original: &PersonalHistory) {
-        let before = original.save().unwrap();
-        let mut other = original.fork(self.gpu, 2, 6, self.width).unwrap();
+    fn prefix(&self, original: &PersonalHistory, other: &PersonalHistory) {
         let prefix = query(Filter::All, 15);
         let rows = self.rows(original, prefix);
-        assert_eq!(rows.len(), 64);
-        assert_eq!(self.rows(&other, prefix), rows);
-        assert_eq!(self.debt(&other).rows[0].source, Some(74));
-        self.alternative(&mut other);
-        let future = self.rows(&other, query(Filter::Cause(64), 16));
+        assert_eq!(events(&rows), (1..=64).collect::<Vec<_>>());
+        assert!(rows.iter().all(|row| row.origin.unwrap().branch == 1));
+        assert_eq!(self.rows(other, prefix), rows);
+    }
+
+    fn sites(&self, original: &PersonalHistory, other: &PersonalHistory) {
+        let future = self.rows(other, query(Filter::Cause(64), 16));
+        assert_eq!(events(&future), [65]);
         assert_eq!(future[0].origin.unwrap().branch, 2);
         assert_eq!(future[0].place, 77);
-        assert_eq!(self.debt(&other).rows[1].place, Some(77));
+        let memory = self.debt(other);
         assert_eq!(
-            self.rows(original, query(Filter::Cause(64), 31))[0].place,
-            42
+            (memory.rows[0].episode, memory.rows[0].source),
+            (64, Some(74))
         );
+        assert_eq!(
+            (memory.rows[1].episode, memory.rows[1].place),
+            (65, Some(77))
+        );
+        let first = self.rows(original, query(Filter::Cause(64), 31));
+        assert_eq!(events(&first), [65]);
+        assert_eq!(first[0].origin.unwrap().branch, 1);
+        assert_eq!(first[0].place, 42);
+    }
+
+    fn fork(&self, original: &PersonalHistory) -> Vec<u8> {
+        let before = original.save().unwrap();
+        let mut other = original.fork(self.gpu, 2, 6, self.width).unwrap();
+        self.prefix(original, &other);
+        assert_eq!(self.debt(&other).rows[0].source, Some(74));
+        self.alternative(&mut other);
+        self.sites(original, &other);
         assert_eq!(original.save().unwrap(), before);
+        other.save().unwrap()
     }
 
     fn check(&self, worker: &OsStr) {
@@ -160,19 +179,22 @@ impl Proof<'_> {
         let control = original.save().unwrap();
         self.pages(&original);
         self.forgotten(&original);
-        self.fork(&original);
+        let other = self.fork(&original);
         self.refuse(&mut original);
         assert_eq!(original.save().unwrap(), control);
-        let resumed = self.transfer(worker, &control);
+        let resumed = self.transfer(worker, &control, &other);
         self.resume(&mut original);
-        assert_eq!(original.save().unwrap(), resumed);
+        let direct = original.save().unwrap();
+        let (first, second) = resumed.split_at(direct.len());
+        assert_eq!(first, direct);
+        assert_eq!(second, other);
         let width = self.width;
         println!(
-            "fork width={width} prefix=64 sites=42,77 excess=refused recovery=equal child=true"
+            "fork width={width} prefix=64 sites=42,77 excess=refused recovery=equal child=true reopened=2"
         );
     }
 
-    fn transfer(&self, worker: &OsStr, bytes: &[u8]) -> Vec<u8> {
+    fn transfer(&self, worker: &OsStr, bytes: &[u8], other: &[u8]) -> Vec<u8> {
         let mut child = Command::new(std::env::current_exe().unwrap())
             .arg(worker)
             .arg(self.width.to_string())
@@ -180,14 +202,24 @@ impl Proof<'_> {
             .stdout(Stdio::piped())
             .spawn()
             .unwrap();
-        child.stdin.take().unwrap().write_all(bytes).unwrap();
+        let mut input = child.stdin.take().unwrap();
+        let size = u32::try_from(bytes.len()).unwrap();
+        input.write_all(&size.to_le_bytes()).unwrap();
+        input.write_all(bytes).unwrap();
+        input.write_all(other).unwrap();
+        drop(input);
         let result = child.wait_with_output().unwrap();
         assert!(result.status.success());
         result.stdout
     }
 
     fn child(&self) {
-        let mut life = PersonalHistory::reopen(self.gpu, io::stdin().lock(), self.width).unwrap();
+        let mut input = io::stdin().lock();
+        let mut size = [0; 4];
+        input.read_exact(&mut size).unwrap();
+        let mut first = input.by_ref().take(u32::from_le_bytes(size).into());
+        let mut life = PersonalHistory::reopen(self.gpu, &mut first, self.width).unwrap();
+        assert_eq!(first.limit(), 0);
         self.resume(&mut life);
         let memory = self.debt(&life);
         assert_eq!(
@@ -198,7 +230,12 @@ impl Proof<'_> {
             (memory.rows[1].episode, memory.rows[1].reinforcements),
             (65, 1)
         );
-        io::stdout().write_all(&life.save().unwrap()).unwrap();
+        let other = PersonalHistory::reopen(self.gpu, input, self.width).unwrap();
+        self.prefix(&life, &other);
+        self.sites(&life, &other);
+        let mut output = io::stdout().lock();
+        output.write_all(&life.save().unwrap()).unwrap();
+        output.write_all(&other.save().unwrap()).unwrap();
     }
 }
 

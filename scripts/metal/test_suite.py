@@ -49,9 +49,16 @@ class Evidence(unittest.TestCase):
         self.assertEqual(plan('recall').summary(), 'verified=3 dispatches_each=177 rows=177')
         case = plan('biography_life')
         for width in (64, 128, 256):
-            self.assertEqual(case.jobs.count((4, 1, width)), 23)
-            self.assertEqual(case.jobs.count((14, 1, width)), 273)
-        self.assertEqual(len(case.jobs), 888)
+            self.assertEqual(case.jobs.count((4, 1, width)), 30)
+            self.assertEqual(case.jobs.count((14, 1, width)), 350)
+        self.assertEqual(len(case.jobs), 1140)
+
+    def test_given_a_second_branch_when_reopening_then_require_an_independent_replay(self):
+        case = plan('biography_life')
+        for width in (64, 128, 256):
+            jobs = tuple(job for job, _, w in case.jobs if w == width)
+            self.assertEqual(jobs[-87:], (4,) * 7 + (14,) * 77 + (4, 14, 14))
+        self.assertEqual(case.expected.count(b'child=true reopened=2'), 3)
 
     def test_given_detached_revision_when_checking_then_use_the_original_base(self):
         base = 'a' * 40
