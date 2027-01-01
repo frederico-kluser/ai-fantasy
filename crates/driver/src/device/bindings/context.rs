@@ -18,32 +18,9 @@ table! {
     destroy:c"cuCtxDestroy_v2"(Raw),
     free:c"cuMemGetInfo_v2"(*mut usize,*mut usize),
     load:c"cuModuleLoadData"(*mut Raw,*const c_void),
-    load_ex:c"cuModuleLoadDataEx"(*mut Raw,*const c_void,u32,*mut u32,*mut Raw),
     unload:c"cuModuleUnload"(Raw),
     find:c"cuModuleGetFunction"(*mut Raw,Raw,*const c_char),
     attribute:c"cuFuncGetAttribute"(*mut i32,i32,Raw),
-}
-
-impl Cuda {
-    fn compile(&self, image: Image, job: Job) -> Result<Raw, i32> {
-        let code = image.bytes().as_ptr().cast();
-        let mut module = ptr::null_mut();
-        if job.image() == hermeneutic_schema::batch::Mode::History.image() {
-            // The large history module is compiled afresh for every supervised job.
-            const CU_JIT_OPTIMIZATION_LEVEL: u32 = 7;
-            let mut option = CU_JIT_OPTIMIZATION_LEVEL;
-            let mut level = ptr::without_provenance_mut(1);
-            // SAFETY: Linux CUDA uses a 32-bit option tag and stores this unsigned
-            // scalar in the void* slot itself. Both arrays contain one element.
-            // The validated, NUL-terminated PTX and all outputs outlive the call.
-            ok(unsafe { (self.load_ex)(&mut module, code, 1, &mut option, &mut level) })?;
-        } else {
-            // SAFETY: static reviewed PTX and an exclusive, aligned module output.
-            ok(unsafe { (self.load)(&mut module, code) })?;
-        }
-        populated(module)?;
-        Ok(module)
-    }
 }
 
 struct Session<'a> {
@@ -180,7 +157,12 @@ impl Link for Session<'_> {
 
     fn load(&mut self, image: Image) -> Result<(), i32> {
         populated(self.context)?;
-        self.module = self.table.compile(image, self.job)?;
+        let mut module = ptr::null_mut();
+        // SAFETY: exact reviewed PTX, immutable static bytes with one final
+        // NUL. The module output is aligned, unique and initialized to null.
+        ok(unsafe { (self.table.load)(&mut module, image.bytes().as_ptr().cast()) })?;
+        populated(module)?;
+        self.module = module;
         Ok(())
     }
 

@@ -64,6 +64,12 @@ O [leitor](<../../crates/driver/src/device/image/mod.rs>) exige dois arquivos re
 3. Confirmar os símbolos distintos `hc_abi_v1` e `hc_dispatch_v1` com versão binária 89. Uma consulta adicional exige o erro 500 para `hc_not_exported`. Manter os três controles em toda carga. Nenhum buffer de domínio é necessário.
 4. Invalidar os empréstimos das duas funções, descarregar o módulo, destruir o contexto próprio e conferir inatividade. O [protocolo do filho](<../../crates/driver/src/device/link/wire.rs>) leva a primeira falha, os três resultados de liberação ou os valores positivos comprovados. Resposta truncada, erro na saída, telemetria vencida ou processo órfão bloqueiam o ensaio. `live=0` se refere aos recursos próprios da tentativa. Só publicar sucesso após o encerramento confirmado do filho e do coletor.
 
+## Imagem CUDA para o relógio
+
+O [módulo clock](<../../kernels/src/clock/mod.rs>) conserva a entrada `hc_history_v1`, a geometria e o formato de `Mode::History`. Reutiliza as implementações de `Timeline` e `Counter`. A compilação isolada usa `--no-default-features --features clock`. A construção com todas as funcionalidades mantém a implementação completa.
+
+O [seletor](<../../crates/driver/src/device/probe/command.rs>) exige o tamanho exato do lote e confere o identificador de cada linha. Só um lote de história formado inteiramente por essas duas operações usa `clock`. Outras operações, inclusive em lotes mistos, seguem juntas em `history`. O consumidor, o supervisor e o executor refazem a seleção e verificam a identidade. Uma divergência interrompe a execução. As regras continuam na GPU. As duas imagens usam a mesma configuração de compilação JIT e exigem comprovantes separados.
+
 ## Inventário de operações inseguras
 
 Usar também o [inventário do seletor e da NVML](<native-device.md#inventário-de-operações-inseguras>). As chamadas novas se concentram no [adaptador de contexto](<../../crates/driver/src/device/bindings/context.rs>). Toda saída é local, inicializada, alinhada e exclusiva. Cada chamada exige sucesso e validação do valor antes do uso.
@@ -74,7 +80,7 @@ Usar também o [inventário do seletor e da NVML](<native-device.md#inventário-
 | [Filas de rotas no dispositivo](<../../kernels/src/space/path.rs>) | O [acesso atômico](<../../kernels/src/device.rs>) aceita somente palavras alinhadas da área de trabalho da própria linha. A frente atual tem leitores e um dono do contador. As inserções nas duas seguintes usam mínimo e incremento atômicos. Todas as lanes alcançam a barreira antes de observar as escritas e antes de reutilizar áreas. Testar colisões, início inacessível, entrada incompleta e limpeza das filas em caso de recusa. |
 | [Criação e destruição de contexto](https://docs.nvidia.com/cuda/archive/12.6.3/cuda-driver-api/group__CUDA__CTX.html) | `cuCtxCreate_v2` usa o dispositivo conferido e espera bloqueante. Conservar o contexto corrente na thread até `cuCtxDestroy_v2`. Conferir falha de criação, identificador nulo, destruição e contexto residual. |
 | [Memória](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__MEM.html) | `cuMemGetInfo_v2` recebe duas saídas `size_t` independentes. Rejeitar total nulo, livre acima do total ou margem esgotada. |
-| [Módulo](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__MODULE.html) | A família `history` usa `cuModuleLoadDataEx` com uma opção `CU_JIT_OPTIMIZATION_LEVEL` de valor 1. As outras usam `cuModuleLoadData`. Ambas recebem apenas a imagem estática validada. `cuModuleGetFunction` usa nomes C estáticos e funções emprestadas. Chamar `cuModuleUnload` uma vez mesmo quando a busca falha. Preservar o erro de carga, de busca ou de liberação. |
+| [Módulo](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__MODULE.html) | `cuModuleLoadData` só recebe a imagem estática validada. `cuModuleGetFunction` usa nomes C estáticos e funções emprestadas. Chamar `cuModuleUnload` uma vez mesmo quando a busca falha. Preservar o erro de carga, de busca ou de liberação. |
 | [Atributo da função](https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__EXEC.html) | `cuFuncGetAttribute` consulta `CU_FUNC_ATTRIBUTE_BINARY_VERSION` em função viva. Uma resposta diferente de 89 invalida toda a tentativa. |
 
 ## Controles e recuperação

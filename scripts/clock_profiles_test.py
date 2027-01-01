@@ -166,7 +166,7 @@ def inventory():
 
 def bundle():
     trace = cuda_trace()
-    module = clock.sha(Path("kernels/probe/reviewed/history/hermeneutic_kernels.ptx").read_bytes())
+    module = clock.sha(Path("kernels/probe/reviewed/clock/hermeneutic_kernels.ptx").read_bytes())
     profile = trace.splitlines()[-1].split(" module=")[0]
     inspect = "\n".join(trace.splitlines()[:4]) + f"\n{profile} cuda_free_min=7000000000\n"
     return {"tools": inventory(), "ids": b"test\n", "elapsed": b"total_us=1000\n",
@@ -201,6 +201,13 @@ class CrossChecks(unittest.TestCase):
         altered = vector().replace(b"actor: 2,", b"actor: absent,")
         with self.assertRaises(ValueError):
             clock.compare(altered, altered)
+
+    def test_given_full_history_digest_when_attesting_clock_then_reject(self):
+        data = bundle()
+        full = Path("kernels/probe/reviewed/history/hermeneutic_kernels.ptx")
+        data["plain.err"] = cuda_trace().replace("0"*64, clock.sha(full.read_bytes())).encode()
+        with self.assertRaises(ValueError):
+            clock.cuda_run(data, [(4, 1, 64)])
 
     def test_given_real_rtx_profile_when_read_then_accept_archived_inspection(self):
         report = Path("docs/evaluation/2026-12-22-rig-08-gpu.txt").read_text()

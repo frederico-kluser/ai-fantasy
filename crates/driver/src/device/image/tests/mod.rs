@@ -207,3 +207,24 @@ fn given_a_fifo_without_a_writer_when_opening_then_admission_refuses_without_wai
 
     assert_eq!(result, Err(Issue::File));
 }
+
+#[test]
+fn given_a_clock_bundle_when_loading_then_verify_its_distinct_smaller_image() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../kernels/probe/reviewed");
+    let clock = Image::open_for(&root, "clock").unwrap();
+    let history = Image::embedded_for("history").unwrap();
+    assert_eq!(Image::embedded_for("clock"), Ok(clock));
+    assert_ne!(clock.digest(), history.digest());
+    assert!(clock.bytes().to_bytes().len() < history.bytes().to_bytes().len());
+}
+
+#[test]
+fn given_a_history_receipt_when_verifying_clock_then_reject_the_swapped_image() {
+    let clock = release("clock").unwrap();
+    let history = release("history").unwrap();
+    let bytes = Image::embedded_for("history").unwrap();
+    assert_eq!(
+        verify_bundle(clock, bytes.bytes().to_bytes(), history.receipt),
+        Err(Issue::Digest)
+    );
+}

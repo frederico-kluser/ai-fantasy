@@ -257,7 +257,7 @@ impl Ready {
         if job.payload_size() != input.len() || !crate::telemetry::Worker::isolated(self.attempt) {
             return Err(link::Fault::at(link::Stage::Protocol, -1));
         }
-        let image = image::Image::embedded_for(job.image())
+        let image = image::Image::embedded_for(job.image_for(input))
             .map_err(|_| link::Fault::at(link::Stage::Load, -1))?;
         if !self.profile.allows(job) || image.digest().as_bytes() != digest {
             return Err(link::Fault::at(link::Stage::Protocol, -1));

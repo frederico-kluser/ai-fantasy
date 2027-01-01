@@ -425,7 +425,7 @@ def inventory(raw, devices):
 
 
 def cuda_run(data, work):
-    path = Path("kernels/probe/reviewed/history")
+    path = Path("kernels/probe/reviewed/clock")
     module = sha(read(path/"hermeneutic_kernels.ptx"))
     require(f"sha256={module}" in read(path/"manifest.txt").decode().splitlines(), "manifesto PTX")
     require(data["plain.status"] == b"0\n", "execução CUDA")
@@ -434,7 +434,7 @@ def cuda_run(data, work):
     stats = cuda(data["plain.err"].decode(), work, module, expected)
     total, = numbers("total_us=@\n", data["elapsed"].decode())
     require(total >= max(stats["wall_max_us"], stats["supervised_us"]), "tempo CUDA")
-    return dict(stats, total_us=total, history=module)
+    return dict(stats, total_us=total, clock_ptx=module)
 
 
 def review(commit, m1, rtx):
