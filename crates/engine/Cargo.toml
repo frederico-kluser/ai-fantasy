@@ -26,3 +26,7 @@ test = true
 [[example]]
 name = "check_clock"
 test = true
+
+[[example]]
+name = "check_market"
+test = true

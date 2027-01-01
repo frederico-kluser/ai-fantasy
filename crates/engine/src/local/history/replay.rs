@@ -4,6 +4,16 @@ use super::{Call, Decision, LocalGpu, Rule, valid_layout};
 use crate::{chronicle::Chronicle, journal::checksum, scene::Act};
 use std::{cell::RefCell, collections::BTreeMap};
 
+// Use a single canonical source path for both the example and the library
+// harness so the coverage report combines their executions.
+mod consumer {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/examples/check_market/consumer.rs"
+    ));
+}
+
+const MONTH: &str = include_str!("chronicle.txt");
 type Recording = BTreeMap<u64, Vec<&'static str>>;
 
 thread_local! {
@@ -14,6 +24,37 @@ thread_local! {
 // first verifies all clock receipts. Consume each recorded batch exactly
 // once in either order, including repeated requests for the same home.
 fn recorded<T>(run: impl FnOnce() -> T) -> T {
+    let rows = MONTH.lines().map(entry);
+    replay(rows, 98, run)
+}
+
+fn entry(line: &'static str) -> (u64, &'static str) {
+    let (key, rows) = line.split_once(' ').unwrap();
+    (u64::from_str_radix(key, 16).unwrap(), rows)
+}
+
+// A key alone refers to a previously recorded response in either file.
+// The game must consume every occurrence, even for repeated commands.
+fn recorded_market<T>(run: impl FnOnce() -> T) -> T {
+    let mut known: BTreeMap<_, _> = MONTH.lines().map(entry).collect();
+    let rows = include_str!("market.txt").lines().map(|line| {
+        if line.contains(' ') {
+            let (hash, reply) = entry(line);
+            assert!(known.insert(hash, reply).is_none());
+            (hash, reply)
+        } else {
+            let hash = u64::from_str_radix(line, 16).unwrap();
+            (hash, known[&hash])
+        }
+    });
+    replay(rows, 393, run)
+}
+
+fn replay<T>(
+    rows: impl Iterator<Item = (u64, &'static str)>,
+    size: usize,
+    run: impl FnOnce() -> T,
+) -> T {
     struct Reset;
     impl Drop for Reset {
         fn drop(&mut self) {
@@ -21,13 +62,10 @@ fn recorded<T>(run: impl FnOnce() -> T) -> T {
         }
     }
     let mut tape = Recording::new();
-    let lines = include_str!("chronicle.txt").lines();
-    assert_eq!(lines.clone().count(), 98);
-    for line in lines {
-        let (key, rows) = line.split_once(' ').unwrap();
-        let hash = u64::from_str_radix(key, 16).unwrap();
-        tape.entry(hash).or_default().push(rows);
+    for (key, row) in rows {
+        tape.entry(key).or_default().push(row);
     }
+    assert_eq!(tape.values().map(Vec::len).sum::<usize>(), size);
     assert!(ACTIVE.replace(Some(tape)).is_none());
     let _reset = Reset;
     let value = run();
@@ -50,6 +88,15 @@ fn decode(calls: &[Call], rows: &str) -> Vec<Decision> {
     let records = rows.split('|');
     assert_eq!(records.clone().count(), calls.len());
     for (call, row) in calls.iter().zip(records) {
+        if row == "Conflict" {
+            assert_eq!(call.rule(), Rule::Planning);
+            result.push(Decision {
+                rule: call.rule(),
+                refusal: Some(super::Refusal::Conflict),
+                values: Vec::new(),
+            });
+            continue;
+        }
         let mut values: Vec<u32> = row.split_whitespace().map(|n| n.parse().unwrap()).collect();
         // A lone resident ID reuses the previous row's identical suffix.
         if values.len() == 1 && call.rule() == Rule::Resident {
@@ -95,4 +142,12 @@ fn given_a_recorded_month_when_reopening_day_fifteen_then_reproduce_the_entire_t
         state
     });
     assert_eq!(resumed, month);
+}
+
+#[test]
+fn given_a_recorded_visit_when_playing_the_market_then_verify_both_door_outcomes() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../kernels/probe/reviewed");
+    let gpu = LocalGpu::open("/no-such-worker", root).unwrap();
+    let [open, locked] = recorded_market(|| consumer::play(&gpu, 64));
+    assert_ne!(open, locked);
 }
