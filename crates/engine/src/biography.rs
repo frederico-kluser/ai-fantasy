@@ -13,6 +13,8 @@ use crate::{
 };
 use std::sync::{Arc, Weak};
 
+mod archive;
+pub use archive::DiagnosticPages;
 mod storage;
 #[cfg(test)]
 mod tests;

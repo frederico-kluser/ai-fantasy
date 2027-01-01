@@ -6,6 +6,14 @@
 2. **T2** · Um vizinho presencia a entrada de Ana. Até o dia 7 ele ignora o contrato. No dia 8 recebe notícia que identifica Ana e omite salário, empregador e organização. A busca por um participante oculto, inclusive na paginação, deve continuar vazia. Consultar como outro leitor e tentar reutilizar o cursor fora do escopo.
 3. **T3** · A partir do diário completo, abrir dois ramos no corte do dia 5. Reconstruir os índices em outro processo, variar a ordem de leitura das páginas e comparar as continuações sem intervenção. Conferir as participações, o recebimento posterior da notícia, a agenda pendente, os sorteios futuros e a preservação do original. Recusar um arquivo adulterado.
 
+## Plano de testes de VIV-02
+
+1. **T1** · Consultar mais de 64 fatos e experiências da mesma pessoa. Na primeira etapa, atravessar a fronteira entre os fatos 64 e 65 de duas seções HCB1 do mesmo diário, com consultas por data, lugar, causa e papel. Conferir que mudar o tamanho da página preserva os resultados. Recusar ordem invertida, concessão repetida, troca de ramo, diários diferentes e respostas com origem inválida.
+2. **T2** · Perder o nome de uma fonte na memória atual e encontrá-lo no diagnóstico reservado ao coordenador. Comparar dez leituras com um controle sem leituras, inclusive o próximo sorteio. O arquivo técnico nunca completa uma lembrança privada.
+3. **T3** · Salvar, bifurcar e reabrir em outro processo. Conferir o prefixo e os futuros isolados. Após uma recusa por capacidade, recuperar a última raiz válida e comparar os bytes.
+
+A [ficha VIV-02](<society-dag.md#viv-02>) permanece em curso. A primeira etapa cobre somente a consulta técnica de seções previamente confirmadas pela GPU. O aceite exige também a continuidade da memória privada e a prova física.
+
 ## Escrita e consulta
 
 A [API Rust](<../../crates/engine/src/biography.rs>) abre um `Book` no instante inicial do [relógio](<native-timeline.md>). O coordenador de confiança escolhe um ID inédito para cada ramo. Cada `Change` junta um comando do [diário HCJ1](<native-journal.md>), os fatos propostos pelo domínio e os recibos de percepção. A proposta indica os participantes e valores da contratação. A biografia registra o evento sem executar o pagamento. Os recibos de entrada já indicam que informação o destinatário recebeu.
@@ -17,6 +25,22 @@ O coordenador de confiança guarda `Book` e a sessão de `reader` para auditoria
 Os recibos dão acesso a tipo, período e lugar. Cada um pode acrescentar separadamente ator, destinatário, organização e valor. A percepção direta pertence à revisão original. O relato recebido depois vale a partir da revisão que o entregou. A fidelidade em pontos-base e o canal ficam no arquivo privado. Somente `diagnostics` revela as origens e permite seguir causas reais.
 
 O [protocolo da página](<../../crates/engine/src/biography/wire.rs>) conserva apenas a posição no resultado autorizado. Há cursor quando existe outra linha visível. Trocar leitor, filtro, intervalo, limite ou raiz invalida o cursor antes da submissão. Cada publicação, cópia de ramo e reabertura ganha uma raiz própria. O cursor é local ao processo.
+
+## Paginar diagnósticos do mesmo diário
+
+O coordenador consulta seções HCB1 independentes de uma mesma execução com [DiagnosticPages](<../../crates/engine/src/biography/archive.rs>). Cada seção conserva o diário HCJ1 inteiro e anota um conjunto diferente de fatos. Todas devem pertencer ao mesmo ramo e reproduzir o mesmo diário, inclusive decisões, agenda e sorteios. A sequência das concessões deve crescer entre as seções. Repetir um evento, trocar a ordem ou misturar execuções incompatíveis invalida a consulta inteira.
+
+Cada seção passa por `Book::diagnostics` com a mesma consulta. A GPU decide quais linhas devolver por data, lugar, causa ou papel. O coordenador confere a origem e reúne as linhas na ordem recebida. Com seções de 64 e dois fatos, uma consulta ampla com limite 63 produz duas páginas. A primeira contém os fatos 1 a 63. A segunda contém os fatos 64, 65 e 66. Uma resposta inválida ou falha de transporte descarta o resultado inteiro.
+
+O coordenador pode guardar as seções com `Book::save` e precisa reabri-las individualmente com `Book::reopen` antes de consultar. Os dados técnicos ficam sob sua guarda. O jogo continua a consultar [Memory::inspect](<../../crates/engine/src/recall.rs>) para obter as lembranças atuais.
+
+O [consumidor de VIV-02](<../../crates/engine/examples/check_biography_pages.rs>) usa apenas APIs públicas. Os mesmos comandos pedem 66 contratações com a pessoa 7 no papel de empregadora. Uma seção anota os eventos de 1 a 64, a outra anota 65 e 66. O consumidor salva cada uma em HCB1, reabre no mesmo processo e confere a igualdade dos bytes. Consulta as duas seções por papel, data, lugar e causa em blocos de 64, 128 e 256 threads. O caso verifica os registros de contratação e os recibos da empregadora. Salários e atos de evocação pertencem a outras operações.
+
+Os [testes de transporte](<../../crates/engine/src/biography/tests/archive.rs>) usam quadros fixos e mantêm os filtros com a GPU. Antes da junção das linhas, a consulta sobre os três quadros retornou páginas de 63, 1 e 2 linhas, em vez de 63 e 3. O ensaio físico do consumidor novo permanece pendente no [perfil Metal](<native-metal.md#execução-local>).
+
+### Alcance da primeira etapa
+
+Esta é uma consulta de auditoria. Cada raiz mantém seu limite de 64 fatos e 64 recibos. Cada memória aceita até 64 experiências. As causas e os testes de sobreposição de permanências continuam locais a cada seção. A consulta não combina o estado dos ramos nem cria uma raiz simulável maior. Uma memória com mais de 64 experiências, a validação de vínculos entre seções e a continuação integrada continuam pendentes.
 
 ## Persistência e limites
 

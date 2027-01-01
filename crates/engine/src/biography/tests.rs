@@ -277,3 +277,5 @@ fn given_identical_numeric_ids_when_packing_filters_then_retain_distinct_namespa
     assert_eq!(header(Filter::Place(4)), [6, 4, 0]);
     assert_eq!(header(Filter::Cause(4)), [7, 4, 0]);
 }
+
+mod archive;

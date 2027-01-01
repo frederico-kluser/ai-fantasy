@@ -106,6 +106,13 @@ impl Data {
         })
     }
 
+    pub(super) fn origins(&self) -> Result<Vec<Origin>, Error> {
+        self.facts
+            .iter()
+            .map(|fact| Origin::read(fact, true)?.ok_or(REPLY))
+            .collect()
+    }
+
     // Check the serialized references against freshly replayed clock decisions.
     pub(super) fn bind(&self, journal: &Journal) -> Result<(), Error> {
         let tick = |rev: u32, at: u32| {
