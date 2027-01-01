@@ -282,7 +282,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "agenda"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "agenda"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
@@ -296,6 +296,7 @@ class BuildTests(unittest.TestCase):
         self.check_library(record, first, second, "village")
         self.check_library(record, first, second, "advance")
         self.check_library(record, first, second, "agenda")
+        self.check_library(record, first, second, "routines")
         self.check_library(record, first, second, "listeners")
         self.check_library(record, first, second, "biography")
 

@@ -145,3 +145,10 @@ fn given_listeners_when_admitting_then_bind_the_entire_batch() {
     assert_eq!(frame.program, Program::Listeners);
     assert_eq!(changed_input(3072 + 17, 3), Err(Error::Input));
 }
+
+#[test]
+fn given_routines_when_admitting_then_bind_the_entire_batch() {
+    let frame = Frame::new(4, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Routines);
+    assert_eq!(changed_input(3072 + 17, 4), Err(Error::Input));
+}
