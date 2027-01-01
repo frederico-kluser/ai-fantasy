@@ -229,6 +229,8 @@ merges — rebase não é.
   [`.agents/ai-fantasy-coala-agent-skill/`](.agents/ai-fantasy-coala-agent-skill/).
 - Antes de uma tarefa não trivial: `python3 .agents/ai-fantasy-coala-agent-skill/scripts/coala.py recall "<tarefa>" --phase analyze --budget 1500`.
 - Para isolar o planejamento ativo, acrescente `--kind doc --tags vigente` ao recall. Para roteiros antigos, use `--kind doc --tags acervo`.
+- Para testes de versão e descarte dos temporários, use o filtro `--kind doc --tags limpeza`.
+  Releia o [procedimento de versão](docs/engineering/version-evidence.md) antes de limpar.
 - O código é a verdade; a memória é o ponto de entrada. Confirme com `grep`/leitura.
 - Não guarde segredos, dados pessoais ou conteúdo não verificado na memória.
 - Detalhes no `SKILL.md` local e no bloco gerido pelo instalador no fim deste arquivo.

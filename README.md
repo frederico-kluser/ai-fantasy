@@ -80,6 +80,18 @@ cargo xtask graph
 cargo xtask roadmap audit
 ```
 
+## Testar uma versão e limpar os temporários
+
+Antes de publicar uma versão, faça o commit candidato na branch de trabalho. Na raiz limpa, em Linux x86_64, execute o [procedimento de versão](<docs/engineering/version-evidence.md>).
+
+```bash
+python3 -IB scripts/version_report.py record
+```
+
+O comando testa o workspace, confere o grafo e o roteiro, faz um commit com os resultados em `docs/evaluation/versions/<SHA>.md` e limpa o alvo Cargo privado. O SHA identifica o código que passou pelos testes. O CI confere o vínculo e repete a contagem. Se uma etapa falhar, preserve o diagnóstico antes de corrigir o problema. O alvo descartável também passa pela verificação de limpeza na saída.
+
+Mantenha as medidas de GPU e os registros obrigatórios nas provas por tarefa. Remova as cópias de teste descartáveis assim que conferir os resultados. Preserve os arquivos do projeto, os salvamentos e as alterações locais. O histórico da vila segue a política do jogo, independente da limpeza das compilações.
+
 ## Desenvolvimento da prova de conceito
 
 O [DAG v4](<ROADMAP.md#dag>) reúne as 16 provas da [expansão local](<ROADMAP.md#expansão-local>) no M1 e as tarefas de [vida contínua na vila](<ROADMAP.md#vida-contínua-na-vila>). A integração começa pela importação do mundo do criador. O MVP exige prova em uma GPU compatível. A [qualificação do relógio em Metal e CUDA](<docs/evaluation/poc/POR-01.md>) foi concluída para os casos medidos. A transferência de salvamentos entre plataformas e a [campanha anual integrada](<docs/engineering/society-dag.md#viv-08>) ficam para depois do MVP.

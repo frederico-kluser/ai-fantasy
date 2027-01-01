@@ -30,6 +30,16 @@
       "tags": "docs,acervo,{stem}"
     },
     {
+      "name": "limpeza",
+      "include": [
+        "docs/engineering/version-evidence.md"
+      ],
+      "mode": "markdown",
+      "type": "procedural",
+      "origin": "agent",
+      "tags": "docs,limpeza,versoes,{stem}"
+    },
+    {
       "name": "readme",
       "include": [
         "README.md"

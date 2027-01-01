@@ -49,6 +49,10 @@ class Retrieval(unittest.TestCase):
         if title:
             self.assertIn((expected, title), [(d["source"], d["title"]) for d in docs[:3]])
 
+    def test_given_version_when_cleaning_then_find_the_release_procedure(self):
+        manual = "docs/engineering/version-evidence.md"
+        self.check_document("limpeza temporários versões commit Markdown", "limpeza", manual, {manual})
+
     def test_given_current_when_roadmap_then_active_plan(self):
         self.check_document("roadmap sociedade", "vigente", ROADMAP, CURRENT)
 
