@@ -18,6 +18,7 @@
 //! assert_eq!(map.scenario(), start);
 //! ```
 
+pub mod authored;
 mod occupation;
 mod travel;
 pub use occupation::{FoodSupply, Occupation, Readiness, Residence};
@@ -100,6 +101,7 @@ pub struct WorldMap<'a> {
     buildings: &'a [Building],
     routes: &'a [Route],
     scenario: Scenario,
+    authored: bool,
 }
 
 impl<'a> WorldMap<'a> {
@@ -137,6 +139,7 @@ impl<'a> WorldMap<'a> {
             buildings,
             routes,
             scenario,
+            authored: false,
         })
     }
 
