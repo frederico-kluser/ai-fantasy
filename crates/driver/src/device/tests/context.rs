@@ -14,6 +14,23 @@ extern "C" fn memory(_: *mut usize, _: *mut usize) -> i32 {
 extern "C" fn load(_: *mut Raw, _: *const c_void) -> i32 {
     0
 }
+unsafe extern "C" fn load_ex(
+    _: *mut Raw,
+    code: *const c_void,
+    count: u32,
+    option: *mut u32,
+    value: *mut Raw,
+) -> i32 {
+    if count != 1 || code.is_null() || option.is_null() || value.is_null() {
+        return 1;
+    }
+    // SAFETY: the wrapper provides one live tag and one live value slot.
+    // The scalar carried in the slot is never dereferenced.
+    match unsafe { (*option, (*value).addr()) } {
+        (7, 1) => 218,
+        _ => 1,
+    }
+}
 extern "C" fn find(_: *mut Raw, _: Raw, _: *const c_char) -> i32 {
     500
 }
@@ -33,6 +50,7 @@ pub(super) fn inert(driver: &Driver) -> Session<'_> {
             destroy: release,
             free: memory,
             load,
+            load_ex,
             unload: release,
             find,
             attribute,
@@ -209,4 +227,20 @@ fn given_a_failed_auxiliary_lookup_when_rolling_back_then_both_modules_remain_ow
     assert!(!s.module.is_null());
     assert_eq!(s.unload(), 0);
     assert!(s.members.is_empty() && s.module.is_null());
+}
+
+#[test]
+fn given_history_when_loading_cold_then_use_level_one_and_propagate_the_jit_fault() {
+    use crate::device::probe::Batch;
+    use hermeneutic_schema::batch::Mode;
+
+    let driver = empty();
+    let mut session = inert(&driver);
+    session.context = ptr::dangling_mut();
+    session.job = Job::Batch(Batch::new(Mode::History, 1, 64).unwrap());
+    let image = Image::embedded_for(session.job.image()).unwrap();
+
+    // The options-aware stub only reports CUDA_ERROR_INVALID_PTX for level one.
+    assert_eq!(session.load(image), Err(218));
+    assert!(session.module.is_null());
 }
