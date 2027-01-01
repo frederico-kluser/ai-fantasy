@@ -2,7 +2,7 @@
 
 [POR-01](<society-dag.md#por-01>) compara o relógio em dois perfis físicos na mesma revisão. A [primeira coleta](<../evaluation/poc/POR-01-rtx.md>) confirmou a trajetória e revelou atrasos com a instrumentação CUDA.
 
-Na revisão `0548e06b`, a [nova coleta na RTX](<../evaluation/poc/POR-01-clock-cuda.txt>) reproduziu o vetor em cinco execuções completas. O lançamento mais demorado levou 39.291 µs em `memcheck`. As [tentativas anteriores à confirmação](<../evaluation/poc/POR-01-ensaios.txt>) incluem o recuo sob pressão no quinto processo de `initcheck`. A nova comparação exige também os quatro modos Metal na mesma revisão.
+Na revisão `0548e06b`, a [nova coleta na RTX](<../evaluation/poc/POR-01-clock-cuda.txt>) reproduziu o vetor em cinco execuções completas. O lançamento mais demorado levou 39.291 µs em `memcheck`. As [tentativas anteriores à confirmação](<../evaluation/poc/POR-01-ensaios.txt>) incluem o recuo sob pressão no quinto processo de `initcheck`. Os quatro modos Metal na mesma revisão produziram os mesmos 21.973 bytes. Veja os [tempos, margens e controles](<../evaluation/poc/POR-01.md>) dos dois perfis.
 
 ## Primeira coleta de referência
 

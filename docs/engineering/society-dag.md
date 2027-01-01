@@ -104,7 +104,7 @@ Usar somente a biblioteca em um consumidor de teste local. Comparar execução a
 
 ### POR-01
 
-**Retomada da instrumentação CUDA.** A [comparação física](<../evaluation/poc/POR-01-rtx.md>) confirmou os mesmos 69 registros no M1 e na RTX 4070 Laptop. Isolar o tempo de preparação, lançamento e resposta do filho supervisionado. Completar os quatro diagnósticos da [receita](<native-clock-profiles.md>) com os limites vigentes e repetir a comparação em ambos os perfis se mudar a revisão técnica.
+**Resultado.** A [primeira coleta](<../evaluation/poc/POR-01-rtx.md>) identificou atrasos. A [prova física](<../evaluation/poc/POR-01.md>) repetiu a comparação nos dois perfis e concluiu as quatro séries instrumentadas da RTX. A [receita](<native-clock-profiles.md>) separa preparação, autorização, lançamento e resposta.
 
 Executar em uma placa de cada vez. Comparar os vetores comuns do relógio no M1 e na RTX, recusar dispositivo incompatível sem fallback e medir recursos por perfil. Repetir ao ampliar a cobertura.
 
