@@ -253,40 +253,42 @@ impl Voice {
         limit
     }
 
-    fn hearing(&self, p: &Page, row: u32, role: u32) -> Check<[u32; 3]> {
+    fn hearing(&self, p: &mut Page, row: u32, role: u32, base: u32) -> Check {
         if p.get(row + 1) != self.place {
-            return Ok([0; 3]);
+            return Ok(());
         }
         let x = p.get(row + 2);
         let reach = self.reach(p, x);
         let distance = self.x.abs_diff(x);
         if reach == 0 || distance > 2 * reach {
-            return Ok([0; 3]);
+            return Ok(());
         }
         if distance <= reach && focused(p, row, role) {
-            return Ok([1, 0, 0]);
+            p.fill(base, 1);
+            return Ok(());
         }
         let key = Key(p.get(6), p.get(7));
         let counter = [0x0505, p.get(row), p.get(0), p.get(1)];
         let draw = key.draw(counter, 10_000, 64).ok_or(Fault::Rejected)?;
         let chance = if p.get(4) == 0 { 5000 } else { 3000 };
-        Ok([
-            2 * (draw.value < chance) as u32,
-            draw.attempt + 1,
-            draw.word,
-        ])
+        p.fill(base, 2 * (draw.value < chance) as u32);
+        p.fill(base + 1, draw.attempt + 1);
+        p.fill(base + 2, draw.word);
+        Ok(())
     }
 
     fn append(&self, p: &mut Page, rank: u32, role: u32) -> Check {
         let row = self.map.row(p, rank);
-        let heard = if role == 3 || rank < self.start || rank >= self.end {
-            [0; 3]
-        } else {
-            self.hearing(p, row, role)?
-        };
-        p.fill(8, p.output(8) + (heard[0] != 0) as u32);
         p.emit([p.get(row), role])?;
-        p.emit(heard)
+        // Publish the three fields separately. Merging a packed draw over
+        // divergent paths changed the channel under shader validation.
+        let base = p.written();
+        p.emit([0; 3])?;
+        if role != 3 && rank >= self.start && rank < self.end {
+            self.hearing(p, row, role, base)?;
+        }
+        p.fill(8, p.output(8) + (p.output(base) != 0) as u32);
+        Ok(())
     }
 
     fn participant(&self, p: &Page, slot: u32) -> Check<(u32, u32)> {

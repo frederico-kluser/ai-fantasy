@@ -1,7 +1,7 @@
 //! Verify a resolved act against independent index and full-scan GPU paths.
 use hermeneutic_core::{
     LocalGpu, Refusal,
-    listeners::{Acoustics, Audience, Barrier, Obstacle, Presence, Search, Turn},
+    listeners::{Acoustics, Audience, Barrier, Draw, Obstacle, Presence, Search, Turn},
     scene::{
         Act, Tone, Topic, Volume,
         dialogue::{Hearing, Speech},
@@ -139,8 +139,17 @@ impl Probe {
         assert_eq!(view.witness(0), Some(DIRECT));
         assert_eq!(view.witness(42), Some(DIRECT));
         assert_eq!(view.witness(8), Some(Hearing::Absent));
-        assert_ne!(view.witness(99), Some(DIRECT));
-        assert!(view.draw(99).is_some());
+        assert_eq!(
+            view.witness(99),
+            Some(Hearing::Fragment { fact: 76, tick: 24 })
+        );
+        assert_eq!(
+            view.draw(99),
+            Some(Draw {
+                attempts: 1,
+                word: 1_933_661_086
+            })
+        );
         let edge = self.compare(
             snapshot,
             Turn {

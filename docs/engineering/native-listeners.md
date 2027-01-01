@@ -58,3 +58,7 @@ O adaptador valida o vínculo com a fala, referências, limites, prefixos, papé
 ## Como conferir
 
 Os testes de formato rodam com `cargo test --frozen -p hermeneutic-core --lib listeners::tests`. No M1, use o [consumidor físico](<../../crates/engine/examples/check_listeners.rs>) e o [plano de medição](<../../scripts/metal/plans/listeners.py>) em uma revisão técnica limpa. Execute `bash scripts/metal/qualify.sh listeners DIRETORIO_NOVO SHA_BASE` com um destino externo à árvore. Após a conclusão, confira os registros com `python3 -B scripts/metal/record.py listeners DIRETORIO_NOVO`. A qualificação vale somente para o perfil ensaiado.
+
+## Regressão de publicação
+
+No primeiro caso esparso, comparar o recibo completo da pessoa 99 nas larguras 64, 128 e 256, com a validação de shaders ligada e desligada. Fixar o vetor publicado pelo modo comum e preservar a rejeição de um canal fora do domínio. O canal, a contagem de tentativas e a palavra sorteada são campos independentes no quadro.
