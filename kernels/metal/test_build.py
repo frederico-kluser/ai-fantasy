@@ -28,6 +28,16 @@ def digest(path):
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_given_a_modified_agenda_when_staging_then_reject_the_rule(self):
+        source = "kernels/src/society/agenda.rs"
+        with self.assertRaisesRegex(ValueError, "agenda.rs"):
+            bridge.verified(b"altered", bridge.SOURCES[source], source)
+
+    def test_given_a_missing_trap_when_lowering_agenda_then_stop(self):
+        llvm = "define void @hc_society_v1() {\nstart:\n  ret void\n}\n"
+        with self.assertRaisesRegex(ValueError, "falha"):
+            bridge.lower(llvm, "hc_society_v1", "", "agenda")
+
     def test_given_an_i128_type_when_lowering_then_it_remains_forbidden(self):
         llvm = "define void @bad() {\nstart:\n  %v.i128 = add i128 1, 2\n}\n"
         with self.assertRaisesRegex(ValueError, "AIR"):
@@ -272,7 +282,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "agenda"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
@@ -285,10 +295,13 @@ class BuildTests(unittest.TestCase):
         self.check_library(record, first, second, "trade")
         self.check_library(record, first, second, "village")
         self.check_library(record, first, second, "advance")
+        self.check_library(record, first, second, "agenda")
 
     def check_library(self, record, first, second, name):
         metadata = record["kernels"][name]
         expected = "hc_history_v1" if name in ("geography", "resident", "planning", "production", "encounter", "trade") else f"hc_{name}_v1"
+        if name == "agenda":
+            expected = "hc_society_v1"
         self.assertEqual(metadata["entry"], expected)
         self.assertEqual(metadata["library"], digest(first / (name + ".metallib")))
         self.assertEqual(metadata["library"], digest(second / (name + ".metallib")))

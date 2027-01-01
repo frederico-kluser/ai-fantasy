@@ -2,7 +2,7 @@
 mod arenas;
 mod capacity_trace;
 mod pressure;
-use super::{Error, counter::Frame, memory, request, rules, runtime, village};
+use super::{Error, counter::Frame, memory, pages, request, rules, runtime, village};
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
@@ -89,7 +89,9 @@ fn priced_stages(bytes: &[u8]) -> Option<&'static [u32]> {
 }
 
 pub(super) fn stages(bytes: &[u8]) -> &'static [u32] {
-    if bytes.starts_with(&village::FOUND.to_le_bytes())
+    if bytes.starts_with(&pages::JOB.to_le_bytes()) {
+        &[1, 2, 3, pages::READBACK, 5]
+    } else if bytes.starts_with(&village::FOUND.to_le_bytes())
         || bytes.starts_with(&village::ADVANCE.to_le_bytes())
     {
         &[1, 2, 3, village::READBACK, 5]
@@ -156,12 +158,20 @@ fn transmit(
             .map_err(|_| Error::Dispatch)?;
         // Keep both processes sampled during transfers of up to 16 MiB.
         // Even a refusal completes the exit handshake before returning.
-        if stage == village::READBACK {
-            early = Some(village::receive(&mut rx, limit));
+        match stage {
+            village::READBACK => early = Some(village::receive(&mut rx, limit)),
+            pages::READBACK => early = Some(receive(&mut rx, limit)),
+            _ => {}
         }
     }
     drop(tx);
     finish(rx, early, limit)
+}
+
+fn receive(rx: &mut impl Read, limit: usize) -> Result<Vec<u8>, Error> {
+    let mut bytes = vec![0; limit];
+    rx.read_exact(&mut bytes).map_err(|_| Error::Verification)?;
+    Ok(bytes)
 }
 
 fn finish(
@@ -169,14 +179,7 @@ fn finish(
     early: Option<Result<Vec<u8>, Error>>,
     limit: usize,
 ) -> Result<Vec<u8>, Error> {
-    let output = match early {
-        Some(result) => result,
-        None => {
-            let mut bytes = vec![0; limit];
-            rx.read_exact(&mut bytes).map_err(|_| Error::Verification)?;
-            Ok(bytes)
-        }
-    };
+    let output = early.unwrap_or_else(|| receive(&mut rx, limit));
     if rx.read(&mut [0]).map_err(|_| Error::Dispatch)? != 0 {
         return Err(Error::Verification);
     }
@@ -305,6 +308,26 @@ pub fn history(worker: &Path, count: u32, block: u32, input: &[u8]) -> Result<Ve
     let batch = rules::check(count, block, input)?;
     let frame = launch(worker, [4, count, block], input, batch.size())?;
     rules::verify(batch, frame, input)
+}
+
+/// Submit one to 1,025 independent HCS1 pages through a trusted local hc-guard.
+///
+/// Program 1 selects the agenda. Each page holds up to 1,517 input words.
+/// Successful rows and typed refusals retain input order. The worker and
+/// parent check every page before releasing any result.
+///
+/// # Errors
+/// Rejects unknown programs, invalid extents or widths, failed supervision
+/// and any incomplete, damaged or mismatched reply.
+pub fn society(
+    worker: &Path,
+    program: u32,
+    input: &[Vec<u32>],
+    block: u32,
+) -> Result<Vec<Result<Vec<u32>, hermeneutic_schema::rule::Refusal>>, Error> {
+    let frame = pages::Frame::new(program, input, block)?;
+    let reply = launch(worker, frame.command, &frame.bytes, frame.bytes.len())?;
+    frame.read(&reply)
 }
 
 /// Submit one cooperative group per village and return its entire guarded frame.

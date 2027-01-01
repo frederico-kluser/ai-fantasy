@@ -1,5 +1,5 @@
 //! Private single-command process. Only closed entries and host-checked shapes.
-use super::{Error, counter::Frame, memory, request, rules, runtime, village};
+use super::{Error, counter::Frame, memory, pages, request, rules, runtime, village};
 use crate::device::probe::Vector;
 use std::io::{Read, Write};
 
@@ -14,6 +14,7 @@ const PRODUCTION: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/product
 const ENCOUNTER: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/encounter.metallib"));
 const TRADE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/trade.metallib"));
 const VILLAGE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/village.metallib"));
+const AGENDA: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/agenda.metallib"));
 const ADVANCE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/advance.metallib"));
 
 fn dispatch(rows: u32, width: u32) -> Result<String, Error> {
@@ -78,6 +79,25 @@ fn villages(cmd @ [job, rows, width]: [u32; 3], input: &[u8]) -> Result<(), Erro
     Ok(())
 }
 
+fn society(cmd @ [job, rows, width]: [u32; 3], input: Vec<u8>) -> Result<(), Error> {
+    let request = pages::Frame::admit(cmd, input)?;
+    let library = match request.program {
+        pages::Program::Agenda => AGENDA,
+    };
+    let mut frame = request.bytes.clone();
+    let gpu = runtime::run(library, c"hc_society_v1", &mut frame, rows, width)?;
+    request.verify(&frame)?;
+    permit(pages::READBACK)?;
+    let mut pipe = std::io::stdout().lock();
+    pipe.write_all(&frame)
+        .and_then(|()| pipe.flush())
+        .map_err(|_| Error::Dispatch)?;
+    drop(pipe);
+    permit(5)?;
+    eprintln!("Metal device={gpu} job={job} rows={rows} width={width}");
+    Ok(())
+}
+
 /// Serve exactly one bounded command from the Metal supervisor.
 ///
 /// # Errors
@@ -109,6 +129,7 @@ pub fn serve() -> Result<(), Error> {
             vec![],
         ),
         10 => (runtime::arenas::run(MEMORY, width)?, vec![]),
+        pages::JOB => return society(cmd, input),
         village::FOUND | village::ADVANCE => return villages(cmd, &input),
         _ => return Err(Error::Input),
     };

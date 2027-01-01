@@ -117,14 +117,18 @@ impl Event {
 // Require the exact framing and a one-to-one echo of the immutable request.
 // The order, deadlines, priority and winning events are decided on the GPU.
 pub(crate) fn valid_reply(call: &Call, values: &[u32]) -> bool {
-    let Some((input, events)) = call.fields[2..].split_first_chunk::<HEADER>() else {
+    valid_page(&call.fields[2..], values, LIMIT)
+}
+
+pub(crate) fn valid_page(request: &[u32], values: &[u32], limit: usize) -> bool {
+    let Some((input, events)) = request.split_first_chunk::<HEADER>() else {
         return false;
     };
     let Some((output, records)) = values.split_first_chunk::<HEADER>() else {
         return false;
     };
     let n = output[8] as usize;
-    if n > LIMIT
+    if n > limit.min(64)
         || input[8] != output[8]
         || input[2..4] != output[..2]
         || events.len() != n * EVENT_WORDS
@@ -149,7 +153,7 @@ fn cursor_matches(input: &[u32; HEADER], output: &[u32; HEADER], records: &[u32]
 }
 
 fn same_events(events: &[u32], records: &[u32]) -> bool {
-    let mut seen = 0_u16;
+    let mut seen = 0_u64;
     let events = events.as_chunks::<EVENT_WORDS>().0;
     for row in records.as_chunks::<ROW>().0 {
         let Some(i) = events.iter().position(|e| e == &row[..EVENT_WORDS]) else {
@@ -168,13 +172,17 @@ impl Clock {
         if self.events.len() > LIMIT {
             return Err(Error::Shape);
         }
+        Call::new(Rule::Timeline, &self.words(until))
+    }
+
+    pub(crate) fn words(&self, until: u64) -> Vec<u32> {
         let mut input = Vec::with_capacity(HEADER + self.events.len() * EVENT_WORDS);
         for value in [self.now, until, self.seed, self.cursor] {
             input.extend([value as u32, (value >> 32) as u32]);
         }
         input.push(self.events.len() as u32);
         input.extend(self.events.iter().flat_map(|event| event.words()));
-        Call::new(Rule::Timeline, &input)
+        input
     }
 
     // LocalGpu::evaluate has checked the timeline layout before exposing values.
@@ -185,10 +193,11 @@ impl Clock {
         if let Some(reason) = reply.refusal {
             return Err(ClockError::Refused(reason));
         }
-        let (header, records) = reply
-            .values
-            .split_first_chunk::<HEADER>()
-            .ok_or(Error::Reply)?;
+        Ok(self.decode_tick(&reply.values)?)
+    }
+
+    pub(crate) fn decode_tick(&self, values: &[u32]) -> Result<Tick, Error> {
+        let (header, records) = values.split_first_chunk::<HEADER>().ok_or(Error::Reply)?;
         let mut tick = Tick {
             clock: Clock {
                 now: pair(header[0], header[1]),

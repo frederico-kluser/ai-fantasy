@@ -321,7 +321,8 @@ fn given_village_jobs_when_framing_then_follow_the_cooperative_input_sizes_and_l
     assert_eq!(request([13, 33, 128]), Err(Error::Input));
     assert_eq!(request([13, 1, 63]), Err(Error::Input));
     assert_eq!(request([12, 0, 64]), Err(Error::Input));
-    assert_eq!(request([14, 1, 128]), Err(Error::Input));
+    assert_eq!(request([15, 1, 128]), Err(Error::Input));
+    assert!(super::village::batch([14, 1, 128]).is_err());
 }
 
 #[cfg(target_os = "macos")]
@@ -454,4 +455,34 @@ fn given_a_full_village_transfer_when_the_pipe_fills_then_keep_all_receipts_and_
     });
     assert_eq!(reply.len(), LIMIT);
     assert!(reply == frame);
+}
+
+#[test]
+fn given_society_pages_when_framing_then_require_bounded_complete_rows() {
+    use super::request;
+    assert_eq!(request([14, 1, 64]), Ok(12_288));
+    assert_eq!(request([14, 2, 128]), Ok(2 * 12_288));
+    assert_eq!(request([14, 1025, 256]), Ok(1025 * 12_288));
+    assert_eq!(request([14, 0, 64]), Err(Error::Input));
+    assert_eq!(request([14, 1026, 64]), Err(Error::Input));
+    assert_eq!(request([14, 1, 32]), Err(Error::Input));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn given_invalid_society_pages_when_submitting_then_never_spawn_a_worker() {
+    let worker = std::path::Path::new("absent");
+    let send = |program, input: &[Vec<u32>]| super::society(worker, program, input, 64);
+    assert_eq!(send(u32::MAX, &[vec![]]), Err(Error::Input));
+    assert_eq!(send(1, &[vec![0; 1518]]), Err(Error::Input));
+    assert_eq!(send(1, &[]), Err(Error::Input));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn given_society_transfers_when_granting_then_sample_rss_after_readback_before_exit() {
+    assert_eq!(
+        super::supervisor::stages(&14u32.to_le_bytes()),
+        &[1, 2, 3, 96, 5]
+    );
 }

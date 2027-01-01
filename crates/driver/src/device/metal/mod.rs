@@ -38,6 +38,8 @@ pub enum Error {
 #[cfg(any(target_os = "macos", test))]
 mod counter;
 #[cfg(any(target_os = "macos", test))]
+mod pages;
+#[cfg(any(target_os = "macos", test))]
 mod rules;
 #[cfg(test)]
 mod tests;
@@ -49,7 +51,7 @@ mod supervisor;
 #[cfg(target_os = "macos")]
 mod worker;
 #[cfg(target_os = "macos")]
-pub use supervisor::{check, counters, history, measure, measure_arenas, villages};
+pub use supervisor::{check, counters, history, measure, measure_arenas, society, villages};
 #[cfg(target_os = "macos")]
 pub use worker::serve;
 
@@ -78,6 +80,7 @@ pub fn supports(rule: Rule) -> bool {
 #[cfg(any(target_os = "macos", test))]
 fn request(cmd @ [job, rows, block]: [u32; 3]) -> Result<usize, Error> {
     match job {
+        pages::JOB => pages::size(rows, block),
         village::FOUND | village::ADVANCE => Ok(village::batch(cmd)?.input_bytes()),
         8 | 9 => crate::device::probe::Probe::new(rows, block, job == 9)
             .map(|_| 0)
