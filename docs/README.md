@@ -6,11 +6,11 @@ e o planejamento do AI Fantasy. O [README raiz](<../README.md>) apresenta o proj
 
 ## Comece por aqui
 
-O [produto nativo](<product.md>) tem [provas locais e próximas entregas](<../ROADMAP.md#vida-contínua-na-vila>). O [guia de execução](<engineering/society-dag.md>) concentra os testes, as especificações FUT e a proposta de integração com jogos. A [qualificação v3](<engineering/multiplatform-qualification.md>) separa os perfis de GPU. Os índices do [protótipo](<planning/archive/ROADMAP-legacy.md>) e da [etapa nativa](<planning/archive/ROADMAP-native.md>) preservam as evidências anteriores.
+O [produto nativo](<product.md>) tem [uma prova de MVP planejada](<../ROADMAP.md#mvp-da-sociedade-local>). O [guia de execução](<engineering/society-dag.md>) concentra os testes, as especificações FUT e a proposta de integração com jogos. A [qualificação v3](<engineering/multiplatform-qualification.md>) separa os perfis de GPU. Os índices do [protótipo](<planning/archive/ROADMAP-legacy.md>) e da [etapa nativa](<planning/archive/ROADMAP-native.md>) preservam as evidências anteriores.
 
 | Se você… | Leia |
 | --- | --- |
-| quer apresentar a nova entrega ao time | [marcos e escopo](<../ROADMAP.md#marcos>) · [apresentação histórica](<team-briefing.md>) |
+| quer apresentar a nova entrega ao time | [ordem das entregas](<../ROADMAP.md#ordem-das-entregas>) · [apresentação histórica](<team-briefing.md>) |
 | é novo no projeto | [produto](<product.md>) → [glossário](<glossary.md>) |
 | vai consultar regras do protótipo | [modelo de simulação](<architecture/simulation-model.md>) → [atos de conversa](<architecture/dialogue-acts.md>) → [presets](<architecture/presets.md>) |
 | vai consultar a IA do protótipo | [integração de IA](<architecture/ai-integration.md>) |

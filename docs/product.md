@@ -8,7 +8,7 @@ Um morador com fome decide ir para casa comer. Se a porta estiver trancada, cont
 
 ### O que a prova precisa mostrar
 
-O [roteiro de sete marcos](<../ROADMAP.md>) parte de **uma vila de 100 pessoas por 30 dias**, com reabertura no dia 15. Esta é a meta da prova integrada.
+O [roteiro de sete marcos](<../ROADMAP.md#marcos>) definiu a prova de conceito com uma vila de 100 pessoas por 30 dias. O [MVP da sociedade local](<../ROADMAP.md#mvp-da-sociedade-local>) usará esse mês como referência para testar a autonomia dos moradores em uma vila importada.
 
 - **Formar o mundo.** Gerar o mapa ou ocupar o mapa fornecido pelo jogo, preservando sua estrutura e os tempos de viagem. O cenário define as condições de partida. Em um cenário de crise, a vila pode estar pronta para jogar mesmo com escassez de alimentos.
 - **Simular as pessoas.** Corpo, [dez emoções](<architecture/simulation-model.md#52-emoções>), personalidade, memória e conhecimento orientam escolhas. Trabalho, produção, comércio, consumo, encontros e conversas têm consequências. O motor resolve os atos de diálogo e seus efeitos antes de qualquer encenação externa.
@@ -19,7 +19,7 @@ A prova de conceito inclui biblioteca, dados verificáveis e exemplos mínimos. 
 
 ### O que já foi demonstrado
 
-No Apple M1, a [visita ao mercado](<evaluation/poc/JOG-03.md>) reuniu 100 moradores durante 30 dias em um calendário fixo. O consumidor reabriu o dia 15 e comparou uma chegada com uma caminhada interrompida. A [expansão local](<evaluation/poc/FUT-16.md>) comparou a dívida de Ana com e sem um turno de trabalho. O mesmo pedido de crédito recebeu uma recusa ou uma pergunta. Em cada ramo, salvar, reabrir em outro processo e continuar até o dia 30 produziu os mesmos arquivos do avanço direto.
+No Apple M1, a [visita ao mercado](<evaluation/poc/JOG-03.md>) reuniu 100 moradores durante 30 dias em um calendário fixo. O consumidor reabriu o dia 15 e comparou uma chegada com uma caminhada interrompida. A [expansão local](<evaluation/poc/FUT-16.md>) comparou a dívida de Ana com e sem um turno de trabalho, mantendo fixos a compra inicial, a política financeira e o novo pedido. O mesmo pedido de crédito recebeu uma recusa ou uma pergunta. Em cada ramo, salvar, reabrir em outro processo e continuar até o dia 30 produziu os mesmos arquivos do avanço direto.
 
 O [perfil desse ensaio](<engineering/native-futures.md>) aceita 10 a 300 pessoas e até 30 dias. A variação de escala mantém os comprovantes comerciais de três pessoas. O [piloto anual no M1](<evaluation/2026-12-31-metal-village.md>) usou 300 moradores em 75 lares e compras de refeições agendadas. A duração de um ano vale apenas para aquele piloto.
 
@@ -29,20 +29,18 @@ A [fronteira de execução](<architecture/adr/0090-native-gpu-engine.md>) manté
 
 ### Rumo aprovado para os universos
 
-As [decisões D-51 a D-61](<planning/decisions.md#sociedade-viva-para-jogos>) e o [ADR 0101](<architecture/adr/0101-authored-worlds.md>) orientam as próximas entregas. O fluxo completo ainda precisa de implementação e prova.
+As [decisões D-51 a D-62](<planning/decisions.md#sociedade-viva-para-jogos>) e o [ADR 0101](<architecture/adr/0101-authored-worlds.md>) orientam o **MVP-01**, ainda pendente de implementação e prova em uma GPU compatível.
 
-- **Preparar a sociedade.** O gerador interno usará o mapa fornecido pelo jogo, começando por lugares e rotas simples antes da geografia avançada. O autor definirá as condições iniciais. A partir daí, a sociedade evoluirá pelas decisões dos moradores.
-- **Calibrar e testar.** A criação e a calibração funcionarão sem IA. O autor escolherá os parâmetros ajustáveis, as faixas permitidas e o limite de tentativas, por exemplo, cinco. A validação usará casos inéditos.
-- **Acompanhar os moradores.** Uma profissão será um rótulo associado às atividades que a pessoa exerce e às condições para exercê-las. Os moradores poderão herdar de seus antepassados predisposições que influenciam a saúde. A escolha de um serviço levará em conta a credibilidade de quem o oferece e a qualidade percebida.
-- **Simular fora de cena.** Todos os sistemas continuarão ativos mesmo quando o jogo não representar um local ou uma atividade. Se a oficina ficar fora de cena, o motor ainda contará a viagem, o tempo de trabalho, os insumos e o salário.
-- **Entregar o universo.** O jogo receberá o universo completo em um pacote executável, com as regras calibradas e imutáveis. A API do servidor local permitirá apenas consultas e ações autorizadas. O gerador permanecerá de uso interno.
-- **Guardar a história.** A retenção integral será o padrão. Quem optar pela retenção adaptativa poderá definir um orçamento de disco. Resumir registros antigos poderá impedir o retorno a certas datas, mas deverá preservar todos os efeitos sobre o presente e o futuro.
-
-O suporte à web, aos consoles e a motores de jogos específicos fica para etapas futuras.
+- **Preparar a vila.** Importar o mapa com lugares e rotas simples e preservar as condições definidas pelo autor para 100 moradores. O gerador interno calibrará a sociedade pré-configurada sem IA, dentro das faixas e do número de tentativas autorizados. A validação usará casos inéditos.
+- **Acompanhar um ofício por 30 dias.** Manter todos os sistemas implementados ativos, inclusive fora de cena. As necessidades dos moradores devem gerar contratações recorrentes. Distinguir a qualidade de cada entrega da reputação do prestador e comparar a próxima decisão de quem ouviu um rumor com a de quem não o ouviu.
+- **Comparar dois futuros.** Guardar o histórico integral. Abrir um ramo no dia 15 e acompanhar os dois até o dia 30. Em cada ramo, exigir que a retomada reproduza o avanço direto.
+- **Entregar o universo.** O pacote executável mínimo incluirá o mundo inteiro, as regras calibradas e imutáveis e o servidor local. A API permitirá apenas consultas e ações autorizadas. O gerador ficará fora do pacote.
 
 ### Próximas provas
 
-As [tarefas de vida contínua na vila](<../ROADMAP.md#vida-contínua-na-vila>) acompanharão efeitos persistentes, recontratação, comércio recorrente, memória e circulação de notícias sem protagonistas fixos. O plano inclui localizar o primeiro desvio e comparar uma campanha anual contínua com a mesma campanha retomada de pontos salvos.
+A qualificação do relógio em Metal e CUDA (POR-01) segue em paralelo, sem bloquear o MVP. Depois do MVP, o plano prevê a transferência de salvamentos entre plataformas (POR-02), melhorias de uso, suporte à web, a consoles e a motores de jogos, maior escala e [campanhas longas](<../ROADMAP.md#vida-contínua-na-vila>). O histórico integral continuará como padrão. A futura retenção adaptativa permitirá limitar o uso de disco. Algumas datas poderão ficar indisponíveis para retorno, mas os efeitos sobre o presente e o futuro deverão ser preservados.
+
+As etapas posteriores também abordarão a influência da herança familiar sobre habilidades e saúde, além das especializações avançadas. A profissão descreverá as atividades exercidas. O ensaio do modo livre partirá de uma sociedade configurada já validada e medirá o que muda ao retirar as atribuições iniciais.
 
 ## Acervo do protótipo
 

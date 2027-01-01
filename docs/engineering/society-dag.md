@@ -2,7 +2,7 @@
 
 O [índice ativo](<../../ROADMAP.md#dag>) é a fonte de estado e dependências. O [ADR 0097](<../architecture/adr/0097-living-society.md>) estabelece a fronteira com o jogo. O [arquivo nativo](<../planning/archive/ROADMAP-native.md#dag>) mantém o protocolo anterior de provas e a linha de memória. O [guia](<../planning/prompts/README.md>) explica a preparação do ambiente.
 
-[Primeiros sete marcos](#fichas-compactas) · [Universos configuráveis](#universos-configuráveis) · [Vida contínua](#vida-contínua-na-vila) · [Expansão local](#expansão-local) · [Proposta para jogos](#configuração-pelo-jogo)
+[Aceite do MVP](#mvp-01) · [Primeiros sete marcos](#fichas-compactas) · [Universos configuráveis](#universos-configuráveis) · [Vida contínua](#vida-contínua-na-vila) · [Expansão local](#expansão-local) · [Proposta para jogos](#configuração-pelo-jogo)
 
 ## Como trabalhar em paralelo
 
@@ -23,6 +23,22 @@ Somente MAP-01, FAL-01 e JOG-01 aceitam prova de host. Limitam-se a contratos, v
 ### Recuperação de informações
 
 Após sincronizar a árvore, `python3 scripts/check-coala-retrieval.py` confere o plano, o arquivo e um símbolo Rust. Use `--kind doc --tags vigente` para restringir a consulta ao DAG v4, aos ADRs 0097 e 0101 e a este guia. Use `--tags acervo` para comparar os roteiros. O catálogo sem filtros continua disponível. Cada worktree tem uma base local própria.
+
+## Aceite da sociedade local
+
+### MVP-01
+
+**Provar o mês pelo pacote entregue.** Usar uma única versão das regras, um consumidor externo ao gerador e um perfil de GPU com todas as operações utilizadas qualificadas. A [prioridade do MVP](<../../ROADMAP.md#mvp-da-sociedade-local>) exige histórico integral e todos os sistemas implementados ativos, inclusive longe do jogador. A comparação entre plataformas fica em [POR-02](#por-02).
+
+1. **T1** · Autonomia. Abrir pelo servidor local uma vila configurada de 100 moradores. Avançar 30 dias sem comandar negócios ou abastecer os lares por fora. Examinar trabalho, produção, renda, ofertas, decisões de compra e consumo. No mesmo mundo, demonstrar prestação do serviço em pelo menos dois dias, com clientes de lares diferentes. Registrar também necessidades não atendidas. Exigir saldo explicado e diferença contábil zero em cada fechamento. As necessidades e escolhas devem continuar depois da primeira entrega.
+2. **T2** · Causa social. Nessa vila, rastrear a qualidade de uma entrega até a informação de uma testemunha, um relato e a decisão posterior de outro morador. Comparar com um morador sem acesso. Abrir um controle anterior ao relato, retirar apenas a oportunidade de transmissão e conferir a primeira diferença, a origem do conhecimento e a escolha afetada. Excluir cópia de memória privada e fonte alternativa para a mesma notícia.
+3. **T3** · Partida e continuação. Repetir a execução com mudanças de foco e sem intervenção. Conferir os mesmos acontecimentos. No dia 15, salvar e abrir dois ramos. No ramo de intervenção, o jogo devolve um bloqueio na primeira tentativa delegável a partir do corte. No controle, confirma a chegada. Rastrear a viagem afetada e a primeira mudança de plano. Reabrir cada ramo em outro processo do mesmo perfil, repetir a resposta física e comparar até o dia 30 com o avanço direto respectivo, incluindo pendências e próximos sorteios. Nenhum efeito pode ser aplicado duas vezes.
+
+**Quando aceitar.** Antes da coleta, fixar a versão, os mapas, as entradas, o número de vilas, o orçamento e a regra de aprovação do conjunto. Separar as vilas de ajuste, as de validação de [CAL-02](#cal-02) e as de confirmação de MVP-01. Pelo menos uma vila de confirmação precisa demonstrar T1, T2 e T3 juntos e o conjunto precisa cumprir a regra de aprovação prévia. Registrar todas as tentativas, inclusive ausências de demanda, relato ou passagem elegível. Se nenhum caso reunir os três efeitos, a prova segue pendente. Um resultado positivo demonstra possibilidade no perfil medido. Estimar frequência ou generalizar para outras sociedades requer outro ensaio.
+
+**O que impede o aceite.** Rejeitar qualquer criação inexplicada de bens, informação privada indevida, diferença em repetições idênticas, perda de pendência, falha de segurança ou ajuste durante a partida. Aplicar os [controles de medição](#medição-e-critérios-de-saída). Usar [JOG-03](<../evaluation/poc/JOG-03.md>) e [FUT-16](<../evaluation/poc/FUT-16.md>) como controles dirigidos. Prescrever personagens, data e valor da compra no ensaio de autonomia invalidaria T1.
+
+**Base dos ensaios.** O [protocolo ODD](https://www.jasss.org/23/2/7.html) orienta a descrição do objetivo, dos agentes, da escala e da sequência de eventos. A [revisão de métodos de validação](https://www.jasss.org/27/1/11.html) orienta a escolha de evidência para cada pergunta. O [guia de experimentos do NetLogo](https://ccl.northwestern.edu/netlogo/6.4.0/docs/behaviorspace.html) ilustra repetição por semente e variação de parâmetros. A separação de amostras segue os [controles do projeto](<historical-validation.md>). As dimensões da vila e os critérios acima são escolhas deste plano.
 
 ## Fichas compactas
 
@@ -112,7 +128,11 @@ Executar em uma placa de cada vez. Comparar os vetores comuns do relógio no M1 
 
 ### POR-02
 
-Reabrir Metal em CUDA, repetir no sentido inverso e medir tempo total, latência das consultas e picos de memória em pelo menos duas escalas. Comparar acontecimentos, saldos e pendências. Declarar apenas os limites demonstrados.
+**Após MVP-01 e POR-01.** A comparação do relógio cobre apenas essa operação. Qualificar cada caminho usado pelo mundo no perfil de destino antes da transferência.
+
+1. **T1** · Reabrir em CUDA uma partida salva em Metal, com ação pendente. Conferir o mesmo futuro da continuação no perfil original.
+2. **T2** · Repetir de CUDA para Metal. Comparar fatos, saldos, memórias, pendências e próximos sorteios. Rejeitar perfil incompatível antes de alterar o arquivo.
+3. **T3** · Medir tempo total, latência das consultas e picos de memória em pelo menos duas populações com o mesmo conjunto de interações. Identificar revisão, dispositivo e limites observados. Outros destinos terão provas específicas.
 
 ## Universos configuráveis
 
@@ -127,19 +147,19 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### UNI-01
 
-**Receber um mundo parcialmente definido.** Estender [MAP-03](#map-03) com identidades persistentes e restrições de ocupação. Ver o [contrato de entrada](#configuração-pelo-jogo).
+**Receber uma vila parcialmente definida.** Estender [MAP-03](#map-03) sem substituir o cenário do autor. [UNI-04](#uni-04) amplia a prova para territórios e comércio entre sociedades.
 
-1. **T1** · Fixar duas sociedades com territórios, coordenadas X e Y, unidade de distância, moradias, recursos e lotes permitidos. Gerar ocupações e construções só nas áreas livres autorizadas. Comparar o mapa original antes e depois.
-2. **T2** · Preservar os IDs de personagens, relações, residência, habilidades, riqueza, propriedades e cargos iniciais, inclusive uma liderança indicada. Completar os demais moradores. Conferir totais de população, bens e terrenos.
-3. **T3** · Variar distribuição de riqueza, acesso ao conhecimento, impostos, liberdade de circulação e fiscalização. Mostrar o efeito de cada restrição numa decisão. Diante de lotação impossível, conflito de posse ou capacidade desconhecida, identificar o campo e preservar os dados obrigatórios.
+1. **T1** · Importar uma vila com coordenadas X e Y, unidades, casas, mercado, oficina e espaços permitidos. Comparar IDs, ligações e tempos com a origem. Manter a ocupação gerada separada do mapa.
+2. **T2** · Preservar moradores fornecidos, vínculos, cargos, bens e saldo inicial. Completar somente as vagas e lotes autorizados até a população solicitada. Reconciliar pessoas, recursos, postos e moradias.
+3. **T3** · Recusar ID duplicado, lotação impossível, conflito de posse e capacidade desconhecida, identificando a restrição. Distinguir essas falhas da escassez deliberada.
 
 ### UNI-02
 
-**Separar trajeto, comércio e representação visual.** Estender [FUT-07](#fut-07) e [FUT-08](#fut-08) a serviços entre localidades.
+**Resolver viagens locais.** Estender [FUT-07](#fut-07) e [FUT-08](#fut-08) a um serviço que o jogo pode ou não representar.
 
-1. **T1** · Ir da casa ao mercado e à prefeitura respeitando direção, limites de circulação, distância e tempo. Fechar uma passagem e comparar desvio, espera ou desistência com o caminho livre.
-2. **T2** · Definir uma rota comercial com carga, responsável, capacidade, frequência e custo. Interditá-la em trânsito. Reconciliar mercadoria, caixa, prazo de chegada e efeito da falta no destino, sem duplicar a carga.
-3. **T3** · Realizar o mesmo serviço com e sem prédio visível. No segundo caso, exibir saída e retorno por pontos válidos. Conferir tempo ausente, espera, despesa e resultado idênticos na ausência de intervenção.
+1. **T1** · Ir da casa ao mercado e à oficina considerando direção, distância, tempo e acesso. Recusar o retorno quando faltar caminho de volta.
+2. **T2** · Bloquear uma passagem durante o percurso e comparar desvio, espera ou desistência com a viagem livre. Atualizar compromissos e custódia de bens sem duplicar a entrega.
+3. **T3** · Repetir o mesmo serviço com e sem prédio visível. Mostrar saída e retorno por pontos válidos. Conferir tempo ausente, espera, despesa, encontros e resultado idênticos na ausência de intervenção.
 
 ### UNI-03
 
@@ -151,27 +171,87 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### EXE-01
 
-**Retomar, ramificar e exportar sob um limite de armazenamento.** O jogador escolhe entre o histórico integral padrão e o modo adaptativo. O arquivo de execução guarda o mundo inteiro, com sua versão de regras e suas pendências.
+**Retomar, ramificar e exportar o mundo integral.** Manter todos os registros pelo período do MVP. A política adaptativa será testada em [EXE-03](#exe-03).
 
-1. **T1** · Salvar durante uma viagem. Abrir o mundo exportado em outro processo e criar um ramo antes da chegada. Conferir no modo integral as conversas antigas, os dois desfechos e a independência do original.
-2. **T2** · Sob limite de disco, compactar e depois resumir o passado mais antigo. Remover o detalhe de uma conversa esquecida. Preservar dívida, rivalidade, parentesco, conhecimento transmitido por livro ou tradição oral e intenções pendentes. Comparar com o controle integral o estado causal, os próximos sorteios e os acontecimentos futuros.
-3. **T3** · Consultar a cobertura do histórico e abrir um ramo num corte preservado. Recusar a data irrecuperável sem inventar fatos. Se o mínimo necessário não couber, informar o custo e parar na última revisão íntegra.
+1. **T1** · Salvar com uma compra paga e uma viagem em aberto. Carregar o mundo completo em outro processo compatível e verificar ações, memórias privadas e recebimentos pendentes.
+2. **T2** · Criar um ramo antes da chegada. Conferir o passado comum, os efeitos em cada futuro e o isolamento do arquivo original. Correlacionar uma resposta com a chave, o ramo e a revisão corretos.
+3. **T3** · Comparar avanço direto e reaberto com histórico completo. Recusar estado incompleto ou regras incompatíveis sem danificar a última revisão válida.
 
 ### CAL-01
 
-**Traduzir intenção em parâmetros sem IA.** Oferecer opções predefinidas, controles assistidos e edição avançada no gerador. Expor unidades, dependências, faixas de ajuste e o que o autor fixou.
+**Configurar a sociedade de referência sem IA.** Traduzir escolhas do autor por fórmulas explícitas. Começar com parâmetros suficientes para demonstrar a rotina e um serviço. O acabamento da ferramenta de autoria fica para depois.
 
-1. **T1** · Produzir a mesma configuração a partir de escolhas assistidas e de valores explícitos. Alterar longevidade, metabolismo, recuperação e produtividade. Mostrar os parâmetros derivados e recusar combinações incompatíveis.
-2. **T2** · Dar força e velocidade excepcionais a um personagem sem alterar a população inteira. Conferir efeitos em ações compatíveis, custos e tempos de viagem. Recusar valores sem representação segura ou poderes sem regra correspondente.
-3. **T3** · Formar uma sociedade minimamente estruturada com lares, propriedades, habilidades, postos e recursos. Repetir com a mesma semente e conferir ocupação, restrições e estado inicial. Aceitar escassez quando pedida.
+1. **T1** · Testar a mesma configuração por opções assistidas e por valores explícitos. Expor unidades, faixas autorizadas, campos fixos e efeitos esperados de recursos e produtividade. Rejeitar contradições.
+2. **T2** · Declarar como surge uma necessidade, como compete pelo tempo e que ação a satisfaz. Exemplos de teste incluem fome e uma ferramenta desgastada. Procurar um prestador, pagar ou falhar na retirada não deve, por si só, satisfazer a necessidade.
+3. **T3** · Formar a vila com lares, propriedades, habilidades, vagas e recursos iniciais. Repetir com a mesma semente e conferir a ocupação. Preservar uma crise solicitada. Não definir de antemão quem contratará quem.
+
+### OFC-01
+
+**Aprender e praticar um serviço.** Reutilizar o [aprendizado individual](<native-rules.md#aprendizado-individual>) em uma atividade como reparar uma ferramenta. Separar conhecimento e destreza.
+
+1. **T1** · Verificar os requisitos da ação antes e depois do aprendizado. Distinguir conhecer o procedimento de poder executá-lo com tempo, ferramentas e insumos disponíveis.
+2. **T2** · Variar o tempo de prática. Contabilizar o material gasto, o tempo indisponível para outra atividade e o progresso observado.
+3. **T3** · Comparar prática contínua, pausa curta e pausa longa. Medir perda gradual de precisão e recuperação com novo treino sem apagar automaticamente o conhecimento teórico.
+
+### OFC-02
+
+**Observar especialização pela demanda local.** As oportunidades conhecidas e a remuneração esperada orientam quem oferece o serviço. O rótulo de profissão é derivado do histórico.
+
+1. **T1** · Variar a necessidade de reparos e comparar oferta, horas dedicadas, renda líquida e escolhas alternativas. Rastrear a necessidade até o uso do objeto. Manter o caso em que ninguém aceita o trabalho.
+2. **T2** · Manter a demanda e aumentar a concorrência. Observar preço, espera, divisão de clientes e ociosidade. Uma oferta desconhecida só muda a avaliação quando o morador toma conhecimento dela.
+3. **T3** · Classificar quem exerce o ofício em um período a partir das entregas. Mudar a classificação na leitura e confirmar que não desbloqueia ações nem altera decisões. [OFC-04](#ofc-04) compara profissões combinadas.
+
+### OFC-03
+
+**Acompanhar a qualidade da entrega.** Separar competência, preço e reputação. Guardar o que foi produzido, o que cada cliente observou e o que ele esperava antes do serviço.
+
+1. **T1** · Oferecer um iniciante mais barato e um veterano com resultados conhecidos. Variar orçamento, espera e confiança separadamente. Explicar a escolha ou a recusa pelas informações disponíveis.
+2. **T2** · Fixar preço e reputação e variar apenas a destreza ou o material em cada controle. Registrar qualidade, uso até a falha, custo do retrabalho e duração do conserto. Uma falha tardia deve apontar para a entrega correspondente.
+3. **T3** · Avaliar nova contratação antes e depois de conhecer o resultado. Conferir a confiança de quem observou, de quem ouviu uma versão e de quem nada soube. Uma informação corrigida precisa manter a origem identificável.
+
+### CAL-02
+
+**Calibrar uma vila configurada antes da partida.** Só ajustar parâmetros autorizados no gerador. Usar [VIV-07](#viv-07) para distinguir erro de integração de desequilíbrio.
+
+1. **T1** · Fixar objetivos, orçamento de tentativas, horizonte, população exposta, unidades, denominadores e tolerâncias antes da coleta. Separar vilas inteiras por semente entre ajuste, validação e confirmação. Registrar parâmetros, alterações, resultados e recusas de cada tentativa.
+2. **T2** · Congelar um candidato e avançar nas vilas de validação sem intervenção corretiva. Medir produção, atendimento de necessidades, renda e participação no serviço. Conferir balanços e causalidade em rotina e crise. Distinguir a escassez pretendida de uma perda de estoque sem explicação.
+3. **T3** · Esgotar o orçamento com objetivos incompatíveis. Explicar o conflito sem alterar campos fixos ou entregar um mundo inválido. Se a validação motivar novo ajuste, registrar outra versão e separar uma nova reserva. Manter intacta a confirmação de MVP-01.
+
+### EXE-02
+
+**Abrir o mundo calibrado como executável local mínimo.** Usar [UNI-03](#uni-03) como interface de partida e [EXE-01](#exe-01) para continuidade. Qualificar o pacote inteiro no perfil escolhido. A distribuição comercial e os demais destinos ficam para depois do MVP.
+
+1. **T1** · Em uma instalação compatível, abrir o pacote sem ferramentas de autoria. Consultar capacidades e avançar pelo servidor local. Comparar eventos e estado com a execução interna calibrada.
+2. **T2** · Aceitar um bloqueio físico autorizado e aplicar suas consequências uma vez. Recusar troca de fórmula ou parâmetro calibrado. Conferir ausência de geração, edição e recalibração na interface e nos componentes distribuídos.
+3. **T3** · Transferir o pacote inteiro para outra instalação do mesmo perfil e continuar uma ação pendente. Verificar que consultas permitidas ao jogo não oferecem exportação de personagens, receitas ou módulos reutilizáveis isoladamente.
+
+## Expansões após o MVP
+
+As fichas deste bloco dependem do aceite de [MVP-01](#mvp-01). Também ficam para depois [POR-02](#por-02), [VIV-06](#viv-06) e [VIV-08](#viv-08). A qualificação local, a proteção das perspectivas privadas e a recuperação de dados continuam obrigatórias desde a primeira vila.
+
+### CAL-03
+
+**Comparar o modo livre com a referência configurada.** Retirar vínculos efetivos, como a atribuição inicial de um posto. Apagar o rótulo de profissão é um controle de leitura e não muda o mundo.
+
+1. **T1** · Parear vilas por mapa, população, recursos, habilidades disponíveis e choques externos com sorteios correspondentes. Registrar cada condição inicial alterada. Comparar atendimento, produção, especialização, desigualdade, cooperação e conflitos com a mesma janela e denominadores.
+2. **T2** · Limitar as tentativas antes da coleta. Reservar novos pares independentes para a confirmação. Separar organizações alternativas coerentes, crises deliberadas e falhas de conservação. Incluir tentativas malsucedidas.
+3. **T3** · Comparar variação entre sementes e esforço de ajuste. Recomendar manter o modo livre, ensaiar uma formação híbrida ou encerrar o experimento. Preservar a opção configurada.
+
+### UNI-04
+
+**Ligar sociedades, políticas e rotas comerciais.** Usar a mesma representação de vila, com território e identidade próprios.
+
+1. **T1** · Fixar duas sociedades, propriedades, acesso a conhecimento e uma liderança indicada. Variar a distribuição de riqueza, a fiscalização e a circulação separadamente. Demonstrar o efeito de uma restrição sobre uma escolha.
+2. **T2** · Autorizar uma mudança de imposto e recusar outra sem autoridade. Conferir titularidade, vigência, contrapartida no caixa público e os limites das regras imutáveis.
+3. **T3** · Distinguir estrada de rota comercial. Fixar carga, capacidade, titular, frequência e custo. Interromper a rota durante a viagem e rastrear mercadoria, caixa, atraso e estoque no destino.
 
 ### HER-01
 
-**Usar a árvore genealógica para capacidades hereditárias.** As regras do universo definem a contribuição dos parentes, a variação individual e os efeitos do ambiente e da prática.
+**Transmitir capacidades pela genealogia.** A ferramenta de autoria poderá configurar força, velocidade, longevidade, metabolismo e recuperação de acordo com o universo. Cada atributo extraordinário exige uma regra que traduza seu efeito nas ações.
 
-1. **T1** · Acompanhar três gerações e rastrear a origem e o sorteio de cada predisposição. Reabrir antes do nascimento e conferir o mesmo resultado com as mesmas entradas.
-2. **T2** · Comparar em várias sementes famílias com e sem uma capacidade excepcional. Verificar as frequências previstas pelo universo, incluindo a possibilidade de uma característica reaparecer depois de uma geração.
-3. **T3** · Variar somente ambiente e treino com a mesma predisposição. Distinguir potencial de desempenho adquirido. Conferir a mesma genealogia após a retomada.
+1. **T1** · Usar uma genealogia inicial conhecida e nascimentos de teste até cobrir três gerações. Verificar cronologia, ausência de ciclos e ascendência desconhecida. Distinguir parentesco biológico de cuidado. Reabrir antes de um nascimento e conferir os sorteios.
+2. **T2** · Fixar regras de transmissão, tamanho de amostra e tolerâncias antes do ensaio. Comparar famílias com e sem a predisposição, inclusive casos de reaparecimento após uma geração quando a regra permitir.
+3. **T3** · Com o mesmo potencial, variar ambiente e treino. Conferir efeitos da força e velocidade excepcionais em esforço e tempo de viagem sem mudar os demais moradores. Recusar valores que excedam a representação segura.
 
 ### HER-02
 
@@ -181,29 +261,21 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 2. **T2** · Representar tuberculose como exemplo de doença adquirida. Distinguir no histórico um contato de um parentesco. Impedir que a simples filiação atribua esse diagnóstico ao nascer.
 3. **T3** · Acompanhar a mudança de rotina, capacidade de trabalhar, necessidade de atendimento e recuperação com e sem serviço disponível. Distinguir a necessidade, a tentativa de contratar e o desfecho.
 
-### OFC-01
+### OFC-04
 
-**Separar conhecimento e destreza.** Reutilizar o [aprendizado individual](<native-rules.md#aprendizado-individual>). O universo define habilidades, pré-requisitos, serviços e necessidades atendidas por cada ação.
+**Comparar especialização e combinação de ofícios.** Estender o caso local a medicina, carpintaria e mecânica. Recuperar o histórico de atividades por pessoa e período.
 
-1. **T1** · Comparar leitura, ensino, observação e prática em carpintaria, mecânica e medicina. Conferir quais ações se tornam possíveis com conhecimento, ferramentas e destreza suficientes.
-2. **T2** · Com o mesmo conhecimento inicial, variar aptidão, acesso a um instrutor e tempo de prática. Contabilizar material, esforço, renda sacrificada e progresso de cada aprendiz.
-3. **T3** · Comparar prática contínua, inatividade curta e longa e retorno à prática. Medir perda gradual de precisão e recuperação com novo treino, mesmo quando o conhecimento teórico permanece.
+1. **T1** · Variar o acesso à leitura, ensino, observação e prática, mantendo as habilidades iniciais. Contabilizar pré-requisitos, aptidão, custo de aprender e renda sacrificada. Comparar retorno à prática com um iniciante.
+2. **T2** · Comparar uma cidade com procura suficiente para sustentar um médico e uma vila com poucos clientes. Medir atuação exclusiva e combinação de medicina e carpintaria por horas, entregas, renda líquida e necessidades atendidas, sem programar as escolhas.
+3. **T3** · Comparar durabilidade de móveis, necessidade de repetir um conserto e eficácia dos atendimentos. Rastrear qualidade, resultado tardio, custos, correções e novas contratações.
 
-### OFC-02
+### EXE-03
 
-**Observar especialização conforme a demanda local.** Cada pessoa estima procura, renda e concorrência pelo que conhece. A classificação histórica indica atividades exercidas em um período e admite mais de uma ocupação.
+**Aplicar um limite opcional de disco.** Manter o histórico integral por padrão. Com a escolha do jogador, compactar e depois resumir primeiro os registros mais antigos.
 
-1. **T1** · Oferecer oportunidades de atendimento e de carpintaria. Comparar uma cidade com demanda capaz de sustentar um médico e uma vila com poucos clientes. Medir horas, gastos, renda líquida e necessidades atendidas, sem impor a profissão de ninguém.
-2. **T2** · Manter a demanda e ampliar a oferta local. Medir a divisão dos atendimentos, ociosidade, preços, tempo de treino e mudança de atividade. Ofertas desconhecidas pelo agente só influenciam sua avaliação depois que a informação chega.
-3. **T3** · Consultar o mesmo histórico por período e explicar os rótulos de médico, carpinteiro ou ambos pelas ações registradas. Reclassificar o histórico sem desbloquear ações, modificar habilidades ou alterar o futuro.
-
-### OFC-03
-
-**Acompanhar a qualidade de cada entrega.** Separar competência real, preço ofertado e reputação percebida. Uma pessoa experiente pode ter mais credibilidade pelos resultados que os clientes conhecem.
-
-1. **T1** · Comparar um iniciante mais barato e um veterano com entregas conhecidas. Variar orçamento, espera e confiança do cliente. Mostrar por que cada oferta foi escolhida ou recusada sem tornar preço ou antiguidade uma garantia de qualidade.
-2. **T2** · Registrar habilidade, materiais, tempo e qualidade por entrega. Acompanhar durabilidade de um móvel, necessidade de novo reparo mecânico e eficácia de um atendimento. Distinguir pagamento imediato e resultado observado depois.
-3. **T3** · Depois de uma falha tardia, localizar a entrega original e medir custos, retrabalho, confiança e próximas contratações. Uma notícia só altera a avaliação de quem teve acesso a ela. Conferir o caso de uma correção posterior.
+1. **T1** · Gravar um estado recuperável completo. Reabrir em outro processo sem ler o trecho descartado. Preservar dívida e confiança de uma conversa esquecida. Comparar com [EXE-01](#exe-01) o estado causal, ações pendentes, próximos sorteios e eventos futuros.
+2. **T2** · Preservar as referências vivas, incluindo livros, tradição oral, parentesco e direitos quando existentes. Repetir a prova na integração de cada novo sistema persistente. Recusar a redução de um registro ainda necessário.
+3. **T3** · Informar os cortes recuperáveis. Abrir um ramo disponível e recusar a data irrecuperável. Se o mínimo indispensável não couber, parar na última revisão íntegra, informar o custo e preservar a recuperação.
 
 ### FOC-01
 
@@ -213,33 +285,9 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 2. **T2** · Avançar por eventos entre partida e chegada de um viajante distante. Mudar o foco no meio da viagem. Conferir posição, ocupação, encontros, lembranças e próximos sorteios contra a execução detalhada. Preservar a trajetória individual de cada pessoa.
 3. **T3** · Comparar foco fixo, móvel e observação ausente com as mesmas entradas. Publicar tempo de preparação, custo por intervalo simulado, latência de consulta, memória e candidatos examinados em áreas dispersas e lotadas. Só declarar ganho com o mesmo resultado causal.
 
-### CAL-02
-
-**Calibrar o cenário configurado antes da entrega.** O autor indica os objetivos, os valores fixos e os parâmetros ajustáveis. Separar ajuste e validação. Aplicar o diagnóstico de [VIV-07](#viv-07) antes de atribuir um desvio ao balanceamento.
-
-1. **T1** · Fixar critérios e orçamento antes das tentativas. Repetir a formação e a simulação, variando apenas a ocupação e os parâmetros autorizados. Registrar semente, alterações, medidas e motivos de rejeição por tentativa.
-2. **T2** · Congelar um candidato e avançar sem correções externas em sementes reservadas. Conferir sobrevivência, produção, balanços, especialização, desigualdade, cooperação e conflitos segundo os objetivos. Uma crise prevista pode passar.
-3. **T3** · Esgotar o orçamento num caso impossível. Explicar os objetivos em conflito e os limites atingidos. Preservar as restrições e impedir que o resultado seja apresentado como validado.
-
-### CAL-03
-
-**Comparar o modo livre com a referência configurada.** Começar após a validação de CAL-02. Manter as necessidades, as habilidades possíveis e as regras físicas do universo. Retirar as atribuições iniciais que o experimento procura explicar.
-
-1. **T1** · Parear cenários por semente, população, recursos, mapa e choques externos. Registrar exatamente quais cargos, postos e estruturas iniciais mudam. Executar várias sementes e medir os mesmos indicadores de CAL-02.
-2. **T2** · Limitar as rodadas de ajuste antes do ensaio. Reservar casos inéditos. Separar alternativas sociais coerentes, crises previstas e falhas de conservação ou continuidade. Registrar também tentativas malsucedidas.
-3. **T3** · Publicar as diferenças, a variação entre sementes e o custo das tentativas. Recomendar manter o modo livre, avaliar uma fundação híbrida ou encerrar o experimento. Conservar o modo configurado em todos os casos.
-
-### EXE-02
-
-**Distribuir o mundo calibrado como executável local.** Usar [UNI-03](#uni-03) como única interface de partida e [EXE-01](#exe-01) para continuidade. Uma sociedade configurada validada basta para esta prova.
-
-1. **T1** · Em instalação compatível sem as ferramentas de criação, abrir o pacote completo, consultar capacidades e avançar pelo servidor local. Comparar os acontecimentos com a execução interna do mesmo estado calibrado.
-2. **T2** · Aceitar uma ação autorizada, como mudar um tributo por decisão de quem tem esse poder. Recusar a troca da fórmula ou do limite calibrado. Verificar ausência do gerador, da edição de regras e da recalibração.
-3. **T3** · Compartilhar um mundo inteiro e continuar a partir de uma pendência em outra instalação. Verificar que consultas de jogo não oferecem exportação isolada de receitas, personagens ou sistemas reutilizáveis.
-
 ## Vida contínua na vila
 
-O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV aprofunda os casos FUT no mesmo mundo. Os ensaios usam o histórico integral desde a formação, inclusive fora de cena. [EXE-01](#exe-01) verifica a equivalência com a retenção adaptativa. Cada entrega exige o [protocolo por perfil](<multiplatform-qualification.md>), os [controles cumulativos](<gpu-qualification.md#controles-cumulativos>) e o registro de todas as tentativas. Usar uma GPU por vez. Em caso de pressão crítica, interromper e preservar a última revisão confirmada.
+O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV aprofunda os casos FUT no mesmo mundo. Os ensaios usam o histórico integral desde a formação, inclusive fora de cena. Após o MVP, [EXE-03](#exe-03) verifica a equivalência com a retenção adaptativa. Cada entrega exige o [protocolo por perfil](<multiplatform-qualification.md>), os [controles cumulativos](<gpu-qualification.md#controles-cumulativos>) e o registro de todas as tentativas. Usar uma GPU por vez. Em caso de pressão crítica, interromper e preservar a última revisão confirmada.
 
 ### VIV-01
 
@@ -269,7 +317,7 @@ O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV ap
 
 **Integrar o mercado ao cotidiano.** As necessidades e as ofertas locais devem originar as transações. Manter o [pedido fixo](<../../crates/engine/examples/check_futures/social/market.rs>) como controle independente.
 
-1. **T1** · Acompanhar vários lares por 30 dias sem indicar antecipadamente comprador, vendedor ou valor de cada pedido. Rastrear de onde vieram o produto, a renda e o preço oferecido, inclusive quando alguém não consegue comprar.
+1. **T1** · Acompanhar vários lares por 30 dias sem indicar antecipadamente comprador, vendedor ou valor de cada pedido. Demonstrar compras em dias distintos entre lares diferentes. Rastrear de onde vieram o produto, a renda e o preço oferecido, inclusive quando alguém não consegue comprar.
 2. **T2** · Comparar preços fixos e aprendidos sob as mesmas condições iniciais. Medir dispersão de lances, recusas, refeições, estoques e inadimplência por período e por lar, sem presumir convergência.
 3. **T3** · Reconciliar moeda, reservas, custódia, produção, consumo e perdas a cada fechamento. Fazer corresponder cada dívida a um direito de igual valor. Repetir com disputa, pagamento parcial e interrupção.
 
@@ -283,7 +331,7 @@ O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV ap
 
 ### VIV-06
 
-**Explicar histórias descobertas pelo jogo.** Estender [FUT-14](#fut-14) a mais de um contrato e a relações entre lares.
+**Após o MVP, explicar histórias descobertas pelo jogo.** Estender [FUT-14](#fut-14) a mais de um contrato e a relações entre lares.
 
 1. **T1** · Localizar uma recusa que cita uma experiência anterior entre várias negociações. Retirar essa referência num controle e rejeitar a explicação baseada apenas na ordem cronológica.
 2. **T2** · Distinguir hostilidade mútua de acusação unilateral e amizade assimétrica de informação ausente. Só avaliar relações afetivas quando o perfil registrar os vínculos necessários.
@@ -299,7 +347,7 @@ O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV ap
 
 ### VIV-08
 
-**Campanha anual integrada.** Aplicar os controles de VIV-07 por 365 dias. Separar as medidas deste perfil do [piloto de refeições agendadas](<../evaluation/2026-12-31-metal-village.md>).
+**Campanha anual integrada após o MVP.** Aplicar os controles de VIV-07 por 365 dias. Separar as medidas deste perfil do [piloto de refeições agendadas](<../evaluation/2026-12-31-metal-village.md>).
 
 1. **T1** · Comparar rotina e crise com 100, 200 e 300 moradores iniciais, conforme [VDA-04](<../planning/prompts/VDA-04.md>). Registrar as janelas de choque, todas as tentativas e eventuais recusas por capacidade.
 2. **T2** · Comparar os fechamentos mensais do avanço direto, observado e reaberto em processo novo. Conferir também o estado do dia 365, as obrigações em aberto e a primeira escolha seguinte.
@@ -631,7 +679,7 @@ Para o caso controlado, escolher preços, estoques, prazos, rotas e oportunidade
 
 ## Configuração pelo jogo
 
-**Direção aprovada para a integração.** Antes da entrega, o gerador recebe o mundo descrito pelo criador e preenche lacunas autorizadas. Durante a partida, o jogo informa o que representa e consulta o que a versão suporta. Todos os sistemas continuam ativos. A API unificada e o empacotamento ainda exigem implementação.
+**Contrato por etapas.** A primeira vila usa UNI-01 a 03. [UNI-04](#uni-04) acrescenta várias sociedades, políticas e fretes depois do MVP. Antes da entrega, o gerador recebe o mundo descrito pelo criador e preenche lacunas autorizadas. Durante a partida, o jogo informa o que representa e consulta o que a versão suporta. Todos os sistemas continuam ativos. A API unificada e o empacotamento ainda exigem implementação.
 
 | Área | Base que existe | Contrato planejado |
 | --- | --- | --- |
@@ -670,9 +718,11 @@ para cada mundo em [origem, alternativa]
     sessão = reabrir_mesmo_ramo(arquivo)
     recibo = sessão.informar_resultado(pendência.chave, bloqueio)
     conferir(sessão.informar_resultado(pendência.chave, bloqueio) == recibo)
+    sessão.avançar_até(dia_30)
+    comparar_com_avanço_direto_do_mesmo_ramo(sessão)
 ```
 
-O exemplo pressupõe propostas autorizadas e uma caminhada elegível para o teste de bloqueio. O consumidor real trata recusa, condição não alcançada, fim do intervalo e capacidade insuficiente. No pedido de histórico, `dia_14` e `dia_15` delimitam a janela de ontem. A consulta representa o que o observador podia saber no corte solicitado. Um comando para perguntar a alguém inicia uma nova interação.
+Este exemplo dirigido exercita o controle de FUT-16 e a extensão de VIV-01. A prova de autonomia em MVP-01 deixa a escolha dos negócios com os moradores. O exemplo pressupõe propostas autorizadas e uma caminhada elegível para o teste de bloqueio. O consumidor real trata recusa, condição não alcançada, fim do intervalo e capacidade insuficiente. No pedido de histórico, `dia_14` e `dia_15` delimitam a janela de ontem. A consulta representa o que o observador podia saber no corte solicitado. Um comando para perguntar a alguém inicia uma nova interação.
 
 | O jogo deseja | Operação proposta | Resposta mínima |
 | --- | --- | --- |
@@ -700,9 +750,9 @@ Guardar o escopo de autorização na sessão. O jogo não ganha acesso a memóri
 | Interatividade | Medir mediana e p95 de consulta, pausa, retomada e resposta física de ponta a ponta | Publicar tamanho da amostra, fila, transporte, cópia e custo do primeiro uso separadamente |
 | Escala | Medir segundos simulados por segundo real, eventos por segundo, bytes por evento, pico de VRAM e crescimento do arquivo | Relatar população, densidade, atividade e período junto aos números |
 
-1. Partir da vila de 100 pessoas por 30 dias. Repetir em outra população admitida, por exemplo 300, conservando a duração. Comparar uma população dispersa e a mesma concentrada numa feira. Em outro ensaio, manter população e variar duração para isolar o custo da história. Os tamanhos são sugestões de teste.
+1. No MVP, medir a vila de 100 pessoas por 30 dias. Depois do MVP, repetir em outra população admitida, por exemplo 300, conservando a duração. Comparar uma população dispersa e a mesma concentrada numa feira. Em outro ensaio, manter população e variar duração para isolar o custo da história. Os tamanhos são sugestões de teste.
 2. Para cada perfil, estimar memória por soma de `quantidade × bytes por linha` de cada coluna, incluindo índices, buffers temporários, revisões simultâneas, reserva e saídas. Conferir a estimativa contra o pico observado. Sob pressão crítica, interromper a carga e conservar a última raiz válida.
-3. Usar uma GPU de cada vez. Para a qualificação entre perfis, testar Metal → CUDA e CUDA → Metal em processos separados e repetir o resultado no perfil original. Conferir os dados lógicos canônicos, identificar separadamente os binários e seguir a [qualificação física v3](<multiplatform-qualification.md>). Outros fabricantes precisam de adaptador, artefato e prova próprios.
+3. Usar uma GPU de cada vez. Na qualificação de POR-02 após o MVP, testar Metal → CUDA e CUDA → Metal em processos separados e repetir o resultado no perfil original. Conferir os dados lógicos canônicos, identificar separadamente os binários e seguir a [qualificação física v3](<multiplatform-qualification.md>). Outros fabricantes precisam de adaptador, artefato e prova próprios.
 4. Publicar hipóteses, sementes, cenário, versão de regras, hardware, tentativas com falhas, contagens e primeiro desvio. Nunca usar redução silenciosa da história individual, omissão de ouvintes ou mudança de personalidade como recurso de desempenho.
 5. Medir em separado o valor de cada extensão. Para preços aprendidos, comparar com preço fixo e conferir se as diferenças de informação mudam lances e consumo. Se o custo crescer e a experiência continuar igual, manter a regra mais simples.
 

@@ -13,11 +13,11 @@ O Hermeneutic Core é uma biblioteca Rust para jogos. A GPU simula as decisões 
 
 [Apresentação ilustrada em HTML](<docs/ai-fantasy.html>) · Baixe o arquivo e abra no navegador para comparar a história de Ana nos dias 3, 5, 15 e 30. A apresentação funciona offline. Os links para as provas abrem no GitHub.
 
-No Apple M1, a [visita ao mercado](<docs/evaluation/poc/JOG-03.md>) demonstrou os seis primeiros [marcos](<ROADMAP.md#marcos>) com 100 moradores por 30 dias. A [expansão local](<docs/evaluation/poc/FUT-16.md>) mostrou como um turno de trabalho muda o pagamento de uma dívida e a resposta ao próximo pedido de crédito. O sétimo marco ainda exige qualificar a portabilidade e a escala entre Metal e CUDA.
+No Apple M1, a [visita ao mercado](<docs/evaluation/poc/JOG-03.md>) demonstrou os seis primeiros [marcos](<ROADMAP.md#marcos>) com 100 moradores por 30 dias em um calendário fixo. A [expansão local](<docs/evaluation/poc/FUT-16.md>) mostrou como um turno de trabalho muda o pagamento de uma dívida e a resposta ao próximo pedido de crédito. O sétimo marco ainda exige qualificar a portabilidade e a escala entre Metal e CUDA.
 
-**Direção aprovada.** O [plano para a vida contínua na vila](<ROADMAP.md#vida-contínua-na-vila>) prevê moradores que escolhem trabalho, negociam e mantêm relações mesmo fora de cena. O [gerador interno](<docs/architecture/adr/0101-authored-worlds.md>) usará o mapa do jogo e as condições iniciais definidas pelo autor. O jogo receberá o universo completo em um pacote executável e interagirá pela API local, sem alterar as regras calibradas.
+**Próxima entrega · [MVP-01](<ROADMAP.md#mvp-da-sociedade-local>).** Durante 30 dias, 100 moradores de uma vila importada e pré-configurada decidirão quando contratar um serviço. A prova acompanhará a qualidade das entregas e o efeito de um rumor na escolha seguinte. No dia 15, uma intervenção abrirá um segundo futuro para comparar com o original até o dia 30. O [gerador interno](<docs/architecture/adr/0101-authored-worlds.md>) calibrará o cenário sem IA. O jogo receberá o universo completo em um pacote executável mínimo com API local e histórico integral.
 
-[Produto](<docs/product.md>) · [Decisões D-51 a D-61](<docs/planning/decisions.md#sociedade-viva-para-jogos>) · [História e interação com o jogo](<docs/architecture/adr/0097-living-society.md>) · [Roteiro ativo](<ROADMAP.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>)
+[Produto](<docs/product.md>) · [Decisões D-51 a D-62](<docs/planning/decisions.md#sociedade-viva-para-jogos>) · [História e interação com o jogo](<docs/architecture/adr/0097-living-society.md>) · [Roteiro ativo](<ROADMAP.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>)
 
 ## Criar uma vila e conferir o ano
 
@@ -82,7 +82,9 @@ cargo xtask roadmap audit
 
 ## Desenvolvimento da prova de conceito
 
-O [DAG v4](<ROADMAP.md#dag>) reúne as 16 provas da [expansão local](<ROADMAP.md#expansão-local>) no M1 e as [próximas entregas](<ROADMAP.md#vida-contínua-na-vila>). A integração começa pelas consequências de uma compra interrompida e pela continuidade das biografias. Os ensaios de uma [campanha anual integrada](<docs/engineering/society-dag.md#viv-08>) e a [qualificação entre perfis](<docs/engineering/native-clock-profiles.md>) seguem pendentes. Os três contratos iniciais já estão na biblioteca.
+O [DAG v4](<ROADMAP.md#dag>) reúne as 16 provas da [expansão local](<ROADMAP.md#expansão-local>) no M1 e as tarefas de [vida contínua na vila](<ROADMAP.md#vida-contínua-na-vila>). A integração começa pela importação do mundo do criador. O MVP exige prova em uma GPU compatível. A [qualificação do relógio em Metal e CUDA](<docs/engineering/native-clock-profiles.md>) segue em paralelo. A transferência de salvamentos entre plataformas e a [campanha anual integrada](<docs/engineering/society-dag.md#viv-08>) ficam para depois do MVP.
+
+Os três contratos iniciais já estão na biblioteca.
 
 | Contrato | O que define |
 | --- | --- |
@@ -233,7 +235,8 @@ Código sob [MIT](<LICENSE>). Pesos de modelos não são distribuídos com o pro
 
 AI Fantasy is building **Hermeneutic Core**, a local Rust library for simulating people,
 relationships and trade on the GPU. The [native examples](<docs/engineering/native-migration.md>)
-run separate village and social scenarios. The [roadmap](<ROADMAP.md>) aims to connect them
-in a 30-day simulation of 100 residents. A game will be able to resume day 15, attempt a
-physical action and report its outcome, then compare how the residents respond.
+include a controlled 30-day market scenario with 100 residents on Apple M1. A test client
+reopened day 15 and compared two outcomes of a walk. The [roadmap for the MVP](<ROADMAP.md#mvp-da-sociedade-local>)
+calls for testing recurring services, reputation and autonomous choices in an imported village.
+The planned package includes the complete world, a local server and a game API.
 The TypeScript prototype supplies historical reference cases.

@@ -4,6 +4,8 @@
 
 O [DAG v4](<../../../ROADMAP.md#dag>) informa o estado e as dependências de cada ID. As fichas vigentes ficam no [guia de execução](<../../engineering/society-dag.md>), na seção com o ID em minúsculas. Os arquivos individuais desta pasta documentam tarefas anteriores, incluindo as de memória com os respectivos recibos no acervo.
 
+Comece pela [ordem das entregas](<../../../ROADMAP.md#ordem-das-entregas>) e pela [prova de MVP-01](<../../engineering/society-dag.md#mvp-01>). A qualificação de POR-01 segue independente. A transferência entre plataformas, a ampliação de escala e os refinamentos ficam [depois do MVP](<../../../ROADMAP.md#depois-do-mvp>).
+
 Para uma tarefa [VIV](<../../engineering/society-dag.md#vida-contínua-na-vila>), localizar as provas FUT que a ficha estende. O mesmo guia reúne os [contratos](<../../engineering/society-dag.md#contratos-compartilhados>) e as [16 especificações FUT](<../../engineering/society-dag.md#fichas-de-implementação>). A [separação por perfil](<../../architecture/adr/0099-local-society-expansion.md>) continua obrigatória. Para UNI, EXE, CAL, HER, OFC e FOC, consultar as [fichas de universos configuráveis](<../../engineering/society-dag.md#universos-configuráveis>), o [ADR 0101](<../../architecture/adr/0101-authored-worlds.md>) e o [contrato de configuração pelo jogo](<../../engineering/society-dag.md#configuração-pelo-jogo>).
 
 Os três contratos iniciais são independentes. Cada um admite testes no host para verificar estruturas e interfaces. As decisões do mundo continuam na GPU.
