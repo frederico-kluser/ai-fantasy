@@ -11,6 +11,8 @@ pub enum Program {
     Parameters = 18,
     /// Populate an imported village within its fixed permissions.
     Authored = 17,
+    /// Directed visits to a staffed local counter and back home.
+    Services = 19,
     /// Replay daily household histories from a confirmed employment fork.
     Futures = 16,
     /// Discover conflicts through authorized evidence at a historical cut.

@@ -250,3 +250,10 @@ fn given_parameters_when_admitting_then_require_the_same_tag_on_every_row() {
     assert_eq!(frame.program, Program::Parameters);
     assert_eq!(changed_input(3072 + 17, 18), Err(Error::Input));
 }
+
+#[test]
+fn given_local_services_when_admitting_then_require_the_same_tag_on_every_row() {
+    let frame = Frame::new(19, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Services);
+    assert_eq!(changed_input(3072 + 17, 19), Err(Error::Input));
+}
