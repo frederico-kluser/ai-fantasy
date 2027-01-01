@@ -1,14 +1,16 @@
-# AI Fantasy · Roteiro futuro da sociedade viva
+# AI Fantasy · Expansão da sociedade viva
 
-**Proposta para depois da PoC.** A pergunta que orienta esta expansão é o que se pode descobrir e mudar ao entrar no mercado de uma vila que viveu quinze dias sem o jogador. O comerciante recusou crédito a Ana. Quem ouviu a recusa? Quem sabe que ela perdeu o emprego? Como seria a mesma negociação se ela tivesse recebido o salário?
+**Frente local autorizada em 01/01/2027.** A pergunta que orienta esta expansão é o que se pode descobrir e mudar ao entrar no mercado de uma vila que viveu quinze dias sem o jogador. O comerciante recusou crédito a Ana. Quem ouviu a recusa? Quem sabe que ela perdeu o emprego? Como seria a mesma negociação se ela tivesse recebido o salário?
 
 O primeiro objetivo é seguir **uma decisão até suas causas** e interferir em uma delas. O segundo é mostrar como a notícia se espalha, como cada pessoa a interpreta e por que o bairro muda de comportamento. O terceiro é deixar o jogo descobrir essas histórias e dar voz aos personagens sem reescrever o passado.
 
-[Análise da PoC](#ponto-de-partida) · [DAG futuro](#dag-futuro) · [Contratos](#contratos-compartilhados) · [Fichas](#fichas-de-implementação) · [Uso pelo jogo](#uso-pelo-jogo) · [Medição](#medição-e-critérios-de-saída) · [Fontes](#fontes-e-limites)
+[Análise da PoC](#ponto-de-partida) · [DAG da expansão](#dag-da-expansão) · [Contratos](#contratos-compartilhados) · [Fichas](#fichas-de-implementação) · [Uso pelo jogo](#uso-pelo-jogo) · [Medição](#medição-e-critérios-de-saída) · [Fontes](#fontes-e-limites)
 
 ## Ponto de partida
 
-Leitura da revisão `1b05d9d`. O [ROADMAP vigente](<ROADMAP.md#dag>) e as [fichas v4](<docs/engineering/society-dag.md>) continuam sendo a fonte de estado das 18 tarefas. Na revisão analisada, quatro tinham prova integrada. Este arquivo propõe melhorias e hipóteses de teste. Os IDs `FUT` são locais a este documento, sem efeito na fila automática, nas provas ou na autorização de desenvolvimento.
+O [ROADMAP vigente](<ROADMAP.md#dag>) registra o estado de cada tarefa. As [fichas v4](<docs/engineering/society-dag.md#expansão-local>) remetem aos critérios completos desta página. A [decisão de planejamento](<docs/architecture/adr/0099-local-society-expansion.md>) permite avançar com o M1 enquanto as provas entre perfis aguardam a RTX.
+
+A tabela abaixo preserva o diagnóstico inicial da revisão `1b05d9d`, quando quatro tarefas tinham prova integrada. Na retomada, a [crônica de LIN-02](<docs/engineering/native-chronicle.md>) e a [visita de JOG-03](<docs/engineering/native-market-game.md>) já permitem comparar o mês e os desfechos na porta. A expansão precisa demonstrar como surgem as decisões e as consequências posteriores à intervenção.
 
 | Área | Evidência na revisão analisada | Consequência para o roteiro futuro |
 | --- | --- | --- |
@@ -23,15 +25,15 @@ Os sete marcos atuais já cobrem a primeira versão de fome, desvio de rota, com
 
 Há material reaproveitável além do piloto. Os módulos Rust citados nas fichas contêm regras ou ensaios isolados. Os documentos antigos da vila registram hipóteses e vetores de teste. Antes de adicionar uma regra, reproduzir o caso existente, identificar a diferença observável e integrar apenas o que falta. Se a PoC já cobrir toda uma ficha futura, registrar a evidência e retirar a duplicação ao revisar o plano.
 
-## DAG futuro
+## DAG da expansão
 
-Proponho usar `POR-02` como ponto comum de comparação após os sete marcos. É uma escolha de planejamento para manter a PoC pequena. A coluna **Requer** contém todas as dependências diretas da proposta. A coluna **Base** identifica o comportamento do DAG atual que será estendido. O número da ficha serve para referência.
+A referência comum é a [visita ao mercado no M1](<docs/evaluation/poc/JOG-03.md>). A coluna **Requer** indica as dependências de desenvolvimento. **Base** identifica o comportamento anterior a estender. A comparação entre placas continua no [marco de portabilidade](<docs/engineering/society-dag.md#por-02>). Para declarar compatibilidade das extensões, repetir a matriz nos dois perfis, incluindo o salvamento nos dois sentidos.
 
 | ID | Entrega | Requer | Base | Responsabilidade de escrita |
 | --- | --- | --- | --- | --- |
-| [FUT-01](#fut-01) | Agenda por lotes e revalidação | POR-02 | RIT-01, LIN-01 | Relógio e conflitos |
-| [FUT-02](#fut-02) | História por pessoa, local e papel | POR-02 | LIN-01, LIN-02 | Fatos e índices |
-| [FUT-03](#fut-03) | Vizinhança e escuta na GPU | POR-02 | MAP-02, FAL-02, POR-01 | Presença e canais |
+| [FUT-01](#fut-01) | Agenda por lotes e revalidação | JOG-03 | RIT-01, LIN-01 | Relógio e conflitos |
+| [FUT-02](#fut-02) | História por pessoa, local e papel | JOG-03 | LIN-01, LIN-02 | Fatos e índices |
+| [FUT-03](#fut-03) | Vizinhança e escuta na GPU | JOG-03 | MAP-02, FAL-02 | Presença e canais |
 | [FUT-04](#fut-04) | Lares, empregos e rotinas mutáveis | FUT-02 | MAP-01 a MAP-03, MER-01 | Ocupação e vínculos |
 | [FUT-05](#fut-05) | Memória privada e evocação | FUT-02 | NPC-01, LIN-02 | Episódios e relevância |
 | [FUT-06](#fut-06) | Emoções e personalidade em contexto | FUT-05 | NPC-01, FAL-01 | Avaliação e tendências |
@@ -44,11 +46,11 @@ Proponho usar `POR-02` como ponto comum de comparação após os sete marcos. É
 | [FUT-13](#fut-13) | Controle físico durante a gameplay | FUT-08 | JOG-01 a JOG-03 | Delegação de ações |
 | [FUT-14](#fut-14) | Descoberta de histórias e conflitos | FUT-04, FUT-12 | LIN-02 | Consultas de padrões |
 | [FUT-15](#fut-15) | Encenação externa dos diálogos | FUT-10 | FAL-01, JOG-03 | Projeção para o jogo |
-| [FUT-16](#fut-16) | Duas histórias verificáveis no dia 15 | FUT-09, FUT-13, FUT-14, FUT-15 | JOG-03, POR-01, POR-02 | Ensaio integrado |
+| [FUT-16](#fut-16) | Duas histórias verificáveis no dia 15 | FUT-09, FUT-13, FUT-14, FUT-15 | JOG-03, LIN-02 | Ensaio integrado |
 
 ```mermaid
 flowchart LR
-    P["POR-02 · PoC integrada"]
+    P["JOG-03 · Mercado no M1"]
     N1["01 · Agenda"]
     N2["02 · História"]
     N3["03 · Vizinhança"]
@@ -90,7 +92,7 @@ flowchart LR
 - **Frentes independentes.** Rotinas podem avançar junto com memória. Preços e controle físico podem avançar junto com obrigações. A projeção para encenação pode avançar assim que houver turnos. A descoberta de histórias espera os vínculos de trabalho e a transmissão dos relatos.
 - **Integração.** O último caso reúne todas as frentes. Uma ficha bloqueada retém apenas os seus descendentes. A paralelização vale para desenvolvimento e revisão. Os ensaios físicos continuam seriados e supervisionados.
 
-Cada frente produz propostas para os outros módulos. Apenas o responsável pelo saldo escreve o saldo, apenas o responsável pela crença altera o juízo e apenas o relógio fecha o instante. Isso evita que a mesma conversa crie uma dívida por dois caminhos. Se adotada, cada mudança de contrato entra primeiro em uma ficha pequena, com testes e versão explícita, de acordo com [D-51 a D-53](<docs/planning/decisions.md#sociedade-viva-para-jogos>).
+Cada frente produz propostas para os outros módulos. Apenas o responsável pelo saldo escreve o saldo, apenas o responsável pela crença altera o juízo e apenas o relógio fecha o instante. Isso evita que a mesma conversa crie uma dívida por dois caminhos. Cada mudança de contrato entra primeiro em uma ficha pequena, com testes e versão explícita, de acordo com [D-51 a D-54](<docs/planning/decisions.md#sociedade-viva-para-jogos>).
 
 ## Contratos compartilhados
 
@@ -98,7 +100,7 @@ Cada frente produz propostas para os outros módulos. Apenas o responsável pelo
 
 Seguir o [ADR 0090](<docs/architecture/adr/0090-native-gpu-engine.md>) e o [ADR 0097](<docs/architecture/adr/0097-living-society.md>). A CPU valida formatos, admite recursos, submete trabalho, transporta cópias e cuida de arquivos. Kernels Rust em uma GPU resolvem escolhas, conflitos, índices, filtros, projeções e publicação lógica. Na ausência de dispositivo compatível, devolver erro explícito. A rede e a LLM ficam fora da simulação.
 
-Os nomes abaixo descrevem **dados propostos**. A implementação deve mapear os campos já existentes antes de criar tipos ou alterar o formato dos arquivos.
+Os nomes abaixo descrevem **dados lógicos**. A implementação deve mapear os campos já existentes antes de criar tipos ou alterar o formato dos arquivos.
 
 | Registro | Campos lógicos mínimos | Regra de uso |
 | --- | --- | --- |
@@ -432,7 +434,7 @@ Guardar o escopo de autorização na sessão. O jogo não ganha acesso a memóri
 
 1. Partir da vila de 100 pessoas por 30 dias. Repetir em outra população admitida, por exemplo 300, conservando a duração. Comparar uma população dispersa e a mesma concentrada numa feira. Em outro ensaio, manter população e variar duração para isolar o custo da história. Os tamanhos são sugestões de teste.
 2. Para cada perfil, estimar memória por soma de `quantidade × bytes por linha` de cada coluna, incluindo índices, buffers temporários, revisões simultâneas, reserva e saídas. Conferir a estimativa contra o pico observado. Sob pressão crítica, interromper a carga e conservar a última raiz válida.
-3. Usar uma GPU de cada vez. Testar Metal → CUDA e CUDA → Metal em processos separados e repetir o resultado no perfil original. Conferir os dados lógicos canônicos, identificar separadamente os binários e seguir a [qualificação física v3](<docs/engineering/multiplatform-qualification.md>). Outros fabricantes precisam de adaptador, artefato e prova próprios.
+3. Usar uma GPU de cada vez. Para a qualificação entre perfis, testar Metal → CUDA e CUDA → Metal em processos separados e repetir o resultado no perfil original. Conferir os dados lógicos canônicos, identificar separadamente os binários e seguir a [qualificação física v3](<docs/engineering/multiplatform-qualification.md>). Outros fabricantes precisam de adaptador, artefato e prova próprios.
 4. Publicar hipóteses, sementes, cenário, versão de regras, hardware, tentativas com falhas, contagens e primeiro desvio. Nunca usar redução silenciosa da história individual, omissão de ouvintes ou mudança de personalidade como recurso de desempenho.
 5. Medir em separado o valor de cada extensão. Para preços aprendidos, comparar com preço fixo e conferir se as diferenças de informação mudam lances e consumo. Se o custo crescer e a experiência continuar igual, manter a regra mais simples.
 

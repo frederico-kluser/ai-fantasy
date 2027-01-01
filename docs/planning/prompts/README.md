@@ -4,6 +4,8 @@
 
 O [DAG v4](<../../../ROADMAP.md#dag>) informa o estado e as dependências de cada ID. As fichas vigentes ficam no [guia de execução](<../../engineering/society-dag.md>), na seção com o ID em minúsculas. Os arquivos individuais desta pasta documentam tarefas anteriores, incluindo as de memória que ainda exigem provas físicas.
 
+Para uma tarefa FUT, consultar também a [especificação de cada extensão](<../../../roadmap-futere.md#fichas-de-implementação>) e a [separação por perfil](<../../architecture/adr/0099-local-society-expansion.md>). A comparação física entre placas permanece pendente.
+
 Os três contratos iniciais são independentes. Cada um admite testes no host para verificar estruturas e interfaces. As decisões do mundo continuam na GPU.
 
 | Ficha vigente | Responsabilidade |

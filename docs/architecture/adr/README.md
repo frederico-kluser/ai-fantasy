@@ -16,6 +16,7 @@ Uma decisão arquitetural relevante fica registrada aqui. O ADR explica **por qu
 | [0094](<0094-mac-functional-check.md>) | Conferir os kernels no Mac antes do aceite na RTX | Aceito em 28/12/2026. |
 | [0095](<0095-local-gpu.md>) | Executar na GPU disponível e qualificar cada plataforma | Direção aceita em 30/12/2026. Metal parcial no M1. |
 | [0096](<0096-portable-qualification.md>) | Qualificar a execução por plataforma | Aceita em 30/12/2026. Recibos físicos v3. |
+| [0099](<0099-local-society-expansion.md>) | Desenvolver a sociedade local enquanto a portabilidade aguarda hardware | Expansão autorizada em 01/01/2027. |
 | [0098](<0098-witnessed-credit.md>) | Avaliar uma promessa pelo que a testemunha soube | Regra local de FAL-03. |
 | [0097](<0097-living-society.md>) | Simular uma sociedade viva para jogos | Direção aceita em 31/12/2026. Prova integrada pendente. |
 | [0013](<0013-product-is-a-conversation-simulator.md>) | O produto é um simulador de fatias de conversa | Protótipo. Substituído por [0090](<0090-native-gpu-engine.md>) no motor nativo. |
