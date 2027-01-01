@@ -69,7 +69,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | FUT-09 | Preços aprendidos por cada pessoa | FUT-08 | Concluída | [Prova](<docs/evaluation/poc/FUT-09.md>) |
 | FUT-10 | Conversas com vontades independentes | FUT-03, FUT-06 | Concluída | [Prova](<docs/evaluation/poc/FUT-10.md>) |
 | FUT-11 | Promessas, crédito e reparação | FUT-08, FUT-10 | Concluída | [Prova](<docs/evaluation/poc/FUT-11.md>) |
-| FUT-12 | Rumores, fontes e correções | FUT-11 | Pendente | — |
+| FUT-12 | Rumores, fontes e correções | FUT-11 | Concluída | [Prova](<docs/evaluation/poc/FUT-12.md>) |
 | FUT-13 | Controle físico durante a gameplay | FUT-08 | Pendente | — |
 | FUT-14 | Descoberta de histórias e conflitos | FUT-04, FUT-12 | Pendente | — |
 | FUT-15 | Encenação externa dos diálogos | FUT-10 | Concluída | [Prova](<docs/evaluation/poc/FUT-15.md>) |
