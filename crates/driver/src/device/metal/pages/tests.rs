@@ -215,3 +215,10 @@ fn given_rumors_when_admitting_then_bind_the_entire_batch() {
     assert_eq!(frame.program, Program::Rumors);
     assert_eq!(changed_input(3072 + 17, 12), Err(Error::Input));
 }
+
+#[test]
+fn given_delegation_when_admitting_then_bind_the_entire_batch() {
+    let frame = Frame::new(13, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Delegation);
+    assert_eq!(changed_input(3072 + 17, 13), Err(Error::Input));
+}
