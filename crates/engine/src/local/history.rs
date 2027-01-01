@@ -2,6 +2,8 @@
 use super::{LocalGpu, geometry, metal};
 use crate::{Call, Error, Outcome, Refusal, Rule};
 
+#[cfg(test)]
+mod replay;
 #[cfg(any(test, target_os = "macos"))]
 mod split;
 #[cfg(test)]
@@ -71,6 +73,10 @@ impl LocalGpu {
         geometry(calls.len(), block)?;
         if calls.iter().any(|call| !metal::supports(call.rule())) {
             return Err(Error::Shape);
+        }
+        #[cfg(test)]
+        if let Some(replies) = replay::lookup(calls) {
+            return Ok(replies);
         }
         #[cfg(target_os = "linux")]
         {
