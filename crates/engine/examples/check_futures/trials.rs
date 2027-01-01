@@ -1,15 +1,22 @@
 //! Post-payment intervention, predeclared seeds and one-axis scale comparisons.
 use super::*;
 
+impl door::Input {
+    pub(super) fn from_visit(visit: &Census, price: u32) -> Self {
+        let buyer = visit.day(7, 15).unwrap();
+        Self {
+            cash: buyer.accounts()[0],
+            seller: visit.day(9, 15).unwrap().accounts()[0],
+            hunger: buyer.hunger(),
+            price,
+        }
+    }
+}
+
 impl Trial<'_> {
     pub(super) fn door(&self, b: &Path) -> [Vec<u8>; 2] {
         let buyer = b.visit.day(7, 15).unwrap();
-        let input = door::Input {
-            cash: buyer.accounts()[0],
-            seller: b.visit.day(9, 15).unwrap().accounts()[0],
-            hunger: buyer.hunger(),
-            price: b.social.quote,
-        };
+        let input = door::Input::from_visit(&b.visit, b.social.quote);
         let original = b.visit.save();
         let f = door::play(self.gpu, self.width, input);
         same(&original, &b.visit.save());

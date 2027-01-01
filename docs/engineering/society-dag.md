@@ -291,7 +291,7 @@ O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV ap
 
 ### VIV-01
 
-**Levar a retirada interrompida até o dia 30.** A [prova de Ana](<../evaluation/poc/FUT-16.md>) mede o bloqueio em separado. Reunir agenda, tentativas físicas e livro de compras na mesma continuação.
+**Levar a retirada interrompida até o dia 30.** A [prova de Ana](<../evaluation/poc/FUT-16.md>) mede o bloqueio em separado. Reunir agenda, tentativas físicas e livro de compras na mesma continuação. Ver o [plano da retirada](<native-interrupted-pickup.md>).
 
 1. **T1** · Salvar antes da chegada no dia 15 e variar apenas a porta. Confirmar a primeira diferença na retirada, o caixa, a custódia, a fome e a próxima ação em cada ramo.
 2. **T2** · Reabrir a tentativa em outro processo. Repetir o resultado, depois enviar uma resposta conflitante e uma de outro ramo. Exigir um único efeito válido.

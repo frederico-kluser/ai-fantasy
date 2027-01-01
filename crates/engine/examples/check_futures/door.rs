@@ -16,6 +16,12 @@ const DAY: u32 = 15 * 86_400;
 const PAY: u32 = DAY + 400;
 const ARRIVE: u32 = DAY + 408;
 const END: u32 = DAY + 409;
+const GATE: Lock = Lock {
+    by: 9,
+    place: 1,
+    from: ARRIVE,
+    through: ARRIVE,
+};
 const HOLD: u32 = 15030;
 const PAYMENT: u32 = 15031;
 const PICKUP: u32 = 15040;
@@ -75,6 +81,12 @@ fn caused(open: &Session<'_>, closed: &Session<'_>) {
     let b = closed.receipt().unwrap();
     assert_eq!(a.report, b.report);
     assert_eq!(a.report.key, KEY);
+    consequences(open, closed);
+}
+
+fn consequences(open: &Session<'_>, closed: &Session<'_>) {
+    let a = open.receipt().unwrap();
+    let b = closed.receipt().unwrap();
     assert_eq!((a.place, b.place), (1, 1));
     assert_eq!((a.finding, b.finding), (Finding::Collected, Finding::Door));
     assert_eq!(a.collection.status, Status::Applied);
@@ -220,13 +232,7 @@ impl Run<'_> {
     }
 
     fn arrivals(&self, open: &mut Session<'_>, closed: &mut Session<'_>) {
-        let gate = Lock {
-            by: 9,
-            place: 1,
-            from: ARRIVE,
-            through: ARRIVE,
-        };
-        closed.lock(self.0, gate, self.1).unwrap();
+        closed.lock(self.0, GATE, self.1).unwrap();
         assert_eq!(closed.revision(), open.revision() + 1);
         assert_eq!(closed.ledger(), open.ledger());
         assert_eq!(closed.pending(), open.pending());
@@ -266,3 +272,6 @@ impl Run<'_> {
 
 #[path = "door/archive.rs"]
 mod archive;
+
+#[path = "door/continuation.rs"]
+mod continuation;
