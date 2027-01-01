@@ -63,4 +63,4 @@ bash scripts/metal/qualify.sh services PASTA_EXTERNA_NOVA SHA_BASE
 python3 -B scripts/metal/record.py services PASTA_EXTERNA_NOVA
 ```
 
-O aceite do perfil depende da coleta física e da revisão dos [controles cumulativos](<gpu-qualification.md#controles-cumulativos>).
+A [prova no Apple M1](<../evaluation/poc/UNI-02.md>) confirmou a mesma saída em quatro modos e os [controles cumulativos](<gpu-qualification.md#controles-cumulativos>). O maior comando durou 5.709 µs. Ocultar o balcão preservou os horários, os saldos e a entrega.
