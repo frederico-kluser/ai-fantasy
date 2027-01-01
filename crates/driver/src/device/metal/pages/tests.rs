@@ -152,3 +152,10 @@ fn given_routines_when_admitting_then_bind_the_entire_batch() {
     assert_eq!(frame.program, Program::Routines);
     assert_eq!(changed_input(3072 + 17, 4), Err(Error::Input));
 }
+
+#[test]
+fn given_recall_when_admitting_then_bind_the_entire_batch() {
+    let frame = Frame::new(5, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Recall);
+    assert_eq!(changed_input(3072 + 17, 5), Err(Error::Input));
+}

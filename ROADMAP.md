@@ -62,7 +62,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | FUT-02 | História por pessoa, local e papel | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-02.md>) |
 | FUT-03 | Vizinhança e escuta na GPU | JOG-03 | Concluída | [Prova](<docs/evaluation/poc/FUT-03.md>) |
 | FUT-04 | Lares, empregos e rotinas mutáveis | FUT-02 | Concluída | [Prova](<docs/evaluation/poc/FUT-04.md>) |
-| FUT-05 | Memória privada e evocação | FUT-02 | Pendente | — |
+| FUT-05 | Memória privada e evocação | FUT-02 | Concluída | [Prova](<docs/evaluation/poc/FUT-05.md>) |
 | FUT-06 | Emoções e personalidade em contexto | FUT-05 | Pendente | — |
 | FUT-07 | Objetivos, planos e tempo de viagem | FUT-01, FUT-06 | Pendente | — |
 | FUT-08 | Compra, retirada e consumo separados | FUT-07 | Pendente | — |
