@@ -7,6 +7,8 @@ use crate::{Error, LocalGpu, Refusal};
 pub enum Program {
     /// Agenda with up to four pages of competing events.
     Agenda = 1,
+    /// Private episodic recall at a knowledge cut.
+    Recall = 5,
     /// Household links, job intervals and visits.
     Routines = 4,
     /// Local acoustic neighborhoods and witness projections.

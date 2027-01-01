@@ -1,6 +1,8 @@
 //! Bounded biographies on top of the confirmed event clock.
 //!
-//! Keep [Book] private. The simulation host issues [Session]s to residents.
+//! The trusted coordinator keeps [Book] and [Session]s private. Historical
+//! receipts describe what was disclosed. For a resident’s current perspective,
+//! use [crate::recall::Memory::inspect] at the current cut.
 //! Only a technical observer should receive [Book::diagnostics]. Knowledge
 //! comes from receipts, independently of a person's participation in a fact.
 use crate::{
@@ -248,6 +250,15 @@ impl Book {
         })
     }
 
+    // Transfer the private tables unchanged for a device-side receipt lookup.
+    // Callers can check the owning branch without copying either table.
+    pub(crate) fn evidence(&self, output: Option<&mut Vec<u32>>) -> u32 {
+        if let Some(words) = output {
+            self.root.encode(words);
+        }
+        self.branch
+    }
+
     /// Privileged access to the complete event agenda and its decisions.
     #[must_use]
     pub fn journal(&self) -> &Journal {
@@ -292,7 +303,9 @@ impl Book {
         })
     }
 
-    /// Limit queries to the named resident's own receipts.
+    /// Audit the named resident's historical disclosures. A receipt can retain
+    /// details the resident has since forgotten. Keep this session with the
+    /// trusted coordinator and use [crate::recall::Memory] for current recall.
     ///
     /// # Errors
     /// Rejects the reserved diagnostic identity.
@@ -346,5 +359,15 @@ impl Session<'_> {
         let request = self.request(query, skip);
         let output = self.gpu.resolve(Program::Biography, &request, self.block)?;
         self.decode(&output, query, skip)
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn recall_sample() -> Book {
+    // Transport tests only. This journal has a pending event and one refusal.
+    Book {
+        branch: 1,
+        journal: crate::journal::tests::fixture(),
+        root: Arc::default(),
     }
 }
