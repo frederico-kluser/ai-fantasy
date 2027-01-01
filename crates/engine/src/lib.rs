@@ -73,5 +73,6 @@ pub mod routines;
 pub mod rumors;
 pub mod society;
 pub mod staging;
+pub mod stories;
 pub mod turns;
 pub mod walk;

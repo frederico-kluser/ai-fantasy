@@ -71,7 +71,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | FUT-11 | Promessas, crédito e reparação | FUT-08, FUT-10 | Concluída | [Prova](<docs/evaluation/poc/FUT-11.md>) |
 | FUT-12 | Rumores, fontes e correções | FUT-11 | Concluída | [Prova](<docs/evaluation/poc/FUT-12.md>) |
 | FUT-13 | Controle físico durante a gameplay | FUT-08 | Concluída | [Prova](<docs/evaluation/poc/FUT-13.md>) |
-| FUT-14 | Descoberta de histórias e conflitos | FUT-04, FUT-12 | Pendente | — |
+| FUT-14 | Descoberta de histórias e conflitos | FUT-04, FUT-12 | Concluída | [Prova](<docs/evaluation/poc/FUT-14.md>) |
 | FUT-15 | Encenação externa dos diálogos | FUT-10 | Concluída | [Prova](<docs/evaluation/poc/FUT-15.md>) |
 | FUT-16 | Duas histórias verificáveis no dia 15 | FUT-09, FUT-13, FUT-14, FUT-15 | Pendente | — |
 
