@@ -9,8 +9,7 @@ use hermeneutic_core::{
 
 #[path = "door.rs"]
 mod door;
-#[path = "market.rs"]
-mod market;
+use super::market;
 
 const NOW: u64 = 15 * 86_400;
 const BUYER: usize = 7;

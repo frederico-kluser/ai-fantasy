@@ -3,6 +3,8 @@
 use hermeneutic_core::LocalGpu;
 #[path = "check_market/consumer.rs"]
 mod consumer;
+#[path = "check_market/market.rs"]
+mod market;
 #[cfg(test)]
 use consumer::first_difference;
 

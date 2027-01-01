@@ -4,6 +4,9 @@ use super::{Call, Decision, LocalGpu, Rule, valid_layout};
 use crate::{chronicle::Chronicle, journal::checksum, scene::Act};
 use std::{cell::RefCell, collections::BTreeMap};
 
+#[path = "../../../examples/check_market/market.rs"]
+mod market;
+
 // Use a single canonical source path for both the example and the library
 // harness so the coverage report combines their executions.
 mod consumer {

@@ -2,8 +2,7 @@
 use hermeneutic_core::{LocalGpu, chronicle::Chronicle};
 use std::{io, time::Instant};
 
-#[path = "../check_market/market.rs"]
-mod market;
+use super::market;
 #[path = "observations.rs"]
 mod observations;
 #[path = "walk.rs"]

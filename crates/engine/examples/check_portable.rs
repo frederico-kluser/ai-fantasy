@@ -12,6 +12,8 @@ use std::{
 
 #[path = "check_portable/consumer.rs"]
 mod consumer;
+#[path = "check_market/market.rs"]
+mod market;
 
 fn client(worker: &Path) -> Result<LocalGpu, Error> {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../kernels/probe/reviewed");
