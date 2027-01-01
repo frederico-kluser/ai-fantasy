@@ -74,7 +74,7 @@ pub struct Occupation {
 }
 
 impl Readiness {
-    fn decode(tag: u32, missing: u32) -> Option<Self> {
+    pub(super) fn decode(tag: u32, missing: u32) -> Option<Self> {
         match (tag, missing) {
             (0, 0) => Some(Self::Ready),
             (1, 0) => Some(Self::Crisis),
@@ -125,7 +125,7 @@ impl Occupation {
 
 impl WorldMap<'_> {
     pub(super) fn occupation_request(&self, supply: FoodSupply) -> Result<Call, RouteError> {
-        if self.buildings.len() > BUILDINGS {
+        if self.authored || self.buildings.len() > BUILDINGS {
             return Err(Error::Shape.into());
         }
         let mut words = self.network([
@@ -151,6 +151,8 @@ impl LocalGpu {
     /// fewer portions than people. Incompatibilities return a [Readiness] diagnosis.
     ///
     /// # Errors
+    /// Rejects a [crate::world_map::authored::AuthoredVillage] view. This allocator
+    /// cannot honor fixed residents or distinguish stores from homes.
     /// Accepts 1 to 16 places, up to 32 routes and up to 16 buildings.
     /// The supply must name a known place. Zero population is refused by the
     /// device. The transport requires blocks of 64, 128 or 256 threads.
