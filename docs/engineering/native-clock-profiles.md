@@ -1,6 +1,6 @@
 # Comparar o relógio em Metal e CUDA
 
-[POR-01](<society-dag.md#por-01>) continua bloqueada pelos prazos das medições instrumentadas. A [coleta da RTX e a comparação offline](<../evaluation/poc/POR-01-rtx.md>) confirmaram os mesmos 21.973 bytes do relógio em Metal e CUDA. Os dois perfis usaram a mesma revisão técnica.
+[POR-01](<society-dag.md#por-01>) volta à fila para corrigir os atrasos das medições instrumentadas. A [coleta da RTX e a comparação offline](<../evaluation/poc/POR-01-rtx.md>) confirmaram os mesmos 21.973 bytes do relógio em Metal e CUDA. Os dois perfis usaram a mesma revisão técnica.
 
 ## Coleta do M1
 
@@ -13,6 +13,12 @@ A medição registrou pico de RSS de 32260096 bytes, pico no dispositivo de 2506
 Na mesma revisão, os 69 despachos da passagem normal terminaram em 117.215.604 µs. O maior lançamento levou 3.877 µs de parede. O [anexo CUDA](<../evaluation/poc/POR-01-cuda.txt>) conserva a saída e a telemetria. O [relatório](<../evaluation/poc/POR-01-rtx.md>) mostra como reler os dois anexos sem executar a simulação.
 
 Os [diagnósticos](<../evaluation/poc/POR-01-diagnostics.txt>) registram os controles isolados e as interrupções no produto. Na passagem instrumentada mais longa, o supervisor confirmou 60 dos 69 despachos antes de interromper. Em outra passagem, o 13º lançamento excedeu 100 ms. É preciso investigar esses intervalos e concluir as quatro ferramentas no processo filho, mantendo a supervisão. Alterar a revisão técnica exige repetir a coleta do M1 e da RTX.
+
+### Como localizar os atrasos
+
+No último despacho de cada tentativa, separar a admissão, a solicitação de memória (`request_us`), a autorização (`grant_us`) e a resposta (`reply_us`). Sete interrupções ficaram sem registro de autorização. Em `synccheck-1` houve autorização e faltou resposta. Em `mem-3` houve resposta e o lançamento levou 141.435 µs. O intervalo até a solicitação inclui o preparo do filho e a carga do módulo. Um campo ausente fica sem medida.
+
+Na retomada, manter o preparo a frio, o supervisor, as margens, o orçamento de observações e o teto de 100 ms por lançamento. Cada uma das quatro ferramentas precisa terminar sua própria série de 69 despachos com o vetor completo. Conservar as interrupções anteriores.
 
 ## Plano
 
