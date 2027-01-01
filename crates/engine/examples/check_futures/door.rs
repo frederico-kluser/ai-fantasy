@@ -275,3 +275,6 @@ mod archive;
 
 #[path = "door/continuation.rs"]
 mod continuation;
+
+#[path = "door/month.rs"]
+mod month;

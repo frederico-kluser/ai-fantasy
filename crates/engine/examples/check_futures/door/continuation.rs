@@ -1,4 +1,5 @@
 //! VIV-01. Keep the pre-arrival handoff distinct from the month-end control.
+use super::month::Period;
 use super::*;
 use crate::{BASE, Census, Order, Policy, Trial, bundle, handoff, io, receipt, same, social};
 use hermeneutic_core::{Refusal, society::SocietyError};
@@ -25,7 +26,11 @@ impl Trial<'_> {
         let pause = run.pause(p.source());
         let prefix = bundle(&visit, &story);
         let file = handoff::pack(prefix, &p.prices.save(), &pause.save()).unwrap();
-        let direct = run.complete(&p, &input, &pause);
+        let period = Period {
+            visit: &visit,
+            order: Order::Forward,
+        };
+        let direct = run.complete(&p, &input, &pause, period);
         same(
             handoff::Cut::decode(&file).unwrap().prefix,
             &bundle(&visit, &story),
@@ -33,6 +38,10 @@ impl Trial<'_> {
         same(&direct, &self.transfer(&file, Some("pickup")));
         println!(
             "pickup width={} pause=1296407 arrival=1296408 follow=1296409 branches=3/4 restart=equal",
+            self.width
+        );
+        println!(
+            "month width={} days=30 retry=1296410 eaten=1296409/1296411 cash=2/18 daily=equal absent=98 histories=distinct",
             self.width
         );
         vec![file, direct]
@@ -53,13 +62,23 @@ impl Trial<'_> {
         same(&p.prices.save(), file.prices);
         let pause = Session::reopen(self.gpu, p.source(), file.session, self.width).unwrap();
         same(&pause.save(), file.session);
-        let output = run.complete(&p, &input, &pause);
+        let period = Period {
+            visit: &visit,
+            order: Order::Reverse,
+        };
+        let output = run.complete(&p, &input, &pause, period);
         io::stdout().lock().write_all(&output).unwrap();
     }
 }
 
 impl Run<'_> {
-    fn complete(&self, p: &Purchase, input: &Input, pause: &Session<'_>) -> Vec<u8> {
+    fn complete(
+        &self,
+        p: &Purchase,
+        input: &Input,
+        pause: &Session<'_>,
+        period: Period<'_>,
+    ) -> Vec<u8> {
         let original = pause.save();
         assert_eq!(p.ledger.balance(9).unwrap().account.cash, 18);
         assert_eq!(pause.pending().unwrap().key(), KEY);
@@ -87,7 +106,7 @@ impl Run<'_> {
         self.finished(&mut open, &p.ledger);
         self.finished(&mut closed, &p.ledger);
         same(&original, &pause.save());
-        handoff::append(Vec::new(), [&p.archive(&open), &p.archive(&closed)]).unwrap()
+        period.finish(self, p, &open, &closed)
     }
 
     fn child<'a>(&self, pause: &Session<'a>, branch: u64) -> Session<'a> {
@@ -139,7 +158,7 @@ impl Run<'_> {
     }
 }
 
-fn settlement(current: &Ledger, paid: &Ledger) {
+pub(super) fn settlement(current: &Ledger, paid: &Ledger) {
     assert_eq!(current.receipt(PAYMENT), paid.receipt(PAYMENT));
     assert_eq!(current.balance(9), paid.balance(9));
     let buyer = current.balance(7).unwrap();
