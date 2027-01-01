@@ -83,7 +83,11 @@ def check_trial(logs, case, trial):
 def libraries(logs, case):
     manifest = json.loads(logs['probe/manifest.json'])['kernels']
     demand({k: v['library'] for k, v in manifest.items()} == LIBRARIES, 'manifest')
-    if any(job == 14 for job, _, _ in case.jobs):
+    if case.name == 'services':
+        demand(manifest['geography'].get('entry') == 'hc_history_v1', 'geography entry')
+        for name in ('services', 'agenda', 'appraisal', 'goals', 'pickup'):
+            demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
+    elif any(job == 14 for job, _, _ in case.jobs):
         demand(manifest[case.name]['entry'] == 'hc_society_v1', 'society entry')
     measured = logs['meter/margins.identities'].splitlines()
     plain = logs['probe.log'].splitlines()
