@@ -104,7 +104,7 @@ Usar somente a biblioteca em um consumidor de teste local. Comparar execução a
 
 ### POR-01
 
-**Bloqueada por hardware.** A [coleta do M1 e o roteiro para a RTX](<native-clock-profiles.md>) registram a revisão, a comparação e os controles pendentes. Retomar com uma RTX 4070 Laptop em Linux x86-64. Confirmar os mesmos vetores nas duas placas e guardar as medições e os controles de cada perfil.
+**Bloqueada pelos prazos na instrumentação CUDA.** A [comparação física](<../evaluation/poc/POR-01-rtx.md>) confirmou os mesmos 69 registros no M1 e na RTX 4070 Laptop. Isolar o tempo de preparação, lançamento e resposta do filho supervisionado. Completar os quatro diagnósticos da [receita](<native-clock-profiles.md>) com os limites vigentes e repetir a comparação em ambos os perfis se mudar a revisão técnica.
 
 Executar em uma placa de cada vez. Comparar os vetores comuns do relógio no M1 e na RTX, recusar dispositivo incompatível sem fallback e medir recursos por perfil. Repetir ao ampliar a cobertura.
 

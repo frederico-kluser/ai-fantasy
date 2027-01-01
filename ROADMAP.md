@@ -8,7 +8,9 @@
 
 A [prova do mercado](<docs/evaluation/poc/JOG-03.md>) concluiu os seis primeiros marcos no Apple M1. A visita preserva o histórico dos 100 moradores por 30 dias. Os dois desfechos físicos seguem a compradora até a próxima intenção. O [cenário](<docs/engineering/native-market-game.md>) usa um calendário fixo e uma entrega externa de alimento para testar a caminhada.
 
-A [expansão local](<roadmap-futere.md>) foi autorizada em 01/01/2027. Ela parte de JOG-03 para investigar como decisões de emprego, crédito e transmissão de notícias mudam a vida da vila. A [portabilidade](<docs/engineering/native-clock-profiles.md>) continua em paralelo, com coleta parcial no M1 e execução física pendente na RTX. Cada resultado vale para o perfil medido.
+A [expansão local](<roadmap-futere.md>) foi autorizada em 01/01/2027. A [prova dos dois futuros](<docs/evaluation/poc/FUT-16.md>) comparou a dívida de Ana, as notícias sobre o emprego e a resposta a um novo pedido de crédito. A [apresentação em HTML](<docs/ai-fantasy.html>) permite consultar a história e os limites dos testes.
+
+Na [comparação física do relógio](<docs/evaluation/poc/POR-01-rtx.md>), o M1 e a RTX 4070 Laptop produziram os mesmos 69 registros na revisão ensaiada. As séries instrumentadas em CUDA excederam os prazos do supervisor. POR-01 continua bloqueada. POR-02 aguarda o aceite para cruzar os salvamentos em dois sentidos e medir duas escalas.
 
 O [índice nativo anterior](<ROADMAP-native.md#dag>) preserva as 136 fichas, o inventário da conversão e os recibos. Na transição havia 11 concluídas e quatro conferidas. Os recibos de VRM-04 a VRM-07 e a [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) elevaram o total a 16 e liberaram o [relógio por eventos](<docs/engineering/native-timeline.md>). O [roteiro TypeScript](<ROADMAP-legacy.md>) permanece como referência.
 
