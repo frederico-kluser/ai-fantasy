@@ -7,6 +7,10 @@
 //! assert_eq!((info.compute.major, info.compute.minor), (8, 9));
 //! ```
 
+// Compile the public consumer unchanged in the offline transport tests.
+#[cfg(test)]
+extern crate self as hermeneutic_core;
+
 use hermeneutic_driver as driver;
 pub use hermeneutic_schema::ComputeCapability;
 pub use hermeneutic_schema::batch::Mode;

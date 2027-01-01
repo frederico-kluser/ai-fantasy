@@ -31,7 +31,11 @@ O teste procura a primeira divergência nos cortes de partida, interrupção, es
 
 ## Reprodução
 
-Use `cargo test --frozen -p hermeneutic-core --example check_market` para testar a comparação sem dispositivo. Para o ensaio físico, prepare o [perfil Metal](<native-metal.md#execução-local>) e execute os comandos na raiz.
+Use `cargo test --frozen -p hermeneutic-core --example check_market` para testar a localização da primeira diferença. Execute `cargo test --frozen -p hermeneutic-core --lib recorded_visit` para repetir a visita e as duas caminhadas sem dispositivo. Os dois testes usam o mesmo [consumidor](<../../crates/engine/examples/check_market/consumer.rs>) da execução física.
+
+A [gravação de transporte](<../../crates/engine/src/local/history/market.txt>) contém 393 lotes capturados no M1 com largura 64, incluindo duas recusas por conflito. Uma chave isolada reutiliza uma resposta anterior deste arquivo ou da [gravação do mês](<../../crates/engine/src/local/history/chronicle.txt>). Os registros completos seguem o [formato de LIN-02](<native-chronicle.md#reprodução>), com `Conflict` para a recusa. O teste exige todas as ocorrências. Uma entrada sem resposta gravada interrompe o teste. A reprodução fica restrita à compilação de teste da biblioteca.
+
+Para o ensaio físico, prepare o [perfil Metal](<native-metal.md#execução-local>) e execute os comandos na raiz.
 
 ```bash
 cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
