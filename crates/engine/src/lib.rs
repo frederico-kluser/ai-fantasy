@@ -69,6 +69,7 @@ pub mod planning;
 pub mod prices;
 pub mod recall;
 pub mod routines;
+pub mod rumors;
 pub mod society;
 pub mod staging;
 pub mod turns;

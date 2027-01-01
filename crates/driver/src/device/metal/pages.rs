@@ -23,6 +23,7 @@ type Payload<'a> = Result<&'a [[u8; 4]], Refusal>;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum Program {
     Agenda,
+    Rumors,
     Prices,
     Loans,
     Staging,
@@ -40,6 +41,7 @@ impl Program {
     fn decode(tag: u32) -> Result<Self, Error> {
         match tag {
             1 => Ok(Self::Agenda),
+            12 => Ok(Self::Rumors),
             9 => Ok(Self::Prices),
             11 => Ok(Self::Loans),
             15 => Ok(Self::Staging),
