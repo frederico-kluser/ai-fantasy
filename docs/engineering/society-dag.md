@@ -147,7 +147,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### UNI-01
 
-**Receber uma vila parcialmente definida.** Estender [MAP-03](#map-03) sem substituir o cenário do autor. [UNI-04](#uni-04) amplia a prova para territórios e comércio entre sociedades.
+**Receber uma vila parcialmente definida.** O [contrato de importação](<authored-village.md>) descreve as entradas e os testes. Estender [MAP-03](#map-03) sem substituir o cenário do autor. [UNI-04](#uni-04) amplia a prova para territórios e comércio entre sociedades.
 
 1. **T1** · Importar uma vila com coordenadas X e Y, unidades, casas, mercado, oficina e espaços permitidos. Comparar IDs, ligações e tempos com a origem. Manter a ocupação gerada separada do mapa.
 2. **T2** · Preservar moradores fornecidos, vínculos, cargos, bens e saldo inicial. Completar somente as vagas e lotes autorizados até a população solicitada. Reconciliar pessoas, recursos, postos e moradias.

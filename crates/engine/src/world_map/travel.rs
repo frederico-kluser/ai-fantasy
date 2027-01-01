@@ -135,6 +135,7 @@ impl GeneratedMap {
             buildings: &self.buildings,
             routes: &self.routes,
             scenario: self.scenario,
+            authored: false,
         }
     }
 

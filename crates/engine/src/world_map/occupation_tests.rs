@@ -267,3 +267,20 @@ fn given_an_underfilled_last_home_when_the_population_fits_then_keep_the_reply()
     let values = [2, 6, 0, 0, 6, 0, 0, 6, 0, 0, 2, 1, 0, 5, 5, 2, 5, 1, 1];
     assert!(valid_reply(&call, &values));
 }
+
+#[test]
+fn given_authored_homes_when_requesting_anonymous_occupation_then_refuse_to_drop_constraints() {
+    use super::authored::{AuthoredVillage, Initial, Layout, Site};
+    let layout = Layout {
+        sites: &[Site { id: 99, x: 0, y: 0 }],
+        centimetres_per_unit: std::num::NonZeroU32::MIN,
+        premises: &[],
+        routes: &[],
+        plots: &[],
+    };
+    let village = AuthoredVillage::import(layout, Initial::default(), START).unwrap();
+    assert!(matches!(
+        village.map().occupation_request(SUPPLY),
+        Err(RouteError::Transport(Error::Shape))
+    ));
+}
