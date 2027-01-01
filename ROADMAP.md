@@ -144,7 +144,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | FUT-15 | Encenação externa dos diálogos | FUT-10 | Concluída | [Prova](<docs/evaluation/poc/FUT-15.md>) |
 | FUT-16 | Duas histórias verificáveis no dia 15 | FUT-09, FUT-13, FUT-14, FUT-15 | Concluída | [Prova](<docs/evaluation/poc/FUT-16.md>) |
 | UNI-01 | Preservar uma vila, seu mapa e seus moradores iniciais | MAP-03, FUT-04 | Concluída | [Prova](<docs/evaluation/poc/UNI-01.md>) |
-| CAL-01 | Configurar a vila de referência por parâmetros sem IA | UNI-01 | Pendente | — |
+| CAL-01 | Configurar a vila de referência por parâmetros sem IA | UNI-01 | Em curso | — |
 | UNI-02 | Resolver viagens e serviços locais dentro e fora de cena | UNI-01, FUT-07, FUT-08 | Pendente | — |
 | UNI-03 | Unificar consultas, ações e área ativa na API local | UNI-02, FUT-13, FUT-15 | Pendente | — |
 | VIV-01 | Integrar a retirada interrompida à história do mês | FUT-16 | Pendente | — |

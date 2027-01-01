@@ -85,6 +85,8 @@ def libraries(logs, case):
     demand({k: v['library'] for k, v in manifest.items()} == LIBRARIES, 'manifest')
     if any(job == 14 for job, _, _ in case.jobs):
         demand(manifest[case.name]['entry'] == 'hc_society_v1', 'society entry')
+    if case.name == 'parameters':
+        demand(manifest['authored']['entry'] == 'hc_society_v1', 'authored entry')
     measured = logs['meter/margins.identities'].splitlines()
     plain = logs['probe.log'].splitlines()
     balanced = logs['probe/identities.txt'].splitlines()
