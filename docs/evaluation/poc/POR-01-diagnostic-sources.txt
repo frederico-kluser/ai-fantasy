@@ -1,0 +1,711 @@
+----- control/main.rs -----
+//! Disposable negative diagnostic, run with compute-sanitizer --target-processes all.
+//! It cannot issue simulation work or change engine images, files, or state.
+mod driver;
+mod supervisor;
+
+use hermeneutic_driver::{device::{LocalId, Profile, Ready}, telemetry::Worker};
+use std::io::{self, Read, Write};
+
+#[derive(Clone, Copy)]
+struct Control {
+    name: &'static str,
+    negative: u32,
+}
+
+impl Control {
+    fn args() -> (Self, bool) {
+        let args: Vec<_> = std::env::args().skip(1).collect();
+        let name = match args[0].as_str() {
+            "access" => "access",
+            "leak" => "leak",
+            "init" => "init",
+            "sync" => "sync",
+            "race" => "race",
+            _ => panic!("unknown control"),
+        };
+        let negative = match args[1].as_str() {
+            "clean" => 0,
+            "negative" => 1,
+            _ => panic!("unknown control mode"),
+        };
+        let child = args.len() == 3 && args[2] == "--admitted";
+        assert!(args.len() == 2 || child);
+        (Self { name, negative }, child)
+    }
+}
+
+fn authorize(stage: u8) {
+    let mut pipe = io::stdout().lock();
+    pipe.write_all(&[stage]).unwrap();
+    pipe.flush().unwrap();
+    let mut confirmation = [0];
+    io::stdin().lock().read_exact(&mut confirmation).unwrap();
+    assert_eq!(confirmation[0], stage);
+    assert!(Worker::isolated(1));
+}
+
+fn child(control: Control) {
+    assert!(Worker::isolated(1));
+    let id = LocalId::receive(&mut io::stdin().lock()).unwrap();
+    let ready = Ready::prepare(1, id).unwrap();
+    Profile::send(Ok(ready.profile()), io::stdout().lock()).unwrap();
+    driver::run(control, id);
+    drop(ready);
+    authorize(b'F');
+}
+
+fn main() {
+    let (control, admitted) = Control::args();
+    if admitted {
+        child(control);
+    } else {
+        supervisor::run(control);
+    }
+}
+
+----- control/supervisor.rs -----
+//! A separate, bounded parent. Every stage needs a fresh sample.
+//! One private worker. No action can publish a simulation result.
+use crate::Control;
+use hermeneutic_driver::{
+    capacity::{Cause, Decision, Event, Footprint, GIB, MIB, Monitor, Order, Sample},
+    device::{LocalId, Profile},
+    telemetry::{self, Sampler, Sensor, Worker},
+};
+use std::{
+    io::{Read, Write}, process::{Child, Command, Stdio},
+    sync::mpsc::{self, Receiver, RecvTimeoutError},
+    thread, time::{Duration, Instant},
+};
+
+const PEAK: Footprint = Footprint {
+    rss: 512*MIB, pinned: 0, device: 528*MIB, buffers:16*MIB, disk:16*MIB,
+};
+
+struct Guard {
+    monitor:Monitor,
+    sampler:Option<Sampler>,
+    records:Vec<(Order,Event,Result<Sample,Sensor>)>,
+    child:Option<Child>,
+    profile:Option<Profile>,
+}
+
+impl Guard {
+    fn step(&mut self, order:Order, expected:Decision) {
+        let worker = self.child.as_ref().map(|c| Worker::of(c,1).for_context());
+        let sensor = self.sampler.as_mut().unwrap();
+        let reading = sensor.read(worker);
+        let event = self.monitor.step(sensor.now_us(),reading.ok(),order);
+        self.records.push((order,event,reading));
+        assert_eq!(event.decision,expected);
+        let s = reading.unwrap();
+        if let Some(p) = self.profile {
+            assert!(p.available(s.free.device,s.used.device) >= PEAK.device+2*GIB);
+        }
+    }
+
+    fn reply(&mut self, stage:u8) {
+        let input = self.child.as_mut().unwrap().stdin.as_mut().unwrap();
+        input.write_all(&[stage]).unwrap();
+        input.flush().unwrap();
+    }
+
+    fn spawn(&mut self, control:Control, id:LocalId) -> Receiver<Message> {
+        let mut command = Command::new("/usr/bin/systemd-run");
+        command.args(["--user","--quiet","--scope","--expand-environment=no"])
+            .arg(format!("--unit={}",Worker::scope(1)))
+            .arg(format!("--property=MemoryMax={}",Worker::CONTEXT_LIMIT))
+            .args(["--property=MemorySwapMax=0","--"])
+            .arg(std::env::current_exe().unwrap())
+            .arg(control.name).arg(if control.negative==0 {"clean"} else {"negative"})
+            .arg("--admitted").stdin(Stdio::piped()).stdout(Stdio::piped());
+        hermeneutic_driver::cache::configure(&mut command,None);
+        self.child = Some(command.spawn().unwrap());
+        let child = self.child.as_mut().unwrap();
+        id.send(child.stdin.as_mut().unwrap()).unwrap();
+        listen(child.stdout.take().unwrap())
+    }
+
+    fn receive(&mut self, rx:&Receiver<Message>, deadline:Instant) -> Message {
+        loop {
+            assert!(Instant::now() < deadline, "worker phase deadline");
+            match rx.recv_timeout(Duration::from_millis(60)) {
+                Ok(m) => return m,
+                Err(RecvTimeoutError::Timeout) => self.step(Order::Observe,Decision::Monitor),
+                Err(_) => panic!("worker disconnected"),
+            }
+        }
+    }
+
+    fn supervise(&mut self, rx:Receiver<Message>) {
+        let deadline=Instant::now()+Duration::from_secs(8);
+        let Message::Profile(p) = self.receive(&rx,deadline) else {panic!("no profile")};
+        self.profile=Some(p);
+        for &expected in b"CMBKF" {
+            let Message::Request(stage) = self.receive(&rx,deadline) else {panic!("missing stage")};
+            assert_eq!(stage,expected);
+            if stage==b'F' {
+                self.step(Order::Pause(1), Decision::Retreat(Cause::Requested));
+            } else {
+                self.step(Order::Observe,Decision::Monitor);
+            }
+            self.reply(stage);
+        }
+        self.reap(false);
+        self.monitor.released(1).unwrap();
+        self.sampler.take().unwrap().close().unwrap();
+    }
+
+    fn reap(&mut self, critical:bool) {
+        let mut child=self.child.take().unwrap();
+        let started=self.sampler.as_ref().unwrap().now_us();
+        if critical { let _=child.kill(); }
+        let until=Instant::now()+Duration::from_millis(175);
+        loop {
+            if let Ok(Some(status)) = child.try_wait() {
+                let end=self.sampler.as_ref().unwrap().now_us();
+                eprintln!("critical={critical} stop_us={started} reaped_us={end} status={status}");
+                if !critical {assert!(status.success());}
+                return;
+            }
+            if Instant::now() >= until {
+                let _=child.kill();
+                eprintln!("worker did not exit on time");
+                if !critical {panic!("late worker");}
+                return;
+            }
+            thread::sleep(Duration::from_millis(1));
+        }
+    }
+}
+
+impl Drop for Guard {
+    fn drop(&mut self) {
+        if self.child.is_some() { self.reap(true); }
+        if let Some(sensor)=self.sampler.take() { eprintln!("close={:?}",sensor.close()); }
+        for record in &self.records { eprintln!("{record:?}"); }
+        if let Some(profile)=self.profile { eprintln!("{profile}"); }
+    }
+}
+
+enum Message { Profile(Profile), Request(u8) }
+
+fn listen(mut input:std::process::ChildStdout) -> Receiver<Message> {
+    let (send,recv)=mpsc::sync_channel(1);
+    thread::spawn(move || {
+        let Ok(p) = Profile::receive(&mut input) else {return};
+        if send.send(Message::Profile(p)).is_err() {return;}
+        for _ in 0..5 {
+            let mut buf=[0];
+            if input.read_exact(&mut buf).is_err() {return;}
+            if send.send(Message::Request(buf[0])).is_err() {return;}
+        }
+    });
+    recv
+}
+
+pub fn run(control:Control) {
+    let id=telemetry::select(None).unwrap();
+    let mut guard=Guard {
+        monitor:Monitor::new(0),
+        sampler:Some(Sampler::start_for(id).unwrap()),
+        records:Vec::with_capacity(180),
+        child:None,
+        profile:None,
+    };
+    guard.step(Order::Observe,Decision::Idle);
+    thread::sleep(Duration::from_millis(75));
+    guard.step(Order::Begin(PEAK),Decision::Admit);
+    let rx=guard.spawn(control,id);
+    guard.supervise(rx);
+}
+
+----- control/driver.rs -----
+//! Fixed private CUDA context and embedded canary generated from gpu/kernel.rs.
+//! There is no option to select a file, arbitrary kernel, address, or GPU.
+use crate::{Control, authorize};
+use hermeneutic_driver::device::LocalId;
+use std::ffi::{c_char, c_void};
+use std::ptr::null_mut;
+use std::time::Instant;
+type Handle = *mut c_void;
+const IMAGE: &str = concat!(include_str!(env!("PROBE_PTX")), "\0");
+
+#[link(name = "cuda")]
+unsafe extern "C" {
+    fn cuDeviceGetCount(n: *mut i32) -> i32;
+    fn cuDeviceGet(d: *mut i32, ordinal: i32) -> i32;
+    fn cuDeviceGetUuid_v2(uuid: *mut [u8; 16], device: i32) -> i32;
+    fn cuCtxCreate_v2(ctx: *mut Handle, flags: u32, device: i32) -> i32;
+    fn cuCtxGetCurrent(ctx: *mut Handle) -> i32;
+    fn cuCtxDestroy_v2(ctx: Handle) -> i32;
+    fn cuMemGetInfo_v2(free: *mut usize, total: *mut usize) -> i32;
+    fn cuModuleLoadData(module: *mut Handle, image: *const c_void) -> i32;
+    fn cuModuleUnload(module: Handle) -> i32;
+    fn cuModuleGetFunction(f: *mut Handle, module: Handle, name: *const c_char) -> i32;
+    fn cuFuncGetAttribute(value: *mut i32, attribute: i32, f: Handle) -> i32;
+    fn cuFuncLoad(f: Handle) -> i32;
+    fn cuMemAlloc_v2(addr: *mut u64, bytes: usize) -> i32;
+    fn cuMemsetD8_v2(addr: u64, value: u8, bytes: usize) -> i32;
+    fn cuMemFree_v2(addr: u64) -> i32;
+    fn cuLaunchKernel(f: Handle, gx:u32,gy:u32,gz:u32,bx:u32,by:u32,bz:u32,
+                      shared:u32, stream: Handle, args:*mut Handle, extra:*mut Handle) -> i32;
+    fn cuCtxSynchronize() -> i32;
+}
+
+fn ok(code: i32) {
+    assert_eq!(code, 0, "CUDA driver failure");
+}
+
+fn selected(id: LocalId) -> i32 {
+    let (mut count, mut device, mut uuid) = (0, -1, [0u8; 16]);
+    // Ready::prepare already initialized the driver and verified the profile.
+    // These three calls recheck that the sole ordinal matches the private ID.
+    unsafe {
+        ok(cuDeviceGetCount(&mut count));
+        assert_eq!(count, 1);
+        ok(cuDeviceGet(&mut device, 0));
+        ok(cuDeviceGetUuid_v2(&mut uuid, device));
+    }
+    assert!(LocalId::receive(&mut uuid.as_slice()).unwrap() == id);
+    device
+}
+
+fn headroom() {
+    let (mut free, mut total) = (0usize, 0usize);
+    unsafe { ok(cuMemGetInfo_v2(&mut free, &mut total)) };
+    assert!(free <= total && free >= 2064 << 20);
+}
+
+struct Owner {
+    context: Handle,
+    module: Handle,
+    buffer: u64,
+}
+
+impl Owner {
+    fn context(device: i32) -> Self {
+        authorize(b'C');
+        let mut owner = Self { context:null_mut(), module:null_mut(), buffer:0 };
+        unsafe { ok(cuCtxCreate_v2(&mut owner.context, 4, device)); }
+        assert!(!owner.context.is_null());
+        headroom();
+        owner
+    }
+
+    fn function(&mut self, name:&str) -> Handle {
+        let entry = match name {
+            "access" | "leak" => c"ctrl_access",
+            "init" => c"ctrl_init",
+            "sync" => c"ctrl_sync",
+            "race" => c"ctrl_race",
+            _ => unreachable!(),
+        };
+        let mut handle = null_mut();
+        let mut arch = 0;
+        authorize(b'M');
+        unsafe {
+            ok(cuModuleLoadData(&mut self.module, IMAGE.as_ptr().cast()));
+            assert!(!self.module.is_null());
+            ok(cuModuleGetFunction(&mut handle, self.module, entry.as_ptr()));
+            assert!(!handle.is_null());
+            ok(cuFuncLoad(handle));
+            ok(cuFuncGetAttribute(&mut arch, 6, handle));
+        }
+        assert_eq!(arch,89);
+        headroom();
+        handle
+    }
+
+    fn reserve(&mut self, control: Control) {
+        let len = if control.name == "access" {8} else {4};
+        authorize(b'B');
+        unsafe {
+            ok(cuMemAlloc_v2(&mut self.buffer, len));
+            assert!(self.buffer != 0 && self.buffer % 4 == 0);
+            if control.name != "init" || control.negative == 0 {
+                ok(cuMemsetD8_v2(self.buffer, 0, len));
+                ok(cuCtxSynchronize());
+            }
+        }
+        headroom();
+    }
+
+    fn launch(&self, control: Control, f:Handle) -> (i32, i32, u128) {
+        let mut addr = self.buffer;
+        let mut negative = if control.name == "leak" {0} else {control.negative};
+        let mut args = [(&mut addr as *mut u64).cast(), (&mut negative as *mut u32).cast()];
+        let width = if control.name == "race" {64} else {32};
+        authorize(b'K');
+        let start = Instant::now();
+        let (launch, sync) = unsafe {
+            let result = cuLaunchKernel(f,1,1,1,width,1,1,0,null_mut(),args.as_mut_ptr(),null_mut());
+            (result, cuCtxSynchronize())
+        };
+        (launch, sync, start.elapsed().as_micros())
+    }
+
+    fn close(&mut self, leak: bool) -> [i32;4] {
+        let (mut result, mut current) = ([0;4], null_mut());
+        unsafe {
+            if self.buffer != 0 && !leak {
+                result[0] = cuMemFree_v2(self.buffer);
+            }
+            if !self.module.is_null() {
+                result[1] = cuModuleUnload(self.module);
+            }
+            if !self.context.is_null() {
+                result[2] = cuCtxDestroy_v2(self.context);
+            }
+            result[3] = cuCtxGetCurrent(&mut current);
+        }
+        self.buffer = 0;
+        self.module = null_mut();
+        self.context = null_mut();
+        if !current.is_null() { result[3] = -1; }
+        result
+    }
+}
+
+impl Drop for Owner {
+    fn drop(&mut self) {
+        if !self.context.is_null() {
+            eprintln!("aborted cleanup={:?}", self.close(false));
+        }
+    }
+}
+
+pub fn run(control:Control, id:LocalId) {
+    let mut owner = Owner::context(selected(id));
+    let function = owner.function(control.name);
+    owner.reserve(control);
+    let (launch,sync,micros) = owner.launch(control, function);
+    let leak = control.name=="leak" && control.negative==1 && launch==0 && sync==0;
+    let cleanup = owner.close(leak);
+    eprintln!("canary={} negative={} launch={launch} sync={sync} us={micros} retain_until_destroy={leak} cleanup={cleanup:?}",
+        control.name,control.negative);
+    // Never disguise a real driver failure, even during intentional violations.
+    assert!(micros <= 100_000);
+    ok(launch);
+    ok(sync);
+    assert_eq!(cleanup, [0;4]);
+}
+
+----- control/gpu/Cargo.toml -----
+[workspace]
+resolver="3"
+
+[package]
+name = "por01_negative"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "kernel.rs"
+
+[features]
+race = []
+
+[profile.release]
+panic = "abort"
+overflow-checks = true
+codegen-units = 1
+
+----- control/gpu/Cargo.lock -----
+version = 4
+
+[[package]]
+name = "por01_negative"
+version = "0.0.0"
+
+----- control/gpu/kernel.rs -----
+//! Detector canaries. No engine, no user data, no results returned to the host.
+#![no_std]
+#![feature(abi_ptx, stdarch_nvptx, link_llvm_intrinsics)]
+#![allow(internal_features)]
+
+use core::{arch::nvptx::_thread_idx_x, mem::MaybeUninit, ptr::read_volatile};
+#[cfg(feature="race")]
+use core::ptr::write_volatile;
+
+#[panic_handler]
+fn abort(_: &core::panic::PanicInfo<'_>) -> ! {
+    unsafe { core::arch::nvptx::trap() }
+}
+
+unsafe extern "llvm-intrinsic" {
+    #[link_name = "llvm.nvvm.bar.warp.sync"]
+    fn warp(mask: u32);
+}
+
+#[cfg(feature="race")]
+unsafe extern "C" {
+    fn scratch() -> *mut u32;
+}
+
+// Deliberate misalignment in the negative case. The range is [1,5) inside
+// an eight-byte allocation, with no mutation. A CUDA fault must abort the run.
+// These negative kernels intentionally violate the tested preconditions.
+// They are never linked to the product.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn ctrl_access(ptr: *const u8, negative: u32) {
+    if unsafe { _thread_idx_x() } == 0 {
+        let offset = (negative & 1) as usize;
+        unsafe { let _ = read_volatile(ptr.add(offset).cast::<u32>()); }
+    }
+}
+
+// MaybeUninit keeps the payload opaque. No bit is logged, branched on, or copied out.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn ctrl_init(ptr: *const MaybeUninit<u32>, _: u32) {
+    if unsafe { _thread_idx_x() } == 0 {
+        unsafe { let _ = read_volatile(ptr); }
+    }
+}
+
+// Exactly one complete warp, no loop, no branch, no inactive lane named.
+// Negative: lane 31 calls the instruction without being part of the mask.
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn ctrl_sync(_: *const u32, negative: u32) {
+    unsafe { warp(u32::MAX >> (negative & 1)); }
+}
+
+#[cfg(feature="race")]
+#[unsafe(no_mangle)]
+pub unsafe extern "ptx-kernel" fn ctrl_race(_: *const u32, negative: u32) {
+    let id = unsafe { _thread_idx_x() };
+    if id == 0 || id == 32 {
+        // Two four-byte slots inside this block, second slot aliases first
+        // only for the intentional, write-only WAW control.
+        let slot = ((id >> 5) & (1 ^ (negative & 1))) as usize;
+        unsafe { write_volatile(scratch().add(slot), id + 1); }
+    }
+}
+
+----- control/scratch.cu -----
+// A declaration and address conversion only. No control flow, reads or writes.
+extern "C" __attribute__((device)) unsigned *scratch() {
+    static __attribute__((shared)) unsigned slots[2];
+    return slots;
+}
+
+----- control/build-race.sh -----
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+export LC_ALL=C CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0
+home=$(cd "$(dirname "$0")" && pwd)
+cd "$home"
+repo=CHECKOUT
+dest=${1:?absolute new directory}
+kind=${2:-base}
+[[ "$dest" = /* && ! -e "$dest" && "$kind" =~ ^(base|race)$ ]]
+[[ $(git -C "$repo" rev-parse HEAD) == 60c41ebc4778b1a9b51863ed851a955631f13d24 ]]
+[[ -z $(git -C "$repo" status --porcelain) ]]
+[[ -z ${RUSTFLAGS:-} && -z ${CARGO_ENCODED_RUSTFLAGS:-} && -z ${RUSTC_WRAPPER:-} ]]
+mkdir "$dest"
+nightly=nightly-2026-12-20
+args=()
+if [[ "$kind" == race ]]; then
+    args=(--features race)
+    clang++ -x cuda --cuda-device-only -nocudainc -nocudalib --cuda-gpu-arch=sm_89 -Xclang -target-feature -Xclang +ptx78 \
+        -O3 -emit-llvm -c scratch.cu -o "$dest/shared.bc"
+fi
+for build in a b; do
+    flags='-C target-cpu=sm_89 -C target-feature=+ptx78'
+    if [[ "$kind" == race ]]; then
+        flags+=" -C link-arg=$dest/shared.bc"
+    fi
+    CARGO_TARGET_NVPTX64_NVIDIA_CUDA_RUSTFLAGS="$flags" \
+        cargo +"$nightly" build --release --manifest-path gpu/Cargo.toml --target-dir "$dest/$build" \
+        --target nvptx64-nvidia-cuda -Zbuild-std=core --frozen "${args[@]}"
+done
+image=nvptx64-nvidia-cuda/release/por01_negative.ptx
+cmp "$dest/a/$image" "$dest/b/$image"
+ptx="$dest/a/$image"
+grep -Fx '.target sm_89' "$ptx"
+grep -Fx '.version 7.8' "$ptx"
+grep -F 'bar.warp.sync' "$ptx"
+if [[ "$kind" == race ]]; then
+    grep -F '.shared' "$ptx"
+    grep -F 'ctrl_race' "$ptx"
+    if grep -E '\.extern.*scratch' "$ptx"; then exit 1; fi
+fi
+if grep -F '.b128' "$ptx"; then exit 1; fi
+cargo +1.100.1 build --release --frozen --target-dir "$dest/host" \
+    --manifest-path "$repo/Cargo.toml" --package hermeneutic-driver --lib
+libdirs=()
+for lib in "$dest"/host/release/build/hermeneutic-*/*/out; do libdirs+=(-L "dependency=$lib"); done
+PROBE_PTX="$ptx" rustc +1.100.1 --edition 2024 -O -C overflow-checks=yes \
+    --extern hermeneutic_driver="$dest/host/release/libhermeneutic_driver.rlib" \
+    "${libdirs[@]}" main.rs -o "$dest/por01-control"
+sha256sum "$ptx" "$dest/por01-control" gpu/kernel.rs *.rs *.sh scratch.cu > "$dest/ids"
+printf 'Review %s before running.\n' "$ptx"
+
+----- control/execute.sh -----
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+home=$(cd "$(dirname "$0")" && pwd)
+cd "$home"
+build=${1:?absolute build path}
+executor=${2:?absolute compute-sanitizer path}
+job=${3:?access leak sync init race}
+kind=${4:?clean or negative}
+out=${5:?new absolute output folder}
+[[ "$out" == /* && ! -e "$out" && -x "$executor" && "$kind" =~ ^(clean|negative)$ ]]
+[[ "$build" == /* && "$executor" == /* ]]
+case "$job" in
+    access|leak) args=(--tool memcheck --leak-check full);;
+    init) args=(--tool initcheck);;
+    sync) args=(--tool synccheck);;
+    race) args=(--tool racecheck --racecheck-report all)
+          grep -F 'ctrl_race' "$build/a/nvptx64-nvidia-cuda/release/por01_negative.ptx";;
+    *) exit 2;;
+esac
+mkdir "$out"
+sha256sum -c "$build/ids" > "$out/ids"
+"$executor" --version > "$out/version"
+args+=(--target-processes all --error-exitcode 77 --log-file "$out/detector.log")
+printf '%q ' "$executor" "${args[@]}" "$build/por01-control" "$job" "$kind" > "$out/command"
+status=0
+"$executor" "${args[@]}" "$build/por01-control" "$job" "$kind" \
+    > "$out/stdout" 2> "$out/supervisor" || status=$?
+printf '%s\n' "$status" > "$out/status"
+cat "$out/status" "$out/supervisor"
+cat "$out/detector.log"
+exit "$status"
+
+----- collection/probe-device.sh -----
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+home=CONTROL
+cd "$home"
+build=${1:?absolute build path}
+executor=${2:?absolute compute-sanitizer path}
+job=${3:?access leak sync init race}
+kind=${4:?clean or negative}
+out=${5:?new absolute output folder}
+[[ "$out" == /* && ! -e "$out" && -x "$executor" && "$kind" =~ ^(clean|negative)$ ]]
+[[ "$build" == /* && "$executor" == /* ]]
+case "$job" in
+    access|leak) args=(--tool memcheck --leak-check full);;
+    init) args=(--tool initcheck);;
+    sync) args=(--tool synccheck);;
+    race) args=(--tool racecheck --racecheck-report all)
+          grep -F 'ctrl_race' "$build/a/nvptx64-nvidia-cuda/release/por01_negative.ptx";;
+    *) exit 2;;
+esac
+mkdir "$out"
+sha256sum -c "$build/ids" > "$out/ids"
+"$executor" --version > "$out/version"
+args+=(--show-backtrace device --destroy-on-device-error kernel --target-processes all --error-exitcode 77 --log-file "$out/detector.log")
+printf '%q ' "$executor" "${args[@]}" "$build/por01-control" "$job" "$kind" > "$out/command"
+status=0
+"$executor" "${args[@]}" "$build/por01-control" "$job" "$kind" \
+    > "$out/stdout" 2> "$out/supervisor" || status=$?
+printf '%s\n' "$status" > "$out/status"
+cat "$out/status" "$out/supervisor"
+cat "$out/detector.log"
+exit "$status"
+
+----- collection/instrument-idle -----
+#!/bin/bash
+set -euo pipefail
+test "$1" = simulate
+python3 -IB "$BASE/ready.py" >> "$D/resource"
+log=$(mktemp "$D/child-XXXXXXXX")
+opt=()
+if [[ "$TOOL" = memcheck ]]; then opt+=(--leak-check full --padding 16); fi
+if [[ "$TOOL" = racecheck ]]; then opt+=(--racecheck-report all); fi
+echo "${log##*/}" >> "$D/order"
+"$SAN" --tool "$TOOL" --target-processes all --target-processes-filter hc-guard --log-file "$log" --print-session-details --show-backtrace device --launch-timeout 10 "${opt[@]}" "$TARGET/hc-guard" "$@"
+grep -q 'hc-guard --idle-child' "$log"
+if [[ "$TOOL" = memcheck ]]; then
+ grep -Fq 'ERROR SUMMARY: 1 error' "$log"
+ grep -Fq 'LEAK SUMMARY: 0 bytes leaked in 0 allocations' "$log"
+ grep -Fq 'CUDA_ERROR_NOT_FOUND (error 500) due to "named symbol not found" on CUDA API call to cuModuleGetFunction' "$log"
+elif [[ "$TOOL" = racecheck ]]; then
+ grep -Fq 'RACECHECK SUMMARY: 0 hazards' "$log"
+else
+ grep -Fq 'ERROR SUMMARY: 0 errors' "$log"
+fi
+
+----- collection/idle.sh -----
+set -euo pipefail
+umask 077
+export BASE=PROOF
+export TOOL=$1 D=$BASE/$2 SAN=$BASE/tools133/bin/compute-sanitizer TARGET=$BASE/repro/target/release
+export CUDA_MODULE_LOADING=EAGER CUDA_MODULE_DATA_LOADING=EAGER
+mkdir "$D"
+test "$(git rev-parse HEAD)" = 60c41ebc4778b1a9b51863ed851a955631f13d24
+test -z "$(git status --porcelain)"
+test "$(cat /sys/class/power_supply/ACAD/online)" = 1
+awk '/MemAvailable:/ {exit !($2 > 14*1024*1024)}' /proc/meminfo
+"$SAN" --version > "$D/tools"
+sha256sum "$TARGET/examples/check_clock" "$TARGET/hc-guard" | cut -d' ' -f1 >> "$D/tools"
+date -u > "$D/start"
+status=0
+"$TARGET/examples/check_clock" "$BASE/instrument-idle" cuda-rtx-4070-laptop > "$D/clock.out" 2>"$D/clock.err" || status=$?
+echo "$status" > "$D/status"
+date -u > "$D/end"
+wc -l "$D/clock.out" "$D/order"
+tail -3 "$D/clock.err"
+test "$status" = 0
+test "$(wc -l < "$D/order")" = 69
+cmp "$BASE/rtx/plain.out" "$D/clock.out"
+test "$(grep -c '^model=.*live=0$' "$D/clock.err")" = 69
+
+----- collection/ready.py -----
+"""Admit a fresh supervisor only while there is spare CPU, RAM, power and disk."""
+from pathlib import Path
+import sys,time,shutil
+def read(path): return Path(path).read_text()
+def cpu(): return float(read('/proc/pressure/cpu').split('avg10=')[1].split()[0])
+def full(): return int(read('/proc/pressure/memory').split('full ')[1].split('total=')[1].split()[0])
+def available():return int(read('/proc/meminfo').split('MemAvailable:')[1].split()[0])
+for attempt in range(60):
+    if read('/sys/class/power_supply/ACAD/online').strip()!='1' or shutil.disk_usage('.').free < (12<<30):
+        sys.exit('power or disk')
+    if available()<(10<<20):sys.exit('RAM')
+    if cpu()<5 and available()>(15<<20):
+        t=full()
+        time.sleep(.25)
+        if full()-t>=50000:sys.exit('pressure')
+        print(time.time_ns(),cpu(),available(),full()-t)
+        break
+    time.sleep(2)
+else: sys.exit('load')
+
+----- collection/guard.py -----
+from pathlib import Path
+import subprocess,os,sys,signal,time
+def available():
+ return int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0])//1024
+def stalls():
+ return int(Path('/proc/pressure/memory').read_text().split('full ')[1].split('total=')[1].split()[0])
+m=available()
+if m<=10240:raise SystemExit('recuo RAM')
+s=stalls()
+p=subprocess.Popen(sys.argv[1:],start_new_session=True)
+try:
+ while p.poll() is None:
+  time.sleep(.20)
+  f=available()
+  q=stalls()
+  m=min(m,f)
+  if f<=10240 or q-s>=50000:raise SystemExit('recuo por RAM ou pressão')
+  s=q
+finally:
+ if p.poll() is None:
+  os.killpg(p.pid,signal.SIGTERM)
+  try:p.wait(2)
+  except subprocess.TimeoutExpired:
+   os.killpg(p.pid,signal.SIGKILL)
+   p.wait()
+print(f'MemAvailable mínima amostrada {m} MiB',file=sys.stderr)
+sys.exit(p.returncode)
