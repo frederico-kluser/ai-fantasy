@@ -20,11 +20,11 @@ impl Page {
         Ok(self.get(i))
     }
     fn draft(&self, i: u32) -> Check<u32> {
-        require(i < self.written(), Fault::Conflict)?;
+        require(i < self.written() && i < 1517, Fault::Conflict)?;
         Ok(self.output(i))
     }
     fn assign(&mut self, i: u32, x: u32) -> Check {
-        require(i < self.written(), Fault::Conflict)?;
+        require(i < self.written() && i < 1517, Fault::Conflict)?;
         self.fill(i, x);
         Ok(())
     }
@@ -37,43 +37,51 @@ fn private(p: &Page, owner: u32) -> Check<bool> {
 
 // The biography has already applied its role index and disclosure masks.
 // A matching confirmed job is context, never a cause of a refusal.
-fn matches_job(p: &Page, k: u32, at: u32) -> Check<bool> {
-    if p.input(k)? != 2 || p.input(k + 1)? != p.input(18)? {
-        return Ok(false);
+fn employment(p: &Page) -> Check<u32> {
+    let count = p.input(21)?;
+    require(count <= 64, Fault::Capacity)?;
+    let subject = p.input(4)?;
+    let employer = p.input(16)?;
+    let place = p.input(17)?;
+    let start = p.input(18)?;
+    if p.input(15)? != subject || employer == NONE {
+        return Ok(NONE);
     }
-    if p.input(k + 1)? > at || at >= p.input(k + 2)? || at >= p.input(19)? {
-        return Ok(false);
+    for i in 0..count {
+        let k = HIRE + 7 * i;
+        let matched = (p.input(k)? == 2)
+            & (p.input(k + 1)? == start)
+            & (p.input(k + 3)? == place)
+            & (p.input(k + 4)? == subject)
+            & (p.input(k + 5)? == employer);
+        if matched {
+            return Ok(k);
+        }
     }
-    Ok(p.input(k + 3)? == p.input(17)?
-        && p.input(k + 4)? == p.input(4)?
-        && p.input(k + 5)? == p.input(16)?)
+    Ok(NONE)
 }
 
-// Read the context only after every authorized row is complete.
-fn context(p: &mut Page, result: u32) -> Check {
-    let at = p.draft(result + 1)?;
-    for i in 0..p.input(21)? {
-        let k = HIRE + 7 * i;
-        if matches_job(p, k, at)? {
-            p.assign(result + 5, p.input(16)?)?;
-            p.assign(result + 6, p.input(17)?)?;
-            p.assign(result + 7, p.input(18)?)?;
-            if p.input(0)? == NONE {
-                p.assign(result + 8, p.input(k + 6)?)?;
-            }
-            break;
+fn context(p: &mut Page, k: u32, row: u32) -> Check {
+    require(k < NEWS && row < 32 * SIZE, Fault::Invalid)?;
+    let at = p.draft(row + 1)?;
+    let end = p.input(k + 2)?.min(p.input(19)?);
+    if at >= p.input(18)? && at < end {
+        p.assign(row + 5, p.input(16)?)?;
+        p.assign(row + 6, p.input(17)?)?;
+        p.assign(row + 7, p.input(18)?)?;
+        if p.input(0)? == NONE {
+            p.assign(row + 8, p.input(k + 6)?)?;
         }
     }
     Ok(())
 }
 
-fn finalize(p: &mut Page) -> Check {
+fn finalize(p: &mut Page, job: u32) -> Check {
     require(p.written() % SIZE == 0, Fault::Conflict)?;
-    let employed = p.input(15)? == p.input(4)? && p.input(16)? != NONE;
     for i in 0..p.written() / SIZE {
         let row = i * SIZE;
-        if employed {
-            context(p, row)?;
+        if job != NONE {
+            context(p, job, row)?;
         }
         rank(p, row)?;
     }
@@ -357,7 +365,8 @@ pub fn run(p: &mut Page) -> Check {
         p.input(20)? <= 64 && p.input(21)? <= 64 && p.input(22)? <= 8,
         Fault::Capacity,
     )?;
+    let job = employment(p)?;
     debt(p)?;
     social(p)?;
-    finalize(p)
+    finalize(p, job)
 }

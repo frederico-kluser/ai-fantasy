@@ -61,6 +61,8 @@ impl Run<'_> {
         let admin = s.diagnostics();
         assert_eq!(response.turn().act, Act::Refuse);
         let before = self.find(admin, 321);
+        assert_eq!(before[0].context.unwrap().employer, 8);
+        assert_eq!(before[0].context, before[1].context);
         assert_eq!(kinds(&before), [Kind::Debt, Kind::Breach]);
         let at = self.find(admin, 322);
         assert_eq!(kinds(&at), [Kind::Refusal, Kind::Debt, Kind::Breach]);
