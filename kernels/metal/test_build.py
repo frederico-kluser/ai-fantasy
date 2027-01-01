@@ -40,6 +40,16 @@ class IntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "agenda.rs"):
             bridge.verified(b"altered", bridge.SOURCES[source], source)
 
+    @patch.dict(build.PROGRAMS, {"parameters": (18, 0, "")})
+    def test_given_a_parameter_clamp_when_lowering_then_keep_the_minimum_without_range_hints(self):
+        llvm = ("define void @hc_society_v1() {\nstart:\n"
+                "  %v = tail call noundef range(i32 0, 36000001) i32 "
+                "@llvm.umin.i32(i32 range(i32 0, 36000001) 42, i32 36000000)\n"
+                "  ret void\n}\n")
+        air = bridge.lower(llvm, "hc_society_v1", "target\n\nattrs", "parameters")
+        self.assertIn("tail call noundef i32 @llvm.umin.i32(i32 42, i32 36000000)", air)
+        self.assertNotIn("range(", air)
+
     def test_given_a_missing_trap_when_lowering_agenda_then_stop(self):
         llvm = "define void @hc_society_v1() {\nstart:\n  ret void\n}\n"
         with self.assertRaisesRegex(ValueError, "falha"):

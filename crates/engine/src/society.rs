@@ -7,6 +7,8 @@ use crate::{Error, LocalGpu, Refusal};
 pub enum Program {
     /// Agenda with up to four pages of competing events.
     Agenda = 1,
+    /// Configure the authored reference settlement and preview competing needs.
+    Parameters = 18,
     /// Populate an imported village within its fixed permissions.
     Authored = 17,
     /// Replay daily household histories from a confirmed employment fork.
