@@ -253,42 +253,30 @@ impl Voice {
         limit
     }
 
-    fn hearing(&self, p: &mut Page, row: u32, role: u32, base: u32) -> Check {
+    // Reserve 2 for a fragment candidate. Finalize it in a separate pass.
+    fn channel(&self, p: &Page, row: u32, role: u32) -> u32 {
         if p.get(row + 1) != self.place {
-            return Ok(());
+            return 0;
         }
         let x = p.get(row + 2);
         let reach = self.reach(p, x);
         let distance = self.x.abs_diff(x);
         if reach == 0 || distance > 2 * reach {
-            return Ok(());
+            return 0;
         }
         if distance <= reach && focused(p, row, role) {
-            p.fill(base, 1);
-            return Ok(());
+            return 1;
         }
-        let key = Key(p.get(6), p.get(7));
-        let counter = [0x0505, p.get(row), p.get(0), p.get(1)];
-        let draw = key.draw(counter, 10_000, 64).ok_or(Fault::Rejected)?;
-        let chance = if p.get(4) == 0 { 5000 } else { 3000 };
-        p.fill(base, 2 * (draw.value < chance) as u32);
-        p.fill(base + 1, draw.attempt + 1);
-        p.fill(base + 2, draw.word);
-        Ok(())
+        2
     }
 
     fn append(&self, p: &mut Page, rank: u32, role: u32) -> Check {
         let row = self.map.row(p, rank);
-        p.emit([p.get(row), role])?;
-        // Publish the three fields separately. Merging a packed draw over
-        // divergent paths changed the channel under shader validation.
-        let base = p.written();
-        p.emit([0; 3])?;
+        let mut channel = 0;
         if role != 3 && rank >= self.start && rank < self.end {
-            self.hearing(p, row, role, base)?;
+            channel = self.channel(p, row, role);
         }
-        p.fill(8, p.output(8) + (p.output(base) != 0) as u32);
-        Ok(())
+        p.emit([p.get(row), role, channel, 0, 0])
     }
 
     fn participant(&self, p: &Page, slot: u32) -> Check<(u32, u32)> {
@@ -334,6 +322,38 @@ impl Voice {
     }
 }
 
+// Consume only candidate addresses. Neither paging nor search order enters
+// Philox. The frame is still private until every candidate has a receipt.
+fn fragment(p: &mut Page, k: u32) -> Check {
+    let key = Key(p.get(6), p.get(7));
+    let counter = [0x0505, p.output(k), p.get(0), p.get(1)];
+    let draw = key.draw(counter, 10_000, 64).ok_or(Fault::Rejected)?;
+    let chance = if p.get(4) == 0 { 5000 } else { 3000 };
+    p.fill(k + 2, 2 * (draw.value < chance) as u32);
+    p.fill(k + 3, draw.attempt + 1);
+    p.fill(k + 4, draw.word);
+    Ok(())
+}
+
+fn finalize(p: &mut Page, mut k: u32) -> Check {
+    let mut remaining = p.get(11);
+    let mut confirmed = 0;
+    while k < p.written() {
+        if remaining == 0 {
+            remaining = p.output(k);
+            k += 1;
+        }
+        if p.output(k + 2) == 2 {
+            fragment(p, k)?;
+        }
+        confirmed += (p.output(k + 2) != 0) as u32;
+        remaining -= 1;
+        k += 5;
+    }
+    p.fill(8, confirmed);
+    Ok(())
+}
+
 fn role(p: &Page, slot: u32) -> u32 {
     if slot == p.get(2) {
         return 3;
@@ -370,5 +390,7 @@ pub fn run(p: &mut Page) -> Check {
         p.get(8),
     ])?;
     index(p, map)?;
-    Voice::locate(p, map)?.project(p)
+    let base = p.written();
+    Voice::locate(p, map)?.project(p)?;
+    finalize(p, base)
 }
