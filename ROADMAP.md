@@ -6,9 +6,9 @@
 
 ## Estado do desenvolvimento
 
-Retomada autorizada em 31/12/2026. Os sete marcos descrevem o que demonstrar. A coluna **Requer** determina o que pode ser desenvolvido em paralelo. O objetivo de 100 pessoas por 30 dias é um teste integrado proposto. População, escala, período, semente e cenário são parâmetros.
+A [prova do mercado](<docs/evaluation/poc/JOG-03.md>) concluiu os seis primeiros marcos no Apple M1. A visita preserva o histórico dos 100 moradores por 30 dias. Os dois desfechos físicos seguem a compradora até a próxima intenção. O [cenário](<docs/engineering/native-market-game.md>) usa um calendário fixo e uma entrega externa de alimento para testar a caminhada.
 
-O [piloto anual no M1](<docs/evaluation/2026-12-31-metal-village.md>) retomou 300 moradores em 75 lares com igualdade de bytes. Nesse piloto, [refeições](<kernels/src/village/ledger.rs>) e [turnos](<kernels/src/village/calendar.rs>) ainda dependem do calendário. O [mês de dois lares e as cenas sociais](<docs/engineering/native-migration.md>) fornecem casos separados em CUDA. Falta ligar as decisões ao cotidiano, aos diálogos e ao jogo.
+A [expansão local](<roadmap-futere.md>) foi autorizada em 01/01/2027. Ela parte de JOG-03 para investigar como decisões de emprego, crédito e transmissão de notícias mudam a vida da vila. A [portabilidade](<docs/engineering/native-clock-profiles.md>) continua em paralelo, com coleta parcial no M1 e execução física pendente na RTX. Cada resultado vale para o perfil medido.
 
 O [índice nativo anterior](<ROADMAP-native.md#dag>) preserva as 136 fichas, o inventário da conversão e os recibos. Na transição havia 11 concluídas e quatro conferidas. Os recibos de VRM-04 a VRM-07 e a [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) elevaram o total a 16 e liberaram o [relógio por eventos](<docs/engineering/native-timeline.md>). O [roteiro TypeScript](<ROADMAP-legacy.md>) permanece como referência.
 
@@ -23,6 +23,14 @@ O [índice nativo anterior](<ROADMAP-native.md#dag>) preserva as 136 fichas, o i
 | 5 · História contínua | Chegar ao dia 30, voltar ao dia 15 e continuar em outro processo. As mesmas entradas reproduzem os acontecimentos e o futuro pendente. | LIN-02 |
 | 6 · Integração com jogos | Um consumidor Rust local pede ações e diálogos, interrompe, intervém, salva uma ação pendente e devolve o resultado uma única vez. | JOG-03 |
 | 7 · Portabilidade e escala | Continuar um arquivo entre M1 e RTX nos dois sentidos e medir mais de uma escala. Publicar limites observados por perfil. | POR-02 |
+
+## Expansão local
+
+| Demonstração | Recorte |
+| --- | --- |
+| Uma compra interrompida | Revalidar a tentativa, preservar a reserva e retomar do ponto de interrupção em [FUT-13](<roadmap-futere.md#fut-13>). |
+| Uma história conhecida por pessoas diferentes | Investigar fatos, versões e conflitos respeitando o acesso de cada leitor em [FUT-14](<roadmap-futere.md#fut-14>). |
+| Dois futuros para a mesma vila | Comparar a intervenção no emprego, os relatos e a negociação do dia 15. Retomar até o dia 30 e medir o efeito da escala em [FUT-16](<roadmap-futere.md#fut-16>). |
 
 ## DAG
 
@@ -50,6 +58,22 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | JOG-03 | Jogar o dia 15 pelo consumidor de teste e comparar futuros | JOG-02, LIN-02 | Concluída | [Prova](<docs/evaluation/poc/JOG-03.md>) |
 | POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Bloqueada | — |
 | POR-02 | Cruzar salvamentos e medir o limite da simulação integrada | POR-01, JOG-03 | Pendente | — |
+| FUT-01 | Agenda por lotes e revalidação | JOG-03 | Pendente | — |
+| FUT-02 | História por pessoa, local e papel | JOG-03 | Pendente | — |
+| FUT-03 | Vizinhança e escuta na GPU | JOG-03 | Pendente | — |
+| FUT-04 | Lares, empregos e rotinas mutáveis | FUT-02 | Pendente | — |
+| FUT-05 | Memória privada e evocação | FUT-02 | Pendente | — |
+| FUT-06 | Emoções e personalidade em contexto | FUT-05 | Pendente | — |
+| FUT-07 | Objetivos, planos e tempo de viagem | FUT-01, FUT-06 | Pendente | — |
+| FUT-08 | Compra, retirada e consumo separados | FUT-07 | Pendente | — |
+| FUT-09 | Preços aprendidos por cada pessoa | FUT-08 | Pendente | — |
+| FUT-10 | Conversas com vontades independentes | FUT-03, FUT-06 | Pendente | — |
+| FUT-11 | Promessas, crédito e reparação | FUT-08, FUT-10 | Pendente | — |
+| FUT-12 | Rumores, fontes e correções | FUT-11 | Pendente | — |
+| FUT-13 | Controle físico durante a gameplay | FUT-08 | Pendente | — |
+| FUT-14 | Descoberta de histórias e conflitos | FUT-04, FUT-12 | Pendente | — |
+| FUT-15 | Encenação externa dos diálogos | FUT-10 | Pendente | — |
+| FUT-16 | Duas histórias verificáveis no dia 15 | FUT-09, FUT-13, FUT-14, FUT-15 | Pendente | — |
 
 <!-- poc:end -->
 

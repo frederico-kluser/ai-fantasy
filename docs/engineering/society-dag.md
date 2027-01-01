@@ -111,3 +111,71 @@ Executar em uma placa de cada vez. Comparar os vetores comuns do relógio no M1 
 ### POR-02
 
 Reabrir Metal em CUDA, repetir no sentido inverso e medir tempo total, latência das consultas e picos de memória em pelo menos duas escalas. Comparar acontecimentos, saldos e pendências. Declarar apenas os limites demonstrados.
+
+## Expansão local
+
+As [fichas completas](<../../roadmap-futere.md#fichas-de-implementação>) especificam operações, exemplos e invariantes. Leia também os [contratos compartilhados](<../../roadmap-futere.md#contratos-compartilhados>) e os [critérios de medição](<../../roadmap-futere.md#medição-e-critérios-de-saída>). Cada FUT exige prova física na GPU usada, inclusive para filtros e índices de domínio. A consulta de elegibilidade continua por `roadmap next`. As [provas de portabilidade](#por-01) mantêm a comparação entre perfis e seus controles. Ver [ADR 0099](<../architecture/adr/0099-local-society-expansion.md>).
+
+### FUT-01
+
+[Agenda por lotes e revalidação](<../../roadmap-futere.md#fut-01>). T1 comparar a agenda original e a nova até 16 entradas, com avanço direto e dividido. T2 colocar concorrentes nas posições 16 e 17, inverter as páginas e obter um vencedor. T3 invalidar uma tentativa antes do prazo e verificar nova decisão, sem duplicar cobrança nem criar um laço no mesmo segundo.
+
+### FUT-02
+
+[História por pessoa, local e papel](<../../roadmap-futere.md#fut-02>). T1 uma contratação com três papéis aparece uma vez por consulta pertinente. T2 uma notícia recebida no dia 8 fica ausente da perspectiva do dia 7. T3 abrir dois ramos no dia 5, consultar páginas em ordens diferentes e conferir isolamento do futuro e identidade das continuações sem intervenção.
+
+### FUT-03
+
+[Vizinhança e escuta na GPU](<../../roadmap-futere.md#fut-03>). T1 comparar o índice com uma enumeração exaustiva na GPU em mapas pequenos, incluindo bordas de células. T2 variar uma porta e um sussurro com nove testemunhas potenciais, preservando a fala única. T3 repetir sem jogador presente, sob outra paginação, e comparar cada percepção.
+
+### FUT-04
+
+[Lares, empregos e rotinas mutáveis](<../../roadmap-futere.md#fut-04>). T1 comparar o mapa fornecido antes e depois de formar os lares. T2 encerrar um emprego entre dois turnos e pagar somente o já realizado. T3 comparar duas continuações com a mesma semente e localizar o primeiro encontro que deixou de ocorrer por mudança de percurso.
+
+### FUT-05
+
+[Memória privada e evocação](<../../roadmap-futere.md#fut-05>). T1 reproduzir a classificação numérica e inverter a preferência ao mudar o assunto. T2 consultar repetidamente, comparar agenda, lembranças, sorteios e próximo ato com o controle. T3 repetir o relato após o esquecimento do nome e verificar que a evocação não recupera a identidade oculta.
+
+### FUT-06
+
+[Emoções e personalidade em contexto](<../../roadmap-futere.md#fut-06>). T1 usar o mesmo ato com atribuições diferentes e verificar os canais previstos. T2 comparar recuperação direta e dividida por salvamento. T3 impedir que o reenvio de uma percepção forme um traço ou exponha ao observador o valor interno de culpa.
+
+### FUT-07
+
+[Objetivos, planos e tempo de viagem](<../../roadmap-futere.md#fut-07>). T1 variar apenas o fechamento e observar a troca de loja. T2 bloquear a casa depois da partida, cobrar o tempo percorrido e preservar a fome. T3 remover a rota de volta e comprovar que conhecer a ida não cria o retorno.
+
+### FUT-08
+
+[Compra, retirada e consumo separados](<../../roadmap-futere.md#fut-08>). T1 disputar uma unidade com dois compradores e verificar todos os saldos. T2 salvar depois de pagar, bloquear o caminho, reabrir e retirar uma vez. T3 colocar cancelamento e retirada no mesmo instante, exigir um resultado terminal e conferir conservação inclusive quando a operação perde a disputa.
+
+### FUT-09
+
+[Preços aprendidos por cada pessoa](<../../roadmap-futere.md#fut-09>). T1 dois agentes com conhecimentos diferentes apresentam lances diferentes para o mesmo pão. T2 anunciar, fechar sem acordo e negociar de fato produzem três leituras distinguíveis. T3 comparar preço fixo e adaptativo sob a mesma receita, medindo recusas, dispersão de ofertas, refeições realizadas e conservação. A convergência é hipótese a medir.
+
+### FUT-10
+
+[Conversas com vontades independentes](<../../roadmap-futere.md#fut-10>). T1 em “Maria, você viu João?”, Maria é a destinatária e João o assunto, mesmo se ele estiver presente. T2 variar só a distância de um terceiro, comparando direto, fragmento e ausência. T3 interromper entre pedido e resposta, reabrir e obter a mesma sequência de atos sem texto gerado.
+
+### FUT-11
+
+[Promessas, crédito e reparação](<../../roadmap-futere.md#fut-11>). T1 promessa sem entrega não movimenta caixa nem cria dívida financeira. T2 pagamento parcial, quitação tardia e reenvio conservam caixa, direito, dívida e mora histórica. T3 mostrar justificativa apenas ao credor e verificar a revisão privada, o controle desinformado e a independência entre perdão e baixa financeira.
+
+### FUT-12
+
+[Rumores, fontes e correções](<../../roadmap-futere.md#fut-12>). T1 circular o mesmo relato por A → B → C → A sem fabricar uma confirmação independente. T2 uma segunda testemunha direta conserva sua contribuição após a retratação da primeira. T3 no mesmo dia, consultar uma pessoa antes e depois da correção e outra que não a ouviu. Conferir crença, oferta seguinte e saldo inalterado.
+
+### FUT-13
+
+[Controle físico durante a gameplay](<../../roadmap-futere.md#fut-13>). T1 comparar simulação autônoma e observada com a mesma entrada. T2 delegar, salvar, reabrir, devolver bloqueio duas vezes e exigir um único replanejamento. T3 cruzar respostas entre ramos e rejeitar ambas as chaves estranhas, preservando o original.
+
+### FUT-14
+
+[Descoberta de histórias e conflitos](<../../roadmap-futere.md#fut-14>). T1 achar um conflito com evidências e rejeitar uma coincidência sem causa. T2 não revelar um vínculo privado por texto, contagem ou ordenação. T3 consultar uma dívida antes e depois de quitada e manter intactos os dois recortes históricos.
+
+### FUT-15
+
+[Encenação externa dos diálogos](<../../roadmap-futere.md#fut-15>). T1 comparar estado e próximo ato sem modelo, com duas formulações diferentes e com falha simulada. T2 recusar troca de sujeito, valor e chave de contexto. T3 isolar o texto completo e o fragmento em caches diferentes e impedir que uma resposta tardia atravesse ramo ou observador.
+
+### FUT-16
+
+[Duas histórias verificáveis no dia 15](<../../roadmap-futere.md#fut-16>). T1 repetir o caso controlado comparando fatos, créditos, oferta, fome, sentimentos, pendências e próximos sorteios de cada continuação. T2 no mesmo ramo, intervir numa porta depois de uma compra e explicar cada diferença a partir desse comando. T3 rodar um conjunto de sementes definido antes do ensaio autônomo e publicar também os mundos sem demissão, boato ou recusa.

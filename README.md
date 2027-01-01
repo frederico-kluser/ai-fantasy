@@ -80,7 +80,7 @@ cargo xtask roadmap audit
 
 ## Desenvolvimento da prova de conceito
 
-O [DAG v4](<ROADMAP.md#dag>) organiza o trabalho por dependências. Os três contratos iniciais já estão na biblioteca.
+O [DAG v4](<ROADMAP.md#dag>) organiza o trabalho por dependências. A [expansão local](<roadmap-futere.md>) parte da [visita ao mercado](<docs/engineering/native-market-game.md>) no M1. A [qualificação entre perfis](<docs/engineering/native-clock-profiles.md>) ainda requer execução física na RTX. Os três contratos iniciais já estão na biblioteca.
 
 | Contrato | O que define |
 | --- | --- |
