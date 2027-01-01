@@ -8,7 +8,7 @@ A proposta inicial usava a ida e volta entre Metal e CUDA como referência para 
 
 ## Decisão
 
-A [fila vigente](<../../../ROADMAP.md#dag>) conserva as 18 fichas originais. FUT-01, FUT-02 e FUT-03 partem de JOG-03. As outras treze fichas seguem suas dependências funcionais. A [especificação](<../../../roadmap-futere.md>) define os casos adicionais. Cada entrega requer os três testes da ficha, execução física supervisionada no perfil local, controles cumulativos e evidência de repetição. A integração e a consulta online precedem a abertura de dependentes.
+A [fila vigente](<../../../ROADMAP.md#dag>) conserva as 18 fichas originais. FUT-01, FUT-02 e FUT-03 partem de JOG-03. As outras treze fichas seguem suas dependências funcionais. A [especificação](<../../engineering/society-dag.md#expansão-local>) define os casos adicionais. Cada entrega requer os três testes da ficha, execução física supervisionada no perfil local, controles cumulativos e evidência de repetição. A integração e a consulta online precedem a abertura de dependentes.
 
 Preservar uma fonte Rust para cada regra e a fronteira de execução do [ADR 0090](<0090-native-gpu-engine.md>). Uma operação indisponível no dispositivo escolhido deve falhar explicitamente, antes de publicar estado. Os controles sobre CUDA existentes continuam obrigatórios. A expansão segue a [qualificação por perfil](<0096-portable-qualification.md>).
 

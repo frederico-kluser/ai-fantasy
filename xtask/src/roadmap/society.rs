@@ -2,15 +2,34 @@
 use super::{Check, Proposal, dag::Dag, git, index::Plan, require};
 
 const ACTIVE: &str = "ROADMAP.md";
-const ARCHIVE: &str = "ROADMAP-native.md";
+const SPLIT: &str = "ROADMAP-native.md";
+const ARCHIVE: &str = "docs/planning/archive/ROADMAP-native.md";
 
 pub(super) fn native_path(at: &str) -> Check<&'static str> {
-    let name = git::git(&["ls-tree", "--name-only", at, "--", ARCHIVE])?;
-    Ok(if name == ARCHIVE { ARCHIVE } else { ACTIVE })
+    let name = git::git(&["ls-tree", "--name-only", at, "--", SPLIT, ARCHIVE])?;
+    match name.as_str() {
+        "" => Ok(ACTIVE),
+        SPLIT => Ok(SPLIT),
+        ARCHIVE => Ok(ARCHIVE),
+        _ => Err("índice nativo duplicado".into()),
+    }
 }
 
 pub(super) fn native(at: &str) -> Check<Plan> {
-    Plan::read(&git::file(at, native_path(at)?)?)
+    let path = native_path(at)?;
+    let text = git::file(at, path)?;
+    if path != ARCHIVE {
+        return Plan::read(&text);
+    }
+    // Compare the same repository paths across revisions, including old squashes.
+    require(
+        !text.contains("](<docs/planning/prompts/") && !text.contains("](<docs/evaluation/"),
+        "caminho do acervo",
+    )?;
+    let canonical = text
+        .replace("](<../prompts/", "](<docs/planning/prompts/")
+        .replace("](<../../evaluation/", "](<docs/evaluation/");
+    Plan::read(&canonical)
 }
 
 pub(super) fn recovery(plan: &Plan) -> bool {

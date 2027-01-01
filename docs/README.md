@@ -6,7 +6,7 @@ e o planejamento do AI Fantasy. O [README raiz](<../README.md>) apresenta o proj
 
 ## Comece por aqui
 
-O [produto nativo](<product.md>) está em planejamento. A [decisão de plataforma](<architecture/adr/0090-native-gpu-engine.md>) e a [qualificação v2](<engineering/functional-qualification.md>) regem as tarefas Rust. O [arquivo do protótipo](<../ROADMAP-legacy.md>) conserva os testes e as decisões anteriores.
+O [produto nativo](<product.md>) tem [provas locais e próximas entregas](<../ROADMAP.md#vida-contínua-na-vila>). O [guia de execução](<engineering/society-dag.md>) concentra os testes, as especificações FUT e a proposta de integração com jogos. A [qualificação v3](<engineering/multiplatform-qualification.md>) separa os perfis de GPU. Os índices do [protótipo](<planning/archive/ROADMAP-legacy.md>) e da [etapa nativa](<planning/archive/ROADMAP-native.md>) preservam as evidências anteriores.
 
 | Se você… | Leia |
 | --- | --- |

@@ -15,7 +15,7 @@ O [roteiro de sete marcos](<../ROADMAP.md>) parte de **uma vila de 100 pessoas p
 - **Preservar a história.** Cada pessoa vive e deixa registros desde o início, mesmo longe do jogador. Consultar outra data, pessoa ou local preserva o futuro. Continuar de um ponto anterior cria um ramo e mantém o original.
 - **Deixar o jogo participar.** O consumidor controla o avanço e a pausa. Pode apenas representar eventos resolvidos ou executar ações físicas pendentes. O motor valida o resultado e aplica cada consequência uma vez, inclusive após salvar e reabrir.
 
-A entrega inclui biblioteca, dados verificáveis e exemplos mínimos. O jogo, a interface, a renderização, a redação das falas por um modelo externo e a distribuição comercial ficam fora da prova. A simulação deve funcionar sem rede, servidor ou modelo de linguagem.
+A prova de conceito inclui biblioteca, dados verificáveis e exemplos mínimos. O jogo, a interface, a renderização, a redação das falas por um modelo externo e a distribuição comercial ficam fora da prova. A biblioteca da prova funciona sem rede, servidor ou modelo de linguagem.
 
 ### O que já foi demonstrado
 
@@ -25,7 +25,24 @@ O [perfil desse ensaio](<engineering/native-futures.md>) aceita 10 a 300 pessoas
 
 A [apresentação HTML](<ai-fantasy.html>) pode ser aberta localmente para consultar os resultados e os limites. A expansão social usa Metal e o [adaptador local](<../crates/engine/src/local.rs>) ainda recusa essa operação em Linux. A continuação entre Metal e CUDA depende da prova de portabilidade.
 
-A [fronteira de execução](<architecture/adr/0090-native-gpu-engine.md>) mantém toda a simulação na GPU. Cada execução usa um dispositivo compatível. O aceite exige [prova por plataforma](<engineering/multiplatform-qualification.md>). Consulte as [decisões D-51 a D-53](<planning/decisions.md#sociedade-viva-para-jogos>) e o [ADR 0097](<architecture/adr/0097-living-society.md>).
+A [fronteira de execução](<architecture/adr/0090-native-gpu-engine.md>) mantém toda a simulação na GPU. Cada execução usa um dispositivo compatível. O aceite exige [prova por plataforma](<engineering/multiplatform-qualification.md>). O [ADR 0097](<architecture/adr/0097-living-society.md>) descreve a interação com o jogo.
+
+### Rumo aprovado para os universos
+
+As [decisões D-51 a D-61](<planning/decisions.md#sociedade-viva-para-jogos>) e o [ADR 0101](<architecture/adr/0101-authored-worlds.md>) orientam as próximas entregas. O fluxo completo ainda precisa de implementação e prova.
+
+- **Preparar a sociedade.** O gerador interno usará o mapa fornecido pelo jogo, começando por lugares e rotas simples antes da geografia avançada. O autor definirá as condições iniciais. A partir daí, a sociedade evoluirá pelas decisões dos moradores.
+- **Calibrar e testar.** A criação e a calibração funcionarão sem IA. O autor escolherá os parâmetros ajustáveis, as faixas permitidas e o limite de tentativas, por exemplo, cinco. A validação usará casos inéditos.
+- **Acompanhar os moradores.** Uma profissão será um rótulo associado às atividades que a pessoa exerce e às condições para exercê-las. Os moradores poderão herdar de seus antepassados predisposições que influenciam a saúde. A escolha de um serviço levará em conta a credibilidade de quem o oferece e a qualidade percebida.
+- **Simular fora de cena.** Todos os sistemas continuarão ativos mesmo quando o jogo não representar um local ou uma atividade. Se a oficina ficar fora de cena, o motor ainda contará a viagem, o tempo de trabalho, os insumos e o salário.
+- **Entregar o universo.** O jogo receberá o universo completo em um pacote executável, com as regras calibradas e imutáveis. A API do servidor local permitirá apenas consultas e ações autorizadas. O gerador permanecerá de uso interno.
+- **Guardar a história.** A retenção integral será o padrão. Quem optar pela retenção adaptativa poderá definir um orçamento de disco. Resumir registros antigos poderá impedir o retorno a certas datas, mas deverá preservar todos os efeitos sobre o presente e o futuro.
+
+O suporte à web, aos consoles e a motores de jogos específicos fica para etapas futuras.
+
+### Próximas provas
+
+As [tarefas de vida contínua na vila](<../ROADMAP.md#vida-contínua-na-vila>) acompanharão efeitos persistentes, recontratação, comércio recorrente, memória e circulação de notícias sem protagonistas fixos. O plano inclui localizar o primeiro desvio e comparar uma campanha anual contínua com a mesma campanha retomada de pontos salvos.
 
 ## Acervo do protótipo
 
@@ -161,4 +178,4 @@ serve para testar plausibilidade em várias trajetórias. A viabilidade desses h
 ainda precisa ser demonstrada. O [contrato observável da vila](<architecture/village.md>) fixa as
 autoridades de escrita, as camadas de informação, a demografia e quando a repetição exige
 igualdade exata. Acompanhe as [20 decisões](<planning/village-vision.md>), o
-[ADR proposto](<architecture/adr/0033-village-and-world.md>) e os [marcos](<../ROADMAP-legacy.md#marcos>).
+[ADR proposto](<architecture/adr/0033-village-and-world.md>) e os [marcos](<planning/archive/ROADMAP-legacy.md#marcos>).

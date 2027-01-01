@@ -9,13 +9,15 @@
   <a href="ROADMAP.md"><img src="https://img.shields.io/badge/status-roadmap-blue.svg" alt="Planejamento do motor nativo"></a>
 </p>
 
-O Hermeneutic Core é uma biblioteca Rust para jogos. A GPU simula as decisões dos moradores, as conversas e suas consequências. O jogo controla o avanço do tempo, consulta o histórico e pode informar o resultado de uma ação física.
+O Hermeneutic Core é uma biblioteca Rust para jogos. A GPU simula as decisões dos moradores, as conversas e suas consequências. O consumidor de teste controla o avanço do tempo, consulta o histórico e pode informar o resultado de uma ação física.
 
 [Apresentação ilustrada em HTML](<docs/ai-fantasy.html>) · Baixe o arquivo e abra no navegador para comparar a história de Ana nos dias 3, 5, 15 e 30. A apresentação funciona offline. Os links para as provas abrem no GitHub.
 
 No Apple M1, a [visita ao mercado](<docs/evaluation/poc/JOG-03.md>) demonstrou os seis primeiros [marcos](<ROADMAP.md#marcos>) com 100 moradores por 30 dias. A [expansão local](<docs/evaluation/poc/FUT-16.md>) mostrou como um turno de trabalho muda o pagamento de uma dívida e a resposta ao próximo pedido de crédito. O sétimo marco ainda exige qualificar a portabilidade e a escala entre Metal e CUDA.
 
-[Produto](<docs/product.md>) · [História e interação com o jogo](<docs/architecture/adr/0097-living-society.md>) · [Roteiro ativo](<ROADMAP.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>)
+**Direção aprovada.** O [plano para a vida contínua na vila](<ROADMAP.md#vida-contínua-na-vila>) prevê moradores que escolhem trabalho, negociam e mantêm relações mesmo fora de cena. O [gerador interno](<docs/architecture/adr/0101-authored-worlds.md>) usará o mapa do jogo e as condições iniciais definidas pelo autor. O jogo receberá o universo completo em um pacote executável e interagirá pela API local, sem alterar as regras calibradas.
+
+[Produto](<docs/product.md>) · [Decisões D-51 a D-61](<docs/planning/decisions.md#sociedade-viva-para-jogos>) · [História e interação com o jogo](<docs/architecture/adr/0097-living-society.md>) · [Roteiro ativo](<ROADMAP.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>)
 
 ## Criar uma vila e conferir o ano
 
@@ -80,7 +82,7 @@ cargo xtask roadmap audit
 
 ## Desenvolvimento da prova de conceito
 
-O [DAG v4](<ROADMAP.md#dag>) organiza o trabalho por dependências. A [expansão local](<roadmap-futere.md>) parte da [visita ao mercado](<docs/engineering/native-market-game.md>) no M1. A [qualificação entre perfis](<docs/engineering/native-clock-profiles.md>) ainda requer execução física na RTX. Os três contratos iniciais já estão na biblioteca.
+O [DAG v4](<ROADMAP.md#dag>) reúne as 16 provas da [expansão local](<ROADMAP.md#expansão-local>) no M1 e as [próximas entregas](<ROADMAP.md#vida-contínua-na-vila>). A integração começa pelas consequências de uma compra interrompida e pela continuidade das biografias. Os ensaios de uma [campanha anual integrada](<docs/engineering/society-dag.md#viv-08>) e a [qualificação entre perfis](<docs/engineering/native-clock-profiles.md>) seguem pendentes. Os três contratos iniciais já estão na biblioteca.
 
 | Contrato | O que define |
 | --- | --- |
@@ -97,7 +99,7 @@ python3 .agents/ai-fantasy-coala-agent-skill/scripts/coala.py recall "DAG depend
 
 ### Histórico e diagnósticos do motor nativo
 
-Em 31/12/2026, a transição preservou o [índice de 136 fichas e os recibos já obtidos](<ROADMAP-native.md#dag>) e as [dívidas técnicas](<docs/planning/technical-debt.md>). A quitação de memória segue o [procedimento de integração](<docs/engineering/native-evidence.md>). Use `cargo xtask roadmap qualify` para identificar a primeira conferência pendente de prova física. Após quitar VRM-07, consulte `cargo xtask roadmap next` para a correção de VRM-08.
+O [índice de 136 fichas](<docs/planning/archive/ROADMAP-native.md#dag>) conserva os recibos da etapa nativa. A [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) encerrou a primeira qualificação de memória. Consulte as [dívidas técnicas](<docs/planning/technical-debt.md>) e o [procedimento de integração](<docs/engineering/native-evidence.md>) para interpretar as provas de cada perfil.
 
 A [sonda de memória](<docs/engineering/native-supervision.md>) confere a máquina em repouso e testa a interrupção de uma carga ociosa. A [inspeção da GPU](<docs/engineering/native-device.md>) confere a RTX 4070 Laptop e os limites de memória antes de criar contexto. A [receita do módulo](<docs/engineering/native-module.md>) reproduz o PTX, valida a arquitetura e as entradas, carrega a sonda e confere a liberação dos recursos. A [prova de ABI](<docs/engineering/native-abi.md>) executa a primeira leitura e escrita na GPU e verifica campos e sentinelas byte a byte. O [despacho de diagnóstico](<docs/engineering/native-dispatch.md>) ensaia a fila, a confirmação de término, o aborto e a liberação dos recursos. O [custo de um lote](<docs/engineering/native-memory.md>) é calculado em bytes antes da primeira reserva. `cargo xtask memory LINHAS` mostra a conta sem placa.
 
