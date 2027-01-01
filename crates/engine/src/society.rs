@@ -7,6 +7,8 @@ use crate::{Error, LocalGpu, Refusal};
 pub enum Program {
     /// Agenda with up to four pages of competing events.
     Agenda = 1,
+    /// Local acoustic neighborhoods and witness projections.
+    Listeners = 3,
     /// Branch-scoped fact references and authorized recall.
     Biography = 2,
 }
