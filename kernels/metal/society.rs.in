@@ -1,0 +1,53 @@
+//! A single reviewed program per library. No indirect device calls.
+#![no_std]
+#![allow(dead_code)]
+
+extern crate self as hermeneutic_schema;
+
+#[path = "ops/batch.rs"]
+mod batch;
+#[path = "ops/draws.rs"]
+mod draws;
+#[path = "ops/program.rs"]
+mod program;
+#[path = "ops/rule.rs"]
+mod rule;
+#[path = "ops/page.rs"]
+mod page;
+#[path = "ops/__NAME__.rs"]
+mod domain;
+use page::{Check, Fault, Page, require};
+
+/// Run one exclusive HCS1 frame per active lane.
+///
+/// # Safety
+/// The worker binds count disjoint, aligned, initialized 3072-word rows.
+// SAFETY: each library exposes only this versioned entry.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn hc_society_v1(
+    frame: *mut u32,
+    count: u32,
+    grid: u32,
+    width: u32,
+    group: u32,
+    lane: u32,
+) {
+    if count == 0 || count > 1025 || !matches!(width, 64 | 128 | 256) {
+        return;
+    }
+    if grid != count.div_ceil(width) || group >= grid || lane >= width {
+        return;
+    }
+    let index = group * width + lane;
+    if index >= count {
+        return;
+    }
+    // SAFETY: index is unique and strictly below count.
+    let row = unsafe { frame.add(3072 * index as usize) };
+    // SAFETY: this lane owns the entire row until publication.
+    let mut p = unsafe { Page::open(row) };
+    if p.accepts(__PROGRAM__) {
+        let result = domain::run(&mut p);
+        p.finish(result, 0x8000_0000 | (index << 16) | width);
+    }
+}

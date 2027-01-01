@@ -268,3 +268,12 @@ fn given_short_batches_when_dispatching_then_only_villages_use_one_group_per_row
     assert_eq!(Grid::new(c"hc_history_v1").groups(3, 64), 1);
     assert_eq!(Grid::new(c"hc_memory_v1").groups(257, 128), 3);
 }
+
+#[test]
+fn given_society_pages_when_shaped_then_require_an_exact_scalar_grid() {
+    let entry = c"hc_society_v1";
+    assert_eq!(shape(entry, 12_288 * 1025, 1025, 256), Ok(()));
+    assert_eq!(shape(entry, 12_288 * 1026, 1026, 256), Err(Error::Input));
+    assert_eq!(shape(entry, 12_287, 1, 64), Err(Error::Input));
+    assert_eq!(Grid::new(entry).groups(129, 128), 2);
+}

@@ -52,6 +52,7 @@ fn shape(entry: &CStr, size: usize, rows: u32, block: u32) -> Result<(), Error> 
     let words = match entry.to_bytes() {
         b"hc_dispatch_v1" if rows <= 1025 => 32 + 4 * u64::from(rows),
         b"hc_draws_v1" if rows <= 1025 => 32 + 11 * u64::from(rows),
+        b"hc_society_v1" => super::pages::size(rows, block)? as u64 / 4,
         b"hc_history_v1" => super::rules::batch(rows, block)?.size() as u64 / 4,
         b"hc_memory_v1" if rows == memory::ROWS => memory::BYTES as u64 / 4,
         _ => {

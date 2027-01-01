@@ -9,10 +9,12 @@ import re
 from pathlib import Path
 
 import history_bridge
+import society_bridge
 import village_bridge
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {
+    **society_bridge.SOURCES,
     "kernels/metal/village.rs.in": "a421091094b69acea58bfd834d86b349caac5c22dabf3354806ca2f292f2c091",
     "kernels/src/village/calendar.rs": "4a6e94a027e19407af33e3b8c31b1e89ece5007f4027829dd4a1bbc5ad477099",
     "kernels/src/village/contacts.rs": "9e8b8f474ae0b3c56c953b1134ab29af1aa276a438b12fece0b36cb1b78d2125",
@@ -115,6 +117,7 @@ def stage(path):
     draws = once(texts["kernels/metal/draws.rs"], r"\.\./src/draws\.rs", "shared.rs")
     (path / "draws.rs").write_text(draws)
     history_bridge.stage(path, texts, once, PARAMS)
+    society_bridge.stage(path, texts, once)
     village_bridge.stage(path, texts, once, PARAMS)
     return texts["kernels/metal/abi.ll.in"]
 
@@ -155,6 +158,9 @@ def lower(llvm, entry, metadata, name="history"):
         raise ValueError("símbolo Rust inesperado")
     if entry == "hc_history_v1":
         llvm = history_bridge.traps(llvm, name)
+    if entry == "hc_society_v1":
+        llvm = history_bridge.checked_traps(llvm, society_bridge.PROGRAMS[name][1])
+        llvm = llvm.replace("@llvm.umin.i32(i32 range(i32 0, 65) ", "@llvm.umin.i32(i32 ")
     cooperative = entry in ("hc_village_v1", "hc_advance_v1")
     if cooperative:
         llvm = village_bridge.barriers(llvm, entry)

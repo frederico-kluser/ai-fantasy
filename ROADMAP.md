@@ -58,7 +58,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | JOG-03 | Jogar o dia 15 pelo consumidor de teste e comparar futuros | JOG-02, LIN-02 | Concluída | [Prova](<docs/evaluation/poc/JOG-03.md>) |
 | POR-01 | Verificar os mesmos casos em Metal e CUDA | RIT-01 | Bloqueada | — |
 | POR-02 | Cruzar salvamentos e medir o limite da simulação integrada | POR-01, JOG-03 | Pendente | — |
-| FUT-01 | Agenda por lotes e revalidação | JOG-03 | Pendente | — |
+| FUT-01 | Agenda por lotes e revalidação | JOG-03 | Em curso | — |
 | FUT-02 | História por pessoa, local e papel | JOG-03 | Pendente | — |
 | FUT-03 | Vizinhança e escuta na GPU | JOG-03 | Pendente | — |
 | FUT-04 | Lares, empregos e rotinas mutáveis | FUT-02 | Pendente | — |

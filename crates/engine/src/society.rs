@@ -1,0 +1,53 @@
+//! Guarded scalar programs. Each row is independent and retains input order.
+use crate::{Error, LocalGpu, Refusal};
+
+/// Reviewed device operation. A row belongs to exactly one program.
+#[repr(u32)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Program {
+    /// Agenda with up to four pages of competing events.
+    Agenda = 1,
+}
+
+/// No partial result is published on failure.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SocietyError {
+    /// Supervisor, device availability or input shape failure.
+    Transport(Error),
+    /// The device refused this entire row.
+    Refused(Refusal),
+    /// The reply does not conform to the selected program.
+    Reply,
+}
+
+impl From<Error> for SocietyError {
+    fn from(error: Error) -> Self {
+        Self::Transport(error)
+    }
+}
+
+/// Words returned by the device or its typed refusal for this row.
+pub type Row = Result<Vec<u32>, Refusal>;
+
+impl LocalGpu {
+    /// Submit a single row through the same guarded transport as a batch.
+    ///
+    /// # Errors
+    /// Preserves device refusals and fails on invalid geometry, unavailable
+    /// backend or a damaged response.
+    pub fn resolve(
+        &self,
+        program: Program,
+        words: &[u32],
+        block: u32,
+    ) -> Result<Vec<u32>, SocietyError> {
+        if words.len() > 1517 {
+            return Err(Error::Shape.into());
+        }
+        let mut batch = self.society(program, &[words.to_vec()], block)?;
+        if batch.len() != 1 {
+            return Err(SocietyError::Reply);
+        }
+        batch.remove(0).map_err(SocietyError::Refused)
+    }
+}

@@ -53,10 +53,12 @@ pub fn build_info() -> BuildInfo {
 mod local;
 pub use local::{Backend, Decision, LocalGpu};
 
+pub mod agenda;
 pub mod chronicle;
 pub mod clock;
 pub mod encounter;
 pub mod game;
 pub mod journal;
 pub mod planning;
+pub mod society;
 pub mod walk;

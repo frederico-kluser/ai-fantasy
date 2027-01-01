@@ -2,6 +2,7 @@
 
 use crate::Error;
 use crate::driver::device::metal;
+use crate::society::{Program, Row};
 use std::path::Path;
 
 mod history;
@@ -69,6 +70,34 @@ impl LocalGpu {
             Backend::Metal
         } else {
             Backend::Cuda
+        }
+    }
+
+    /// Submit 1 to 1,025 independent HCS1 frames of at most 1,517 words each.
+    /// A complete batch may contain both successes and typed device refusals.
+    ///
+    /// # Errors
+    /// Fails on invalid extents, failed supervision or corrupt frames.
+    /// Programs without a device implementation on this backend return
+    /// [Error::Worker]. Currently only the Metal worker implements HCS1.
+    pub fn society(
+        &self,
+        program: Program,
+        input: &[Vec<u32>],
+        block: u32,
+    ) -> Result<Vec<Row>, Error> {
+        geometry(input.len(), block)?;
+        if input.iter().any(|row| row.len() > 1517) {
+            return Err(Error::Shape);
+        }
+        #[cfg(target_os = "macos")]
+        {
+            metal::society(&self.worker, program as u32, input, block).map_err(metal_error)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = program;
+            Err(Error::Worker)
         }
     }
 
