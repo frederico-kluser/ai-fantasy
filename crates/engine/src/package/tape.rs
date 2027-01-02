@@ -31,7 +31,7 @@ pub(super) fn step(data: &[u8]) -> Result<Step<'_>, Error> {
     Ok(Step::Fork(branch))
 }
 
-pub(super) fn read<'a>(image: &[u8], data: &'a [u8]) -> Result<Vec<Step<'a>>, Error> {
+pub(super) fn parts<'a>(image: &[u8], data: &'a [u8]) -> Result<Vec<&'a [u8]>, Error> {
     let parts = wire::sections(SAVE, data)?;
     let [world, catalog, actions @ ..] = parts.as_slice() else {
         return Err(Error::Format);
@@ -42,7 +42,11 @@ pub(super) fn read<'a>(image: &[u8], data: &'a [u8]) -> Result<Vec<Step<'a>>, Er
     if catalog.len() % 4 != 0 || actions.len() > COUNT {
         return Err(Error::Format);
     }
-    actions
+    Ok(parts)
+}
+
+pub(super) fn read<'a>(image: &[u8], data: &'a [u8]) -> Result<Vec<Step<'a>>, Error> {
+    parts(image, data)?[2..]
         .iter()
         .map(|row| {
             let fields = wire::split(row)?;

@@ -90,3 +90,76 @@ fn given_too_many_focus_changes_when_approaching_the_limit_then_keep_room_for_al
     assert!(t.room(0, true).is_ok());
     assert!(t.room(30, false).is_ok());
 }
+
+fn capture(words: &[u32]) -> Vec<u8> {
+    words.iter().copied().flat_map(u32::to_le_bytes).collect()
+}
+
+fn sample() -> Tape {
+    Tape::new(b"colony".to_vec(), capture(&[14, 20, 1, 1, 4, 7])).unwrap()
+}
+
+#[test]
+fn given_two_job_families_when_inspecting_a_branch_then_keep_every_device_word() {
+    let mut tape = sample();
+    tape.add(
+        "WAIT",
+        "WALK",
+        capture(&[4, 14, 1, 2, 5, 6, 7, 14, 1, 0, 1, 8]),
+    )
+    .unwrap();
+    tape.fork(2).unwrap();
+    let cut = tape.save().unwrap();
+    let trace = transactions(b"colony", &cut).unwrap();
+    assert_eq!(trace.len(), 3);
+    assert_eq!(
+        (trace[0].job, trace[0].operation, trace[0].command),
+        (14, 20, "")
+    );
+    assert_eq!(
+        (trace[1].job, trace[1].operation, trace[1].response),
+        (4, 14, "WALK")
+    );
+    assert_eq!(trace[1].input, capture(&[5]));
+    assert_eq!(trace[1].output, capture(&[6, 7]));
+    assert_eq!(trace[2].command, "WAIT");
+    assert_eq!(trace[2].operation, 1);
+    assert_eq!(trace[2].output, capture(&[8]));
+    assert_eq!(transactions(b"other", &cut), Err(Error::Mismatch));
+}
+
+#[test]
+fn given_a_truncated_ledger_when_inspecting_then_reject_even_a_resealed_cut() {
+    let mut t = sample();
+    t.add("DAY", "DAY 1", capture(&[4, 14, 0, 1])).unwrap();
+    assert_eq!(
+        transactions(b"colony", &t.save().unwrap()),
+        Err(Error::Format)
+    );
+}
+
+#[test]
+fn given_a_malformed_device_header_when_decoding_then_never_overrun_the_ledger() {
+    let mut t = sample();
+    t.add("DAY", "DAY 1", capture(&[14, 23, u32::MAX, 0]))
+        .unwrap();
+    assert_eq!(
+        transactions(b"colony", &t.save().unwrap()),
+        Err(Error::Format)
+    );
+    assert_eq!(
+        transactions(b"world", &plain().save().unwrap()),
+        Err(Error::Format)
+    );
+}
+
+#[test]
+fn given_a_different_fork_identity_when_auditing_then_do_not_skip_the_fork() {
+    let mut t = sample();
+    t.push(wire::records(&[b"@2".as_slice(), b"fork", &3u64.to_le_bytes()]).unwrap())
+        .unwrap();
+    assert_eq!(
+        transactions(b"colony", &t.save().unwrap()),
+        Err(Error::Mismatch)
+    );
+}

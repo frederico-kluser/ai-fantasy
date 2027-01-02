@@ -8,14 +8,14 @@ Um morador com fome decide ir para casa comer. Se a porta estiver trancada, cont
 
 ### O que a prova precisa mostrar
 
-O [roteiro de sete marcos](<../ROADMAP.md#marcos>) definiu a prova de conceito com uma vila de 100 pessoas por 30 dias. O [MVP da sociedade local](<../ROADMAP.md#mvp-da-sociedade-local>) usará esse mês como referência para testar a autonomia dos moradores em uma vila importada.
+O [roteiro de sete marcos](<../ROADMAP.md#marcos>) definiu a prova de conceito com uma vila de 100 pessoas por 30 dias. O [MVP da sociedade local](<../ROADMAP.md#mvp-da-sociedade-local>) usou esse mês como referência para testar a autonomia dos moradores em uma vila importada.
 
 - **Formar o mundo.** Gerar o mapa ou ocupar o mapa fornecido pelo jogo, preservando sua estrutura e os tempos de viagem. O cenário define as condições de partida. Em um cenário de crise, a vila pode estar pronta para jogar mesmo com escassez de alimentos.
 - **Simular as pessoas.** Corpo, [dez emoções](<architecture/simulation-model.md#52-emoções>), personalidade, memória e conhecimento orientam escolhas. Trabalho, produção, comércio, consumo, encontros e conversas têm consequências. O motor resolve os atos de diálogo e seus efeitos antes de qualquer encenação externa.
 - **Preservar a história.** Cada pessoa vive e deixa registros desde o início, mesmo longe do jogador. Consultar outra data, pessoa ou local preserva o futuro. Continuar de um ponto anterior cria um ramo e mantém o original.
 - **Deixar o jogo participar.** O consumidor controla o avanço e a pausa. Pode apenas representar eventos resolvidos ou executar ações físicas pendentes. O motor valida o resultado e aplica cada consequência uma vez, inclusive após salvar e reabrir.
 
-A prova de conceito inclui biblioteca, dados verificáveis e exemplos mínimos. O jogo, a interface, a renderização, a redação das falas por um modelo externo e a distribuição comercial ficam fora da prova. A biblioteca da prova funciona sem rede, servidor ou modelo de linguagem.
+A prova de conceito inclui biblioteca, dados verificáveis e exemplos mínimos. O jogo, a interface, a renderização, a redação das falas por um modelo externo e a distribuição comercial ficam fora da prova. A biblioteca funciona sem rede ou modelo de linguagem. No pacote de jogo, um servidor local troca mensagens pela entrada e saída padrão.
 
 ### O que já foi demonstrado
 
@@ -29,12 +29,12 @@ A [fronteira de execução](<architecture/adr/0090-native-gpu-engine.md>) manté
 
 ### Rumo aprovado para os universos
 
-As [decisões D-51 a D-62](<planning/decisions.md#sociedade-viva-para-jogos>) e o [ADR 0101](<architecture/adr/0101-authored-worlds.md>) orientam o **MVP-01**, ainda pendente de implementação e prova em uma GPU compatível.
+As [decisões D-51 a D-62](<planning/decisions.md#sociedade-viva-para-jogos>) e o [ADR 0101](<architecture/adr/0101-authored-worlds.md>) orientaram a [confirmação do MVP](<evaluation/poc/MVP-01.md>) em uma vila reservada no Apple M1. O mês teve 1.119 refeições em 15.000 oportunidades e 22 consertos pagos. A fome apareceu em 96% das observações de fim de dia. Só três moradores receberam salário ou pagamento por consertos. As repetições em três larguras de execução e quatro modos verificaram a mesma vila. O [protocolo](<engineering/society-month.md>) separa a calibração, a validação e a confirmação.
 
-- **Preparar a vila.** Importar o mapa com lugares e rotas simples e preservar as condições definidas pelo autor para 100 moradores. O gerador interno calibrará a sociedade pré-configurada sem IA, dentro das faixas e do número de tentativas autorizados. A validação usará casos inéditos.
+- **Preparar a vila.** Importar o mapa com lugares e rotas simples e preservar as condições definidas pelo autor para 100 moradores. O gerador interno calibrou a sociedade pré-configurada sem IA, dentro das faixas e do número de tentativas autorizados. A [validação](<evaluation/poc/CAL-02.md>) usou casos inéditos.
 - **Acompanhar um ofício por 30 dias.** Manter todos os sistemas implementados ativos, inclusive fora de cena. As necessidades dos moradores devem gerar contratações recorrentes. Distinguir a qualidade de cada entrega da reputação do prestador e comparar a próxima decisão de quem ouviu um rumor com a de quem não o ouviu.
 - **Comparar dois futuros.** Guardar o histórico integral. Abrir um ramo no dia 15 e acompanhar os dois até o dia 30. Em cada ramo, exigir que a retomada reproduza o avanço direto.
-- **Entregar o universo.** O pacote executável mínimo incluirá o mundo inteiro, as regras calibradas e imutáveis e o servidor local. A API permitirá apenas consultas e ações autorizadas. O gerador ficará fora do pacote.
+- **Entregar o universo.** O [pacote executável](<engineering/local-package.md>) inclui o mundo inteiro, as regras calibradas e imutáveis e o servidor local. A API permite apenas consultas e ações autorizadas. O gerador fica fora do pacote.
 
 ### Próximas provas
 

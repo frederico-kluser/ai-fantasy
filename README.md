@@ -11,11 +11,13 @@
 
 O Hermeneutic Core é uma biblioteca Rust para jogos. A GPU simula as decisões dos moradores, as conversas e suas consequências. O consumidor de teste controla o avanço do tempo, consulta o histórico e pode informar o resultado de uma ação física.
 
-[Apresentação ilustrada em HTML](<docs/ai-fantasy.html>) · Baixe o arquivo e abra no navegador para comparar a história de Ana nos dias 3, 5, 15 e 30. A apresentação funciona offline. Os links para as provas abrem no GitHub.
+[Apresentação ilustrada em HTML](<docs/ai-fantasy.html>) · Abra o arquivo no navegador para comparar as escolhas com e sem a notícia, acompanhar os dois futuros da viagem e rever o caso dirigido de Ana. A apresentação funciona offline. Os links para as provas abrem no GitHub.
 
 No Apple M1, a [visita ao mercado](<docs/evaluation/poc/JOG-03.md>) demonstrou os seis primeiros [marcos](<ROADMAP.md#marcos>) com 100 moradores por 30 dias em um calendário fixo. A [expansão local](<docs/evaluation/poc/FUT-16.md>) mostrou como um turno de trabalho muda o pagamento de uma dívida e a resposta ao próximo pedido de crédito. O sétimo marco ainda exige qualificar a portabilidade e a escala entre Metal e CUDA.
 
-**Próxima entrega · [MVP-01](<ROADMAP.md#mvp-da-sociedade-local>).** Durante 30 dias, 100 moradores de uma vila importada e pré-configurada decidirão quando contratar um serviço. A prova acompanhará a qualidade das entregas e o efeito de um rumor na escolha seguinte. No dia 15, uma intervenção abrirá um segundo futuro para comparar com o original até o dia 30. O [gerador interno](<docs/architecture/adr/0101-authored-worlds.md>) calibrará o cenário sem IA. O jogo receberá o universo completo em um pacote executável mínimo com API local e histórico integral.
+**[MVP concluído no Apple M1](<docs/evaluation/poc/MVP-01.md>).** Na vila de 100 moradores, o relato de um conserto mudou uma contratação. O mesmo cliente escolheu outro prestador ao repetir a situação sem a oportunidade de ouvir a notícia. A partir de uma pausa após 15 dias, o [servidor local](<crates/engine/examples/check_package/README.md>) repetiu a chegada e o bloqueio em processos novos. Os dois históricos coincidiram com seus respectivos avanços diretos até o dia 30.
+
+O mês teve 1.119 refeições em 15.000 oportunidades e 22 consertos pagos. A fome apareceu em 96% das observações de fim de dia. Só três moradores receberam salário ou pagamento por consertos. A [prova](<docs/engineering/society-month.md>) mede a atividade de uma vila sob escassez. O [pacote](<docs/engineering/local-package.md>) inclui a formação, os dois executáveis, o manual e a licença. O jogo envia comandos de texto ao servidor local. A simulação exige a GPU do perfil qualificado. O [gerador interno](<docs/architecture/adr/0101-authored-worlds.md>) fica com o criador.
 
 [Produto](<docs/product.md>) · [Decisões D-51 a D-62](<docs/planning/decisions.md#sociedade-viva-para-jogos>) · [História e interação com o jogo](<docs/architecture/adr/0097-living-society.md>) · [Roteiro ativo](<ROADMAP.md>) · [Aceite em Metal e CUDA](<docs/engineering/multiplatform-qualification.md>)
 
@@ -94,7 +96,7 @@ Mantenha as medidas de GPU e os registros obrigatórios nas provas por tarefa. R
 
 ## Desenvolvimento da prova de conceito
 
-O [DAG v4](<ROADMAP.md#dag>) reúne as 16 provas da [expansão local](<ROADMAP.md#expansão-local>) no M1 e as tarefas de [vida contínua na vila](<ROADMAP.md#vida-contínua-na-vila>). A integração começa pela importação do mundo do criador. O MVP exige prova em uma GPU compatível. A [qualificação do relógio em Metal e CUDA](<docs/evaluation/poc/POR-01.md>) foi concluída para os casos medidos. A transferência de salvamentos entre plataformas e a [campanha anual integrada](<docs/engineering/society-dag.md#viv-08>) ficam para depois do MVP.
+O [DAG v4](<ROADMAP.md#dag>) reúne as 16 provas da [expansão local](<ROADMAP.md#expansão-local>) no M1 e as tarefas de [vida contínua na vila](<ROADMAP.md#vida-contínua-na-vila>). As 17 entregas da vila configurada estão integradas no perfil M1. A [qualificação do relógio em Metal e CUDA](<docs/evaluation/poc/POR-01.md>) foi concluída para os casos medidos. A transferência de salvamentos entre plataformas e a [campanha anual integrada](<docs/engineering/society-dag.md#viv-08>) ficam para depois do MVP.
 
 Os três contratos iniciais já estão na biblioteca.
 
@@ -248,7 +250,9 @@ Código sob [MIT](<LICENSE>). Pesos de modelos não são distribuídos com o pro
 AI Fantasy is building **Hermeneutic Core**, a local Rust library for simulating people,
 relationships and trade on the GPU. The [native examples](<docs/engineering/native-migration.md>)
 include a controlled 30-day market scenario with 100 residents on Apple M1. A test client
-reopened day 15 and compared two outcomes of a walk. The [roadmap for the MVP](<ROADMAP.md#mvp-da-sociedade-local>)
-calls for testing recurring services, reputation and autonomous choices in an imported village.
-The planned package includes the complete world, a local server and a game API.
+reopened day 15 and compared two outcomes of a walk. The [MVP](<docs/evaluation/poc/MVP-01.md>) ran one
+held-out village for 30 days without external supplies. Reports of a repair changed a
+later hiring decision. After 15 days the installed server resumed both travel outcomes
+in new processes and reproduced each complete history. Food scarcity and concentrated
+earnings remain significant limitations. Cross-platform saves remain unverified.
 The TypeScript prototype supplies historical reference cases.

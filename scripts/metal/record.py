@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-from suite import ROOT, TIMEOUT_SECONDS, WIDTHS, demand, month_manifest, plan, verify
+from suite import MONTH_PLANS, ROOT, TIMEOUT_SECONDS, WIDTHS, demand, month_manifest, plan, verify
 from build import LIBRARIES
 from collect import valid
 import margins
@@ -199,6 +199,15 @@ def attach(folder, task, ids, logs):
     print('included', ' '.join(logs))
 
 
+def confirm(logs, case, ids):
+    libraries(logs, case)
+    verify_modes(logs, case, ids)
+    if case.name in MONTH_PLANS:
+        import observations
+        return observations.verify(logs, case)
+    return None
+
+
 def main(name, destination, *extras):
     folder = Path(destination).resolve()
     case = plan(name)
@@ -206,14 +215,12 @@ def main(name, destination, *extras):
     ids = verify(folder, case)
     if extras == ('--seal',):
         if case.packaged:
-            libraries(logs, case)
-            verify_modes(logs, case, ids)
+            confirm(logs, case, ids)
         print(seal(logs), end='')
         return
     trial = read(folder, 'trial.log')
     check_trial(logs, case, trial)
-    libraries(logs, case)
-    verify_modes(logs, case, ids)
+    confirm(logs, case, ids)
     controls(logs)
     logs['trial.log'] = trial
     for extra in extras:

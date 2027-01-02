@@ -14,7 +14,9 @@ sys.path[:0] = [str(METAL / 'diagnostics'), str(METAL)]
 WIDTHS = (64, 128, 256)
 TIMEOUT_SECONDS = 450
 # Only a registered launch plan can add a server and a game-only worker.
-PACKAGES = {'package': ('EXE-02', 'check_package')}
+MONTH_PLANS = ('autonomy', 'continuation')
+PACKAGES = {'package': ('EXE-02', 'check_package'),
+            **{name: ('MVP-01', 'check_society') for name in MONTH_PLANS}}
 JOBS = {
     3: ('hc_draws_v1', 128, 44),
     4: ('hc_history_v1', 0, 2048),
@@ -68,6 +70,9 @@ class Plan:
 
     @property
     def arguments(self):
+        if self.name in MONTH_PLANS:
+            demand(self.packaged, 'month identity')
+            return (self.name,)
         if self.name == 'interrupted':
             demand(self.program == 'futures', 'pickup program')
             return ('pickup',)
@@ -81,7 +86,7 @@ class Plan:
 
 def invocation(case, consumer, worker):
     if case.packaged:
-        return consumer, worker, worker.with_name('hc-play'), consumer.with_name('hc_game')
+        return consumer, worker, worker.with_name('hc-play'), consumer.with_name('hc_game'), *case.arguments
     return consumer, worker, *case.arguments
 
 
@@ -215,6 +220,11 @@ def package_sources(name):
              'examples/hc_game', 'examples/' + example]
     if example != 'check_package':
         paths.append('crates/engine/examples/check_package/installation.rs')
+    if name in MONTH_PLANS:
+        paths.extend(['scripts/metal/compare_month.py', 'scripts/metal/observations.py',
+                      'scripts/metal/month_order.py', 'crates/engine/examples/check_package/client.rs'])
+        for stem in ('audit', 'evidence', 'indicators'):
+            paths.append('crates/engine/examples/check_calibration/' + stem + '.rs')
     for root in roots:
         files = (ROOT / 'crates/engine' / root).rglob('*.rs')
         paths.extend(str(p.relative_to(ROOT)) for p in sorted(files)

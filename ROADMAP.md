@@ -1,24 +1,24 @@
 # AI Fantasy · Uma sociedade viva para jogos
 
-**Prioridade atual · provar uma sociedade local que se sustenta durante a partida.** O criador fornece uma vila, o gerador a completa e calibra, e o jogo acompanha os moradores pela API local. A prova termina quando o mesmo mundo passa pelos três testes de [MVP-01](<docs/engineering/society-dag.md#mvp-01>). Portar para outras plataformas e refinar a apresentação ficam **depois do aceite do MVP**.
+**MVP da sociedade local concluído no Apple M1.** As [17 entregas](#ordem-das-entregas) culminaram em uma única [prova de 30 dias](<docs/evaluation/poc/MVP-01.md>) pelo pacote local. O [DAG](#dag) reúne 50 fichas concluídas e dez de expansão. A portabilidade do mundo completo continua pendente.
 
 [Produto](<docs/product.md>) · [Decisões D-51 a D-62](<docs/planning/decisions.md#sociedade-viva-para-jogos>) · [Ordem das entregas](#ordem-das-entregas) · [Depois do MVP](#depois-do-mvp) · [Provas existentes](#estado-do-desenvolvimento) · [DAG](#dag)
 
 ## MVP da sociedade local
 
-**Prova pendente.** O recorte proposto é uma vila configurada de **100 moradores por 30 dias simulados**, em um perfil de GPU compatível. O criador fixa o mapa, alguns moradores, recursos e restrições. O gerador interno completa as lacunas e calibra o que foi autorizado, sem IA. O jogo recebe um mundo inteiro em um executável mínimo com regras fixas, servidor local e histórico integral. Todos os sistemas implementados continuam ativos fora de cena.
+**Resultado no perfil medido.** Uma vila configurada de **100 moradores em 25 lares** funcionou por 30 dias sem abastecimento externo ou ordens comerciais do jogo. Os 30 balanços fecharam sem diferença. O mês teve 1.119 refeições em 15.000 oportunidades e 22 consertos pagos. A fome apareceu em 96% das observações de fim de dia. Só três moradores receberam salário ou pagamento por consertos. A prova demonstra a atividade de uma sociedade sob escassez. Uma estimativa de frequência exigirá mais vilas.
 
-| O que precisamos provar | Evidência exigida na mesma versão |
+| Critério | Evidência exigida na mesma versão |
 | --- | --- |
 | A vila funciona por conta própria | Em um cenário reservado para validação, moradores de lares diferentes voltam a produzir, negociar e prestar um serviço por necessidade. As escolhas revelam quem trabalha, quem compra e quanto paga. Registrar tentativas frustradas e reconciliar saldos, estoques e obrigações. |
 | As consequências chegam às pessoas certas | A qualidade de uma entrega afeta uma escolha posterior. Seguir o fato, quem o presenciou, quem soube por relato e quem ficou de fora. Repetir sem a oportunidade de comunicação e explicar a diferença. |
 | Um jogo consegue participar e continuar | Abrir o pacote sem o gerador, observar e mudar o foco sem mudar decisões. No dia 15, salvar e comparar uma intervenção com o controle. Reabrir cada ramo em outro processo e conferir até o dia 30 o mesmo resultado da execução direta daquele ramo. |
 
-**Regra de aceite.** Publicar um relatório único seguindo a [ficha de MVP-01](<docs/engineering/society-dag.md#mvp-01>) com entradas, sementes reservadas, falhas e custo observado. O caso dirigido de Ana continua como controle. Um mês com todos parados pode ser reproduzível e ainda falhar na prova de autonomia. A prova precisa mostrar escolhas dos moradores e consequências rastreáveis.
+**Resultado conjunto.** Em [MVP-01](<docs/evaluation/poc/MVP-01.md>), quem soube do conserto pagou 7 moedas. Sem a primeira oportunidade de contar a notícia, esse cliente pagou 6 a outro prestador. A câmera preservou as decisões. Após 15 dias, bloquear uma compra manteve a porção paga em custódia até a retirada gratuita. A chegada e o bloqueio reproduziram os respectivos históricos diretos até o dia 30 em novas instâncias do servidor. O [protocolo](<docs/engineering/society-month.md>) define a amostra e os controles.
 
 ## Ordem das entregas
 
-**Começar por UNI-01.** Importar uma vila e conferir que nenhum dado fixado pelo criador foi substituído. A viagem até um serviço entra em UNI-02. Os controles mensais VIV-01 e VIV-02 podem avançar em paralelo. O [DAG](#dag) registra as dependências de cada ficha.
+As cinco etapas abaixo estão concluídas. O [DAG](#dag) identifica as dependências de cada ficha e o relatório correspondente.
 
 | Ordem | Fichas | O que passa a ser demonstrável |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ A [prova do mercado](<docs/evaluation/poc/JOG-03.md>) cobriu os seis primeiros [
 
 As [16 fichas da expansão local](#expansão-local) têm provas no M1. Em [FUT-16](<docs/evaluation/poc/FUT-16.md>), uma decisão de emprego mudou o pagamento de uma dívida e a resposta ao pedido de crédito. A intervenção na porta foi ensaiada separadamente. O [código desse cenário](<kernels/src/society/futures.rs>) fixa três papéis e o limite de 30 dias. O [ensaio com 300 moradores](<docs/engineering/native-futures.md>) manteve os mesmos três participantes comerciais. Esses resultados são controles para o MVP.
 
-Na [prova de POR-01](<docs/evaluation/poc/POR-01.md>), o M1 e a RTX 4070 Laptop reproduziram os mesmos 69 registros do relógio e do contador. As quatro séries de diagnóstico na RTX terminaram dentro dos limites de segurança após a especialização do módulo. O teste de transferência de uma partida completa em POR-02 aguarda MVP-01.
+Na [prova de POR-01](<docs/evaluation/poc/POR-01.md>), o M1 e a RTX 4070 Laptop reproduziram os mesmos 69 registros do relógio e do contador. As quatro séries de diagnóstico na RTX terminaram dentro dos limites de segurança após a especialização do módulo. O teste de transferência de uma partida completa em POR-02 continua pendente.
 
 O [índice nativo anterior](<docs/planning/archive/ROADMAP-native.md#dag>) preserva as 136 fichas, o inventário da conversão e os recibos. Na transição havia 11 concluídas e quatro conferidas. Os recibos de VRM-04 a VRM-07 e a [auditoria de VRM-08](<docs/evaluation/2026-12-31-vrm-08-gpu.md>) elevaram o total a 16 e liberaram o [relógio por eventos](<docs/engineering/native-timeline.md>). O [roteiro TypeScript](<docs/planning/archive/ROADMAP-legacy.md>) permanece como referência.
 
@@ -84,9 +84,9 @@ As [fichas VIV](<docs/engineering/society-dag.md#vida-contínua-na-vila>) ligam 
 
 ## O que o criador define
 
-O [gerador interno planejado](<docs/architecture/adr/0101-authored-worlds.md>) terá opções assistidas e faixas de ajuste. No MVP, o criador poderá fixar a vila, um personagem, seu papel inicial, recursos e locais. A calibração deverá respeitar essas escolhas e apontar incompatibilidades. Uma crise intencional poderá ser um resultado válido.
+O criador pode fixar o mapa, os moradores de origem, seus cargos, recursos e locais. A [importação](<docs/evaluation/poc/UNI-01.md>) preservou esses dados ao preencher as vagas. O [gerador interno](<docs/architecture/adr/0101-authored-worlds.md>) oferece parâmetros assistidos ou explícitos. A [calibração](<docs/evaluation/poc/CAL-01.md>) apontou incompatibilidades e aceitou uma crise intencional.
 
-**Profissões.** O universo definirá necessidades, habilidades e ações. No MVP, o histórico identificará o exercício de um ofício pela prática. Depois, OFC-04 testará quando a medicina pode sustentar uma pessoa e quando ela também recorre à carpintaria. Um rótulo nunca decidirá sozinho quais ações a pessoa pode realizar.
+**Profissões.** O universo definirá necessidades, habilidades e ações. No MVP, o histórico registra a aula, a prática e os consertos pagos. Depois, OFC-04 testará quando a medicina pode sustentar uma pessoa e quando ela também recorre à carpintaria. Um rótulo nunca decidirá sozinho quais ações a pessoa pode realizar.
 
 **Comparação posterior.** Repetir o cenário configurado com as mesmas condições externas, retirando os vínculos iniciais sob estudo. Medir sobrevivência, produção, especialização, desigualdade, cooperação e conflito. Uma organização diferente pode ser coerente. Manter o modo configurado qualquer que seja o resultado.
 
@@ -159,7 +159,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | VIV-05 | Propagar notícias e correções por encontros autônomos | VIV-04, FUT-12 | Concluída | [Prova](<docs/evaluation/poc/VIV-05.md>) |
 | CAL-02 | Calibrar e validar o cenário configurado em casos inéditos | OFC-03, VIV-05, VIV-07 | Concluída | [Prova](<docs/evaluation/poc/CAL-02.md>) |
 | EXE-02 | Entregar o universo calibrado em um executável local | CAL-02, EXE-01 | Concluída | [Prova](<docs/evaluation/poc/EXE-02.md>) |
-| MVP-01 | Provar a vila autônoma por 30 dias pelo pacote local | EXE-02 | Pendente | — |
+| MVP-01 | Provar a vila autônoma por 30 dias pelo pacote local | EXE-02 | Concluída | [Prova](<docs/evaluation/poc/MVP-01.md>) |
 | CAL-03 | Comparar o modo livre com a referência configurada | MVP-01 | Pendente | — |
 | UNI-04 | Ampliar territórios, regras de governo e rotas comerciais | MVP-01 | Pendente | — |
 | HER-01 | Transmitir predisposições e capacidades pela genealogia | MVP-01 | Pendente | — |

@@ -14,7 +14,7 @@ import sys
 import tempfile
 import time
 
-from suite import PACKAGES, TIMEOUT_SECONDS, demand, geometry, invocation, plan, verify
+from suite import MONTH_PLANS, PACKAGES, TIMEOUT_SECONDS, demand, geometry, invocation, plan, verify
 from collect import change, command, copy_sources
 from trace_balance import admit
 from build import LIBRARIES
@@ -282,11 +282,13 @@ def launch(consumer, guard, flags, stdout, stderr):
 
 
 def valid_pair(command):
-    if len(command) != 4 or not all(isinstance(p, Path) and p.is_absolute() for p in command):
+    if len(command) not in (4, 5) or not all(isinstance(p, Path) and p.is_absolute() for p in command[:4]):
         return False
-    client, guard, play, server = command
-    consumers = {example for _, example in PACKAGES.values()}
-    return (client.name in consumers and guard.name == 'hc-guard'
+    client, guard, play, server = command[:4]
+    selector = command[4] if len(command) == 5 else 'package'
+    if len(command) == 5 and selector not in MONTH_PLANS:
+        return False
+    return (client.name == PACKAGES[selector][1] and guard.name == 'hc-guard'
             and server == client.with_name('hc_game') and play == guard.with_name('hc-play'))
 
 
@@ -295,11 +297,16 @@ def run_mode(case, kind, command, flags, outputs):
     if not case.packaged:
         return run_command(command, flags, *streams)
     import delivery
-    demand(valid_pair(command) and command[0].name == case.example, 'package binaries')
+    demand(valid_pair(command) and command[0].name == case.example
+           and command[4:] == case.arguments, 'package binaries')
     with delivery.storage(case, kind, flags) as destination:
         status = run_command(command, flags, *streams)
         if status == 0:
-            for line in delivery.seal(destination):
+            lines = delivery.seal(destination)
+            if case.name in MONTH_PLANS:
+                import observations
+                lines.extend(observations.capture(case, destination, kind))
+            for line in lines:
                 print(line, file=summary, flush=True)
         return status
 
@@ -307,7 +314,9 @@ def run_mode(case, kind, command, flags, outputs):
 def run_command(command, flags, stdout, stderr):
     # A restart may create another consumer under the same group. Retain all
     # traces and terminate the complete workload on a timeout or interruption.
-    previous = len(command) >= 2 and command[2:] in ((), ('pickup',))
+    names = {example for _, example in PACKAGES.values()}
+    previous = (len(command) >= 2 and command[2:] in ((), ('pickup',))
+                and Path(command[0]).name not in names)
     demand(previous or valid_pair(command), 'unexpected consumer mode')
     with subprocess.Popen(command, env=flags, stdout=stdout,
                           stderr=stderr, start_new_session=True) as child:
