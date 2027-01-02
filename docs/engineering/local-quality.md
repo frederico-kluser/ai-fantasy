@@ -58,7 +58,7 @@ O programa 26 de HCS1 usa 1.512 palavras de entrada e 427 de saída na escolha. 
 
 A primeira revisão offline gerou uma função LLVM extra na comparação das propostas. A segunda conservou apenas a entrada autorizada. O montador de AIR recusou duas anotações de faixa sobre o mínimo de inteiros sem sinal. A [ponte Metal](<../../kernels/metal/bridge.py>) elimina apenas a dica de resultado de 0 a 10.000 da operação `llvm.umin.i32` deste programa. O cálculo e os dois operandos permanecem. Os testes cobrem a dica em outro programa, argumentos e faixas diferentes. Duas compilações independentes no M1 produziram os mesmos bytes após essa correção. A revisão de 59 interrupções terminais precedeu a fixação das identidades.
 
-O cenário limita a reputação à última evidência conhecida por par de morador e prestador. Um pagamento anterior basta para mudar o preço anunciado. A prova mede a decisão sob essas regras e não estima a frequência de boas recomendações em outras populações. A qualificação física ainda está pendente.
+O cenário limita a reputação à última evidência conhecida por par de morador e prestador. Um pagamento anterior basta para mudar o preço anunciado. A prova mede a decisão sob essas regras e não estima a frequência de boas recomendações em outras populações. O [recibo de OFC-03](<../evaluation/poc/OFC-03.md>) reúne as quatro passagens do M1 e os controles de preço, uso, retrabalho e confiança.
 
 ### Como ler os indicadores
 
