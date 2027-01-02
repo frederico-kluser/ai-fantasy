@@ -1,7 +1,7 @@
 //! One local attempt with reconnectable, immutable game notices.
 //!
-//! The trusted coordinator creates and retains [Session], assigns an unused
-//! action key per branch and authenticates [Audience]. Hand only [Client] to
+//! The trusted coordinator creates and retains [Session](crate::game::session::Session), assigns an unused
+//! action key per branch and authenticates [Audience](crate::game::session::Audience). Hand only [Client](crate::game::session::Client) to
 //! the game. Reconnecting keeps the same audience and journal. Only the
 //! coordinator can continue the private ledger or fork a pending attempt.
 use super::{ActionKey, PendingWalk, WalkReply};
