@@ -273,6 +273,13 @@ fn given_local_session_when_admitting_then_bind_every_row_to_program_twenty() {
 }
 
 #[test]
+fn given_repair_practice_when_admitting_then_bind_all_rows_to_program_twenty_two() {
+    let frame = Frame::new(22, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Practice);
+    assert_eq!(changed_input(3072 + 17, 22), Err(Error::Input));
+}
+
+#[test]
 fn given_a_household_day_when_admitting_then_require_the_same_tag_on_every_row() {
     let frame = Frame::new(23, &[vec![], vec![]], 64).unwrap();
     assert_eq!(frame.program, Program::Households);

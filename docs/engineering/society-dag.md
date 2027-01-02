@@ -171,7 +171,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### EXE-01
 
-**Retomar, ramificar e exportar o mundo integral.** Manter todos os registros pelo período do MVP. A política adaptativa será testada em [EXE-03](#exe-03).
+**Retomar, ramificar e exportar o mundo integral.** Manter todos os registros pelo período do MVP no [arquivo do mundo](<world-archive.md>). A política adaptativa será testada em [EXE-03](#exe-03).
 
 1. **T1** · Salvar com uma compra paga e uma viagem em aberto. Carregar o mundo completo em outro processo compatível e verificar ações, memórias privadas e recebimentos pendentes.
 2. **T2** · Criar um ramo antes da chegada. Conferir o passado comum, os efeitos em cada futuro e o isolamento do arquivo original. Correlacionar uma resposta com a chave, o ramo e a revisão corretos.
@@ -187,7 +187,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### OFC-01
 
-**Aprender e praticar um serviço.** Reutilizar o [aprendizado individual](<native-rules.md#aprendizado-individual>) em uma atividade como reparar uma ferramenta. Separar conhecimento e destreza.
+**Aprender e praticar um serviço.** Reutilizar o [aprendizado individual](<native-rules.md#aprendizado-individual>) em uma atividade como reparar uma ferramenta. Separar conhecimento e destreza. Ver a [prática de reparo](<repair-practice.md>).
 
 1. **T1** · Verificar os requisitos da ação antes e depois do aprendizado. Distinguir conhecer o procedimento de poder executá-lo com tempo, ferramentas e insumos disponíveis.
 2. **T2** · Variar o tempo de prática. Contabilizar o material gasto, o tempo indisponível para outra atividade e o progresso observado.

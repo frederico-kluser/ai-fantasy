@@ -348,3 +348,21 @@ impl<'a> Session<'a> {
         Ok(restored)
     }
 }
+
+// Include the device-confirmed decision, active branch, scheduled work,
+// grants and draw preview alongside HCD1 in a whole-world checkpoint.
+impl Session<'_> {
+    pub(crate) fn confirmed(&self) -> Vec<u8> {
+        let mut words = self.frame.0.to_vec();
+        words.extend(self.clock.words(self.clock.now));
+        words.extend(self.next);
+        words.push(self.resolved.len() as u32);
+        for grant in &self.resolved {
+            words.extend(grant.event.words());
+            words.extend([grant.granted.into(), grant.draw]);
+        }
+        let mut bytes: Vec<_> = words.into_iter().flat_map(u32::to_le_bytes).collect();
+        bytes.extend(self.ledger.save());
+        bytes
+    }
+}

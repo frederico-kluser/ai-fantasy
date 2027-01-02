@@ -55,15 +55,28 @@ fn narrow(value: u64) -> Result<u32> {
     u32::try_from(value).map_err(|_| BAD)
 }
 
+fn matches_arrival(r: Receipt, claim: Claim, now: u32) -> bool {
+    let at = u64::from(r.collection.at);
+    match r.report.outcome {
+        WalkOutcome::Arrived { at: observed } => at == observed,
+        WalkOutcome::DoorLocked { at: observed } => {
+            at == observed
+                && (r.finding, r.collection.status) == (Finding::Door, Status::Obstructed)
+                && claim.stage == Stage::Paid
+                && r.next.due == at + 1
+                && u64::from(now) == r.next.due
+                && claim.pending.is_some_and(|event| event.due == at + 2)
+        }
+        WalkOutcome::Blocked { .. } => false,
+    }
+}
+
 pub(super) fn request(r: Receipt, claim: Claim, seller: u32, now: u32) -> Result<[u32; 12]> {
     let collection = r.collection;
     let Entry::Collect(order) = collection.entry else {
         return Err(BAD);
     };
-    let arrival = WalkOutcome::Arrived {
-        at: collection.at.into(),
-    };
-    if r.report.outcome != arrival {
+    if !matches_arrival(r, claim, now) {
         return Err(BAD);
     }
     let finding = match (r.finding, collection.status) {

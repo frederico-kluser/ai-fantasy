@@ -9,6 +9,8 @@ pub enum Program {
     Agenda = 1,
     /// Opening and closing books for the daily market of the authored homes.
     Households = 23,
+    /// Private repair training and material use in a serial workshop.
+    Practice = 22,
     /// Screen one opening for the whole settlement before wages and production.
     Shifts = 21,
     /// Configure the authored reference settlement and preview competing needs.

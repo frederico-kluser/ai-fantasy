@@ -148,6 +148,10 @@ pub struct Memory {
 }
 
 impl Memory {
+    pub(crate) fn recipient(&self) -> u32 {
+        self.recipient
+    }
+
     /// Bind an empty memory to this biography and resident.
     #[must_use]
     pub fn new(book: &Book, recipient: u32) -> Self {

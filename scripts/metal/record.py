@@ -93,11 +93,15 @@ def check_society(manifest, case):
 
 def libraries(logs, case):
     data = json.loads(logs['probe/manifest.json'])
-    if case.name == 'interrupted':
+    if case.name in ('interrupted', 'world'):
         month_manifest(data)
     manifest = data['kernels']
     demand({k: v['library'] for k, v in manifest.items()} == LIBRARIES, 'manifest')
-    if case.name in ('shifts', 'households'):
+    if case.name == 'practice':
+        demand(manifest['history'].get('entry') == 'hc_history_v1', 'history entry')
+        for name in ('parameters', 'authored', 'biography', 'recall', 'practice'):
+            demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
+    elif case.name in ('shifts', 'households'):
         programs = ('shifts', 'parameters', 'authored')
         if case.name == 'households':
             programs += (case.program,)
