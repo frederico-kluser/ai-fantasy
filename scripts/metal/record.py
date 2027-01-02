@@ -85,6 +85,12 @@ def check_trial(logs, case, trial):
     demand(f'--example {case.example}\n' in trial, 'wrong consumer')
 
 
+def check_society(manifest, case):
+    programs = ('biography', 'recall') if case.name == 'biography_life' else (case.program,)
+    for name in programs:
+        demand(manifest[name]['entry'] == 'hc_society_v1', 'society entry ' + name)
+
+
 def libraries(logs, case):
     data = json.loads(logs['probe/manifest.json'])
     if case.name == 'interrupted':
@@ -96,7 +102,7 @@ def libraries(logs, case):
         for name in LOCAL_PROGRAMS[case.name]:
             demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
     elif any(job == 14 for job, _, _ in case.jobs):
-        demand(manifest[case.program]['entry'] == 'hc_society_v1', 'society entry')
+        check_society(manifest, case)
     if case.name == 'parameters':
         demand(manifest['authored']['entry'] == 'hc_society_v1', 'authored entry')
     measured = logs['meter/margins.identities'].splitlines()

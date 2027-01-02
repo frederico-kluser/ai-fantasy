@@ -2,6 +2,7 @@
 use crate::{Check, Fault, Page, require};
 
 const NONE: u32 = u32::MAX;
+const LIMIT: u32 = 68;
 const DAY: u32 = 86400;
 const HEADER: u32 = 12;
 const EPISODE: u32 = 12;
@@ -16,7 +17,7 @@ fn topic(id: u32) -> Check {
 fn evidence(p: &Page, start: u32) -> Check<u32> {
     let n = p.get(start);
     let count = p.get(start + 1);
-    require(n <= 64 && count <= 64, Fault::Capacity)?;
+    require(n <= LIMIT && count <= LIMIT, Fault::Capacity)?;
     let notices = start + 2 + n * 14;
     require(p.len() == notices + count * 7, Fault::Invalid)?;
     let mut selected = NONE;
@@ -49,7 +50,7 @@ fn disclose(value: u32, allowed: bool) -> u32 {
 fn receive(p: &mut Page) -> Check {
     require(p.len() >= 12, Fault::Invalid)?;
     let n = p.get(9);
-    require(n < 64 && p.len() >= 12 + n, Fault::Capacity)?;
+    require(n < LIMIT && p.len() >= 12 + n, Fault::Capacity)?;
     topic(p.get(5))?;
     let impact = p.get(7) as i32;
     let importance = if impact < 0 {
@@ -128,46 +129,12 @@ fn recount(p: &mut Page, end: u32) -> Check {
     p.emit([id, p.get(4), now])
 }
 
-struct Index {
-    active: u64,
-    authors: u64,
-    topics: u64,
-}
-
-fn index(p: &Page) -> Index {
-    let mut keys = Index {
-        active: 0,
-        authors: 0,
-        topics: 0,
-    };
-    for i in 0..p.get(10) {
-        let k = episode(i);
-        if p.get(k + 2) > p.get(3) {
-            continue;
-        }
-        let level = fidelity(p, k, p.get(3));
-        if level == 0 {
-            continue;
-        }
-        let bit = 1_u64 << i;
-        keys.active |= bit;
-        if level >= 5000 && p.get(k + 3) == p.get(5) {
-            keys.authors |= bit;
-        }
-        if p.get(k + 4) == p.get(4) {
-            keys.topics |= bit;
-        }
-    }
-    keys
-}
-
-fn relevance(p: &Page, keys: &Index, i: u32, level: u32) -> u32 {
-    let bit = 1_u64 << i;
-    let k = episode(i);
-    let mut matches = (keys.topics & bit != 0) as u32;
+// Evaluate the cues against the same private row that will be ranked.
+fn relevance(p: &Page, k: u32, level: u32) -> u32 {
+    let mut matches = (p.get(k + 4) == p.get(4)) as u32;
     let mut cues = 1;
     if p.get(5) != NONE {
-        matches += (keys.authors & bit != 0) as u32;
+        matches += (level >= 5000 && p.get(k + 3) == p.get(5)) as u32;
         cues += 1;
     }
     for j in 0..2 {
@@ -227,10 +194,8 @@ fn reserve(p: &mut Page, pos: u32) -> Check {
     Ok(())
 }
 
-fn place(p: &mut Page, keys: &Index, i: u32) -> Check {
-    let k = episode(i);
-    let level = fidelity(p, k, p.get(3));
-    let related = relevance(p, keys, i, level);
+fn place(p: &mut Page, k: u32, level: u32) -> Check {
+    let related = relevance(p, k, level);
     let (recent, count) = recency(p, k);
     let importance = p.get(k + 11);
     let score = 2000 * recent / 10000 + 3000 * importance / 10000 + 5000 * related / 10000;
@@ -283,11 +248,15 @@ fn inspect(p: &mut Page, end: u32) -> Check {
     require(p.get(8) > 0 && p.get(8) <= 8, Fault::Range)?;
     require(p.get(3) <= p.get(2), Fault::Time)?;
     topic(p.get(4))?;
-    let keys = index(p);
     p.put(0)?;
     for i in 0..p.get(10) {
-        if keys.active & (1_u64 << i) != 0 {
-            place(p, &keys, i)?;
+        let k = episode(i);
+        if p.get(k + 2) > p.get(3) {
+            continue;
+        }
+        let level = fidelity(p, k, p.get(3));
+        if level != 0 {
+            place(p, k, level)?;
         }
     }
     p.fill(0, answer(p));
@@ -301,7 +270,7 @@ pub fn run(p: &mut Page) -> Check {
     if p.get(0) == 0 {
         return receive(p);
     }
-    require(p.get(10) <= 64 && p.get(11) <= 64, Fault::Capacity)?;
+    require(p.get(10) <= LIMIT && p.get(11) <= 64, Fault::Capacity)?;
     let end = reinforcement(p, p.get(11));
     require(end <= p.len(), Fault::Invalid)?;
     for i in 0..p.get(10) {
