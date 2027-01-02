@@ -219,7 +219,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### EXE-02
 
-**Abrir o mundo calibrado como executável local mínimo.** Usar [UNI-03](#uni-03) como interface de partida e [EXE-01](#exe-01) para continuidade. Qualificar o pacote inteiro no perfil escolhido. A distribuição comercial e os demais destinos ficam para depois do MVP.
+**Abrir o mundo calibrado como executável local mínimo.** Usar [UNI-03](#uni-03) como interface de partida e [EXE-01](#exe-01) para continuidade. Qualificar o pacote inteiro no perfil escolhido. A distribuição comercial e os demais destinos ficam para depois do MVP. Ver o [protocolo de pacote local](<local-package.md>).
 
 1. **T1** · Em uma instalação compatível, abrir o pacote sem ferramentas de autoria. Consultar capacidades e avançar pelo servidor local. Comparar eventos e estado com a execução interna calibrada.
 2. **T2** · Aceitar um bloqueio físico autorizado e aplicar suas consequências uma vez. Recusar troca de fórmula ou parâmetro calibrado. Conferir ausência de geração, edição e recalibração na interface e nos componentes distribuídos.

@@ -14,6 +14,7 @@ use std::fmt;
 
 mod audit;
 mod diagnosis;
+mod origin;
 pub use diagnosis::{Divergence, Investigation, Issue};
 mod service;
 pub use service::Service;

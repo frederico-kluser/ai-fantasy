@@ -83,6 +83,12 @@ def check_trial(logs, case, trial):
     demand(stages == [*STAGES, 'complete'], 'incomplete stages')
     demand(case.summary() in logs['probe.log'].splitlines(), 'missing mode checks')
     demand(f'--example {case.example}\n' in trial, 'wrong consumer')
+    if case.packaged:
+        options = 'cargo build --frozen --release -p'
+        client = f'release-consumer {options} hermeneutic-core --example hc_game --example {case.example}'
+        worker = f'release-guard {options} hermeneutic-driver --bin hc-guard --bin hc-play'
+        commands = [s for s in trial.splitlines() if s.startswith(('release-consumer ', 'release-guard '))]
+        demand(commands == [client, worker], 'package build commands')
 
 
 def check_society(manifest, case):
@@ -93,11 +99,14 @@ def check_society(manifest, case):
 
 def libraries(logs, case):
     data = json.loads(logs['probe/manifest.json'])
-    if case.name in ('interrupted', 'world', 'repair', 'quality', 'calibration'):
+    if case.packaged or case.name in ('interrupted', 'world', 'repair', 'quality', 'calibration'):
         month_manifest(data)
     manifest = data['kernels']
     demand({k: v['library'] for k, v in manifest.items()} == LIBRARIES, 'manifest')
-    if case.name == 'practice':
+    if case.packaged:
+        import delivery
+        delivery.verify(logs, case)
+    elif case.name == 'practice':
         demand(manifest['history'].get('entry') == 'hc_history_v1', 'history entry')
         for name in ('parameters', 'authored', 'biography', 'recall', 'practice'):
             demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
@@ -196,6 +205,9 @@ def main(name, destination, *extras):
     logs = capture(folder)
     ids = verify(folder, case)
     if extras == ('--seal',):
+        if case.packaged:
+            libraries(logs, case)
+            verify_modes(logs, case, ids)
         print(seal(logs), end='')
         return
     trial = read(folder, 'trial.log')

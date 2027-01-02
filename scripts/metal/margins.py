@@ -14,7 +14,7 @@ import sys
 import tempfile
 import time
 
-from suite import TIMEOUT_SECONDS, demand, geometry, plan, verify
+from suite import PACKAGES, TIMEOUT_SECONDS, demand, geometry, invocation, plan, verify
 from collect import change, command, copy_sources
 from trace_balance import admit
 from build import LIBRARIES
@@ -236,19 +236,28 @@ def await_admission():
     admit()
 
 
-def binaries(root, out, manifest, example):
+def compile_pair(root, case):
+    drivers = ('--bin', 'hc-guard')
+    clients = ('--example', case.example)
+    if case.packaged:
+        drivers += ('--bin', 'hc-play')
+        clients += ('--example', 'hc_game')
+    # Both clients submit commands. The installed server must also link the
+    # instrumented supervisor so its grants actually appear in the trace.
+    for package, targets in (('hermeneutic-driver', drivers), ('hermeneutic-core', clients)):
+        if package == 'hermeneutic-core':
+            await_admission()
+        command(root, 'cargo', 'build', '--target-dir', 'target', '--release', '--frozen',
+                '--jobs', '1', '-p', package, *targets)
+
+
+def binaries(root, out, manifest, case):
     await_admission()
     isolate(root)
-    command(root, 'cargo', 'build', '--target-dir', 'target', '--release', '--frozen',
-            '--jobs', '1', '-p', 'hermeneutic-driver', '--bin', 'hc-guard')
-    # The calling process links the supervisor. Relink the unchanged example
-    # against the metered driver to capture grants for all submitted jobs.
-    await_admission()
-    command(root, 'cargo', 'build', '--target-dir', 'target', '--release', '--frozen',
-            '--jobs', '1', '-p', 'hermeneutic-core', '--example', example)
+    compile_pair(root, case)
     target = root / 'target/release'
     worker = target / 'hc-guard'
-    consumer = target / 'examples' / example
+    consumer = target / 'examples' / case.example
     binary = worker.read_bytes()
     sources = list((target/'build').rglob('manifest.json'))
     demand(sources and all(s.read_bytes() == manifest for s in sources), 'different build manifest')
@@ -260,17 +269,46 @@ def binaries(root, out, manifest, example):
             lib = sources[0].with_name(name + '.metallib').read_bytes()
             demand(sha(lib) == expected and binary.count(lib) == 1, 'embedded ' + name)
             print(name, expected, 'embedded=1', file=stream)
-    return consumer, worker
+        if case.packaged:
+            import delivery
+            server = consumer.with_name('hc_game')
+            for line in delivery.inspect(target, worker, target / 'hc-play', server):
+                print(line, file=stream)
+    return invocation(case, consumer, worker)
 
 
 def launch(consumer, guard, flags, stdout, stderr):
     return run_command((consumer, guard), flags, stdout, stderr)
 
 
+def valid_pair(command):
+    if len(command) != 4 or not all(isinstance(p, Path) and p.is_absolute() for p in command):
+        return False
+    client, guard, play, server = command
+    consumers = {example for _, example in PACKAGES.values()}
+    return (client.name in consumers and guard.name == 'hc-guard'
+            and server == client.with_name('hc_game') and play == guard.with_name('hc-play'))
+
+
+def run_mode(case, kind, command, flags, outputs):
+    *streams, summary = outputs
+    if not case.packaged:
+        return run_command(command, flags, *streams)
+    import delivery
+    demand(valid_pair(command) and command[0].name == case.example, 'package binaries')
+    with delivery.storage(case, kind, flags) as destination:
+        status = run_command(command, flags, *streams)
+        if status == 0:
+            for line in delivery.seal(destination):
+                print(line, file=summary, flush=True)
+        return status
+
+
 def run_command(command, flags, stdout, stderr):
     # A restart may create another consumer under the same group. Retain all
     # traces and terminate the complete workload on a timeout or interruption.
-    demand(len(command) >= 2 and command[2:] in ((), ('pickup',)), 'unexpected consumer mode')
+    previous = len(command) >= 2 and command[2:] in ((), ('pickup',))
+    demand(previous or valid_pair(command), 'unexpected consumer mode')
     with subprocess.Popen(command, env=flags, stdout=stdout,
                           stderr=stderr, start_new_session=True) as child:
         try:
@@ -283,18 +321,18 @@ def run_command(command, flags, stdout, stderr):
             raise
 
 
-def execute(out, command, reference, plain, summary):
+def execute(out, command, reference, summary, case):
     await_admission()
     flags = {k: v for k, v in os.environ.items() if not k.startswith(('HC_', 'MTL_'))}
     flags['MTL_SHADER_VALIDATION'] = '0'
     start = time.monotonic_ns()
     with (out/'margins.out').open('xb') as stdout, (out/'margins.err').open('xb') as stderr:
-        status = run_command(command, flags, stdout, stderr)
+        status = run_mode(case, 'margins', command, flags, (stdout, stderr, summary))
     elapsed = (time.monotonic_ns() - start) // 1000
     print(f'margins exit {status} total_us {elapsed}', file=summary, flush=True)
     admit()
     demand(status == 0, 'consumer exit')
-    demand((out/'margins.out').read_bytes() == plain, 'consumer stdout')
+    demand((out/'margins.out').read_bytes() == case.expected, 'consumer stdout')
     stats = validate(reference, (out/'margins.err').read_text())
     print('verified=1 stdout_equal=1', *(f'{k}={v}' for k, v in stats.items()), file=summary)
 
@@ -309,6 +347,11 @@ def check_inputs(folder, case):
     log = folder.with_suffix('.log').read_text().splitlines()
     demand('consumer ' + consumer_id in log, 'different release consumer')
     demand(case.summary() in log, 'incomplete prior checks')
+    if case.packaged:
+        for key, path in [('worker', target / 'hc-guard'), ('play', target / 'hc-play'),
+                          ('server', target / 'examples/hc_game')]:
+            entry = f'delivery {key} {sha(path.read_bytes())}'
+            demand(log.count(entry) == 1, 'different package ' + key)
     return plain, consumer_id
 
 
@@ -335,8 +378,9 @@ def main():
     with (out/'margins.log').open('x') as summary, tempfile.TemporaryDirectory() as temp:
         print('revision', ids[1], 'tree', ids[2], file=summary)
         print('consumer', consumer_id, 'plain_stdout', sha(plain), file=summary)
-        metered = binaries(Path(temp), out, manifest, case.example)
-        execute(out, metered + case.arguments, reference, plain, summary)
+        root = Path(temp).resolve() if case.packaged else Path(temp)
+        metered = binaries(root, out, manifest, case)
+        execute(out, metered, reference, summary, case)
     print((out/'margins.log').read_text(), end='')
 
 

@@ -1,27 +1,34 @@
 //! Private single-command process. Only closed entries and host-checked shapes.
 use super::{Error, counter::Frame, memory, pages, request, rules, runtime, village};
-use crate::device::probe::Vector;
+use crate::device::probe::{Batch, Vector};
 use std::io::{Read, Write};
 
 const DISPATCH: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/dispatch.metallib"));
 const MEMORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/memory.metallib"));
 const DRAWS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/draws.metallib"));
-const HISTORY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/history.metallib"));
+pub(super) const HISTORY: &[u8] =
+    include_bytes!(concat!(env!("HC_METAL_DIR"), "/history.metallib"));
 const GEOGRAPHY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/geography.metallib"));
 const RESIDENT: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/resident.metallib"));
 const PLANNING: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/planning.metallib"));
-const PRODUCTION: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/production.metallib"));
+pub(super) const PRODUCTION: &[u8] =
+    include_bytes!(concat!(env!("HC_METAL_DIR"), "/production.metallib"));
 const ENCOUNTER: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/encounter.metallib"));
 const TRADE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/trade.metallib"));
 const VILLAGE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/village.metallib"));
-const AGENDA: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/agenda.metallib"));
-const QUALITY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/quality.metallib"));
-const BULLETINS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/bulletins.metallib"));
-const REPAIR: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/repair.metallib"));
-const HOUSEHOLDS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/households.metallib"));
-const PRACTICE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/practice.metallib"));
-const SHIFTS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/shifts.metallib"));
-const SESSION: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/session.metallib"));
+pub(super) const AGENDA: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/agenda.metallib"));
+pub(super) const QUALITY: &[u8] =
+    include_bytes!(concat!(env!("HC_METAL_DIR"), "/quality.metallib"));
+pub(super) const BULLETINS: &[u8] =
+    include_bytes!(concat!(env!("HC_METAL_DIR"), "/bulletins.metallib"));
+pub(super) const REPAIR: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/repair.metallib"));
+pub(super) const HOUSEHOLDS: &[u8] =
+    include_bytes!(concat!(env!("HC_METAL_DIR"), "/households.metallib"));
+pub(super) const PRACTICE: &[u8] =
+    include_bytes!(concat!(env!("HC_METAL_DIR"), "/practice.metallib"));
+pub(super) const SHIFTS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/shifts.metallib"));
+pub(super) const SESSION: &[u8] =
+    include_bytes!(concat!(env!("HC_METAL_DIR"), "/session.metallib"));
 const PARAMETERS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/parameters.metallib"));
 const SERVICES: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/services.metallib"));
 const AUTHORED: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/authored.metallib"));
@@ -36,10 +43,11 @@ const PICKUP: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/pickup.meta
 const TURNS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/turns.metallib"));
 const GOALS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/goals.metallib"));
 const APPRAISAL: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/appraisal.metallib"));
-const RECALL: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/recall.metallib"));
+pub(super) const RECALL: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/recall.metallib"));
 const ROUTINES: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/routines.metallib"));
 const LISTENERS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/listeners.metallib"));
-const BIOGRAPHY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/biography.metallib"));
+pub(super) const BIOGRAPHY: &[u8] =
+    include_bytes!(concat!(env!("HC_METAL_DIR"), "/biography.metallib"));
 const ADVANCE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/advance.metallib"));
 
 fn dispatch(rows: u32, width: u32) -> Result<String, Error> {
@@ -83,6 +91,16 @@ fn history(input: &[u8], rows: u32, width: u32) -> Result<(String, Vec<u8>), Err
         rules::Library::Encounter => ENCOUNTER,
         rules::Library::Trade => TRADE,
     };
+    run_history(batch, input, library, rows, width)
+}
+
+pub(super) fn run_history(
+    batch: Batch,
+    input: &[u8],
+    library: &[u8],
+    rows: u32,
+    width: u32,
+) -> Result<(String, Vec<u8>), Error> {
     let mut frame = batch.frame(input).map_err(|_| Error::Input)?;
     let gpu = runtime::run(library, batch.mode().entry(), &mut frame, rows, width)?;
     Ok((gpu, rules::verify(batch, frame, input)?))
@@ -134,12 +152,18 @@ fn society(cmd @ [job, rows, width]: [u32; 3], input: Vec<u8>) -> Result<(), Err
         pages::Program::Listeners => LISTENERS,
         pages::Program::Biography => BIOGRAPHY,
     };
+    let gpu = run_page(request, library)?;
+    eprintln!("Metal device={gpu} job={job} rows={rows} width={width}");
+    Ok(())
+}
+
+pub(super) fn run_page(request: pages::Frame, library: &[u8]) -> Result<String, Error> {
+    let [_, rows, width] = request.command;
     let mut frame = request.bytes.clone();
     let gpu = runtime::run(library, c"hc_society_v1", &mut frame, rows, width)?;
     request.verify(&frame)?;
     publish_society(&frame)?;
-    eprintln!("Metal device={gpu} job={job} rows={rows} width={width}");
-    Ok(())
+    Ok(gpu)
 }
 
 fn publish_society(frame: &[u8]) -> Result<(), Error> {

@@ -40,6 +40,10 @@ mod counter;
 #[cfg(any(target_os = "macos", test))]
 mod pages;
 #[cfg(any(target_os = "macos", test))]
+mod play;
+#[cfg(test)]
+mod play_tests;
+#[cfg(any(target_os = "macos", test))]
 mod rules;
 #[cfg(test)]
 mod tests;
@@ -50,6 +54,8 @@ mod village;
 mod supervisor;
 #[cfg(target_os = "macos")]
 mod worker;
+#[cfg(target_os = "macos")]
+pub use play::serve_game;
 #[cfg(target_os = "macos")]
 pub use supervisor::{check, counters, history, measure, measure_arenas, society, villages};
 #[cfg(target_os = "macos")]

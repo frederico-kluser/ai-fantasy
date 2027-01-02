@@ -21,6 +21,7 @@ use crate::{
 use std::{collections::BTreeMap, fmt};
 
 mod enrollment;
+pub(crate) mod origin;
 mod receipt;
 #[cfg(test)]
 pub(crate) mod tests;
@@ -350,6 +351,11 @@ impl Schedule {
 
     pub(crate) fn take_reports(&mut self) -> Vec<Report> {
         std::mem::take(&mut self.history)
+    }
+
+    pub(crate) fn outbound(&self, place: u32) -> Result<&[u32]> {
+        let path = self.roads.get(&place).ok_or(Error::Reference)?;
+        Ok(&path.outbound)
     }
 
     pub(crate) fn costs(&self, place: u32) -> Result<[u32; 2]> {

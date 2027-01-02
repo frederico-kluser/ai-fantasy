@@ -6,6 +6,10 @@ use crate::society::{Program, Row};
 use std::path::Path;
 
 mod history;
+mod ledger;
+use ledger::Ledger;
+#[cfg(test)]
+mod ledger_tests;
 mod village;
 pub use history::Decision;
 
@@ -21,6 +25,7 @@ pub enum Backend {
 /// Client for portable GPU operations. No host simulation or silent retry.
 #[derive(Debug)]
 pub struct LocalGpu {
+    ledger: Ledger,
     #[cfg(target_os = "linux")]
     gpu: crate::Gpu,
     #[cfg(target_os = "macos")]
@@ -32,7 +37,10 @@ pub struct LocalGpu {
 #[cfg(target_os = "linux")]
 impl From<crate::Gpu> for LocalGpu {
     fn from(gpu: crate::Gpu) -> Self {
-        Self { gpu }
+        Self {
+            gpu,
+            ledger: Ledger::default(),
+        }
     }
 }
 
@@ -47,12 +55,14 @@ impl LocalGpu {
         {
             let _ = cuda_root;
             Ok(Self {
+                ledger: Ledger::default(),
                 worker: worker.as_ref().to_owned(),
             })
         }
         #[cfg(target_os = "linux")]
         {
             Ok(Self {
+                ledger: Ledger::default(),
                 gpu: crate::Gpu::open_local_cuda(worker, cuda_root)?,
             })
         }
@@ -81,6 +91,17 @@ impl LocalGpu {
     /// Programs without a device implementation on this backend return
     /// [Error::Worker]. Currently only the Metal worker implements HCS1.
     pub fn society(
+        &self,
+        program: Program,
+        input: &[Vec<u32>],
+        block: u32,
+    ) -> Result<Vec<Row>, Error> {
+        let replies = self.submit_society(program, input, block)?;
+        self.ledger.society(program, input, &replies)?;
+        Ok(replies)
+    }
+
+    fn submit_society(
         &self,
         program: Program,
         input: &[Vec<u32>],
