@@ -428,3 +428,48 @@ fn given_a_delivery_when_theory_changes_then_keep_the_historical_practice_time()
     assert_eq!(resident.0[10], 85670);
     assert_eq!(resident.totals(), (2, 1, 340));
 }
+
+#[test]
+fn given_a_short_window_when_inspection_claims_ready_then_refuse_the_receipt() {
+    let mut offer = FIRST.offer;
+    offer.window.until -= 1;
+    assert_eq!(Practice(WRONG).read(station(), offer, &REVIEW), Err(BAD));
+}
+
+#[test]
+fn given_an_occupied_station_when_inspection_claims_ready_then_refuse_the_receipt() {
+    let mut busy = station();
+    busy.closed_at = 85621;
+    assert_eq!(Practice(WRONG).read(busy, FIRST.offer, &REVIEW), Err(BAD));
+}
+
+#[test]
+fn given_empty_stock_when_inspection_claims_ready_then_refuse_the_receipt() {
+    let mut empty = station();
+    empty.inputs = 0;
+    assert_eq!(Practice(WRONG).read(empty, FIRST.offer, &REVIEW), Err(BAD));
+}
+
+#[test]
+fn given_no_access_when_inspection_claims_ready_then_refuse_the_receipt() {
+    let mut offer = FIRST.offer;
+    offer.window.access = false;
+    assert_eq!(Practice(WRONG).read(station(), offer, &REVIEW), Err(BAD));
+}
+
+#[test]
+fn given_no_credential_when_inspection_claims_repair_ready_then_refuse_the_receipt() {
+    let offer = action(3, Activity::Repair, 85620, 85920).offer;
+    let reply = [7, 1, 42, 85620, 1, 0, 1, 0, 2000, 2500, 300];
+    assert_eq!(Practice(WRONG).read(station(), offer, &reply), Err(BAD));
+}
+
+#[test]
+fn given_a_short_window_when_inspection_reports_it_then_preserve_the_refusal() {
+    let mut offer = FIRST.offer;
+    offer.window.until -= 1;
+    let mut reply = REVIEW;
+    reply[7] = 6;
+    let review = Practice(WRONG).read(station(), offer, &reply).unwrap();
+    assert_eq!(review.status, Status::TooShort);
+}

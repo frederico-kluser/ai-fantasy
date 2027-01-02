@@ -10,6 +10,8 @@ No host, usar quadros gravados para conferir identidade, autoridade, cronologia,
 
 No controle de compatibilidade com a biografia de VIV-02, apresentar referências 65 e 68 ao novo ensino, continuar a partir da 65 e recusar a 69. Tentar apresentar uma entrega anterior sem qualquer treino bem-sucedido. Ao mudar os gestos, preservar o instante do último treino correto como vínculo histórico e retirar a autorização vigente.
 
+Antes de aceitar uma consulta que declare o serviço disponível, confrontar o recibo com as condições da própria solicitação. Testar o segundo que falta na janela, a oficina ocupada, a falta de material, a ausência de acesso à ferramenta e uma entrega sem habilitação. Manter válida a resposta de indisponibilidade no mesmo horário.
+
 ## Hipóteses fixadas para o ensaio
 
 A técnica de reparo tem dois gestos, 4 e 9, na ordem. O coordenador entrega a interpretação do morador sobre uma demonstração direta de trabalho. Uma [lembrança de FUT-05](<native-recall.md>) reconhecida no corte é requisito para aprender ou corrigir o procedimento. A observação pode estar errada. Conhecer uma sequência não comprova seu acerto.
@@ -61,3 +63,5 @@ A primeira verificação completa no Linux passou pelo Clippy e foi interrompida
 Na nova admissão com os mesmos limites e alvo vazio, passaram a formatação, o Clippy com avisos tratados como erros, os 1.752 testes do espaço de trabalho e a verificação do grafo. A suíte teve zero falhas e zero ignorados, incluindo os 21 testes do módulo de prática e a seleção de programa no driver. A memória disponível mínima amostrada foi 16.218 MiB. A limpeza removeu 1.327 arquivos gerados, 4.576.211.281 bytes. A atribuição a uma variável reservada do shell depois do encerramento do supervisor falhou. Os totais vêm do relatório gravado pela própria verificação. Em separado, passaram os 17 testes de integridade de Metal e os 26 testes do plano e do coletor.
 
 No M1, duas compilações independentes produziram os mesmos bytes de LLVM, AIR e biblioteca Metal para a [fonte revisada](<../../kernels/src/society/practice.rs>). O [registro do programa 22](<../../kernels/metal/society_bridge.py>) exige 23 pontos terminais de interrupção e a identidade da fonte. A [compilação](<../../kernels/metal/build.py>) exige as identidades completas do LLVM e da biblioteca.
+
+Na revisão da consulta, cinco quadros declararam disponibilidade apesar da janela curta, oficina ocupada, falta de insumo, ausência de acesso ou falta de habilitação. Os cinco testes falharam. A leitura e a execução passaram a conferir os recursos da mesma autorização antes de publicar o resultado. A GPU continua responsável por escolher qual impedimento registrar. Uma sexta prova confirmou a leitura normal da janela curta. Os 27 testes dirigidos passaram.

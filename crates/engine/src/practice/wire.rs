@@ -147,13 +147,29 @@ impl Practice {
             (offer.activity, row[10]),
             (Activity::Train, 20) | (Activity::Repair, 300)
         ))?;
-        Ok(Review {
+        let review = Review {
             knowledge: self.knowledge(row[6])?,
             status: status(row[7])?,
             dexterity: row[8],
             precision: row[9],
             seconds: row[10],
-        })
+        };
+        if review.status == Status::Ready {
+            self.check_grant(station, offer, review)?;
+        }
+        Ok(review)
+    }
+
+    // A positive reply must fit the original resources. Only the device
+    // decides which obstacle to report when several requirements fail.
+    fn check_grant(&self, station: Workshop, offer: Offer, review: Review) -> Result<()> {
+        let window = offer.window;
+        check(review.knowledge != Knowledge::Unknown)?;
+        check(offer.activity == Activity::Train || review.knowledge == Knowledge::Qualified)?;
+        check(window.access && self.0[4] == 1 && station.inputs > 0)?;
+        check(window.from >= window.free_at)?;
+        check((u64::from(self.0[12])..=u64::from(window.from)).contains(&station.closed_at))?;
+        check(window.from.checked_add(review.seconds).ok_or(BAD)? <= window.until)
     }
 
     fn knowledge(&self, code: u32) -> Result<Knowledge> {
@@ -201,15 +217,12 @@ impl Practice {
         check(words.len() == 31)?;
         let review = self.read(*station, action.offer, &words[..11])?;
         check(review.status == Status::Ready && words[30] <= 1)?;
-        check(review.knowledge != Knowledge::Unknown && action.feedback <= 10000)?;
-        let window = action.offer.window;
-        check(window.access && self.0[4] == 1 && window.from >= window.free_at)?;
+        check(action.feedback <= 10000)?;
         let correct = words[30] == 1;
         let next: [u32; 18] = words[11..29].try_into().map_err(|_| BAD)?;
         self.posted(&next, action, review, correct)?;
         check(station.revision.checked_add(1) == Some(next[16]))?;
         check(station.inputs.checked_sub(1) == Some(words[29]))?;
-        check((u64::from(self.0[12])..=u64::from(window.from)).contains(&station.closed_at))?;
         station.revision = next[16];
         station.closed_at = next[5].into();
         station.inputs = words[29];
