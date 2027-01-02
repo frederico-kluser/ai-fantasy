@@ -116,7 +116,7 @@ fn accounts(r: &Receipt, all: &[Receipt]) -> Result<()> {
 }
 
 impl Day {
-    pub(super) fn totals(&self) -> [u64; 8] {
+    pub(crate) fn totals(&self) -> [u64; 8] {
         let r = &self.receipts;
         [
             sum(r.iter().filter_map(|x| x.book.debt.map(|d| d.amount))),

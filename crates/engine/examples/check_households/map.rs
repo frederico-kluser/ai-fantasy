@@ -1,7 +1,7 @@
 //! Three residential sites with different access costs. No work assignment.
 use super::*;
 use hermeneutic_core::{
-    parameters::{Design, Settings, Values},
+    parameters::{Design, Foundation, Settings, Values},
     production::Worker,
     resident::Need,
     routines::Period,
@@ -19,7 +19,11 @@ const fn edge(id: u32, from: u32, to: u32, seconds: u64) -> Route {
     }
 }
 
-fn village<'a>(buildings: &'a [Premise], people: &'a [Founder]) -> AuthoredVillage<'a> {
+pub(super) fn village<'a>(
+    buildings: &'a [Premise],
+    people: &'a [Founder],
+    crisis: bool,
+) -> AuthoredVillage<'a> {
     const SITES: [Site; 4] = [
         Site { id: 0, x: 0, y: 1 },
         Site { id: 1, x: 0, y: 2 },
@@ -49,7 +53,7 @@ fn village<'a>(buildings: &'a [Premise], people: &'a [Founder]) -> AuthoredVilla
         },
         Scenario {
             population: 100,
-            crisis: false,
+            crisis,
         },
     )
     .unwrap()
@@ -98,15 +102,8 @@ pub fn open(gpu: &LocalGpu, width: u32) -> Market {
 
 /// Reuse the same authored market with a fresh formation seed.
 pub fn seeded(gpu: &LocalGpu, width: u32, seed: u64) -> Market {
-    let founders = (1..=25).map(founder).collect::<Vec<_>>();
-    let mut houses = (1..=25).map(house).collect::<Vec<_>>();
-    houses.push(Premise {
-        id: 80,
-        place: 42,
-        capacity: Some(1),
-        usage: Use::Workshop,
-    });
-    let map = village(&houses, &founders);
+    let (houses, founders) = layout();
+    let map = village(&houses, &founders, false);
     let settings = Settings::Explicit(Values {
         portions: 100,
         materials: 4096,
@@ -123,11 +120,32 @@ pub fn seeded(gpu: &LocalGpu, width: u32, seed: u64) -> Market {
         settings,
     };
     let base = design.form(gpu, &map, width).unwrap();
+    open_books(gpu, width, &map, &base)
+}
+
+pub(super) fn layout() -> (Vec<Premise>, Vec<Founder>) {
+    let founders = (1..=25).map(founder).collect::<Vec<_>>();
+    let mut houses = (1..=25).map(house).collect::<Vec<_>>();
+    houses.push(Premise {
+        id: 80,
+        place: 42,
+        capacity: Some(1),
+        usage: Use::Workshop,
+    });
+    (houses, founders)
+}
+
+pub(super) fn open_books(
+    gpu: &LocalGpu,
+    width: u32,
+    map: &AuthoredVillage<'_>,
+    base: &Foundation<'_>,
+) -> Market {
     let calendars = base
         .settlement
         .people
         .iter()
         .map(calendar)
         .collect::<Vec<_>>();
-    Market::open(gpu, &map, &base, &calendars, width).unwrap()
+    Market::open(gpu, map, base, &calendars, width).unwrap()
 }

@@ -165,6 +165,7 @@ impl Course<'_> {
             memory,
             practice,
             drill,
+            drill_station: station,
         })
     }
 }

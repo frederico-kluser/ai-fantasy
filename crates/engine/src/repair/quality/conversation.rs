@@ -19,7 +19,15 @@ fn error(reason: bulletins::Error) -> Error {
     }
 }
 
-impl Assessment<'_> {
+impl<'a> Assessment<'a> {
+    // Only the sealed pre-speech cut may reattach its original guild.
+    pub(in crate::repair) fn resume(base: &'a Guild, circuit: &'a Circuit) -> Self {
+        Self {
+            base,
+            circuit: circuit.clone(),
+        }
+    }
+
     /// Complete trace for the coordinator. Export only authorized readings.
     #[must_use]
     pub fn circuit(&self) -> &Circuit {

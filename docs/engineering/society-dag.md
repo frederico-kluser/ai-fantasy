@@ -211,7 +211,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### CAL-02
 
-**Calibrar uma vila configurada antes da partida.** Só ajustar parâmetros autorizados no gerador. Usar [VIV-07](#viv-07) para distinguir erro de integração de desequilíbrio.
+**Calibrar uma vila configurada antes da partida.** Só ajustar parâmetros autorizados no gerador. Usar [VIV-07](#viv-07) para distinguir erro de integração de desequilíbrio. Ver o [protocolo de calibração da vila](<village-calibration.md>).
 
 1. **T1** · Fixar objetivos, orçamento de tentativas, horizonte, população exposta, unidades, denominadores e tolerâncias antes da coleta. Separar vilas inteiras por semente entre ajuste, validação e confirmação. Registrar parâmetros, alterações, resultados e recusas de cada tentativa.
 2. **T2** · Congelar um candidato e avançar nas vilas de validação sem intervenção corretiva. Medir produção, atendimento de necessidades, renda e participação no serviço. Conferir balanços e causalidade em rotina e crise. Distinguir a escassez pretendida de uma perda de estoque sem explicação.

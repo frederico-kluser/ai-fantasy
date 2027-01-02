@@ -90,7 +90,7 @@ def main():
     consumer = target/'examples'/case.example
     guard = target/'hc-guard'
     identities(out, target, guard, consumer)
-    if case.name in ('interrupted', 'world', 'repair'):
+    if case.name in ('interrupted', 'world', 'repair', 'calibration'):
         month_manifest(json.loads((out/'manifest.json').read_bytes()))
     run(out, 'plain', consumer, guard, case)
     run(out, 'instrumented', consumer, guard, case)
