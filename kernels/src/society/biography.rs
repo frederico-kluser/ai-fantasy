@@ -2,6 +2,7 @@
 use crate::{Check, Fault, Page, require};
 
 const NONE: u32 = u32::MAX;
+const LIMIT: u32 = 68;
 const F: u32 = 14;
 const R: u32 = 7;
 const BASE: u32 = 15;
@@ -168,17 +169,11 @@ fn matches_filter(p: &Page, k: u32, mask: u32) -> bool {
     }
 }
 
-fn references(p: &Page) -> u64 {
-    let mut index = 0;
-    for i in 0..p.get(13) {
-        let k = fact(i);
-        let mask = access(p, k);
-        let overlaps = p.get(k + 3) < p.get(6) && p.get(k + 7) > p.get(5);
-        if mask != 0 && overlaps && matches_filter(p, k, mask) {
-            index |= 1_u64 << i;
-        }
-    }
-    index
+// Match each canonical reference directly, including positions beyond bit 63.
+fn matches(p: &Page, k: u32) -> bool {
+    let mask = access(p, k);
+    let overlaps = p.get(k + 3) < p.get(6) && p.get(k + 7) > p.get(5);
+    mask != 0 && overlaps && matches_filter(p, k, mask)
 }
 
 fn project(p: &mut Page, k: u32) -> Check {
@@ -208,12 +203,11 @@ fn validate_query(p: &Page) -> Check {
 
 fn query(p: &mut Page) -> Check {
     validate_query(p)?;
-    let index = references(p);
     let mut skip = p.get(11);
     let mut remaining = p.get(12);
     p.put(0)?;
     for i in 0..p.get(13) {
-        if index & (1_u64 << i) == 0 {
+        if !matches(p, fact(i)) {
             continue;
         }
         if skip > 0 {
@@ -233,7 +227,7 @@ fn query(p: &mut Page) -> Check {
 /// Validate and publish a candidate root, or query a confirmed root.
 pub fn run(p: &mut Page) -> Check {
     require(p.len() >= BASE, Fault::Invalid)?;
-    require(p.get(13) <= 64 && p.get(14) <= 64, Fault::Capacity)?;
+    require(p.get(13) <= LIMIT && p.get(14) <= LIMIT, Fault::Capacity)?;
     require(p.len() == notice(p, p.get(14)), Fault::Invalid)?;
     match p.get(0) {
         0 => materialize(p),
