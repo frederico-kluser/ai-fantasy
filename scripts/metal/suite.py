@@ -13,6 +13,8 @@ METAL = ROOT / 'kernels/metal'
 sys.path[:0] = [str(METAL / 'diagnostics'), str(METAL)]
 WIDTHS = (64, 128, 256)
 TIMEOUT_SECONDS = 450
+# Only a registered launch plan can add a server and a game-only worker.
+PACKAGES = {'package': ('EXE-02', 'check_package')}
 JOBS = {
     3: ('hc_draws_v1', 128, 44),
     4: ('hc_history_v1', 0, 2048),
@@ -40,7 +42,16 @@ class Plan:
     expected: bytes
 
     @property
+    def packaged(self):
+        if self.name not in PACKAGES:
+            return False
+        demand((self.task, self.example) == PACKAGES[self.name], 'package identity')
+        return True
+
+    @property
     def program(self):
+        if self.packaged:
+            return 'session'
         if self.name == 'calibration':
             demand((self.task, self.example) == ('CAL-02', 'check_calibration'), 'calibration identity')
             return 'parameters'
@@ -66,6 +77,12 @@ class Plan:
         count = len(self.jobs)
         rows = sum(n for _, n, _ in self.jobs)
         return f'verified=3 dispatches_each={count} rows={rows}'
+
+
+def invocation(case, consumer, worker):
+    if case.packaged:
+        return consumer, worker, worker.with_name('hc-play'), consumer.with_name('hc_game')
+    return consumer, worker, *case.arguments
 
 
 def check_jobs(jobs):
@@ -119,6 +136,9 @@ def plan(name):
     demand(tuple(scenario.WIDTHS) == WIDTHS, 'invalid widths')
     jobs = tuple(scenario.calls())
     check_jobs(jobs)
+    if name in PACKAGES:
+        demand((scenario.TASK, scenario.EXAMPLE) == PACKAGES[name], 'package plan')
+        demand(all(job in (4, 14) and n == 1 for job, n, _ in jobs), 'package geometry')
     if name == 'interrupted':
         check_month(jobs)
     if name == 'world':
@@ -169,6 +189,42 @@ def workshop_sources(name):
     return paths
 
 
+def package_sources(name):
+    _, example = PACKAGES[name]
+    paths = ['LICENSE', 'crates/engine/examples/check_package/LICENSE',
+             'crates/engine/examples/check_package/README.md',
+             'scripts/metal/delivery.py', 'scripts/metal/balance_pair.py',
+             'kernels/metal/diagnostics/balance_bind.py',
+             'kernels/metal/diagnostics/trace_balance.py',
+             'kernels/metal/diagnostics/balance_hook.rs', 'kernels/metal/diagnostics/balance_book.rs',
+             'kernels/src/history/production.rs', 'kernels/src/history/timeline.rs',
+             'crates/driver/build.rs', 'crates/engine/src/lib.rs',
+             'kernels/metal/diagnostics/collect.py',
+             'kernels/metal/history_bridge.py', 'kernels/metal/bridge.py',
+             'kernels/metal/build.py', 'kernels/metal/society_bridge.py',
+             'crates/driver/src/bin/hc-play.rs', 'crates/driver/src/bin/hc-guard/main.rs',
+             'crates/engine/examples/' + example + '.rs', 'crates/engine/examples/hc_game.rs',
+             'crates/engine/examples/check_households/map.rs']
+    for stem in ('mod', 'pages', 'play', 'supervisor', 'worker', 'runtime', 'rules'):
+        paths.append('crates/driver/src/device/metal/' + stem + '.rs')
+    # All private save and API helpers participate in the proof.
+    for stem in ('game', 'households', 'repair', 'shifts', 'world', 'local',
+                 'local/ledger', 'local/history', 'package'):
+        paths.append('crates/engine/src/' + stem + '.rs')
+    roots = ['src/game', 'src/households', 'src/repair', 'src/shifts', 'src/world', 'src/package',
+             'examples/hc_game', 'examples/' + example]
+    if example != 'check_package':
+        paths.append('crates/engine/examples/check_package/installation.rs')
+    for root in roots:
+        files = (ROOT / 'crates/engine' / root).rglob('*.rs')
+        paths.extend(str(p.relative_to(ROOT)) for p in sorted(files)
+                     if 'tests' not in p.parts and p.stem != 'tests')
+    for program in ('agenda', 'session', 'biography', 'recall', 'shifts', 'practice',
+                    'households', 'repair', 'bulletins', 'quality', 'authored', 'parameters'):
+        paths.append('kernels/src/society/' + program + '.rs')
+    return paths
+
+
 def sources(name):
     files = ['suite.py', 'probe.py', 'margins.py', 'record.py',
              'ready.sh', 'qualify.sh', f'plans/{name}.py']
@@ -185,6 +241,8 @@ def sources(name):
                       'kernels/src/society/repair.rs', 'crates/engine/examples/check_repair.rs',
                       'crates/engine/examples/check_households/map.rs'])
     paths.extend(workshop_sources(name))
+    if name in PACKAGES:
+        paths.extend(package_sources(name))
     if name == 'world':
         paths.extend(['kernels/metal/history_bridge.py', 'kernels/metal/bridge.py'])
         examples = ROOT / 'crates/engine/examples'
@@ -221,7 +279,7 @@ def main(name, destination, base):
         stream.write(ids)
     with (folder / 'sources').open('x') as stream:
         stream.write(sources(name))
-    print(case.example)
+    print(case.example + (' package' if case.packaged else ''))
 
 
 if __name__ == '__main__':

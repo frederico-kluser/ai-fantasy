@@ -50,7 +50,9 @@ qualify() {
     test "$(sysctl -n hw.memsize)" = 17179869184
     export PATH="$(dirname "$(rustup which rustc)"):$PATH"
     export DYLD_FALLBACK_LIBRARY_PATH="$(rustc --print sysroot)/lib${DYLD_FALLBACK_LIBRARY_PATH:+:$DYLD_FALLBACK_LIBRARY_PATH}"
-    example=$(python3 -B "$scripts/suite.py" "$name" "$destination" "$base")
+    local selection example variant
+    selection=$(python3 -B "$scripts/suite.py" "$name" "$destination" "$base")
+    read -r example variant <<< "$selection"
     cat "$destination/ids" "$destination/sources"
     date -u +%FT%TZ
     sw_vers
@@ -59,8 +61,13 @@ qualify() {
     xcrun metal --version
     rustc -V
     cargo -V
-    run_stage release-consumer cargo build --frozen --release -p hermeneutic-core --example "$example"
-    run_stage release-guard cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
+    if [[ "$variant" == package ]]; then
+        run_stage release-consumer cargo build --frozen --release -p hermeneutic-core --example hc_game --example "$example"
+        run_stage release-guard cargo build --frozen --release -p hermeneutic-driver --bin hc-guard --bin hc-play
+    else
+        run_stage release-consumer cargo build --frozen --release -p hermeneutic-core --example "$example"
+        run_stage release-guard cargo build --frozen --release -p hermeneutic-driver --bin hc-guard
+    fi
     run_stage probe python3 -B -u "$scripts/probe.py" "$name" "$destination"
     run_stage meter python3 -B -u "$scripts/margins.py" "$name" "$destination"
     run_stage check bash kernels/metal/check.sh

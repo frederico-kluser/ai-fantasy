@@ -70,6 +70,12 @@ impl LocalGpu {
     /// Accepts 1 to 1,025 calls and blocks of 64, 128 or 256 threads. Unsupported
     /// rules fail before submission. A transport or reply error discards the batch.
     pub fn evaluate(&self, calls: &[Call], block: u32) -> Result<Vec<Decision>, Error> {
+        let replies = self.submit_history(calls, block)?;
+        self.ledger.history(calls, &replies)?;
+        Ok(replies)
+    }
+
+    fn submit_history(&self, calls: &[Call], block: u32) -> Result<Vec<Decision>, Error> {
         geometry(calls.len(), block)?;
         if calls.iter().any(|call| !metal::supports(call.rule())) {
             return Err(Error::Shape);

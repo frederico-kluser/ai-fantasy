@@ -69,6 +69,7 @@ pub mod households;
 pub mod journal;
 pub mod listeners;
 pub mod loans;
+pub mod package;
 pub mod parameters;
 pub mod pickup;
 pub mod planning;

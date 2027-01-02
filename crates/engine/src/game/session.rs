@@ -22,6 +22,7 @@ use crate::{
 mod execute;
 #[cfg(test)]
 mod tests;
+pub mod village;
 mod wire;
 use wire::{Fact, Phase};
 
@@ -177,7 +178,7 @@ pub struct Message {
     pub notice: Notice,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Eq, PartialEq)]
 struct Journal {
     first: Cursor,
     events: Vec<Message>,
