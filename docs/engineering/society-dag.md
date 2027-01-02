@@ -203,7 +203,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### OFC-03
 
-**Acompanhar a qualidade da entrega.** Separar competência, preço e reputação. Guardar o que foi produzido, o que cada cliente observou e o que ele esperava antes do serviço.
+**Acompanhar a qualidade da entrega.** Separar competência, preço e reputação. Guardar o que foi produzido, o que cada cliente observou e o que ele esperava antes do serviço. Ver a [qualidade dos reparos](<local-quality.md>).
 
 1. **T1** · Oferecer um iniciante mais barato e um veterano com resultados conhecidos. Variar orçamento, espera e confiança separadamente. Explicar a escolha ou a recusa pelas informações disponíveis.
 2. **T2** · Fixar preço e reputação e variar apenas a destreza ou o material em cada controle. Registrar qualidade, uso até a falha, custo do retrabalho e duração do conserto. Uma falha tardia deve apontar para a entrega correspondente.
