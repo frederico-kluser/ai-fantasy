@@ -181,3 +181,9 @@ fn given_a_mislabeled_end_when_decoded_then_refuse_the_change() {
         Err(Reply)
     );
 }
+
+impl Session<'static> {
+    pub(crate) fn recorded_open() -> Self {
+        session()
+    }
+}

@@ -41,6 +41,9 @@ class Plan:
 
     @property
     def program(self):
+        if self.name == 'world':
+            demand((self.task, self.example) == ('EXE-01', 'check_world'), 'world identity')
+            return 'futures'
         if self.name == 'interrupted':
             demand((self.task, self.example) == ('VIV-01', 'check_futures'), 'pickup identity')
             return 'futures'
@@ -75,6 +78,14 @@ def check_month(jobs):
         demand(jobs.count((4, 1, width)) == 30, 'month history')
 
 
+def check_world(jobs):
+    demand(len(jobs) == 1491 and sum(n for _, n, _ in jobs) == 4758, 'world total')
+    for width in WIDTHS:
+        demand(jobs.count((14, 100, width)) == 11, 'world censuses')
+        demand(jobs.count((14, 1, width)) == 429, 'world society')
+        demand(jobs.count((4, 1, width)) == 57, 'world history')
+
+
 def month_manifest(data):
     from build import (FINGERPRINTS, LIBRARIES, METAL_VERSION, PROGRAMS,
                        RUST_VERSION, SOURCES, SPECIAL, TARGET)
@@ -104,6 +115,9 @@ def plan(name):
     check_jobs(jobs)
     if name == 'interrupted':
         check_month(jobs)
+    if name == 'world':
+        check_world(jobs)
+        demand((scenario.TASK, scenario.EXAMPLE) == ('EXE-01', 'check_world'), 'world identity')
     expected = scenario.reference()
     demand(isinstance(expected, bytes) and expected.endswith(b'\n'), 'invalid stdout vector')
     return Plan(name, scenario.TASK, scenario.EXAMPLE, jobs, expected)
@@ -124,12 +138,21 @@ def revision(base):
 def sources(name):
     files = ['suite.py', 'probe.py', 'margins.py', 'record.py',
              'ready.sh', 'qualify.sh', f'plans/{name}.py']
-    if name == 'interrupted':
+    if name in ('interrupted', 'world'):
         files.append('plans/futures.py')
+    if name == 'world':
+        files.append('plans/interrupted.py')
     paths = [str((HERE / file).relative_to(ROOT)) for file in files]
-    if name == 'interrupted':
+    if name in ('interrupted', 'world'):
         paths.extend(['kernels/metal/build.py', 'kernels/metal/society_bridge.py',
                       'kernels/src/society/futures.rs'])
+    if name == 'world':
+        paths.extend(['kernels/metal/history_bridge.py', 'kernels/metal/bridge.py'])
+        examples = ROOT / 'crates/engine/examples'
+        files = [examples / f for f in ('check_world.rs', 'check_world/verify.rs',
+                 'check_futures/door/purchase.rs', 'check_futures/social.rs')]
+        files.extend(sorted((examples / 'check_futures/social').glob('*.rs')))
+        paths.extend(str(file.relative_to(ROOT)) for file in files)
     lines = []
     for p in paths:
         reviewed = subprocess.check_output(['git', 'show', 'HEAD:' + p], cwd=ROOT)

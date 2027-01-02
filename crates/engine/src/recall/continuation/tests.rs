@@ -185,3 +185,11 @@ fn given_viv02_the_reserved_recipient_when_reopening_then_deny_before_replay() {
     alter(&mut bytes, 8, u32::MAX);
     assert!(storage::decode(&bytes).is_err());
 }
+
+impl PersonalHistory {
+    pub(crate) fn recorded_visit(reader: u32) -> Self {
+        let mut life = history();
+        life.memory.recipient = reader;
+        life
+    }
+}

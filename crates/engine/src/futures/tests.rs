@@ -282,3 +282,15 @@ fn given_a_changed_grant_when_decoded_then_no_partial_resolution_is_admitted() {
 
 #[path = "tests/settlement.rs"]
 mod receipts;
+
+// The two opening rows used by the EXE-01 receipt framing tests.
+impl Census {
+    pub(crate) fn recorded_visit() -> Self {
+        let mut retained = market(Policy::Retain);
+        retained.choice.kept = true;
+        let mut visit = census(15, Some(retained));
+        visit.rows[7][14].0[12] = 5;
+        visit.rows[9][14].0[12] = 15;
+        visit
+    }
+}

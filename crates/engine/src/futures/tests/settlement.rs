@@ -275,3 +275,64 @@ fn given_an_idle_clock_when_closed_then_no_grants_or_draws_can_be_invented() {
     assert_eq!(month.clock().now, 2_592_322);
     assert!(month.grants().is_empty());
 }
+
+#[test]
+fn given_a_reported_door_when_the_device_verified_obstruction_then_continue_the_same_order() {
+    let mut door = receipt();
+    door.report.outcome = WalkOutcome::DoorLocked { at: ARRIVAL.into() };
+    assert_eq!(
+        settlement::request(door, waiting(), 9, ARRIVAL + 1).unwrap(),
+        [
+            3,
+            7,
+            9,
+            1,
+            15030,
+            15040,
+            ARRIVAL,
+            ARRIVAL + 1,
+            ARRIVAL + 1,
+            2,
+            2,
+            ARRIVAL + 2
+        ]
+    );
+}
+
+#[test]
+fn given_a_reported_door_when_the_record_says_collected_then_refuse() {
+    let mut door = receipt();
+    door.report.outcome = WalkOutcome::DoorLocked { at: ARRIVAL.into() };
+    door.finding = Finding::Collected;
+    door.collection.status = Status::Applied;
+    let eaten = Claim {
+        stage: Stage::Eaten,
+        pending: None,
+        ..waiting()
+    };
+    assert_eq!(settlement::request(door, eaten, 9, ARRIVAL + 1), Err(BAD));
+}
+
+#[test]
+fn given_a_reported_door_when_the_clock_differs_then_refuse() {
+    let mut door = receipt();
+    door.report.outcome = WalkOutcome::DoorLocked {
+        at: u64::from(ARRIVAL) + 1,
+    };
+    assert_eq!(
+        settlement::request(door, waiting(), 9, ARRIVAL + 1),
+        Err(BAD)
+    );
+}
+
+#[test]
+fn given_a_reported_door_when_the_order_was_already_consumed_then_refuse() {
+    let mut door = receipt();
+    door.report.outcome = WalkOutcome::DoorLocked { at: ARRIVAL.into() };
+    let eaten = Claim {
+        stage: Stage::Eaten,
+        pending: None,
+        ..waiting()
+    };
+    assert_eq!(settlement::request(door, eaten, 9, ARRIVAL + 1), Err(BAD));
+}

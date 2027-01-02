@@ -505,3 +505,42 @@ fn given_an_invalid_geometry_when_opening_then_reject_both_origins_without_publi
     assert!(Session::pickup(&gpu, src, view, 1).is_err());
     assert_eq!(paid, crate::pickup::paid());
 }
+
+// Malformed block width guarantees transport refusal. These are independent
+// packet fixtures for checking the archive boundary, never simulation results.
+impl<'a> Session<'a> {
+    pub(crate) fn recorded_open(gpu: &'a LocalGpu) -> Self {
+        let session = delegation::Session::recorded_open();
+        let key = session.pending().unwrap().key();
+        let binding = Binding {
+            key,
+            mode: Mode::Delegated,
+            ..access(Viewer::Presenter)
+        };
+        let mut journal = Journal::new(key, Viewer::Presenter);
+        journal.push(notice(Phase::Departure, &ISSUED).unwrap());
+        let catalog = Capabilities {
+            places: vec![3, 1],
+            advance: true,
+            report: true,
+            service: None,
+        };
+        let device = Device {
+            gpu,
+            block: 17,
+            sites: &[3, 1],
+        };
+        let walk = Walk {
+            session,
+            path: route(),
+            actor: 7,
+        };
+        Self {
+            device,
+            binding,
+            catalog,
+            journal,
+            attempt: Attempt::Walk(Box::new(walk)),
+        }
+    }
+}

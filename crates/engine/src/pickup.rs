@@ -403,3 +403,14 @@ impl Voucher {
         self.at
     }
 }
+
+impl Ledger {
+    // Check the opening rows against the census before joining their histories.
+    pub(crate) fn began_with(&self, people: &[Account]) -> bool {
+        let Ok(expected) = input::initial(self.offer(), people) else {
+            return false;
+        };
+        self.words[0] == expected[0]
+            && self.words.get(HEADER..expected.len()) == Some(&expected[HEADER..])
+    }
+}

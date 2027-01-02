@@ -292,3 +292,19 @@ fn given_capacity_or_time_overflow_when_encoded_then_fail_before_submission() {
         Err(Error::Shape.into())
     );
 }
+
+// Independently frozen HCP1 opening and two operations for EXE-01 framing.
+impl Ledger {
+    pub(crate) fn recorded_visit() -> Self {
+        let words = [
+            2, 15010, 2, 1, 3, 1296323, 1296600, 1, 9, 1296400, 20, 0, 7, 5, 0, 0, 9, 15, 0, 0,
+            1296328, 15030, 7, 2, 1, 0, 1296450, 0, 0, 7, 15020, 1, 15010, 2, 3, 1, 7, 1296327,
+            1296400, 0, 1296400, 15031, 7, 2, 2, 15030, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        ];
+        let reply = [
+            0, 0, 1, 0, 0, 7, 2, 0, 0, 0, 9, 18, 0, 0, 0, 20, 1, 2, 1296400, 15031, 1296401, 0, 40,
+            1, 0, 0, 0, 0, 0,
+        ];
+        reply::decode(&words, &reply).unwrap()
+    }
+}

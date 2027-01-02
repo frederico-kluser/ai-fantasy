@@ -63,6 +63,10 @@ pub struct Choice {
 }
 
 impl Choice {
+    pub(crate) fn recipe(self) -> Recipe {
+        self.recipe
+    }
+
     /// Confirmed retention of the position.
     #[must_use]
     pub fn kept(self) -> bool {

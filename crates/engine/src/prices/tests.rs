@@ -186,3 +186,23 @@ fn given_journal_when_parsed_then_retain_only_original_commands() {
     assert_eq!(wire::parse(&bytes), Err(BAD));
     assert_eq!(wire::parse(&bytes[..4]), Err(BAD));
 }
+
+impl Prices {
+    pub(crate) fn recorded_visit() -> Self {
+        let mut prices = Self::new(KEY, RULES);
+        let mut command = [0; COMMAND];
+        command[..2].copy_from_slice(&[1296400, 4]);
+        let payment = Receipt {
+            id: 15031,
+            at: 1296400,
+            entry: Entry::Pay(15030),
+            ..paid()
+        };
+        wire::evidence(&mut command, &payment, 1296400, 1296328);
+        let mut realized = PAID;
+        realized[5] = 1296400;
+        realized[9..16].copy_from_slice(&[1296400, 3, 1296400, 3, 15031, 15010, 2]);
+        prices.accept(command, &realized).unwrap();
+        prices
+    }
+}
