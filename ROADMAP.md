@@ -146,7 +146,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | UNI-01 | Preservar uma vila, seu mapa e seus moradores iniciais | MAP-03, FUT-04 | Concluída | [Prova](<docs/evaluation/poc/UNI-01.md>) |
 | CAL-01 | Configurar a vila de referência por parâmetros sem IA | UNI-01 | Concluída | [Prova](<docs/evaluation/poc/CAL-01.md>) |
 | UNI-02 | Resolver viagens e serviços locais dentro e fora de cena | UNI-01, FUT-07, FUT-08 | Concluída | [Prova](<docs/evaluation/poc/UNI-02.md>) |
-| UNI-03 | Unificar consultas, ações e área ativa na API local | UNI-02, FUT-13, FUT-15 | Pendente | — |
+| UNI-03 | Unificar consultas, ações e área ativa na API local | UNI-02, FUT-13, FUT-15 | Concluída | [Prova](<docs/evaluation/poc/UNI-03.md>) |
 | VIV-01 | Integrar a retirada interrompida à história do mês | FUT-16 | Concluída | [Prova](<docs/evaluation/poc/VIV-01.md>) |
 | VIV-02 | Preservar biografias além da memória individual | FUT-02, FUT-05 | Concluída | [Prova](<docs/evaluation/poc/VIV-02.md>) |
 | EXE-01 | Salvar, ramificar e exportar o mundo com histórico integral | VIV-01, VIV-02, UNI-03 | Pendente | — |
