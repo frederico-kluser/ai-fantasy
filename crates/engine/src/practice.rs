@@ -1,8 +1,8 @@
 //! OFC-01. Private continuation for one repairer in one serial workshop.
 //!
-//! The simulation owner supplies the current [Workshop](crate::production::Workshop)
+//! The simulation owner supplies the current [Workshop]
 //! and keeps resident, branch and station together on continuation. A lesson
-//! comes from the learner's current [Memory](crate::recall::Memory).
+//! comes from the learner's current [Memory].
 //! Nothing here is a public skill directory.
 //! Only the reviewed Metal worker provides this HCS1 program.
 use crate::{
