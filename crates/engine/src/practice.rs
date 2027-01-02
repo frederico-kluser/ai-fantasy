@@ -189,15 +189,25 @@ impl Practice {
             .get(index)
             .filter(|p| p.actor == actor)
             .ok_or(SocietyError::Refused(Refusal::Conflict))?;
+        Self::at_station(gpu, profile, village.station, book, block)
+    }
+
+    pub(crate) fn at_station(
+        gpu: &LocalGpu,
+        profile: &crate::parameters::Aptitude,
+        station: Workshop,
+        book: &Book,
+        block: u32,
+    ) -> Result<Self> {
         let request = [
             0,
-            actor,
+            profile.actor,
             book.evidence(None),
-            village.station.food.place,
+            station.food.place,
             profile.repair,
             u32::from(profile.tool.is_some()),
             wire::now(book)?,
-            village.station.revision,
+            station.revision,
         ];
         let words = gpu.resolve(Program::Practice, &request, block)?;
         Self::enrolled(request, &words)

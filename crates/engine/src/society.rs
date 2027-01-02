@@ -9,6 +9,8 @@ pub enum Program {
     Agenda = 1,
     /// Commercial encounters, relays and private corrections in the village.
     Bulletins = 25,
+    /// Training, local repair offers and retrospective specialization.
+    Repair = 24,
     /// Opening and closing books for the daily market of the authored homes.
     Households = 23,
     /// Private repair training and material use in a serial workshop.

@@ -13,6 +13,8 @@ use crate::{
 use std::fmt;
 
 mod audit;
+mod diagnosis;
+pub use diagnosis::{Divergence, Investigation, Issue};
 mod service;
 pub use service::Service;
 #[cfg(test)]

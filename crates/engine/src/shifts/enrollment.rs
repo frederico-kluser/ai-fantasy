@@ -141,6 +141,7 @@ impl Schedule {
             slots,
             roads,
             people,
+            profiles: base.profiles.clone(),
             holder: None,
             history: vec![],
         })

@@ -195,7 +195,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### OFC-02
 
-**Observar especialização pela demanda local.** As oportunidades conhecidas e a remuneração esperada orientam quem oferece o serviço. O rótulo de profissão é derivado do histórico.
+**Observar especialização pela demanda local.** As oportunidades conhecidas e a remuneração esperada orientam quem oferece o serviço. O rótulo de profissão é derivado do histórico. Ver o [plano do mercado de reparos](<local-repair.md>).
 
 1. **T1** · Variar a necessidade de reparos e comparar oferta, horas dedicadas, renda líquida e escolhas alternativas. Rastrear a necessidade até o uso do objeto. Manter o caso em que ninguém aceita o trabalho.
 2. **T2** · Manter a demanda e aumentar a concorrência. Observar preço, espera, divisão de clientes e ociosidade. Uma oferta desconhecida só muda a avaliação quando o morador toma conhecimento dela.
@@ -339,7 +339,7 @@ O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV ap
 
 ### VIV-07
 
-**Detectar e reproduzir distorções.** Separar uma conta incorreta de uma trajetória rara. A [validação histórica](<historical-validation.md>) orienta as hipóteses de plausibilidade.
+**Detectar e reproduzir distorções.** Separar uma conta incorreta de uma trajetória rara. A [validação histórica](<historical-validation.md>) orienta as hipóteses de plausibilidade. Ver o [protocolo de diagnóstico](<village-diagnosis.md>).
 
 1. **T1** · Registrar antes da coleta sementes, regras, população exposta e indicadores por período. Comparar fome, emprego, riqueza, estoques e dívidas. Tratar divergência contábil como erro e tendência inesperada como hipótese a investigar.
 2. **T2** · Introduzir uma única inconsistência em uma cópia de teste. Localizar o primeiro intervalo divergente, retomar do último corte íntegro e identificar evento, participantes, regra e valores anteriores e posteriores. Confirmar que o controle íntegro passa.

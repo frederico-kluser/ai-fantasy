@@ -41,6 +41,9 @@ class Plan:
 
     @property
     def program(self):
+        if self.name == 'diagnosis':
+            demand((self.task, self.example) == ('VIV-07', 'check_diagnosis'), 'diagnostic identity')
+            return 'households'
         if self.name == 'world':
             demand((self.task, self.example) == ('EXE-01', 'check_world'), 'world identity')
             return 'futures'
@@ -96,9 +99,9 @@ def month_manifest(data):
     demand({k: v['library'] for k, v in modules.items()} == LIBRARIES, 'month libraries')
     demand({k: v['llvm'] for k, v in modules.items()} == FINGERPRINTS, 'month LLVM')
     for name in PROGRAMS:
-        demand(modules[name]['entry'] == 'hc_society_v1', 'society entry ' + name)
+        demand(modules[name].get('entry') == 'hc_society_v1', 'society entry ' + name)
     for name in ('history', *SPECIAL):
-        demand(modules[name]['entry'] == 'hc_history_v1', 'history entry ' + name)
+        demand(modules[name].get('entry') == 'hc_history_v1', 'history entry ' + name)
 
 
 def plan(name):
@@ -146,6 +149,10 @@ def sources(name):
     if name in ('interrupted', 'world'):
         paths.extend(['kernels/metal/build.py', 'kernels/metal/society_bridge.py',
                       'kernels/src/society/futures.rs'])
+    if name == 'repair':
+        paths.extend(['kernels/metal/build.py', 'kernels/metal/society_bridge.py',
+                      'kernels/src/society/repair.rs', 'crates/engine/examples/check_repair.rs',
+                      'crates/engine/examples/check_households/map.rs'])
     if name == 'world':
         paths.extend(['kernels/metal/history_bridge.py', 'kernels/metal/bridge.py'])
         examples = ROOT / 'crates/engine/examples'
@@ -153,6 +160,12 @@ def sources(name):
                  'check_futures/door/purchase.rs', 'check_futures/social.rs')]
         files.extend(sorted((examples / 'check_futures/social').glob('*.rs')))
         paths.extend(str(file.relative_to(ROOT)) for file in files)
+    if name == 'diagnosis':
+        paths.extend(['crates/engine/examples/check_diagnosis.rs',
+                      'crates/engine/examples/check_diagnosis/indicators.rs',
+                      'crates/engine/examples/check_households/map.rs',
+                      'crates/engine/src/households/diagnosis.rs',
+                      'crates/engine/src/households/audit.rs', 'crates/engine/src/world/wire.rs'])
     lines = []
     for p in paths:
         reviewed = subprocess.check_output(['git', 'show', 'HEAD:' + p], cwd=ROOT)

@@ -152,9 +152,9 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | EXE-01 | Salvar, ramificar e exportar o mundo com histórico integral | VIV-01, VIV-02, UNI-03 | Concluída | [Prova](<docs/evaluation/poc/EXE-01.md>) |
 | VIV-03 | Gerar rotinas de trabalho e recontratação na vila | CAL-01, UNI-02 | Concluída | [Prova](<docs/evaluation/poc/VIV-03.md>) |
 | VIV-04 | Repetir negociações, produção e consumo entre lares | VIV-03, FUT-09, FUT-11 | Concluída | [Prova](<docs/evaluation/poc/VIV-04.md>) |
-| VIV-07 | Localizar e reproduzir desvios na vila integrada | VIV-04, EXE-01 | Pendente | — |
+| VIV-07 | Localizar e reproduzir desvios na vila integrada | VIV-04, EXE-01 | Concluída | [Prova](<docs/evaluation/poc/VIV-07.md>) |
 | OFC-01 | Ligar aprendizado, prática e perda de destreza a um serviço | CAL-01, FUT-05 | Concluída | [Prova](<docs/evaluation/poc/OFC-01.md>) |
-| OFC-02 | Escolher prestadores pela demanda e concorrência locais | OFC-01, VIV-04 | Pendente | — |
+| OFC-02 | Escolher prestadores pela demanda e concorrência locais | OFC-01, VIV-04 | Concluída | [Prova](<docs/evaluation/poc/OFC-02.md>) |
 | OFC-03 | Medir qualidade das entregas e credibilidade do prestador | OFC-02, FUT-12 | Pendente | — |
 | VIV-05 | Propagar notícias e correções por encontros autônomos | VIV-04, FUT-12 | Em curso | — |
 | CAL-02 | Calibrar e validar o cenário configurado em casos inéditos | OFC-03, VIV-05, VIV-07 | Pendente | — |

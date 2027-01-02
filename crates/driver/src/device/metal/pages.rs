@@ -24,6 +24,7 @@ type Payload<'a> = Result<&'a [[u8; 4]], Refusal>;
 pub(super) enum Program {
     Agenda,
     Bulletins,
+    Repair,
     Households,
     Practice,
     Shifts,
@@ -53,6 +54,7 @@ impl Program {
         match tag {
             1 => Ok(Self::Agenda),
             25 => Ok(Self::Bulletins),
+            24 => Ok(Self::Repair),
             23 => Ok(Self::Households),
             22 => Ok(Self::Practice),
             21 => Ok(Self::Shifts),
