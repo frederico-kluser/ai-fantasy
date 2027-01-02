@@ -28,3 +28,5 @@ python3 -B scripts/metal/record.py diagnosis PASTA_EXTERNA_NOVA
 ```
 
 Depois da qualificação e de nova admissão, a opção `--indicators` após o caminho do supervisor no mesmo consumidor acrescenta os 270 registros diários e nove incidentes. Compare resumo e despachos à passagem comum. Cada indicador deve coincidir entre larguras. Use uma largura para as somas. Em cada semente, some refeições e perdas nos 30 dias e use o saldo do encerramento para estoque, caixa e dívida. Os três grupos repetem o mapa e os horários. Não há amostra de outras economias.
+
+O [recibo de VIV-07](<../evaluation/poc/VIV-07.md>) registra os indicadores por período, o pagamento original e a alteração recuperada em cada vila.
