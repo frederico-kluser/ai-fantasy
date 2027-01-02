@@ -252,3 +252,74 @@ fn given_a_forged_application_when_the_contract_is_reserved_then_refuse_the_comp
     book.holder = Some(0);
     assert!(matches!(book.decode(OFFER, &reply()), Err(BAD)));
 }
+
+#[test]
+fn given_multiple_cycles_when_encoding_then_bind_the_whole_interval_and_materials() {
+    let original = schedule();
+    let expanded = original.screening(3).unwrap();
+    let input = expanded.request(OFFER).unwrap();
+    assert_eq!(&input[13..16], &[1800, 6, 1]);
+    assert_eq!(original.screening(0), Err(Error::Reference));
+    assert_eq!(original.screening(u32::MAX), Err(Error::Reference));
+    assert_eq!(original.screening(1).unwrap(), original);
+    assert_eq!(original.values.seconds_per_portion, 600);
+    assert_eq!(original.values.inputs_per_portion, 2);
+    assert!(expanded.decode(OFFER, &reply()).is_err());
+}
+
+// Complete static payroll boundary for the market transport controls.
+// An actor with ID zero supplied a six-portion lot in one granted block.
+pub(crate) fn household_fixture() -> (Schedule, Schedule, Values) {
+    let mut initial = schedule();
+    initial.station.inputs = 11;
+    initial.values = Values {
+        portions: 20,
+        seconds_per_portion: 100,
+        inputs_per_portion: 1,
+        ..values()
+    };
+    for p in &mut initial.people {
+        p.home = Home::Existing(p.account.id + 1);
+        p.calendar.free.until = 86400;
+    }
+    initial.people[1].account.cash = 5;
+    let mut frame = reply();
+    frame[26 + 14] = 5;
+    let receipt = initial.screening(6).unwrap().decode(OFFER, &frame).unwrap();
+    let mut report = receipt.report;
+    let mut after = initial.clone();
+    after.people[0].account.cash = 600;
+    after.clock.now = 3600;
+    after.station = Workshop {
+        revision: 1,
+        closed_at: 691,
+        food: FoodSupply {
+            place: 42,
+            portions: 26,
+        },
+        inputs: 5,
+        cash: 4400,
+    };
+    report.grant = Some(Resolution {
+        event: receipt.event.unwrap(),
+        granted: true,
+        draw: 7,
+    });
+    report.production = Some(Production {
+        workshop: after.station,
+        worker: after.people[0].account,
+        event: 3600,
+        seconds: 600,
+        produced: 6,
+        consumed: 6,
+        paid: 600,
+    });
+    after.history.push(report);
+    (initial, after.clone(), after.values)
+}
+
+impl Schedule {
+    pub(crate) fn test_reports(&mut self, reports: Vec<Report>) {
+        self.history = reports;
+    }
+}

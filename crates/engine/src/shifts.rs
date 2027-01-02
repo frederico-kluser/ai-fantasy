@@ -23,7 +23,7 @@ use std::{collections::BTreeMap, fmt};
 mod enrollment;
 mod receipt;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 type Result<T> = std::result::Result<T, Error>;
 const BAD: Error = Error::Device(SocietyError::Reply);
@@ -308,5 +308,79 @@ impl Schedule {
             .resolve(Program::Shifts, &request, block)
             .map_err(Error::Device)?;
         self.commit(gpu, self.decode(offer, &reply)?, block)
+    }
+}
+
+impl Schedule {
+    // Encode the requested block in the same one-interval screening units.
+    // The selected grant still settles against the original per-portion recipe.
+    fn screening(&self, cycles: u32) -> Result<Self> {
+        if cycles == 0 {
+            return Err(Error::Reference);
+        }
+        let mut book = self.clone();
+        let scale = |n: u32| n.checked_mul(cycles).ok_or(Error::Reference);
+        book.values.seconds_per_portion = scale(self.values.seconds_per_portion)?;
+        book.values.inputs_per_portion = scale(self.values.inputs_per_portion)?;
+        Ok(book)
+    }
+
+    /// Book several consecutive cycles inside one confirmed opening.
+    /// The same trip, interview, attendance and clock grant cover all cycles.
+    /// Screening accepts a total material commitment of at most 16 units.
+    ///
+    /// # Errors
+    /// As for [Self::step], including insufficient time for the whole
+    /// interval. Rejects zero cycles and unrepresentable aggregate terms.
+    pub fn run_cycles(
+        &self,
+        gpu: &LocalGpu,
+        offer: Offer,
+        cycles: u32,
+        block: u32,
+    ) -> Result<Self> {
+        let book = self.screening(cycles)?;
+        let request = book.request(offer)?;
+        let reply = gpu
+            .resolve(Program::Shifts, &request, block)
+            .map_err(Error::Device)?;
+        self.commit(gpu, book.decode(offer, &reply)?, block)
+    }
+
+    pub(crate) fn take_reports(&mut self) -> Vec<Report> {
+        std::mem::take(&mut self.history)
+    }
+
+    pub(crate) fn costs(&self, place: u32) -> Result<[u32; 2]> {
+        let path = self.roads.get(&place).ok_or(Error::Reference)?;
+        Ok([path.out, path.back])
+    }
+}
+
+impl Schedule {
+    // The enclosing private market cut has checked timeliness and stock.
+    pub(crate) fn service_accounts(
+        &mut self,
+        station: Workshop,
+        customer: Worker,
+        provider: Worker,
+    ) -> Result<()> {
+        let locate = |id| {
+            self.people
+                .iter()
+                .position(|p| p.account.id == id)
+                .ok_or(Error::Reference)
+        };
+        let from = locate(customer.id)?;
+        let to = locate(provider.id)?;
+        let debit = self.people[from].account.cash.checked_sub(customer.cash);
+        let credit = provider.cash.checked_sub(self.people[to].account.cash);
+        if from == to || debit.is_none() || debit != credit {
+            return Err(Error::Reference);
+        }
+        self.people[from].account = customer;
+        self.people[to].account = provider;
+        self.station = station;
+        Ok(())
     }
 }

@@ -271,3 +271,10 @@ fn given_local_session_when_admitting_then_bind_every_row_to_program_twenty() {
     assert_eq!(frame.program, Program::Session);
     assert_eq!(changed_input(3072 + 17, 20), Err(Error::Input));
 }
+
+#[test]
+fn given_a_household_day_when_admitting_then_require_the_same_tag_on_every_row() {
+    let frame = Frame::new(23, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Households);
+    assert_eq!(changed_input(3072 + 17, 23), Err(Error::Input));
+}
