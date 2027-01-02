@@ -29,6 +29,8 @@ impl Client {
             .env("PATH", "/usr/bin:/bin")
             .env_remove("CARGO_TARGET_DIR")
             .env_remove("HC_DELIVERY")
+            .env_remove("HC_DELIVERY_64")
+            .env_remove("HC_DELIVERY_128")
             .args(["--width", &width.to_string()])
             .args(options)
             .stdin(Stdio::piped())
@@ -38,12 +40,17 @@ impl Client {
             .unwrap();
         let input = process.stdin.take().unwrap();
         let output = BufReader::new(process.stdout.take().unwrap());
-        Self {
+        let mut client = Self {
             process,
             input,
             output,
             work,
-        }
+        };
+        // The first reply is a publication barrier. A spawned server can still
+        // be replaying its checkpoint and must not be inspected before then.
+        let ready = client.ask("CAPS");
+        assert!(ready.starts_with("CAPS places=0,1,2,42 "));
+        client
     }
 
     pub(super) fn ask(&mut self, line: &str) -> String {
