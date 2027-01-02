@@ -28,6 +28,13 @@ def digest(path):
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_given_households_when_staging_then_bind_the_household_program(self):
+        source = "kernels/src/society/households.rs"
+        self.assertEqual(build.PROGRAMS["households"][0], 23)
+        self.assertEqual(bridge.SOURCES[source], digest(bridge.ROOT / source))
+        with self.assertRaisesRegex(ValueError, "households.rs"):
+            bridge.verified(b"altered", bridge.SOURCES[source], source)
+
     def test_given_practice_when_staging_then_bind_the_repair_program(self):
         source = "kernels/src/society/practice.rs"
         self.assertEqual(build.PROGRAMS["practice"][0], 22)
@@ -334,7 +341,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "recall", "appraisal", "goals", "turns", "pickup", "staging", "loans", "prices", "rumors", "delegation", "stories", "authored", "parameters", "services", "session", "shifts", "practice", "futures", "agenda"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "recall", "appraisal", "goals", "turns", "pickup", "staging", "loans", "prices", "rumors", "delegation", "stories", "authored", "parameters", "services", "session", "households", "shifts", "practice", "futures", "agenda"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
@@ -351,6 +358,7 @@ class BuildTests(unittest.TestCase):
         self.check_library(record, first, second, "authored")
         self.check_library(record, first, second, "parameters")
         self.check_library(record, first, second, "services")
+        self.check_library(record, first, second, "households")
         self.check_library(record, first, second, "practice")
         self.check_library(record, first, second, "shifts")
         self.check_library(record, first, second, "session")

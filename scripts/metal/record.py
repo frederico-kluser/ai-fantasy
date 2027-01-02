@@ -101,8 +101,11 @@ def libraries(logs, case):
         demand(manifest['history'].get('entry') == 'hc_history_v1', 'history entry')
         for name in ('parameters', 'authored', 'biography', 'recall', 'practice'):
             demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
-    elif case.name == 'shifts':
-        for name in ('shifts', 'parameters', 'authored'):
+    elif case.name in ('shifts', 'households'):
+        programs = ('shifts', 'parameters', 'authored')
+        if case.name == 'households':
+            programs += (case.program,)
+        for name in programs:
             demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
         for name in ('geography', 'history', 'production'):
             demand(manifest[name].get('entry') == 'hc_history_v1', name + ' entry')

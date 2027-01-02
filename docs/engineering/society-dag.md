@@ -315,7 +315,7 @@ O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV ap
 
 ### VIV-04
 
-**Integrar o mercado ao cotidiano.** As necessidades e as ofertas locais devem originar as transações. Manter o [pedido fixo](<../../crates/engine/examples/check_futures/social/market.rs>) como controle independente.
+**Integrar o mercado ao cotidiano.** As necessidades e as ofertas locais devem originar as transações. O [mercado diário](<household-market.md>) descreve o perfil, a escassez e os limites. Manter o [pedido fixo](<../../crates/engine/examples/check_futures/social/market.rs>) como controle independente.
 
 1. **T1** · Acompanhar vários lares por 30 dias sem indicar antecipadamente comprador, vendedor ou valor de cada pedido. Demonstrar compras em dias distintos entre lares diferentes. Rastrear de onde vieram o produto, a renda e o preço oferecido, inclusive quando alguém não consegue comprar.
 2. **T2** · Comparar preços fixos e aprendidos sob as mesmas condições iniciais. Medir dispersão de lances, recusas, refeições, estoques e inadimplência por período e por lar, sem presumir convergência.

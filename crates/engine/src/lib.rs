@@ -63,6 +63,7 @@ pub mod encounter;
 pub mod futures;
 pub mod game;
 pub mod goals;
+pub mod households;
 pub mod journal;
 pub mod listeners;
 pub mod loans;
