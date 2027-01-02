@@ -15,6 +15,11 @@ import probe
 
 STAGES = ('release-consumer', 'release-guard', 'probe', 'meter', 'check', 'audit', 'pairs')
 MODES = ('plain', 'instrumented', 'balance')
+SERVICE_PROGRAMS = ('services', 'agenda', 'appraisal', 'goals', 'pickup')
+LOCAL_PROGRAMS = {
+    'services': SERVICE_PROGRAMS,
+    'session': SERVICE_PROGRAMS + ('session', 'delegation'),
+}
 FILES = {
     'probe': ['manifest.json', 'identities.txt'] + [f'{k}.{s}' for k in MODES for s in ('out', 'err')],
     'meter': ['margins.identities', 'margins.log', 'margins.out', 'margins.err'],
@@ -83,9 +88,9 @@ def check_trial(logs, case, trial):
 def libraries(logs, case):
     manifest = json.loads(logs['probe/manifest.json'])['kernels']
     demand({k: v['library'] for k, v in manifest.items()} == LIBRARIES, 'manifest')
-    if case.name == 'services':
+    if case.name in LOCAL_PROGRAMS:
         demand(manifest['geography'].get('entry') == 'hc_history_v1', 'geography entry')
-        for name in ('services', 'agenda', 'appraisal', 'goals', 'pickup'):
+        for name in LOCAL_PROGRAMS[case.name]:
             demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
     elif any(job == 14 for job, _, _ in case.jobs):
         demand(manifest[case.name]['entry'] == 'hc_society_v1', 'society entry')

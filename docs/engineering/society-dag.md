@@ -163,7 +163,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### UNI-03
 
-**Abrir uma sessão local pelo jogo.** Reunir capacidades, tempo, consultas e ações numa interface independente da apresentação. Distinguir a área visível de quem realmente percebe um fato.
+**Abrir uma sessão local pelo jogo.** Reunir capacidades, tempo, consultas e ações numa interface independente da apresentação. Distinguir a área visível de quem realmente percebe um fato. Ver o [contrato e o plano de testes](<local-session.md>).
 
 1. **T1** · Consultar operações e locais disponíveis, informar a posição do jogador, escolher a área ativa, avançar e pausar por condição. Receber em ordem partida, destino, duração, chegada e causas acessíveis ao observador.
 2. **T2** · Retomar do último evento recebido após uma desconexão. Reenviar um bloqueio já confirmado e depois uma resposta incompatível. Conferir um único efeito no ramo correto, conforme [FUT-13](#fut-13).

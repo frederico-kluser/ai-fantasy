@@ -17,8 +17,8 @@ ENTRIES = {
 }
 
 
-def check_entries(entries):
-    digests = {name: record.sha(name) for name in ENTRIES}
+def check_entries(entries, case='services', expected=ENTRIES):
+    digests = {name: record.sha(name) for name in expected}
     kernels = {name: {'library': digests[name]} for name in reversed(digests)}
     for name, entry in entries.items():
         kernels[name]['entry'] = entry
@@ -32,7 +32,7 @@ def check_entries(entries):
         'probe/identities.txt': ''.join(f'{v} {k}.metallib\n' for k, v in digests.items()),
     }
     with patch.object(record, 'LIBRARIES', digests):
-        record.libraries(logs, plan('services'))
+        record.libraries(logs, plan(case))
 
 
 class Services(unittest.TestCase):
