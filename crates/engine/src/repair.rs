@@ -13,6 +13,7 @@ use crate::{
 };
 use std::fmt;
 
+pub mod month;
 pub mod quality;
 mod school;
 #[cfg(test)]
@@ -193,6 +194,7 @@ struct Member {
     memory: Memory,
     practice: Practice,
     drill: practice::Receipt,
+    drill_station: crate::production::Workshop,
 }
 
 #[derive(Clone, Eq, PartialEq)]

@@ -41,6 +41,9 @@ class Plan:
 
     @property
     def program(self):
+        if self.name == 'calibration':
+            demand((self.task, self.example) == ('CAL-02', 'check_calibration'), 'calibration identity')
+            return 'parameters'
         if self.name == 'diagnosis':
             demand((self.task, self.example) == ('VIV-07', 'check_diagnosis'), 'diagnostic identity')
             return 'households'
@@ -138,6 +141,34 @@ def revision(base):
     return ids
 
 
+def workshop_sources(name):
+    paths = []
+    if name in ('quality', 'calibration'):
+        paths.extend(['kernels/metal/bridge.py', 'kernels/metal/build.py',
+                      'kernels/metal/society_bridge.py',
+                      'kernels/src/society/repair.rs', 'kernels/src/society/quality.rs',
+                      'kernels/src/society/bulletins.rs', 'crates/engine/src/repair/quality.rs',
+                      'crates/engine/src/repair/quality/conversation.rs',
+                      'crates/engine/src/repair/quality/receipt.rs'])
+    if name == 'quality':
+        paths.extend(['crates/engine/examples/check_quality.rs',
+                      'crates/engine/examples/check_households/map.rs'])
+        for stem in ('cuts', 'choice', 'histories', 'indicators', 'news'):
+            paths.append('crates/engine/examples/check_quality/' + stem + '.rs')
+    if name == 'calibration':
+        paths.extend(['kernels/metal/history_bridge.py', 'crates/engine/examples/check_calibration.rs',
+                      'crates/engine/examples/check_households/map.rs',
+                      'crates/engine/src/parameters/calibration.rs', 'crates/engine/src/repair.rs',
+                      'crates/engine/src/repair/month.rs', 'crates/engine/src/repair/month/accounts.rs',
+                      'crates/engine/src/repair/school.rs', 'crates/engine/src/households/diagnosis.rs',
+                      'crates/engine/src/households/audit.rs'])
+        for stem in ('map', 'indicators', 'audit', 'contrast', 'evidence'):
+            paths.append('crates/engine/examples/check_calibration/' + stem + '.rs')
+        for stem in ('parameters', 'authored', 'shifts', 'households', 'practice'):
+            paths.append('kernels/src/society/' + stem + '.rs')
+    return paths
+
+
 def sources(name):
     files = ['suite.py', 'probe.py', 'margins.py', 'record.py',
              'ready.sh', 'qualify.sh', f'plans/{name}.py']
@@ -153,17 +184,7 @@ def sources(name):
         paths.extend(['kernels/metal/build.py', 'kernels/metal/society_bridge.py',
                       'kernels/src/society/repair.rs', 'crates/engine/examples/check_repair.rs',
                       'crates/engine/examples/check_households/map.rs'])
-    if name == 'quality':
-        paths.extend(['kernels/metal/bridge.py', 'kernels/metal/build.py',
-                      'kernels/metal/society_bridge.py',
-                      'kernels/src/society/repair.rs', 'kernels/src/society/quality.rs',
-                      'kernels/src/society/bulletins.rs', 'crates/engine/src/repair/quality.rs',
-                      'crates/engine/src/repair/quality/conversation.rs',
-                      'crates/engine/src/repair/quality/receipt.rs',
-                      'crates/engine/examples/check_quality.rs',
-                      'crates/engine/examples/check_households/map.rs'])
-        for stem in ('cuts', 'choice', 'histories', 'indicators', 'news'):
-            paths.append('crates/engine/examples/check_quality/' + stem + '.rs')
+    paths.extend(workshop_sources(name))
     if name == 'world':
         paths.extend(['kernels/metal/history_bridge.py', 'kernels/metal/bridge.py'])
         examples = ROOT / 'crates/engine/examples'

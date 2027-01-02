@@ -15,6 +15,7 @@ use crate::{
 };
 use std::{fmt, ops::RangeInclusive};
 
+pub mod calibration;
 mod needs;
 pub use needs::{Choice, Outcome, Preview, Trial};
 mod founding;

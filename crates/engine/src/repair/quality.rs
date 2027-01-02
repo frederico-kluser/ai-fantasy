@@ -230,6 +230,18 @@ impl Counter {
         conditions: Conditions,
         block: u32,
     ) -> Result<(Guild, Day, Round)> {
+        let (guild, day, _) = self.close_with_food(gpu, response, conditions, block)?;
+        let round = guild.history.last().ok_or(BAD)?.clone();
+        Ok((guild, day, round))
+    }
+
+    pub(super) fn close_with_food(
+        self,
+        gpu: &LocalGpu,
+        response: Response,
+        conditions: Conditions,
+        block: u32,
+    ) -> Result<(Guild, Day, Market)> {
         conditions.validate()?;
         let mut next = self.prior;
         if next.history.len() != next.inspections.len() {
@@ -239,7 +251,7 @@ impl Counter {
             .pending
             .close(gpu, response, block)
             .map_err(Error::Market)?;
-        next.market = market;
+        next.market = market.clone();
         let policy = Policy {
             stalls: 0,
             published: 0,
@@ -257,7 +269,7 @@ impl Counter {
             session.resolve(gpu, &request, block)?;
         }
         next.inspections.push(inspection);
-        next.history.push(round.clone());
-        Ok((next, day, round))
+        next.history.push(round);
+        Ok((next, day, market))
     }
 }

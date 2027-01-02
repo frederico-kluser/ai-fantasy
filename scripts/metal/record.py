@@ -93,7 +93,7 @@ def check_society(manifest, case):
 
 def libraries(logs, case):
     data = json.loads(logs['probe/manifest.json'])
-    if case.name in ('interrupted', 'world', 'repair', 'quality'):
+    if case.name in ('interrupted', 'world', 'repair', 'quality', 'calibration'):
         month_manifest(data)
     manifest = data['kernels']
     demand({k: v['library'] for k, v in manifest.items()} == LIBRARIES, 'manifest')

@@ -47,7 +47,9 @@ pub enum Issue {
 /// In-memory control for up to thirty consecutive days of one market.
 /// The original GPU cuts are immutable. Investigators can alter a separate
 /// copy of [Self::days] and compare it without feeding it into the simulation.
+#[derive(Clone, PartialEq, Eq)]
 pub struct Investigation {
+    food: Vec<Option<Market>>,
     cuts: Vec<Market>,
     days: Vec<Day>,
 }
@@ -89,6 +91,36 @@ fn difference(a: &Day, b: &Day) -> Issue {
     }
 }
 
+// Match by ID: the initial authoring order need not be census order.
+fn opening(cut: &Market, day: &Day) -> bool {
+    let Some(first) = day.work.first() else {
+        return false;
+    };
+    let people = cut.schedule.people();
+    first.decisions.len() == people.len()
+        && first
+            .decisions
+            .iter()
+            .all(|entry| people.contains(&entry.before))
+}
+
+fn closing(next: &Market, day: &Day) -> bool {
+    let people = next.schedule.people();
+    people.len() == day.receipts.len()
+        && day.receipts.iter().all(|r| {
+            let Some(p) = people.iter().find(|p| p.account.id == r.book.actor) else {
+                return false;
+            };
+            let old = r.quote.resident;
+            p.account.cash == r.cash
+                && p.calendar.hunger == r.hunger
+                && (p.home, p.place, p.skill, p.fixed)
+                    == (old.home, old.place, old.skill, old.fixed)
+                && old.calendar.free.from.checked_add(DAY) == Some(p.calendar.free.from)
+                && old.calendar.free.until.checked_add(DAY) == Some(p.calendar.free.until)
+        })
+}
+
 fn linked(cut: &Market, day: &Day, next: &Market) -> bool {
     let start = u64::from(day.start);
     if cut.schedule.clock().now != start || next.schedule.clock().now != start + u64::from(DAY) {
@@ -100,6 +132,8 @@ fn linked(cut: &Market, day: &Day, next: &Market) -> bool {
         && next.schedule.station() == day.after
         && open.eq(&cut.books)
         && close.eq(&next.books)
+        && opening(cut, day)
+        && closing(next, day)
 }
 
 impl Investigation {
@@ -108,6 +142,7 @@ impl Investigation {
     pub fn new(market: Market) -> Self {
         Self {
             cuts: vec![market],
+            food: Vec::new(),
             days: Vec::new(),
         }
     }
@@ -145,13 +180,67 @@ impl Investigation {
     }
 
     pub(super) fn retain(&mut self, state: Market, day: Day) -> Result<()> {
-        day.audit()?;
-        if !linked(self.closed(), &day, &state) {
+        self.append(state, day, None)
+    }
+
+    fn append(&mut self, food: Market, day: Day, settled: Option<Market>) -> Result<()> {
+        if self.days.len() >= MAX_DAYS || !linked(self.closed(), &day, &food) {
             return Err(Error::Reference);
         }
+        day.audit()?;
+        let (state, origin) = match settled {
+            Some(cut) => (cut, Some(food)),
+            None => (food, None),
+        };
         self.cuts.push(state);
+        self.food.push(origin);
         self.days.push(day);
         Ok(())
+    }
+
+    // Reconcile the already confirmed station imports on a private copy.
+    // The following day's point of departure is the post-service cut.
+    pub(crate) fn retain_workshop(
+        &mut self,
+        food: Market,
+        settled: &Market,
+        day: Day,
+        drills: &[(u32, u32, Workshop)],
+    ) -> Result<()> {
+        if !food.services.is_empty() {
+            return Err(Error::Reference);
+        }
+        let mut verified = food.clone();
+        match (drills, settled.services.as_slice()) {
+            ([], []) => {}
+            ([], [service]) => verified = verified.with_service(*service)?,
+            ([(a, 22501, first), (b, 22521, second)], []) if a != b => {
+                verified.exercise(*a, 22501, *first)?;
+                verified.exercise(*b, 22521, *second)?;
+            }
+            _ => return Err(Error::Reference),
+        }
+        if &verified != settled {
+            return Err(Error::Reference);
+        }
+        self.append(food, day, Some(verified))
+    }
+
+    pub(crate) fn after(&self, index: usize) -> Option<&Market> {
+        self.cuts.get(index.checked_add(1)?)
+    }
+
+    pub(crate) fn food(&self, index: usize) -> Option<&Market> {
+        self.food.get(index)?.as_ref().or_else(|| self.after(index))
+    }
+
+    fn frames(&self) -> impl Iterator<Item = [u8; 16]> {
+        let days = self.food.iter().zip(&self.cuts[1..]);
+        std::iter::once(frame(&self.cuts[0])).chain(
+            days.flat_map(|(food, after)| {
+                food.iter().map(frame).chain(std::iter::once(frame(after)))
+            }),
+        )
     }
 
     /// Compare intervals first, then receipts in the order emitted by the GPU.
@@ -186,7 +275,7 @@ impl Investigation {
         let original = self.days.get(index).ok_or(Error::Reference)?;
         let cut = self.cuts[index].reserve(gpu, original.terms, width)?;
         let (next, day) = cut.close(gpu, original.response, width)?;
-        if day != *original || next != self.cuts[index + 1] {
+        if day != *original || self.food(index) != Some(&next) {
             return Err(BAD);
         }
         Ok(day)
@@ -199,7 +288,7 @@ impl Investigation {
     /// # Errors
     /// Requires a nonzero coordinator profile and bounded records.
     pub fn witness(&self, profile: u64) -> Result<Vec<u8>> {
-        let frames = self.cuts.iter().map(frame).collect::<Vec<_>>();
+        let frames = self.frames().collect::<Vec<_>>();
         archive::envelope(profile, &frames).map_err(|_| Error::Reference)
     }
 
@@ -209,7 +298,7 @@ impl Investigation {
     /// Rejects a different profile, rule set, order, size or cut identity.
     pub fn confirm(&self, profile: u64, bytes: &[u8]) -> Result<()> {
         let found = archive::sections(profile, bytes).map_err(|_| Error::Reference)?;
-        if !self.cuts.iter().map(frame).eq(found) {
+        if !self.frames().eq(found) {
             return Err(Error::Reference);
         }
         Ok(())
