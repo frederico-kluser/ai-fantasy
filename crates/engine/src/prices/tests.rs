@@ -186,3 +186,64 @@ fn given_journal_when_parsed_then_retain_only_original_commands() {
     assert_eq!(wire::parse(&bytes), Err(BAD));
     assert_eq!(wire::parse(&bytes[..4]), Err(BAD));
 }
+
+impl Prices {
+    pub(crate) fn recorded_visit() -> Self {
+        let mut prices = Self::new(KEY, RULES);
+        let mut command = [0; COMMAND];
+        command[..2].copy_from_slice(&[1296400, 4]);
+        let payment = Receipt {
+            id: 15031,
+            at: 1296400,
+            entry: Entry::Pay(15030),
+            ..paid()
+        };
+        wire::evidence(&mut command, &payment, 1296400, 1296328);
+        let mut realized = PAID;
+        realized[5] = 1296400;
+        realized[9..16].copy_from_slice(&[1296400, 3, 1296400, 3, 15031, 15010, 2]);
+        prices.accept(command, &realized).unwrap();
+        prices
+    }
+}
+
+impl Prices {
+    pub(crate) fn visit_with_other_lot() -> Self {
+        let mut prices = Self::recorded_visit();
+        prices.words[14] += 1;
+        prices
+    }
+
+    pub(crate) fn visit_with_other_buyer() -> Self {
+        let mut prices = Self::recorded_visit();
+        prices.words[0] = 8;
+        prices
+    }
+}
+
+#[test]
+fn given_a_visit_when_price_replay_fails_then_preserve_the_original_journal() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../kernels/probe/reviewed");
+    let gpu = LocalGpu::open("/no-such-worker", root).unwrap();
+    let original = Prices::recorded_visit();
+    let bytes = original.save();
+    assert_eq!(
+        Prices::reopen(&gpu, &bytes, 17),
+        Err(SocietyError::Transport(Error::Shape))
+    );
+    assert!(original.save() == bytes);
+}
+
+#[test]
+fn given_a_full_price_journal_when_submitting_then_refuse_before_transport() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../kernels/probe/reviewed");
+    let gpu = LocalGpu::open("/no-such-worker", root).unwrap();
+    let mut prices = Prices::recorded_visit();
+    prices.journal.resize(wire::LIMIT, prices.journal[0]);
+    let before = prices.save();
+    assert_eq!(
+        prices.advance(&gpu, 1296401, bid(), 17),
+        Err(SocietyError::Refused(Refusal::Capacity))
+    );
+    assert!(prices.save() == before);
+}

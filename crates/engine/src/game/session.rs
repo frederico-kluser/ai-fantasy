@@ -342,3 +342,9 @@ impl Client<'_, '_> {
         self.0.purchase(code)
     }
 }
+
+impl Session<'_> {
+    pub(crate) fn messages(&self) -> &[Message] {
+        &self.journal.events
+    }
+}

@@ -12,10 +12,14 @@ const MAX_RECORD: usize = 8 + 4 + LIMIT * EVENT_BYTES + 4 + MAX_RECEIPT;
 pub(crate) const MAX_BYTES: usize = 8 + 24 + 4 + MAX_RECORDS * MAX_RECORD + 8;
 
 // FNV-1a checks storage integrity only. The GPU verifies simulation results.
-pub(crate) fn checksum(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf29ce484222325, |v, &b| {
-        (v ^ u64::from(b)).wrapping_mul(0x100000001b3)
-    })
+pub(crate) const fn checksum(bytes: &[u8]) -> u64 {
+    let mut hash = 0xcbf29ce484222325_u64;
+    let mut i = 0;
+    while i < bytes.len() {
+        hash = (hash ^ bytes[i] as u64).wrapping_mul(0x100000001b3);
+        i += 1;
+    }
+    hash
 }
 
 fn coordinates(out: &mut Vec<u8>, clock: &Clock) {
