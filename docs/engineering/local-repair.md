@@ -48,7 +48,7 @@ A prova dirigida usa [check_repair](<../../crates/engine/examples/check_repair.r
 | Mínimo de uma e de duas entregas nos dois primeiros dias | Dois e zero classificados, mesma continuação integral |
 | Quatro dias no caminho de referência | Zero, duas, uma e duas entregas, com compradores de dois lares e saldo fechado em cada dia |
 
-O perfil de GPU ainda precisa ser qualificado. A comparação de quatro dias não certifica a validação de 30 dias ou o aceite do MVP.
+O [recibo de OFC-02](<../evaluation/poc/OFC-02.md>) apresenta os controles do M1. A comparação de quatro dias não certifica a validação de 30 dias ou o aceite do MVP.
 
 ## Verificação de desenvolvimento
 
