@@ -85,3 +85,24 @@ impl Market {
         Ok(next)
     }
 }
+
+impl Market {
+    // Only a confirmed OFC-01 exercise during day one's dedicated demonstration.
+    pub(crate) fn exercise(&mut self, actor: u32, at: u32, next: Workshop) -> Result<()> {
+        let old = self.schedule.station();
+        check(self.schedule.clock().now == u64::from(DAY))?;
+        check((22501..=22521).contains(&at) && old.closed_at <= u64::from(at))?;
+        check(old.revision.checked_add(1) == Some(next.revision))?;
+        check(old.inputs.checked_sub(1) == Some(next.inputs))?;
+        check(old.cash == next.cash && old.food == next.food)?;
+        check(next.closed_at == u64::from(at) + 20)?;
+        check(
+            self.books
+                .iter()
+                .any(|b| b.actor == actor && b.wear.is_some()),
+        )?;
+        self.schedule.after_drill(next);
+        self.chain = wire::bind(self.chain, &[actor, at], &[next.revision, next.inputs]);
+        Ok(())
+    }
+}

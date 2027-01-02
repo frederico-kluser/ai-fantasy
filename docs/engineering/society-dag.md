@@ -195,7 +195,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### OFC-02
 
-**Observar especialização pela demanda local.** As oportunidades conhecidas e a remuneração esperada orientam quem oferece o serviço. O rótulo de profissão é derivado do histórico.
+**Observar especialização pela demanda local.** As oportunidades conhecidas e a remuneração esperada orientam quem oferece o serviço. O rótulo de profissão é derivado do histórico. Ver o [plano do mercado de reparos](<local-repair.md>).
 
 1. **T1** · Variar a necessidade de reparos e comparar oferta, horas dedicadas, renda líquida e escolhas alternativas. Rastrear a necessidade até o uso do objeto. Manter o caso em que ninguém aceita o trabalho.
 2. **T2** · Manter a demanda e aumentar a concorrência. Observar preço, espera, divisão de clientes e ociosidade. Uma oferta desconhecida só muda a avaliação quando o morador toma conhecimento dela.

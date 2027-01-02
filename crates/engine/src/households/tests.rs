@@ -695,6 +695,32 @@ fn given_unrelated_work_when_auditing_then_reject_reordered_or_stale_reports() {
     mutate(|d| d.receipts[1].quote.resident.home = Home::Existing(1));
 }
 
+// Synthetic cuts for cross-program OFC-02 transport tests only.
+impl Market {
+    pub(crate) fn repair_samples() -> (Self, Pending, Self, Day) {
+        let (mut initial, _) = fixture();
+        let open = pending();
+        let (mut closed, day) = open
+            .clone()
+            .read(Response::Arrived, 11, &closing())
+            .unwrap();
+        for market in [&mut initial, &mut closed] {
+            market.schedule.profiles = market
+                .books
+                .iter()
+                .map(|b| crate::parameters::Aptitude {
+                    actor: b.actor,
+                    food: 0,
+                    repair: 4000,
+                    tool: b.wear,
+                    draw: [0; 4],
+                })
+                .collect();
+        }
+        (initial, open, closed, day)
+    }
+}
+
 #[test]
 fn given_a_copied_day_when_hunger_exceeds_the_ceiling_then_reject_the_ledger() {
     mutate(|d| d.receipts[0].hunger.points = 10_001);

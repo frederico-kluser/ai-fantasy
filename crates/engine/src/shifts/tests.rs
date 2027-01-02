@@ -80,6 +80,7 @@ fn schedule() -> Schedule {
         )]
         .into(),
         people: (0..100).map(resident).collect(),
+        profiles: vec![],
         holder: None,
         history: vec![],
     }
