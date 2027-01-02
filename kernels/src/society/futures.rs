@@ -9,6 +9,8 @@ const ANA: u32 = 7;
 const BOSS: u32 = 8;
 const SHOP: u32 = 9;
 const LIMIT: u32 = 30;
+const SALE: u32 = HEAD + SIZE;
+const ARRIVAL: u32 = 15 * 86400 + 408;
 
 impl Page {
     fn input(&self, i: u32) -> Check<u32> {
@@ -167,7 +169,10 @@ fn balances(p: &mut Page, v: &Visit) -> Check {
     } else {
         5 * (v.day >= 3) as u32
     };
+    let purchased = p.input(0)? == 2;
     let cash = match v.actor {
+        ANA if purchased => p.input(SALE + 3)?,
+        SHOP if purchased => p.input(SALE + 4)?,
         ANA if v.day == 5 => 5u32.checked_add(p.input(19)?).ok_or(Fault::Range)?,
         BOSS if v.day == 5 => 5u32.checked_sub(p.input(19)?).ok_or(Fault::Range)?,
         ANA if settled => p.input(10)?,
@@ -233,6 +238,60 @@ fn record(p: &mut Page, h: &mut Household, v: &Visit) -> Check {
     p.emit([(v.day + 1) * 86400 + 322, v.draw, v.next])
 }
 
+// A paid external portion is disjoint from the household pantry. Bind the
+// final ledger to the market and the buyer's actual day-fifteen deficit.
+fn settled(p: &Page, actor: u32, h: &mut Household) -> Check {
+    require(p.input(5)? == 15 && p.input(6)? == LIMIT, Fault::Time)?;
+    require(p.input(7)? == 1 && p.input(8)? == 1, Fault::Conflict)?;
+    require(
+        p.input(SALE)? == ANA && p.input(SALE + 1)? == SHOP,
+        Fault::Conflict,
+    )?;
+    let price = p.input(SALE + 2)?;
+    let buyer = p.input(10)?.checked_sub(price).ok_or(Fault::Conflict)?;
+    let seller = p.input(11)?.checked_add(price).ok_or(Fault::Range)?;
+    require(price > 0 && buyer == p.input(SALE + 3)?, Fault::Conflict)?;
+    require(seller == p.input(SALE + 4)?, Fault::Conflict)?;
+    let at = p.input(SALE + 8)?;
+    require(at == ARRIVAL + 1 || at == ARRIVAL + 3, Fault::Time)?;
+    require(p.input(SALE + 7)? == 1, Fault::Conflict)?;
+    if actor == ANA {
+        require(p.input(HEAD + 12)? == p.input(10)?, Fault::Conflict)?;
+        require(h.remainder == p.input(SALE + 6)?, Fault::Conflict)?;
+        let after = p.input(SALE + 5)?;
+        require(h.hunger.saturating_sub(1200) == after, Fault::Conflict)?;
+        h.hunger = after;
+    }
+    if actor == SHOP {
+        require(p.input(HEAD + 12)? == p.input(11)?, Fault::Conflict)?;
+    }
+    Ok(())
+}
+
+// Only an accepted arrival at a seller-locked counter can produce this retry.
+// Delegation has confirmed the first review after the restriction ended.
+fn reconsider(p: &mut Page) -> Check {
+    require(p.input(1)? == ANA && p.input(2)? == SHOP, Fault::Conflict)?;
+    require(p.input(3)? == 1 && p.input(4)? == 15030, Fault::Conflict)?;
+    let operation = p.input(5)?;
+    require(
+        operation == 15040 && p.input(6)? == ARRIVAL,
+        Fault::Conflict,
+    )?;
+    let review = p.input(7)?;
+    require(review == ARRIVAL + 1 && review == p.input(8)?, Fault::Time)?;
+    let finding = p.input(9)?;
+    let stage = p.input(10)?;
+    let due = p.input(11)?;
+    if finding == 1 {
+        require(stage == 1 && due == 0, Fault::Conflict)?;
+        return p.emit([0; 5]);
+    }
+    require(finding == 2 && stage == 2, Fault::Conflict)?;
+    require(due == review + 1, Fault::Time)?;
+    p.emit([operation + 2, operation + 3, p.input(3)?, due, due + 1])
+}
+
 fn days(p: &mut Page) -> Check {
     let n = p.input(2)?;
     let actor = p.input(4)?;
@@ -243,11 +302,16 @@ fn days(p: &mut Page) -> Check {
         Fault::Range,
     )?;
     require(start < end && end <= LIMIT, Fault::Time)?;
-    require(p.len() == HEAD + SIZE * (start != 0) as u32, Fault::Invalid)?;
+    let purchased = p.input(0)? == 2;
+    let words = HEAD + SIZE * (start != 0) as u32 + 9 * purchased as u32;
+    require(p.len() == words, Fault::Invalid)?;
     if end > 4 {
         agreement(p)?;
     }
     let mut household = resume(p, actor, start)?;
+    if purchased {
+        settled(p, actor, &mut household)?;
+    }
     for day in start + 1..=end {
         let v = visit(p, actor, day)?;
         record(p, &mut household, &v)?;
@@ -258,7 +322,8 @@ fn days(p: &mut Page) -> Check {
 pub fn run(p: &mut Page) -> Check {
     match p.input(0)? {
         0 if p.len() == 3 => p.emit(opening(p.input(1)?, p.input(2)?)?),
-        1 => days(p),
+        1 | 2 => days(p),
+        3 if p.len() == 12 => reconsider(p),
         _ => Err(Fault::Invalid),
     }
 }

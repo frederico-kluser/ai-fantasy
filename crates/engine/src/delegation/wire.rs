@@ -115,6 +115,13 @@ pub(super) fn opening(o: Origin<'_>, grant: Event) -> Checked<Command> {
     ))
 }
 
+impl Session<'_> {
+    // Opening requires a nonzero pass ID. The fixed fields bind it across forks.
+    pub(crate) fn has_access_pass(&self) -> bool {
+        self.frame.0[16] != 0
+    }
+}
+
 impl Frame {
     pub fn initial(o: Origin<'_>, trip: &Itinerary, actor: u32, grant: Event) -> Checked<Self> {
         let offer = o.ledger.offer();
