@@ -299,3 +299,10 @@ fn given_bulletins_when_admitting_then_bind_every_row_to_the_same_program() {
     assert_eq!(frame.program, Program::Bulletins);
     assert_eq!(changed_input(3072 + 17, 25), Err(Error::Input));
 }
+
+#[test]
+fn given_a_quality_assessment_when_admitting_then_require_the_same_tag_for_all_rows() {
+    let frame = Frame::new(26, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Quality);
+    assert_eq!(changed_input(3072 + 17, 26), Err(Error::Input));
+}

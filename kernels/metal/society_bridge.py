@@ -3,6 +3,7 @@ from history_bridge import inline
 
 # Program ID, reviewed terminal trap count and rule source identity.
 PROGRAMS = {
+    "quality": (26, 59, "eb9e0e7b881861b31ff798f77514a7dafa90c6340ee2c286a6b7ed75c30f358d"),
     "bulletins": (25, 45, "5ad885b515669028994fccbfa370a4f157f64d2d34f729b9d8a07724333c8471"),
     "repair": (24, 112, "65710363b0ac56dbe887b3bed92316ea18b9a227f8404bc8bb9d65b7a98efe1e"),
     "households": (23, 68, "01a0c64ec1dcb59c66318d4f43da88033f4af400b0aa21a623322a59c1e0e6dc"),

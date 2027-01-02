@@ -13,6 +13,7 @@ use crate::{
 };
 use std::fmt;
 
+pub mod quality;
 mod school;
 #[cfg(test)]
 mod tests;
@@ -208,6 +209,8 @@ pub struct Guild {
     class: Option<Class>,
     usage: [u32; 100],
     history: Vec<Round>,
+    inspections: Vec<quality::Inspection>,
+    opinions: quality::Ledger,
 }
 
 /// Unsettled market, carrying the exact repair history of its branch.
@@ -241,6 +244,8 @@ impl Guild {
             class: None,
             usage: [0; 100],
             history: Vec::new(),
+            inspections: Vec::new(),
+            opinions: quality::Ledger::default(),
         })
     }
 
@@ -326,6 +331,9 @@ impl Counter {
         policy: Policy,
         block: u32,
     ) -> Result<(Guild, Day, Round)> {
+        if !self.prior.inspections.is_empty() {
+            return Err(Error::Reference);
+        }
         policy.validate()?;
         let (market, day) = self
             .pending
