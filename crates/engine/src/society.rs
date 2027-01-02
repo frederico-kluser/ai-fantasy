@@ -9,12 +9,16 @@ pub enum Program {
     Agenda = 1,
     /// Private repair training and material use in a serial workshop.
     Practice = 22,
+    /// Screen one opening for the whole settlement before wages and production.
+    Shifts = 21,
     /// Configure the authored reference settlement and preview competing needs.
     Parameters = 18,
     /// Populate an imported village within its fixed permissions.
     Authored = 17,
     /// Directed visits to a staffed local counter and back home.
     Services = 19,
+    /// Local client permissions and scoped physical notices.
+    Session = 20,
     /// Replay daily household histories from a confirmed employment fork.
     Futures = 16,
     /// Discover conflicts through authorized evidence at a historical cut.

@@ -186,6 +186,14 @@ impl<'a> Session<'a> {
     /// Invalid references, origin, access reservation, route or agenda refuse
     /// the attempt. Transport and device failures propagate.
     pub fn open(gpu: &LocalGpu, origin: Origin<'a>, block: u32) -> Checked<Self> {
+        Self::issue_trip(gpu, origin, block).map(|(walk, _)| walk)
+    }
+
+    pub(crate) fn issue_trip(
+        gpu: &LocalGpu,
+        origin: Origin<'a>,
+        block: u32,
+    ) -> Checked<(Self, crate::world_map::Itinerary)> {
         execute::issue(gpu, origin, block)
     }
 
@@ -198,6 +206,9 @@ impl<'a> Session<'a> {
     #[must_use]
     pub fn parent(&self) -> Option<ActionKey> {
         self.frame.parent()
+    }
+    pub(crate) fn frontier(&self) -> u32 {
+        self.frame.at()
     }
     /// Current branch-local revision, including ownership changes.
     #[must_use]

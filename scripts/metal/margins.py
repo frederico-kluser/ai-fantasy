@@ -14,7 +14,7 @@ import sys
 import tempfile
 import time
 
-from suite import demand, geometry, plan, verify
+from suite import TIMEOUT_SECONDS, demand, geometry, plan, verify
 from collect import change, command, copy_sources
 from trace_balance import admit
 from build import LIBRARIES
@@ -264,12 +264,17 @@ def binaries(root, out, manifest, example):
 
 
 def launch(consumer, guard, flags, stdout, stderr):
+    return run_command((consumer, guard), flags, stdout, stderr)
+
+
+def run_command(command, flags, stdout, stderr):
     # A restart may create another consumer under the same group. Retain all
     # traces and terminate the complete workload on a timeout or interruption.
-    with subprocess.Popen([consumer, guard], env=flags, stdout=stdout,
+    demand(len(command) >= 2 and command[2:] in ((), ('pickup',)), 'unexpected consumer mode')
+    with subprocess.Popen(command, env=flags, stdout=stdout,
                           stderr=stderr, start_new_session=True) as child:
         try:
-            return child.wait(timeout=450)
+            return child.wait(timeout=TIMEOUT_SECONDS)
         except (subprocess.TimeoutExpired, KeyboardInterrupt):
             try:
                 os.killpg(child.pid, signal.SIGKILL)
@@ -278,14 +283,13 @@ def launch(consumer, guard, flags, stdout, stderr):
             raise
 
 
-def execute(out, binaries, reference, plain, summary):
-    consumer, guard = binaries
+def execute(out, command, reference, plain, summary):
     await_admission()
     flags = {k: v for k, v in os.environ.items() if not k.startswith(('HC_', 'MTL_'))}
     flags['MTL_SHADER_VALIDATION'] = '0'
     start = time.monotonic_ns()
     with (out/'margins.out').open('xb') as stdout, (out/'margins.err').open('xb') as stderr:
-        status = launch(consumer, guard, flags, stdout, stderr)
+        status = run_command(command, flags, stdout, stderr)
     elapsed = (time.monotonic_ns() - start) // 1000
     print(f'margins exit {status} total_us {elapsed}', file=summary, flush=True)
     admit()
@@ -332,7 +336,7 @@ def main():
         print('revision', ids[1], 'tree', ids[2], file=summary)
         print('consumer', consumer_id, 'plain_stdout', sha(plain), file=summary)
         metered = binaries(Path(temp), out, manifest, case.example)
-        execute(out, metered, reference, plain, summary)
+        execute(out, metered + case.arguments, reference, plain, summary)
     print((out/'margins.log').read_text(), end='')
 
 

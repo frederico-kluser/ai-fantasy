@@ -167,3 +167,6 @@ impl PendingWalk {
         Ok(reply.outcome)
     }
 }
+
+/// A live local session, separate from world ownership and presentation.
+pub mod session;

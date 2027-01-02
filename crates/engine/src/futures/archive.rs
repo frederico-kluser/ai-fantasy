@@ -68,6 +68,12 @@ impl Census {
     /// Retain the trusted branch identity and social receipts separately.
     #[must_use]
     pub fn save(&self) -> Vec<u8> {
+        let mut file = self.body(b"HCX1");
+        file.extend(checksum(&file).to_le_bytes());
+        file
+    }
+
+    pub(super) fn body(&self, magic: &[u8; 4]) -> Vec<u8> {
         let r = self.recipe;
         let mut header = [0; HEADER];
         header[..4].copy_from_slice(&[r.population, r.seed, r.fair.into(), self.through]);
@@ -77,10 +83,9 @@ impl Census {
         }
         let size = HEADER + WORDS * self.through as usize * self.rows.len();
         let mut file = Vec::with_capacity(12 + size * 4);
-        file.extend(b"HCX1");
+        file.extend(magic);
         let records = self.rows.iter().flatten().flat_map(|day| day.0);
         file.extend(header.into_iter().chain(records).flat_map(u32::to_le_bytes));
-        file.extend(checksum(&file).to_le_bytes());
         file
     }
 

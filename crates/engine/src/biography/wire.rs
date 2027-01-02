@@ -4,7 +4,6 @@ use crate::clock::Tick;
 
 const F: usize = 14;
 const R: usize = 7;
-const LIMIT: usize = 64;
 const REPLY: Error = Error::Device(SocietyError::Reply);
 
 #[derive(Clone, Default, PartialEq, Eq)]
@@ -104,6 +103,13 @@ impl Data {
             facts: facts.as_chunks::<F>().0.to_vec(),
             notices: notices.as_chunks::<R>().0.to_vec(),
         })
+    }
+
+    pub(super) fn origins(&self) -> Result<Vec<Origin>, Error> {
+        self.facts
+            .iter()
+            .map(|fact| Origin::read(fact, true)?.ok_or(REPLY))
+            .collect()
     }
 
     // Check the serialized references against freshly replayed clock decisions.

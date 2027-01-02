@@ -5,18 +5,21 @@
 //! neither reinforces episodes nor submits a command to the event clock.
 use crate::{
     LocalGpu,
-    biography::Book,
+    biography::{Book, LIMIT},
     resident::Perception,
     scene::Act,
     society::{Program, SocietyError},
 };
 
+mod continuation;
+pub use continuation::{Experience, HistoryError, PersonalHistory};
 #[cfg(test)]
 mod tests;
 mod wire;
 
 const NONE: u32 = u32::MAX;
 const EPISODE: usize = 12;
+const TELLINGS: usize = 64;
 
 /// One category recognized by this resident.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -219,7 +222,7 @@ impl Memory {
         let words = self.action(book, telling)?;
         let reply = gpu.resolve(Program::Recall, &words, block)?;
         let record = [telling.episode, telling.cause, words[2]];
-        if reply != record {
+        if self.tellings.len() >= TELLINGS || reply != record {
             return Err(SocietyError::Reply.into());
         }
         self.tellings.push(record);

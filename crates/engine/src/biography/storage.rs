@@ -4,8 +4,8 @@ use crate::journal::{MAX_BYTES, checksum};
 use std::io::Read;
 
 const MAGIC: &[u8; 8] = b"HCB1LE\r\n";
-const MAX_WORDS: usize = 2 + 64 * (14 + 7);
-const BOUND: usize = 24 + MAX_WORDS * 4 + MAX_BYTES;
+const MAX_WORDS: usize = 2 + LIMIT * (14 + 7);
+pub(crate) const BOUND: usize = 24 + MAX_WORDS * 4 + MAX_BYTES;
 
 pub(super) fn parse(bytes: &[u8]) -> Result<(u32, Data, &[u8]), Error> {
     let (body, seal) = bytes.split_last_chunk::<8>().ok_or(Error::Format)?;
