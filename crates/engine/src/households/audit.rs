@@ -219,6 +219,7 @@ impl Day {
         )?;
         check(quotes.iter().all(|q| q.pantry >= q.opening.food))?;
         for r in &self.receipts {
+            verify_needs(r)?;
             links(r.quote, &quotes)?;
             agreement(r.quote, self.posted, self.terms.learned)?;
             obligations(r, &self.receipts)?;
@@ -297,4 +298,11 @@ impl Day {
         }
         Ok(())
     }
+}
+
+fn verify_needs(r: &Receipt) -> Result<()> {
+    let q = r.quote;
+    check(valid_need(r.hunger) && valid_need(q.resident.calendar.hunger))?;
+    check(q.opening.wear.is_some() == r.book.wear.is_some())?;
+    check(q.opening.wear.is_none_or(valid_need) && r.book.wear.is_none_or(valid_need))
 }
