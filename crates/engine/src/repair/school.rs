@@ -69,8 +69,7 @@ impl Enrollment {
         }
     }
 
-    pub(super) fn train(&self, gpu: &LocalGpu, market: &mut Market, block: u32) -> Result<Class> {
-        let before = market.clone();
+    fn observe(&self, gpu: &LocalGpu, market: &Market, block: u32) -> Result<(Book, [Memory; 2])> {
         let base = Clock {
             now: 0,
             seed: market.schedule().clock().seed,
@@ -92,11 +91,23 @@ impl Enrollment {
                 .receive(gpu, &book, event, block)
                 .map_err(Error::Memory)?;
         }
-        let [first, second] = memories;
+        Ok((book, memories))
+    }
+
+    pub(super) fn train(
+        &self,
+        gpu: &LocalGpu,
+        market: &mut Market,
+        feedback: u32,
+        block: u32,
+    ) -> Result<Class> {
+        let before = market.clone();
+        let (book, [first, second]) = self.observe(gpu, market, block)?;
         let mut lesson = Course {
             gpu,
             book,
             market,
+            feedback,
             block,
         };
         let a = lesson.train(first, self.at + 1)?;
@@ -113,6 +124,7 @@ struct Course<'a> {
     gpu: &'a LocalGpu,
     book: Book,
     market: &'a mut Market,
+    feedback: u32,
     block: u32,
 }
 
@@ -137,7 +149,8 @@ impl Course<'_> {
         practice
             .study(self.gpu, lesson, self.block)
             .map_err(Error::Device)?;
-        let action = attempt(1, Activity::Train, at, at + 20);
+        let mut action = attempt(1, Activity::Train, at, at + 20);
+        action.feedback = self.feedback;
         let drill = practice
             .execute(self.gpu, &mut station, action, self.block)
             .map_err(Error::Device)?;

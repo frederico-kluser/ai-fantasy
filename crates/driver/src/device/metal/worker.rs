@@ -15,6 +15,7 @@ const ENCOUNTER: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/encounte
 const TRADE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/trade.metallib"));
 const VILLAGE: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/village.metallib"));
 const AGENDA: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/agenda.metallib"));
+const QUALITY: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/quality.metallib"));
 const BULLETINS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/bulletins.metallib"));
 const REPAIR: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/repair.metallib"));
 const HOUSEHOLDS: &[u8] = include_bytes!(concat!(env!("HC_METAL_DIR"), "/households.metallib"));
@@ -107,6 +108,7 @@ fn society(cmd @ [job, rows, width]: [u32; 3], input: Vec<u8>) -> Result<(), Err
     let request = pages::Frame::admit(cmd, input)?;
     let library = match request.program {
         pages::Program::Agenda => AGENDA,
+        pages::Program::Quality => QUALITY,
         pages::Program::Bulletins => BULLETINS,
         pages::Program::Repair => REPAIR,
         pages::Program::Households => HOUSEHOLDS,
@@ -135,15 +137,19 @@ fn society(cmd @ [job, rows, width]: [u32; 3], input: Vec<u8>) -> Result<(), Err
     let mut frame = request.bytes.clone();
     let gpu = runtime::run(library, c"hc_society_v1", &mut frame, rows, width)?;
     request.verify(&frame)?;
+    publish_society(&frame)?;
+    eprintln!("Metal device={gpu} job={job} rows={rows} width={width}");
+    Ok(())
+}
+
+fn publish_society(frame: &[u8]) -> Result<(), Error> {
     permit(pages::READBACK)?;
     let mut pipe = std::io::stdout().lock();
-    pipe.write_all(&frame)
+    pipe.write_all(frame)
         .and_then(|()| pipe.flush())
         .map_err(|_| Error::Dispatch)?;
     drop(pipe);
-    permit(5)?;
-    eprintln!("Metal device={gpu} job={job} rows={rows} width={width}");
-    Ok(())
+    permit(5)
 }
 
 /// Serve exactly one bounded command from the Metal supervisor.

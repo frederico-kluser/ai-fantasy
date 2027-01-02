@@ -121,6 +121,6 @@ fn given_a_lost_lesson_transport_when_training_then_neither_student_can_consume_
         place: 42,
         at: 22500,
     };
-    assert!(class.train(&unavailable(), &mut market, 17).is_err());
+    assert!(class.train(&unavailable(), &mut market, 8000, 17).is_err());
     assert_eq!(market, prior);
 }

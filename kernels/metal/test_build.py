@@ -28,6 +28,31 @@ def digest(path):
 
 
 class IntegrityTests(unittest.TestCase):
+    def test_given_quality_when_staging_then_bind_the_local_counter(self):
+        source = "kernels/src/society/quality.rs"
+        self.assertEqual(build.PROGRAMS["quality"][0], 26)
+        self.assertEqual(bridge.SOURCES[source], digest(bridge.ROOT / source))
+        with self.assertRaisesRegex(ValueError, "quality.rs"):
+            bridge.verified(b"altered", bridge.SOURCES[source], source)
+
+    @patch.dict(build.PROGRAMS, {"quality": (26, 0, ""), "repair": (24, 0, "")})
+    def test_given_quality_when_lowering_then_keep_unsigned_minimum_and_operands(self):
+        hint = "range(i32 0, 10001) "
+        first = "i32 @llvm.umin.i32(i32 %rated, i32 10000)"
+        second = "i32 @llvm.umin.i32(i32 10000, i32 %observed)"
+        calls = hint + first + "\n" + hint + second
+        air = bridge.society_ir(calls, "quality")
+        self.assertIn(first + "\n" + second, air)
+        self.assertNotIn(hint, air)
+        self.assertIn(calls, bridge.society_ir(calls, "repair"))
+
+    @patch.dict(build.PROGRAMS, {"quality": (26, 0, "")})
+    def test_given_other_hints_when_lowering_quality_then_leave_them_intact(self):
+        text = ("range(i32 0, 10000) i32 @llvm.umin.i32(i32 %x, i32 9999)\n"
+                "range(i32 0, 10001) i32 @llvm.umax.i32(i32 %x, i32 10000)\n"
+                "i32 @llvm.umin.i32(i32 range(i32 0, 10001) %y, i32 10000)")
+        self.assertIn(text, bridge.society_ir(text, "quality"))
+
     def test_given_bulletins_when_staging_then_bind_the_bulletin_program(self):
         source = "kernels/src/society/bulletins.rs"
         self.assertEqual(build.PROGRAMS["bulletins"][0], 25)
@@ -355,7 +380,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "recall", "appraisal", "goals", "turns", "pickup", "staging", "loans", "prices", "rumors", "delegation", "stories", "authored", "parameters", "services", "session", "bulletins", "repair", "households", "shifts", "practice", "futures", "agenda"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "recall", "appraisal", "goals", "turns", "pickup", "staging", "loans", "prices", "rumors", "delegation", "stories", "authored", "parameters", "services", "session", "quality", "bulletins", "repair", "households", "shifts", "practice", "futures", "agenda"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
@@ -372,6 +397,7 @@ class BuildTests(unittest.TestCase):
         self.check_library(record, first, second, "authored")
         self.check_library(record, first, second, "parameters")
         self.check_library(record, first, second, "services")
+        self.check_library(record, first, second, "quality")
         self.check_library(record, first, second, "bulletins")
         self.check_library(record, first, second, "repair")
         self.check_library(record, first, second, "households")

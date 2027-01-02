@@ -42,7 +42,7 @@ fn input(schedule: &Schedule, r: &Receipt, usage: u32) -> Result<[u32; 12]> {
 }
 
 impl Guild {
-    fn request(&self, day: &Day, policy: Policy) -> Result<Vec<u32>> {
+    pub(super) fn request(&self, day: &Day, policy: Policy) -> Result<Vec<u32>> {
         let schedule = self.market.schedule();
         let w = schedule.station();
         check(day.receipts.len() == 100 && w == day.after)?;
@@ -86,12 +86,22 @@ impl Guild {
         block: u32,
     ) -> Result<Round> {
         let request = self.request(day, policy)?;
+        self.dispatch(gpu, &request, 8000, block)
+    }
+
+    pub(super) fn dispatch(
+        &mut self,
+        gpu: &LocalGpu,
+        request: &[u32],
+        feedback: u32,
+        block: u32,
+    ) -> Result<Round> {
         let reply = gpu
-            .resolve(Program::Repair, &request, block)
+            .resolve(Program::Repair, request, block)
             .map_err(Error::Device)?;
-        let mut plan = Plan::read(&request, &reply)?;
+        let mut plan = Plan::read(request, &reply)?;
         if let Some(enrollment) = plan.lesson {
-            self.class = Some(enrollment.train(gpu, &mut self.market, block)?);
+            self.class = Some(enrollment.train(gpu, &mut self.market, feedback, block)?);
         }
         for job in plan.jobs {
             let delivery = self.complete(gpu, job, block)?;
@@ -101,7 +111,7 @@ impl Guild {
         Ok(plan.round)
     }
 
-    fn complete(&mut self, gpu: &LocalGpu, job: Job, block: u32) -> Result<Delivery> {
+    pub(super) fn complete(&mut self, gpu: &LocalGpu, job: Job, block: u32) -> Result<Delivery> {
         let class = self.class.as_mut().ok_or(BAD)?;
         let member = class
             .members
@@ -141,16 +151,16 @@ impl Guild {
     }
 }
 
-struct Job {
-    day: u32,
-    index: u32,
-    customer: Worker,
-    provider: Worker,
-    price: u32,
-    start: u32,
-    wait: u32,
-    before: Need,
-    after: Need,
+pub(super) struct Job {
+    pub(super) day: u32,
+    pub(super) index: u32,
+    pub(super) customer: Worker,
+    pub(super) provider: Worker,
+    pub(super) price: u32,
+    pub(super) start: u32,
+    pub(super) wait: u32,
+    pub(super) before: Need,
+    pub(super) after: Need,
 }
 
 struct Plan {
@@ -227,7 +237,7 @@ fn offer(person: &[u32], index: usize, request: &[u32], w: &[u32]) -> Result<Off
     })
 }
 
-fn unpack(w: u32) -> Result<Need> {
+pub(super) fn unpack(w: u32) -> Result<Need> {
     check(w <= 10000 * 3600)?;
     Ok(Need {
         points: w / 3600,

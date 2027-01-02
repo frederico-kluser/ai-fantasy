@@ -153,6 +153,17 @@ def sources(name):
         paths.extend(['kernels/metal/build.py', 'kernels/metal/society_bridge.py',
                       'kernels/src/society/repair.rs', 'crates/engine/examples/check_repair.rs',
                       'crates/engine/examples/check_households/map.rs'])
+    if name == 'quality':
+        paths.extend(['kernels/metal/bridge.py', 'kernels/metal/build.py',
+                      'kernels/metal/society_bridge.py',
+                      'kernels/src/society/repair.rs', 'kernels/src/society/quality.rs',
+                      'kernels/src/society/bulletins.rs', 'crates/engine/src/repair/quality.rs',
+                      'crates/engine/src/repair/quality/conversation.rs',
+                      'crates/engine/src/repair/quality/receipt.rs',
+                      'crates/engine/examples/check_quality.rs',
+                      'crates/engine/examples/check_households/map.rs'])
+        for stem in ('cuts', 'choice', 'histories', 'indicators', 'news'):
+            paths.append('crates/engine/examples/check_quality/' + stem + '.rs')
     if name == 'world':
         paths.extend(['kernels/metal/history_bridge.py', 'kernels/metal/bridge.py'])
         examples = ROOT / 'crates/engine/examples'
