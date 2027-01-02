@@ -59,4 +59,4 @@ python3 -B scripts/metal/compare_month.py "$AUTONOMY" "$CONTINUATION"
 
 O [verificador](<../../scripts/metal/compare_month.py>) exige os selos dos dois planos, as medições de cada modo e a identidade dos arquivos compartilhados. O [registro entre versões](<version-evidence.md>) conserva números, revisão, falhas, limites e identificadores. As cópias de teste ficam separadas dos salvamentos do usuário.
 
-A confirmação física ainda está pendente.
+O [relatório de confirmação](<../evaluation/poc/MVP-01.md>) traz as duas passagens, os resultados por critério e os limites observados.
