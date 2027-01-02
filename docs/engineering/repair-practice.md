@@ -52,7 +52,7 @@ As alternativas seguintes saem do fim do segundo treino, antes do atendimento. C
 
 O [plano practice](<../../scripts/metal/plans/practice.py>) prevê 64 submissões e 73 linhas por largura. As chamadas 5, 9, 25, 54 e 59 usam o relógio. A submissão 64 reúne dez linhas. Cinco devem ser recusadas por ramo incorreto, data futura, nome perdido, referência 69 e entrega sem treino correto. As referências 65 e 68 vêm de quadros independentes compatíveis com a expansão de VIV-02. O teste de fronteira dispensa a geração de 68 episódios pelo cenário curto. São 192 submissões e 219 linhas por modo, nas larguras 64, 128 e 256. O limite de execução do consumidor é 450 segundos por modo. O [coletor](<../../scripts/metal/record.py>) exige a função `hc_history_v1` de `history` e `hc_society_v1` de `parameters`, `authored`, `biography`, `recall` e `practice`. O [teste do plano](<../../scripts/metal/test_practice.py>) troca e omite cada entrada com as identidades mantidas. A saída pública contém somente controles fixos do cenário.
 
-A validação de quadros no host e a compilação do dispositivo não constituem aceite físico. O programa 22 requer o trabalhador Metal supervisionado. CUDA não implementa esse programa HCS1. Sem esse transporte, a biblioteca informa erro e encerra a operação.
+A [prova física do programa 22](<../evaluation/poc/OFC-01.md>) no M1 confirmou a progressão, as recusas e a perda de destreza em quatro passagens. Cada passagem completou 192 despachos e 219 linhas no trabalhador Metal supervisionado. CUDA não implementa esse programa HCS1. Sem esse transporte, a biblioteca informa erro e encerra a operação.
 
 ## Conferências de desenvolvimento
 
