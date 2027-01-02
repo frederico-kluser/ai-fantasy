@@ -66,4 +66,4 @@ O diagnóstico `first` procura a primeira divergência em uma cópia dos dias. `
 
 O [consumidor de referência](<../../crates/engine/examples/check_calibration.rs>) aplica o [plano Metal](<../../scripts/metal/plans/calibration.py>) nas larguras 64, 128 e 256. Em cada largura são quatro previsões, três meses de 589 despachos cada e 38 despachos de formação e primeiro dia do controle. A comparação exige igualdade integral entre as repetições. A opção `--indicators` acrescenta as medições diárias, os totais e o controle pareado à saída de uma passagem separada. A qualificação segue os [limites do perfil](<multiplatform-qualification.md>) inclusive nessa coleta.
 
-A qualificação física ainda está pendente.
+O [recibo de CAL-02](<../evaluation/poc/CAL-02.md>) registra as tentativas, os limites e os resultados no M1.

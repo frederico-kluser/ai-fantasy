@@ -157,7 +157,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | OFC-02 | Escolher prestadores pela demanda e concorrência locais | OFC-01, VIV-04 | Concluída | [Prova](<docs/evaluation/poc/OFC-02.md>) |
 | OFC-03 | Medir qualidade das entregas e credibilidade do prestador | OFC-02, FUT-12 | Concluída | [Prova](<docs/evaluation/poc/OFC-03.md>) |
 | VIV-05 | Propagar notícias e correções por encontros autônomos | VIV-04, FUT-12 | Concluída | [Prova](<docs/evaluation/poc/VIV-05.md>) |
-| CAL-02 | Calibrar e validar o cenário configurado em casos inéditos | OFC-03, VIV-05, VIV-07 | Em curso | — |
+| CAL-02 | Calibrar e validar o cenário configurado em casos inéditos | OFC-03, VIV-05, VIV-07 | Concluída | [Prova](<docs/evaluation/poc/CAL-02.md>) |
 | EXE-02 | Entregar o universo calibrado em um executável local | CAL-02, EXE-01 | Pendente | — |
 | MVP-01 | Provar a vila autônoma por 30 dias pelo pacote local | EXE-02 | Pendente | — |
 | CAL-03 | Comparar o modo livre com a referência configurada | MVP-01 | Pendente | — |
