@@ -97,7 +97,11 @@ def libraries(logs, case):
         month_manifest(data)
     manifest = data['kernels']
     demand({k: v['library'] for k, v in manifest.items()} == LIBRARIES, 'manifest')
-    if case.name == 'shifts':
+    if case.name == 'practice':
+        demand(manifest['history'].get('entry') == 'hc_history_v1', 'history entry')
+        for name in ('parameters', 'authored', 'biography', 'recall', 'practice'):
+            demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
+    elif case.name == 'shifts':
         for name in ('shifts', 'parameters', 'authored'):
             demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
         for name in ('geography', 'history', 'production'):

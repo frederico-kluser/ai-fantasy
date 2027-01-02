@@ -20,9 +20,9 @@ const OUTPUT: usize = 15;
 /// Shared inputs, food and employer account for one serial workstation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Workshop {
-    /// Current version of the station. Only a successful shift advances it.
+    /// Current version after the last posted shift, practice or repair.
     pub revision: u32,
-    /// End of the last paid interval in whole world seconds.
+    /// End of the last occupied interval in whole world seconds.
     pub closed_at: u64,
     /// Unallocated food held at the station's place.
     pub food: FoodSupply,
