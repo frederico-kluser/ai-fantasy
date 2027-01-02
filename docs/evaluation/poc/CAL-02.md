@@ -4,7 +4,9 @@ Perfil gpu
 
 As três vilas passaram nos critérios de atividade sob escassez. As contas fecharam sem diferença em todos os 90 dias. O custo social foi alto. Em cada vila, 96% dos registros de fim de dia indicaram fome. Só três pessoas receberam salários ou pagamentos por serviços. Dois trabalhadores fizeram os 90 turnos. Uma única pessoa prestou todos os consertos e 20 das 22 entregas foram retrabalhos. Toda a dívida em aberto estava vencida no fechamento.
 
-No primeiro dia do alojamento, retirar as 40 porções reduziu o consumo de 53 para 13 refeições. Dos 52 moradores, 40 ficaram sem comer durante o dia, ante zero no controle. Esse é o par em que só muda o estoque. A diferença nos totais mensais entre rotina e crise também inclui a troca de semente.
+- T1 · O orçamento de 43.200 moedas cobria metade das 1.440 porções previstas. Com 1.000.000 de moedas a vila de ajuste produziu as 1.440 porções. Os moradores consumiram 1.119 e perderam 421, considerando também as 100 iniciais.
+- T2 · A rotina teve 1.090 refeições e a crise teve 1.079. A comparação mensal inclui a troca de semente. No controle com a mesma semente, retirar 40 porções reduziu o consumo do alojamento de 53 para 13 refeições no primeiro dia. Dos 52 moradores, 40 ficaram sem comer, ante zero no controle.
+- T3 · A meta de alimentar toda a vila esgotou os dois orçamentos. Mesmo destinando os 4.096 insumos à alimentação, o estoque inicial e a produção só poderiam cobrir 4.196 das 15.000 refeições. O criador recebeu duas recusas e nenhuma vila para essa meta.
 
 ## Tentativas e aprovação
 
@@ -17,7 +19,7 @@ O [plano de calibração](<../../engineering/village-calibration.md>) fixou os o
 | T3 · Atender 15.000 refeições | 43.200 | 720 | 4.096 | Recusada por falta de material |
 | T3 · Atender 15.000 refeições | 1.000.000 | 16.666 | 4.096 | Recusada por falta de material |
 
-Para T3 faltariam pelo menos 10.804 insumos mesmo sem perdas e dedicando todo o material à alimentação. O esgotamento das duas tentativas encerrou a busca sem autorizar a formação. T2 aplicou os termos da vila de ajuste às duas validações. A única diferença do cenário de crise e seu controle foi retirar 40 porções iniciais. A exigência de fome elevada mede a escassez definida pelo criador.
+A falta de pelo menos 10.804 insumos já basta para explicar a recusa da meta de alimentação plena. As duas validações de atividade mantiveram as condições de trabalho da vila de ajuste. A exigência de fome elevada mede a escassez definida pelo criador.
 
 ## Calibração em 30 dias
 
