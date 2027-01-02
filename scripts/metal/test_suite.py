@@ -1,7 +1,9 @@
 """Offline checks for the physical evidence readers. No worker is launched."""
 import unittest
 import probe
+import build
 import record
+import suite
 import margins
 from unittest.mock import patch
 from suite import Plan, geometry, plan, revision
@@ -30,7 +32,69 @@ def sample():
     return '\n'.join(lines) + '\n'
 
 
+def manifest():
+    kernels = {
+        name: {'library': library, 'llvm': build.FINGERPRINTS[name],
+               'entry': 'hc_society_v1' if name in build.PROGRAMS else 'hc_history_v1'}
+        for name, library in build.LIBRARIES.items()
+    }
+    return {'sources': dict(build.SOURCES), 'kernels': kernels, 'target': build.TARGET,
+            'metal': build.METAL_VERSION, 'rustc': build.RUST_VERSION}
+
+
 class Evidence(unittest.TestCase):
+    def test_given_a_frozen_month_plan_when_counted_then_require_every_width_and_row(self):
+        case = plan('interrupted')
+        self.assertEqual(case.summary(), 'verified=3 dispatches_each=900 rows=3276')
+        cut = case.jobs[1:]
+        self.assertRaises(ValueError, suite.check_month, cut)
+
+    def test_given_a_missing_physical_grant_library_when_bound_then_refuse(self):
+        data = manifest()
+        suite.month_manifest(data)
+        data['kernels']['agenda']['entry'] = 'hc_history_v1'
+        self.assertRaises(ValueError, suite.month_manifest, data)
+
+    def test_given_a_changed_pickup_program_when_bound_then_refuse(self):
+        data = manifest()
+        data['kernels']['pickup']['llvm'] = '0' * 64
+        self.assertRaises(ValueError, suite.month_manifest, data)
+
+    def test_given_a_changed_daily_rule_when_bound_then_refuse(self):
+        data = manifest()
+        data['sources']['kernels/src/society/futures.rs'] = '0' * 64
+        self.assertRaises(ValueError, suite.month_manifest, data)
+
+    def test_given_the_time_limit_when_re_read_then_reject_a_one_microsecond_overrun(self):
+        record.duration('plain exit 0 total_us 450000000', 'plain')
+        self.assertRaises(ValueError, record.duration, 'plain exit 0 total_us 450000001', 'plain')
+        self.assertRaises(ValueError, record.duration, 'plain exit 0 total_us 0', 'plain')
+
+    def test_given_an_unknown_mode_when_launching_then_abort_before_a_process(self):
+        with patch('margins.subprocess.Popen') as spawn:
+            self.assertRaises(ValueError, margins.run_command, ('x', 'w', 'extra'), {}, None, None)
+            spawn.assert_not_called()
+
+    def test_given_interrupted_when_loading_then_require_futures_and_pickup_mode(self):
+        case = plan('interrupted')
+        self.assertEqual((case.task, case.example), ('VIV-01', 'check_futures'))
+        self.assertEqual(case.program, 'futures')
+        self.assertEqual(case.arguments, ('pickup',))
+        self.assertEqual(plan('futures').arguments, ())
+
+    def test_given_a_month_when_measured_then_require_both_censuses_in_each_process(self):
+        case = plan('interrupted')
+        for width in (64, 128, 256):
+            self.assertEqual(case.jobs.count((14, 100, width)), 8)
+            self.assertIn(f'month width={width} days=30'.encode(), case.expected)
+
+    def test_given_a_forged_consumer_when_selecting_the_pickup_then_reject(self):
+        case = Plan('interrupted', 'VIV-01', 'check_futures', (), b'')
+        self.assertEqual(case.program, 'futures')
+        altered = Plan('interrupted', 'FUT-16', 'check_futures', (), b'')
+        with self.assertRaises(ValueError):
+            _ = altered.program
+
     def test_given_biography_life_when_qualifying_then_cover_both_society_modules(self):
         case = plan('biography_life')
         self.assertEqual((case.task, case.example), ('VIV-02', 'check_biography_life'))
@@ -59,6 +123,12 @@ class Evidence(unittest.TestCase):
             jobs = tuple(job for job, _, w in case.jobs if w == width)
             self.assertEqual(jobs[-87:], (4,) * 7 + (14,) * 77 + (4, 14, 14))
         self.assertEqual(case.expected.count(b'child=true reopened=2'), 3)
+
+    def test_given_interrupted_when_confirming_then_bind_the_futures_entry(self):
+        case = plan('interrupted')
+        record.check_society({'futures': {'entry': 'hc_society_v1'}}, case)
+        swapped = {'futures': {'entry': 'hc_history_v1'}, 'interrupted': {'entry': 'hc_society_v1'}}
+        self.assertRaises(ValueError, record.check_society, swapped, case)
 
     def test_given_detached_revision_when_checking_then_use_the_original_base(self):
         base = 'a' * 40

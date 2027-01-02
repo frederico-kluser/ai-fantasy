@@ -8,6 +8,7 @@ use crate::production::Worker;
 use std::{fmt, num::NonZeroU32};
 
 mod check;
+pub mod services;
 mod settlement;
 pub use settlement::{Home, Settlement, SettlementError, Settler};
 

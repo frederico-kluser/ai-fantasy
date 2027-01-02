@@ -153,14 +153,23 @@ def device_pointers(body):
     return re.sub(access, cast, body)
 
 
+def society_ir(llvm, name):
+    llvm = history_bridge.checked_traps(llvm, society_bridge.PROGRAMS[name][1])
+    llvm = llvm.replace("@llvm.umin.i32(i32 range(i32 0, 65) ", "@llvm.umin.i32(i32 ")
+    # AIR 2.9 has no range attributes. Keep both operands and the clamp.
+    if name == "parameters":
+        llvm = llvm.replace("range(i32 0, 36000001) i32 @llvm.umin.i32", "i32 @llvm.umin.i32")
+        llvm = llvm.replace("@llvm.umin.i32(i32 range(i32 0, 36000001) ", "@llvm.umin.i32(i32 ")
+    return llvm
+
+
 def lower(llvm, entry, metadata, name="history"):
     if llvm.count("define ") != 1 or f"define void @{entry}(" not in llvm:
         raise ValueError("símbolo Rust inesperado")
     if entry == "hc_history_v1":
         llvm = history_bridge.traps(llvm, name)
     if entry == "hc_society_v1":
-        llvm = history_bridge.checked_traps(llvm, society_bridge.PROGRAMS[name][1])
-        llvm = llvm.replace("@llvm.umin.i32(i32 range(i32 0, 65) ", "@llvm.umin.i32(i32 ")
+        llvm = society_ir(llvm, name)
     cooperative = entry in ("hc_village_v1", "hc_advance_v1")
     if cooperative:
         llvm = village_bridge.barriers(llvm, entry)
