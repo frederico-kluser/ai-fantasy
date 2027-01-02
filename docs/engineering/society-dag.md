@@ -187,7 +187,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### OFC-01
 
-**Aprender e praticar um serviço.** Reutilizar o [aprendizado individual](<native-rules.md#aprendizado-individual>) em uma atividade como reparar uma ferramenta. Separar conhecimento e destreza.
+**Aprender e praticar um serviço.** Reutilizar o [aprendizado individual](<native-rules.md#aprendizado-individual>) em uma atividade como reparar uma ferramenta. Separar conhecimento e destreza. Ver a [prática de reparo](<repair-practice.md>).
 
 1. **T1** · Verificar os requisitos da ação antes e depois do aprendizado. Distinguir conhecer o procedimento de poder executá-lo com tempo, ferramentas e insumos disponíveis.
 2. **T2** · Variar o tempo de prática. Contabilizar o material gasto, o tempo indisponível para outra atividade e o progresso observado.
@@ -307,7 +307,7 @@ O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV ap
 
 ### VIV-03
 
-**Gerar jornadas para a população.** Integrar vínculos, disponibilidade, necessidades e deslocamento. A [rotina atual](<../evaluation/poc/FUT-04.md>) termina na busca de emprego.
+**Gerar jornadas para a população.** Integrar vínculos, disponibilidade, necessidades e deslocamento. O [plano das jornadas](<resident-shifts.md>) apresenta os horários, as contas e as continuações verificadas. A [rotina atual](<../evaluation/poc/FUT-04.md>) termina na busca de emprego.
 
 1. **T1** · Em uma vila de 100 moradores, oferecer postos com horários e insumos declarados. Registrar candidatos, escolhas, presenças, produção e remuneração. Pagar somente jornadas cumpridas.
 2. **T2** · Encerrar um vínculo entre turnos e variar apenas a disponibilidade de uma vaga compatível. Demonstrar recontratação quando aceita e busca frustrada quando inviável, preservando salários adquiridos e dívidas.
