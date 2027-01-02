@@ -91,7 +91,13 @@ fn calendar(person: &Settler) -> Calendar {
     }
 }
 
-pub(super) fn open(gpu: &LocalGpu, width: u32) -> Market {
+/// The original market seed for the household reference run.
+pub fn open(gpu: &LocalGpu, width: u32) -> Market {
+    seeded(gpu, width, 0x4f12_7800_05ab_0293)
+}
+
+/// Reuse the same authored market with a fresh formation seed.
+pub fn seeded(gpu: &LocalGpu, width: u32, seed: u64) -> Market {
     let founders = (1..=25).map(founder).collect::<Vec<_>>();
     let mut houses = (1..=25).map(house).collect::<Vec<_>>();
     houses.push(Premise {
@@ -112,7 +118,7 @@ pub(super) fn open(gpu: &LocalGpu, width: u32) -> Market {
         tools: 75,
     });
     let design = Design {
-        seed: 0x4f12_7800_05ab_0293,
+        seed,
         workshop: 80,
         settings,
     };

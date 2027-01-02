@@ -41,6 +41,9 @@ class Plan:
 
     @property
     def program(self):
+        if self.name == 'diagnosis':
+            demand((self.task, self.example) == ('VIV-07', 'check_diagnosis'), 'diagnostic identity')
+            return 'households'
         if self.name == 'world':
             demand((self.task, self.example) == ('EXE-01', 'check_world'), 'world identity')
             return 'futures'
@@ -153,6 +156,12 @@ def sources(name):
                  'check_futures/door/purchase.rs', 'check_futures/social.rs')]
         files.extend(sorted((examples / 'check_futures/social').glob('*.rs')))
         paths.extend(str(file.relative_to(ROOT)) for file in files)
+    if name == 'diagnosis':
+        paths.extend(['crates/engine/examples/check_diagnosis.rs',
+                      'crates/engine/examples/check_diagnosis/indicators.rs',
+                      'crates/engine/examples/check_households/map.rs',
+                      'crates/engine/src/households/diagnosis.rs',
+                      'crates/engine/src/households/audit.rs', 'crates/engine/src/world/wire.rs'])
     lines = []
     for p in paths:
         reviewed = subprocess.check_output(['git', 'show', 'HEAD:' + p], cwd=ROOT)
