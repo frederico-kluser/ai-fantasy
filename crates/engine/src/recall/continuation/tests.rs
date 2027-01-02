@@ -193,3 +193,18 @@ impl PersonalHistory {
         life
     }
 }
+
+#[test]
+fn given_a_resealed_foreign_history_when_reading_a_world_then_reject_its_format() {
+    let mut bytes = payload();
+    alter(&mut bytes, 0, u32::from_le_bytes(*b"HCU1"));
+    assert!(storage::decode(&bytes).is_err());
+}
+
+#[test]
+fn given_a_resealed_retelling_when_an_impact_is_injected_then_refuse_private_history() {
+    let mut bytes = payload();
+    // Header, first experience, then the final field of the retelling.
+    alter(&mut bytes, 16 + 24 + 20, 1000);
+    assert!(storage::decode(&bytes).is_err());
+}

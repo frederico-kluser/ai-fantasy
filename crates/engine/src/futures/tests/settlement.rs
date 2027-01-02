@@ -336,3 +336,99 @@ fn given_a_reported_door_when_the_order_was_already_consumed_then_refuse() {
     };
     assert_eq!(settlement::request(door, eaten, 9, ARRIVAL + 1), Err(BAD));
 }
+
+fn locked() -> Receipt {
+    let mut door = receipt();
+    door.report.outcome = WalkOutcome::DoorLocked { at: ARRIVAL.into() };
+    door
+}
+
+#[test]
+fn given_a_door_when_the_follow_up_and_ledger_seconds_diverge_then_refuse() {
+    let mut late = locked();
+    late.next.due += 1;
+    assert_eq!(
+        settlement::request(late, waiting(), 9, ARRIVAL + 2),
+        Err(BAD)
+    );
+    assert_eq!(
+        settlement::request(locked(), waiting(), 9, ARRIVAL),
+        Err(BAD)
+    );
+}
+
+#[test]
+fn given_a_door_when_the_retry_is_missing_or_delayed_then_refuse() {
+    let mut claim = waiting();
+    claim.pending.as_mut().unwrap().due += 1;
+    assert_eq!(
+        settlement::request(locked(), claim, 9, ARRIVAL + 1),
+        Err(BAD)
+    );
+    claim.pending = None;
+    assert_eq!(
+        settlement::request(locked(), claim, 9, ARRIVAL + 1),
+        Err(BAD)
+    );
+}
+
+#[test]
+fn given_a_retry_when_the_meal_has_no_duration_then_refuse_it() {
+    let words = [15042, 15043, 1, 1296410, 1296410];
+    assert_eq!(settlement::Retry::decode(&words, Some(1296410)), Err(BAD));
+}
+
+#[test]
+fn given_an_incomplete_census_when_starting_then_require_the_visit_and_its_market() {
+    let early = census(14, Some(market(Policy::Retain)));
+    let absent = census(15, None);
+    let expected = SocietyError::Refused(Refusal::Time);
+    assert_eq!(
+        Month::start(&early, &pickup::paid(), &clock(), [7; 4]).err(),
+        Some(expected)
+    );
+    assert_eq!(
+        Month::start(&absent, &pickup::paid(), &clock(), [7; 4]).err(),
+        Some(expected)
+    );
+}
+
+#[test]
+fn given_an_unsettled_clock_when_attaching_a_grant_then_preserve_the_cut() {
+    let mut month = at_counter();
+    let original = month.trace();
+    let mut busy = retry();
+    busy.clock.events.push(EVENT);
+    assert_eq!(month.accept(EVENT, busy), Err(BAD));
+    let mut late = retry();
+    late.clock.now += 1;
+    assert_eq!(month.accept(EVENT, late), Err(BAD));
+    let mut reused = retry();
+    reused.clock.cursor -= 1;
+    assert_eq!(month.accept(EVENT, reused), Err(BAD));
+    assert!(month.trace() == original);
+}
+
+#[test]
+fn given_an_unfinished_clock_when_closing_then_reject_pending_events_or_a_changed_cursor() {
+    let mut month = at_counter();
+    let original = month.trace();
+    let mut tick = crate::clock::Tick {
+        clock: Clock {
+            now: 2_592_322,
+            events: vec![EVENT],
+            ..clock()
+        },
+        resolved: vec![],
+        active: vec![],
+        next: [7; 4],
+    };
+    assert_eq!(month.close(tick.clone()), Err(BAD));
+    tick.clock.events.clear();
+    tick.clock.now -= 1;
+    assert_eq!(month.close(tick.clone()), Err(BAD));
+    tick.clock.now += 1;
+    tick.clock.cursor += 1;
+    assert_eq!(month.close(tick), Err(BAD));
+    assert!(month.trace() == original);
+}

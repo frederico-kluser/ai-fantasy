@@ -544,3 +544,98 @@ impl<'a> Session<'a> {
         }
     }
 }
+
+#[test]
+fn given_a_paid_walk_when_reconnecting_then_a_second_purchase_cannot_replace_it() {
+    let gpu = offline();
+    let mut session = Session::recorded_open(&gpu);
+    let request = session.connect().pending().unwrap();
+    let saved = session.walk().unwrap().save();
+    assert_eq!(session.connect().request(MEAL), Err(DENIED));
+    assert_eq!(session.connect().pending(), Some(request));
+    assert!(session.walk().unwrap().save() == saved);
+    assert_eq!(session.messages().len(), 1);
+}
+
+#[test]
+fn given_a_reopened_walk_when_transport_fails_then_keep_the_departure_and_pending_request() {
+    let gpu = offline();
+    let mut session = Session::recorded_open(&gpu);
+    let request = session.connect().pending().unwrap();
+    let first = session.connect().since(None).unwrap().unwrap().clone();
+    assert!(session.connect().advance(119, Condition::Arrival).is_err());
+    assert_eq!(session.connect().pending(), Some(request));
+    assert_eq!(session.messages(), &[first]);
+}
+
+#[test]
+fn given_a_departure_when_replaying_another_actors_record_then_reject_the_notice() {
+    let mut reply = ISSUED;
+    reply[1] = 9;
+    assert_eq!(notice(Phase::Departure, &reply), Err(BAD));
+}
+
+#[test]
+fn given_a_paid_departure_when_the_itinerary_is_incomplete_then_reject_the_projection() {
+    let mut reply = ISSUED;
+    reply[5] = 0;
+    assert_eq!(notice(Phase::Departure, &reply), Err(BAD));
+    assert_eq!(notice(Phase::Departure, &ISSUED[..10]), Err(BAD));
+}
+
+#[test]
+fn given_a_saved_departure_when_the_times_are_replaced_then_reject_the_projection() {
+    let mut reply = ISSUED;
+    reply[7] = 0;
+    assert_eq!(notice(Phase::Departure, &reply), Err(BAD));
+    reply = ISSUED;
+    reply[8] += 1;
+    assert_eq!(notice(Phase::Departure, &reply), Err(BAD));
+}
+
+#[test]
+fn given_a_hidden_departure_when_reopening_then_even_the_presenter_gets_no_route() {
+    let path = route();
+    let fact = Fact {
+        phase: Phase::Departure,
+        path: &path,
+        actor: 7,
+        shown: false,
+    };
+    let viewer = access(Viewer::Presenter);
+    assert_eq!(fact.read(viewer, &ISSUED), Err(BAD));
+    assert_eq!(fact.read(viewer, &PUBLIC).unwrap().unwrap().route, None);
+}
+
+#[test]
+fn given_a_saved_arrival_when_mislabeled_as_a_stop_then_reject_the_notice() {
+    let mut reply = END;
+    reply[0] = 2;
+    assert_eq!(
+        notice(Phase::Outcome(Finding::Collected, 119), &reply),
+        Err(BAD)
+    );
+}
+
+#[test]
+fn given_a_reconnected_player_when_catalog_changes_scope_or_count_then_reject_it() {
+    let owner = access(Viewer::Presenter);
+    let mut reply = CAPS;
+    reply[1] = 1;
+    assert_eq!(owner.catalog(&SITES, false, &reply), Err(BAD));
+    reply = CAPS;
+    reply[8] += 1;
+    assert_eq!(owner.catalog(&SITES, false, &reply), Err(BAD));
+}
+
+#[test]
+fn given_a_reopened_service_request_when_replayed_under_another_role_then_refuse_it() {
+    let visit = [MEAL, 1, 1];
+    let walker = access(Viewer::Presenter);
+    let witness = Binding {
+        mode: Mode::Service,
+        ..access(Viewer::Witness(7))
+    };
+    assert_eq!(walker.request(visit, false, &visit), Err(BAD));
+    assert_eq!(witness.request(visit, false, &visit), Err(BAD));
+}

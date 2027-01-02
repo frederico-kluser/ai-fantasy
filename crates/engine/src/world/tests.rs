@@ -308,3 +308,336 @@ fn given_market_data_too_large_to_keep_a_month_when_joining_then_refuse_the_root
     p.records.push(vec![0; LIMIT - 4 * 1024 * 1024]);
     assert_eq!(p.confirm(RULES, &visit.census).err(), Some(Error::Format));
 }
+
+use fixtures::rejected;
+
+#[test]
+fn given_an_unregistered_profile_when_reading_or_writing_then_refuse_it() {
+    assert_eq!(wire::envelope(0, &[b"x"]), Err(Error::Format));
+    assert_eq!(wire::decode(0, &sample()), Err(Error::Rules));
+}
+
+#[test]
+fn given_a_resealed_header_without_the_last_rules_byte_when_opening_then_refuse() {
+    let mut bytes = sample();
+    bytes.truncate(23 + 8);
+    resign(&mut bytes);
+    assert_eq!(wire::decode(RULES, &bytes), Err(Error::Format));
+}
+
+#[test]
+fn given_an_empty_record_table_or_frame_when_framing_then_reject_both() {
+    assert_eq!(wire::records(&[] as &[&[u8]]), Err(Error::Format));
+    assert_eq!(wire::split(&[]), Err(Error::Format));
+    assert_eq!(wire::split(&[1, 0, 0, 0, 0, 0, 0, 0]), Err(Error::Format));
+    assert_eq!(wire::split(&[1, 0, 0, 0, 1]), Err(Error::Format));
+}
+
+#[test]
+fn given_a_full_record_table_when_appending_a_numbered_frame_then_refuse_the_extra() {
+    let mut table = wire::records(&[b"x"; 4096]).unwrap();
+    assert_eq!(wire::split(&table).unwrap().len(), 4096);
+    table.extend(4097u32.to_le_bytes());
+    table.extend([1, 0, 0, 0, 3]);
+    assert_eq!(wire::split(&table), Err(Error::Format));
+    assert_eq!(wire::split(&vec![0; LIMIT + 1]), Err(Error::Format));
+}
+
+#[test]
+fn given_alternative_game_reports_when_archiving_then_preserve_identity_and_kind() {
+    let answer = |outcome| Step::Answer(WalkReply { key: KEY, outcome });
+    let arrived = answer(WalkOutcome::Arrived { at: ARRIVAL });
+    let blocked = answer(WalkOutcome::Blocked { at: ARRIVAL });
+    assert_eq!(wire::steps(&wire::commands(&[arrived])), Ok(vec![arrived]));
+    assert_eq!(wire::steps(&wire::commands(&[blocked])), Ok(vec![blocked]));
+}
+
+#[test]
+fn given_a_fork_with_an_oversized_id_or_unused_fields_when_decoding_then_refuse() {
+    let mut bytes = wire::commands(&[Step::Fork(3)]);
+    bytes[13] = 1;
+    assert_eq!(wire::steps(&bytes), Err(Error::Format));
+    bytes[13] = 0;
+    bytes[17] = 1;
+    assert_eq!(wire::steps(&bytes), Err(Error::Format));
+    let mut close = wire::commands(&[Step::Finish]);
+    close[9] = 3;
+    assert_eq!(wire::steps(&close), Err(Error::Format));
+}
+
+#[test]
+fn given_a_full_journal_when_forking_then_reserve_two_commands_without_mutation() {
+    let gpu = unavailable();
+    let mut world = recorded(&gpu);
+    world.steps = (3..16).map(Step::Fork).collect();
+    assert_eq!(wire::capacity(&world.steps), Ok(()));
+    world.steps.push(Step::Fork(16));
+    let before = world.save().unwrap();
+    assert_eq!(world.fork(17).err(), Some(Error::Format));
+    assert!(before == world.save().unwrap());
+}
+
+#[test]
+fn given_an_invalid_command_count_when_reading_then_reject_the_whole_journal() {
+    assert_eq!(wire::steps(&[]), Err(Error::Format));
+    assert_eq!(
+        wire::steps(&wire::commands(&[Step::Finish; 17])),
+        Err(Error::Format)
+    );
+}
+
+#[test]
+fn given_a_reset_after_the_header_when_reading_then_report_the_transport_failure() {
+    let gpu = unavailable();
+    let bytes = recorded(&gpu).save().unwrap();
+    let reader = bytes[..24].chain(fixtures::InterruptedStream);
+    let error = Archive::read(&gpu, RULES, reader, 17).err();
+    assert_eq!(error, Some(Error::Io(io::ErrorKind::ConnectionReset)));
+}
+
+#[test]
+fn given_wrong_price_or_walk_magic_when_reopening_then_refuse_before_replay() {
+    assert_eq!(rejected(&[(2, b"HCE2LE\r\n")]), Error::Format);
+    assert_eq!(rejected(&[(6, b"HCD2")]), Error::Format);
+}
+
+#[test]
+fn given_an_oversized_market_when_resealed_then_preserve_room_for_the_month() {
+    assert_eq!(rejected(&[(1, &vec![1; MARKET_LIMIT + 1])]), Error::Format);
+}
+
+#[test]
+fn given_a_missing_or_short_grant_pair_when_reopening_then_refuse_before_replay() {
+    let receipts = wire::records(&[b"1", b"2", b"3"]).unwrap();
+    let absent = wire::records(&[&receipts]).unwrap();
+    let short = wire::records(&[receipts.as_slice(), &[0; 95]]).unwrap();
+    assert_eq!(rejected(&[(1, &absent)]), Error::Format);
+    assert_eq!(rejected(&[(1, &short)]), Error::Format);
+}
+
+#[test]
+fn given_two_market_records_with_both_grants_when_reopening_then_refuse() {
+    let receipts = wire::records(&[b"1", b"2"]).unwrap();
+    let short = wire::records(&[receipts.as_slice(), &[0; 96]]).unwrap();
+    assert_eq!(rejected(&[(1, &short)]), Error::Format);
+}
+
+#[test]
+fn given_a_foreign_seller_history_when_reopening_then_check_both_cuts() {
+    let lives = wire::records(&[b"HCL1LE\r\n", b"HCL2LE\r\n"]).unwrap();
+    assert_eq!(rejected(&[(3, &lives)]), Error::Format);
+    assert_eq!(rejected(&[(5, &lives)]), Error::Format);
+}
+
+#[test]
+fn given_a_close_command_when_reopening_then_require_the_month_only_after_close() {
+    let close = wire::commands(&[Step::Finish]);
+    assert_eq!(rejected(&[(4, &close)]), Error::Format);
+    assert_eq!(rejected(&[(9, b"HCX2")]), Error::Format);
+    assert!(matches!(
+        rejected(&[(4, &close), (9, b"HCX2")]),
+        Error::Device(_)
+    ));
+}
+
+#[cfg(unix)]
+#[test]
+fn given_a_saved_world_when_publishing_a_second_cut_then_keep_the_first_verbatim() {
+    use std::{fs, os::unix::fs::PermissionsExt};
+    let path = std::env::temp_dir().join(format!("hc-visit-{}-cut", std::process::id()));
+    let gpu = unavailable();
+    let mut world = recorded(&gpu);
+    let first = world.save().unwrap();
+    world.publish(&path).unwrap();
+    world.steps.push(Step::Fork(3));
+    assert_eq!(
+        world.publish(&path),
+        Err(Error::Io(io::ErrorKind::AlreadyExists))
+    );
+    assert!(fs::read(&path).unwrap() == first);
+    assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o077, 0);
+    fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn given_a_purchase_without_a_profile_when_joining_then_refuse() {
+    let visit = Visit::recorded();
+    assert_eq!(
+        visit.purchase().confirm(0, &visit.census),
+        Err(Error::Format)
+    );
+}
+
+#[test]
+fn given_a_pass_or_engine_control_when_joining_then_refuse_the_delegated_profile() {
+    let visit = Visit::recorded();
+    let mut p = visit.purchase();
+    p.origin.pass = Some(crate::goals::Reservation {
+        id: 1,
+        actor: 7,
+        offer: 15010,
+        until: ARRIVAL as u32,
+    });
+    assert_eq!(p.confirm(RULES, &visit.census), Err(Error::Format));
+    p.origin.pass = None;
+    p.origin.control = Control::Engine;
+    assert_eq!(p.confirm(RULES, &visit.census), Err(Error::Format));
+}
+
+#[test]
+fn given_a_different_map_population_or_crisis_when_joining_then_refuse() {
+    let visit = Visit::recorded();
+    let mut p = visit.purchase();
+    p.origin.map = Visit::map(11, false);
+    assert_eq!(p.confirm(RULES, &visit.census), Err(Error::Mismatch));
+    p.origin.map = Visit::map(10, true);
+    assert_eq!(p.confirm(RULES, &visit.census), Err(Error::Mismatch));
+}
+
+#[test]
+fn given_a_visit_without_retention_when_joining_then_refuse_even_the_same_market() {
+    let mut visit = Visit::recorded();
+    visit.census = Census::visit_without_retention();
+    assert_eq!(
+        visit.purchase().confirm(RULES, &visit.census),
+        Err(Error::Mismatch)
+    );
+}
+
+#[test]
+fn given_a_later_census_when_joining_then_reject_a_payment_after_the_cut() {
+    let visit = Visit::recorded();
+    let next = Census::visit_day_sixteen();
+    assert_eq!(visit.census.market(), next.market());
+    assert_eq!(visit.purchase().confirm(RULES, &next), Err(Error::Mismatch));
+}
+
+#[test]
+fn given_a_changed_quote_when_joining_then_require_the_census_market() {
+    let visit = Visit::recorded();
+    let mut p = visit.purchase();
+    p.market.quote += 1;
+    assert_eq!(p.confirm(RULES, &visit.census), Err(Error::Mismatch));
+}
+
+#[test]
+fn given_a_clock_after_payment_when_joining_then_require_a_single_cut() {
+    let mut visit = Visit::recorded();
+    visit.clock.now += 1;
+    assert_eq!(
+        visit.purchase().confirm(RULES, &visit.census),
+        Err(Error::Mismatch)
+    );
+}
+
+#[test]
+fn given_a_sale_for_another_lot_or_buyer_when_joining_then_refuse() {
+    let mut visit = Visit::recorded();
+    visit.prices = Prices::visit_with_other_lot();
+    assert_eq!(
+        visit.purchase().confirm(RULES, &visit.census),
+        Err(Error::Mismatch)
+    );
+    visit.prices = Prices::visit_with_other_buyer();
+    assert_eq!(
+        visit.purchase().confirm(RULES, &visit.census),
+        Err(Error::Mismatch)
+    );
+}
+
+#[test]
+fn given_a_denied_payment_when_joining_then_reject_the_realized_price() {
+    let mut visit = Visit::recorded();
+    visit.ledger.visit_receipt_mut(15031).status = Status::Denied;
+    assert_eq!(
+        visit.purchase().confirm(RULES, &visit.census),
+        Err(Error::Mismatch)
+    );
+}
+
+#[test]
+fn given_a_foreign_hold_when_joining_then_refuse_the_buyers_payment() {
+    let mut visit = Visit::recorded();
+    visit.ledger.visit_receipt_mut(15030).actor = 8;
+    assert_eq!(
+        visit.purchase().confirm(RULES, &visit.census),
+        Err(Error::Mismatch)
+    );
+}
+
+#[test]
+fn given_a_paid_claim_without_pickup_when_joining_then_refuse() {
+    let mut visit = Visit::recorded();
+    let hold = visit.ledger.visit_receipt_mut(15030);
+    hold.claim.as_mut().unwrap().pending = None;
+    assert_eq!(
+        visit.purchase().confirm(RULES, &visit.census),
+        Err(Error::Mismatch)
+    );
+}
+
+#[test]
+fn given_a_refused_grant_when_joining_then_require_both_service_and_return() {
+    let visit = Visit::recorded();
+    let mut p = visit.purchase();
+    p.grants[0].granted = false;
+    assert_eq!(p.confirm(RULES, &visit.census), Err(Error::Mismatch));
+    p.grants[0].granted = true;
+    p.grants[1].granted = false;
+    assert_eq!(p.confirm(RULES, &visit.census), Err(Error::Mismatch));
+}
+
+#[test]
+fn given_a_foreign_homecoming_when_joining_then_refuse() {
+    let visit = Visit::recorded();
+    let mut p = visit.purchase();
+    p.grants[1].event.actor = 8;
+    assert_eq!(p.confirm(RULES, &visit.census), Err(Error::Mismatch));
+}
+
+#[test]
+fn given_a_busy_clock_when_joining_then_refuse_to_repeat_an_event() {
+    let mut visit = Visit::recorded();
+    let event = visit.purchase().grants[1].event;
+    visit.clock.events.push(event);
+    assert_eq!(
+        visit.purchase().confirm(RULES, &visit.census),
+        Err(Error::Mismatch)
+    );
+}
+
+#[test]
+fn given_a_return_overlapping_service_when_joining_then_refuse() {
+    let visit = Visit::recorded();
+    let mut p = visit.purchase();
+    p.grants[0].event.due = p.grants[1].event.start + 1;
+    assert_eq!(p.confirm(RULES, &visit.census), Err(Error::Mismatch));
+}
+
+#[test]
+fn given_a_displaced_return_when_joining_then_require_the_payment_second() {
+    let visit = Visit::recorded();
+    let mut p = visit.purchase();
+    p.grants[1].event.due -= 1;
+    assert_eq!(p.confirm(RULES, &visit.census), Err(Error::Mismatch));
+}
+
+#[test]
+fn given_an_advanced_draw_cursor_when_joining_then_refuse_a_third_authorization() {
+    let mut visit = Visit::recorded();
+    visit.clock.cursor = 3;
+    assert_eq!(
+        visit.purchase().confirm(RULES, &visit.census),
+        Err(Error::Mismatch)
+    );
+}
+
+#[test]
+fn given_a_changed_buyer_balance_when_joining_then_require_the_ledger_opening() {
+    let visit = Visit::recorded();
+    let changed = Census::visit_with_less_cash();
+    assert_eq!(
+        visit.purchase().confirm(RULES, &changed),
+        Err(Error::Mismatch)
+    );
+}

@@ -294,3 +294,26 @@ impl Census {
         visit
     }
 }
+
+impl Census {
+    pub(crate) fn visit_without_retention() -> Self {
+        let mut visit = Self::recorded_visit();
+        visit.market.as_mut().unwrap().choice.kept = false;
+        visit
+    }
+
+    pub(crate) fn visit_day_sixteen() -> Self {
+        let mut next = Self::recorded_visit();
+        next.through = 16;
+        for rows in &mut next.rows {
+            rows.push(Day([0; WORDS]));
+        }
+        next
+    }
+
+    pub(crate) fn visit_with_less_cash() -> Self {
+        let mut visit = Self::recorded_visit();
+        visit.rows[7][14].0[12] -= 1;
+        visit
+    }
+}

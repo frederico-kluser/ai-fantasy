@@ -308,3 +308,64 @@ impl Ledger {
         reply::decode(&words, &reply).unwrap()
     }
 }
+
+impl Ledger {
+    pub(crate) fn visit_receipt_mut(&mut self, id: u32) -> &mut Receipt {
+        self.receipts.iter_mut().find(|r| r.id == id).unwrap()
+    }
+}
+
+#[test]
+fn given_a_paid_journal_when_checking_the_opening_then_require_all_original_accounts() {
+    let ledger = paid();
+    assert!(ledger.began_with(&[BUYER, SELLER]));
+    assert!(!ledger.began_with(&[]));
+    assert!(!ledger.began_with(&[BUYER, SELLER, Account { actor: 8, ..BUYER }]));
+    assert!(!ledger.began_with(&[SELLER, BUYER]));
+}
+
+#[test]
+fn given_resealed_non_boolean_claim_or_pickup_flags_when_parsing_then_refuse() {
+    let mut words = fixture().words;
+    words[25] = 1;
+    assert_eq!(input::parse(&input::pack(&words)), Err(BAD));
+    words[25] = 0;
+    words[28] = 2;
+    assert_eq!(input::parse(&input::pack(&words)), Err(BAD));
+    words[28] = 1;
+    words[67] = 2;
+    assert_eq!(input::parse(&input::pack(&words)), Err(BAD));
+    words[67] = 1;
+    words[68] = 2;
+    assert_eq!(input::parse(&input::pack(&words)), Err(BAD));
+}
+
+#[test]
+fn given_a_resealed_ledger_when_the_account_count_or_cut_time_diverges_then_refuse() {
+    let mut words = fixture().words;
+    words[0] = 1;
+    assert_eq!(input::parse(&input::pack(&words)), Err(BAD));
+    words[0] = 2;
+    words[11] += 1;
+    assert_eq!(input::parse(&input::pack(&words)), Err(BAD));
+}
+
+#[test]
+fn given_a_claim_reply_when_time_or_principal_exceeds_the_cut_then_refuse() {
+    let mut rows = response();
+    rows[18] += 1;
+    assert_eq!(reply::decode(&request(), &rows), Err(BAD));
+    rows[18] -= 1;
+    rows[21] += 1;
+    assert_eq!(reply::decode(&request(), &rows), Err(BAD));
+}
+
+#[test]
+fn given_a_balance_reply_when_frozen_cash_or_hunger_is_impossible_then_refuse() {
+    let mut rows = response();
+    rows[7] = rows[6] + 1;
+    assert_eq!(reply::decode(&request(), &rows), Err(BAD));
+    rows[7] = 0;
+    rows[8] = 10001;
+    assert_eq!(reply::decode(&request(), &rows), Err(BAD));
+}

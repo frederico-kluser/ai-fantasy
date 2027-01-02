@@ -59,7 +59,7 @@ impl Visit {
         }
     }
 
-    fn map() -> WorldMap<'static> {
+    pub fn map(population: u32, crisis: bool) -> WorldMap<'static> {
         const ROADS: [Route; 2] = [
             Route {
                 id: 1,
@@ -74,16 +74,7 @@ impl Visit {
                 seconds: 8,
             },
         ];
-        WorldMap::import(
-            &[3, 1],
-            &[],
-            &ROADS,
-            Scenario {
-                population: 10,
-                crisis: false,
-            },
-        )
-        .unwrap()
+        WorldMap::import(&[3, 1], &[], &ROADS, Scenario { population, crisis }).unwrap()
     }
 
     fn origin(&self) -> Origin<'_> {
@@ -98,7 +89,7 @@ impl Visit {
             operation: 15040,
             objective: 15021,
             from: 3,
-            map: Self::map(),
+            map: Self::map(10, false),
             pass: None,
             control: Control::Delegated,
             ledger: &self.ledger,
@@ -131,5 +122,27 @@ impl Visit {
             origin: self.origin(),
             prices: &self.prices,
         }
+    }
+}
+
+/// Reseal a deliberately damaged visit so the reader must check the inner records.
+pub(super) fn rejected(changes: &[(usize, &[u8])]) -> Error {
+    let gpu = unavailable();
+    let original = recorded(&gpu).save().unwrap();
+    let mut parts = wire::decode(RULES, &original).unwrap();
+    for &(index, bytes) in changes {
+        parts[index] = bytes;
+    }
+    let changed = wire::pack(RULES, &parts).unwrap();
+    Archive::read(&gpu, RULES, changed.as_slice(), 17)
+        .err()
+        .unwrap()
+}
+
+pub(super) struct InterruptedStream;
+
+impl io::Read for InterruptedStream {
+    fn read(&mut self, _buf: &mut [u8]) -> io::Result<usize> {
+        Err(io::ErrorKind::ConnectionReset.into())
     }
 }
