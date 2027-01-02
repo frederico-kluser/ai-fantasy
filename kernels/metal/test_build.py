@@ -35,6 +35,13 @@ class IntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "session.rs"):
             bridge.verified(b"altered", bridge.SOURCES[source], source)
 
+    def test_given_parameters_when_staging_then_bind_the_authoring_program(self):
+        source = "kernels/src/society/parameters.rs"
+        self.assertEqual(build.PROGRAMS["parameters"][0], 18)
+        self.assertEqual(bridge.SOURCES[source], digest(bridge.ROOT / source))
+        with self.assertRaisesRegex(ValueError, "parameters.rs"):
+            bridge.verified(b"altered", bridge.SOURCES[source], source)
+
     def test_given_local_service_when_staging_then_bind_the_new_program(self):
         source = "kernels/src/society/services.rs"
         self.assertEqual(build.PROGRAMS["services"][0], 19)
@@ -53,6 +60,16 @@ class IntegrityTests(unittest.TestCase):
         source = "kernels/src/society/agenda.rs"
         with self.assertRaisesRegex(ValueError, "agenda.rs"):
             bridge.verified(b"altered", bridge.SOURCES[source], source)
+
+    @patch.dict(build.PROGRAMS, {"parameters": (18, 0, "")})
+    def test_given_a_parameter_clamp_when_lowering_then_keep_the_minimum_without_range_hints(self):
+        llvm = ("define void @hc_society_v1() {\nstart:\n"
+                "  %v = tail call noundef range(i32 0, 36000001) i32 "
+                "@llvm.umin.i32(i32 range(i32 0, 36000001) 42, i32 36000000)\n"
+                "  ret void\n}\n")
+        air = bridge.lower(llvm, "hc_society_v1", "target\n\nattrs", "parameters")
+        self.assertIn("tail call noundef i32 @llvm.umin.i32(i32 42, i32 36000000)", air)
+        self.assertNotIn("range(", air)
 
     def test_given_a_missing_trap_when_lowering_agenda_then_stop(self):
         llvm = "define void @hc_society_v1() {\nstart:\n  ret void\n}\n"
@@ -303,7 +320,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "recall", "appraisal", "goals", "turns", "pickup", "staging", "loans", "prices", "rumors", "delegation", "stories", "authored", "services", "session", "futures", "agenda"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "recall", "appraisal", "goals", "turns", "pickup", "staging", "loans", "prices", "rumors", "delegation", "stories", "authored", "parameters", "services", "session", "futures", "agenda"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
@@ -318,6 +335,7 @@ class BuildTests(unittest.TestCase):
         self.check_library(record, first, second, "advance")
         self.check_library(record, first, second, "agenda")
         self.check_library(record, first, second, "authored")
+        self.check_library(record, first, second, "parameters")
         self.check_library(record, first, second, "services")
         self.check_library(record, first, second, "session")
         self.check_library(record, first, second, "futures")

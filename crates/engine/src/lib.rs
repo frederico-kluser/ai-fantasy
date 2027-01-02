@@ -66,6 +66,7 @@ pub mod goals;
 pub mod journal;
 pub mod listeners;
 pub mod loans;
+pub mod parameters;
 pub mod pickup;
 pub mod planning;
 pub mod prices;
