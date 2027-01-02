@@ -150,7 +150,7 @@ Cada linha é uma tarefa. As vírgulas significam que **todas** as dependências
 | VIV-01 | Integrar a retirada interrompida à história do mês | FUT-16 | Concluída | [Prova](<docs/evaluation/poc/VIV-01.md>) |
 | VIV-02 | Preservar biografias além da memória individual | FUT-02, FUT-05 | Concluída | [Prova](<docs/evaluation/poc/VIV-02.md>) |
 | EXE-01 | Salvar, ramificar e exportar o mundo com histórico integral | VIV-01, VIV-02, UNI-03 | Pendente | — |
-| VIV-03 | Gerar rotinas de trabalho e recontratação na vila | CAL-01, UNI-02 | Pendente | — |
+| VIV-03 | Gerar rotinas de trabalho e recontratação na vila | CAL-01, UNI-02 | Concluída | [Prova](<docs/evaluation/poc/VIV-03.md>) |
 | VIV-04 | Repetir negociações, produção e consumo entre lares | VIV-03, FUT-09, FUT-11 | Pendente | — |
 | VIV-07 | Localizar e reproduzir desvios na vila integrada | VIV-04, EXE-01 | Pendente | — |
 | OFC-01 | Ligar aprendizado, prática e perda de destreza a um serviço | CAL-01, FUT-05 | Pendente | — |
