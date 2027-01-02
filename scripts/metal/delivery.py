@@ -8,7 +8,7 @@ import re
 import stat
 from tempfile import TemporaryDirectory
 
-from suite import ROOT, WIDTHS, demand
+from suite import MONTH_PLANS, ROOT, WIDTHS, demand
 from build import LIBRARIES
 
 SOURCE = ROOT / 'crates/engine/examples/check_package'
@@ -75,6 +75,7 @@ def inspect(target, full, play, server):
 class Destination:
     kind: str
     roots: tuple
+    observations: Path | None = None
 
 
 def private(path):
@@ -104,7 +105,14 @@ def storage(case, kind, flags):
             directory.mkdir(mode=0o700)
             private(directory)
             flags['HC_DELIVERY' + suffix] = str(directory)
-        yield Destination(kind, roots)
+        observations = None
+        if case.name in MONTH_PLANS:
+            demand(base != ROOT and ROOT not in base.parents, 'observations outside checkout')
+            observations = base / 'observations'
+            observations.mkdir(mode=0o700)
+            private(observations)
+            flags['HC_OBSERVATIONS'] = str(observations)
+        yield Destination(kind, roots, observations)
 
 
 def manifest(folder):

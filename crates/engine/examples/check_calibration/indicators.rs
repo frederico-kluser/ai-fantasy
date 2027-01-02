@@ -4,7 +4,8 @@ use std::{
     ffi::OsString,
 };
 
-pub(super) fn requested(mut args: impl Iterator<Item = OsString>) -> Option<bool> {
+/// Accept only the optional calibration indicator export switch.
+pub fn requested(mut args: impl Iterator<Item = OsString>) -> Option<bool> {
     match (args.next(), args.next()) {
         (None, None) => Some(false),
         (Some(key), None) if key == "--indicators" => Some(true),

@@ -12,8 +12,9 @@ const DAILY: &str = "daily,width,seed,day,people,hungry,shifts,workers,wages,pro
 const SUMMARY: &str = "summary,width,seed,people,hungry,shifts,wages,produced,meals,lost,sales,refused,demand,repairs,income,failures,usage,rework,heard,trust,workers,worker_homes,buyers,buyer_homes,clients,client_homes,providers,earners,highest,balances,delta,first,original,altered";
 const CONTRAST: &str = "contrast,width,seed,home,people,missing,crisis_meals,control_meals,crisis_fasting,control_fasting,crisis_hunger,control_hunger";
 
+/// Monthly evidence and the optional paired crisis comparison.
 #[derive(Default)]
-pub(super) struct Report {
+pub struct Report {
     days: Vec<String>,
     months: Vec<String>,
     pairs: Vec<String>,
@@ -164,7 +165,13 @@ fn period(day: &Day, a: &Account, f: &Flows, workers: u64) -> Vec<u64> {
 }
 
 impl Report {
-    pub(super) fn read(&mut self, width: u32, seed: u64, start: &Market, m: &Month) {
+    pub(super) fn read(
+        &mut self,
+        width: u32,
+        seed: u64,
+        start: &Market,
+        m: &Month,
+    ) -> (Totals, [u64; 9], u64) {
         let mut p = Participation::default();
         let mut total = Totals::default();
         let mut open = start;
@@ -194,14 +201,17 @@ impl Report {
         fields.extend(evidence::incident(m));
         self.months
             .push(csv(format!("summary,{width},{seed}"), fields, SUMMARY));
+        (total, distribution, delta)
     }
 
-    pub(super) fn contrast(&mut self, width: u32, pair: [u32; 7]) {
+    /// Append the paired crisis observation to the calibration CSV.
+    pub fn contrast(&mut self, width: u32, pair: [u32; 7]) {
         let label = format!("contrast,{width},{CRISIS},25,52");
         self.pairs.push(csv(label, pair.map(u64::from), CONTRAST));
     }
 
-    pub(super) fn print(self) {
+    /// Emit a complete calibration run after all width checks.
+    pub fn print(self) {
         assert_eq!(
             (self.days.len(), self.months.len(), self.pairs.len()),
             (270, 9, 3)

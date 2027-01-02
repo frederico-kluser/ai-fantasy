@@ -8,8 +8,10 @@ use crate::{
     world::{Error, wire},
 };
 
+mod inspection;
 mod session;
 mod tape;
+pub use inspection::{Transaction, transactions};
 pub use session::Session;
 
 const OPENING: u64 = 0x4558_4530_3200_0001;

@@ -27,6 +27,7 @@ impl Client {
         let mut process = Command::new(server)
             .current_dir(&work)
             .env("PATH", "/usr/bin:/bin")
+            .env_remove("HC_OBSERVATIONS")
             .env_remove("CARGO_TARGET_DIR")
             .env_remove("HC_DELIVERY")
             .env_remove("HC_DELIVERY_64")
@@ -70,7 +71,11 @@ impl Client {
     pub(super) fn save(&mut self) -> Vec<u8> {
         assert_eq!(self.ask("SAVE 0"), "SAVED 0");
         assert_eq!(self.ask("SAVE 0"), "ERR");
-        let image = fs::read(self.work.join("save-0.hcu")).unwrap();
+        self.saved(0)
+    }
+
+    pub(super) fn saved(&self, slot: u8) -> Vec<u8> {
+        let image = fs::read(self.work.join(format!("save-{slot}.hcu"))).unwrap();
         assert!(self.live() == image);
         image
     }
