@@ -441,6 +441,7 @@ impl Pending {
             .map_err(Error::Work)?;
         Ok((
             Market {
+                services: Vec::new(),
                 schedule,
                 books,
                 chain,

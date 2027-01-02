@@ -7,6 +7,8 @@ use crate::{Error, LocalGpu, Refusal};
 pub enum Program {
     /// Agenda with up to four pages of competing events.
     Agenda = 1,
+    /// Commercial encounters, relays and private corrections in the village.
+    Bulletins = 25,
     /// Opening and closing books for the daily market of the authored homes.
     Households = 23,
     /// Private repair training and material use in a serial workshop.

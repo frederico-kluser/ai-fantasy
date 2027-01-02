@@ -16,7 +16,7 @@ mod audit;
 mod service;
 pub use service::Service;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod wire;
 
 const DAY: u32 = 86400;
@@ -230,6 +230,8 @@ pub struct Day {
 /// Current midnight cut. Employment reports move to the journal at closing.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Market {
+    // Confirmed imports for reconciliation until the following market close.
+    pub(crate) services: Vec<Service>,
     chain: u64,
     schedule: Schedule,
     books: Vec<Book>,
@@ -317,6 +319,7 @@ impl Market {
             books,
             recipe: base.forecast.values,
             chain: base.seed,
+            services: Vec::new(),
         })
     }
 
