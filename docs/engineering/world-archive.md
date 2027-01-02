@@ -61,4 +61,4 @@ bash scripts/metal/qualify.sh world PASTA_EXTERNA_NOVA SHA_BASE
 python3 -B scripts/metal/record.py world PASTA_EXTERNA_NOVA
 ```
 
-A execução física e seu recibo são necessários para o aceite.
+O [recibo de EXE-01](<../evaluation/poc/EXE-01.md>) registra as quatro passagens no M1, os dois processos de retomada, os limites do cenário e a correção de cobertura.
