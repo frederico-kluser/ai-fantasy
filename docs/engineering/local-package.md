@@ -50,4 +50,4 @@ O [consumidor](<../../crates/engine/examples/check_package.rs>) compara sete exe
 
 O [plano](<../../scripts/metal/plans/package.py>) exige nove despachos de formação e sete sequências de 74 por largura. São 1.581 despachos em cada modo. A execução comum e a validação de shaders usam os mesmos executáveis. O balanço mede os dois executores com sondas. A passagem de margens também recompila o supervisor do servidor. O executor completo permanece no laboratório para a formação e os controles independentes. A entrega utiliza a compilação comum com o mundo da largura 256 depois de comparar as três instalações de referência.
 
-A qualificação física ainda está pendente.
+O [recibo de EXE-02](<../evaluation/poc/EXE-02.md>) identifica os componentes da entrega e os controles dos dois ramos.
