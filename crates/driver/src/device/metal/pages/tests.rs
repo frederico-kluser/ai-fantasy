@@ -285,3 +285,10 @@ fn given_a_household_day_when_admitting_then_require_the_same_tag_on_every_row()
     assert_eq!(frame.program, Program::Households);
     assert_eq!(changed_input(3072 + 17, 23), Err(Error::Input));
 }
+
+#[test]
+fn given_the_repair_counter_when_admitting_then_require_the_same_tag_for_all_rows() {
+    let frame = Frame::new(24, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Repair);
+    assert_eq!(changed_input(3072 + 17, 24), Err(Error::Input));
+}

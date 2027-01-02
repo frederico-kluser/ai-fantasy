@@ -19,6 +19,7 @@ mod checkpoint;
 mod runner;
 pub use runner::{Error, Gpu, Output, Record, Timing};
 pub mod production;
+pub mod repair;
 pub mod resident;
 mod rules;
 pub mod scene;

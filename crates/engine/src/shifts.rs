@@ -197,6 +197,7 @@ pub struct Schedule {
     slots: Vec<Opening>,
     roads: BTreeMap<u32, Path>,
     people: Vec<Resident>,
+    pub(crate) profiles: Vec<crate::parameters::Aptitude>,
     holder: Option<u32>,
     history: Vec<Report>,
 }
@@ -382,5 +383,11 @@ impl Schedule {
         self.people[to].account = provider;
         self.station = station;
         Ok(())
+    }
+}
+
+impl Schedule {
+    pub(crate) fn after_drill(&mut self, station: Workshop) {
+        self.station = station;
     }
 }
