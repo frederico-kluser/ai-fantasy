@@ -34,7 +34,7 @@ fn cue() -> CueV1 {
     }
 }
 
-fn offline() -> LocalGpu {
+pub(super) fn offline() -> LocalGpu {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../kernels/probe/reviewed");
     LocalGpu::open("/no-such-worker", root).unwrap()
 }
@@ -264,4 +264,29 @@ fn given_a_low_precision_receipt_when_decoded_then_refuse_an_illegal_disclosure(
     assert!(memory.confirm(&forged, entry(), 10).is_ok());
     forged[9] = 0;
     assert_eq!(memory.confirm(&forged, entry(), 10), denied);
+}
+
+#[test]
+fn given_viv02_last_episode_when_decoding_then_preserve_the_hidden_source() {
+    let mut reply = READ;
+    reply[1] = 68;
+    let view = wire::projection(&reply, cue()).unwrap();
+    assert_eq!((view.rows[0].episode, view.rows[0].source), (68, None));
+    reply[1] = 69;
+    assert!(wire::projection(&reply, cue()).is_err());
+    reply[1] = 65;
+    reply[3] = 8;
+    assert!(wire::projection(&reply, cue()).is_err());
+}
+
+#[test]
+fn given_viv02_full_private_memory_when_a_device_replies_then_refuse_a_69th_receipt() {
+    let mut data = memory();
+    data.episodes.resize(68, [0; EPISODE]);
+    let mut forged = RECEIVED;
+    forged[1] = 69;
+    assert_eq!(
+        data.confirm(&forged, entry(), 10),
+        Err(MemoryError::Device(SocietyError::Reply))
+    );
 }

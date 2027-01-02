@@ -12,6 +12,8 @@ use std::{
 mod compare;
 #[path = "check_futures/door.rs"]
 mod door;
+#[path = "check_futures/handoff.rs"]
+mod handoff;
 #[path = "check_futures/social.rs"]
 mod social;
 #[path = "check_futures/trials.rs"]
@@ -92,9 +94,10 @@ impl Trial<'_> {
             .unwrap();
     }
 
-    fn transfer(&self, bytes: &[u8]) -> Vec<u8> {
+    fn transfer(&self, bytes: &[u8], mode: Option<&str>) -> Vec<u8> {
         let mut child = Command::new(std::env::current_exe().unwrap())
             .arg(self.worker)
+            .args(mode)
             .arg(self.width.to_string())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -129,7 +132,7 @@ impl Trial<'_> {
         })
         .unwrap();
         same(&month.save(), &split.save());
-        let replay = sample("restart", || self.transfer(&bytes));
+        let replay = sample("restart", || self.transfer(&bytes, None));
         same(&replay, &bundle(&month, &story));
         Path {
             social: story,
@@ -156,7 +159,7 @@ impl Trial<'_> {
 }
 
 fn main() {
-    let mut args = std::env::args_os().skip(1);
+    let mut args = std::env::args_os().skip(1).peekable();
     let worker = args.next().expect("hc-guard");
     let gpu = LocalGpu::open(&worker, "kernels/probe/reviewed").unwrap();
     let run = |width| Trial {
@@ -164,12 +167,24 @@ fn main() {
         width,
         worker: &worker,
     };
+    let pickup = args.next_if(|mode| mode == "pickup").is_some();
     if let Some(width) = args.next() {
-        return run(width.to_str().unwrap().parse().unwrap()).child();
+        let child = run(width.to_str().unwrap().parse().unwrap());
+        if pickup {
+            return child.reopen_pickup();
+        }
+        return child.child();
     }
-    let first = run(64).trial();
+    let reports = |w| {
+        if pickup {
+            run(w).pickup()
+        } else {
+            run(w).trial()
+        }
+    };
+    let first = reports(64);
     for width in [128, 256] {
-        let next = run(width).trial();
+        let next = reports(width);
         assert_eq!(first.len(), next.len());
         for (a, b) in first.iter().zip(&next) {
             same(a, b)

@@ -16,7 +16,11 @@ fn route_error(e: RouteError) -> SocietyError {
     }
 }
 
-pub(super) fn issue<'a>(gpu: &LocalGpu, o: Origin<'a>, block: u32) -> Checked<Session<'a>> {
+pub(super) fn issue<'a>(
+    gpu: &LocalGpu,
+    o: Origin<'a>,
+    block: u32,
+) -> Checked<(Session<'a>, crate::world_map::Itinerary)> {
     let origin = storage::origin(o)?;
     let order = o.ledger.receipt(o.order).ok_or(Error::Shape)?;
     let grant = order.claim.and_then(|c| c.pending).ok_or(Error::Shape)?;
@@ -29,7 +33,7 @@ pub(super) fn issue<'a>(gpu: &LocalGpu, o: Origin<'a>, block: u32) -> Checked<Se
     let frame = Frame::initial(o, &trip, order.actor, grant)?;
     frame.submit(gpu, &clock, wire::opening(o, grant)?, block)?;
     let tick = gpu.advance_pages(&clock, clock.now, &[], block)?.tick;
-    Ok(Session {
+    let session = Session {
         map: o.map,
         origin,
         commands: vec![],
@@ -41,7 +45,8 @@ pub(super) fn issue<'a>(gpu: &LocalGpu, o: Origin<'a>, block: u32) -> Checked<Se
         receipt: None,
         review: None,
         resumed: None,
-    })
+    };
+    Ok((session, trip))
 }
 
 impl Session<'_> {

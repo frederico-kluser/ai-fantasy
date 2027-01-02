@@ -35,6 +35,13 @@ class IntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "shifts.rs"):
             bridge.verified(b"altered", bridge.SOURCES[source], source)
 
+    def test_given_local_session_when_staging_then_bind_the_new_program(self):
+        source = "kernels/src/society/session.rs"
+        self.assertEqual(build.PROGRAMS["session"][0], 20)
+        self.assertEqual(bridge.SOURCES[source], digest(bridge.ROOT / source))
+        with self.assertRaisesRegex(ValueError, "session.rs"):
+            bridge.verified(b"altered", bridge.SOURCES[source], source)
+
     def test_given_parameters_when_staging_then_bind_the_authoring_program(self):
         source = "kernels/src/society/parameters.rs"
         self.assertEqual(build.PROGRAMS["parameters"][0], 18)
@@ -320,7 +327,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(two.returncode, 0, two.stderr)
         record = json.loads((first / "manifest.json").read_text())
         self.assertEqual(record, json.loads((second / "manifest.json").read_text()))
-        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "recall", "appraisal", "goals", "turns", "pickup", "staging", "loans", "prices", "rumors", "delegation", "stories", "authored", "parameters", "services", "shifts", "futures", "agenda"})
+        self.assertEqual(set(record["kernels"]), {"dispatch", "memory", "draws", "history", "geography", "resident", "planning", "production", "encounter", "trade", "village", "advance", "biography", "listeners", "routines", "recall", "appraisal", "goals", "turns", "pickup", "staging", "loans", "prices", "rumors", "delegation", "stories", "authored", "parameters", "services", "session", "shifts", "futures", "agenda"})
         self.check_library(record, first, second, "dispatch")
         self.check_library(record, first, second, "memory")
         self.check_library(record, first, second, "draws")
@@ -338,6 +345,7 @@ class BuildTests(unittest.TestCase):
         self.check_library(record, first, second, "parameters")
         self.check_library(record, first, second, "services")
         self.check_library(record, first, second, "shifts")
+        self.check_library(record, first, second, "session")
         self.check_library(record, first, second, "futures")
         self.check_library(record, first, second, "stories")
         self.check_library(record, first, second, "delegation")

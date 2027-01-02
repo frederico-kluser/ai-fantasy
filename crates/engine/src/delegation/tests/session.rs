@@ -76,6 +76,25 @@ fn session() -> Session<'static> {
     }
 }
 
+// Isolate admission of a recorded door receipt. The small ledger is unrelated
+// to the day-fifteen order, so an admissible origin must still fail downstream.
+impl Session<'static> {
+    pub(crate) fn recorded_door(receipt: Receipt, pass_until: Option<u32>) -> Self {
+        let mut s = session();
+        let pass = pass_until.map(|until| Reservation { until, ..PASS });
+        let o = Origin {
+            pass,
+            ..origin(&s.ledger, &s.clock)
+        };
+        s.origin = storage::origin(o).unwrap();
+        s.frame = CLOSED;
+        s.frame.0[16] = pass.map_or(0, |p| p.id);
+        s.frame.0[17] = pass.map_or(0, |p| p.until);
+        s.receipt = Some(receipt);
+        s
+    }
+}
+
 #[test]
 fn given_a_frozen_session_when_read_then_preserve_the_opaque_state() {
     let s = session();

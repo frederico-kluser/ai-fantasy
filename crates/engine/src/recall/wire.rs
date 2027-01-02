@@ -15,7 +15,7 @@ fn optional(id: u32) -> Option<u32> {
     (id != NONE).then_some(id)
 }
 
-fn topic(code: u32) -> Result<Topic, MemoryError> {
+pub(super) fn topic(code: u32) -> Result<Topic, MemoryError> {
     match code {
         1 => Ok(Topic::Debt),
         2 => Ok(Topic::Meal),
@@ -122,6 +122,9 @@ impl Memory {
         let Some((&row, [signal])) = reply.split_first_chunk::<EPISODE>() else {
             return Err(REPLY);
         };
+        if self.episodes.len() >= LIMIT {
+            return Err(REPLY);
+        }
         let expected = [entry.event, self.episodes.len() as u32 + 1, at];
         if row[..3] != expected || row[4] != entry.topic as u32 || row[8] != entry.impact as u32 {
             return Err(REPLY);
@@ -151,7 +154,11 @@ impl Memory {
 }
 
 fn read(row: &[u32; 14], at: u32) -> Result<Remembered, MemoryError> {
-    if !(1..=64).contains(&row[0]) || row[1] > at || row[12] > 64 || row[13] > 1 {
+    if !(1..=LIMIT as u32).contains(&row[0])
+        || row[1] > at
+        || row[12] > TELLINGS as u32
+        || row[13] > 1
+    {
         return Err(REPLY);
     }
     disclosure(row[8], row[2], &row[4..7])?;

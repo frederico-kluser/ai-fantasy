@@ -264,3 +264,10 @@ fn given_shifts_when_admitting_then_require_the_same_tag_on_every_row() {
     assert_eq!(frame.program, Program::Shifts);
     assert_eq!(changed_input(3072 + 17, 21), Err(Error::Input));
 }
+
+#[test]
+fn given_local_session_when_admitting_then_bind_every_row_to_program_twenty() {
+    let frame = Frame::new(20, &[vec![], vec![]], 64).unwrap();
+    assert_eq!(frame.program, Program::Session);
+    assert_eq!(changed_input(3072 + 17, 20), Err(Error::Input));
+}

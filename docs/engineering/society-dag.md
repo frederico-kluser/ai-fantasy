@@ -163,7 +163,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### UNI-03
 
-**Abrir uma sessão local pelo jogo.** Reunir capacidades, tempo, consultas e ações numa interface independente da apresentação. Distinguir a área visível de quem realmente percebe um fato.
+**Abrir uma sessão local pelo jogo.** Reunir capacidades, tempo, consultas e ações numa interface independente da apresentação. Distinguir a área visível de quem realmente percebe um fato. Ver o [contrato e o plano de testes](<local-session.md>).
 
 1. **T1** · Consultar operações e locais disponíveis, informar a posição do jogador, escolher a área ativa, avançar e pausar por condição. Receber em ordem partida, destino, duração, chegada e causas acessíveis ao observador.
 2. **T2** · Retomar do último evento recebido após uma desconexão. Reenviar um bloqueio já confirmado e depois uma resposta incompatível. Conferir um único efeito no ramo correto, conforme [FUT-13](#fut-13).
@@ -291,7 +291,7 @@ O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV ap
 
 ### VIV-01
 
-**Levar a retirada interrompida até o dia 30.** A [prova de Ana](<../evaluation/poc/FUT-16.md>) mede o bloqueio em separado. Reunir agenda, tentativas físicas e livro de compras na mesma continuação.
+**Levar a retirada interrompida até o dia 30.** A [prova de Ana](<../evaluation/poc/FUT-16.md>) mede o bloqueio em separado. Reunir agenda, tentativas físicas e livro de compras na mesma continuação. Ver o [plano da retirada](<native-interrupted-pickup.md>).
 
 1. **T1** · Salvar antes da chegada no dia 15 e variar apenas a porta. Confirmar a primeira diferença na retirada, o caixa, a custódia, a fome e a próxima ação em cada ramo.
 2. **T2** · Reabrir a tentativa em outro processo. Repetir o resultado, depois enviar uma resposta conflitante e uma de outro ramo. Exigir um único efeito válido.
