@@ -1,5 +1,5 @@
 //! One local conversation from an audited day. The trusted coordinator
-//! retains the trace. Export only a resident's own [Reading](crate::bulletins::Reading)
+//! retains the trace. Export only a resident's own [Reading]
 //! when a client has permission to inspect that resident.
 use crate::{
     LocalGpu,
