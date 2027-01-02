@@ -63,4 +63,4 @@ O perfil fixa o emprego, a compra, os participantes e uma única tranca temporá
 
 O desfecho esperado depende da disponibilidade do mesmo balcão após a revisão, sem concorrente nem nova restrição. O teste não mede a frequência de bloqueios em outras vilas. O livro registra a fome no momento do consumo e o censo passa a ser a fonte da evolução diária. O perfil termina no dia 30.
 
-A [qualificação por perfil](<multiplatform-qualification.md>) e os [controles cumulativos](<gpu-qualification.md#controles-cumulativos>) seguem pendentes até a coleta física e a revisão das evidências. Testes de transporte e compilação não comprovam a história na GPU.
+A [prova da retirada](<../evaluation/poc/VIV-01.md>) registra a tentativa interrompida, a nova admissão no Apple M1 e os [controles cumulativos](<gpu-qualification.md#controles-cumulativos>). A retomada reproduziu os dois históricos. O bloqueio adiou a refeição em dois segundos e preservou o pagamento. Os registros diários convergiram até o dia 30. O resultado vale para o [perfil medido](<multiplatform-qualification.md>).
