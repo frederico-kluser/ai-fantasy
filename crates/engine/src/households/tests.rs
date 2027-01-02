@@ -720,3 +720,20 @@ impl Market {
         (initial, open, closed, day)
     }
 }
+
+#[test]
+fn given_a_copied_day_when_hunger_exceeds_the_ceiling_then_reject_the_ledger() {
+    mutate(|d| d.receipts[0].hunger.points = 10_001);
+}
+
+#[test]
+fn given_a_copied_day_when_wear_has_extra_seconds_at_the_cap_then_refuse_it() {
+    mutate(|d| {
+        d.receipts[0].book.wear = Some(Need {
+            points: 10_000,
+            remainder: 1,
+        })
+    });
+}
+
+mod diagnosis;

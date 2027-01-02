@@ -339,7 +339,7 @@ O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV ap
 
 ### VIV-07
 
-**Detectar e reproduzir distorções.** Separar uma conta incorreta de uma trajetória rara. A [validação histórica](<historical-validation.md>) orienta as hipóteses de plausibilidade.
+**Detectar e reproduzir distorções.** Separar uma conta incorreta de uma trajetória rara. A [validação histórica](<historical-validation.md>) orienta as hipóteses de plausibilidade. Ver o [protocolo de diagnóstico](<village-diagnosis.md>).
 
 1. **T1** · Registrar antes da coleta sementes, regras, população exposta e indicadores por período. Comparar fome, emprego, riqueza, estoques e dívidas. Tratar divergência contábil como erro e tendência inesperada como hipótese a investigar.
 2. **T2** · Introduzir uma única inconsistência em uma cópia de teste. Localizar o primeiro intervalo divergente, retomar do último corte íntegro e identificar evento, participantes, regra e valores anteriores e posteriores. Confirmar que o controle íntegro passa.
