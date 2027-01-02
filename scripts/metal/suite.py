@@ -12,6 +12,7 @@ ROOT = HERE.parents[1]
 METAL = ROOT / 'kernels/metal'
 sys.path[:0] = [str(METAL / 'diagnostics'), str(METAL)]
 WIDTHS = (64, 128, 256)
+TIMEOUT_SECONDS = 450
 JOBS = {
     3: ('hc_draws_v1', 128, 44),
     4: ('hc_history_v1', 0, 2048),
@@ -38,6 +39,20 @@ class Plan:
     jobs: tuple
     expected: bytes
 
+    @property
+    def program(self):
+        if self.name == 'interrupted':
+            demand((self.task, self.example) == ('VIV-01', 'check_futures'), 'pickup identity')
+            return 'futures'
+        return self.name
+
+    @property
+    def arguments(self):
+        if self.name == 'interrupted':
+            demand(self.program == 'futures', 'pickup program')
+            return ('pickup',)
+        return ()
+
     def summary(self):
         count = len(self.jobs)
         rows = sum(n for _, n, _ in self.jobs)
@@ -52,6 +67,29 @@ def check_jobs(jobs):
     demand(counts == set(WIDTHS), 'incomplete width matrix')
 
 
+def check_month(jobs):
+    demand(len(jobs) == 900 and sum(n for _, n, _ in jobs) == 3276, 'month total')
+    for width in WIDTHS:
+        demand(jobs.count((14, 100, width)) == 8, 'month censuses')
+        demand(jobs.count((14, 1, width)) == 262, 'month society')
+        demand(jobs.count((4, 1, width)) == 30, 'month history')
+
+
+def month_manifest(data):
+    from build import (FINGERPRINTS, LIBRARIES, METAL_VERSION, PROGRAMS,
+                       RUST_VERSION, SOURCES, SPECIAL, TARGET)
+    expected = (RUST_VERSION, METAL_VERSION, TARGET)
+    demand((data['rustc'], data['metal'], data['target']) == expected, 'month toolchain')
+    demand(data['sources'] == SOURCES, 'month sources')
+    modules = data['kernels']
+    demand({k: v['library'] for k, v in modules.items()} == LIBRARIES, 'month libraries')
+    demand({k: v['llvm'] for k, v in modules.items()} == FINGERPRINTS, 'month LLVM')
+    for name in PROGRAMS:
+        demand(modules[name]['entry'] == 'hc_society_v1', 'society entry ' + name)
+    for name in ('history', *SPECIAL):
+        demand(modules[name]['entry'] == 'hc_history_v1', 'history entry ' + name)
+
+
 def plan(name):
     demand(re.fullmatch('[a-z][a-z0-9_]*', name), 'invalid plan name')
     path = HERE / 'plans' / (name + '.py')
@@ -64,6 +102,8 @@ def plan(name):
     demand(tuple(scenario.WIDTHS) == WIDTHS, 'invalid widths')
     jobs = tuple(scenario.calls())
     check_jobs(jobs)
+    if name == 'interrupted':
+        check_month(jobs)
     expected = scenario.reference()
     demand(isinstance(expected, bytes) and expected.endswith(b'\n'), 'invalid stdout vector')
     return Plan(name, scenario.TASK, scenario.EXAMPLE, jobs, expected)
@@ -84,7 +124,12 @@ def revision(base):
 def sources(name):
     files = ['suite.py', 'probe.py', 'margins.py', 'record.py',
              'ready.sh', 'qualify.sh', f'plans/{name}.py']
+    if name == 'interrupted':
+        files.append('plans/futures.py')
     paths = [str((HERE / file).relative_to(ROOT)) for file in files]
+    if name == 'interrupted':
+        paths.extend(['kernels/metal/build.py', 'kernels/metal/society_bridge.py',
+                      'kernels/src/society/futures.rs'])
     lines = []
     for p in paths:
         reviewed = subprocess.check_output(['git', 'show', 'HEAD:' + p], cwd=ROOT)

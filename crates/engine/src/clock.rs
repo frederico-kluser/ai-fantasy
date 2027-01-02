@@ -86,7 +86,7 @@ fn pair(low: u32, high: u32) -> u64 {
 }
 
 impl Event {
-    fn words(self) -> [u32; EVENT_WORDS] {
+    pub(crate) fn words(self) -> [u32; EVENT_WORDS] {
         [
             self.id as u32,
             (self.id >> 32) as u32,

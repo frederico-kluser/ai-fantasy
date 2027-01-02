@@ -9,10 +9,10 @@ import sys
 import tempfile
 import time
 
-from suite import demand, geometry, plan, verify
+from suite import demand, geometry, month_manifest, plan, verify
 import trace_balance as balance
 from build import LIBRARIES
-from margins import await_admission, launch
+from margins import await_admission, run_command
 
 BANNER = (r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3} "
           r"hc-guard\[[0-9]+:[0-9]+\] Metal GPU Validation Enabled")
@@ -70,7 +70,7 @@ def run(out, kind, consumer, worker, case):
                      MTL_SHADER_VALIDATION_REPORT_TO_STDERR='1')
     start = time.monotonic_ns()
     with (out/(kind+'.out')).open('xb') as data, (out/(kind+'.err')).open('xb') as log:
-        status = launch(consumer, worker, flags, data, log)
+        status = run_command((consumer, worker, *case.arguments), flags, data, log)
     duration = (time.monotonic_ns()-start)//1000
     print(kind, 'exit', status, 'total_us', duration, flush=True)
     balance.admit()
@@ -90,6 +90,8 @@ def main():
     consumer = target/'examples'/case.example
     guard = target/'hc-guard'
     identities(out, target, guard, consumer)
+    if case.name == 'interrupted':
+        month_manifest(json.loads((out/'manifest.json').read_bytes()))
     run(out, 'plain', consumer, guard, case)
     run(out, 'instrumented', consumer, guard, case)
     with tempfile.TemporaryDirectory() as temp:

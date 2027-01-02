@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 
-from suite import ROOT, WIDTHS, demand, plan, verify
+from suite import ROOT, TIMEOUT_SECONDS, WIDTHS, demand, month_manifest, plan, verify
 from build import LIBRARIES
 from collect import valid
 import margins
@@ -81,14 +81,17 @@ def check_trial(logs, case, trial):
 
 
 def libraries(logs, case):
-    manifest = json.loads(logs['probe/manifest.json'])['kernels']
+    data = json.loads(logs['probe/manifest.json'])
+    if case.name == 'interrupted':
+        month_manifest(data)
+    manifest = data['kernels']
     demand({k: v['library'] for k, v in manifest.items()} == LIBRARIES, 'manifest')
     if case.name == 'services':
         demand(manifest['geography'].get('entry') == 'hc_history_v1', 'geography entry')
         for name in ('services', 'agenda', 'appraisal', 'goals', 'pickup'):
             demand(manifest[name].get('entry') == 'hc_society_v1', name + ' entry')
     elif any(job == 14 for job, _, _ in case.jobs):
-        demand(manifest[case.name]['entry'] == 'hc_society_v1', 'society entry')
+        demand(manifest[case.program]['entry'] == 'hc_society_v1', 'society entry')
     if case.name == 'parameters':
         demand(manifest['authored']['entry'] == 'hc_society_v1', 'authored entry')
     measured = logs['meter/margins.identities'].splitlines()
@@ -102,20 +105,25 @@ def libraries(logs, case):
     demand('worker ' + logs['audit/worker.sha256'].strip() in plain, 'audit worker')
 
 
+def duration(log, kind):
+    values = re.findall('^' + kind + r' exit 0 total_us ([0-9]+)$', log, re.M)
+    demand(len(values) == 1, kind + ' duration')
+    demand(0 < int(values[0]) <= TIMEOUT_SECONDS * 1_000_000, kind + ' time limit')
+
+
 def verify_modes(logs, case, ids):
     expected = case.expected.decode()
     for kind in MODES:
         demand(logs[f'probe/{kind}.out'] == expected, kind + ' stdout')
         probe.validate(kind, logs[f'probe/{kind}.err'], case.jobs)
-        duration = re.findall('^' + kind + r' exit 0 total_us [0-9]+$', logs['probe.log'], re.M)
-        demand(len(duration) == 1, kind + ' duration')
+        duration(logs['probe.log'], kind)
     demand(logs['meter/margins.out'] == expected, 'metered stdout')
     meter = logs['meter/margins.log']
     demand(f'revision {ids[1]} tree {ids[2]}\n' in meter and meter in logs['meter.log'], 'meter revision')
     consumer = re.findall(r'^consumer ([a-f0-9]{64})$', logs['probe.log'], re.M)
     demand(len(consumer) == 1, 'consumer identity')
     demand(f'consumer {consumer[0]} plain_stdout {sha(expected)}' in meter.splitlines(), 'reference digest')
-    demand(len(re.findall(r'^margins exit 0 total_us [0-9]+$', meter, re.M)) == 1, 'meter duration')
+    duration(meter, 'margins')
     stats = margins.validate(logs['probe/plain.err'], logs['meter/margins.err'])
     wanted = ' '.join(f'{k}={v}' for k, v in stats.items())
     demand('verified=1 stdout_equal=1 ' + wanted in meter.splitlines(), 'meter counters')

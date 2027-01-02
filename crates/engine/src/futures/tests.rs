@@ -228,3 +228,57 @@ fn given_invalid_geometry_or_bounds_when_opened_then_stop_before_submission() {
     assert!(current.advance(&gpu, 15, Order::Forward, 1).is_err());
     assert!(current.advance(&gpu, 31, Order::Forward, 1).is_err());
 }
+
+const SALE: [u32; 9] = [7, 9, 3, 2, 18, 6000, 17, 1, 1296411];
+
+#[test]
+fn given_a_settled_order_when_packing_then_previous_rows_and_market_stay_intact() {
+    let mut prior = census(15, Some(market(Policy::Retain)));
+    prior.rows[7][14].0[4] = 7200;
+    let raw = prior.request(7, 30);
+    let input = prior.after_rows(SALE, Order::Forward).unwrap();
+    assert_eq!(input.len(), 10);
+    assert_eq!(input[7][0], 2);
+    assert_eq!(input[7][1..45], raw[1..]);
+    assert_eq!(input[7][45..], SALE);
+    assert_eq!(prior.request(7, 30), raw);
+    let reverse = prior.after_rows(SALE, Order::Reverse).unwrap();
+    assert_eq!(input[7], reverse[2]);
+}
+
+#[test]
+fn given_a_later_census_when_reapplying_a_meal_then_refuse_before_dispatch() {
+    let prior = census(16, Some(market(Policy::Retain)));
+    assert!(prior.after_rows(SALE, Order::Forward).is_err());
+    assert!(census(15, None).after_rows(SALE, Order::Forward).is_err());
+}
+
+#[test]
+fn given_a_device_retry_when_decoded_then_preserve_the_two_assigned_operations() {
+    let words = [15042, 15043, 1, 1296410, 1296411];
+    let retry = settlement::Retry::decode(&words, Some(1296410))
+        .unwrap()
+        .unwrap();
+    assert_eq!(retry.collect, 15042);
+    assert_eq!(retry.eat, 15043);
+    assert_eq!(retry.place, 1);
+    assert_eq!(retry.meal.start, 1296410);
+    assert_eq!(retry.meal.due, 1296411);
+    assert_eq!(settlement::Retry::decode(&[0; 5], None), Ok(None));
+}
+
+#[test]
+fn given_a_changed_grant_when_decoded_then_no_partial_resolution_is_admitted() {
+    assert!(settlement::Retry::decode(&[0; 4], None).is_err());
+    assert!(settlement::Retry::decode(&[0; 5], Some(1296410)).is_err());
+    assert!(settlement::Retry::decode(&[15042, 15043, 1, 1296410, 1296411], None).is_err());
+    assert!(
+        settlement::Retry::decode(&[15042, 15043, 1, 1296410, 1296411], Some(1296412)).is_err()
+    );
+    assert!(
+        settlement::Retry::decode(&[15042, 15042, 1, 1296410, 1296411], Some(1296410)).is_err()
+    );
+}
+
+#[path = "tests/settlement.rs"]
+mod receipts;
