@@ -160,6 +160,8 @@ def society_ir(llvm, name):
     if name == "parameters":
         llvm = llvm.replace("range(i32 0, 36000001) i32 @llvm.umin.i32", "i32 @llvm.umin.i32")
         llvm = llvm.replace("@llvm.umin.i32(i32 range(i32 0, 36000001) ", "@llvm.umin.i32(i32 ")
+    if name == "quality":
+        llvm = llvm.replace("range(i32 0, 10001) i32 @llvm.umin.i32(", "i32 @llvm.umin.i32(")
     return llvm
 
 
