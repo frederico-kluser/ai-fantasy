@@ -152,6 +152,7 @@ fn fixture() -> (Market, Schedule) {
     books[0].wear = Some(Need::default());
     (
         Market {
+            services: Vec::new(),
             schedule,
             books,
             recipe,
@@ -693,6 +694,10 @@ fn given_unrelated_work_when_auditing_then_reject_reordered_or_stale_reports() {
     mutate(|d| d.posted = 0);
     mutate(|d| d.receipts[1].quote.ticket.as_mut().unwrap().price = 4);
     mutate(|d| d.receipts[1].quote.resident.home = Home::Existing(1));
+}
+
+pub(crate) fn bulletin_fixture() -> (Market, Day) {
+    pending().read(Response::Arrived, 5, &closing()).unwrap()
 }
 
 // Synthetic cuts for cross-program OFC-02 transport tests only.

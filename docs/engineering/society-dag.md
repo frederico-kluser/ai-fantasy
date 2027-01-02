@@ -323,7 +323,7 @@ O [DAG](<../../ROADMAP.md#dag>) define dependências e estado. O conjunto VIV ap
 
 ### VIV-05
 
-**Fazer notícias circularem por encontros.** Combinar a [escuta](#fut-03), os [turnos](#fut-10) e as [correções](#fut-12) com a rotina da vila.
+**Fazer notícias circularem por encontros.** No [pátio da oficina](<local-bulletins.md>), combinar a [escuta](#fut-03), os [turnos](#fut-10) e as [correções](#fut-12) com a rotina da vila.
 
 1. **T1** · Partir de um fato comercial e variar uma oportunidade de encontro. Conferir como presença, intenção, tempo e alcance determinam os destinatários. Conservar também os ensaios em que ninguém contou a história.
 2. **T2** · Fazer uma correção alcançar só parte dos ouvintes. Comparar versões, confiança e novas ofertas antes e depois. O retorno do mesmo relato à origem não cria uma segunda testemunha.

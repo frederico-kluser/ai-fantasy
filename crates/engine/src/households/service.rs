@@ -82,6 +82,7 @@ impl Market {
             .service_accounts(entry.workshop, entry.customer, entry.provider)
             .map_err(|_| Error::Reference)?;
         next.chain = entry.key(self.chain);
+        next.services.push(entry);
         Ok(next)
     }
 }
