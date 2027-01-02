@@ -59,7 +59,7 @@ A primeira rodada encontrou o programa 20 ausente no driver, a API incompleta e 
 
 O plano estava ausente na primeira execução do coletor. Com o plano presente e o coletor anterior, 14 alterações indevidas nas dependências passaram e o campo ausente da sessão gerou um erro de chave. A verificação das oito funções de entrada recusou as 16 alterações e aceitou o manifesto em ordem inversa. As três baterias do coletor passaram em 24 testes. O driver aceitou o programa correto e recusou uma linha de outro programa no mesmo lote.
 
-Duas compilações independentes do programa 20 no M1 produziram bytes idênticos e 23 saídas terminais de falha. Os 15 testes de integridade passaram com os identificadores registrados. A compilação independente confirma o artefato. O aceite da simulação exige ainda a execução supervisionada na GPU e os [controles cumulativos](<gpu-qualification.md#controles-cumulativos>).
+Duas compilações independentes do programa 20 no M1 produziram bytes idênticos e 23 saídas terminais de falha. Os 15 testes de integridade passaram com os identificadores registrados. A compilação independente confirma o artefato. A [prova física da sessão](<../evaluation/poc/UNI-03.md>) confirmou a reconexão, a separação entre posição e foco, a compra fora de cena e os [controles cumulativos](<gpu-qualification.md#controles-cumulativos>).
 
 No Linux, a primeira execução do workspace passou pela formatação e pelo Clippy. O supervisor interrompeu a rodada por pressão de memória durante os testes do inventário PTX em `xtask`. A limpeza automática preservou o alvo interrompido por divergência no inventário. Após a conferência de propriedade, foram removidos apenas os 1.294 arquivos gerados naquele alvo, com 4.422.604.801 bytes.
 
