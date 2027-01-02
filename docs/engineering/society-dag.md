@@ -187,7 +187,7 @@ O [plano de entregas](<../../ROADMAP.md#ordem-das-entregas>) prioriza o mundo do
 
 ### OFC-01
 
-**Aprender e praticar um serviço.** Reutilizar o [aprendizado individual](<native-rules.md#aprendizado-individual>) em uma atividade como reparar uma ferramenta. Separar conhecimento e destreza.
+**Aprender e praticar um serviço.** Reutilizar o [aprendizado individual](<native-rules.md#aprendizado-individual>) em uma atividade como reparar uma ferramenta. Separar conhecimento e destreza. Ver a [prática de reparo](<repair-practice.md>).
 
 1. **T1** · Verificar os requisitos da ação antes e depois do aprendizado. Distinguir conhecer o procedimento de poder executá-lo com tempo, ferramentas e insumos disponíveis.
 2. **T2** · Variar o tempo de prática. Contabilizar o material gasto, o tempo indisponível para outra atividade e o progresso observado.

@@ -69,6 +69,7 @@ pub mod loans;
 pub mod parameters;
 pub mod pickup;
 pub mod planning;
+pub mod practice;
 pub mod prices;
 pub mod recall;
 pub mod routines;
