@@ -1,6 +1,6 @@
 //! A coordinator's private employment ledger for the authored food station.
 //!
-//! Keep the [Foundation](crate::parameters::Foundation) and map together.
+//! Keep the [Foundation] and map together.
 //! Only the GPU screens applicants, decides attendance, grants work and
 //! settles production. Each [Schedule::step](crate::shifts::Schedule::step)
 //! returns a new cut. Keep the original to compare two offers without
