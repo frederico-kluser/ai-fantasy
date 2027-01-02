@@ -10,7 +10,7 @@ A [ficha de VIV-03](<society-dag.md#viv-03>) combina a [vila parametrizada](<vil
 
 Conferir uma retomada a partir de outro domínio da mesma linha do tempo. Verificar relógio, identidade da oficina, saldos, fome, horário e estoque recebidos. Recusar troca de titular, de local, de semente, de moradia e volta no tempo.
 
-Testar os leitores de recibos com titular, horário, viagem e encontro trocados. Vincular o plano Metal às entradas de mapa, relógio, produção, parâmetros, ocupação e jornadas. Conferir três larguras e os recibos de coleta. A prova física depende de revisão dos artefatos e execução supervisionada.
+Testar os leitores de recibos com titular, horário, viagem e encontro trocados. Vincular o plano Metal às entradas de mapa, relógio, produção, parâmetros, ocupação e jornadas. Conferir três larguras e os recibos de coleta. A [prova física](<../evaluation/poc/VIV-03.md>) inclui a revisão dos artefatos e a execução supervisionada.
 
 ## Da fundação ao primeiro emprego
 
@@ -54,4 +54,4 @@ O formato HCS1 usa o programa 21, com 1.220 palavras na entrada e 1.415 na respo
 
 Antes da implementação, os testes detectaram a ausência da API e do programa, do plano de coleta e da fronteira de retomada. Cinco trocas de programa chegavam à leitura dos dados de medição antes de a conferência de dependências ser adicionada. O [leitor de recibos](<../../crates/engine/src/shifts/receipt.rs>) rejeita um titular trocado, uma viagem inconsistente, um encontro com alguém ausente e uma alteração indevida de salário ou dívida. A revisão também reproduziu quatro candidaturas forjadas. O leitor passou a conferir a vaga aberta, a aptidão mínima e a ausência de conflito com o vínculo reservado ou um posto fixo, sem refazer a seleção.
 
-Duas compilações independentes no M1 produziram os mesmos bytes de LLVM, AIR e biblioteca Metal. Foram verificadas as 63 entradas e 39 armadilhas terminais. A [ponte](<../../kernels/metal/society_bridge.py>) e o [inventário](<../../kernels/metal/build.py>) fixam os identificadores aceitos. Esse resultado é a inspeção de construção. A confirmação física dos três cenários segue pendente.
+Duas compilações independentes no M1 produziram os mesmos bytes de LLVM, AIR e biblioteca Metal. Foram verificadas as 63 entradas e 39 armadilhas terminais. A [ponte](<../../kernels/metal/society_bridge.py>) e o [inventário](<../../kernels/metal/build.py>) fixam os identificadores aceitos. Esse resultado é a inspeção de construção. A [prova no M1](<../evaluation/poc/VIV-03.md>) confirmou os três cenários em quatro passagens. O ensaio registrou 186 despachos por passagem e o comando mais demorado no perfil de margens levou 3.532 µs.
